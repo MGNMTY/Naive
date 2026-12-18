@@ -1,0 +1,20 @@
+{
+  "id": "core-kit-port-plan",
+  "realizes": [
+    "A1"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-353"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "bfd37a946186c0cf4914b5602595493a5cb25627",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  }
+}
