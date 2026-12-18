@@ -1,0 +1,17 @@
+{
+  "id": "EE-421",
+  "date": "2026-12-18",
+  "decision": "Daedalus's driving ports are their own view in the Daedalus partition of the master design, docs/master/daedalus/driving-ports/, and not a section of the Interfaces standard. The per-file entry points (one node command per check) stay for one release and are deleted in the five-step entry of the build that lands the ports.",
+  "why": "A port is an element with its own context, black box and white box, while the Interfaces standard is the metamodel that says what a contract is and not an instance of one. Torian verified the ports design spec on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ), taking every one of its recommendations except the word for the ports themselves. The view lands after the six core views, which is where the roadmap item daedalus-ports already sits.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-377",
+    "EE-406"
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A section of the Interfaces standard that restates a driving port's contract, or a per-file entry point still reachable one release after the ports merge with no deletions entry naming it. The view-shape checks do not read the Daedalus partition yet, so nobody but a reader catches either.",
+    "owner": "F-master"
+  }
+}

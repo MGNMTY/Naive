@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "852781f8dbae3e32",
+  "owner": "F-master",
+  "text": "| Derivation | Every element's state is computed at read time from the commit the path names, and nothing about an element is stored. A **run key** is the hash of the repository, the commit, the check and the inputs, and two asks with one key are one run | The derive rules of the four kinds, which a port calls and never reimplements | [`packages/daedalus/src/kinds.ts`](../../../../packages/daedalus/src/kinds.ts) for the kinds; the run key is not built |"
+}

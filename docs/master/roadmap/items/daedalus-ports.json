@@ -9,6 +9,9 @@
   "decisions": [
     "EE-392"
   ],
+  "builds": [
+    "daedalus-ports-view"
+  ],
   "scope": "One CLI in place of a node entry per check, an MCP server, an API contract following the SysML v2 API as precedent, and a port to query the architecture graph (which modules realize a view, which checks a decision requires).",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

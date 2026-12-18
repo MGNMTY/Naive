@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "418853eeb7310861",
+  "owner": "F-master",
+  "text": "| 1 | answered | **The definition changes while an instance is live.** The table moves only when the pinned release moves, and a run is read against the table of the release that created it, because its handle names it. A consumer's pin is covered by [`PinnedStillAnswered`](#rules), whose enforcer is **not built**: no check reads which versions other repositories pin, because none can pin Daedalus yet |"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "c82eca29441133e7",
+  "owner": "F-master",
+  "text": "| `daedalus-run-kind` | The run kind has its contract and statechart, the contract machine check reads it, and a frozen test replays each check-run bug path against the real service. **Not built** | F-master |"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "ce28d4dde0a73094",
+  "owner": "F-master",
+  "text": "**Failure path, from `port-contract/removepinned.cfg`.** A capability is added and published, the consumer pins that version, and the capability is then retired under it, so the consumer's next call is refused for something its own pinned contract promises. The rule that a capability goes only once no live pin names it refuses that, and it is the deprecate-before-remove shape [the Interfaces standard](../interfaces/README.md) already models. Its enforcer is not built: no check reads which versions other repositories pin."
+}
