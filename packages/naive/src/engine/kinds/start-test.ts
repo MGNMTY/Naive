@@ -1,5 +1,5 @@
 // Tests the start kind (EE-300, start.ts) over every state, event and actor, against the invariants of the checked
-// model docs/master/models/start/Start.tla with StartFixed.cfg: a filled folder is never claimed (NeverWritesTheirs),
+// model docs/master/C1-the-venture-and-the-13-functions/models/start/Start.tla with StartFixed.cfg: a filled folder is never claimed (NeverWritesTheirs),
 // a claimed folder is not claimed again (OneRunPerFolder), only the run holding the claim finishes or fails it, and
 // the bug path StartClaimOnly.cfg shows (a run takes the lock after another run finished a business there) is now
 // refused by the claim's guard. A run killed by a signal leaves its lock (StartStuck.cfg): the folder is stale, a

@@ -17,13 +17,13 @@
     },
     {
       "kind": "path",
-      "target": "docs/master/models/port-contract/PortContract.tla",
+      "target": "docs/master/daedalus/models/port-contract/PortContract.tla",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/port-contract/handwritten.cfg"
+    "target": "docs/master/daedalus/models/port-contract/handwritten.cfg"
   }
 }

@@ -4,7 +4,7 @@
 //
 //   node packages/naive/src/engine/kinds/document-test.ts
 //
-// The properties are the TLC-checked model's (docs/master/models/plugin-setup/document/Document.tla): LadderHolds,
+// The properties are the TLC-checked model's (docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/Document.tla): LadderHolds,
 // so a rung above the first stands only on an approved rung below, and PublishedNeedsDecision, so a rung is
 // published only with a decided public-commitment decision.
 

@@ -10,8 +10,8 @@ Daedalus is reached today only by naming a file: one entry point per check, nine
 | Layer (MOF) | M2 for the capability table, M1 for the three bindings |
 | Platform (MDA, relative) | The capability table and the resource model are independent of the Effect platform and of Node. The three bindings are the Effect and Node binding |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
-| Verification method | analysis: [check-run](../../models/check-run/README.md) and [port-contract](../../models/port-contract/README.md), TLC 1.7.4, ten configs; inspection by Torian 2026-12-17 22:05Z |
-| Evidence | [CheckRun.tla](../../models/check-run/CheckRun.tla), [PortContract.tla](../../models/port-contract/PortContract.tla), and the state counts in the Models section |
+| Verification method | analysis: [check-run](../models/check-run/README.md) and [port-contract](../models/port-contract/README.md), TLC 1.7.4, ten configs; inspection by Torian 2026-12-17 22:05Z |
+| Evidence | [CheckRun.tla](../models/check-run/CheckRun.tla), [PortContract.tla](../models/port-contract/PortContract.tla), and the state counts in the Models section |
 | Encoded as schema | no |
 | Implemented | no. Nothing in this view exists in `packages/daedalus/src/`: the ports, the capability table, the contract document and the run are not built |
 | Sources | The ports design spec and its architect pass, 2026-12-17, read against [the Interfaces standard](../interfaces/README.md), [the architecture standard](../architecture-standard/README.md), [physical realization ports](../physical-realization-ports/README.md), [the build method in Effect](../../D14-the-build-method-in-effect/README.md) and the two package READMEs it names |
@@ -269,7 +269,7 @@ Trigger: a repository that pins Daedalus asks which modules realize one of its v
 
 Two models, ten configs, ten TLC runs, all executed. The state counts are the holding runs' own.
 
-[check-run](../../models/check-run/README.md) models one long-running check run through any binding and holds in 147 distinct states at depth 9; `nopin.cfg`, `nodurable.cfg`, `nodedup.cfg` and `agentfix.cfg` each break one rule. [port-contract](../../models/port-contract/README.md) models the table, its three bindings, the document and a consumer's pin, and holds in 20 distinct states at depth 6; `handwritten.cfg`, `nogate.cfg`, `writeoverwire.cfg` and `removepinned.cfg` each break one rule. Each model's README gives the counts, the step lengths and what each guard leaves out.
+[check-run](../models/check-run/README.md) models one long-running check run through any binding and holds in 147 distinct states at depth 9; `nopin.cfg`, `nodurable.cfg`, `nodedup.cfg` and `agentfix.cfg` each break one rule. [port-contract](../models/port-contract/README.md) models the table, its three bindings, the document and a consumer's pin, and holds in 20 distinct states at depth 6; `handwritten.cfg`, `nogate.cfg`, `writeoverwire.cfg` and `removepinned.cfg` each break one rule. Each model's README gives the counts, the step lengths and what each guard leaves out.
 
 Each config turns off exactly one guard and exactly one rule breaks, which is the evidence that each rule earns its place instead of following from another. The hand-written shape, the one alternative the architect pass took seriously, breaks in two steps, and that measured result is why the table was chosen over three adapters written by hand.
 
@@ -315,7 +315,7 @@ Each names what fails when the repository disagrees with it.
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | **The definition changes while an instance is live.** The table moves only when the pinned release moves, and a run is read against the table of the release that created it, because its handle names it. A consumer's pin is covered by [`PinnedStillAnswered`](#rules), whose enforcer is **not built**: no check reads which versions other repositories pin, because none can pin Daedalus yet |
-| 2 | answered | **Something it read changes.** Every read is as of a commit, and a run pins its commit when it is created. The head moving under a run is [the pin bug path](../../models/check-run/README.md), walked in the first runtime view |
+| 2 | answered | **Something it read changes.** Every read is as of a commit, and a run pins its commit when it is created. The head moving under a run is [the pin bug path](../models/check-run/README.md), walked in the first runtime view |
 | 3 | answered | **What starts it, and can it start itself.** A run starts from one of the three bindings and nothing else. The kit starts nothing on its own except the health run, which fires from a workflow. A run cannot start a run: no capability's output is another run's input ([effects](#black-box)) |
 | 4 | answered | **An input is missing.** A missing repository, commit, element or run is `NotFound`; a manifest that will not parse is `ParseError` and one that does not fit its schema is `SchemaInvalid`; a missing git, java or gh, or a jar whose checksum is wrong, is `CannotRun`, which is never a verdict ([effects](#black-box)) |
 | 5 | answered | **A person answers late or never.** The one capability that needs a person does not wait: it is refused unless a person asks for it, so nothing is ever in flight awaiting an answer. The server never uses the tasks extension's input-required status, and saying so is part of the contract ([EE-425](../../../decisions/EE-425.json)) |

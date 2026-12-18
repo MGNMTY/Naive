@@ -9,7 +9,7 @@
 //   transition("withdrawn", "draft", "agent", { named: true }) // { to: "undecided" }: copy-<element>-2 is filed
 //   elementStatus({ record, held, decisions })                 // what the business folder says, read as events
 //
-// Six states, after the TLC-checked model (docs/master/models/copy/Copy.tla, CopyFixed.cfg). An element is `missing`
+// Six states, after the TLC-checked model (docs/master/B9-documents-and-snapshots/models/copy/Copy.tla, CopyFixed.cfg). An element is `missing`
 // with no record and no question asked, `held` while an agent's draft of its record waits for a person at the gate,
 // `undecided` while its decision is open or deferred, `decided` once a person answered and `mentura merge` has not
 // written the record, `withdrawn` once a person took the question off the table, and `live` once its record exists.

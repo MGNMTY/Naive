@@ -2,7 +2,7 @@
 //
 //   node packages/naive/src/platform/graph/realizes-test.ts
 //
-// Each case is a step of docs/master/models/realizes/Realizes.tla, run through `propagate` with the real
+// Each case is a step of docs/master/daedalus/models/realizes/Realizes.tla, run through `propagate` with the real
 // EDGE_RULES. The view moves, is deleted or is retired, and a build lands; the module reads what its one edge
 // brings. Two cases are the model's bug paths: goneonly.cfg (a deleted view reads as a node nothing knows, stage
 // absent, and must still orphan the module) and autolink.cfg (the edge never re-pins itself).

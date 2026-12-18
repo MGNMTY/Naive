@@ -8,7 +8,7 @@
       "cfg": "BuildSpec.cfg"
     },
     "args": [
-      "docs/master/models/build-spec",
+      "docs/master/daedalus/models/build-spec",
       "BuildSpec.cfg"
     ],
     "about": "build-spec/BuildSpec.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "BuildSpecNoFreeze.cfg"
     },
     "args": [
-      "docs/master/models/build-spec",
+      "docs/master/daedalus/models/build-spec",
       "BuildSpecNoFreeze.cfg"
     ],
     "about": "build-spec/BuildSpecNoFreeze.cfg is a bug config: TLC must find MergedMeetsSpec broken.",
@@ -39,7 +39,7 @@
       "cfg": "BuildSpecNoVersion.cfg"
     },
     "args": [
-      "docs/master/models/build-spec",
+      "docs/master/daedalus/models/build-spec",
       "BuildSpecNoVersion.cfg"
     ],
     "about": "build-spec/BuildSpecNoVersion.cfg is a bug config: TLC must find MergedMeetsSpec broken.",

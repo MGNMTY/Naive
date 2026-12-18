@@ -31,7 +31,7 @@
   that is already a fixpoint is its own answer (`propagate_of_fixed`).
 
   Not proved: that recomputing one node at a time, in any order, reaches the same answer as recomputing every
-  node each round. `docs/master/models/graph-propagation/Propagate.tla` checks that in TLC over four graphs, one
+  node each round. `docs/master/A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla` checks that in TLC over four graphs, one
   of them a cycle through every node, and the TypeScript recomputes every node each round, which is one of those
   orders. That the TypeScript's rules are of the shape this file assumes is read off `Raise`, not proved.
 

@@ -12,7 +12,7 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/models/check-run/CheckRun.tla",
+      "target": "docs/master/daedalus/models/check-run/CheckRun.tla",
       "root": "repo",
       "expect": "exists"
     }

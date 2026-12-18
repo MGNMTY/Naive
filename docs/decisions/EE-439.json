@@ -20,6 +20,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/readiness/testsprove.cfg"
+    "target": "docs/master/daedalus/models/readiness/testsprove.cfg"
   }
 }

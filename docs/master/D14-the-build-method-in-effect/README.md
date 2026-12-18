@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Effect platform, with the build method's reads of a repository through the GitHub connector |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla) and [`models/health-run/HealthRun.tla`](../models/health-run/HealthRun.tla) and [`models/inherit/Inherit.tla`](../models/inherit/Inherit.tla). Each design config holds and each bug config breaks, as the Runtime views say |
+| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../daedalus/models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../daedalus/models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../daedalus/models/extension/Extension.tla) [`models/realizes/Realizes.tla`](../daedalus/models/realizes/Realizes.tla) and [`models/health-run/HealthRun.tla`](../daedalus/models/health-run/HealthRun.tla) and [`models/inherit/Inherit.tla`](../daedalus/models/inherit/Inherit.tla). Each design config holds and each bug config breaks, as the Runtime views say |
 | Evidence | the four model folders' READMEs |
 | Encoded as schema | no |
 | Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check, and the build kit's testing phase: the canary corpus and the health run (EE-359) |
@@ -38,7 +38,7 @@ The extension SDK's three rows are built (EE-353): the extension definition, the
 | The door's enabled gate | the door's kind check reads the box's installs before it admits an event | built: `enabled` in [`platform/graph/admit.ts`](../../../packages/naive/src/platform/graph/admit.ts) |
 | Structure of the architecture graph | Effect `Graph`, the same one the element graph uses (EE-188), on the machine's node ids | built: `architectureGraph` in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/graph.ts`) |
 | `module`, `check`, `view`, `standard` | derived kinds: pure state rules, plain functions as the machine's are, mirrored in Lean | built: [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/kinds.ts`), mirrored in [`Naive/ArchGraph.lean`](../../../packages/naive/lean/Naive/ArchGraph.lean) |
-| The `realizes` edge | one new row in the machine's edge rules: stale when the view moves past its pin, orphaned when the view is gone; declared only | built: the `realizes` row of `EDGE_RULES` in [`platform/graph/propagate.ts`](../../../packages/naive/src/platform/graph/propagate.ts), proved in [`Graph/Realizes.lean`](../../../packages/naive/lean/Naive/Graph/Realizes.lean) and checked in [models/realizes](../models/realizes/README.md); a view deleted from main reads as absent, so absent orphans as gone does |
+| The `realizes` edge | one new row in the machine's edge rules: stale when the view moves past its pin, orphaned when the view is gone; declared only | built: the `realizes` row of `EDGE_RULES` in [`platform/graph/propagate.ts`](../../../packages/naive/src/platform/graph/propagate.ts), proved in [`Graph/Realizes.lean`](../../../packages/naive/lean/Naive/Graph/Realizes.lean) and checked in [models/realizes](../daedalus/models/realizes/README.md); a view deleted from main reads as absent, so absent orphans as gone does |
 | `module.json` | Effect Schema: what the folder realizes, its zone, and whether its tree is another project's vendored source | the schema is built in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/manifest.ts`); one file per module folder |
 | Reading the tree, git and GitHub | Effect programs (`Effect.fn`) with tagged errors, files through `VentureFs` and GitHub through the connection port | the tree walk and git reads are built in [`packages/daedalus`](../../../packages/daedalus/README.md) (`readRepository`); the GitHub read waits for the connection port |
 | `plan`, `scaffold` and the placement check | Effect programs, run only at entry points (the CLI, MCP, the HTTP API, tests); a long run is an `effect/workflow` | built as CLI entries in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/plan.ts`, `src/placement.ts`) |
@@ -50,7 +50,7 @@ The extension SDK's three rows are built (EE-353): the extension definition, the
 
 ## Runtime view: a pull request adds a folder no view declares
 
-The model is [models/arch-graph](../models/arch-graph/README.md). TLC holds `Truthful` on arch-graph/design.cfg in 54 distinct states, with the check walking every folder.
+The model is [models/arch-graph](../daedalus/models/arch-graph/README.md). TLC holds `Truthful` on arch-graph/design.cfg in 54 distinct states, with the check walking every folder.
 
 ```mermaid
 sequenceDiagram
@@ -74,7 +74,7 @@ sequenceDiagram
 
 ## Runtime view: a build lands and its spec goes
 
-The model is [models/spec-life](../models/spec-life/README.md). TLC holds `Safe` on spec-life/design.cfg in 15 distinct states.
+The model is [models/spec-life](../daedalus/models/spec-life/README.md). TLC holds `Safe` on spec-life/design.cfg in 15 distinct states.
 
 ```mermaid
 sequenceDiagram
@@ -99,7 +99,7 @@ sequenceDiagram
 
 ## Runtime view: a view changes under a built module
 
-The model is [models/realizes](../models/realizes/README.md). TLC holds `Truthful` and `NoFalseAlarm` on realizes/design.cfg in 18 distinct states. Each step reads the module node through its one `realizes` edge to the view node, by the `realizes` row of `EDGE_RULES`.
+The model is [models/realizes](../daedalus/models/realizes/README.md). TLC holds `Truthful` and `NoFalseAlarm` on realizes/design.cfg in 18 distinct states. Each step reads the module node through its one `realizes` edge to the view node, by the `realizes` row of `EDGE_RULES`.
 
 ```mermaid
 sequenceDiagram
@@ -124,7 +124,7 @@ sequenceDiagram
 
 ## Runtime view: the health run proves every check still fires
 
-The model is [models/health-run](../models/health-run/README.md). TLC holds `TypeOK`, `NoFalseHealth` and `OneIssue` on health-run/design.cfg in 230 distinct states. The run is the build kit's [testing phase](../../../packages/daedalus/src/testing/README.md), run from the released kit pinned in [`company/daedalus.json`](../../../company/daedalus.json), never from the branch under test.
+The model is [models/health-run](../daedalus/models/health-run/README.md). TLC holds `TypeOK`, `NoFalseHealth` and `OneIssue` on health-run/design.cfg in 230 distinct states. The run is the build kit's [testing phase](../../../packages/daedalus/src/testing/README.md), run from the released kit pinned in [`company/daedalus.json`](../../../company/daedalus.json), never from the branch under test.
 
 ```mermaid
 sequenceDiagram
@@ -161,7 +161,7 @@ The extension's own runtime view and its two bug configs are in [A5 section 7](.
 
 ## Runtime view: Daedalus releases a rule Naive breaks
 
-Trigger: a Daedalus pull request adds a rule to a check, and Naive's main already breaks that rule. Everything runs in MGNMTY/Naive and GitHub Actions. People: Torian, who reads the new list lines. The rules are in [Daedalus, testing and releases](../daedalus/testing-and-releases/README.md#how-naive-inherits-the-standard) (EE-371), checked by [models/inherit](../models/inherit/README.md). N is the number of views the new rule fails, unknown until the rule exists.
+Trigger: a Daedalus pull request adds a rule to a check, and Naive's main already breaks that rule. Everything runs in MGNMTY/Naive and GitHub Actions. People: Torian, who reads the new list lines. The rules are in [Daedalus, testing and releases](../daedalus/testing-and-releases/README.md#how-naive-inherits-the-standard) (EE-371), checked by [models/inherit](../daedalus/models/inherit/README.md). N is the number of views the new rule fails, unknown until the rule exists.
 
 ```mermaid
 sequenceDiagram
@@ -193,7 +193,7 @@ The kit has no driving port of its own yet: every check is reached by naming its
 
 ### A run keeps the commit it read
 
-A caller asks for a run, is given a durable handle, polls it and reads a verdict, while main moves on. [models/check-run](../models/check-run/README.md) holds that lifecycle.
+A caller asks for a run, is given a durable handle, polls it and reads a verdict, while main moves on. [models/check-run](../daedalus/models/check-run/README.md) holds that lifecycle.
 
 | Config | Result |
 |---|---|
@@ -213,7 +213,7 @@ End state: the verdict names the commit the run read, and no file in the reposit
 
 ### A capability is added and all three bindings gain it
 
-The capability table is the one owner of what the kit can do, and each binding is a rendering of it. [models/port-contract](../models/port-contract/README.md) holds that.
+The capability table is the one owner of what the kit can do, and each binding is a rendering of it. [models/port-contract](../daedalus/models/port-contract/README.md) holds that.
 
 | Config | Result |
 |---|---|
@@ -232,7 +232,7 @@ The capability table is the one owner of what the kit can do, and each binding i
 End state: the table, the three bindings, the committed document and the consumer's pin all name the same set of capabilities.
 ## Runtime view: a rule of the registry is written, promoted and retired
 
-Trigger: an agent declares a new rule of the build kit. The rules and the record shape are in [Daedalus, the rule registry](../daedalus/rule-registry/README.md) (EE-392, EE-429 to EE-436), and the lifecycle is [models/rule-life](../models/rule-life/README.md), whose own README replays each step. People: Torian, who sets every threshold and signs every promotion and every retirement. The registry is not built.
+Trigger: an agent declares a new rule of the build kit. The rules and the record shape are in [Daedalus, the rule registry](../daedalus/rule-registry/README.md) (EE-392, EE-429 to EE-436), and the lifecycle is [models/rule-life](../daedalus/models/rule-life/README.md), whose own README replays each step. People: Torian, who sets every threshold and signs every promotion and every retirement. The registry is not built.
 
 ```mermaid
 sequenceDiagram
@@ -271,7 +271,7 @@ End state: the rule refuses builds only while the registry holds it, a step of t
 
 ## Runtime view: a capability is pulled and proved
 
-Trigger: a design needs a Daedalus capability that does not exist, and later a consumer runs it. The rules are [named first consumer and readiness from real use](../daedalus/consumer-readiness/README.md) ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)), neither built, checked by [models/consumer](../models/consumer/README.md) and [models/readiness](../models/readiness/README.md). People: Torian, who signs the first real finding of each capability.
+Trigger: a design needs a Daedalus capability that does not exist, and later a consumer runs it. The rules are [named first consumer and readiness from real use](../daedalus/consumer-readiness/README.md) ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)), neither built, checked by [models/consumer](../daedalus/models/consumer/README.md) and [models/readiness](../daedalus/models/readiness/README.md). People: Torian, who signs the first real finding of each capability.
 
 ```mermaid
 sequenceDiagram

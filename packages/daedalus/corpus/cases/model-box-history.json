@@ -8,7 +8,7 @@
       "cfg": "Checkpoints-design.cfg"
     },
     "args": [
-      "docs/master/models/box-history",
+      "docs/master/D13-hosted-platform/models/box-history",
       "Checkpoints-design.cfg"
     ],
     "about": "box-history/Checkpoints-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "Checkpoints-noreceipt.cfg"
     },
     "args": [
-      "docs/master/models/box-history",
+      "docs/master/D13-hosted-platform/models/box-history",
       "Checkpoints-noreceipt.cfg"
     ],
     "about": "box-history/Checkpoints-noreceipt.cfg breaks PassMeansUntampered, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "Checkpoints-inside.cfg"
     },
     "args": [
-      "docs/master/models/box-history",
+      "docs/master/D13-hosted-platform/models/box-history",
       "Checkpoints-inside.cfg"
     ],
     "about": "box-history/Checkpoints-inside.cfg breaks PassMeansUntampered, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "Bitemporal-design.cfg"
     },
     "args": [
-      "docs/master/models/box-history",
+      "docs/master/D13-hosted-platform/models/box-history",
       "Bitemporal-design.cfg"
     ],
     "about": "box-history/Bitemporal-design.cfg holds, as its README says.",
@@ -70,7 +70,7 @@
       "cfg": "Bitemporal-inplace.cfg"
     },
     "args": [
-      "docs/master/models/box-history",
+      "docs/master/D13-hosted-platform/models/box-history",
       "Bitemporal-inplace.cfg"
     ],
     "about": "box-history/Bitemporal-inplace.cfg breaks PastAnswersStable, as its README says.",
@@ -86,7 +86,7 @@
       "cfg": "Bitemporal-callertime.cfg"
     },
     "args": [
-      "docs/master/models/box-history",
+      "docs/master/D13-hosted-platform/models/box-history",
       "Bitemporal-callertime.cfg"
     ],
     "about": "box-history/Bitemporal-callertime.cfg breaks PastAnswersStable, as its README says.",

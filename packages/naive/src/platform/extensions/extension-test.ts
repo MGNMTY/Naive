@@ -1,6 +1,6 @@
 // Acceptance tests of the extension SDK (EE-353, A5 section 6): Extension.make decodes a definition and refuses a bad
 // one, each of rules E1 to E4 breaks on a broken copy, and the nomigrate bug path of
-// docs/master/models/extension (5 steps) is replayed against the code: an upgrade that drops a state with no
+// docs/master/daedalus/models/extension (5 steps) is replayed against the code: an upgrade that drops a state with no
 // migration leaves a node in a state its kind no longer knows, and E4 refuses that version.
 //
 //   node packages/naive/src/platform/extensions/extension-test.ts

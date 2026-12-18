@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/models/port-contract/README.md",
-  "anchor": "29786c8a6fef0941",
-  "owner": "F-master",
-  "text": "- `AddCapability` and `Publish`: not built. No capability table and no contract document exist, so nothing renders a binding from either."
-}

@@ -10,6 +10,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/check-run/agentfix.cfg"
+    "target": "docs/master/daedalus/models/check-run/agentfix.cfg"
   }
 }

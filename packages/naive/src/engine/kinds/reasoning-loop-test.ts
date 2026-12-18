@@ -1,5 +1,5 @@
 // Tests the reasoning-loop kind (reasoning-loop.ts): the table of Naive's own agent loop on the venture graph's one
-// machine. The reference is the TLC-checked model docs/master/models/workflows-as-effect/Reason.tla, whose four
+// machine. The reference is the TLC-checked model docs/master/D3-models-and-ai/models/workflows-as-effect/Reason.tla, whose four
 // invariants each have a case here: DoneMeansValid (a loop is done only with an output that passed its schema),
 // WithinBudget (no model call past the budget), EveryRefusalIsSeen (the answer the router gave is the answer the
 // model is told, which ReasonDrop.cfg breaks in three moves) and NoCallAfterEnd (no end while a call is pending).

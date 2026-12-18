@@ -13,7 +13,7 @@
 // history (`--ref <old commit> --plan HEAD`). `--mermaid` prints the state chart, coloured by state, and with `--since`
 // the items whose state changed since a ref, regressions first. `--plan-chart` prints docs/reference/ROADMAP.md, the
 // plan without states, and `--check` fails when the committed file differs. `--check-plan` checks a change to the plan
-// against its base (EE-360, docs/master/models/roadmap-plan): a build record the change adds is listed by an item, no
+// against its base (EE-360, docs/master/daedalus/models/roadmap-plan): a build record the change adds is listed by an item, no
 // listed build is unlisted, an item removed has its followers rewired, and every change to intent is cited.
 // `--claims` adds who holds which build now (D11, "Claims: one agent per build"), read from GitHub by packages/daedalus/scripts/claims.ts.
 //
@@ -289,7 +289,7 @@ function intent(i: Item, before: ReadonlySet<string>): string {
 }
 
 /**
- * What a change to the plan breaks, pure (EE-360, docs/master/models/roadmap-plan). `added` holds the build records the
+ * What a change to the plan breaks, pure (EE-360, docs/master/daedalus/models/roadmap-plan). `added` holds the build records the
  * change adds. Rules: an added build record is listed by an item (NoListCheck); a build listed at the base is listed at
  * the head (DropBuilds); an item whose intent changed has a new agreed_by, and an item added or removed, or a phase
  * changed, gives plan.json a new agreed_by (Uncited). What an item comes after is compared as the order between the

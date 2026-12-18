@@ -614,7 +614,7 @@ export type WriteContext = {
  */
 export const writeRecordEffect = (ctx: WriteContext): Effect.Effect<Answer, NaiveError, VentureServices> =>
   // A key write holds the identity lock from its re-read of the keys until it has written (the Lock guard of
-  // docs/master/models/identity/SigningKey.tla): two people revoking each other's last key never both pass.
+  // docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla): two people revoking each other's last key never both pass.
   ctx.r.record === "signing-key" && !ctx.remote
     ? Effect.scoped(Effect.andThen(lockFile(ventureFile(ctx.dir, IDENTITY_LOCK)), writeRecordInner(ctx)))
     : writeRecordInner(ctx);
@@ -880,7 +880,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   if (r.record === "decision-record" && !remote) {
     // The bytes the admission decides from are the write's base, unless the caller names the version it read: the
     // write below compares under the record's lock, so a decision a door or another write changed in between is
-    // refused and nothing is written over it (docs/master/models/decision-merge/DecisionRace.tla, Routers).
+    // refused and nothing is written over it (docs/master/B6-decisions/models/decision-merge/DecisionRace.tla, Routers).
     const storedText = (yield* fs.exists(ventureFile(dir, file))) ? yield* fs.readText(ventureFile(dir, file)) : null;
     const stored = storedText === null ? null : yield* Effect.try({ try: () => JSON.parse(storedText) as DecisionRecord, catch: (cause) => new ParseError({ path: file, cause }) });
     const current = storedText === null ? null : blobSha(storedText);
