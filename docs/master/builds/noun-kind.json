@@ -77,7 +77,13 @@
       "packages/naive/src/engine/kinds/noun-test.ts",
       "docs/master/B17-nouns-definitions-and-metrics/kinds/noun.json",
       "docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla",
-      "docs/master/B17-nouns-definitions-and-metrics/models/noun/*.cfg"
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/agentadmits.cfg",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/design.cfg",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/noengine.cfg",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/norepoint.cfg",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/reopencited.cfg",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/retirekeepsuses.cfg",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/todaygate.cfg"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
   }
