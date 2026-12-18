@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-port-contract-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "port-contract",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/models/port-contract",
+      "design.cfg"
+    ],
+    "about": "port-contract/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-port-contract-handwritten",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "port-contract",
+      "cfg": "handwritten.cfg"
+    },
+    "args": [
+      "docs/master/models/port-contract",
+      "handwritten.cfg"
+    ],
+    "about": "port-contract/handwritten.cfg lets a binding keep its own list, and NoDriftedBinding breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoDriftedBinding"
+  },
+  {
+    "id": "model-port-contract-nogate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "port-contract",
+      "cfg": "nogate.cfg"
+    },
+    "args": [
+      "docs/master/models/port-contract",
+      "nogate.cfg"
+    ],
+    "about": "port-contract/nogate.cfg publishes the document in a later change, and ContractMatches breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks ContractMatches"
+  },
+  {
+    "id": "model-port-contract-writeoverwire",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "port-contract",
+      "cfg": "writeoverwire.cfg"
+    },
+    "args": [
+      "docs/master/models/port-contract",
+      "writeoverwire.cfg"
+    ],
+    "about": "port-contract/writeoverwire.cfg offers the write over the wire, and WriteNeverOverTheWire breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks WriteNeverOverTheWire"
+  },
+  {
+    "id": "model-port-contract-removepinned",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "port-contract",
+      "cfg": "removepinned.cfg"
+    },
+    "args": [
+      "docs/master/models/port-contract",
+      "removepinned.cfg"
+    ],
+    "about": "port-contract/removepinned.cfg retires a pinned capability, and PinnedStillAnswered breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PinnedStillAnswered"
+  }
+]

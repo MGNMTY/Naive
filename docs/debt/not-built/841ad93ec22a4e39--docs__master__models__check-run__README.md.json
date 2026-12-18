@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/models/check-run/README.md",
+  "anchor": "841ad93ec22a4e39",
+  "owner": "F-master",
+  "text": "- `Finish` against the commit the run pinned: [`checkPlacement` in placement.ts](../../../../packages/daedalus/src/placement.ts#L174-L176) reads the working folder it is given and names no commit, so the pin `VerdictPinned` asks for is not built."
+}

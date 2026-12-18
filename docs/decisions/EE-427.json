@@ -1,0 +1,15 @@
+{
+  "id": "EE-427",
+  "date": "2026-12-18",
+  "decision": "The person flag on the one writing capability, which lowers a shrink-only list, is optional and not required. It buys a readable message in the terminal and nothing more. The record of who lowered a list is the git author of the commit that carries the line, which the required checks and the independent verifier already read. No signed act, and no identity model, is added to the kit.",
+  "why": "The lowered line reaches main only through a commit a person authored and a verifier passed, so the strongest attribution the repository can offer is already there. A name typed on a command line is weaker than that and pretending otherwise would be dishonest. Reusing Naive's signing would give the kit an identity model it does not otherwise need. The rule that matters is that no agent's act writes at all, and that holds by absence: the writing capability is not rendered as a tool or a route. Torian verified the ports design spec on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ), taking every one of its recommendations except the word for the ports themselves. Torian settled the flag as optional in that message.",
+  "status": "in-force",
+  "related": [
+    "EE-347",
+    "EE-339"
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/models/check-run/agentfix.cfg"
+  }
+}

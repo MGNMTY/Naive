@@ -1,0 +1,25 @@
+{
+  "id": "EE-426",
+  "date": "2026-12-18",
+  "decision": "A run is a stateful node kind on the architecture graph, daedalus:run, with the statechart of the check-run model: queued, running, passed, failed, cannot-run and cancelled, the last four terminal. Its handle is stored under the kit's own folder in .git. It is the first node kind of the architecture graph that is not derived from edges.",
+  "why": "The architecture standard says every stateful thing is a node of a node kind with its own statechart, and the rule is not conditional. A run is the ports' only stateful thing, and a run that is not on the graph cannot be counted, queried or watched, and is invisible to the subsystem detection the candidate checks propose. Adding a kind is a kind-contract change a person agrees, so this decision is that agreement. Torian verified the ports design spec on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ), taking every one of its recommendations except the word for the ports themselves.",
+  "status": "in-force",
+  "related": [
+    "EE-405",
+    "EE-348",
+    "EE-305"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/check-run/CheckRun.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run kept as a transient handle with no kind contract and no statechart, so no graph query, coverage count or watch can see it. The contract machine check and the graph coverage count decide it once the contract exists, which is the daedalus-run-kind build.",
+    "owner": "F-master"
+  }
+}

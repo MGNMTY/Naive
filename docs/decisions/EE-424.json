@@ -1,0 +1,29 @@
+{
+  "id": "EE-424",
+  "date": "2026-12-18",
+  "decision": "One capability table owns what the kit can do, and the three driving ports are renderings of it: the command line, the Model Context Protocol server and the HTTP interface each read the same table, and the OpenAPI document and the tool list are both generated from it. The table is pure data and the two renderers are pure functions. Daedalus is the pilot for Effect's own command-line and HTTP interface modules, which are part of the pinned effect package, because a schema-first definition satisfies the contract rule by construction where a hand-built document satisfies it only by a check.",
+  "why": "Three adapters written by hand against the check modules keep three copies of what the kit can do and nothing holds them equal: port-contract's handwritten.cfg breaks NoDriftedBinding in two steps, as soon as one binding keeps its own list. Writing the OpenAPI document by hand first and generating the servers from it fails on the run, the one resource with real behavior, whose statechart and authority rule OpenAPI cannot hold. Torian verified the ports design spec on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ), taking every one of its recommendations except the word for the ports themselves.",
+  "status": "in-force",
+  "related": [
+    "EE-125",
+    "EE-355"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/driving-ports/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/port-contract/PortContract.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/models/port-contract/handwritten.cfg"
+  }
+}

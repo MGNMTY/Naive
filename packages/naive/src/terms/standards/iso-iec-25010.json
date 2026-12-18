@@ -17,7 +17,8 @@
     ],
     "views": [
       "B12-authority-and-threat-model",
-      "daedalus/aspects-and-registry"
+      "daedalus/aspects-and-registry",
+      "daedalus/driving-ports"
     ]
   },
   "gaps": [],
