@@ -71,6 +71,8 @@ export const Plan = Schema.Struct({
   phases: Schema.Array(Phase),
   /** The person's message or EE id that agreed the set of items; an item added or removed changes it. */
   agreed_by: Schema.String,
+  /** Decisions a person agreed to without reading them, until a message or EE id answers (roadmap-index build). */
+  owed_reads: Schema.optionalKey(Schema.Array(Schema.Struct({ decision: Schema.String, what: Schema.String, answered_by: Schema.optionalKey(Schema.String) }))),
 });
 export type Plan = typeof Plan.Type;
 
