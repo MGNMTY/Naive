@@ -1,0 +1,30 @@
+{
+  "id": "EE-438",
+  "date": "2026-12-18",
+  "decision": "The readiness ladder has seven rungs, derived on every read and never stored: unasked, asked, specified, built, canaried, released, proven. The rung is the last gate the capability passes, so the ladder is ordered by construction and a rung never skips the ones below it. It is not nine rungs mapped one for one onto the technology readiness levels, because the repository holds six distinguishable fact sets above unasked and three of nine rungs would be decided by judgment rather than derived. The ladder publishes its correspondence to the master roadmap's readiness levels (EE-418) instead: specified is level 3 designed, built is level 4 which the plan does not name, canaried is the plan's level 5 built, released is level 6, and proven is level 7 used by a named consumer. Level 9 dogfooded is no rung of one capability: it says of a whole release that every capability it carries is at proven.",
+  "why": "An ordered ladder whose level is the last gate passed is what the technology readiness levels are for, and ISO 16290's own rule is that a level has conditions to be met rather than a score. Nine rungs would have claimed an assessment the repository cannot derive. The master roadmap already states phase exit rows as readiness levels 1 to 9, so the two scales must read the same facts; the mapping table in the view is the whole of it, and the Daedalus phase 1 exit row asks for more than the rung, namely a counted use from a consumer other than this repository. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-418",
+    "EE-437"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/readiness/Readiness.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A rung read from a stored field rather than derived, a ladder whose rung can skip the one below it, or an exit row of docs/master/roadmap/plan.json that names a readiness level this ladder's mapping does not give it. The capability kind's acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

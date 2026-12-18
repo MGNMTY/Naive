@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "6434a2c54ff64c16",
+  "owner": "F-master",
+  "text": "5. **The use record and the readiness rule.** The record written through the router by whichever pipeline ran the capability, with `from` from `kitRun`, and the rung in the register. It comes after build 2, because until the pin moves every run reads as a branch run. Not built, roadmap item `daedalus-rule-registry`."
+}
