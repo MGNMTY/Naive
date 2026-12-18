@@ -1,0 +1,25 @@
+{
+  "id": "EE-420",
+  "date": "2026-12-18",
+  "decision": "The core reaches bundled extensions only through a port. The extension SDK in packages/naive/src/platform/extensions declares a Bundled service (the bundled extensions and their released versions); every core reader, first the extension install check (rules E1 to E4), asks for it. The composition root provides it: the build kit's own entry, packages/daedalus/scripts/check-extensions.ts, and tests provide a layer holding Daedalus. packages/naive/src/engine/extensions.ts, which imports the kit from the core, is deleted, and a test fails on any import of packages/daedalus from packages/naive.",
+  "why": "A5 rule 3 says the core never imports an extension, and EE-353 says the product never imports the build kit, yet packages/naive/src/engine/extensions.ts imports DAEDALUS from packages/daedalus to list the bundle. Turning the call around with a port (the lower layer offers a hook, the higher one registers, as AGENTS.md prescribes for a wrong-way import) keeps the rule without moving the check. Torian told another thread on 2026-12-18 at 02:34Z to take its recommendations on everything open (message cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM); this was its recommendation, agreed without his reading it.",
+  "status": "in-force",
+  "related": [
+    "EE-353",
+    "EE-359",
+    "EE-125"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/A5-sdks-and-variation-points/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A file under packages/naive that imports packages/daedalus, or a core reader of the bundled extensions that does not ask for the Bundled service. The core-kit-port build's acceptance test replaces this judgment when it merges.",
+    "owner": "F-master"
+  }
+}
