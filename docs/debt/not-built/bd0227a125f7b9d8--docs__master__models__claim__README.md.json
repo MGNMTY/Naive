@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/models/claim/README.md",
-  "anchor": "bd0227a125f7b9d8",
-  "owner": "F-ship",
-  "text": "- `Merge` is the merge queue running the preflight. Today the preflight derives a build's readiness here, [`readiness` in packages/daedalus/scripts/preflight.ts](../../../../packages/daedalus/scripts/preflight.ts#L255-L276), and the claim check (`GUARD`) is one more gate it will add; that gate is not built."
-}

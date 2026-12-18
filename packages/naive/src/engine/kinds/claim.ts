@@ -13,7 +13,7 @@
 //
 // The rules an agent meets before it holds a claim (`refuseTake`), the ones for letting it go (`mayRelease`) and the
 // merge check the preflight runs (`claimGate`) are pure and live here too, so the model's two invariants are tested on
-// plain values: NeverStolen (docs/master/models/claim/noatomic.cfg) and NoOverlap (noguard.cfg).
+// plain values: NeverStolen (docs/master/daedalus/models/claim/noatomic.cfg) and NoOverlap (noguard.cfg).
 //
 
 import { Schema } from "effect";

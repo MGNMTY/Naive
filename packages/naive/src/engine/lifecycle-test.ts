@@ -93,7 +93,7 @@ writeFileSync(join(dir, "decisions/forged.decision.json"), JSON.stringify({ id: 
   provenance: { drafted_by: { kind: "person", id: "maya" }, approved_by: "maya", approved_at: "2026-11-29T00:00:00Z", phase: "platform" } }));
 const forged = spawnSync("node", [join(repo, "packages/naive/src/engine/decisions.ts"), dir], { encoding: "utf8" });
 expect("a decision approved in a phase the venture was never in still fails", forged.status === 1 && /approved in platform, a phase the venture has not reached/.test(forged.stdout + forged.stderr), forged.stderr + forged.stdout);
-// The phase model's bug (docs/master/models/phase/Phase.tla): a change decided while the business stood in one phase
+// The phase model's bug (docs/master/C1-the-venture-and-the-13-functions/models/phase/Phase.tla): a change decided while the business stood in one phase
 // lands after another change has moved it. Here the business stands in beachhead, and an advance read back in
 // discovery (so to validation) arrives late. Before the fix it moved the business back to validation, logged as an
 // advance, with no recycle decision. changePhase now takes the phase its caller read and refuses when it moved.
@@ -113,7 +113,7 @@ expect("a corrupt recycle decision fails with ParseError and leaves the phase", 
 rmSync(join(dir, "decisions/recycle-corrupt.decision.json"));
 writeFileSync(vPath, vBefore);
 
-// The race .naive/phase.lock closes (Phase.cfg's bug path in docs/master/models/phase/): two changes read the same
+// The race .naive/phase.lock closes (Phase.cfg's bug path in docs/master/C1-the-venture-and-the-13-functions/models/phase/): two changes read the same
 // phase, both pass `fresh`, and both land. Here both read validation: a advances to beachhead, b recycles to discovery.
 // The interleaving is forced: a's first write after its read of venture.json waits until b has touched the file system,
 // and b starts only once a has read. Before the lock both landed; with it, b waits for a and is refused by `fresh`.

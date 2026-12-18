@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
-| Verification method | analysis: TLA+ models in [`models/record-types/`](../models/record-types/Acts.tla). TLC finds no error on the four design configs (Commitment 24, Program 21, Document 24 and Register 18 distinct states). Each anyone config breaks AgentNeverMoves (section 5) |
-| Evidence | [`kinds/`](kinds/), one build contract per kind; [`models/record-types/`](../models/record-types/Acts.tla) |
+| Verification method | analysis: TLA+ models in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). TLC finds no error on the four design configs (Commitment 24, Program 21, Document 24 and Register 18 distinct states). Each anyone config breaks AgentNeverMoves (section 5) |
+| Evidence | [`kinds/`](kinds/), one build contract per kind; [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 9 2. The contract each process group should have; 9 3. Runtime view: a quote becomes an order (3.5.3 then 3.5.4) |
@@ -107,7 +107,7 @@ A quote and a sales order each compute two values in code: a line amount is the 
 
 ## 5. The four lifecycles, checked
 
-The models are in [`models/record-types/`](../models/record-types/). Each one holds one lifecycle's table, copied row by row from the transitions blocks of its kinds' schemas, and instances [`Acts.tla`](../models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 4 says. The `anyone` config is the code today.
+The models are in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each one holds one lifecycle's table, copied row by row from the transitions blocks of its kinds' schemas, and instances [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 4 says. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|

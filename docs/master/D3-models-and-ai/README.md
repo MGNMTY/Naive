@@ -50,7 +50,7 @@ Not built: the Model port's audience check and the filtering of tool replies at 
 
 ### 2d. Runtime view: one generate step runs Naive's reasoning loop
 
-The `reasoning-loop` kind is one run of the loop over one step. Its build contract is [`kinds/reasoning-loop.json`](kinds/reasoning-loop.json), and its model is [`models/workflows-as-effect/Reason.tla`](../models/workflows-as-effect/Reason.tla). `Reason.cfg` holds `DoneMeansValid`, `WithinBudget`, `EveryRefusalIsSeen` and `NoCallAfterEnd` (119 distinct states).
+The `reasoning-loop` kind is one run of the loop over one step. Its build contract is [`kinds/reasoning-loop.json`](kinds/reasoning-loop.json), and its model is [`models/workflows-as-effect/Reason.tla`](models/workflows-as-effect/Reason.tla). `Reason.cfg` holds `DoneMeansValid`, `WithinBudget`, `EveryRefusalIsSeen` and `NoCallAfterEnd` (119 distinct states).
 
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|

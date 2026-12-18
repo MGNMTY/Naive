@@ -133,7 +133,7 @@ expect("only a founder reopens a one-way door", !notFounder.ok && /only a founde
 const founder = reopen(v, "north-star", { by: "Torian", override: true, why: "We never shipped it" });
 expect("a founder with the override reopens a one-way door", founder.ok && json(D).status === "open", founder);
 
-// --- 5b. Rollback after a reopen: the failure paths TLC found (docs/master/models/decision-merge/Decision.tla) ---
+// --- 5b. Rollback after a reopen: the failure paths TLC found (docs/master/B6-decisions/models/decision-merge/Decision.tla) ---
 
 // WithdrawnAbsorbing: decide, reopen, withdraw, then roll back to the decided version. A withdrawn question stays withdrawn.
 const PR = "strategy/goals/decisions/pricing.decision.json";

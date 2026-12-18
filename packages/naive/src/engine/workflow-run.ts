@@ -33,7 +33,7 @@
 // skipped for a person, as it was, because the shipped workflows are written to be run again once the person has
 // acted, and because a waiting run records no run line, so the workflow is still due and `naive loop` would start it
 // again. Waiting by default waits on the workflow-run node kind, which is what would let `naive due` and `naive loop`
-// tell a waiting run from one that never ran (docs/master/models/workflows-as-effect, PR 2; not built).
+// tell a waiting run from one that never ran (docs/master/D3-models-and-ai/models/workflows-as-effect, PR 2; not built).
 //
 // The steps of a parallel group (`group` in the workflow's definition, packages/naive/src/engine/workflow-group.ts)
 // run at once, with Effect's own concurrency, and the step after the group starts only when every step of the group
@@ -68,7 +68,7 @@
 // (.naive/durable-runs/workflows-<key>.lock, claimRun in packages/naive/src/core/effect/durable.ts) before it opens
 // the run and lets it go when it is done with it: recorded, waiting on a person, or failed. A second process, a
 // person's naive workflow run beside a loop tick say, is refused at once rather than queued, and a claim whose
-// process died is taken by the next one (docs/master/models/workflow-run/WorkflowRun.tla, ConcurrentClaimed.cfg).
+// process died is taken by the next one (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla, ConcurrentClaimed.cfg).
 
 import { spawnSync } from "node:child_process";
 import { Effect } from "effect";
@@ -170,7 +170,7 @@ export const stepEffect = Effect.fn("stepEffect")(function* (dir: string, flow: 
   // The run's folder has to exist before the harness writes its result. runEngineStep calls this program
   // directly, so the folder is made here and not only in runStep.
   yield* fs.makeDirectory(join(dir, ".naive", "runs", run));
-  // Evidence first on resume (docs/master/models/workflow-run/WorkflowRun.tla): a run id is new for every run, so a
+  // Evidence first on resume (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla): a run id is new for every run, so a
   // result file already under this run is from this step's attempt before a crash. The agent finished and wrote
   // it, so the step is settled from that file and the log, and the agent is not started again.
   const before = yield* readResult(file);
@@ -386,7 +386,7 @@ export async function runWorkflow(dir: string, key: string, { role, harness = en
       // no activity across a process and a run that waits for a person is picked up in a new one: the first start
       // written is the one every later pass reads (stepBegan), so a step run again after a crash, or after the run
       // waited, keeps its first start and its first attempt's writes count as its evidence
-      // (docs/master/models/workflow-run/WorkflowRun.tla).
+      // (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla).
       const began = yield* stepBegan(dir, "workflows", held, s.id, now().toISOString());
       if (s.calls) {
         return yield* Effect.promise(() => step(`step/${s.id}`, () => callChild(dir, s, run, { role: actor, harness, engine, log })));

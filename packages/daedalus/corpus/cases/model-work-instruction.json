@@ -8,7 +8,7 @@
       "cfg": "WorkInstruction-design.cfg"
     },
     "args": [
-      "docs/master/models/work-instruction",
+      "docs/master/B15-programs/models/work-instruction",
       "WorkInstruction-design.cfg"
     ],
     "about": "work-instruction/WorkInstruction-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "WorkInstruction-nopin.cfg"
     },
     "args": [
-      "docs/master/models/work-instruction",
+      "docs/master/B15-programs/models/work-instruction",
       "WorkInstruction-nopin.cfg"
     ],
     "about": "work-instruction/WorkInstruction-nopin.cfg breaks OneTextPerRun, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "WorkInstruction-agentapproves.cfg"
     },
     "args": [
-      "docs/master/models/work-instruction",
+      "docs/master/B15-programs/models/work-instruction",
       "WorkInstruction-agentapproves.cfg"
     ],
     "about": "work-instruction/WorkInstruction-agentapproves.cfg breaks OnlyAPersonApproves, as its README says.",

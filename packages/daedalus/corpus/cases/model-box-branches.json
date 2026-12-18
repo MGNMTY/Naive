@@ -8,7 +8,7 @@
       "cfg": "Branches-design.cfg"
     },
     "args": [
-      "docs/master/models/box-branches",
+      "docs/master/A1-the-box-and-its-zones/models/box-branches",
       "Branches-design.cfg"
     ],
     "about": "box-branches/Branches-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "Branches-merge.cfg"
     },
     "args": [
-      "docs/master/models/box-branches",
+      "docs/master/A1-the-box-and-its-zones/models/box-branches",
       "Branches-merge.cfg"
     ],
     "about": "box-branches/Branches-merge.cfg breaks EveryActPassedTheBoxDoor, as its README says.",

@@ -8,7 +8,7 @@
       "cfg": "MechanismBinding-design.cfg"
     },
     "args": [
-      "docs/master/models/mechanism-binding",
+      "docs/master/B2-the-element-contract-icom/models/mechanism-binding",
       "MechanismBinding-design.cfg"
     ],
     "about": "mechanism-binding/MechanismBinding-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "MechanismBinding-nodoorcheck.cfg"
     },
     "args": [
-      "docs/master/models/mechanism-binding",
+      "docs/master/B2-the-element-contract-icom/models/mechanism-binding",
       "MechanismBinding-nodoorcheck.cfg"
     ],
     "about": "mechanism-binding/MechanismBinding-nodoorcheck.cfg breaks NoActWithoutHolding, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "MechanismBinding-anyholder.cfg"
     },
     "args": [
-      "docs/master/models/mechanism-binding",
+      "docs/master/B2-the-element-contract-icom/models/mechanism-binding",
       "MechanismBinding-anyholder.cfg"
     ],
     "about": "mechanism-binding/MechanismBinding-anyholder.cfg breaks OnlyAPersonDecides, as its README says.",

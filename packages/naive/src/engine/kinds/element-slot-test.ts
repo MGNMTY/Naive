@@ -1,6 +1,6 @@
 // The element slot kind (EE-302, B1): a proposal never lands over a choice, only a person declares, clears or
 // confirms, a proof verifies only a declared value below level 1, and a proof that stops holding never takes back a
-// person's confirmation. Each guard here is one the TLC model (docs/master/models/element-slot) breaks without.
+// person's confirmation. Each guard here is one the TLC model (docs/master/B1-levels-0-to-6/models/element-slot) breaks without.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { kindProblems, kinds } from "../../platform/graph/machine.ts";

@@ -1,5 +1,5 @@
 // Tests the role kind (EE-300, role.ts) over every status, event and actor, against the invariants of the checked
-// model docs/master/models/plugin-setup/role/Role.tla: only a person makes a role durable (DurableNeedsPerson),
+// model docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role/Role.tla: only a person makes a role durable (DurableNeedsPerson),
 // retired is absorbing (RetiredStays), and an agent's promote, retire or drop is refused rather than held. Then the
 // door, roleAdmission, on writes of a business's role record.
 //

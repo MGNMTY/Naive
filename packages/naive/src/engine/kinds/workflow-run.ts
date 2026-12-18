@@ -16,7 +16,7 @@
 // A parallel step group is steps as data (`group` in function-workflow.schema.json, read by
 // packages/naive/src/engine/workflow-group.ts): the steps of one group run side by side, and the step after them
 // starts only when every one of them has settled, which is the `group-joined` guard on `step-start`. That guard is
-// the join, and the model's JoinHolds (docs/master/models/workflows-as-effect/RunPlus.tla).
+// the join, and the model's JoinHolds (docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla).
 //
 // A step may call another workflow (`calls` in function-workflow.schema.json): the child is a run node of its own,
 // and the parent waits on its end state. `child-started` and `child-ended` are the runner's, one child to a step
