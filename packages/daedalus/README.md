@@ -65,6 +65,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 
 ## Not built
 
+- The kit has no driving port of its own: each check is reached by naming its file, there is no `daedalus` command, no Model Context Protocol server and no HTTP interface. [Daedalus's driving ports](../../docs/master/daedalus/driving-ports/README.md) designs all three, and the stack rule has to take one home per package before any of them can be built (EE-422).
 - No view node carries a version yet, so the `realizes` edge's stale state does not fire for a module.
 - The views do not yet declare their modules in a form the code reads, so `declared`, a module that a view asks for and that has no folder yet, does not arise from the repository. The kind handles it.
 - The view, check and standard kinds have their rules, and no reader yet turns a view's header, a test step or a catalog record into their facts.

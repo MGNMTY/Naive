@@ -1,0 +1,16 @@
+{
+  "id": "EE-422",
+  "date": "2026-12-18",
+  "decision": "The stack rule takes one home per package, not one home for the repository. HOME in packages/daedalus/scripts/stack-rules.ts becomes a list, packages/daedalus/src/ports joins it, and that folder gets its own layer C line in packages/daedalus/scripts/layers.json. The ports are not built until both changes land.",
+  "why": "The stack rule today hardcodes one home, packages/naive/src/interfaces, so every file tagged harness outside it fails unless the shrink-only list names it. A command line, a Model Context Protocol server and an HTTP interface in packages/daedalus are harness files, so the ports cannot be built as the repository stands. The rule's intent is that a plug-in has one home, not that the repository has one plug-in. Putting the ports under Naive's interfaces instead would end Daedalus as a package a release can ship on its own, and tagging them business would be a lie no check can catch. Torian verified the ports design spec on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ), taking every one of its recommendations except the word for the ports themselves.",
+  "status": "in-force",
+  "related": [
+    "EE-355",
+    "EE-359",
+    "EE-368"
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/scripts/stack-rules.ts"
+  }
+}

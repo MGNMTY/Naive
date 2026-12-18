@@ -1,0 +1,15 @@
+{
+  "id": "EE-428",
+  "date": "2026-12-18",
+  "decision": "The HTTP driving port serves one checkout per process, named self in every path, and binds the loopback address with no flag to widen it. A registry of checkouts and a bind address are not built and are not planned. A consumer repository in CI reaches the kit by installing the pinned release and running it there, which is what the pin already means.",
+  "why": "The path shape of the precedent is kept, so a registry later needs no breaking change, and no consumer needs one now. A bind flag with no authentication would turn a build kit into an unauthenticated service, and a bind flag with worker tokens would build an identity model for a consumer that does not exist. The pin is the distribution mechanism, not the socket. Torian verified the ports design spec on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ), taking every one of its recommendations except the word for the ports themselves.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An HTTP port that takes a bind address, or a second repository id in a path with no capability behind it. The canary case that would refuse a bind address other than the loopback one, and the contract comparison that would refuse the extra path, are not built.",
+    "owner": "F-master"
+  }
+}
