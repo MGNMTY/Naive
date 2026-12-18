@@ -1,0 +1,7 @@
+{
+  "build": "roadmap-coverage",
+  "agent": "cursor:2026-12-18-2",
+  "harness": "cursor",
+  "branch": "claude/open-build-roadmap-coverage",
+  "claimed_at": "2026-12-18T10:30:08.366Z"
+}
