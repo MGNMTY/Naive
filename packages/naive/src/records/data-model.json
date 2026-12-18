@@ -7745,6 +7745,10 @@
       "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/checks/context-budgets.json",
+      "reason": "The files over their context budget (AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB) with their sizes in bytes, a list that may only shrink, read by packages/daedalus/src/checks/check-context-budgets.ts (EE-416); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/checks/gap-table.json",
       "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },

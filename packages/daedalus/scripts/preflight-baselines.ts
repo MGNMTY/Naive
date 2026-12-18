@@ -43,6 +43,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/standard/coverage.json", "packages/daedalus/src/standard/coverage.ts"),
   b("packages/daedalus/src/checks/contact-details.json", "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
   b("packages/daedalus/src/checks/decision-enforcers.json", "packages/daedalus/src/checks/check-decisions.ts"),
+  b("packages/daedalus/src/checks/context-budgets.json", "packages/daedalus/src/checks/check-context-budgets.ts", [{ paths: "AGENTS.md" }, { paths: "**/SKILL.md" }]),
   b("packages/daedalus/src/checks/design-docs.json", "packages/daedalus/src/checks/check-design-docs.ts"),
   b("packages/daedalus/src/checks/effect-foundation.json", "packages/daedalus/src/checks/check-effect-foundation.ts"),
   b("packages/daedalus/src/checks/gap-table.json", "packages/daedalus/src/checks/check-gap-table.ts"),
