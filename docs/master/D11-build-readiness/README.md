@@ -300,7 +300,7 @@ flowchart LR
 
 The preflight runs on `pull_request`, so the author sees the state early; on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes; a code path needs a line in the five-step entry of one of them.
 
-The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue itself and `preflight` as a required check are ruleset settings Torian turns on (Torian 2026-12-15 14:52Z: both together).
+The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue and `preflight` as a required check are settings of the ruleset on main, which Torian turned on on 2026-12-18: squash, up to 5 pull requests a group, no wait, every entry must pass, a 60-minute timeout, with the same four required checks.
 
 Without a queue, a required check passes on a head built against an older main and keeps its green after main moves, which is the bug below.
 
@@ -335,8 +335,6 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 3. A business's own software builds (APQC 8.x) do not get this kind now; the IT function's re-derivation takes it up (13:14Z).
 4. The preflight runs in a GitHub merge queue (`merge_group`); this view is a gate table (13:32Z).
 5. `verified by` counts only with an EE id or a message id that a check resolves; docs pull requests that change a view's status lines are not exempt (20:56Z, EE-342).
-
-Not built: the merge queue and `preflight` as a required check.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 
