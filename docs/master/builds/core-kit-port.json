@@ -1,0 +1,53 @@
+{
+  "id": "core-kit-port",
+  "realizes": [
+    "A1"
+  ],
+  "five_step": "2026-12-18-core-kit-port",
+  "decisions": [
+    "EE-420"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Context.ts",
+      "repos/effect/packages/effect/src/Layer.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-420",
+        "case": "bundle(extensions, released) provides exactly those as the Bundled service; with no layer the bundle is empty, so the product runs with no extension",
+        "test": "packages/daedalus/scripts/core-kit-port-test.ts"
+      },
+      {
+        "source": "EE-420",
+        "case": "the build kit's daedalusBundle provides Daedalus with no released version",
+        "test": "packages/daedalus/scripts/core-kit-port-test.ts"
+      },
+      {
+        "source": "EE-353",
+        "case": "checkExtensions reads the bundle in scope through Bundled, so a broken extension provided by a layer is reported and Daedalus passes",
+        "test": "packages/daedalus/scripts/core-kit-port-test.ts"
+      },
+      {
+        "source": "EE-353",
+        "case": "no file under packages/naive imports packages/daedalus, and packages/naive/src/engine/extensions.ts is deleted",
+        "test": "packages/daedalus/scripts/core-kit-port-test.ts"
+      },
+      {
+        "source": "EE-420",
+        "case": "test.ts runs packages/daedalus/scripts/check-extensions.ts (the kit's entry, which provides Daedalus) where it ran the core's extension-install-check.ts",
+        "test": "test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/core-kit-port-test.ts"
+    ],
+    "skeleton": "f9cef13c41d55a421e863a2fa1d731925b002177",
+    "frozen": [
+      "packages/daedalus/scripts/core-kit-port-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  }
+}
