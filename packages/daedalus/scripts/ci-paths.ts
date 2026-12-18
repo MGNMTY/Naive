@@ -40,11 +40,11 @@ const GENERATED = new Set([
 ]);
 
 /** A file the docs job can check, so the suite does not have to. Generated pages the suite renders from
- *  code, and the site, are not in this set. */
+ *  code, and the site, are not in this set. The pages under docs/reference/ are not committed at all (EE-361), so
+ *  none is ever in a change. */
 export function isDocsPath(path: string): boolean {
   const file = path.replace(/^\.\//, "");
   if (file.startsWith("company/site/")) return false;
-  if (file.startsWith("docs/reference/")) return false;
   if (GENERATED.has(file)) return false;
   if (DOCS_TOOLING.includes(file)) return true;
   if (file.startsWith("docs/")) return true;

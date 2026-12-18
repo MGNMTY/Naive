@@ -16,19 +16,6 @@
     }
   },
   {
-    "id": "daedalus:rule-map",
-    "file": "packages/naive/src/checks/rule-map.ts",
-    "about": "docs/reference/RULE_MAP.md matches every rule the code, the Lean proofs and the TLA+ models state.",
-    "run": {
-      "_tag": "command",
-      "argv": [
-        "node",
-        "packages/naive/src/checks/rule-map.ts",
-        "--check"
-      ]
-    }
-  },
-  {
     "id": "daedalus:docs-claims",
     "file": "packages/daedalus/src/checks/check-docs-claims.ts",
     "about": "Every path, command, route and link a doc names exists, and pinned claims still hash as confirmed.",

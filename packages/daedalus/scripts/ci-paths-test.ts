@@ -22,7 +22,6 @@ t("a decision record is docs", isDocsPath("docs/decisions/EE-300.json"));
 t("the debt ledger is docs", isDocsPath("docs/debt/not-built/abc.json"));
 t("a view of the master design is docs", isDocsPath("docs/master/D11-build-readiness/README.md"));
 t("a readme is docs", isDocsPath("packages/naive/src/engine/README.md"));
-t("the generated routes page is not docs", !isDocsPath("docs/reference/ROUTES.md"));
 t("the site is not docs", !isDocsPath("company/site/content/marketing/index.mdx"));
 
 const docsOnlyFiles = [

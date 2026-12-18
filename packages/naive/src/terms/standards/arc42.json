@@ -16,7 +16,8 @@
       "B2-the-element-contract-icom",
       "B6-decisions",
       "D12-roadmap-state",
-      "D2-element-and-record-type-modules-in-effect"
+      "D2-element-and-record-type-modules-in-effect",
+      "daedalus/driving-ports"
     ]
   },
   "gaps": [],

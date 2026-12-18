@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "e865f85e686bf2a8",
+  "owner": "F-master",
+  "text": "| Authority | Every capability carries an actor, `anyone` or `person`. Exactly one is `person`: lowering a shrink-only list. The server and the HTTP bindings do not render a `person` capability at all, so an agent cannot reach it, be refused it, or argue about it | **None from Naive.** With no record store there is no gate, no reach rule and no provenance line. The authority is the file system's and git's: a write needs a writable checkout and a merge needs a person | the table's actor column, not built; the rule is `OnlyPersonWrites` |"
+}

@@ -93,13 +93,13 @@ test("claims 17: the preflight check reads the head commit against the claim's b
     claims: [read(claim("b1", "claude:s1"), { pull: "open" }), read(claim("b2", "hermes:r1"), { pull: "open" })],
     branches: {
       "claude/b1": { paths: ["scripts/a.ts"], commits: ["c1"] },
-      "hermes/b2": { paths: ["scripts/a.ts", "docs/reference/RULE_MAP.md"], commits: ["h1"] },
+      "hermes/b2": { paths: ["scripts/a.ts", "doc-claims.lock.json"], commits: ["h1"] },
     },
     history: { c1: [{ sha: "c1", claims: ["b1 claude:s1"] }], h1: [{ sha: "h1", claims: ["b2 hermes:r1"] }] },
   };
-  const mine = await run(start, claimCheck(["b1"], ["scripts/b.ts", "docs/reference/RULE_MAP.md"], "c1", false, at(1000)));
+  const mine = await run(start, claimCheck(["b1"], ["scripts/b.ts", "doc-claims.lock.json"], "c1", false, at(1000)));
   assert.ok(Exit.isSuccess(mine));
-  assert.deepEqual(mine.value, [], "RULE_MAP is a shared output, never overlap");
+  assert.deepEqual(mine.value, [], "the claims lock is a shared output, never overlap");
   const overlap = await run(start, claimCheck(["b1"], ["scripts/a.ts"], "c1", false, at(1000)));
   assert.ok(Exit.isSuccess(overlap));
   assert.deepEqual(overlap.value, ["path scripts/a.ts is also changed by build b2, claimed by hermes:r1"]);

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "7f0d1f2122045ef8",
+  "owner": "F-master",
+  "text": "| Implemented | partly: the `roadmap-item` kind, the plan in `docs/master/roadmap/`, and `packages/daedalus/scripts/roadmap-state.ts` with its preflight plan check and plan chart; a phase as a node on the machine is not built, and the master roadmap (products, exit rows, the derived order, coverage and its index, EE-418) is not built |"
+}

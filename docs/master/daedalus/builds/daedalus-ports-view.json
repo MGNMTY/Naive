@@ -1,0 +1,16 @@
+{
+  "id": "daedalus-ports-view",
+  "realizes": ["D14"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-392"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "6daf4ecab551ab5e50cb034b2a05566d9f44aabb",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ"
+  }
+}
