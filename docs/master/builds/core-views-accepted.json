@@ -1,0 +1,20 @@
+{
+  "id": "core-views-accepted",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-360"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "b525ea7e0dce4497f03945a08c196d77787d05cb",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  }
+}

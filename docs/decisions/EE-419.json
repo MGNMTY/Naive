@@ -1,0 +1,55 @@
+{
+  "id": "EE-419",
+  "date": "2026-12-18",
+  "decision": "The six core views (the box and its zones with the hosted platform, authority and the threat model, programs, the element contract with the element and record-type modules, the business folder, and Decisions) are accepted as complete views on Claude's recommendation, not on Torian's reading. Each core-view roadmap item records his message as its acceptance, so the items finish and phases 1 to 4 can start. Like EE-418, this acceptance is flagged for his read: the master roadmap index lists the six views under what waits on a person to read until he answers.",
+  "why": "Torian told another thread on 2026-12-18 at 02:34Z to take its recommendations on everything open (message cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM), and that thread recommended accepting the six core views so their items stop blocking phases 1 to 4. He has not read the views. Recording the acceptance as unread keeps the roadmap honest: the items read done, and his read stays owed and visible rather than lost.",
+  "status": "in-force",
+  "related": [
+    "EE-418",
+    "EE-360",
+    "EE-405"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/core-view-1-box-and-zones.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/core-view-2-authority.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/core-view-3-programs.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/core-view-4-element-contract.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/core-view-5-business-folder.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/core-view-6-decisions.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A core view's acceptance treated as Torian's reading, or the master roadmap index leaving the six views out of what waits on a person to read once it is built (master-roadmap item).",
+    "owner": "F-master"
+  }
+}
