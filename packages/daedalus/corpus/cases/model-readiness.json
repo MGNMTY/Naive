@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/readiness",
+      "docs/master/daedalus/models/readiness",
       "design.cfg"
     ],
     "about": "readiness/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "testsprove.cfg"
     },
     "args": [
-      "docs/master/models/readiness",
+      "docs/master/daedalus/models/readiness",
       "testsprove.cfg"
     ],
     "about": "readiness/testsprove.cfg counts the kit's own corpus run as use, and TestsRankLower breaks, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "branchrun.cfg"
     },
     "args": [
-      "docs/master/models/readiness",
+      "docs/master/daedalus/models/readiness",
       "branchrun.cfg"
     ],
     "about": "readiness/branchrun.cfg counts a run from the branch under test, and ProvenFromPinnedRelease breaks, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "noaccept.cfg"
     },
     "args": [
-      "docs/master/models/readiness",
+      "docs/master/daedalus/models/readiness",
       "noaccept.cfg"
     ],
     "about": "readiness/noaccept.cfg lifts a capability to proven with nobody's signature on the finding, and ProvenNeedsPerson breaks, as its README says.",

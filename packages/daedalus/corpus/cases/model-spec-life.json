@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/spec-life",
+      "docs/master/daedalus/models/spec-life",
       "design.cfg"
     ],
     "about": "spec-life/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "latecleanup.cfg"
     },
     "args": [
-      "docs/master/models/spec-life",
+      "docs/master/daedalus/models/spec-life",
       "latecleanup.cfg"
     ],
     "about": "spec-life/latecleanup.cfg is a bug config: TLC must find Safe broken.",
@@ -39,7 +39,7 @@
       "cfg": "nopin.cfg"
     },
     "args": [
-      "docs/master/models/spec-life",
+      "docs/master/daedalus/models/spec-life",
       "nopin.cfg"
     ],
     "about": "spec-life/nopin.cfg is a bug config: TLC must find Safe broken.",

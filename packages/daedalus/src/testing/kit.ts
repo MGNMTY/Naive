@@ -1,5 +1,5 @@
 // Which Daedalus check runs from the released kit, and which from the branch under test (EE-371,
-// docs/master/models/inherit). A check that judges this repository's tree comes from the release
+// docs/master/daedalus/models/inherit). A check that judges this repository's tree comes from the release
 // company/daedalus.json pins: a check run from the branch is a rule on main the moment it merges, so a release that
 // adds a rule main already breaks turns every open pull request red with no change of its own. That is the model's
 // latest.cfg, which breaks CIGreen in one step. A new rule enters through the upgrade pull request, which moves the
@@ -46,8 +46,8 @@ export const CHECKS: Readonly<Record<KitCheck, KitRule>> = {
   canary: {
     script: "packages/daedalus/src/testing/cli.ts",
     argv: ["canary"],
-    since: "0.2.0",
-    why: "the coverage rule reads the corpus beside the kit against the tree under test, so a kit before 0.2.0 reads each model added since it as a gap",
+    since: "0.3.0",
+    why: "a kit before 0.3.0 reads every model from one docs/master/models folder, which the split into the views (EE-361) removed, so it cannot list the tree's models at all",
   },
 };
 

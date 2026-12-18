@@ -33,7 +33,7 @@ The many ways this is communicated, and its edge cases, get a section of their o
 
 ### Model check
 
-[`ImportRequest.tla`](../models/import-request/ImportRequest.tla), run with TLC 1.8.0 on 2026-12-16 (`-deadlock`, because the end state with every record made has no next step).
+[`ImportRequest.tla`](models/import-request/ImportRequest.tla), run with TLC 1.8.0 on 2026-12-16 (`-deadlock`, because the end state with every record made has no next step).
 
 | Config | Result | Rule |
 |---|---|---|
@@ -108,7 +108,7 @@ Built or not: the router, the prerequisites lock, decision cards and the run eve
 
 ## When the owner or the contract changes under an open request
 
-- A request names only the record type, and the door resolves its owner each time the request moves, never once at raise time. When T8 moves the owner, the migration act ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)) resolves every open request for that type again, so a request never waits on an element that may no longer write the record (model [OwnerMigration](../models/owner-migration/OwnerMigration.tla), `RequestToOwner`).
+- A request names only the record type, and the door resolves its owner each time the request moves, never once at raise time. When T8 moves the owner, the migration act ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)) resolves every open request for that type again, so a request never waits on an element that may no longer write the record (model [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla), `RequestToOwner`).
 - A request whose importers no longer declare the input, because a contract change removed it, closes with that reason. A contract change is versioned like every other definition ([B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5)), and a run pinned to the old contract keeps its import until it ends.
 
 Built or not: resolving a request's owner again and closing a request whose input was removed are not built.
@@ -117,8 +117,8 @@ Built or not: resolving a request's owner again and closing a request whose inpu
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
 
-1. A request for a person-only record becomes a decision card, which is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The waiting run races its own deadline (EE-338), so the wait shows in the run event stream.
-2. A request keeps the list of imports waiting on it, and is withdrawn ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)) when the last of them ends. A request whose owner's run ends before writing the record goes back to requested, with the reason, and stays in the stream.
+1. A request for a person-only record becomes a decision card, which is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The waiting run races its own deadline (EE-338), so the wait shows in the run event stream.
+2. A request keeps the list of imports waiting on it, and is withdrawn ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)) when the last of them ends. A request whose owner's run ends before writing the record goes back to requested, with the reason, and stays in the stream.
 
 ## Gap table
 
@@ -126,17 +126,17 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | the door resolves the owner again when the owner moves, and a request whose input was removed closes ([When the owner or the contract changes](#when-the-owner-or-the-contract-changes-under-an-open-request), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)) |
-| 2 | answered | The prerequisites lock checks requirements when the owner starts (EE-217; model [ImportRequest](../models/import-request/ImportRequest.tla) `NoLock.cfg`, `ProducedWhenReady`); the produced record's later changes reach its readers through `basedOn` ([B15](../B15-programs/README.md) 8.2). |
+| 1 | answered | the door resolves the owner again when the owner moves, and a request whose input was removed closes ([When the owner or the contract changes](#when-the-owner-or-the-contract-changes-under-an-open-request), model [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla)) |
+| 2 | answered | The prerequisites lock checks requirements when the owner starts (EE-217; model [ImportRequest](models/import-request/ImportRequest.tla) `NoLock.cfg`, `ProducedWhenReady`); the produced record's later changes reach its readers through `basedOn` ([B15](../B15-programs/README.md) 8.2). |
 | 3 | answered | [Bullets 3 and 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z) (a failed import raises one request naming the record type); the static requirement-cycle check (bullet 7; `Cycle.cfg`) stops a request chain from feeding itself. |
 | 4 | answered | The whole view: `RecordMissing`, one request, a request for each missing requirement, escalation to a need when nothing owns or writes the type ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
-| 6 | answered | Bullet 4 (a second import of the same missing record joins the request); model [ImportRequest](../models/import-request/ImportRequest.tla) (`OneRequest`, `NoDedupe.cfg`). |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
+| 6 | answered | Bullet 4 (a second import of the same missing record joins the request); model [ImportRequest](models/import-request/ImportRequest.tla) (`OneRequest`, `NoDedupe.cfg`). |
 | 7 | answered | Bullet 6 (a person-only record comes only from that person; `PersonOnlyPerson`); the owner's write passes the door and gate ([B12](../B12-authority-and-threat-model/README.md) section 3); the static cycle check (bullet 7). |
 | 8 | answered | The static cycle check makes every blocker chain finite (bullet 7); the owner's run carries a budget ([B15](../B15-programs/README.md) 8.4 rule 7) and each wait on a worker races a deadline ([D1](../D1-the-levels-in-effect/README.md), EE-338). |
 | 9 | open | "The many ways this is communicated, and its edge cases, get a section of their own (not written)", so how a request reaches a person or an outside party, and what of it leaves the box, is not designed. The fix is not built: it follows the decision of 2026-12-15 on what may leave the box (outside services are audiences on the visibility ladder), written into [B12](../B12-authority-and-threat-model/README.md) by its own pull request. |
 | 10 | answered | One request per missing record ([bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), `OneRequest`); one owner per record type (T5), so two owners never race to produce it. |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | [Bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z) (the door resolves the owner from T5 and T8, no element names another function); bullet 6 (a person-only record is the person's, never an agent's); bullet 9 (the handling is code). |
 
 ## Gap table for the `request` kind
@@ -146,16 +146,16 @@ The request record type ([`request.schema.json`](../../../packages/naive/src/rec
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | A request names only the record type it wants, and its owner is read from the data model when the request is read, so an owner change needs no rewrite ([When the owner or the contract changes](#when-the-owner-or-the-contract-changes-under-an-open-request)) |
-| 2 | answered | The raising activity judges its cell again on every run, and its exit check reads the requests afresh ([B16 5.2](../B16-plans-verbs-and-requirements/README.md#52-worked-example-111-assess-the-external-environment), model [ObligationRequest](../models/failure-modes-1-1-1/ObligationRequest.tla)) |
+| 2 | answered | The raising activity judges its cell again on every run, and its exit check reads the requests afresh ([B16 5.2](../B16-plans-verbs-and-requirements/README.md#52-worked-example-111-assess-the-external-environment), model [ObligationRequest](../B16-plans-verbs-and-requirements/models/failure-modes-1-1-1/ObligationRequest.tla)) |
 | 3 | answered | A worker task of the activity whose judge found a named obligation or infringement raises it; nothing raises a request by itself ([B16 5.2](../B16-plans-verbs-and-requirements/README.md#52-worked-example-111-assess-the-external-environment)) |
 | 4 | answered | A request with no owner for its record type escalates into a need ([bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), [B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
 | 5 | answered | Only a person answers a request, so it is a person wait ([Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)) |
-| 6 | answered | A request's id is its file name, so the same request raised twice is one record written twice; model [ImportRequest](../models/import-request/ImportRequest.tla) (`OneRequest`) |
+| 6 | answered | A request's id is its file name, so the same request raised twice is one record written twice; model [ImportRequest](models/import-request/ImportRequest.tla) (`OneRequest`) |
 | 7 | answered | A worker writes the words and a person approves or rejects them, so a wrong request is refused by the person who answers it (the shared request lifecycle in [`lifecycles.json`](../../../packages/naive/src/records/lifecycles.json)) |
 | 8 | answered | It is raised inside a run, under the run's tries ([B16 5.1](../B16-plans-verbs-and-requirements/README.md#51-template-failure-modes-every-element-inherits) T4) and budget (T5) |
 | 9 | not applicable | A request record stays in the box; how a request reaches someone outside is this view's row 9 |
 | 10 | answered | One record per id, and the door orders writes to one record ([bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), `OneRequest`) |
-| 11 | answered | A person withdraws it, an absorbing state ([Waits and endings](#waits-and-endings) rule 2, model [Retire](../models/retire/Retire.tla)) |
+| 11 | answered | A person withdraws it, an absorbing state ([Waits and endings](#waits-and-endings) rule 2, model [Retire](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | Anyone asks, including any function's agent (EE-345); only a person approves, rejects or withdraws ([`lifecycles.json`](../../../packages/naive/src/records/lifecycles.json)) |
 
 ## Folded out of this view

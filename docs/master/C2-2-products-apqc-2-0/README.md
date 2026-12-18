@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
-| Verification method | analysis: the Bug model in [`models/bug/`](../models/bug/Bug.tla) and the Register model in [`models/record-types/`](../models/record-types/Register.tla). TLC finds no error on Bug-design.cfg and Register-design.cfg, and each anyone config breaks AgentNeverMoves (Build contracts) |
+| Verification method | analysis: the Bug model in [`models/bug/`](models/bug/Bug.tla) and the Register model in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla). TLC finds no error on Bug-design.cfg and Register-design.cfg, and each anyone config breaks AgentNeverMoves (Build contracts) |
 | Evidence | contracts/products-contracts.md; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
@@ -54,12 +54,12 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
-| [Bug](../models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
-| [Register](../models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+| [Bug](models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
+| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 

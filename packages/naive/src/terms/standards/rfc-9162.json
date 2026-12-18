@@ -14,7 +14,7 @@
     "record_types": [],
     "views": [
       "D13-hosted-platform",
-      "models/box-history"
+      "D13-hosted-platform/models/box-history"
     ]
   },
   "gaps": [],

@@ -2,7 +2,7 @@
 // Publishing used to stop at the manifest: a person approved, the manifest said live, and nothing went anywhere. A
 // channel now names a deploy target in governance/publication-policy.json, and publishing hands the decided bytes to
 // this port, then asks it what the host serves, and only an exact sha256 match is live (LiveIsServed, the TLC-checked
-// model docs/master/models/publish/Publish.tla).
+// model docs/master/B9-documents-and-snapshots/models/publish/Publish.tla).
 //
 //   { "adapter": "folder", "path": "../site-root", "file": "index.md" }
 //       Writes the bytes into a folder a web server, a bucket mount or a pages checkout serves. The path is relative

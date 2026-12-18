@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/models/claim/README.md",
-  "anchor": "a1e488e2776402ea",
-  "owner": "F-ship",
-  "text": "- `TakeClaim` is the push of `refs/claims/<build>`. With `ATOMIC` it is git's create-only ref update; the claim command that does it is not built."
-}

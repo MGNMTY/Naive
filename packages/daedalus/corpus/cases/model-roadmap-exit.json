@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-exit",
+      "docs/master/daedalus/models/roadmap-exit",
       "design.cfg"
     ],
     "about": "roadmap-exit/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "no-exit-check.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-exit",
+      "docs/master/daedalus/models/roadmap-exit",
       "no-exit-check.cfg"
     ],
     "about": "roadmap-exit/no-exit-check.cfg leaves a guard out, and ExitHolds breaks, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "stored-rank.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-exit",
+      "docs/master/daedalus/models/roadmap-exit",
       "stored-rank.cfg"
     ],
     "about": "roadmap-exit/stored-rank.cfg leaves a guard out, and RankFresh breaks, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "unsigned-pin.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-exit",
+      "docs/master/daedalus/models/roadmap-exit",
       "unsigned-pin.cfg"
     ],
     "about": "roadmap-exit/unsigned-pin.cfg leaves a guard out, and PinSigned breaks, as its README says.",

@@ -1,0 +1,158 @@
+// Every model sits beside the view it checks (EE-361): the acceptance test of build record zones-split-models. It
+// holds the move itself, not what a model says. One folder held every TLA+ and Lean model, so nothing but a reader's
+// own path said which view a model belonged to. Each model now sits in its view's folder, or in the build method's
+// partition when it models a part of the build method, and every reader finds a model by walking the tree instead of
+// reading a root path.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+const root = new URL("../../../..", import.meta.url).pathname;
+const MASTER = "docs/master";
+const WAS = `${MASTER}/models`;
+
+/** Every model this move places: its folder name, and the folder under docs/master it now sits in. */
+export const PLACED: readonly (readonly [string, string])[] = [
+  ["activity", "B15-programs"],
+  ["ai-share", "B9-documents-and-snapshots"],
+  ["arch-graph", "daedalus"],
+  ["argument", "B6-decisions"],
+  ["authority", "B12-authority-and-threat-model"],
+  ["box-branches", "A1-the-box-and-its-zones"],
+  ["box-erasure", "D13-hosted-platform"],
+  ["box-history", "D13-hosted-platform"],
+  ["box-import", "D13-hosted-platform"],
+  ["box-lifecycle", "D13-hosted-platform"],
+  ["box-messages", "B12-authority-and-threat-model"],
+  ["box-upcasters", "B1-levels-0-to-6"],
+  ["bug", "C2-2-products-apqc-2-0"],
+  ["build", "daedalus"],
+  ["build-spec", "daedalus"],
+  ["channel-kinds", "C5-channels-activities-conversations-identity-and-con"],
+  ["channels", "C5-channels-activities-conversations-identity-and-con"],
+  ["claim", "daedalus"],
+  ["consumer", "daedalus"],
+  ["copy", "B9-documents-and-snapshots"],
+  ["customer-interactions", "B17-nouns-definitions-and-metrics"],
+  ["deadletter", "D1-the-levels-in-effect"],
+  ["decision", "B6-decisions"],
+  ["decision-merge", "B6-decisions"],
+  ["derive", "B4-output-types-and-derivation"],
+  ["disclosure", "C2-11-risk-and-compliance-apqc-11-0"],
+  ["door-entity", "D4-durability-cluster-and-workers"],
+  ["durable-run", "D4-durability-cluster-and-workers"],
+  ["element-slot", "B1-levels-0-to-6"],
+  ["engagement", "C3-relationships-stakeholder-profiles-and-the-engagem"],
+  ["extension", "daedalus"],
+  ["failure-modes-1-1-1", "B16-plans-verbs-and-requirements"],
+  ["goal", "C2-1-strategy-apqc-1-0"],
+  ["graph-propagation", "A1-the-box-and-its-zones"],
+  ["health-run", "daedalus"],
+  ["hosted-worker", "D4-durability-cluster-and-workers"],
+  ["idea-slot", "B5-needs-amendments-and-the-membership-test"],
+  ["identity", "B12-authority-and-threat-model"],
+  ["import-request", "B8-inputs-import-fail-request"],
+  ["inherit", "daedalus"],
+  ["keys", "B12-authority-and-threat-model"],
+  ["loop", "B15-programs"],
+  ["master-record", "B7-ownership-and-master-records"],
+  ["mechanism-binding", "B2-the-element-contract-icom"],
+  ["meetings", "C4-meetings-and-scheduling"],
+  ["metering", "B11-outcomes-and-cost-metering"],
+  ["metric", "B17-nouns-definitions-and-metrics"],
+  ["need", "B5-needs-amendments-and-the-membership-test"],
+  ["noun", "B17-nouns-definitions-and-metrics"],
+  ["operators", "B14-operators"],
+  ["owner-migration", "B7-ownership-and-master-records"],
+  ["person-wait", "B15-programs"],
+  ["phase", "C1-the-venture-and-the-13-functions"],
+  ["placement", "B3-theorems-t1-to-t8"],
+  ["plan", "B16-plans-verbs-and-requirements"],
+  ["plugin-setup", "C5-channels-activities-conversations-identity-and-con"],
+  ["prereq-lock", "B7-ownership-and-master-records"],
+  ["publish", "B9-documents-and-snapshots"],
+  ["realizes", "daedalus"],
+  ["readiness", "daedalus"],
+  ["recipe", "B15-programs"],
+  ["recommendation", "daedalus"],
+  ["record-types", "D2-element-and-record-type-modules-in-effect"],
+  ["relationship", "C3-relationships-stakeholder-profiles-and-the-engagem"],
+  ["retire", "B15-programs"],
+  ["roadmap", "daedalus"],
+  ["roadmap-exit", "daedalus"],
+  ["roadmap-plan", "daedalus"],
+  ["rule-life", "daedalus"],
+  ["run-lifecycle", "B15-programs"],
+  ["scope", "D1-the-levels-in-effect"],
+  ["snapshot", "B9-documents-and-snapshots"],
+  ["spec-life", "daedalus"],
+  ["staffing", "D4-durability-cluster-and-workers"],
+  ["staleness", "B15-programs"],
+  ["start", "C1-the-venture-and-the-13-functions"],
+  ["support-case", "C2-6-customer-service-apqc-6-0"],
+  ["system-of-record", "A3-the-outside-boundary-roles-system-of-record-capabi"],
+  ["target-gap", "B11-outcomes-and-cost-metering"],
+  ["team-seat", "D4-durability-cluster-and-workers"],
+  ["trigger-cycle", "B15-programs"],
+  ["vendor-fact", "daedalus"],
+  ["version-pin", "B1-levels-0-to-6"],
+  ["webapp", "D10-the-web-app"],
+  ["wiring", "B10-wiring-hand-off-and-resource-lifetime"],
+  ["work-instruction", "B15-programs"],
+  ["workflow-run", "B15-programs"],
+  ["workflows-as-effect", "D3-models-and-ai"],
+];
+
+/** The files that read the models, each of which must find them by walking the tree. */
+const READERS: readonly string[] = [
+  "packages/naive/src/checks/rule-map.ts",
+  "packages/daedalus/src/checks/check-design-docs-models.ts",
+  "packages/daedalus/src/testing/aspects-corpus-test.ts",
+  "packages/daedalus/scripts/tla.ts",
+];
+
+/** Every folder directly under a `models` folder of docs/master: how a reader finds a model. */
+export function modelFolders(): string[] {
+  const out: string[] = [];
+  for (const view of readdirSync(join(root, MASTER), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+    const models = join(root, MASTER, view.name, "models");
+    if (!existsSync(models)) continue;
+    for (const e of readdirSync(models, { withFileTypes: true })) if (e.isDirectory()) out.push(`${MASTER}/${view.name}/models/${e.name}`);
+  }
+  return out.sort();
+}
+
+test("no model is left in the one models folder", () => {
+  assert.equal(existsSync(join(root, WAS)), false, `${WAS}/ still holds models; each one belongs beside the view it checks`);
+});
+
+test("every model sits in its view's folder, or in the build method's partition", () => {
+  const missing = PLACED.filter(([model, view]) => !existsSync(join(root, MASTER, view, "models", model))).map(([model, view]) => `${MASTER}/${view}/models/${model}`);
+  assert.deepEqual(missing, [], "not where this build places it");
+});
+
+test("the models a reader walking the tree finds are exactly the models this build places", () => {
+  const placed = PLACED.map(([model, view]) => `${MASTER}/${view}/models/${model}`).sort();
+  assert.deepEqual(modelFolders(), placed);
+});
+
+test("no reader holds a path under the one models folder", () => {
+  const stale = READERS.filter((file) => readFileSync(join(root, file), "utf8").includes(`${WAS}/`));
+  assert.deepEqual(stale, [], `each reader walks ${MASTER} for a models folder instead of reading one root path`);
+});
+
+test("every model case of the kit's corpus runs the folder its model now sits in", () => {
+  const dir = join(root, "packages/daedalus/corpus/cases");
+  const wrong: string[] = [];
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+    const cases = JSON.parse(readFileSync(join(dir, file), "utf8")) as { id: string; source: { _tag: string; model?: string }; args?: string[] }[];
+    for (const c of cases) {
+      if (c.source._tag !== "model" || c.args === undefined) continue;
+      const placed = PLACED.find(([model]) => model === c.source.model);
+      const want = placed === undefined ? null : `${MASTER}/${placed[1]}/models/${placed[0]}`;
+      if (c.args[0] !== want) wrong.push(`${file}: ${c.id} runs ${c.args[0]}, not ${want}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});

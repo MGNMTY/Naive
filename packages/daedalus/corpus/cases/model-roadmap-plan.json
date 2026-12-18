@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "design.cfg"
     ],
     "about": "roadmap-plan/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "no-rewire.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "no-rewire.cfg"
     ],
     "about": "roadmap-plan/no-rewire.cfg leaves a guard out, and OrderKept breaks, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "drop-builds.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "drop-builds.cfg"
     ],
     "about": "roadmap-plan/drop-builds.cfg leaves a guard out, and NoOrphanBuild breaks, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "no-list-check.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "no-list-check.cfg"
     ],
     "about": "roadmap-plan/no-list-check.cfg leaves a guard out, and NoOrphanBuild breaks, as its README says.",
@@ -71,7 +71,7 @@
       "cfg": "cycle-allowed.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "cycle-allowed.cfg"
     ],
     "about": "roadmap-plan/cycle-allowed.cfg leaves a guard out, and NoCycle breaks, as its README says.",
@@ -87,7 +87,7 @@
       "cfg": "follow-standing.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "follow-standing.cfg"
     ],
     "about": "roadmap-plan/follow-standing.cfg leaves a guard out, and NothingFollowsStanding breaks, as its README says.",
@@ -103,7 +103,7 @@
       "cfg": "gate-ignored.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "gate-ignored.cfg"
     ],
     "about": "roadmap-plan/gate-ignored.cfg leaves a guard out, and PersonGateHolds breaks, as its README says.",
@@ -119,7 +119,7 @@
       "cfg": "vacuous-done.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "vacuous-done.cfg"
     ],
     "about": "roadmap-plan/vacuous-done.cfg leaves a guard out, and DoneMeansShown breaks, as its README says.",
@@ -135,7 +135,7 @@
       "cfg": "uncited.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "uncited.cfg"
     ],
     "about": "roadmap-plan/uncited.cfg leaves a guard out, and AllCited breaks, as its README says.",
@@ -151,7 +151,7 @@
       "cfg": "accept-unanswered.cfg"
     },
     "args": [
-      "docs/master/models/roadmap-plan",
+      "docs/master/daedalus/models/roadmap-plan",
       "accept-unanswered.cfg"
     ],
     "about": "roadmap-plan/accept-unanswered.cfg counts an acceptance still asked as given, and DoneMeansShown breaks, as its README says.",

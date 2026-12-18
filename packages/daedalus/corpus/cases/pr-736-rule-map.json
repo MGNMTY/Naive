@@ -18,11 +18,11 @@
     "about": "A new TLA+ model added without regenerating docs/reference/RULE_MAP.md leaves the map stale.",
     "edits": [
       {
-        "write": "docs/master/models/canary-case/Canary.tla",
+        "write": "docs/master/daedalus/models/canary-case/Canary.tla",
         "text": "---- MODULE Canary ----\nVARIABLES x\nInit == x = 0\nNext == x' = x\nSafe == x = 0\n====\n"
       },
       {
-        "write": "docs/master/models/canary-case/design.cfg",
+        "write": "docs/master/daedalus/models/canary-case/design.cfg",
         "text": "INIT Init\nNEXT Next\nINVARIANT Safe\n"
       }
     ],

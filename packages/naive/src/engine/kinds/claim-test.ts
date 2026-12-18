@@ -1,5 +1,5 @@
 // The claim kind and its pure rules (D11, "Claims: one agent per build"). Build spec d11-claims, tests 1 to 13,
-// written before the bodies. Tests 6 and 7 replay the TLC bug paths in docs/master/models/claim/ on plain values.
+// written before the bodies. Tests 6 and 7 replay the TLC bug paths in docs/master/daedalus/models/claim/ on plain values.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../platform/graph/machine.ts";

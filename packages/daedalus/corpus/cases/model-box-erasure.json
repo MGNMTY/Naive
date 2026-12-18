@@ -8,7 +8,7 @@
       "cfg": "Erasure-design.cfg"
     },
     "args": [
-      "docs/master/models/box-erasure",
+      "docs/master/D13-hosted-platform/models/box-erasure",
       "Erasure-design.cfg"
     ],
     "about": "box-erasure/Erasure-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "Erasure-plain.cfg"
     },
     "args": [
-      "docs/master/models/box-erasure",
+      "docs/master/D13-hosted-platform/models/box-erasure",
       "Erasure-plain.cfg"
     ],
     "about": "box-erasure/Erasure-plain.cfg breaks ErasedUnreadable, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "Erasure-rewrite.cfg"
     },
     "args": [
-      "docs/master/models/box-erasure",
+      "docs/master/D13-hosted-platform/models/box-erasure",
       "Erasure-rewrite.cfg"
     ],
     "about": "box-erasure/Erasure-rewrite.cfg breaks ChainVerifies, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "Erasure-archkeys.cfg"
     },
     "args": [
-      "docs/master/models/box-erasure",
+      "docs/master/D13-hosted-platform/models/box-erasure",
       "Erasure-archkeys.cfg"
     ],
     "about": "box-erasure/Erasure-archkeys.cfg breaks ErasedUnreadable, as its README says.",

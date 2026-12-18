@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate, field visibility and confidentiality) |
-| Verification method | analysis (models/authority, models/keys); inspection of existing code at naive main 752ca46 for the built parts |
-| Evidence | ../models/box-messages/Messages.tla (design, unknown, readmit, decide); ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); ../models/keys/KeyRecovery.tla (Design.cfg, OneKey.cfg, NoWait.cfg, OpenEnrol.cfg); ../models/keys/SessionKey.tla (Revoke.cfg, Stale.cfg); `packages/naive/src/engine/visibility.ts`; `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) |
+| Verification method | analysis (models/authority, models/keys); inspection of code at naive main 752ca46 |
+| Evidence | models/box-messages/Messages.tla (design, unknown, readmit, decide); models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); models/keys/KeyRecovery.tla (Design.cfg, OneKey.cfg, NoWait.cfg, OpenEnrol.cfg); models/keys/SessionKey.tla (Revoke.cfg, Stale.cfg); `packages/naive/src/engine/visibility.ts`; `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) |
 | Encoded as schema | no |
 | Implemented | partly |
 | Sources | new view (A0 driver gap: security beyond integrity), approved 05:05Z; gathers A1, A3, A4, C5, D3, D4, D6, D7 and decisions of 12-05, 12-07, 12-14 |
@@ -19,7 +19,7 @@ Up: [the master design](../README.md)
 
 ## 1. The point
 
-Everything inside the box changes only by an act admitted at one door, and the door decides, by code, whether the actor may make that act now. Nothing a harness, a model or a connector says counts as a person's act. Credentials and contact details never enter the box. This view states who may act, what the door checks, and the threats to that, element by element (STRIDE).
+Everything inside the box changes only by an act admitted at one door, and the door decides, by code, whether the actor may make that act. Nothing a harness, a model or a connector says counts as a person's act. Credentials and contact details never enter the box. This view states who may act, what the door checks, and the threats, element by element (STRIDE).
 
 ## 2. Stakeholders and concerns
 
@@ -36,7 +36,7 @@ This view says who may change a box and how the door decides, by code, whether a
 
 ## 3. Context
 
-The entity of interest is the door's admission rule, with the roles inside the box and the actors outside it. Its neighbours:
+The entity of interest is the door's admission rule, with the roles inside the box and actors outside. Its neighbours:
 
 | Neighbour | Where it sits | What passes |
 |---|---|---|
@@ -94,7 +94,7 @@ What this view provides to the views written against it, and what it requires, o
 
 ## 5. White box
 
-How the door meets each face, one row per aspect, then the parts that say it at length. Each row names its binding.
+How the door meets each face, one row per aspect, then the parts that say it. Each row names its binding.
 
 | Aspect | How |
 |---|---|
@@ -104,7 +104,7 @@ How the door meets each face, one row per aspect, then the parts that say it at 
 | Behavior | Part 5.6: the two kinds' statecharts; part 8: the models that check them. Binding: [the signing-key contract](kinds/signing-key.json) and [reach.ts](../../../packages/naive/src/engine/agents/reach.ts). |
 | Structure | Part 5.1 (role and actor), part 5.3 (what never enters), part 5.7 (sensitivity levels). Binding: [visibility.ts](../../../packages/naive/src/engine/visibility.ts). |
 | Derivation | Part 5.2 check 4: reach is read from the box's records at admission; the live account status is only a cache for buttons. Binding: [reach.ts](../../../packages/naive/src/engine/agents/reach.ts). |
-| Effects | Part 5.2 check 1 and part 5.9: one admission per act id, and per sending box and act for a message. Binding: the model [box-messages](../models/box-messages/README.md). |
+| Effects | Part 5.2 check 1 and part 5.9: one admission per act id, and per sending box and act for a message. Binding: the model [box-messages](models/box-messages/README.md). |
 | Observation | Part 5.4: signed acts on a hash-chained timeline. Binding: [keys.ts](../../../packages/naive/src/router/orchestration/keys.ts). |
 
 ### 5.1 Who may act
@@ -214,7 +214,7 @@ Not built: the second passkey and recovery person at setup, the recovery act and
 
 Identity acts always need step-up (Torian, 21:10Z): adding a passkey, changing the recovery person, and starting or cancelling a recovery are admitted only with a fresh passkey assertion with user verification, whatever the step-up settings say.
 
-#### Model check: `../models/keys/KeyRecovery.tla`
+#### Model check: `models/keys/KeyRecovery.tla`
 
 A founder holds keys, may lose them, and may enrol more. A recovery person may start a recovery (honest or hostile). The founder may cancel while they hold a key. Rules: `NoLockout` (losing every key never leaves the box with no one able to act), `NoTakeoverBehindFounder` (a hostile recovery always leaves the founder the full wait to cancel), `EveryKeySigned` (every key came from a signed act or a completed recovery).
 
@@ -225,7 +225,7 @@ A founder holds keys, may lose them, and may enrol more. A recovery person may s
 | `NoWait.cfg` | recovery completes at once | `NoTakeoverBehindFounder` violated: a hostile recovery is started and completes while the founder still holds both keys |
 | `OpenEnrol.cfg` | a key enrolled without a signed act | `EveryKeySigned` violated in one step |
 
-`../models/keys/SessionKey.tla` checks rule 6. A passkey approves a session key at sign-in. The holding may end or a recovery complete. An act signed with the session key is admitted while the key is live and unexpired. Rule `NoActAfterRevoke`: no session-key act is admitted after the holding ends or a recovery completes.
+`models/keys/SessionKey.tla` checks rule 6. A passkey approves a session key at sign-in. The holding may end or a recovery complete. An act signed with the session key is admitted while the key is live and unexpired. Rule `NoActAfterRevoke`: no session-key act is admitted after the holding ends or a recovery completes.
 
 | Config | What it allows | Result |
 |---|---|---|
@@ -254,9 +254,9 @@ Two kinds carry this view's rules on the graph. Their build contracts are [the p
 
 | Model and config | Result |
 |---|---|
-| [`Permission.tla`](../models/plugin-setup/permission/Permission.tla) `Permission.cfg` (only a person widens) | holds, 15 distinct states: `WithinCeiling`, `OnlyWhatWasGranted` |
+| [`Permission.tla`](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/permission/Permission.tla) `Permission.cfg` (only a person widens) | holds, 15 distinct states: `WithinCeiling`, `OnlyWhatWasGranted` |
 | `AgentWidens.cfg` (IT widens an active record by a plain write) | `OnlyWhatWasGranted` breaks in 3 steps: activate, IT widens, the reach is more than was granted |
-| [`SigningKey.tla`](../models/identity/SigningKey.tla) `SigningKey.cfg` | holds: `BootstrapOnlyByRoot`, `ActivatedByAPerson`, `NeverReopens`, `ActsSignedByHolder` |
+| [`SigningKey.tla`](models/identity/SigningKey.tla) `SigningKey.cfg` | holds: `BootstrapOnlyByRoot`, `ActivatedByAPerson`, `NeverReopens`, `ActsSignedByHolder` |
 | `NoKeepLast.cfg` (the last person key may be revoked) | `NeverReopens` breaks |
 | `NoLock.cfg` (two revokes read the keys without the identity lock) | `NeverReopens` breaks |
 | `NoRootGuard.cfg` (any person activates the first key) | `BootstrapOnlyByRoot` breaks |
@@ -300,7 +300,7 @@ Two organizations are two boxes, and only messages travel between them (EE-389).
 4. A message enters only as an observation that cites the sending act, with origin grade `stated`. It never enters as an act, so another organization never decides anything in this box (part 5.2.1).
 5. The receiving door checks the sending box's signature as it checks a person's: a message whose signature does not verify against the sending box's published key is refused.
 
-The model [box-messages](../models/box-messages/README.md) holds with all four guards (40 distinct states). Leaving one out breaks one rule: an unrelated sender is admitted (`OnlyRelatedSenders`, 2 steps), a repeated delivery counts twice (`AdmittedOnce`, 3 steps), or a message decides (`NeverDecides`, 2 steps). The runtime view is part 7.5.
+The model [box-messages](models/box-messages/README.md) holds with all four guards (40 distinct states). Leaving one out breaks one rule: an unrelated sender is admitted (`OnlyRelatedSenders`, 2 steps), a repeated delivery counts twice (`AdmittedOnce`, 3 steps), or a message decides (`NeverDecides`, 2 steps). The runtime view is part 7.5.
 
 Not built: messages between boxes, the relationship check for a sending box, and idempotence per sending box and act (owner F-master).
 
@@ -315,7 +315,7 @@ Not built: messages between boxes, the relationship check for a sending box, and
 | allocation | the door's checks | the Naive platform; the policy they read: the box |
 | satisfy | the three entry classes | EE-387 |
 | satisfy | messages between boxes | EE-389, request R1 filed here by the context view |
-| verify | [Messages-design.cfg](../models/box-messages/Messages-design.cfg), [revoke.cfg](../models/authority/revoke.cfg), [Design.cfg](../models/keys/Design.cfg) | the message rules, a worker's reach, key recovery |
+| verify | [Messages-design.cfg](models/box-messages/Messages-design.cfg), [revoke.cfg](models/authority/revoke.cfg), [Design.cfg](models/keys/Design.cfg) | the message rules, a worker's reach, key recovery |
 
 ## 7. Runtime view
 
@@ -489,24 +489,24 @@ sequenceDiagram
 ```
 
 Authority: only the subsidiary's people decide the close; the parent's people decide what to do with it.
-Failure path: [Messages-readmit.cfg](../models/box-messages/Messages-readmit.cfg) drops the once-per-act guard, and TLC breaks `AdmittedOnce` in 3 steps: one close is delivered twice and counts twice in the parent's books.
-The other two guards fail the same way: [Messages-unknown.cfg](../models/box-messages/Messages-unknown.cfg) admits a stranger's message at step 2 (`OnlyRelatedSenders`, 2 steps), and [Messages-decide.cfg](../models/box-messages/Messages-decide.cfg) admits it at step 3 as an act, so the subsidiary decides in the parent's box (`NeverDecides`, 2 steps).
+Failure path: [Messages-readmit.cfg](models/box-messages/Messages-readmit.cfg) drops the once-per-act guard, and TLC breaks `AdmittedOnce` in 3 steps: one close is delivered twice and counts twice in the parent's books.
+The other two guards fail the same way: [Messages-unknown.cfg](models/box-messages/Messages-unknown.cfg) admits a stranger's message at step 2 (`OnlyRelatedSenders`, 2 steps), and [Messages-decide.cfg](models/box-messages/Messages-decide.cfg) admits it at step 3 as an act, so the subsidiary decides in the parent's box (`NeverDecides`, 2 steps).
 End state: the parent holds the close once, as an observation that cites the subsidiary's act, and decided nothing on entry.
 
 ## 8. Models
 
 | Model | What it checks | Bug path |
 |---|---|---|
-| [box-messages](../models/box-messages/README.md) | Messages between boxes: only related senders, once per sending act, never a decision (part 5.9). | `Messages-unknown.cfg`, `Messages-readmit.cfg`, `Messages-decide.cfg` |
-| [WorkerReach.tla](../models/authority/WorkerReach.tla) | A worker's reach inside and outside ends together (part 8.1). | `sync.cfg`: an outside call after suspend |
-| [KeyRecovery.tla](../models/keys/KeyRecovery.tla) | No lockout, no takeover behind the founder, every key signed (part 5.5). | `OneKey.cfg`, `NoWait.cfg`, `OpenEnrol.cfg` |
-| [SessionKey.tla](../models/keys/SessionKey.tla) | No session-key act after the holding ends or a recovery completes (part 5.5). | `Stale.cfg` |
-| [Permission.tla](../models/plugin-setup/permission/Permission.tla) | Only a person widens a role's reach, never past the delegation (part 5.6). | `AgentWidens.cfg` |
-| [SigningKey.tla](../models/identity/SigningKey.tla) | Keys are activated by a person, never reopen, and the first is the root's (part 5.6). | `NoKeepLast.cfg`, `NoLock.cfg`, `NoRootGuard.cfg` |
+| [box-messages](models/box-messages/README.md) | Messages between boxes: only related senders, once per sending act, never a decision (part 5.9). | `Messages-unknown.cfg`, `Messages-readmit.cfg`, `Messages-decide.cfg` |
+| [WorkerReach.tla](models/authority/WorkerReach.tla) | A worker's reach inside and outside ends together (part 8.1). | `sync.cfg`: an outside call after suspend |
+| [KeyRecovery.tla](models/keys/KeyRecovery.tla) | No lockout, no takeover behind the founder, every key signed (part 5.5). | `OneKey.cfg`, `NoWait.cfg`, `OpenEnrol.cfg` |
+| [SessionKey.tla](models/keys/SessionKey.tla) | No session-key act after the holding ends or a recovery completes (part 5.5). | `Stale.cfg` |
+| [Permission.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/permission/Permission.tla) | Only a person widens a role's reach, never past the delegation (part 5.6). | `AgentWidens.cfg` |
+| [SigningKey.tla](models/identity/SigningKey.tla) | Keys are activated by a person, never reopen, and the first is the root's (part 5.6). | `NoKeepLast.cfg`, `NoLock.cfg`, `NoRootGuard.cfg` |
 
 ### 8.1 A worker's reach, inside and outside
 
-`../models/authority/WorkerReach.tla`. A worker is proposed, activated by a person, may be suspended, resumed or ended, and expires. Inside, the door admits its writes only while active and unexpired. Outside, its sandbox credential lets it call models and approved hosts.
+`models/authority/WorkerReach.tla`. A worker is proposed, activated by a person, may be suspended, resumed or ended, and expires. Inside, the door admits its writes only while active and unexpired. Outside, its sandbox credential lets it call models and approved hosts.
 
 - `revoke.cfg` (suspend, end and expiry close the outside credential at once): no error, 16 distinct states. Both rules hold: no write without reach, no outside call without reach.
 - `sync.cfg` (the credential closes only on a later manual sync, as today): `NoOutsideReachWithoutReach` violated. Bug path: activate, suspend, the worker calls a model with its still-open credential.
@@ -566,7 +566,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: the 
 | 2 | answered | [part 5.2](#52-what-the-door-checks) check 4: the live account status is only a cache the door never reads (the `split` bug path) |
 | 3 | answered | [part 5.1](#51-who-may-act): a worker is activated by a person and never activates itself; a recovery starts only by the recovery person's signed act ([part 5.5](#55-keys-enrolment-verification-and-recovery)) |
 | 4 | answered | [part 5.1](#51-who-may-act) rule: an act without the person's own signature is only a draft; [part 5.2](#52-what-the-door-checks) checks 2 and 3 |
-| 5 | answered | the only signer losing their key or going silent: [part 5.5](#55-keys-enrolment-verification-and-recovery) (second passkey, recovery person, 7-day cancellable wait; model `KeyRecovery.tla`); every other wait on a person is a person step, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../models/person-wait/PersonWait.tla)) |
+| 5 | answered | the only signer losing their key or going silent: [part 5.5](#55-keys-enrolment-verification-and-recovery) (second passkey, recovery person, 7-day cancellable wait; model `KeyRecovery.tla`); every other wait on a person is a person step, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../B15-programs/models/person-wait/PersonWait.tla)) |
 | 6 | answered | [part 5.2](#52-what-the-door-checks) check 1: idempotence by act id runs first |
 | 7 | open | not built: no step marks which of its inputs are untrusted text, there are no prompt injection test cases, and no rule verifies webhook signatures at the connection port ([part 5.4](#54-threat-model-stride-per-element-of-the-a-0-boundary), model call and connector rows) |
 | 8 | answered | [part 5.4](#54-threat-model-stride-per-element-of-the-a-0-boundary), door denial of service row: one serialized inbox per business with a mailbox limit, rate limits on calls out |

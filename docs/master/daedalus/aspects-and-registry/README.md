@@ -8,7 +8,7 @@ Up: [the master design](../../README.md)
 | Layer (MOF) | metamodel (M2) for the aspects and the registry; the registry's records are Naive platform data (M1) |
 | Platform (MDA, relative) | independent of any MDA platform. Effect is one vendor choice in the effects aspect |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: TLA+ models [`vendor-fact`](../../models/vendor-fact/VendorFact.tla) and [`recommendation`](../../models/recommendation/Recommendation.tla). Each design config holds and each bug config breaks, as their READMEs ([vendor-fact](../../models/vendor-fact/README.md), [recommendation](../../models/recommendation/README.md)) say |
+| Verification method | analysis: TLA+ models [`vendor-fact`](../models/vendor-fact/VendorFact.tla) and [`recommendation`](../models/recommendation/Recommendation.tla). Each design config holds and each bug config breaks, as their READMEs ([vendor-fact](../models/vendor-fact/README.md), [recommendation](../models/recommendation/README.md)) say |
 | Evidence | the model README; the arena and architect records in the project folder naive-design/aspects-registry |
 | Encoded as schema | no |
 | Implemented | partly: the six vendor decisions EE-362 to EE-367 are on main. The aspect records, the catalog records, the registry records, reference profiles, the profile-row kind, the coverage check and the vendor lint are not built |
@@ -208,8 +208,8 @@ The product's telemetry slot has no backend. A need opens the slot decision, cod
 
 | Model | What it checks | Result |
 |---|---|---|
-| [vendor-fact](../../models/vendor-fact/VendorFact.tla) | freshness is derived, and no ranking rests on a stale fact | design.cfg holds; storedflag.cfg breaks |
-| [recommendation](../../models/recommendation/Recommendation.tla) | only a person decides, a decision rests on current inputs, a surprising pick becomes a question | design.cfg holds; stale.cfg, nowhy.cfg and agent.cfg break |
+| [vendor-fact](../models/vendor-fact/VendorFact.tla) | freshness is derived, and no ranking rests on a stale fact | design.cfg holds; storedflag.cfg breaks |
+| [recommendation](../models/recommendation/Recommendation.tla) | only a person decides, a decision rests on current inputs, a surprising pick becomes a question | design.cfg holds; stale.cfg, nowhy.cfg and agent.cfg break |
 
 The profile row is a pure rule like the module state; its model and Lean mirror are not built.
 
@@ -240,7 +240,7 @@ ArchiMate (adopted, with our four aspects as an extension), TOGAF (building bloc
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A slot's factors or a fact kind's max age change by pull request; open decisions rerank on the next read because `built_on` is out of date ([recommendation](../../models/recommendation/README.md)) |
+| 1 | answered | A slot's factors or a fact kind's max age change by pull request; open decisions rerank on the next read because `built_on` is out of date ([recommendation](../models/recommendation/README.md)) |
 | 2 | answered | A changed answer or fact makes the ranking stale, and the decide step reranks first (stale.cfg) |
 | 3 | answered | A need, a person's act or a fact ageing past its max age starts a ranking; nothing starts a decision by itself ([Runtime view: a vendor fact goes stale](#runtime-view-a-vendor-fact-goes-stale)) |
 | 4 | answered | A missing factor or question is a need on the slot; a missing fact scores as the kind's prior, labelled as a prior ([The registry](#the-registry)) |

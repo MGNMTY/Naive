@@ -187,7 +187,7 @@ try {
   expect("a run killed after a step resumes and finishes, recording every result once",
     killed.status !== 0 && existsSync(marker) && resumed.status === 0 && JSON.parse(resumed.stdout.trim().split("\n").at(-1) ?? "{}").results === INTAKE_STEPS, { killed: killed.stderr.slice(-300), resumed: resumed.stdout + resumed.stderr });
   expect("steps finished before the crash ran once; the step whose agent finished before the crash is not run again", seen["read-what-exists"] === 1 && seen["summarize"] === 1 && !seen["summarize-check-citations"], seen);
-  // The TLC path of docs/master/models/workflow-run/WorkflowRun.tla: the agent writes the step's record and its result
+  // The TLC path of docs/master/B15-programs/models/workflow-run/WorkflowRun.tla: the agent writes the step's record and its result
   // file, the process dies before the step's result is stored, and the resumed run settles the step from that file
   // and the log (evidence first) without starting the agent again. The step keeps the start it had before the crash,
   // so the first attempt's line is inside its window and it is proven.

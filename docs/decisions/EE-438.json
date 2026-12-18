@@ -17,7 +17,7 @@
     },
     {
       "kind": "path",
-      "target": "docs/master/models/readiness/Readiness.tla",
+      "target": "docs/master/daedalus/models/readiness/Readiness.tla",
       "root": "repo",
       "expect": "exists"
     }

@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, with one M1 worked example (6.0) |
 | Platform (MDA, relative) | independent of the Naive platform's realization |
 | Stage (ISO/IEC/IEEE 15288) | concept, being considered: agreed in the fold thread 2026-12-16 02:16Z to 03:10Z; each section names the message that agreed it |
-| Verification method | analysis: TLA+ models [`models/customer-interactions`](../models/customer-interactions/CustomerInteractions.tla), [`models/metric`](../models/metric/MetricBreach.tla) and [`models/noun`](../models/noun/Noun.tla), section 7 |
+| Verification method | analysis: TLA+ models [`models/customer-interactions`](models/customer-interactions/CustomerInteractions.tla), [`models/metric`](models/metric/MetricBreach.tla) and [`models/noun`](models/noun/Noun.tla), section 7 |
 | Encoded as schema | no |
 | Evidence | APQC's key metrics as data: [`metrics.json`](../../../packages/naive/src/functions/pcf-definitions/metrics.json) |
 | Implemented | no |
@@ -170,7 +170,7 @@ Not built (owner F-master): the `rigid` field, the false-friends list and its ch
 
 Noun admission is on the graph as the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json). Not built.
 
-**What it replaces.** `ontology.json` stores a `status` on each of its 160 nouns: new 69, proposed 54, kept 23, retired 14. Only retired changes what code does ([models/noun](../models/noun/README.md)). New and kept say where a word came from, and proposed and retired say where it is in its life, so one field answers two questions. Proposed means nothing today: the four function nouns the gate types handoffs with and all 13 nouns that name a term are proposed. Six of 11 `replaced_by` values name no noun.
+**What it replaces.** `ontology.json` stores a `status` on each of its 160 nouns: new 69, proposed 54, kept 23, retired 14. Only retired changes what code does ([models/noun](models/noun/README.md)). New and kept say where a word came from, and proposed and retired say where it is in its life, so one field answers two questions. Proposed means nothing today: the four function nouns the gate types handoffs with and all 13 nouns that name a term are proposed. Six of 11 `replaced_by` values name no noun.
 
 **States.** Each state has one meaning. No state is stored.
 
@@ -224,7 +224,7 @@ stateDiagram-v2
   s5 --> s6: a person retires it for its replacement
 ```
 
-The chart is drawn from noun a's side by TLC over two nouns ([chart.mmd](../models/noun/chart.mmd)). It hides 418 steps that leave noun a's label unchanged.
+The chart is drawn from noun a's side by TLC over two nouns ([chart.mmd](models/noun/chart.mmd)). It hides 418 steps that leave noun a's label unchanged.
 
 ## 7. What TLC checked
 
@@ -316,7 +316,7 @@ End state: the noun is admitted, and kind contracts may cite it. A person saw on
 
 ## 8b. Runtime view: the failure paths the model found
 
-Each `alt` below is one TLC bug path from [models/noun](../models/noun/README.md), walked in this repository, with how the design refuses it. Everything runs in pull requests and CI. Torian is the only person.
+Each `alt` below is one TLC bug path from [models/noun](models/noun/README.md), walked in this repository, with how the design refuses it. Everything runs in pull requests and CI. Torian is the only person.
 
 ```mermaid
 sequenceDiagram

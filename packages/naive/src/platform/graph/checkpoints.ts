@@ -15,7 +15,7 @@
 //   clock     a checkpoint is good from the clock it was folded at until the earliest timer the fold declined
 //             to fire, `next_timer`. The read's own last firing is done by both paths, so it is not a key.
 //
-// docs/master/models/graph-propagation/Cache.tla checks that in TLC over every interleaving of writes, syncs,
+// docs/master/A1-the-box-and-its-zones/models/graph-propagation/Cache.tla checks that in TLC over every interleaving of writes, syncs,
 // rebuilds and ticks, at every clock a read may name and not only the clock now: with all three keys a cached
 // read is a full replay, and `NoHead.cfg`, `NoMachine.cfg` and `NoClock.cfg` each give the bug path that
 // dropping one costs. Those three paths are regression tests in checkpoints-test.ts.

@@ -19,6 +19,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/readiness/noaccept.cfg"
+    "target": "docs/master/daedalus/models/readiness/noaccept.cfg"
   }
 }

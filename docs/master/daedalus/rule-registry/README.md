@@ -10,8 +10,8 @@ Daedalus refuses a build with rules. This view says where those rules are declar
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Independent of the Effect platform and of the Naive platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
-| Verification method | analysis: [`docs/master/models/rule-life`](../../models/rule-life/README.md), TLC 1.7.4, one holding config and five breaking; inspection by Torian on the design spec, 2026-12-17 22:06Z |
-| Evidence | [the model](../../models/rule-life/RuleLife.tla), [its runs](../../models/rule-life/README.md), [the canary cases](../../../../packages/daedalus/corpus/cases/model-rule-life.json) |
+| Verification method | analysis: [`docs/master/daedalus/models/rule-life`](../models/rule-life/README.md), TLC 1.7.4, one holding config and five breaking; inspection by Torian on the design spec, 2026-12-17 22:06Z |
+| Evidence | [the model](../models/rule-life/RuleLife.tla), [its runs](../models/rule-life/README.md), [the canary cases](../../../../packages/daedalus/corpus/cases/model-rule-life.json) |
 | Encoded as schema | not yet: the `Rule` struct is designed here and `packages/daedalus/src/standard/` is not built |
 | Implemented | no. Five pieces it reuses are built: the corpus's rule ids, the `daedalus:check` kind, the rule map, the registry check and the enforcer field on each decision. The registry, the two new states and the five candidate rules are not built |
 | Sources | the rule registry design spec, 2026-12-17, verified by Torian 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp) |
@@ -237,7 +237,7 @@ What it costs: every decision pinned to that id names two rules, the health run'
 
 ## Models
 
-The lifecycle is [`docs/master/models/rule-life`](../../models/rule-life/README.md), model checked with TLC 1.7.4. Its six configs are listed with their verdicts in [the build method view's runtime view of a rule's life](../../D14-the-build-method-in-effect/README.md#runtime-view-a-rule-of-the-registry-is-written-promoted-and-retired) and replayed by [`packages/daedalus/corpus/cases/model-rule-life.json`](../../../../packages/daedalus/corpus/cases/model-rule-life.json) on every pull request.
+The lifecycle is [`docs/master/daedalus/models/rule-life`](../models/rule-life/README.md), model checked with TLC 1.7.4. Its six configs are listed with their verdicts in [the build method view's runtime view of a rule's life](../../D14-the-build-method-in-effect/README.md#runtime-view-a-rule-of-the-registry-is-written-promoted-and-retired) and replayed by [`packages/daedalus/corpus/cases/model-rule-life.json`](../../../../packages/daedalus/corpus/cases/model-rule-life.json) on every pull request.
 
 Six states. The first four are `checkState`'s today, in its order; `advisory` and `retired` are new and are not built.
 
@@ -316,16 +316,16 @@ Inherited and not restated here: [EE-371](../../../decisions/EE-371.json) for th
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The definition changing while an instance is live: `about`, `says` and `run` change by a merge like anything else, and nothing is stored about a live run, so no instance is stranded. The id must not change, which `OneIdPerRule` checks in [design.cfg](../../models/rule-life/design.cfg) |
+| 1 | answered | The definition changing while an instance is live: `about`, `says` and `run` change by a merge like anything else, and nothing is stored about a live run, so no instance is stranded. The id must not change, which `OneIdPerRule` checks in [design.cfg](../models/rule-life/design.cfg) |
 | 2 | answered | Something it read changing: every fact is derived on every read, which is why [`ruleState`](#models) stores nothing. A suite step going away flips `wired`, the state falls back to `written`, and `RequiredIsWired` catches it |
 | 3 | answered | What starts it, and whether it can start itself: only a merge changes a declaration and only a person promotes or retires, so it cannot promote itself, because `before_required` is cleared by a signed change ([the runtime view](#a-new-rule-lands-advisory-and-a-person-promotes-it)) |
 | 4 | answered | An input missing: a missing suite step gives `wired` false and the state `written`; an unreachable forge is `CannotRun`, so `lastRun` is null and the state falls back to `required` or `registered`, never silently to pass ([the black box](#black-box)) |
 | 5 | answered | A person answering late or never: a rule whose `before_required` is never cleared stays advisory for ever, a legitimate end state. `daedalus:subsystem.split-candidate` is designed to sit there ([the candidate rules](#how-the-candidate-rules-register)) |
-| 6 | answered | The same event twice: `generate()` writes the sorted array, so a second run changes nothing, which `check()` proves. Two merges adding one rule collide on the id, and [`reuseid.cfg`](../../models/rule-life/reuseid.cfg) is the one way that goes wrong |
-| 7 | answered | An answer being wrong: a rule that stops firing is caught by its known-bad case on every pull request and by the health run on main, one that fires wrongly by its known-good case. [`nocanary.cfg`](../../models/rule-life/nocanary.cfg) is the path for a rule required before either exists |
+| 6 | answered | The same event twice: `generate()` writes the sorted array, so a second run changes nothing, which `check()` proves. Two merges adding one rule collide on the id, and [`reuseid.cfg`](../models/rule-life/reuseid.cfg) is the one way that goes wrong |
+| 7 | answered | An answer being wrong: a rule that stops firing is caught by its known-bad case on every pull request and by the health run on main, one that fires wrongly by its known-good case. [`nocanary.cfg`](../models/rule-life/nocanary.cfg) is the path for a rule required before either exists |
 | 8 | answered | What bounds its cost: one JSON file of at most a few hundred entries, `generate()` one pass, and `rulesFor(path)` bounds a run by the rules a change touches, which `scripts/quick-check.ts` does today ([the white box](#white-box)) |
 | 9 | answered | What leaves the box and cannot be undone: one written file, and nothing is sent. A promotion and a demotion are undone by another signed change; a retired id is never handed on, and that is checked ([EE-434](../../../decisions/EE-434.json)) |
-| 10 | answered | Two of it at once: two pull requests each claiming an id is the [`blindtoprs.cfg`](../../models/rule-life/blindtoprs.cfg) path, fixed by reading every open pull request's claims. Two runs of `generate()` are idempotent, and two people promoting one rule converge on the same field |
+| 10 | answered | Two of it at once: two pull requests each claiming an id is the [`blindtoprs.cfg`](../models/rule-life/blindtoprs.cfg) path, fixed by reading every open pull request's claims. Two runs of `generate()` are idempotent, and two people promoting one rule converge on the same field |
 | 11 | answered | It being retired part way: `retired` has moves from `registered`, `advisory` and `required`, and `RetiredNeverRuns` checks that it runs nowhere. A rule retired while a decision pins it gives `enforcer-absent`, the right finding ([the enforcer](#how-a-decisions-enforcer-points-at-a-rule-id)) |
 | 12 | answered | Who may act, and who decides: [the black box](#black-box), authority. An agent declares; only a person promotes, demotes or retires; a threshold is a person's. Code decides every verdict and no model is asked anything |
 

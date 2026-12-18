@@ -7,7 +7,7 @@ import { readiness, type BuildRecord, type FiveStepEntry, type Main } from "./pr
 const entry: FiveStepEntry = { id: "e1", date: "2026-12-17", lines: [{ paths: "docs/reference/**", verdict: "keep", why: "generated" }, { paths: "doc-claims.lock.json", verdict: "keep", why: "generated" }, { paths: "scripts/*.ts", verdict: "add", why: "x" }] };
 const main: Main = { views: new Map([["D11", true]]), fiveStep: new Map([["e1", entry]]), decisions: new Map([["EE-339", "in-force"]]), noSpec: new Set() };
 const design: BuildRecord = { id: "models-design", realizes: ["D11"], five_step: "e1", decisions: ["EE-339"] };
-const model = ["docs/master/models/arch-graph/ArchGraph.tla", "docs/master/models/arch-graph/README.md", "docs/master/builds/models-design.json"];
+const model = ["docs/master/daedalus/models/arch-graph/ArchGraph.tla", "docs/master/daedalus/models/arch-graph/README.md", "docs/master/builds/models-design.json"];
 
 test("a design change that pins a model's claims and regenerates the rule map needs no spec", () => {
   const r = readiness([...model, "doc-claims.lock.json", "docs/reference/RULE_MAP.md"], [design], main);

@@ -1,5 +1,5 @@
 // The build kit's testing phase (EE-359): judging a case, reading a check's output, the corpus's coverage, when a
-// health run is due and which issues it files. The bug configs of docs/master/models/health-run each have a test here.
+// health run is due and which issues it files. The bug configs of docs/master/daedalus/models/health-run each have a test here.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Schema } from "effect";
