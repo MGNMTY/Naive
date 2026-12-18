@@ -10,7 +10,7 @@ import { CannotRun } from "../../core/effect/errors.ts";
 import { readJson } from "../../core/effect/fs.ts";
 import { describe, runMain } from "../../core/effect/run.ts";
 import { authorityTable } from "../../platform/graph/admit.ts";
-import { BUNDLED, RELEASED } from "../extensions.ts";
+import { Bundled } from "../../platform/extensions/bundled.ts";
 import type { Core, Problem } from "../../platform/extensions/rules.ts";
 import { problems } from "../../platform/extensions/rules.ts";
 import { readDataModel } from "../../records/index.ts";
@@ -36,14 +36,16 @@ export const coreHolds = Effect.fn("coreHolds")(function* () {
 });
 
 export const checkExtensions = Effect.fn("checkExtensions")(function* () {
-  const found: readonly Problem[] = problems(BUNDLED, yield* coreHolds(), RELEASED);
+  const bundled = yield* Bundled;
+  const found: readonly Problem[] = problems(bundled.extensions, yield* coreHolds(), bundled.released);
   return found;
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const found = yield* checkExtensions();
-    console.log(`extensions: ${BUNDLED.length} bundled, ${found.length} broken rules`);
+    const bundled = yield* Bundled;
+    console.log(`extensions: ${bundled.extensions.length} bundled, ${found.length} broken rules`);
     for (const p of found) console.log(`  ${p.rule} ${p.extension}: ${p.detail}`);
     if (found.length) process.exitCode = 1;
   }));

@@ -1,0 +1,47 @@
+{
+  "id": "roadmap-exit",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-18-master-roadmap",
+  "decisions": [
+    "EE-418"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts#optionalKey"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-418",
+        "case": "a row holds only when it names met_by; unmet lists the rest",
+        "test": "packages/daedalus/scripts/roadmap-exit-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "phaseRead: a phase whose items are done reads exit-unmet until every row holds; otherwise its items' rolled-up state",
+        "test": "packages/daedalus/scripts/roadmap-exit-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "derive reads every phase's exit rows (the no-exit-check.cfg bug path of models/roadmap-exit); report prints each row as unmet or 'met by <id>'",
+        "test": "packages/daedalus/scripts/roadmap-exit-test.ts"
+      },
+      {
+        "source": "EE-360",
+        "case": "problems names an exit row whose met_by is not a person's message id or an EE id (wellFormedAgreement)",
+        "test": "packages/daedalus/scripts/roadmap-exit-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-exit-test.ts"
+    ],
+    "skeleton": "fbe5003fbe98a472df0b02e8975243fa0c7995f6",
+    "frozen": [
+      "packages/daedalus/scripts/roadmap-exit-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k"
+  }
+}

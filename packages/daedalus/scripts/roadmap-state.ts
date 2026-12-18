@@ -33,7 +33,9 @@ import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
+import { orderItems, readItemRank } from "./roadmap-rank.ts";
 import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
@@ -46,7 +48,11 @@ const ids = Schema.optionalKey(Schema.Array(Schema.String));
 /** The product a plan with no products holds (EE-418): one partition, Naive. */
 export const DEFAULT_PRODUCT = "naive";
 /** A readiness level 1 to 9 (ISO 16290 style): 3 designed, 5 built, 7 used by a named consumer, 9 dogfooded. */
-export const ExitRow = Schema.Struct({ capability: Schema.String, level: Schema.Number, evidence: Schema.String });
+export const ExitRow = Schema.Struct({
+  capability: Schema.String, level: Schema.Number, evidence: Schema.String,
+  /** A person's message id or an EE id attesting the evidence holds (roadmap-exit build). */
+  met_by: Schema.optionalKey(Schema.String),
+});
 export type ExitRow = typeof ExitRow.Type;
 export const Phase = Schema.Struct({
   /** The product the phase belongs to; a phase is keyed by product and number. */
@@ -163,7 +169,7 @@ export interface PhaseState {
   readonly phase: number;
   readonly title: string;
   readonly exit: readonly ExitRow[];
-  readonly state: RoadmapState;
+  readonly state: PhaseRead;
   readonly items: readonly ItemState[];
 }
 
@@ -206,7 +212,10 @@ export function problems(r: Roadmap): string[] {
     if (phases.has(key)) out.push(`phase ${key} twice`);
     phases.add(key);
     if (!products.has(productOf(p))) out.push(`phase ${key} names unknown product ${productOf(p)}`);
-    for (const e of p.exit ?? []) if (!Number.isInteger(e.level) || e.level < 1 || e.level > 9) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} has level ${e.level}, not 1 to 9`);
+    for (const e of p.exit ?? []) {
+      if (!Number.isInteger(e.level) || e.level < 1 || e.level > 9) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} has level ${e.level}, not 1 to 9`);
+      if (e.met_by !== undefined && !wellFormedAgreement(e.met_by)) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} met_by ${JSON.stringify(e.met_by)} names no person's message or EE id`);
+    }
   }
   if (!wellFormedAgreement(r.plan.agreed_by)) out.push(`plan.json agreed_by ${JSON.stringify(r.plan.agreed_by)} names no person's message or EE id`);
   const owner = new Map<string, string>();
@@ -257,7 +266,7 @@ function requiresOf(i: Item, f: Facts): Effective[] {
 }
 
 /** Every item's state and every phase's, pure. Items derive in dependency order; call it on a plan with no problems. */
-export function derive(r: Roadmap, f: Facts): PhaseState[] {
+export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> = new Map()): PhaseState[] {
   const byId = new Map(r.items.map((i) => [i.id, i] as const));
   const done = new Map<string, ItemState>();
   const stateOf = (id: string): ItemState => {
@@ -273,8 +282,9 @@ export function derive(r: Roadmap, f: Facts): PhaseState[] {
     return s;
   };
   return r.plan.phases.map((p) => {
-    const items = r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase).map((i) => stateOf(i.id));
-    return { product: productOf(p), phase: p.phase, title: p.title, exit: p.exit ?? [], state: rollup(items.map((i) => i.state)), items };
+    const items = orderItems(r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase), rank).map((i) => stateOf(i.id));
+    const exit = p.exit ?? [];
+    return { product: productOf(p), phase: p.phase, title: p.title, exit, state: phaseRead(rollup(items.map((i) => i.state)), exit), items };
   });
 }
 
@@ -359,11 +369,11 @@ const mid = (id: string) => id.replace(/[^A-Za-z0-9_]/g, "_");
 const label = (s: string) => s.replace(/"/g, "'");
 
 /** The plan as a Mermaid flowchart: one box per phase, an arrow from each item to the items after it. With states, each item is coloured by its state. Pure. */
-export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
+export function mermaid(r: Roadmap, phases?: readonly PhaseState[], rank: ReadonlyMap<string, number> = new Map()): string[] {
   const state = new Map((phases ?? []).flatMap((p) => p.items).map((i) => [i.id, i.state] as const));
   const out = ["flowchart TD"];
   for (const p of r.plan.phases) {
-    const items = r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase);
+    const items = orderItems(r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase), rank);
     if (items.length === 0) continue;
     out.push(`  subgraph ${mid(productOf(p))}_${p.phase}["${productOf(p)} ${p.phase}. ${label(p.title)}"]`);
     for (const i of items) {
@@ -378,7 +388,7 @@ export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
 }
 
 /** docs/reference/ROADMAP.md: the plan without states, rendered on demand. Pure. */
-export function planChart(r: Roadmap): string {
+export function planChart(r: Roadmap, rank: ReadonlyMap<string, number> = new Map()): string {
   return [
     "# Roadmap",
     "",
@@ -387,7 +397,7 @@ export function planChart(r: Roadmap): string {
     "This is the plan: the items, their phases and what each comes after. Their states are derived on every read, so they are not in this chart. `node packages/daedalus/scripts/roadmap-state.ts --mermaid` prints the same chart coloured by state, and the preflight job summary shows it for every pull request.",
     "",
     "```mermaid",
-    ...mermaid(r),
+    ...mermaid(r, undefined, rank),
     "```",
     "",
   ].join("\n");
@@ -398,7 +408,7 @@ export function report(phases: readonly PhaseState[]): string[] {
   const out: string[] = [];
   for (const p of phases) {
     out.push(`Phase ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
-    for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence})`);
+    for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence}), ${e.met_by ? `met by ${e.met_by}` : "unmet"}`);
     for (const i of p.items) {
       if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
       out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""}`);
@@ -514,7 +524,8 @@ export const buildIdsAt = Effect.fn("roadmap-state.buildIdsAt")(function* (root:
 /** Reads the plan at `planRef` and the records at `ref`, and derives every item's state. */
 export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, ref: string, planRef: string = ref) {
   const r = yield* required(gitReader(root, planRef), planRef);
-  return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r)) };
+  const rank = yield* readItemRank(root);
+  return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r), rank), rank };
 });
 
 /** Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). */
@@ -543,13 +554,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     if (args.includes("--plan-chart")) {
       const r = yield* required(fsReader(root), "the working tree");
-      const text = planChart(r);
+      const text = planChart(r, yield* readItemRank(root));
       if (!args.includes("--check")) { process.stdout.write(text); return; }
       console.log(`pass  docs/reference/ROADMAP.md renders from the plan (${r.items.length} items, ${text.length} bytes). Print it with: node packages/daedalus/scripts/roadmap-state.ts --plan-chart`);
       return;
     }
     const ref = arg("--ref") ?? "HEAD";
-    const { roadmap, phases } = yield* roadmapState(root, ref, arg("--plan") ?? ref);
+    const { roadmap, phases, rank } = yield* roadmapState(root, ref, arg("--plan") ?? ref);
     if (args.includes("--mermaid")) {
       const from = arg("--since");
       if (from !== undefined) {
@@ -559,7 +570,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         for (const c of changes.length ? changes : ["none"]) console.log(`- ${c}`);
         console.log("");
       }
-      console.log(["```mermaid", ...mermaid(roadmap, phases), "```"].join("\n"));
+      console.log(["```mermaid", ...mermaid(roadmap, phases, rank), "```"].join("\n"));
       return;
     }
     if (args.includes("--json")) console.log(JSON.stringify(phases, null, 2));
