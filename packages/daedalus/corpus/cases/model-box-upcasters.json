@@ -8,7 +8,7 @@
       "cfg": "Upcast-design.cfg"
     },
     "args": [
-      "docs/master/models/box-upcasters",
+      "docs/master/B1-levels-0-to-6/models/box-upcasters",
       "Upcast-design.cfg"
     ],
     "about": "box-upcasters/Upcast-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "Upcast-nocheck.cfg"
     },
     "args": [
-      "docs/master/models/box-upcasters",
+      "docs/master/B1-levels-0-to-6/models/box-upcasters",
       "Upcast-nocheck.cfg"
     ],
     "about": "box-upcasters/Upcast-nocheck.cfg breaks EveryLineReads, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "Upcast-rewrite.cfg"
     },
     "args": [
-      "docs/master/models/box-upcasters",
+      "docs/master/B1-levels-0-to-6/models/box-upcasters",
       "Upcast-rewrite.cfg"
     ],
     "about": "box-upcasters/Upcast-rewrite.cfg breaks ChainVerifies, as its README says.",

@@ -175,7 +175,7 @@
       "packages/naive/src/engine/metric-reading.ts",
       "packages/naive/src/engine/metric-reading-test.ts",
       "docs/master/builds/b17-metric-state.json",
-      "docs/master/models/metric",
+      "docs/master/B17-nouns-definitions-and-metrics/models/metric",
       "docs/master/B17-nouns-definitions-and-metrics/kinds/metric-state.json"
     ],
     "non_goals": [

@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | independent of the Naive platform's realization: a folder needs no part of the Naive platform |
 | Serves | FD1 (one live model: the folder's states become facts only through a box's machine), FD3 (person-only records wait for a signature) |
 | Stage (ISO/IEC/IEEE 15288) | concept, being considered: agreed in the fold thread 2026-12-16 17:19Z to 17:26Z (messages cmsg_01TRojivaFzywKqAKrsycdv8CunC2P89SaYHzqkG3HqQsF, cmsg_01TRojivaFzywKqAKrsycdv8RiSK8x2mEyUbjsHr8beKTi) |
-| Verification method | analysis: TLA+ model [`models/box-lifecycle`](../models/box-lifecycle/FolderImport.tla), section 8 |
+| Verification method | analysis: TLA+ model [`models/box-lifecycle`](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla), section 8 |
 | Encoded as schema | no |
 | Evidence | tests [check-folder-test.ts](../../../packages/naive/src/checks/check-folder-test.ts) (each checker rule breaks on a copy; a copy of the relay example passes once it names its conventions) |
 | Implemented | partly: the offline checker (`naive folder check`, [`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts)) and its personal-data warning, the conventions and acts file formats it reads, and the deletion of `sync-copy` (EE-350). The import, the box kind and the scaffold of the conventions file by `naive new` are not built |
@@ -152,7 +152,7 @@ Our company's folder lives in the private repository tchjhnsn/Dogfood (agreed 17
 
 ## 8. What TLC checked
 
-The model [`FolderImport.tla`](../models/box-lifecycle/FolderImport.tla) holds one record whose kind has a person-only state, a folder that can claim a state the kind lacks, and a box. Invariants: `ApprovedIsSigned`, `NoIllegalState`, `NoLostBoxWrite`, `NoRecordWithoutBox`.
+The model [`FolderImport.tla`](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla) holds one record whose kind has a person-only state, a folder that can claim a state the kind lacks, and a box. Invariants: `ApprovedIsSigned`, `NoIllegalState`, `NoLostBoxWrite`, `NoRecordWithoutBox`.
 
 | Config | Result |
 |---|---|
@@ -216,7 +216,7 @@ Failure paths, one per bug config of the model:
 
 ## Models
 
-The model is section 8's: [FolderImport.tla](../models/box-lifecycle/FolderImport.tla). FolderImport-design holds; FolderImport-nosign, FolderImport-nocheck and FolderImport-twoway each break one rule, and the runtime view of section 9 walks them.
+The model is section 8's: [FolderImport.tla](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla). FolderImport-design holds; FolderImport-nosign, FolderImport-nocheck and FolderImport-twoway each break one rule, and the runtime view of section 9 walks them.
 
 ## Quality
 
@@ -250,15 +250,15 @@ The model is section 8's: [FolderImport.tla](../models/box-lifecycle/FolderImpor
 | 1 | answered | A folder names its conventions version; the Naive platform migrates from that version on upload, or refuses a version it does not know ([section 2](#2-layout)). |
 | 2 | answered | After upload the folder is a snapshot; nothing reads it as current ([section 5](#5-upload-is-the-founding-act)). |
 | 3 | answered | Only a person's upload starts an import; nothing watches a folder ([section 5](#5-upload-is-the-founding-act)). |
-| 4 | answered | An illegal state is refused before anything is founded ([section 3](#3-a-folders-records-are-claims), [model](../models/box-lifecycle/FolderImport.tla)). |
+| 4 | answered | An illegal state is refused before anything is founded ([section 3](#3-a-folders-records-are-claims), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 | 5 | open | Undoing a founded import is not built: the proposal is to close the box with D13's grace period and upload again, not decided. |
-| 6 | answered | A second upload is a fresh replay, refused where the box changed ([section 5](#5-upload-is-the-founding-act), [model](../models/box-lifecycle/FolderImport.tla)). |
+| 6 | answered | A second upload is a fresh replay, refused where the box changed ([section 5](#5-upload-is-the-founding-act), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 | 7 | answered | Every record decodes against its schema twice: in the checker and in the replay ([section 4](#4-the-offline-checker)). |
 | 8 | open | Limits per upload are not built: the proposal is the per-box limits of [D13 section 5](../D13-hosted-platform/README.md#5-limits-and-cost). |
 | 9 | answered | The folder is the business's own; Naive never reads it before upload, and export writes the same format ([section 1](#1-what-this-view-covers)). |
 | 10 | answered | One upload at a time per business id, because the box object is named by it ([D13 section 1](../D13-hosted-platform/README.md#1-tenancy-one-durable-object-per-box-pstack-architect)). |
-| 11 | answered | The replay founds all or nothing ([section 5](#5-upload-is-the-founding-act), [model](../models/box-lifecycle/FolderImport.tla)). |
-| 12 | answered | Only the founding person uploads; person-only records wait for that person's signature ([section 3](#3-a-folders-records-are-claims), [model](../models/box-lifecycle/FolderImport.tla)). |
+| 11 | answered | The replay founds all or nothing ([section 5](#5-upload-is-the-founding-act), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
+| 12 | answered | Only the founding person uploads; person-only records wait for that person's signature ([section 3](#3-a-folders-records-are-claims), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 
 ## 11. Open work
 

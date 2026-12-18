@@ -93,7 +93,7 @@ try {
   // ---- Two pulls at once ----
   // The first is held right after its first record write, inside its run, so it holds the run's claim while the
   // second starts. Before the claim both opened the run the file held and drove it side by side
-  // (docs/master/models/workflow-run/WorkflowRun.tla, ConcurrentDurable.cfg: OneProcessPerRun breaks).
+  // (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla, ConcurrentDurable.cfg: OneProcessPerRun breaks).
   const slow = spawn(process.execPath, [join(repo, "packages/naive/src/router/orchestration/signals.ts"), race, "pull", "--now", NOW, "--json"], { env: { ...env, NAIVE_DURABLE_PAUSE: `write/:5000` }, stdio: ["ignore", "ignore", "pipe"] });
   let slowErr = "";
   slow.stderr.on("data", (b: Buffer) => { slowErr += b.toString(); });

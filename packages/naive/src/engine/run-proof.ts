@@ -152,7 +152,7 @@ export const sessionOf = (run: string, step: string): string => `run:${run}/${st
 /**
  * The run id of the child a step calls: derived from the parent run and the step, never minted per attempt, so a
  * step picked up again finds the child it already started rather than starting a second one (the model's
- * OneChildPerStep, docs/master/models/workflows-as-effect/RunPlus.tla).
+ * OneChildPerStep, docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla).
  */
 export const childRunId = (run: string, step: string): string => `${run}/${step}`;
 /** The provenance activities that put work down: a held draft counts as work done, marked held. */
@@ -352,7 +352,7 @@ export const verifyRunById = Effect.fnUntraced(function* (dir: string, id: strin
 /**
  * The venture's runs in flight as checks: a run still open in `.naive/durable-runs/` that has written no line yet.
  * It claims no step, because a line is written only once every step has a result (the model's HonestRunRecorded in
- * docs/master/models/workflow-run/WorkflowWait.tla), and its state is the run kind's own: waiting on the person's
+ * docs/master/B15-programs/models/workflow-run/WorkflowWait.tla), and its state is the run kind's own: waiting on the person's
  * steps whose decisions nobody has answered, else running. So a run that waits on a person reads as waiting in
  * `naive runs`, and not as a run that never started.
  */

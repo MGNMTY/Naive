@@ -8,7 +8,7 @@
       "cfg": "AiShare.cfg"
     },
     "args": [
-      "docs/master/models/ai-share",
+      "docs/master/B9-documents-and-snapshots/models/ai-share",
       "AiShare.cfg"
     ],
     "about": "ai-share/AiShare.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "AiShareNoRecount.cfg"
     },
     "args": [
-      "docs/master/models/ai-share",
+      "docs/master/B9-documents-and-snapshots/models/ai-share",
       "AiShareNoRecount.cfg"
     ],
     "about": "ai-share/AiShareNoRecount.cfg holds, as its README says.",
@@ -38,7 +38,7 @@
       "cfg": "AiShareNoRecheck.cfg"
     },
     "args": [
-      "docs/master/models/ai-share",
+      "docs/master/B9-documents-and-snapshots/models/ai-share",
       "AiShareNoRecheck.cfg"
     ],
     "about": "ai-share/AiShareNoRecheck.cfg breaks EnoughApprovers, as its README says.",
@@ -54,7 +54,7 @@
       "cfg": "AiShareNoRecheckCap.cfg"
     },
     "args": [
-      "docs/master/models/ai-share",
+      "docs/master/B9-documents-and-snapshots/models/ai-share",
       "AiShareNoRecheckCap.cfg"
     ],
     "about": "ai-share/AiShareNoRecheckCap.cfg breaks LiveWithinCap, as its README says.",
@@ -70,7 +70,7 @@
       "cfg": "AiShareSamePerson.cfg"
     },
     "args": [
-      "docs/master/models/ai-share",
+      "docs/master/B9-documents-and-snapshots/models/ai-share",
       "AiShareSamePerson.cfg"
     ],
     "about": "ai-share/AiShareSamePerson.cfg breaks EnoughApprovers, as its README says.",
@@ -86,7 +86,7 @@
       "cfg": "AiShareChart.cfg"
     },
     "args": [
-      "docs/master/models/ai-share",
+      "docs/master/B9-documents-and-snapshots/models/ai-share",
       "AiShareChart.cfg"
     ],
     "about": "ai-share/AiShareChart.cfg holds, as its README says.",

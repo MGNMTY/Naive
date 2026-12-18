@@ -192,7 +192,7 @@ try {
   expect("a second apply changes nothing", runSync(apply(dir, { by: PERSON })).activated.length === 0);
   expect("the plan is deployed", runSync(status(dir)).stage === "deployed");
 
-  // The staffing model's bug path (docs/master/models/staffing/): the plan was applied as one candidate, then a
+  // The staffing model's bug path (docs/master/D4-durability-cluster-and-workers/models/staffing/): the plan was applied as one candidate, then a
   // person decides it again as the other. The old candidate's workers must not stay active beside the new choice.
   const redecided = approve(dir, "staffing-plan", { by: PERSON, answer: "function-agents" });
   expect("a person decides the plan again as the other candidate", redecided.ok, redecided);

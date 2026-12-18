@@ -50,9 +50,16 @@ export const readTree = Effect.fn("daedalus.readTree")(function* (root: string):
   for (const dir of ["packages/daedalus/src/checks", "packages/naive/src/checks", "packages/naive/src/platform"]) {
     for (const f of yield* list(dir)) if (/^check-.*\.ts$/.test(f) && !f.endsWith("-test.ts")) checkFiles.push(`${dir}/${f}`);
   }
+  // A model is a folder under the `models/` folder of a view of docs/master, so the tree says which view it belongs
+  // to and a model moved from one view to another needs no change here (EE-361).
+  const master = "docs/master";
   const models = new Map<string, string[]>();
-  for (const e of yield* fs.listEntries(join(root, "docs/master/models")).pipe(Effect.mapError(cannot("cannot list the models")))) {
-    if (e.isDirectory) models.set(e.name, (yield* list(`docs/master/models/${e.name}`)).filter((f) => f.endsWith(".cfg")).sort());
+  for (const view of yield* fs.listEntries(join(root, master)).pipe(Effect.mapError(cannot(`cannot list ${master}`)))) {
+    const dir = `${master}/${view.name}/models`;
+    if (!view.isDirectory || !(yield* fs.exists(join(root, dir)))) continue;
+    for (const e of yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot(`cannot list ${dir}`)))) {
+      if (e.isDirectory) models.set(e.name, (yield* list(`${dir}/${e.name}`)).filter((f) => f.endsWith(".cfg")).sort());
+    }
   }
   return { checkFiles: checkFiles.sort(), models };
 });

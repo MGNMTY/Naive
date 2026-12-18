@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import type { EdgeKind, Effective, NodeId, Stage } from "../../naive/src/platform/graph/machine.ts";
 import { check, checkState, module, moduleState, standard, standardState, view, viewState, REALIZES, type ModuleFacts } from "./kinds.ts";
 
-/** `State` of docs/master/models/arch-graph/ArchGraph.tla, written out from the model. */
+/** `State` of docs/master/daedalus/models/arch-graph/ArchGraph.tla, written out from the model. */
 const tla = (f: ModuleFacts): string =>
   !f.declared && !f.here && !f.away ? "absent"
   : !f.declared ? "orphan"

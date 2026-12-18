@@ -2,7 +2,7 @@
 // kind runs (packages/naive/src/platform/graph/machine.ts). This file is the table and the fold that admits a
 // recipe's events; the route that writes, accepts and monitors a recipe is packages/naive/src/router/recipes.ts, which
 // asks this table before a write lands, before an accept and before the monitor files a rollback question. The table
-// was checked first as a TLA+ model, docs/master/models/recipe/Recipe.tla.
+// was checked first as a TLA+ model, docs/master/B15-programs/models/recipe/Recipe.tla.
 //
 //   recipeStateOf({ before: "a1", lines: [{ kind: "experiment", candidate: "b2", verdict: "keep", person: false }], open: [], at })
 //     // { state: { s: "held", data: { live: "a1", held: "b2", previous: null, rollback: null } }, refused: [] }

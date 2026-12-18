@@ -18,7 +18,7 @@
 // The port, ClaimRefs, has no "update": a claim is created once and deleted once. Its git implementation creates the
 // ref with a create-only push (`git push --force-with-lease=refs/claims/<b>: origin <sha>:refs/claims/<b>`, the empty
 // expected value meaning "must not exist"), so when two agents race one push is rejected. That is what the model's
-// NeverStolen needs (docs/master/models/claim/noatomic.cfg): reading the list first and then writing is the bug.
+// NeverStolen needs (docs/master/daedalus/models/claim/noatomic.cfg): reading the list first and then writing is the bug.
 // The last push time comes from GitHub's repository activity API, never from a commit date or an agent's clock.
 // A release and the expiry job delete a ref with a lease on the commit `ls-remote` just read, so a ref another agent
 // pushed in between is left alone.

@@ -24,7 +24,7 @@
 // tick at or before the last run records no skip. Mode changes are a person's and stay in `setMode` in loop.ts,
 // because a mode is a setting in naive.config.json, not a node.
 //
-// The reference model is docs/master/models/loop/Loop.tla with LoopExact.cfg (EachAnswerActsOnce). The table differs
+// The reference model is docs/master/B15-programs/models/loop/Loop.tla with LoopExact.cfg (EachAnswerActsOnce). The table differs
 // from it in two ways, both on purpose. The model folds a start and its run's end into one step that ends done or
 // failed; here `start` and `run-failed` are two events, because the loop learns the outcome after the start returns.
 // And the model's per-key counter `used` is the state itself: started, failed and skipped have no `start` or `skip`

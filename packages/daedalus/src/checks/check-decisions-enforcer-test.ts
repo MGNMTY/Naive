@@ -23,7 +23,7 @@ const repo = (rows: readonly Row[], missing: readonly string[] = [], more: Recor
     "/r/packages/naive/src/checks/check-run.ts": "// runs\n",
     "/r/packages/naive/src/checks/check-idle.ts": "// nothing runs it\n",
     "/r/.github/workflows/test.yml": "name: test\n",
-    "/r/docs/master/models/build/bug.cfg": "INIT Init\n",
+    "/r/docs/master/daedalus/models/build/bug.cfg": "INIT Init\n",
     ...more,
   };
   for (const r of rows) files[`/r/docs/decisions/${r.id}.json`] = JSON.stringify({ date: "2026-12-17", decision: "d", ...r });
@@ -65,11 +65,11 @@ test("a target that is not a file fails", async () => {
   assert.match((await errors([{ id: "EE-001", status: "in-force", enforcer: gone }])).join("\n"), /^enforcer-absent EE-001 .*check-gone\.ts/m);
 });
 
-test("a gate is a workflow and a bug path is a TLC config under docs/master/models", async () => {
+test("a gate is a workflow and a bug path is a TLC config in a view's models folder", async () => {
   assert.match((await errors([{ id: "EE-001", status: "in-force", enforcer: { kind: "gate", target: "test.ts" } }])).join("\n"), /^enforcer-gate EE-001/m);
   assert.deepEqual(await errors([{ id: "EE-001", status: "in-force", enforcer: { kind: "gate", target: ".github/workflows/test.yml" } }]), []);
   assert.match((await errors([{ id: "EE-001", status: "in-force", enforcer: { kind: "bug-path", target: "test.ts" } }])).join("\n"), /^enforcer-model EE-001/m);
-  assert.deepEqual(await errors([{ id: "EE-001", status: "in-force", enforcer: { kind: "bug-path", target: "docs/master/models/build/bug.cfg" } }]), []);
+  assert.deepEqual(await errors([{ id: "EE-001", status: "in-force", enforcer: { kind: "bug-path", target: "docs/master/daedalus/models/build/bug.cfg" } }]), []);
 });
 
 test("a decision that needs judgment names an owner the debt README lists", async () => {

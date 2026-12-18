@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/inherit",
+      "docs/master/daedalus/models/inherit",
       "design.cfg"
     ],
     "about": "inherit/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "latest.cfg"
     },
     "args": [
-      "docs/master/models/inherit",
+      "docs/master/daedalus/models/inherit",
       "latest.cfg"
     ],
     "about": "inherit/latest.cfg breaks CIGreen, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "nogate.cfg"
     },
     "args": [
-      "docs/master/models/inherit",
+      "docs/master/daedalus/models/inherit",
       "nogate.cfg"
     ],
     "about": "inherit/nogate.cfg breaks MainGreenAtPin, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "grow.cfg"
     },
     "args": [
-      "docs/master/models/inherit",
+      "docs/master/daedalus/models/inherit",
       "grow.cfg"
     ],
     "about": "inherit/grow.cfg breaks OnlyUpgradeGrowsList, as its README says.",

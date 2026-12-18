@@ -53,7 +53,7 @@ export const CITED: readonly Cited[] = [
   s("iec-63278-1", "daedalus/physical-realization-ports"),
   s("cloudevents", "D13-hosted-platform"),
   s("prov-o", "A4-how-people-reach-the-box-channels-and-harnesses", "C5-channels-activities-conversations-identity-and-con", "D13-hosted-platform"),
-  s("rfc-9162", "D13-hosted-platform", "models/box-history"),
+  s("rfc-9162", "D13-hosted-platform", "D13-hosted-platform/models/box-history"),
   s("iso-iec-9075-2", "D13-hosted-platform"),
   s("iso-16290"),
   r("gero-1990-design-prototypes"),
