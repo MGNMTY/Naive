@@ -1,0 +1,47 @@
+{
+  "id": "roadmap-index",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-18-master-roadmap",
+  "decisions": [
+    "EE-418"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-418",
+        "case": "plan.json owed_reads decode: {decision, what, answered_by?}",
+        "test": "packages/daedalus/scripts/roadmap-index-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "the index: a title, 'Do not edit', a '## <title>' section per product in plan order with its phases, reads, exit rows (with level) and the items in derive's order",
+        "test": "packages/daedalus/scripts/roadmap-index-test.ts"
+      },
+      {
+        "source": "EE-419",
+        "case": "last, '## Waits on a person': unanswered owed reads and items that wait on or accept from a person with no answer; answered ones never",
+        "test": "packages/daedalus/scripts/roadmap-index-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "docs/master/roadmap/README.md is committed as generated, test.ts runs roadmap-index.ts --check, and docs/master/README.md links roadmap/README.md; the folder's README is not a view (the view checks skip it)",
+        "test": "packages/daedalus/scripts/roadmap-index-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-index-test.ts"
+    ],
+    "skeleton": "0",
+    "frozen": [
+      "packages/daedalus/scripts/roadmap-index-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k"
+  }
+}
