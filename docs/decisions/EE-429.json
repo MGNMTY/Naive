@@ -1,0 +1,26 @@
+{
+  "id": "EE-429",
+  "date": "2026-12-18",
+  "decision": "The rule registry holds every rule that can refuse a build in this repository, in two namespaces: daedalus: for a rule that is true of any repository pinning the kit, and naive: for a rule whose subject is a Naive product fact. One registry, not two lists. The namespace follows a rule's subject field, a tagged union of tree, binding, kit, product and business, so the move verdict is derived from a value a compiler checks rather than from a comment. The kit ships only the daedalus: entries in its release; a consumer's own entries live in its own generated file and merge at read time, the way the extension SDK already merges kinds. Counted on 2026-12-17 over 150 check modules: 28 modules and 54 rules move into the kit in step 8, 8 modules and 23 rules in step 9, 8 modules and 11 rules are already inside it, and 106 modules stay with Naive.",
+  "why": "A consumer has to list everything that can refuse its build, not only the kit's share. The canary corpus already spans both products: packages/daedalus/corpus/baseline.json lists Naive's own check files and coverage() fails on a check that is in neither the corpus nor the baseline, so a kit-only registry would have to split that list in the same change. Torian verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-359",
+    "EE-371",
+    "EE-353"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/rule-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A second hand-kept list of rules beside the registry, or a rule in the daedalus: namespace whose subject is a business's records or a catalog Naive ships. The registry's own drift check and its entry in packages/daedalus/scripts/registries.json replace this judgment when the rule-registry build lands.",
+    "owner": "F-master"
+  }
+}

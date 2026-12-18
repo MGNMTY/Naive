@@ -18,7 +18,8 @@
     "views": [
       "B12-authority-and-threat-model",
       "daedalus/aspects-and-registry",
-      "daedalus/consumer-readiness"
+      "daedalus/consumer-readiness",
+      "daedalus/rule-registry"
     ]
   },
   "gaps": [],

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/models/rule-life/README.md",
+  "anchor": "01ee302ab4dfc94a",
+  "owner": "F-master",
+  "text": "- `RequireCanary`, the promotion gate: [`CheckId` in packages/daedalus/src/testing/case.ts](../../../../packages/daedalus/src/testing/case.ts#L8-L9) gives a rule the id the corpus and the health run key their cases by; the gate that reads the corpus before a promotion is not built."
+}

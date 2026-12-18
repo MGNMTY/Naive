@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "6f8c2ae73c8782f7",
+  "owner": "F-master",
+  "text": "They are written here and not in an `interface.json`, because [`check-view-interfaces.ts`](../../../../packages/daedalus/src/checks/check-view-interfaces.ts) reads a view as a folder of `docs/master/` named by an id such as `D11`, so it does not count a folder of the Daedalus partition as a view and would not read one. Declaring these edges as data is not built."
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "89082f88bd2fccdb",
+  "owner": "F-master",
+  "text": "4. **`decision-enforcer-rule-ids`.** The `rule` enforcer form, its resolution in `check-decisions.ts`, the `enforcer-advisory` warning and the shrink-only list of decisions still naming a path. Frozen test: each of the three findings on an in-memory tree. Not built."
+}
