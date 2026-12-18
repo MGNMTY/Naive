@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "5ee5ae40d814fca5",
+  "owner": "F-master",
+  "text": "| standard | `daedalus:capability/standard/view-sections` | the encoded standard in `packages/daedalus/src/standard/`, which is not built |"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "91e92b7d297a2a22",
+  "owner": "F-master",
+  "text": "| 2 | open | Something it read changes: a consumer drops its `uses` edge, a release is yanked, a canary case is deleted. The consumer model has the drop and the flag returns. A rung that falls when a fact falls is **not built** in the readiness model; the intended answer is that it falls, and that a fall on main is a finding |"
+}

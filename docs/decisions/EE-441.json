@@ -1,0 +1,25 @@
+{
+  "id": "EE-441",
+  "date": "2026-12-18",
+  "decision": "N is three releases, counted from the release that first carried the capability, and it lives in one JSON file rather than in code. Both rules open advisory, as health-run issues and not as failing checks. The consumer rule becomes a failing check first, once Torian sets N and today's unused capabilities seed its shrink-only list, because its finding is binary and cheap to act on. The readiness rule never fails a build: it publishes a rung, and nothing should break because a capability is only at released. N is revisited once five releases exist.",
+  "why": "With one release cut, no cadence is known, so any count in days would be invented. Three releases gives the asking consumer two upgrade windows after the one that carried the capability, and it is the first count a single slow pull request cannot trip. Counting merges instead was rejected because a merge is not when a capability becomes reachable; the pin is. A rung is a fact and not a gate, which is why only the consumer rule ever fails a build. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-409",
+    "EE-437",
+    "EE-438"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "N written into code rather than a JSON file, a readiness rung that fails a build, or the consumer rule turned into a failing check without a person setting N and seeding its shrink-only list. The consumer rule's acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

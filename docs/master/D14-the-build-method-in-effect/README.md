@@ -226,6 +226,44 @@ The six configs of `models/rule-life`, measured on 2026-12-18 with four workers:
 
 End state: the rule refuses builds only while the registry holds it, a step of the suite runs it and the corpus holds both of its cases; demoting it to advisory stops it refusing anything, and retiring it waits on release migrations (EE-434).
 
+## Runtime view: a capability is pulled and proved
+
+Trigger: a design needs a Daedalus capability that does not exist, and later a consumer runs it. The rules are [named first consumer and readiness from real use](../daedalus/consumer-readiness/README.md) ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)), neither built, checked by [models/consumer](../models/consumer/README.md) and [models/readiness](../models/readiness/README.md). People: Torian, who signs the first real finding of each capability.
+
+```mermaid
+sequenceDiagram
+  participant D as the consuming design PR
+  participant K as capability node
+  participant C as corpus and health run
+  participant R as release workflow
+  participant CI as the consumer's pipeline
+  participant T as Torian
+  D->>K: a consumer's interface request, declared as its own uses edge
+  Note over K: unasked to asked, then specified and built as the spec freezes and its tests pass
+  D->>C: a known-good and a known-bad case
+  C-->>K: the health run sees the rule fire on a seeded bad input
+  Note over K: built to canaried
+  R->>K: a release tag carries it
+  Note over K: canaried to released
+  CI->>K: a run from the pinned release, against the consumer's own tree, that gated a merge
+  Note over K: one counted use, still released
+  T->>K: accepts the finding by message id
+  Note over K: released to proven
+```
+
+Node states: the capability node's rung is derived on every read and never stored, as `daedalus:module` is. The `daedalus:check` node of the same rule keeps answering registration and authority, which is a different question.
+
+The two design configs hold: TLC holds `PulledNotPushed`, `UnusedIsFlagged`, `NeverFlagsUsed` and `NoDanglingUse` on consumer/design.cfg in 26 distinct states, and `TestsRankLower`, `ProvenFromPinnedRelease`, `ProvenNeedsPerson` and `LadderOrdered` on readiness/design.cfg in 37.
+
+- **Failure: a pushed capability** (consumer/push.cfg breaks `PulledNotPushed` in 1 step). The kit writes a capability nobody asked for, and with no rule that is the default outcome. So the first fact of a capability is somebody else's request, in a file the kit does not write.
+- **Failure: no unused flag** (consumer/noflag.cfg breaks `UnusedIsFlagged` in 6 steps). A capability ships, its consumer drops its use, two more releases are cut, and nothing says it is unused. So the flag is derived on every read from the consumer set and the releases since.
+- **Failure: an unguarded retirement** (consumer/unguarded.cfg breaks `NoDanglingUse`). A capability is retired while a consumer still points at it. So a retirement is guarded by the flag and carried out as a five-step delete.
+- **Failure: the kit's own tests prove it** (readiness/testsprove.cfg breaks `TestsRankLower` in 7 steps). The nightly corpus run exercises the capability against Daedalus's own tree, Torian signs that correct finding, and the rung reads proven though nothing outside the kit ever ran it. So `counts` reads the run's subject, and the corpus runner writes `corpus-case/<id>`.
+- **Failure: a branch run counts** (readiness/branchrun.cfg breaks `ProvenFromPinnedRelease`). The same path with a run from the branch under test. So fact 1 comes from `kitRun`, which answers release or branch from the kit checkout and the pin.
+- **Failure: nobody signs** (readiness/noaccept.cfg breaks `ProvenNeedsPerson` in 6 steps). A real use alone lifts the capability to proven. So the step from released to proven waits on an acceptance record naming a person's message id.
+
+End state: the capability is at `proven`, its rung is derived from facts other parts own, and nothing the kit did to itself moved it there.
+
 ## Order of work
 
 From the plan Torian agreed at 01:27Z:

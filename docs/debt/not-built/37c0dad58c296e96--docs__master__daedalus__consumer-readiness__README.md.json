@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "37c0dad58c296e96",
+  "owner": "F-master",
+  "text": "| Derivation | three pure functions, each breakable on a copy in a test: `rung(facts)`, `counts(use, facts)` and `unused(caps, n)`, and the derived register | the member hash from the interfaces work, which versions a capability so a consumer's pin can go stale. It is not built, and until it is, a `uses` edge pins nothing and both rules read its presence alone |"
+}
