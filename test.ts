@@ -89,6 +89,7 @@ export const steps: Step[] = [
   ["claims, one agent per build: the claim kind's four states, take, release, expiry and the merge check's lines (D11)", "node", ["packages/naive/src/engine/kinds/claim-test.ts"]],
   ["the extension SDK: Extension.make, rules E1 to E4 each broken on a copy, and the nomigrate bug path of models/extension (EE-353)", "node", ["packages/naive/src/platform/extensions/extension-test.ts"]],
   ["the extension-install kind and the door's enabled gate: the lifecycle, person-only acts, and the nogate bug path of models/extension (EE-353)", "node", ["packages/naive/src/engine/kinds/extension-install-test.ts"]],
+  ["extensions: rules E1 to E4 hold for every bundled extension against the core (EE-353)", "node", ["packages/naive/src/engine/kinds/extension-install-check.ts"]],
   ["extensions: rules E1 to E4 hold for every bundled extension against the core (EE-353, EE-420)", "node", ["packages/daedalus/scripts/check-extensions.ts"]],
   ["core-kit port: the core reads bundled extensions only through its Bundled port (EE-420)", "node", ["packages/daedalus/scripts/core-kit-port-test.ts"]],
   ["daedalus kinds: the module rule is the arch-graph model's State and Truthful on every input, and the view, check and standard rules each state (EE-354)", "node", ["packages/daedalus/src/kinds-test.ts"]],
