@@ -43,7 +43,7 @@
     "acceptance": [
       "packages/daedalus/scripts/roadmap-coverage-test.ts"
     ],
-    "skeleton": "4942b75bd2c51c491a319cbdee5297fe266f9748",
+    "skeleton": "d5154b2045fe4c80edd5be362f8b569201dd67bf",
     "frozen": [
       "packages/daedalus/scripts/roadmap-coverage-test.ts"
     ],
