@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-18-core-kit-port",
+  "date": "2026-12-18",
+  "about": "Five-step pass for the core-kit port (EE-420): the core reads bundled extensions only through the Bundled port, and the build kit provides Daedalus from its own entry.",
+  "lines": [
+    {"paths": "packages/naive/src/engine/extensions.ts", "verdict": "delete", "why": "EE-420: the core imports the build kit here; the list of bundled extensions moves to the build kit's own entry, packages/daedalus/scripts/check-extensions.ts, which provides it through the Bundled port."},
+    {"paths": "packages/naive/src/platform/extensions/bundled.ts", "verdict": "add", "why": "EE-420: the Bundled port the core reads the bundled extensions through; empty by default, provided at the composition root."},
+    {"paths": "packages/naive/src/engine/kinds/extension-install-check.ts", "verdict": "keep", "why": "EE-420: checkExtensions reads the bundle through Bundled instead of importing the list."},
+    {"paths": "packages/daedalus/**", "verdict": "keep", "why": "EE-420: the kit's entry check-extensions.ts provides Daedalus as the bundle, and core-kit-port-test.ts holds the acceptance tests."},
+    {"paths": "test.ts", "verdict": "keep", "why": "Runs the core-kit port's acceptance tests and the kit's extension check."}
+  ]
+}
