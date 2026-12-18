@@ -35,6 +35,7 @@ import type { EdgeKind, Effective, Instant, NodeId } from "../../../packages/nai
 import { ClaimRefsGit, claimReport } from "./claims.ts";
 import { orderItems, readItemRank } from "./roadmap-rank.ts";
 import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
@@ -47,7 +48,11 @@ const ids = Schema.optionalKey(Schema.Array(Schema.String));
 /** The product a plan with no products holds (EE-418): one partition, Naive. */
 export const DEFAULT_PRODUCT = "naive";
 /** A readiness level 1 to 9 (ISO 16290 style): 3 designed, 5 built, 7 used by a named consumer, 9 dogfooded. */
-export const ExitRow = Schema.Struct({ capability: Schema.String, level: Schema.Number, evidence: Schema.String });
+export const ExitRow = Schema.Struct({
+  capability: Schema.String, level: Schema.Number, evidence: Schema.String,
+  /** A person's message id or an EE id attesting the evidence holds (roadmap-exit build). */
+  met_by: Schema.optionalKey(Schema.String),
+});
 export type ExitRow = typeof ExitRow.Type;
 export const Phase = Schema.Struct({
   /** The product the phase belongs to; a phase is keyed by product and number. */
@@ -162,7 +167,7 @@ export interface PhaseState {
   readonly phase: number;
   readonly title: string;
   readonly exit: readonly ExitRow[];
-  readonly state: RoadmapState;
+  readonly state: PhaseRead;
   readonly items: readonly ItemState[];
 }
 
@@ -205,7 +210,10 @@ export function problems(r: Roadmap): string[] {
     if (phases.has(key)) out.push(`phase ${key} twice`);
     phases.add(key);
     if (!products.has(productOf(p))) out.push(`phase ${key} names unknown product ${productOf(p)}`);
-    for (const e of p.exit ?? []) if (!Number.isInteger(e.level) || e.level < 1 || e.level > 9) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} has level ${e.level}, not 1 to 9`);
+    for (const e of p.exit ?? []) {
+      if (!Number.isInteger(e.level) || e.level < 1 || e.level > 9) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} has level ${e.level}, not 1 to 9`);
+      if (e.met_by !== undefined && !wellFormedAgreement(e.met_by)) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} met_by ${JSON.stringify(e.met_by)} names no person's message or EE id`);
+    }
   }
   if (!wellFormedAgreement(r.plan.agreed_by)) out.push(`plan.json agreed_by ${JSON.stringify(r.plan.agreed_by)} names no person's message or EE id`);
   const owner = new Map<string, string>();
@@ -273,7 +281,8 @@ export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> =
   };
   return r.plan.phases.map((p) => {
     const items = orderItems(r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase), rank).map((i) => stateOf(i.id));
-    return { product: productOf(p), phase: p.phase, title: p.title, exit: p.exit ?? [], state: rollup(items.map((i) => i.state)), items };
+    const exit = p.exit ?? [];
+    return { product: productOf(p), phase: p.phase, title: p.title, exit, state: phaseRead(rollup(items.map((i) => i.state)), exit), items };
   });
 }
 
@@ -397,7 +406,7 @@ export function report(phases: readonly PhaseState[]): string[] {
   const out: string[] = [];
   for (const p of phases) {
     out.push(`Phase ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
-    for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence})`);
+    for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence}), ${e.met_by ? `met by ${e.met_by}` : "unmet"}`);
     for (const i of p.items) {
       if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
       out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""}`);

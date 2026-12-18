@@ -87,6 +87,7 @@ export const steps: Step[] = [
   ["master roadmap coverage: every view in one item and every build record listed, shrink-only (EE-418)", "node", ["packages/daedalus/scripts/roadmap-coverage-test.ts"]],
   ["master roadmap coverage check: the plan's misses only shrink (EE-418, EE-409)", "node", ["packages/daedalus/scripts/roadmap-coverage.ts"]],
   ["master roadmap rank: items in derived order from uses edges (EE-418)", "node", ["packages/daedalus/scripts/roadmap-rank-test.ts"]],
+  ["master roadmap exit: a phase reads its exit rows (EE-418)", "node", ["packages/daedalus/scripts/roadmap-exit-test.ts"]],
   ["the roadmap acceptance (EE-360): an item finished by a person's acceptance of an output that is not code, the accept-unanswered bug path of docs/master/daedalus/models/roadmap-plan, and today's bm-7 and bm-8", "node", ["packages/daedalus/scripts/roadmap-state-accept-test.ts"]],
   ["docs/reference/ROADMAP.md renders from the plan in docs/master/roadmap/ and is not committed (print it with node packages/daedalus/scripts/roadmap-state.ts --plan-chart)", "node", ["packages/daedalus/scripts/roadmap-state.ts", "--plan-chart", "--check"]],
   ["claims, one agent per build: the claim kind's four states, take, release, expiry and the merge check's lines (D11)", "node", ["packages/naive/src/engine/kinds/claim-test.ts"]],
