@@ -6,6 +6,8 @@ Daedalus designs, simulates, plans and tracks physical systems as well as softwa
 
 The rule is ports and adapters: one port per role we do not own, and one adapter per product. A port is ours and an open standard defines it. An adapter is a vendor's product behind that port.
 
+Every port here is a **driven port**: the kit drives it outward, towards a vendor's product. The ports a person, an agent or another program uses to drive the kit are **driving ports**, and they are [their own view](../driving-ports/README.md). Both words are the standard hexagonal ones, and nothing here is called a door ([EE-423](../../../decisions/EE-423.json)).
+
 | Role | Port, defined by | Example adapters (registry data, never code) |
 |---|---|---|
 | Design and CAD | [ISO 10303](ref:iso-10303) STEP, for product data | Siemens NX, PTC Creo, Dassault CATIA |

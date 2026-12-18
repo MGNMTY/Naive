@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "839b4229808c470a",
+  "owner": "F-master",
+  "text": "| `daedalus-contract-check` | The contract comparison regenerates the committed document from the table and fails when they differ, and a canary case proves it fires. **Not built** | F-master |"
+}

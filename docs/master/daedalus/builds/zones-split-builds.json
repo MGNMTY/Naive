@@ -1,0 +1,57 @@
+{
+  "id": "zones-split-builds",
+  "realizes": [
+    "D11",
+    "D12",
+    "D14"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line docs/master/builds/** is carried out as a split: a build record whose realizes names only the build method's views (D11, D12, D14) sits in docs/master/daedalus/builds/, and every other record stays in docs/master/builds/",
+        "test": "packages/daedalus/src/builds-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a record that realizes a product view too, such as the IT view, stays the product's, because the product never imports the build kit (A5, EE-353)",
+        "test": "packages/daedalus/src/builds-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a build is keyed by its id, not by its path: an id in both folders is refused, so the preflight, the claim command and the roadmap's derived state read one record per id",
+        "test": "packages/daedalus/src/builds-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a record the change only moves between the two folders is not read as this change's build: the preflight compares the record's content at the base with the head by id, so moving 64 records does not put 64 builds' gates 4 to 6 on this change",
+        "test": "packages/daedalus/scripts/builds-moved-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a record whose content the change edits, and one it adds in either folder, is this change's build, and one it removes is nobody's",
+        "test": "packages/daedalus/scripts/builds-moved-test.ts"
+      },
+      {
+        "source": "D12",
+        "case": "a record the change only moves is not an added build either, so the plan check does not ask a roadmap item to list a merged build again",
+        "test": "packages/daedalus/src/builds-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/builds-test.ts",
+      "packages/daedalus/scripts/builds-moved-test.ts"
+    ],
+    "skeleton": "5499a567402d67ce9cdb1722b9395e0668d4eeb5",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}
