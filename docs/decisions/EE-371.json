@@ -25,6 +25,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/inherit/latest.cfg"
+    "target": "docs/master/daedalus/models/inherit/latest.cfg"
   }
 }

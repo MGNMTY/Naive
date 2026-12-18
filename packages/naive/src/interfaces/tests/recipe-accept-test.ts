@@ -6,7 +6,7 @@
 // a signal pull that commits runs monitor for the live recipe: it scores the forward points since the override against
 // the recipe live before it, finds the regression and proposes one open rollback decision; monitor run again files
 // nothing new, and check-recipes finds nothing wrong with the log. Last, the three paths the recipe kind's TLA+ model
-// found in the route before it (docs/master/models/recipe/): a call as a person while an agent is acting is held, an
+// found in the route before it (docs/master/B15-programs/models/recipe/): a call as a person while an agent is acting is held, an
 // agent's keep is held when the venture's gate passes it, and a recipe that goes live twice carries one open rollback
 // question, not two. The venture is a temporary folder.
 //

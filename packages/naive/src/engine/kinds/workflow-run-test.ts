@@ -73,7 +73,7 @@ expect("a skipped occurrence with no reason gets one, because abandoning needs a
 expect("runEvents starts every run and stops at the first failed step", (() => { const ev = runEvents({ outcome: "done", steps: [{ step: "a", verdict: "missing", person: false }, { step: "b", verdict: "proven", person: false }] }); return ev.map((e) => e.event.kind).join() === "start,step-start,step-fail"; })());
 expect("RUN_STATES lists the kind's states", RUN_STATES.every((s) => s in workflowRun.states) && Object.keys(workflowRun.states).length === RUN_STATES.length);
 
-// ---- Parallel step groups: the join (JoinHolds in docs/master/models/workflows-as-effect/RunPlus.tla).
+// ---- Parallel step groups: the join (JoinHolds in docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla).
 const joining: EventOf<RunEvents> = { kind: "step-start", payload: { step: "c", after: ["p", "q"] } };
 const halfDone = fire(state("running", { settled: ["p"] }), joining, RUNNER);
 expect("the step after a group does not start while a step of the group has not settled",
@@ -111,7 +111,7 @@ expect("a run whose calling step's child finished folds to finished, with the ch
 const failedChild = runStateOf({ outcome: "failed", steps: [{ step: "c", verdict: "unproven", person: false, child: { run: "r1/c", end: "failed" } }], at });
 expect("a run whose child failed fails on that step", failedChild.s === "failed" && failedChild.data.failed === "c", failedChild);
 
-// ---- A run still open, with no line of its own (WaitingRunIsFindable in docs/master/models/workflow-run/WorkflowWait.tla).
+// ---- A run still open, with no line of its own (WaitingRunIsFindable in docs/master/B15-programs/models/workflow-run/WorkflowWait.tla).
 const inFlight = runStateOf({ outcome: "done", open: true, steps: [{ step: "a", verdict: "proven", person: false }, { step: "ask", verdict: "skipped", person: true }], at });
 expect("a run still open that waits on a person reads as waiting, not as a run that never started",
   inFlight.s === "waiting" && inFlight.data.waiting.join() === "ask", inFlight);

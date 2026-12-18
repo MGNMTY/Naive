@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/recommendation",
+      "docs/master/daedalus/models/recommendation",
       "design.cfg"
     ],
     "about": "recommendation/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "stale.cfg"
     },
     "args": [
-      "docs/master/models/recommendation",
+      "docs/master/daedalus/models/recommendation",
       "stale.cfg"
     ],
     "about": "recommendation/stale.cfg breaks DecidedOnCurrent, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "nowhy.cfg"
     },
     "args": [
-      "docs/master/models/recommendation",
+      "docs/master/daedalus/models/recommendation",
       "nowhy.cfg"
     ],
     "about": "recommendation/nowhy.cfg breaks SurpriseBecomesQuestion, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "agent.cfg"
     },
     "args": [
-      "docs/master/models/recommendation",
+      "docs/master/daedalus/models/recommendation",
       "agent.cfg"
     ],
     "about": "recommendation/agent.cfg breaks ByPerson, as its README says.",

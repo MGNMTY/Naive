@@ -9,7 +9,7 @@ const main: Main = { views: new Map([["D13", true]]), fiveStep: new Map([["e1", 
 const design: BuildRecord = { id: "box-design", realizes: ["D13"], five_step: "e1", decisions: ["EE-348"] };
 
 test("a design change that only regenerates a reference doc needs no spec", () => {
-  const r = readiness(["docs/master/models/box-lifecycle/Box.tla", "docs/reference/RULE_MAP.md", "docs/master/builds/box-design.json"], [design], main);
+  const r = readiness(["docs/master/D13-hosted-platform/models/box-lifecycle/Box.tla", "docs/reference/RULE_MAP.md", "docs/master/builds/box-design.json"], [design], main);
   assert.equal(r.state, "ready");
   assert.deepEqual(r.failing, []);
 });

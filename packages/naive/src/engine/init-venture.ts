@@ -70,7 +70,7 @@ if (typeId && !vtype) { console.error(`unknown venture type ${typeId}: see node 
 const [dir, id] = args;
 if (!dir || !id) { console.error("usage: node packages/naive/src/engine/init-venture.ts <dir> <id> [--phase discovery] [--parent <id>] [--legal-form llc] [--layout flat|structured|src|hidden] [--mode observed|run] [--observed]"); process.exit(2); }
 if (!layers[phase]) { console.error(`unknown phase ${phase}: one of ${Object.keys(layers).join(", ")}`); process.exit(2); }
-// The check (docs/master/models/start/Start.tla): what the folder shows now, asked of the start kind (kinds/start.ts).
+// The check (docs/master/C1-the-venture-and-the-13-functions/models/start/Start.tla): what the folder shows now, asked of the start kind (kinds/start.ts).
 // A folder another run holds, or one that holds anything, is refused before anything is written. A folder whose lock
 // names a run that is gone, and that holds nothing else, goes on to the claim, which takes it over.
 const refuse = (why: string | null): never => { console.error(`${dir} ${why}`); process.exit(1); };

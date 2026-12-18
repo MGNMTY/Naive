@@ -464,7 +464,7 @@ export interface PhaseChanged { venture: string; from: PhaseId; to: PhaseId; at:
 
 /**
  * A decision id is kept for a recycle only when that decision is decided and records exactly this move, so the phase
- * kind's `decided` guard reads a fact and not a claim (BackMovesDecided in docs/master/models/phase/Phase.tla).
+ * kind's `decided` guard reads a fact and not a claim (BackMovesDecided in docs/master/C1-the-venture-and-the-13-functions/models/phase/Phase.tla).
  */
 const decidedRecycle = Effect.fnUntraced(function* (dir: string, id: string | undefined, from: PhaseId, to: string): Effect.fn.Return<string | undefined, IoError | ParseError, "naive/VentureFs"> {
   if (!id) return undefined;
@@ -474,7 +474,7 @@ const decidedRecycle = Effect.fnUntraced(function* (dir: string, id: string | un
   return r?.status === "decided" && r.phase_change?.kind === "recycle" && r.phase_change.from === from && r.phase_change.to === to ? id : undefined;
 });
 
-/** The lock one phase change holds from its read of venture.json to its write (docs/master/models/phase/, PhaseLock.cfg). */
+/** The lock one phase change holds from its read of venture.json to its write (docs/master/C1-the-venture-and-the-13-functions/models/phase/, PhaseLock.cfg). */
 export const PHASE_LOCK = ".naive/phase.lock";
 
 /**

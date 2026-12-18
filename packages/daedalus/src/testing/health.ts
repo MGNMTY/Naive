@@ -1,5 +1,5 @@
 // The health run's own rules (EE-359), pure: when a run is due, and which issues it opens, comments on or closes.
-// Modelled in docs/master/models/health-run: one open issue per check that did not fire (nodedupe.cfg breaks without
+// Modelled in docs/master/daedalus/models/health-run: one open issue per check that did not fire (nodedupe.cfg breaks without
 // it), closed by the first run after a person fixes the check.
 import type { Outcome } from "./case.ts";
 

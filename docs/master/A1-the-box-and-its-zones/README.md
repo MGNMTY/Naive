@@ -67,11 +67,11 @@ How the box meets each face, one row per aspect, then the parts that say it at l
 | Purpose | Part 5.1: the business owns its box and can export it whole. Binding: the export in [the Hosted Naive platform view, part 4](../D13-hosted-platform/README.md#4-export-close-and-delete). |
 | Function | Part 5.4: whatever performs the work is a mechanism outside the box; the box holds only the contracts that name it. Binding: each element's contract, `B1:element`. |
 | Authority | Part 5.1: the door's mechanism is Naive platform code, its policy is box data read on every act. Part 5.3: a person enters only as a pointer, a channel and a role, and acts only by a signed act. Binding: the door, `packages/naive/src/router/router.ts`, and the policy, `B12:permission`. |
-| Behavior | Part 5.7: drafts and scenarios run in a sandbox, and a result reaches the box only as a new act signed at its door. Binding: the model [box-branches](../models/box-branches/README.md) and the box's lifecycle, `D13:box`. |
+| Behavior | Part 5.7: drafts and scenarios run in a sandbox, and a result reaches the box only as a new act signed at its door. Binding: the model [box-branches](models/box-branches/README.md) and the box's lifecycle, `D13:box`. |
 | Structure | Part 5.2 (zones), part 5.6 (one box per organization). Partition: modules are Naive platform code, the store's content is the box, outside is outside. Records and kinds: the box is one `box` node; its records are owned per T5 and T8. Binding: `D13:box`. |
 | Derivation | Part 5.5: the machine holds no business's data, and the graph's state is a replay. Binding: `packages/naive/src/platform/graph/machine.ts`. |
 | Effects | none: a box at rest runs nothing; the Naive platform's services (storage, clock, durable runs, model port, keys) hold and run it, and none lives in it (part 5.1). |
-| Observation | Part 5.1: a box at rest has no door, so its timeline is hash-chained and its acts signed. Binding: `packages/naive/src/platform/graph/timeline.ts` and the model [box-history](../models/box-history/README.md). |
+| Observation | Part 5.1: a box at rest has no door, so its timeline is hash-chained and its acts signed. Binding: `packages/naive/src/platform/graph/timeline.ts` and the model [box-history](../D13-hosted-platform/models/box-history/README.md). |
 
 ### 5.1 The box, the Naive platform, harnesses and the outside
 
@@ -198,7 +198,7 @@ A sandbox branch is never merged, because its acts were signed under keys and ru
 Held drafts already stay off the line until a person accepts them ([`heldDraft`](../../../packages/naive/src/router/gate-hooks.ts)).
 A sandbox copy of a whole box is not built.
 
-The model is [box-branches](../models/box-branches/README.md).
+The model is [box-branches](models/box-branches/README.md).
 
 
 ## 6. Relationships
@@ -210,7 +210,7 @@ The model is [box-branches](../models/box-branches/README.md).
 | uses | this view | the `box` kind, the `element` kind, the `permission` kind, the `request` kind ([`interface.json`](interface.json)) |
 | allocation | the door's mechanism | the Naive platform; the door's policy: the box |
 | satisfy | one box per organization | EE-389 |
-| verify | [Branches-design.cfg](../models/box-branches/Branches-design.cfg) | one line per box (EE-385) |
+| verify | [Branches-design.cfg](models/box-branches/Branches-design.cfg) | one line per box (EE-385) |
 | refine | [the terms view](../A2-terms/README.md) | the words "box", "element" and "IDEF0 box" |
 | derive | the threat model in [B12](../B12-authority-and-threat-model/README.md) | from the door and the zones drawn here |
 
@@ -309,8 +309,8 @@ sequenceDiagram
 ```
 
 Authority: only a person signs the act that carries a result into the box.
-With the guard in place, [Branches-design.cfg](../models/box-branches/Branches-design.cfg) holds.
-Failure path: [Branches-merge.cfg](../models/box-branches/Branches-merge.cfg) lets a sandbox branch merge, and TLC breaks `EveryActPassedTheBoxDoor` in 2 steps: an act signed in the sandbox lands in the box without the box's door ever seeing it.
+With the guard in place, [Branches-design.cfg](models/box-branches/Branches-design.cfg) holds.
+Failure path: [Branches-merge.cfg](models/box-branches/Branches-merge.cfg) lets a sandbox branch merge, and TLC breaks `EveryActPassedTheBoxDoor` in 2 steps: an act signed in the sandbox lands in the box without the box's door ever seeing it.
 With a revoked key, the door refuses the replay and appends nothing.
 End state: the box has one line, every line passed its door, and the sandbox holds only what was tried.
 
@@ -318,9 +318,9 @@ End state: the box has one line, every line passed its door, and the sandbox hol
 
 | Model | What it checks | Bug path |
 |---|---|---|
-| [box-branches](../models/box-branches/README.md) | Every line on a box passed the box's own door (`EveryActPassedTheBoxDoor`). | `Branches-merge.cfg`: a sandbox branch merges, broken in 2 steps. |
-| [box-lifecycle](../models/box-lifecycle/Box.tla) (owned by the Hosted Naive platform view) | A box's lifecycle from founding to deletion. | `Box-anysender.cfg`, `Box-nograce.cfg`, `Box-oldexport.cfg`. |
-| [box-history](../models/box-history/README.md) (owned by the Hosted Naive platform view) | Checkpoints and corrections append, never rewrite. | `Checkpoints-noreceipt.cfg`, `Bitemporal-inplace.cfg`. |
+| [box-branches](models/box-branches/README.md) | Every line on a box passed the box's own door (`EveryActPassedTheBoxDoor`). | `Branches-merge.cfg`: a sandbox branch merges, broken in 2 steps. |
+| [box-lifecycle](../D13-hosted-platform/models/box-lifecycle/Box.tla) (owned by the Hosted Naive platform view) | A box's lifecycle from founding to deletion. | `Box-anysender.cfg`, `Box-nograce.cfg`, `Box-oldexport.cfg`. |
+| [box-history](../D13-hosted-platform/models/box-history/README.md) (owned by the Hosted Naive platform view) | Checkpoints and corrections append, never rewrite. | `Checkpoints-noreceipt.cfg`, `Bitemporal-inplace.cfg`. |
 
 Messages between boxes have no model yet (part 13).
 
@@ -356,7 +356,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A box moves to a new Naive platform version only when a person moves its pin, and old lines are read through upcasters, never rewritten (EE-391, model [box-upcasters](../models/box-upcasters/README.md)). |
+| 1 | answered | A box moves to a new Naive platform version only when a person moves its pin, and old lines are read through upcasters, never rewritten (EE-391, model [box-upcasters](../B1-levels-0-to-6/models/box-upcasters/README.md)). |
 | 2 | answered | The door reads the box's policy as it is at the moment of each act, so a sandbox result is re-signed under today's keys and rules ([7.3](#73-a-scenario-becomes-an-act)). |
 | 3 | answered | A box starts only by a founding act or a signed folder import (EE-398, [D13 part 10](../D13-hosted-platform/README.md#10-provisioning-from-a-business-folder-and-the-box-kind)); it cannot start itself. |
 | 4 | answered | A missing input fails as a request that rises to the owner ([B8](../B8-inputs-import-fail-request/README.md)). |

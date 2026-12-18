@@ -1,4 +1,4 @@
-// Parallel step groups in a function workflow (the checked model docs/master/models/workflows-as-effect/RunPlus.tla).
+// Parallel step groups in a function workflow (the checked model docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla).
 //
 // A group is steps as data: the steps that carry one `group` id, and sit together in the list, run side by side, and
 // the step after the group starts only when every step of the group has settled. Settled is what run proof calls

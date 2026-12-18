@@ -169,7 +169,7 @@ stateDiagram-v2
 
 ## 7. Runtime view: a software business switches on the build method
 
-The model is [models/extension](../models/extension/README.md). TLC holds `Safe` on extension/design.cfg in 16 distinct states.
+The model is [models/extension](../daedalus/models/extension/README.md). TLC holds `Safe` on extension/design.cfg in 16 distinct states.
 
 ```mermaid
 sequenceDiagram
@@ -227,7 +227,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 1 | answered | An upgrade moves each node to the state the new version's migration names, in the same write, and rule E4 refuses a version with a dropped state and no migration ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
 | 2 | answered | The door reads the install's state on every event of the extension's kinds, so a disable takes effect on the next event ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
 | 3 | answered | Only a person's act starts an install's move; the release system only marks a migration a person's upgrade began ([section 6](#6-the-extension-sdk)). |
-| 4 | answered | A caller that names no installs enables none, so a forgotten read refuses rather than admits ([models/extension](../models/extension/README.md), nogate.cfg). |
+| 4 | answered | A caller that names no installs enables none, so a forgotten read refuses rather than admits ([models/extension](../daedalus/models/extension/README.md), nogate.cfg). |
 | 5 | not applicable | Nothing waits on a person: an extension stays in its state until a person acts. |
 | 6 | answered | A repeated act finds the install in its target state, which has no row for it, so nothing changes ([section 6](#6-the-extension-sdk)). |
 | 7 | answered | Rules E1 to E4 refuse a wrong definition when the Naive platform is built ([section 6](#6-the-extension-sdk)). |

@@ -2,9 +2,10 @@
 // docs/master/D11-build-readiness/README.md, "Rules that were skills", lists them; check-design-docs.ts runs these
 // with the text gates and compares the findings with design-docs.json through check-design-docs-baseline.ts.
 //
-// What it reads: every view's README.md (readViews), every .cfg under docs/master/models/, and each model folder's
-// README.md. A model is a folder directly under docs/master/models/; a config's subject is its path below that
-// folder ("build/cached.cfg", "plugin-setup/decision/Decision.cfg").
+// What it reads: every view's README.md (readViews), every .cfg under a `models/` folder of docs/master, and each
+// model folder's README.md. A model is a folder directly under the `models/` folder of a folder of docs/master, so
+// the tree says which view a model belongs to; a config's subject is its path below the model's own folder's parent
+// ("build/cached.cfg", "plugin-setup/decision/Decision.cfg"), which is the same whichever view holds the model.
 //
 //   runtime-view  A view with a gap table for a kind (tablesIn, a subject `kind:<id>`) has a heading holding
 //                 "Runtime view", at any level and outside fences, or a line that starts `No run:` and gives the
@@ -15,8 +16,8 @@
 //                 next heading of the same or a higher level. A config no view names at all is a finding too, since
 //                 nobody said whether it holds or breaks. Subject the config's path.
 //   model-pins    Every model folder has a README.md with at least one pinned claim on code, a link
-//                 `[text](path/to/code.ts#L3-L9)` that doc-pins.ts's findPins reads and that points outside
-//                 docs/master/models/. One finding per model without one; subject `models/<model>`.
+//                 `[text](path/to/code.ts#L3-L9)` that doc-pins.ts's findPins reads and that points outside any
+//                 model folder. One finding per model without one; subject `models/<model>`.
 //
 // What counts as a name. A token ending in `.cfg`; or a config's base name without `.cfg` ("vp-noguard",
 // "BugAnswerAnyReply") as a whole word, when that name has a hyphen or a capital inside it. Plain words ("stale",
@@ -53,7 +54,8 @@ import { tablesIn } from "./check-gap-table.ts";
 import { findPins } from "./doc-pins.ts";
 
 export const MODEL_GATES = ["runtime-view", "bug-paths", "model-pins"] as const;
-export const MODELS = `${MASTER}/models`;
+/** The folder a model folder sits in, inside its view's folder. */
+export const MODELS = "models";
 
 const HEADING = /^(#{1,6})\s+(.*)$/;
 const RUNTIME = /runtime view/i;
@@ -192,33 +194,43 @@ export function mentions(views: readonly View[], cfgs: readonly string[]): Menti
   return out;
 }
 
-/** bug-paths: bug configs no Runtime view names, and configs no view names. `cfgs` are paths under the models folder. Pure. */
-export function bugPathFindings(views: readonly View[], cfgs: readonly string[]): Finding[] {
+/** Where one config sits, for a message: its model's folder when `dirs` names it, else the subject on its own. Pure. */
+const where = (cfg: string, dirs: ReadonlyMap<string, string>): string => {
+  const model = cfg.slice(0, cfg.indexOf("/"));
+  const dir = dirs.get(model);
+  return dir === undefined ? `${MODELS}/${cfg}` : `${dir}${cfg.slice(model.length)}`;
+};
+
+/**
+ * bug-paths: bug configs no Runtime view names, and configs no view names. `cfgs` are paths under a model's own
+ * folder's parent (`build/cached.cfg`), and `dirs` says where each model folder sits, for the message. Pure.
+ */
+export function bugPathFindings(views: readonly View[], cfgs: readonly string[], dirs: ReadonlyMap<string, string> = new Map()): Finding[] {
   const all = mentions(views, cfgs);
   const out: Finding[] = [];
   for (const cfg of [...cfgs].sort()) {
     const of = all.filter((m) => m.cfgs.includes(cfg));
     if (!of.length) {
-      out.push({ gate: "bug-paths", subject: cfg, message: `${MODELS}/${cfg}: no view names it, so nobody said whether it holds or breaks; name it in the view it checks` });
+      out.push({ gate: "bug-paths", subject: cfg, message: `${where(cfg, dirs)}: no view names it, so nobody said whether it holds or breaks; name it in the view it checks` });
       continue;
     }
     const bug = of.find((m) => m.bug);
-    if (bug && !of.some((m) => m.inRuntime)) out.push({ gate: "bug-paths", subject: cfg, message: `${MODELS}/${cfg}: a bug config (${bug.file}:${bug.line} says it breaks), but no Runtime view section names it; walk its bug path as a scenario` });
+    if (bug && !of.some((m) => m.inRuntime)) out.push({ gate: "bug-paths", subject: cfg, message: `${where(cfg, dirs)}: a bug config (${bug.file}:${bug.line} says it breaks), but no Runtime view section names it; walk its bug path as a scenario` });
   }
   return out;
 }
 
-/** One model folder and its README.md text, null when it has none. */
-export interface Model { readonly model: string; readonly readme: string | null }
+/** One model folder, where it sits, and its README.md text, null when it has none. */
+export interface Model { readonly model: string; readonly dir: string; readonly readme: string | null }
 
-/** model-pins: the model folders whose README.md pins no code lines. Pure. */
+/** model-pins: the model folders whose README.md pins no code lines. A pin into docs/master names design, not code. Pure. */
 export function modelPinFindings(models: readonly Model[]): Finding[] {
   const out: Finding[] = [];
   for (const m of models) {
-    const doc = `${MODELS}/${m.model}/README.md`;
-    const pins = m.readme === null ? [] : findPins(doc, m.readme).filter((p) => !p.target.startsWith(`${MODELS}/`));
+    const doc = `${m.dir}/README.md`;
+    const pins = m.readme === null ? [] : findPins(doc, m.readme).filter((p) => !p.target.startsWith(`${MASTER}/`));
     if (pins.length) continue;
-    out.push({ gate: "model-pins", subject: `models/${m.model}`, message: m.readme === null
+    out.push({ gate: "model-pins", subject: `${MODELS}/${m.model}`, message: m.readme === null
       ? `${doc}: missing; write it with a pinned claim for each action, [text](path/to/code.ts#L3-L9), so check-docs-claims holds the code to the model`
       : `${doc}: pins no code lines; add a pinned claim for each action, [text](path/to/code.ts#L3-L9), so check-docs-claims holds the code to the model` });
   }
@@ -227,18 +239,34 @@ export function modelPinFindings(models: readonly Model[]): Finding[] {
 
 const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
 
+/**
+ * Every model folder, by repository path: a folder directly under the `models/` folder of a folder of docs/master.
+ * The tree is the list, so a model moved from one view to another needs no change here (EE-361).
+ */
+export const modelFolders = Effect.fn("modelFolders")(function* () {
+  const fs = yield* VentureFs;
+  const out: string[] = [];
+  for (const view of (yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).filter((e) => e.isDirectory)) {
+    const dir = `${MASTER}/${view.name}/${MODELS}`;
+    if (!(yield* fs.exists(join(root, dir)))) continue;
+    for (const e of (yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot(dir)))).filter((e) => e.isDirectory)) out.push(`${dir}/${e.name}`);
+  }
+  return out.sort();
+});
+
 /** The three gates' findings over the repository as it is now. */
 export const modelFindings = Effect.fn("modelFindings")(function* () {
   const fs = yield* VentureFs;
   const views = yield* readViews();
-  const dir = join(root, MODELS);
-  const cfgs = (yield* fs.listTree(dir).pipe(Effect.mapError(cannot(MODELS)))).filter((p) => p.endsWith(".cfg"));
-  const folders = (yield* fs.listEntries(dir).pipe(Effect.mapError(cannot(MODELS)))).filter((e) => e.isDirectory).map((e) => e.name);
+  const cfgs: string[] = [];
   const models: Model[] = [];
-  for (const model of folders) {
-    const file = `${MODELS}/${model}/README.md`;
+  for (const dir of yield* modelFolders()) {
+    const model = dir.slice(dir.lastIndexOf("/") + 1);
+    for (const p of (yield* fs.listTree(join(root, dir)).pipe(Effect.mapError(cannot(dir)))).filter((p) => p.endsWith(".cfg"))) cfgs.push(`${model}/${p}`);
+    const file = `${dir}/README.md`;
     const readme = (yield* fs.exists(join(root, file))) ? yield* fs.readText(join(root, file)).pipe(Effect.mapError(cannot(file))) : null;
-    models.push({ model, readme });
+    models.push({ model, dir, readme });
   }
-  return [...runtimeViewFindings(views), ...bugPathFindings(views, cfgs), ...modelPinFindings(models)];
+  const dirs = new Map(models.map((m) => [m.model, m.dir]));
+  return [...runtimeViewFindings(views), ...bugPathFindings(views, cfgs, dirs), ...modelPinFindings(models)];
 });

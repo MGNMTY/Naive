@@ -8,7 +8,7 @@
       "cfg": "ImportLedger-design.cfg"
     },
     "args": [
-      "docs/master/models/box-import",
+      "docs/master/D13-hosted-platform/models/box-import",
       "ImportLedger-design.cfg"
     ],
     "about": "box-import/ImportLedger-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "ImportLedger-appendfirst.cfg"
     },
     "args": [
-      "docs/master/models/box-import",
+      "docs/master/D13-hosted-platform/models/box-import",
       "ImportLedger-appendfirst.cfg"
     ],
     "about": "box-import/ImportLedger-appendfirst.cfg breaks ReceiptsHold, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "ImportLedger-nomanifest.cfg"
     },
     "args": [
-      "docs/master/models/box-import",
+      "docs/master/D13-hosted-platform/models/box-import",
       "ImportLedger-nomanifest.cfg"
     ],
     "about": "box-import/ImportLedger-nomanifest.cfg breaks EveryLineCitesTheAct, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "ImportLedger-boxkey.cfg"
     },
     "args": [
-      "docs/master/models/box-import",
+      "docs/master/D13-hosted-platform/models/box-import",
       "ImportLedger-boxkey.cfg"
     ],
     "about": "box-import/ImportLedger-boxkey.cfg breaks ErasedUnreadable, as its README says.",

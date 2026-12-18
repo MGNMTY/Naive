@@ -1,5 +1,5 @@
 // One box's install of one extension as a node kind (EE-353, A5 section 6), on the one machine every node kind runs.
-// The table is the lifecycle docs/master/models/extension/Extension.tla checks: available, enabled, upgrading,
+// The table is the lifecycle docs/master/daedalus/models/extension/Extension.tla checks: available, enabled, upgrading,
 // disabled, retired. Every act is a person's, and an agent or a worker is refused (person-originates): switching an
 // extension on, upgrading it, switching it off and retiring it are configuration acts a person answers for.
 //

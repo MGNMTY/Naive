@@ -3,7 +3,7 @@
 //
 //   node packages/naive/src/platform/graph/checkpoints-test.ts
 //
-// The three bug paths docs/master/models/graph-propagation/Cache.tla gives when a key is dropped are the three
+// The three bug paths docs/master/A1-the-box-and-its-zones/models/graph-propagation/Cache.tla gives when a key is dropped are the three
 // tests named for them: a prefix rechained (`NoHead.cfg`), a kind rebuilt (`NoMachine.cfg`) and a clock past a
 // timer the fold declined to fire (`NoClock.cfg`). In each the cached read must still be the full replay.
 

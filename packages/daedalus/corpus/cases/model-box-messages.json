@@ -8,7 +8,7 @@
       "cfg": "Messages-design.cfg"
     },
     "args": [
-      "docs/master/models/box-messages",
+      "docs/master/B12-authority-and-threat-model/models/box-messages",
       "Messages-design.cfg"
     ],
     "about": "box-messages/Messages-design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "Messages-unknown.cfg"
     },
     "args": [
-      "docs/master/models/box-messages",
+      "docs/master/B12-authority-and-threat-model/models/box-messages",
       "Messages-unknown.cfg"
     ],
     "about": "box-messages/Messages-unknown.cfg breaks OnlyRelatedSenders, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "Messages-readmit.cfg"
     },
     "args": [
-      "docs/master/models/box-messages",
+      "docs/master/B12-authority-and-threat-model/models/box-messages",
       "Messages-readmit.cfg"
     ],
     "about": "box-messages/Messages-readmit.cfg breaks AdmittedOnce, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "Messages-decide.cfg"
     },
     "args": [
-      "docs/master/models/box-messages",
+      "docs/master/B12-authority-and-threat-model/models/box-messages",
       "Messages-decide.cfg"
     ],
     "about": "box-messages/Messages-decide.cfg breaks NeverDecides, as its README says.",

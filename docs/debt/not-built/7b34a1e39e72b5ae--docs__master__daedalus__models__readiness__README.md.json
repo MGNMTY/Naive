@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/models/readiness/README.md",
+  "anchor": "7b34a1e39e72b5ae",
+  "owner": "F-master",
+  "text": "- The rung itself, derived the way the module rule is: [`moduleState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L79-L84). The capability kind is not built."
+}
