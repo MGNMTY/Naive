@@ -34,6 +34,11 @@
       "why": "Reads the plan; the builds wire rank, exit and the owed reads into it."
     },
     {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names a new JSON file the builds add, such as the coverage baseline roadmap-coverage.json, so check-data-model knows it."
+    },
+    {
       "paths": "packages/daedalus/scripts/preflight-baselines.ts",
       "verdict": "keep",
       "why": "The coverage baseline joins its registry."
