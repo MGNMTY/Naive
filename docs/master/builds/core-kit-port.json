@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/daedalus/scripts/core-kit-port-test.ts"
     ],
-    "skeleton": "f9cef13c41d55a421e863a2fa1d731925b002177",
+    "skeleton": "8a17f87a7b97ec89755baee7f984e7f5ef031b9b",
     "frozen": [
       "packages/daedalus/scripts/core-kit-port-test.ts"
     ],
