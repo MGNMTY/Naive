@@ -11,7 +11,7 @@
     "version": 1,
     "kinds": [],
     "effect": [
-      "repos/effect/packages/effect/src/Effect.ts"
+      "repos/effect/packages/effect/src/Effect.ts#fn"
     ],
     "edge_cases": [
       {
