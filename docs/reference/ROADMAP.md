@@ -91,6 +91,9 @@ flowchart TD
   end
   subgraph monorepo_0["monorepo 0. The three zones and the organization"]
     bm_7_codebase_audit["Build method 7: the codebase audit"]
+    five_step_dogfood["A five-step pass over Dogfood: what moves into Naive and what is deleted"]
+    five_step_mentura["A five-step pass over Mentura: what moves into Naive and what is deleted"]
+    five_step_mentura3["A five-step pass over Mentura3: what moves into Naive and what is deleted"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
     repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
   end
