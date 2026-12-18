@@ -38,7 +38,7 @@
     "acceptance": [
       "packages/daedalus/scripts/roadmap-exit-test.ts"
     ],
-    "skeleton": "bce142b0aebee1e41f88b4276d260b726fc61c1a",
+    "skeleton": "fbe5003fbe98a472df0b02e8975243fa0c7995f6",
     "frozen": [
       "packages/daedalus/scripts/roadmap-exit-test.ts"
     ],
