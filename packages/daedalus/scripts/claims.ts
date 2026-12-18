@@ -551,6 +551,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         gaps.push(...packGaps(yield* buildPack(root, build, head ?? undefined)));
         if (gaps.length) ready = `spec incomplete: ${gaps.join("; ")}`;
       }
+      // --dry-run: every check a take runs, and no claim ref written (an open build is cut only when this says ready).
+      if (args.includes("--dry-run")) {
+        if (ready !== "ready") return yield* new Refused({ rule: "ready", message: `${build} is not claimable: ${ready}` });
+        console.log(`${build} is claimable on ${branch}`);
+        return;
+      }
       const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(
         Effect.catchTag("ClaimTaken", (e) => Effect.fail(new Refused({ rule: "claim", message: e.message }))));
       console.log(`claimed ${c.build} for ${c.agent} on ${c.branch} at ${c.claimed_at}`);

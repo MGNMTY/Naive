@@ -1,0 +1,43 @@
+# An open build is cut only when a builder could take it (EE-415, D11 "Claims: one agent per build"): on every pull
+# request labelled open-build, each build record it adds is run through `claims.ts take <build> --dry-run`, which runs
+# every check a real take runs (the preflight's readiness, the full view shape, kind contracts, the context pack under
+# its budget) and writes no claim. A red run here means the spec needs narrowing or a re-cut before anyone can claim it.
+name: open-build-claimable
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  claimable:
+    if: contains(github.event.pull_request.labels.*.name, 'open-build')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Every build this pull request adds is claimable
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -eu
+          git branch -f "$BRANCH" "$HEAD"
+          builds=$(git diff --name-only --diff-filter=A "$BASE...$HEAD" | sed -nE 's#^docs/master/(daedalus/)?builds/([^/]+)\.json$#\2#p')
+          if [ -z "$builds" ]; then echo "no build record added"; exit 1; fi
+          for b in $builds; do
+            node packages/daedalus/scripts/claims.ts take "$b" --agent ci:open-build-claimable --branch "$BRANCH" --dry-run
+          done
