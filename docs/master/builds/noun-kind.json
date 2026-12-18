@@ -72,7 +72,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/noun-test.ts"
     ],
-    "skeleton": "bfcf780cee5ba45cffd0dd2aad251b4601215246",
+    "skeleton": "deb4cc7958f5b0e68dd0edaac7ca682f2969c8ed",
     "frozen": [
       "packages/naive/src/engine/kinds/noun-test.ts",
       "docs/master/B17-nouns-definitions-and-metrics/kinds/noun.json",
