@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-mechanism-binding-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "mechanism-binding",
+      "cfg": "MechanismBinding-design.cfg"
+    },
+    "args": [
+      "docs/master/models/mechanism-binding",
+      "MechanismBinding-design.cfg"
+    ],
+    "about": "mechanism-binding/MechanismBinding-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-mechanism-binding-nodoorcheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "mechanism-binding",
+      "cfg": "MechanismBinding-nodoorcheck.cfg"
+    },
+    "args": [
+      "docs/master/models/mechanism-binding",
+      "MechanismBinding-nodoorcheck.cfg"
+    ],
+    "about": "mechanism-binding/MechanismBinding-nodoorcheck.cfg breaks NoActWithoutHolding, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoActWithoutHolding"
+  },
+  {
+    "id": "model-mechanism-binding-anyholder",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "mechanism-binding",
+      "cfg": "MechanismBinding-anyholder.cfg"
+    },
+    "args": [
+      "docs/master/models/mechanism-binding",
+      "MechanismBinding-anyholder.cfg"
+    ],
+    "about": "mechanism-binding/MechanismBinding-anyholder.cfg breaks OnlyAPersonDecides, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonDecides"
+  }
+]

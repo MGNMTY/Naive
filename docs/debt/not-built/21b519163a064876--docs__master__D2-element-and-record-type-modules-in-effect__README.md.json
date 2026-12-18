@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "21b519163a064876",
+  "owner": "F-master",
+  "text": "- Record types taken from the record-type modules, their versions and migrations, and the `record:` import resolver. Not built; owner F-master."
+}

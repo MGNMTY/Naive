@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "6c5e70fe52d5b7cc",
+  "owner": "F-master",
+  "text": "| Derivation | A derived record imports its sources with `record:` imports, re-derived on write (not built). | None. |"
+}

@@ -13,7 +13,9 @@
     "views": [
       "B15-programs",
       "B18-the-business-folder",
-      "B6-decisions"
+      "B6-decisions",
+      "B2-the-element-contract-icom",
+      "D2-element-and-record-type-modules-in-effect"
     ]
   },
   "gaps": [],
