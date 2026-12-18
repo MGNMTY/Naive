@@ -19,6 +19,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   preflight:
@@ -37,6 +38,28 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD"
+      # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
+      - name: Check the baselines
+        if: github.event_name == 'pull_request'
+        run: node packages/daedalus/scripts/preflight-baselines.ts --base "${{ github.event.pull_request.base.sha }}"
+      # Claims (D11, gaps-first item 6): a build published for any agent (label open-build) is held by one agent, and
+      # each commit carries its Claim trailer. Other builds are written by the thread that designed them.
+      - name: Check the build's claim
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'open-build')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          HOLD: ${{ contains(github.event.pull_request.labels.*.name, 'hold') && '--hold' || '' }}
+        run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" --claims $HOLD
+      # The decision id allocator: an EE id this change adds must not be on main or added by an earlier open pull request.
+      - name: Check the decision ids
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node packages/daedalus/scripts/decisions-ids.ts --check --base "$BASE" --head "$HEAD" --pr "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}"
       # The roadmap (EE-360, docs/master/D12-roadmap-state): the plan change keeps every rule of
       # docs/master/daedalus/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
       - name: Check the roadmap plan

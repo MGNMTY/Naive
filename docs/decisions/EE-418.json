@@ -1,0 +1,32 @@
+{
+  "id": "EE-418",
+  "date": "2026-12-18",
+  "decision": "The roadmap becomes the master roadmap, the plan's counterpart to the master design, in one plan with a product field (shape A). plan.json names the products: naive, daedalus, monorepo (the zones and bringing other apps in) and business (only the work items for running our own business on Naive; our business's facts live in our box, and its folder stays in the private Dogfood repository). Every item and every phase names one product, and each product has its own phases, so Daedalus gets its own web app item. A phase carries exit criteria as readiness levels 1 to 9 (designed, built, used by a named consumer, dogfooded), each row a capability, a level and the evidence that shows it, and a phase is done only when its items are done and every exit row's evidence holds. A person signs products, phases, exit rows, the item set and any pin (agreed_by); the order inside a phase is derived from uses edges (the item most others depend on first), never stored. Every view is in exactly one item, checked by a coverage check with a shrink-only baseline (EE-409). No dates. docs/master/roadmap/README.md is the generated index, linked beside the master design.",
+  "why": "The roadmap covered only Naive and Daedalus, its phases had no exit criteria, its order was hand-written, five views were in no item and today's work sat in maintenance. Torian asked on 2026-12-18 00:36Z for a master roadmap on par with the master design (message cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1), chose the word product at 00:42Z (cmsg_01TRojivaFzywKqAKrsycdv8MeRh41PkKsoHZmi6WHkPRW), and agreed to the spec at 02:10Z (cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k) WITHOUT having read it, as a starting point he will enhance later. This decision is therefore flagged for his review: the master roadmap index shows it under 'waits on a person to read' until he answers. One plan with a product field (shape A) keeps one reader, one check and one state derivation, where a folder per product (shape B) would copy the machinery and need a second resolver for edges across products. PhaseExit.tla holds the design in 7,810 states and breaks without the exit check, with a stored rank and with an unsigned pin.",
+  "status": "in-force",
+  "related": [
+    "EE-360",
+    "EE-409",
+    "EE-416",
+    "EE-407"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D12-roadmap-state/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/roadmap-exit/PhaseExit.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A roadmap item or phase with no product, a phase read as done while an exit row's evidence fails, an order inside a phase that is stored or hand-written without a signed pin, or a view in no item or two. The coverage check, the rank, the exit evidence and the index builds replace this judgment when built (master-roadmap item).",
+    "owner": "F-master"
+  }
+}

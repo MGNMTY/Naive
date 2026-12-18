@@ -1,0 +1,20 @@
+{
+  "id": "master-roadmap-plan",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-360"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "e7f035a55b673c678fc004f51c3f3e20c63b9552",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k"
+  }
+}

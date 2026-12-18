@@ -1,0 +1,20 @@
+{
+  "id": "decisions-view-plan",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-416"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "2c591aad12cf7863ac46d6effd87969bebb81737",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd"
+  }
+}

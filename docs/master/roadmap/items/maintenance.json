@@ -1,5 +1,6 @@
 {
   "id": "maintenance",
+  "product": "monorepo",
   "phase": 0,
   "title": "Maintenance: bug fixes, and builds other items drop",
   "after": [],
@@ -8,7 +9,11 @@
     "preflight-shrink",
     "step8-plan",
     "ci-plan-data",
-    "gate6-frozen-merge"
+    "gate6-frozen-merge",
+    "roadmap-refresh-plan",
+    "budget-wording",
+    "core-views-accepted",
+    "core-kit-port-plan"
   ],
-  "agreed_by": "EE-339"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

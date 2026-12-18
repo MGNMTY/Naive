@@ -1,0 +1,20 @@
+{
+  "id": "core-view-4-element-contract",
+  "product": "naive",
+  "phase": 1,
+  "title": "Core view 4: the element contract, and element and record-type modules in Effect",
+  "after": [],
+  "accepts": {
+    "person": "Torian",
+    "output": "the complete view of B2, D2 (13 sections, black and white box with bindings, uses edges)",
+    "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  },
+  "decisions": [
+    "EE-411"
+  ],
+  "builds": [
+    "mechanism-binding-plan"
+  ],
+  "scope": "The fourth core view of the critical path to phase 4 (how we build, Torian 2026-12-17 18:12Z): its view in the full shape (context, black box, white box with bindings, uses edges in interface.json), then 2 to 5 open builds cut from it. Done when Torian accepts the complete view and its builds are merged.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}

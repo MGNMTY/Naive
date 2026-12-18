@@ -24,6 +24,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/daedalus/models/spec-life/nopin.cfg"
+    "target": "docs/master/models/spec-life/nopin.cfg"
   }
 }

@@ -16,6 +16,7 @@
       "visibility-rubric"
     ],
     "views": [
+      "B12-authority-and-threat-model",
       "daedalus/aspects-and-registry"
     ]
   },

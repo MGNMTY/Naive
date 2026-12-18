@@ -1,5 +1,6 @@
 {
   "id": "durability",
+  "product": "naive",
   "phase": 3,
   "title": "Durability: effect/workflow and cluster",
   "after": [

@@ -1,5 +1,6 @@
 {
   "id": "models",
+  "product": "naive",
   "phase": 3,
   "title": "Models behind the model port",
   "after": [

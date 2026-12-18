@@ -1,0 +1,35 @@
+{
+  "view": "B2",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "A contract is the ICOM of one element of the tree, held in its slots."
+    },
+    {
+      "member": "B1:element-slot",
+      "why": "Each slot of a contract is a hole, a proposal, a declared or a verified value, and a person verifies a level 1 slot."
+    },
+    {
+      "member": "B14:role",
+      "why": "The mechanism arrow names a role; an actor performs only while its holding of that role is held."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Every confirmation of a parse or a level 1 contract, and every performer's act, is admitted at the door."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "The program generated from a contract runs as a workflow run pinned to the contract's version."
+    },
+    {
+      "member": "B8:request",
+      "why": "A missing input at run time fails as a request to the owning element."
+    },
+    {
+      "member": "C5:connection",
+      "why": "A mechanism at place outside is an outside system its role reaches only through a connection."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

@@ -1,5 +1,6 @@
 {
   "id": "risk-and-compliance",
+  "product": "naive",
   "phase": 2,
   "title": "Risk and compliance",
   "after": [

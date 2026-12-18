@@ -44,9 +44,26 @@ export const BUILDS = "docs/master/builds";
 
 const ids = Schema.optionalKey(Schema.Array(Schema.String));
 
+/** The product a plan with no products holds (EE-418): one partition, Naive. */
+export const DEFAULT_PRODUCT = "naive";
+/** A readiness level 1 to 9 (ISO 16290 style): 3 designed, 5 built, 7 used by a named consumer, 9 dogfooded. */
+export const ExitRow = Schema.Struct({ capability: Schema.String, level: Schema.Number, evidence: Schema.String });
+export type ExitRow = typeof ExitRow.Type;
+export const Phase = Schema.Struct({
+  /** The product the phase belongs to; a phase is keyed by product and number. */
+  product: Schema.optionalKey(Schema.String),
+  phase: Schema.Number,
+  title: Schema.String,
+  /** What must hold for the phase to be done beyond its items (EE-418); reading the evidence is not built. */
+  exit: Schema.optionalKey(Schema.Array(ExitRow)),
+});
+export type Phase = typeof Phase.Type;
+
 export const Plan = Schema.Struct({
   says: Schema.String,
-  phases: Schema.Array(Schema.Struct({ phase: Schema.Number, title: Schema.String })),
+  /** The products (systems of interest, ISO/IEC/IEEE 15288) the plan is partitioned by (EE-418). */
+  products: Schema.optionalKey(Schema.Array(Schema.Struct({ id: Schema.String, title: Schema.String }))),
+  phases: Schema.Array(Phase),
   /** The person's message or EE id that agreed the set of items; an item added or removed changes it. */
   agreed_by: Schema.String,
 });
@@ -54,6 +71,8 @@ export type Plan = typeof Plan.Type;
 
 export const Item = Schema.Struct({
   id: Schema.String,
+  /** The product the item belongs to (EE-418); required once the plan names its products. */
+  product: Schema.optionalKey(Schema.String),
   phase: Schema.Number,
   title: Schema.String,
   after: Schema.Array(Schema.String),
@@ -130,6 +149,7 @@ export interface Facts {
 
 export interface ItemState {
   readonly id: string;
+  readonly product: string;
   readonly phase: number;
   readonly title: string;
   readonly state: RoadmapState;
@@ -138,8 +158,10 @@ export interface ItemState {
   readonly views: Readonly<Record<string, ViewLevel>>;
 }
 export interface PhaseState {
+  readonly product: string;
   readonly phase: number;
   readonly title: string;
+  readonly exit: readonly ExitRow[];
   readonly state: RoadmapState;
   readonly items: readonly ItemState[];
 }
@@ -150,6 +172,9 @@ const effective = (id: string, s: string): Effective => ({
 });
 const node = (id: string, done: boolean): Effective => effective(id, done ? "done" : "open");
 const list = (xs: readonly string[] | undefined): readonly string[] => xs ?? [];
+/** A phase's or item's product: the default when the plan names none. */
+export const productOf = (x: { readonly product?: string }): string => x.product ?? DEFAULT_PRODUCT;
+const phaseKey = (product: string, phase: number): string => `${product} ${phase}`;
 
 /** Every pair (x, z) where z comes after x, directly or through other items. Pure. */
 export function order(items: readonly Item[]): Set<string> {
@@ -172,11 +197,22 @@ export function problems(r: Roadmap): string[] {
   const seen = new Set<string>();
   for (const i of r.items) { if (seen.has(i.id)) out.push(`duplicate item ${i.id}`); seen.add(i.id); }
   const byId = new Map(r.items.map((i) => [i.id, i] as const));
-  const phases = new Set(r.plan.phases.map((p) => p.phase));
+  const named = r.plan.products !== undefined;
+  const products = new Set(named ? r.plan.products!.map((p) => p.id) : [DEFAULT_PRODUCT]);
+  const phases = new Set<string>();
+  for (const p of r.plan.phases) {
+    const key = phaseKey(productOf(p), p.phase);
+    if (phases.has(key)) out.push(`phase ${key} twice`);
+    phases.add(key);
+    if (!products.has(productOf(p))) out.push(`phase ${key} names unknown product ${productOf(p)}`);
+    for (const e of p.exit ?? []) if (!Number.isInteger(e.level) || e.level < 1 || e.level > 9) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} has level ${e.level}, not 1 to 9`);
+  }
   if (!wellFormedAgreement(r.plan.agreed_by)) out.push(`plan.json agreed_by ${JSON.stringify(r.plan.agreed_by)} names no person's message or EE id`);
   const owner = new Map<string, string>();
   for (const i of r.items) {
-    if (!phases.has(i.phase)) out.push(`${i.id} is in unknown phase ${i.phase}`);
+    if (named && i.product === undefined) out.push(`${i.id} names no product`);
+    else if (!products.has(productOf(i))) out.push(`${i.id} names unknown product ${productOf(i)}`);
+    else if (!phases.has(phaseKey(productOf(i), i.phase))) out.push(`${i.id} is in unknown phase ${phaseKey(productOf(i), i.phase)}`);
     if (!wellFormedAgreement(i.agreed_by)) out.push(`${i.id} agreed_by ${JSON.stringify(i.agreed_by)} names no person's message or EE id`);
     for (const a of i.after) {
       const before = byId.get(a);
@@ -231,13 +267,13 @@ export function derive(r: Roadmap, f: Facts): PhaseState[] {
     const edges: Partial<Record<EdgeKind, Effective[]>> = { follows, requires: requiresOf(i, f) };
     const k = roadmapItemState((e) => edges[e] ?? []);
     const levels = Object.fromEntries(list(i.views).map((v) => [v, viewLevel(f.views.get(v))] as const));
-    const s: ItemState = { id, phase: i.phase, title: i.title, state: k.s, data: k.data, views: levels };
+    const s: ItemState = { id, product: productOf(i), phase: i.phase, title: i.title, state: k.s, data: k.data, views: levels };
     done.set(id, s);
     return s;
   };
   return r.plan.phases.map((p) => {
-    const items = r.items.filter((i) => i.phase === p.phase).map((i) => stateOf(i.id));
-    return { phase: p.phase, title: p.title, state: rollup(items.map((i) => i.state)), items };
+    const items = r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase).map((i) => stateOf(i.id));
+    return { product: productOf(p), phase: p.phase, title: p.title, exit: p.exit ?? [], state: rollup(items.map((i) => i.state)), items };
   });
 }
 
@@ -245,7 +281,7 @@ export function derive(r: Roadmap, f: Facts): PhaseState[] {
 function intent(i: Item, before: ReadonlySet<string>): string {
   const sorted = (xs: readonly string[] | undefined) => [...list(xs)].sort();
   return JSON.stringify({
-    phase: i.phase, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
+    product: productOf(i), phase: i.phase, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
     decisions: sorted(i.decisions), milestone: i.milestone === true, standing: i.standing === true,
     waits_on: i.waits_on ? { person: i.waits_on.person, for: i.waits_on.for } : null,
     accepts: i.accepts ? { person: i.accepts.person, output: i.accepts.output } : null, scope: i.scope ?? null,
@@ -287,7 +323,7 @@ export function planChanges(base: Roadmap | undefined, head: Roadmap, added: rea
   }
   const addedItems = head.items.filter((i) => !both.has(i.id)).map((i) => i.id);
   const removed = base.items.filter((i) => !both.has(i.id)).map((i) => i.id);
-  const phasesChanged = JSON.stringify(base.plan.phases) !== JSON.stringify(head.plan.phases);
+  const phasesChanged = JSON.stringify([base.plan.phases, base.plan.products ?? null]) !== JSON.stringify([head.plan.phases, head.plan.products ?? null]);
   if ((addedItems.length > 0 || removed.length > 0 || phasesChanged) && base.plan.agreed_by === head.plan.agreed_by) {
     const what = [addedItems.length ? `adds ${addedItems.join(", ")}` : "", removed.length ? `removes ${removed.join(", ")}` : "", phasesChanged ? "changes the phases" : ""].filter(Boolean).join(", and ");
     out.push(`the plan ${what} and keeps plan.json agreed_by ${base.plan.agreed_by}: cite the person's message or EE id that agreed it`);
@@ -326,9 +362,9 @@ export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
   const state = new Map((phases ?? []).flatMap((p) => p.items).map((i) => [i.id, i.state] as const));
   const out = ["flowchart TD"];
   for (const p of r.plan.phases) {
-    const items = r.items.filter((i) => i.phase === p.phase);
+    const items = r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase);
     if (items.length === 0) continue;
-    out.push(`  subgraph phase${p.phase}["${p.phase}. ${label(p.title)}"]`);
+    out.push(`  subgraph ${mid(productOf(p))}_${p.phase}["${productOf(p)} ${p.phase}. ${label(p.title)}"]`);
     for (const i of items) {
       const s = state.get(i.id);
       out.push(`    ${mid(i.id)}["${label(i.title)}${s ? `<br/>${s}` : ""}"]${s ? `:::${mid(s)}` : ""}`);
@@ -360,7 +396,8 @@ export function planChart(r: Roadmap): string {
 export function report(phases: readonly PhaseState[]): string[] {
   const out: string[] = [];
   for (const p of phases) {
-    out.push(`Phase ${p.phase}. ${p.title}: ${p.state}`);
+    out.push(`Phase ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
+    for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence})`);
     for (const i of p.items) {
       if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
       out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""}`);

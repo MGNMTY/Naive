@@ -24,16 +24,16 @@
 // A person task waits the same way, on `confirm/<task>/<n>`: the person confirms or rejects the drafts it asks about,
 // and a confirm is written through the door as that person.
 //
-// Not built: the fetch and send steps (the connection port, B15 section 7), the deadline on a person's step, the run
-// budget and the program version on the workflow-run node; the run records its version in the trace only. A person's
-// answer completes the wait directly; it does not enter as a signed act through the Business entity first (D4).
+// Not built: the fetch and send steps (the connection port, B15 section 7), the deadline on a person's step and the
+// run budget. A person's answer completes the wait directly; it does not enter as a signed act through the Business
+// entity first (D4).
 
 import { createHash } from "node:crypto";
 import { basename, dirname } from "node:path";
-import { Effect, Layer, Option, Schema } from "effect";
+import { Data, Effect, Layer, Option, Schema } from "effect";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
-import { claimRun, closeRunEffect, durableEngine, engineLayer, openRunEffect } from "../../core/effect/durable.ts";
+import { claimRun, closeRunEffect, durableEngine, engineLayer, openRunEffect, openRunVersion } from "../../core/effect/durable.ts";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { Model } from "../../core/effect/model.ts";
@@ -193,9 +193,30 @@ const DRAFT_TRIES = 3;
  * joins that run, and asked again after it closed starts a new one.
  */
 export const workflowOf = (p: Program) => Workflow.make(`naive/program/${p.id}`, {
-  payload: { dir: Schema.String, run: Schema.String, subject: Schema.String },
+  payload: { dir: Schema.String, run: Schema.String, subject: Schema.String, version: Schema.optional(Schema.String) },
   success: Schema.String,
   idempotencyKey: (x) => x.run,
+});
+
+/**
+ * A replay refused because the run is pinned to another program version (B1 R5, B15 8.1): the run stays waiting, and
+ * a person ends it and starts a new one. Never replayed under the new version.
+ */
+export class VersionMismatch extends Data.TaggedError("VersionMismatch")<{ run: string; pinned: string; current: string; message: string }> {}
+
+/**
+ * Checks a run's pin before anything replays: fails with VersionMismatch when the payload's version is not the
+ * program's version now. A payload with no version (a run opened before pinning) passes. The open run's record
+ * holds the pinned version, so a resume builds its payload, and so its wait tokens, from the version it started on.
+ */
+export const pinCheck = Effect.fn("program.pinCheck")(function* (p: Program, payload: { readonly run: string; readonly version?: string }): Effect.fn.Return<void, VersionMismatch> {
+  const current = versionOf(p);
+  const pinned = payload.version;
+  if (pinned === undefined || pinned === current) return;
+  return yield* new VersionMismatch({
+    run: payload.run, pinned, current,
+    message: `run ${payload.run} is pinned to ${pinned}, and this program is ${current}; a person ends the run and starts a new one`,
+  });
 });
 
 /** The name a business's open run of one process and subject is held by. Pure. */
@@ -490,8 +511,17 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
   const name = runName(p, subject);
   return yield* Effect.scoped(Effect.gen(function* () {
     yield* claimRun(dir, "programs", name);
-    const run = yield* openRunEffect(dir, "programs", name);
-    const payload = { dir, run, subject };
+    const run = yield* openRunEffect(dir, "programs", name, undefined, versionOf(p));
+    // A resume builds its payload, and so its wait tokens, from the version the run was opened under (B15 8.1), and
+    // the pin is checked before anything replays: a run whose program changed since it was opened is refused, and it
+    // stays waiting on its pinned version, because a person ends it and starts a new one.
+    const pinned = yield* openRunVersion(dir, "programs", name);
+    const payload = { dir, run, subject, ...(pinned === null ? {} : { version: pinned }) };
+    const mismatch = yield* pinCheck(p, payload).pipe(Effect.catchTag("VersionMismatch", (m) => Effect.succeed(m)));
+    if (mismatch) {
+      const lines = live.get(run) ?? [];
+      return { process: p.id, version: mismatch.pinned, outcome: "waiting", why: `${mismatch.message} The person's answer is not taken; the run still waits on ${mismatch.pinned}.`, ...(opts.answer ? { waitsOn: opts.answer.wait } : {}), lines } satisfies RunTrace;
+    }
     const a = opts.answer;
     if (a && (a.answer === "confirm" || a.answer === "reject")) {
       const point = confirmPoint(a.wait);

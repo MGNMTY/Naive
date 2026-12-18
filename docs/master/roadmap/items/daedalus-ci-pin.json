@@ -1,6 +1,7 @@
 {
   "id": "daedalus-ci-pin",
-  "phase": 0,
+  "product": "daedalus",
+  "phase": 1,
   "title": "Per-pull-request checks run from the pinned Daedalus release, not the branch under test",
   "after": [
     "bm-6-build-method-extension"
@@ -12,5 +13,5 @@
   "builds": [
     "daedalus-ci-pin"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

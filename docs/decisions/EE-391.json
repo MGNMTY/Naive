@@ -23,6 +23,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/B1-levels-0-to-6/models/box-upcasters/Upcast-rewrite.cfg"
+    "target": "docs/master/models/box-upcasters/Upcast-rewrite.cfg"
   }
 }

@@ -49,6 +49,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Cursor is an outside builder; its pushes need a verdict too (Torian, 2026-12-17 23:31Z card).
+          allowed_bots: cursor
           prompt: |
             You are the independent verifier for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}, head ${{ github.event.pull_request.head.sha }}.
             You did not write it. Read it cold. Do not edit, commit, push, comment, approve or merge anything.

@@ -3,7 +3,7 @@
 A TLA+ model of the claims in D11 ([Claims: one agent per build](../../../D11-build-readiness/README.md)): two agents race for one build, a claim can expire while its holder keeps working, and the merge queue lands at most one agent's work. It was written before any claim code, and the code follows it.
 
 - `TakeClaim` is the push of `refs/claims/<build>`. With `ATOMIC` it is git's create-only ref update; the claim command that does it is not built.
-- `Merge` is the merge queue running the preflight. Today the preflight derives a build's readiness here, [`readiness` in packages/daedalus/scripts/preflight.ts](../../../../../packages/daedalus/scripts/preflight.ts#L253-L274), and the claim check (`GUARD`) is one more gate it will add; that gate is not built.
+- `Merge` is the merge queue running the preflight. Today the preflight derives a build's readiness here, [`readiness` in packages/daedalus/scripts/preflight.ts](../../../../../packages/daedalus/scripts/preflight.ts#L255-L276), and the claim check (`GUARD`) is one more gate it will add; that gate is not built.
 - `Expire` is the expiry job, which is not built.
 
 ## Files

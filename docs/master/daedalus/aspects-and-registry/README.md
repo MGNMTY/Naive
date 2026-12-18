@@ -101,7 +101,7 @@ Daedalus checks the build method, not compilation. Bazel, Buck2 and Pants solve 
 
 | Daedalus part | Slot | Outside options | Prior pick |
 |---|---|---|---|
-| `scripts/quick-check.ts`, `packages/daedalus/scripts/ci-paths.ts`: affected-test selection | affected tests (function, application) | Nx affected, Turborepo | Nx's project graph underneath; keep our file, check and view edges |
+| `packages/daedalus/scripts/quick-check.ts`, `packages/daedalus/scripts/ci-paths.ts`: affected-test selection | affected tests (function, application) | Nx affected, Turborepo | Nx's project graph underneath; keep our file, check and view edges |
 | `packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts` | dependency rules (structure, application) | dependency-cruiser | adopt dependency-cruiser; keep only our shrink-only exception lists |
 | `.github/workflows/test.yml` shards | CI sharding (effects, technology) | Nx Cloud, Turborepo remote cache, the GitHub Actions matrix (in use) | keep the Actions matrix |
 | no part | build system (effects, technology) | Bazel, Buck2, Pants | none, with the reason above |

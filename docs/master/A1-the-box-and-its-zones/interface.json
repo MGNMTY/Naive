@@ -1,0 +1,14 @@
+{
+  "view": "A1",
+  "uses": [
+    { "member": "D13:box", "why": "A box's lifecycle, from founding act to close, is the box kind's." },
+    { "member": "B1:element", "why": "Zone 1 is every element below level 0; this view names them as modules, Naive platform code." },
+    { "member": "B12:permission", "why": "The door's policy, who may act and how, is box data held as permission records." },
+    { "member": "B8:request", "why": "A missing input fails as a request that rises to its owner, which the investor runtime view walks." },
+    { "member": "B12#R1", "why": "One box per organization relies on messages between boxes that the receiving door admits." },
+    { "member": "D13#R1", "why": "One line per box relies on a sandbox copy of a whole box." },
+    { "member": "B7#R1", "why": "The structure face relies on every record type being of record or mirrored." }
+  ],
+  "off_graph": [],
+  "requests": []
+}

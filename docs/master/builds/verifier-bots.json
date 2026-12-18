@@ -1,0 +1,20 @@
+{
+  "id": "verifier-bots",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-347"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "e564394e2a6982e3834ddefffb66af80997725b4",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKkaWxPqdf8jKEN8StthDC"
+  }
+}

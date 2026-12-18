@@ -1,0 +1,37 @@
+{
+  "id": "token-line",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-417"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts#fn"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a builder pull request (open-build label or Claim: trailer) carries Tokens: in=<n> out=<n> model=<model> agent=<id>, read into the job summary and a ledger",
+        "test": "packages/daedalus/scripts/token-line-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a missing line warns until 2026-12-24 and fails from it",
+        "test": "packages/daedalus/scripts/token-line-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/token-line-test.ts"
+    ],
+    "skeleton": "90ac319b895f0feb8268fcad97bef8fba6ff6f66",
+    "frozen": [
+      "packages/daedalus/scripts/token-line-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd"
+  }
+}

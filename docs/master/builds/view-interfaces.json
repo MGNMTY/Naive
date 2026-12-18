@@ -1,0 +1,28 @@
+{
+  "id": "view-interfaces",
+  "realizes": ["D14"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-379", "EE-407"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      { "source": "EE-379", "case": "rule 1: a use names a view that exists and a kind it publishes, or a request filed there; a self use or a malformed member fails", "test": "packages/daedalus/src/checks/check-view-interfaces-test.ts" },
+      { "source": "EE-379", "case": "rule 4: a use of a rejected or withdrawn request fails", "test": "packages/daedalus/src/checks/check-view-interfaces-test.ts" },
+      { "source": "EE-379", "case": "rule 3: a request that left requested names answered_by, a person's message id", "test": "packages/daedalus/src/checks/check-view-interfaces-test.ts" },
+      { "source": "EE-379", "case": "rule 5: a README link to another view needs an edge, the D group exempt, and today's links seed a list that only shrinks", "test": "packages/daedalus/src/checks/check-view-interfaces-test.ts" },
+      { "source": "EE-407", "case": "edges: each use and each request raised in another view is an edge the graph can rank", "test": "packages/daedalus/src/checks/check-view-interfaces-test.ts" }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-view-interfaces-test.ts"
+    ],
+    "skeleton": "8ac167a8a78b4847de7c349b6f7f9e9d8b62999b",
+    "frozen": [
+      "packages/daedalus/src/checks/check-view-interfaces-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  }
+}

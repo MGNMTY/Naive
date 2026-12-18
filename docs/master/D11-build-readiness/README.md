@@ -64,10 +64,14 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 |---|---|---|
 | 4 | modeled: every kind the spec names has a model whose design config holds and whose bug configs fail | decided |
 | 5 | encoded: the skeleton commit exists, and a person agreed the spec | modeled |
-| 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it | encoded |
+| 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it; and no spec input (a kind's model folder or contract) changed on main after the skeleton, which reads as `re-cut needed` | encoded |
 | none fail | | ready |
 
-A build whose only files outside the docs are generated (reference docs under `docs/reference/`, such as the rule map regenerated beside a new TLA+ model, and `doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read. The same holds for a build whose only other files shrink shrink-only lists (`SHRINK_ONLY` in `packages/daedalus/scripts/preflight.ts`: entries or keys removed, counts lowered, nothing added or reworded), because clearing debt adds no code; a list that grows is code. Agreed by Torian 2026-12-17 03:56Z (card cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ).
+A build whose only files outside the docs are generated (reference docs under `docs/reference/`, such as the rule map regenerated beside a new TLA+ model, and `doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read. The same holds for a build whose only other files shrink shrink-only lists (`SHRINK_ONLY` in [`packages/daedalus/scripts/preflight-baselines.ts`](../../../packages/daedalus/scripts/preflight-baselines.ts): entries or keys removed, counts lowered, nothing added or reworded), because clearing debt adds no code; a list that grows is code. Agreed by Torian 2026-12-17 03:56Z (card cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ).
+
+**Shrink-only baselines (EE-409).** A check that starts on a repository already breaking its rule ships a baseline: today's violations, listed so the check passes on them and fails on any new one, and the list may only shrink. It is a control on the build, in the function aspect, beside the rule that only a complete spec is claimable. Every baseline is registered once, in `BASELINES` in [`preflight-baselines.ts`](../../../packages/daedalus/scripts/preflight-baselines.ts), with its file, the check that decides it, its owner, its routing (always checkable) and its fix targets: the files outside the docs that clearing an entry touches, each a glob with the fields it may change (the citations list declares the standards records' `used_by.views`). A change that lowers at least one baseline and touches nothing else but docs, generated files and those fix targets within their fields is **shrink work**: the preflight passes it with no build record, because it writes no code. The preflight workflow also runs the meta-check on every pull request: it fails a JSON file that says it may only shrink but is not registered, a registered file that is gone, and a registered file whose entries at the head outnumber those on main. The meta-check cannot tell whether a fix is right; the baseline's own check and the verifier do. Agreed by Torian 2026-12-17 18:46Z (message cmsg_01TRojivaFzywKqAKrsycdv82PambRKhaGuJx5CjsY4XYh).
+
+**Re-cut needed.** A skeleton's frozen tests are written against the contracts and models of the day it was cut. When main changes one of them later, the tests may no longer say what the design says, which is how run-pin was handed over stale. The preflight compares each spec input at the skeleton with main and fails one `re-cut-needed/<build>/<path>` node per changed path, and `claims.ts take` refuses the build as `re-cut needed` until a person agrees a new spec and a new skeleton is cut. Nothing is stored: the drift is read from git each time.
 
 **The builder** gets one package: the spec, the skeleton, the failing tests, the cited vendored Effect files and pstack's worker instructions. It only fills bodies until the tests pass. An edit to a frozen file fails gate 6, and a change main made to one, merged in, does not; a needed change is a spec amendment, which a person agrees again, and the tests are rewritten from the new version.
 
@@ -270,6 +274,28 @@ The rules are pure, in `claim.ts`. The program reaches GitHub over one port, `Cl
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
+## Context budget (EE-415 to EE-417)
+
+Every agent loads far more than it writes. On main at 4f08c8f0, AGENTS.md was 22.6 KB (about 6,000 tokens, read by every agent), the master design's READMEs 1.28 MB, the Strategy view alone 76 KB. A builder explores because a build spec says what to build, not what to read. Three rules cut that, each held by a check, not by prose (Torian 2026-12-17 23:06Z).
+
+1. **A context pack per build (EE-415).** The pack is derived from the build record and stored nowhere: the spec, the frozen tests, the skeleton's files, the sections of each view it realizes (by heading anchor, never the whole README), the kind contracts it names, the vendored Effect files it cites, and the AGENTS.md sections a builder needs (Pick up a build, Effect is the foundation, Commits, Pull requests). Its size is estimated as bytes over 4, in tokens. A claim is refused when an entry does not resolve or the pack passes its budget (40,000 tokens to start), as one more part of "claim only complete specs". The builder queue shows each pack's size, and a builder reads the pack and nothing else. `node packages/daedalus/scripts/context-pack.ts <build>` prints the pack, `claims.ts take` adds its gaps to the claim's refusals, and `claims.ts queue` shows each pack's size.
+2. **Size budgets that only shrink (EE-416).** AGENTS.md may hold 12 KB (a map only; facts move to the READMEs), a view's README 32 KB, a skill or other work instruction 8 KB. Today's oversized files are a registered baseline with their sizes, a listed file may only get smaller, and a new file must fit. An oversized view is split by section, along the 13-section shape. `node packages/daedalus/src/checks/check-context-budgets.ts` holds them, with its baseline in `packages/daedalus/src/checks/context-budgets.json`.
+3. **A token line on every builder pull request (EE-417).** A pull request with a `Claim:` trailer, or from an outside builder, carries one body line, `Tokens: in=<n> out=<n> model=<model> agent=<agent id>`. A CI step writes it to the job summary and a ledger; a missing line is a warning for the first week, then a failure. The ratio of tokens read to tokens written per build is the measure each rule above should move. `.github/workflows/daedalus-token-line.yml` runs `node packages/daedalus/scripts/token-line.ts`, writes the line to the job summary and keeps it as a `token-ledger` artifact; a builder pull request without it fails from 2026-12-24.
+
+```mermaid
+flowchart LR
+  R[Build record] --> P[Context pack: derived, stored nowhere]
+  V[Realized views: black and white box] --> P
+  K[Kind contracts and cited Effect exports] --> P
+  A[AGENTS.md builder sections] --> P
+  P -->|over budget or missing entry| X[Claim refused]
+  P -->|within budget| B[Builder reads the pack only]
+  S[Size budgets: shrink-only baseline] -.-> V
+  S -.-> A
+  B --> PR[Pull request with a Tokens line]
+  PR --> L[Token ledger: tokens read per token written]
+```
+
 ## Where it runs: the merge queue
 
 The preflight runs on `pull_request`, so the author sees the state early, and on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes, and a code path needs a line in the five-step entry of one of them.
@@ -299,7 +325,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 
 ## Lessons encoded in the same build
 
-1. A checker, lint or gate under `packages/naive/src/` that is added, renamed or removed makes `scripts/quick-check.ts` run every step whose script lists the checkers (the EE-095 bypass guard, `naive check`'s list and the rule map), so a local run catches what CI caught on 2026-12-15. `scripts/quick-check-test.ts` holds the rule to that.
+1. A checker, lint or gate under `packages/naive/src/` that is added, renamed or removed makes `packages/daedalus/scripts/quick-check.ts` run every step whose script lists the checkers (the EE-095 bypass guard, `naive check`'s list and the rule map), so a local run catches what CI caught on 2026-12-15. `scripts/quick-check-test.ts` holds the rule to that.
 2. The `passed` gate is the lesson "look at what exists before writing": a path no five-step line covers is a path nobody looked at.
 
 ## Decided (Torian 2026-12-15, EE-339)

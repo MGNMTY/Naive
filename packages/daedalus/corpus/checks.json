@@ -47,5 +47,41 @@
     "run": {
       "_tag": "tlc"
     }
+  },
+  {
+    "id": "daedalus:view-interfaces",
+    "file": "packages/daedalus/src/checks/check-view-interfaces.ts",
+    "about": "Each view's interface.json uses only published kinds or live requests, and every README link between views has an edge or a line in the shrink-only view-links.json (EE-379).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-interfaces.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:context-budgets",
+    "file": "packages/daedalus/src/checks/check-context-budgets.ts",
+    "about": "Each view README, kind contract, skill and AGENTS.md fits its context budget, or is listed in the shrink-only context-budgets.json at a size it may only shrink from (EE-416).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-context-budgets.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:contact-details",
+    "file": "packages/daedalus/src/checks/check-contact-details.ts",
+    "about": "A record schema has no contact-detail field or email format, and a schema that points at a party closes additionalProperties (EE-412).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-contact-details.ts"
+      ]
+    }
   }
 ]

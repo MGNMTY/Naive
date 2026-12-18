@@ -25,9 +25,9 @@ Not modelled: an item marked milestone, which lists nothing and is done when the
 
 ## Where the code holds each action
 
-- `Add`, `AddFollow` and the shape rules (`NoDangling`, `NoCycle`, `NothingFollowsStanding`): [`problems` in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L170-L206), which refuses an unknown item in `after`, a follow of the standing item and a cycle.
-- `Remove` and `Rescope` (`NoOrphanBuild`, `OrderKept`): [`planChanges`](../../../../../packages/daedalus/scripts/roadmap-state.ts#L263-L270) refuses a build record no item lists and a listed build no item lists any more, and [its order rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L278-L287) refuses a follower that loses an earlier item without a new agreed_by.
-- `Change` (`AllCited`): [the plan.json rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L288-L294) and the intent comparison above.
+- `Add`, `AddFollow` and the shape rules (`NoDangling`, `NoCycle`, `NothingFollowsStanding`): [`problems` in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L195-L242), which refuses an unknown item in `after`, a follow of the standing item and a cycle.
+- `Remove` and `Rescope` (`NoOrphanBuild`, `OrderKept`): [`planChanges`](../../../../../packages/daedalus/scripts/roadmap-state.ts#L299-L306) refuses a build record no item lists and a listed build no item lists any more, and [its order rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L314-L323) refuses a follower that loses an earlier item without a new agreed_by.
+- `Change` (`AllCited`): [the plan.json rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L324-L330) and the intent comparison above.
 - The derived state (`DoneMeansShown`, `PersonGateHolds`, `StandingNeverDone`): [`roadmapItemState` in roadmap-item.ts](../../../../../packages/naive/src/engine/kinds/roadmap-item.ts#L67-L89), where the standing, person and unplanned gates come before any build is read, and an unanswered acceptance fails the last gate.
 
 Run with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/roadmap-plan <cfg>`.

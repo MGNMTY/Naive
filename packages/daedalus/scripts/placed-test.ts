@@ -2,7 +2,9 @@
 // zones-daedalus-tools. It holds the move itself, not what the tools do: each tool that can sit here does, none of
 // them is left where it was, the inventory page's generator is gone with the page it rendered, a sub-folder that is
 // a module of its own carries its manifest, and no tool here imports the top-level scripts/ or the root, because the root test runner and the preflight import this package and
-// a unit cycle fails packages/daedalus/scripts/dependency-rules.ts.
+// a unit cycle fails packages/daedalus/scripts/dependency-rules.ts. The measured shard seconds moved on into
+// packages/daedalus/src/testing/ with build zones-daedalus-tools-2, which freed the root test runner from importing
+// this folder, so a tool here may now import the root runner's step lists and only the top-level scripts/ is barred.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -17,7 +19,6 @@ export const MOVED: readonly (readonly [string, string])[] = [
   ["build-test.ts", "scripts/build-test.ts"],
   ["md-reflow.ts", "scripts/md-reflow.ts"],
   ["md-reflow-test.ts", "scripts/md-reflow-test.ts"],
-  ["shard-seconds.ts", "shard-seconds.ts"],
   ["tla.ts", "scripts/tla.ts"],
   ["tla-test.ts", "scripts/tla-test.ts"],
   ["to-ts.ts", "scripts/to-ts.ts"],
@@ -42,12 +43,17 @@ test("the inventory page's generator is gone, because the page it rendered is", 
   }
 });
 
-test("no tool here imports the top-level scripts/ or the root, so the unit graph stays acyclic", () => {
+test("no tool here imports the top-level scripts/, so the unit graph stays acyclic", () => {
   const back = readdirSync(join(root, HERE)).filter((f) => f.endsWith(".ts")).filter((f) => {
     const text = readFileSync(join(root, HERE, f), "utf8");
-    return /from\s+"\.\.\/\.\.\/\.\.\/(scripts\/|test\.ts)/.test(text);
+    return /from\s+"\.\.\/\.\.\/\.\.\/scripts\//.test(text);
   });
-  assert.deepEqual(back, [], "the root test runner and the preflight import this package, so an import back is a cycle (packages/daedalus/scripts/dependency-rules.ts)");
+  assert.deepEqual(back, [], "the preflight imports this package, so an import back is a cycle (packages/daedalus/scripts/dependency-rules.ts)");
+});
+
+test("the measured shard seconds are in the kit's testing phase, not here", () => {
+  assert.equal(existsSync(join(root, HERE, "shard-seconds.ts")), false, "the root test runner would import this folder");
+  assert.equal(existsSync(join(root, "packages/daedalus/src/testing/shard-seconds.ts")), true);
 });
 
 test("a sub-folder that is a module here carries its manifest, so placement.json gains no entry", () => {

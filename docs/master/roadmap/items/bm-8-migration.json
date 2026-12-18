@@ -1,5 +1,6 @@
 {
   "id": "bm-8-migration",
+  "product": "naive",
   "phase": 0,
   "title": "Build method 8: the three zones (the audit's deletions and moves)",
   "after": [

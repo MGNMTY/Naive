@@ -1,0 +1,23 @@
+{
+  "id": "EE-410",
+  "date": "2026-12-17",
+  "decision": "Every white-box aspect answer of a view names its binding: a link or a backticked path that resolves to a file of the vendored Effect source, a kind contract (or a `<view>:<kind>` with a contract) or a code path, or the words none: followed by a reason. TBD and TODO never bind. check-view-sections.ts reads it and lists each miss as binding:<aspect> in view-sections.json, which may only shrink. The check proves only that a binding is named and exists; whether it is enough to build from is read by the spec-complete claim gate and the build's frozen tests.",
+  "why": "A white box could answer every aspect in prose that points at nothing, so a builder had no file to start from and a check could not tell a named realization from a hope. Torian agreed on 2026-12-17 18:54Z (message cmsg_01TRojivaFzywKqAKrsycdv8JkD6LDw9v19ZAybDSZ4Mdd).",
+  "status": "in-force",
+  "related": [
+    "EE-405",
+    "EE-406"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-view-sections.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-view-sections.ts"
+  }
+}

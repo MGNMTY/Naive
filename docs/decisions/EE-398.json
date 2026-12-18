@@ -29,6 +29,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/D13-hosted-platform/models/box-import/ImportLedger-appendfirst.cfg"
+    "target": "docs/master/models/box-import/ImportLedger-appendfirst.cfg"
   }
 }

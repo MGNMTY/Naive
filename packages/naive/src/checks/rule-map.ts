@@ -7,7 +7,7 @@
 //
 // Six sources, each read the same way on every run:
 //   1. The node kinds on the one machine (engine/kinds/index.ts): each event only some actor may fire, each absorbing
-//      state and each field rule. Proved: Naive/Graph/Machine.lean holds for every table, and scripts/graph-lean.ts
+//      state and each field rule. Proved: Naive/Graph/Machine.lean holds for every table, and packages/daedalus/scripts/graph-lean.ts
 //      checks the TypeScript step against it case by case. Frozen and person-only fields are enforced at the door,
 //      and counted as tested when a test of that kind names the field.
 //   2. The Lean theorems outside the graph machine (packages/naive/lean/Naive/*.lean). Proved on a model. A model with

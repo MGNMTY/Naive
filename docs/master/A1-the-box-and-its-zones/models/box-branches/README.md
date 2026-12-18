@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-The model behind one line per box ([A1 section 4](../../README.md#4-one-line-per-box-ee-385), EE-385). A box keeps one line of history. A draft or a what-if scenario runs in a sandbox copy, and nothing in the sandbox reaches the box except as a new act a person signs at the box's door, under the box's keys as they are then.
+The model behind one line per box ([A1 part 5.7](../../README.md#57-one-line-per-box-ee-385), EE-385). A box keeps one line of history. A draft or a what-if scenario runs in a sandbox copy, and nothing in the sandbox reaches the box except as a new act a person signs at the box's door, under the box's keys as they are then.
 
 ## Branches.tla: every act in a box passed the box's door
 

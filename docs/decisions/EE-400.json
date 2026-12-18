@@ -19,6 +19,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/B9-documents-and-snapshots/models/ai-share/AiShareNoRecheckCap.cfg"
+    "target": "docs/master/models/ai-share/AiShareNoRecheckCap.cfg"
   }
 }
