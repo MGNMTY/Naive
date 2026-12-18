@@ -187,6 +187,45 @@ Node states: `daedalus:module/packages/daedalus` stays built. The new rule's `da
 
 The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg: if Naive's CI checked against Daedalus's newest code, the merge of the rule would turn Naive's main red with no Naive change. Per-pull-request CI reads the pin instead: `.github/workflows/test.yml` checks the pinned tag out as a worktree and `packages/daedalus/src/testing/kit.ts` says which check that release may judge this tree with, falling back to the branch with a printed reason for a release that predates a check. nogate.cfg breaks when the upgrade is checked at the old pin, and grow.cfg breaks when any pull request may add to a list. End state: Naive is pinned to the new release, main is green at its pin, and the list may only shrink from here.
 
+## Runtime view: a rule of the registry is written, promoted and retired
+
+Trigger: an agent declares a new rule of the build kit. The rules and the record shape are in [Daedalus, the rule registry](../daedalus/rule-registry/README.md) (EE-392, EE-429 to EE-436), and the lifecycle is [models/rule-life](../models/rule-life/README.md), whose own README replays each step. People: Torian, who sets every threshold and signs every promotion and every retirement. The registry is not built.
+
+```mermaid
+sequenceDiagram
+  participant A as An agent
+  participant C as the claim rule
+  participant R as daedalus:check/<rule>
+  participant K as the canary corpus
+  participant T as Torian
+  participant G as the forge, required checks
+  A->>C: claims an id
+  C-->>A: refused when main or another open pull request holds it
+  A->>R: declares the Rule and the suite step that runs it
+  A->>K: adds a known-good case
+  Note over R: merged; it lands advisory and refuses nothing
+  T->>R: sets the threshold and clears before_required
+  A->>K: adds the known-bad case
+  T->>R: promotes it
+  G->>R: a required status check now runs it
+  T->>R: later retires it; its id stays spent for ever
+```
+
+Node states: a rule's `daedalus:check` node reads written, then advisory, then required, and `retired` once a person retires it. Its state is derived on every read and stored nowhere, as EE-354 requires.
+
+The six configs of `models/rule-life`, measured on 2026-12-18 with four workers:
+
+| Config | Switch | Result |
+|---|---|---|
+| `rule-life/design.cfg` | every design rule on | holds: all eight invariants over the complete graph, 2,927 distinct states of 13,549 generated, depth 11, 0 left on the queue |
+| `rule-life/nocanary.cfg` | a rule may become required before the corpus covers it | breaks `RequiredIsCanaried` in 3 steps, which is the silence the canary corpus exists to prevent |
+| `rule-life/advisoryblocks.cfg` | an advisory rule may refuse a pull request | breaks `AdvisoryNeverBlocks` in 4 steps, which is a fitness function with no agreed threshold wired as a gate |
+| `rule-life/blindtoprs.cfg` | a claim sees only the ids on main | breaks `OneIdPerRule` in 5 steps, which is how the decision log's own check reads today |
+| `rule-life/unwired.cfg` | an entry may land without the suite step that runs it | breaks `RequiredIsWired` in 5 steps, which is the `enforcer-unrun` finding of `check-decisions.ts` |
+| `rule-life/reuseid.cfg` | a retired rule's id may be handed on | breaks `OneIdPerRule` in 6 steps, which would silently repoint every decision pinned to that id |
+
+End state: the rule refuses builds only while the registry holds it, a step of the suite runs it and the corpus holds both of its cases; demoting it to advisory stops it refusing anything, and retiring it waits on release migrations (EE-434).
+
 ## Order of work
 
 From the plan Torian agreed at 01:27Z:

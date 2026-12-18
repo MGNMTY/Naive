@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/README.md",
+  "anchor": "39e50805a72a3ae9",
+  "owner": "F-master",
+  "text": "8. Decision ids collide between open pull requests: `node packages/daedalus/scripts/decisions.ts --check` sees only one tree. The check that refuses an id used on main or in another open pull request is designed in [the rule registry](rule-registry/README.md#one-claim-rule-for-a-rule-id-and-a-decision-id) ([EE-435](../../decisions/EE-435.json)) and is not built."
+}
