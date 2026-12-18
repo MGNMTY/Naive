@@ -22,7 +22,8 @@
       "D13-hosted-platform",
       "daedalus/architecture-standard",
       "daedalus/aspects-and-registry",
-      "daedalus/groundwork-and-who-runs-it"
+      "daedalus/groundwork-and-who-runs-it",
+      "daedalus/rule-registry"
     ]
   },
   "gaps": [

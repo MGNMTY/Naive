@@ -27,7 +27,8 @@
       "D13-hosted-platform",
       "D2-element-and-record-type-modules-in-effect",
       "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry"
+      "daedalus/aspects-and-registry",
+      "daedalus/rule-registry"
     ]
   },
   "gaps": [],

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "8a5608d524d9a583",
+  "owner": "F-master",
+  "text": "5. **`decision-id-collision`.** The claim rule reading main through git and every open pull request through the forge port, with `CannotRun` on an unreachable forge, run on the pull request and the merge group. Frozen test: the known-bad pair of branches claiming one id, and an unreachable forge that does not pass. Not built."
+}
