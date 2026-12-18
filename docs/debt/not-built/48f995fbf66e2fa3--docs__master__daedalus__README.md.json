@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/README.md",
+  "anchor": "48f995fbf66e2fa3",
+  "owner": "F-master",
+  "text": "| The rule registry: one permanent id per rule, in one list a consumer can pin | [rule-registry](rule-registry/README.md) | described and model checked ([EE-392](../../decisions/EE-392.json), [EE-429](../../decisions/EE-429.json) to [EE-436](../../decisions/EE-436.json)); not built |"
+}

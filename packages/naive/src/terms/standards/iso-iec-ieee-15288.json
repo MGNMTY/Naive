@@ -23,7 +23,10 @@
       "daedalus/architecture-standard",
       "daedalus/aspects-and-registry",
       "daedalus/driving-ports",
-      "daedalus/groundwork-and-who-runs-it"
+      "daedalus/groundwork-and-who-runs-it",
+      "daedalus/consumer-readiness",
+      "daedalus/groundwork-and-who-runs-it",
+      "daedalus/rule-registry"
     ]
   },
   "gaps": [

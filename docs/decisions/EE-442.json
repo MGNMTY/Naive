@@ -1,0 +1,24 @@
+{
+  "id": "EE-442",
+  "date": "2026-12-18",
+  "decision": "A consumer of a Daedalus capability is an idea, a view of the master design, a roadmap item, or another repository that pins a released kit. A build record is not a consumer, because a build record is how a capability gets made, and counting it would let the kit pull itself. A decision is not a consumer, because citing a capability as an enforcer is a different relation with its own check. The capability register is derived on every read and printed under --json, and nothing is committed: no file under docs/reference/ holds it.",
+  "why": "A committed register would be a second owner for every fact in it, and the rule map is committed only because a person reads it, while nobody reads this one. The four consumer sorts are the ones that can carry a uses edge of their own without the kit being on both ends of it. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-357",
+    "EE-437"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A committed capability register, or a consumer set that counts a build record or a decision, which would let a capability be pulled by the change that makes it. The consumer rule's acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

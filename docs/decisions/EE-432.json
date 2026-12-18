@@ -1,0 +1,26 @@
+{
+  "id": "EE-432",
+  "date": "2026-12-18",
+  "decision": "The registry's unit is the rule, and a rule keeps the name the code already prints. A rule is one entry of the registry; a check is the module that runs one or more rules. Ids are one per rule, not one per check file, and every name is taken from what exists: the 23 gate keys of packages/daedalus/src/checks/design-docs.json, the seven enforcer-* findings of check-decisions.ts, the six preflight gates, the layer rules and the stack rules. A rule with no finding name of its own takes its file's name with no dotted member, as the entries of packages/daedalus/corpus/checks.json do today. The id grammar is the corpus's CheckId pattern with one optional dotted member added, <namespace>:<rule>[.<member>], so every id in the corpus today still parses and nothing migrates. The node kind that carries a rule's state keeps its name, daedalus:check, and is not renamed to daedalus:rule.",
+  "why": "One id per file would give the 23 docs gates a single id while their shrink-only list is already keyed per gate, so the file is the runner and the rule is the unit. Naming the rules again would invent a second vocabulary beside the one the findings already use. Renaming a registered kind would migrate the kind registry, the Lean mirror in packages/naive/lean/Naive/ArchGraph.lean, the corpus cases and the graph coverage list for a cosmetic gain. Torian verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-354",
+    "EE-353",
+    "EE-014"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/testing/case.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A registry entry that gives one id to a check file holding several findings, a rule named something the code does not print, or a rename of the daedalus:check kind. The registry's id grammar and its generated entries replace this judgment when the rule-registry build lands.",
+    "owner": "F-master"
+  }
+}

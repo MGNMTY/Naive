@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "798048b47d174c66",
+  "owner": "F-master",
+  "text": "4. **The consumer rule over the resolved `uses` edges.** It inverts what the view interface check reads, flags a capability with no consumer after N releases, and opens one health-run issue per finding. Acceptance: a corpus case per finding and a seeded tree holding one unused capability. Not built, roadmap item `daedalus-rule-registry`."
+}
