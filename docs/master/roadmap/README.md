@@ -144,4 +144,4 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact
 - `hosted-platform` waits on Torian for a Cloudflare account
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
-- `standard-texts` waits on Torian for capital to buy ISO/IEC/IEEE 15288, 42010, 15289, 12207, 29148 and 42020
+- `standard-texts` waits on Torian for capital to buy `ISO/IEC/IEEE 15288`, 42010, 15289, 12207, 29148 and 42020

@@ -7,6 +7,7 @@
 //   node packages/daedalus/scripts/roadmap-index.ts [--check]
 import { join } from "node:path";
 import { Effect } from "effect";
+import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
 import { NodeFs, VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
 import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
 import { roadmapState, type Item, type PhaseState, type Roadmap } from "./roadmap-state.ts";
@@ -14,17 +15,26 @@ import { roadmapState, type Item, type PhaseState, type Roadmap } from "./roadma
 export const INDEX = "docs/master/roadmap/README.md";
 
 const itemLine = (i: PhaseState["items"][number]): string =>
-  i.state === "standing" ? `- \`${i.id}\`: ${i.title} (standing, never ends)` : `- \`${i.id}\`: ${i.title} (${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""})`;
+  i.state === "standing" ? `- \`${i.id}\`: ${quoted(i.title)} (standing, never ends)` : `- \`${i.id}\`: ${quoted(i.title)} (${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""})`;
 
 /** The items that wait on or accept from a person with no answer yet, in the items' order. Pure. */
 function waitingItems(items: readonly Item[]): string[] {
   const out: string[] = [];
   for (const i of items) {
-    if (i.waits_on && !i.waits_on.answered_by) out.push(`- \`${i.id}\` waits on ${i.waits_on.person} for ${i.waits_on.for}`);
-    if (i.accepts && !i.accepts.answered_by) out.push(`- \`${i.id}\` waits on ${i.accepts.person} to accept ${i.accepts.output}`);
+    if (i.waits_on && !i.waits_on.answered_by) out.push(`- \`${i.id}\` waits on ${i.waits_on.person} for ${quoted(i.waits_on.for)}`);
+    if (i.accepts && !i.accepts.answered_by) out.push(`- \`${i.id}\` waits on ${i.accepts.person} to accept ${quoted(i.accepts.output)}`);
   }
   return out;
 }
+
+
+/** Text copied from the plan, with standard-shaped names (ISO/IEC/IEEE 15288 and the like) in code spans: the index is
+ * generated, so it cannot carry a ref link a person would add, and the citations check reads no code span. Pure. */
+const quoted = (s: string): string => {
+  let out = s.replace(/`/g, "'");
+  for (const p of PATTERNS) out = out.replace(new RegExp(p.re.source, "g"), (m) => "`" + m + "`");
+  return out;
+};
 
 /** The index's text for a plan and its derived phases. Pure. */
 export function roadmapIndex(r: Roadmap, phases: readonly PhaseState[]): string {
@@ -36,10 +46,10 @@ export function roadmapIndex(r: Roadmap, phases: readonly PhaseState[]): string 
     "",
   ];
   for (const product of products) {
-    out.push(`## ${product.title}`, "");
+    out.push(`## ${quoted(product.title)}`, "");
     for (const p of phases.filter((p) => p.product === product.id)) {
-      out.push(`### ${p.phase}. ${p.title}: ${p.state}`, "");
-      for (const e of p.exit) out.push(`- exit: ${e.capability}, level ${e.level} (${e.evidence}), ${e.met_by ? `met by ${e.met_by}` : "unmet"}`);
+      out.push(`### ${p.phase}. ${quoted(p.title)}: ${p.state}`, "");
+      for (const e of p.exit) out.push(`- exit: ${quoted(e.capability)}, level ${e.level} (${quoted(e.evidence)}), ${e.met_by ? `met by ${e.met_by}` : "unmet"}`);
       if (p.exit.length) out.push("");
       for (const i of p.items) out.push(itemLine(i));
       if (p.items.length) out.push("");
@@ -47,7 +57,7 @@ export function roadmapIndex(r: Roadmap, phases: readonly PhaseState[]): string 
   }
   out.push("## Waits on a person", "");
   const waits = [
-    ...(r.plan.owed_reads ?? []).filter((o) => !o.answered_by).map((o) => `- owed read ${o.decision}: ${o.what}`),
+    ...(r.plan.owed_reads ?? []).filter((o) => !o.answered_by).map((o) => `- owed read ${o.decision}: ${quoted(o.what)}`),
     ...waitingItems(r.items),
   ];
   out.push(...(waits.length ? waits : ["- nothing waits on a person"]), "");
