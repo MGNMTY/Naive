@@ -1,0 +1,28 @@
+[
+  {
+    "id": "context-budgets-hold-on-main",
+    "check": "daedalus:context-budgets",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every file fits its budget or is listed at its size.",
+    "expect": "pass"
+  },
+  {
+    "id": "context-budgets-listed-file-grew",
+    "check": "daedalus:context-budgets",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A listed file is larger than the size the shrink-only list holds for it.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/src/checks/context-budgets.json",
+        "from": "\".claude/skills/ship-loop/SKILL.md\": 12889,",
+        "to": "\".claude/skills/ship-loop/SKILL.md\": 12000,"
+      }
+    ],
+    "expect": "fail",
+    "says": "a listed file may only get smaller"
+  }
+]

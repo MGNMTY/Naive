@@ -16,8 +16,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A file on the budget list that grows, or a new file over its budget.",
-    "owner": "F-master"
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-context-budgets.ts"
   }
 }
