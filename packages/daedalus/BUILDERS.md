@@ -2,7 +2,7 @@
 
 Up: [the repository map](../../AGENTS.md), section "Pick up a build".
 
-Two outside builders share the work: Cursor (agent id `cursor:<date>-<n>`) and Hermes (`hermes-glm:<date>-<n>`).
+Torian set these lanes on 2026-12-18. Two outside builders share the work: Cursor (agent id `cursor:<date>-<n>`) and Hermes (`hermes-glm:<date>-<n>`).
 Each runs the same loop, which stops at the first step that has something to do:
 
 1. Own your open pull requests: fix what CI or the verifier failed, and answer verifier notes.
@@ -12,7 +12,7 @@ Each runs the same loop, which stops at the first step that has something to do:
 
 ## Lanes
 
-- Cursor takes open builds first (`node packages/daedalus/scripts/claims.ts queue`, then `claims.ts take`), and the step 8 work it was handed.
+- Cursor takes open builds first (`node packages/daedalus/scripts/claims.ts queue`, then `claims.ts take`), and the build-method step 8 work (folder moves) that Torian handed it.
 - Hermes takes shrink-only lists first, and takes an open build only when the queue holds more unclaimed builds than Cursor holds.
 
 ## When two builders want the same work
@@ -22,5 +22,5 @@ Each runs the same loop, which stops at the first step that has something to do:
 
 ## Every builder pull request
 
-- Its body carries an `Agent:`, a `Model:` and a `Tokens:` line.
+- Its body carries a `Tokens: in=.. out=.. model=.. agent=..` line (`packages/daedalus/scripts/token-line.ts`, workflow `daedalus-token-line`).
 - Before a pause, it gets a `Where I stopped` comment (AGENTS.md, "Pull requests and the verifier").
