@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "dd1789a83e676cd5",
+  "owner": "F-master",
+  "text": "5. **Coverage.** Every view is in exactly one item and every build record is listed by one item; tracing not-built ledger lines is not built. A shrink-only baseline holds today's misses (EE-409): the SDKs, plans, nouns and metrics, and business folder views in no item, the programs view in three, and the unlisted build records."
+}
