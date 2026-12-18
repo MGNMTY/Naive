@@ -61,6 +61,18 @@
     }
   },
   {
+    "id": "daedalus:context-budgets",
+    "file": "packages/daedalus/src/checks/check-context-budgets.ts",
+    "about": "Each view README, kind contract, skill and AGENTS.md fits its context budget, or is listed in the shrink-only context-budgets.json at a size it may only shrink from (EE-416).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-context-budgets.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:contact-details",
     "file": "packages/daedalus/src/checks/check-contact-details.ts",
     "about": "A record schema has no contact-detail field or email format, and a schema that points at a party closes additionalProperties (EE-412).",
