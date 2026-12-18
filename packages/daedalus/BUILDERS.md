@@ -24,3 +24,21 @@ Each runs the same loop, which stops at the first step that has something to do:
 
 - Its body carries a `Tokens: in=.. out=.. model=.. agent=..` line (`packages/daedalus/scripts/token-line.ts`, workflow `daedalus-token-line`).
 - Before a pause, it gets a `Where I stopped` comment (AGENTS.md, "Pull requests and the verifier").
+
+## Status updates and the roadmap
+
+The roadmap is derived, never written by hand.
+
+- `node packages/daedalus/scripts/roadmap-state.ts` prints each product's phases and items with their derived state. `--claims` adds who holds each build, and `--mermaid --since <sha>` draws a chart of what changed since a commit.
+- Never edit `docs/master/roadmap/plan.json` or a file under `docs/master/roadmap/items/` without a person's message id as its `agreed_by`.
+- `owed_reads` in `docs/master/roadmap/plan.json` lists the decisions that wait on Torian's read.
+
+Post a status update as a comment on the builder inbox, #853. Post one when Torian asks for it (in #853 or on a pull request), and at the end of every loop that did something. First read the live state: the open pull requests, `claims.ts queue`, `roadmap-state.ts`, and main's `git log`. Then write it in this order:
+
+1. **What Torian can do now:** pull requests that need his `PASS` comment or his review; decisions waiting on him, each by name, including `owed_reads`; settings only he can change, such as Vercel's root directory, the project's repository list, or the upstream Effect pull request.
+2. What merged since the last update, with links to the pull requests.
+3. What is in flight: each pull request, its claim and its state.
+4. What is blocked, and on what.
+5. The next item from `claims.ts queue`.
+
+Never write "nothing waits on you" without making that check first. Paused work counts as waiting. Write plain sentences, and name each part of the master design by its proper name (for example "the Decisions view"), never by its code.
