@@ -123,6 +123,7 @@ export const steps: Step[] = [
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
   ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
   ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
+  ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["packages/daedalus/scripts/tla-test.ts"]],
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],

@@ -37,7 +37,18 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-        run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD"
+          GROUP_REF: ${{ github.event.merge_group.head_ref }}
+        # The merge queue squashes, so a build's skeleton is not an ancestor of the group commit. On a merge group the
+        # pull request's own head (gh-readonly-queue/main/pr-<n>-<sha>) is the proof the skeleton gates read.
+        run: |
+          set -eu
+          PROOF=""
+          if [ -n "${GROUP_REF:-}" ]; then
+            N=$(printf '%s' "$GROUP_REF" | sed -nE 's#.*/pr-([0-9]+)-[0-9a-f]+$#\1#p')
+            git fetch -q origin "refs/pull/$N/head"
+            PROOF="--proof-head $(git rev-parse FETCH_HEAD)"
+          fi
+          node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" $PROOF
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         if: github.event_name == 'pull_request'
