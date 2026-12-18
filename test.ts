@@ -104,6 +104,7 @@ export const steps: Step[] = [
   ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", daedalus.placement.argv],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["packages/daedalus/scripts/claims-test.ts"]],
   ["claims: a skeleton whose only failing nodes are its acceptance tests is open to claim (D11)", "node", ["packages/daedalus/scripts/claims-take-test.ts"]],
+  ["claims: take --dry-run gives the take's verdict, writes no claim, and the preflight runs it on every open-build pull request (D11, EE-415)", "node", ["packages/daedalus/scripts/claims-dry-run-test.ts"]],
   ["the preflight: docs-only and dependency pins exempt, every gate read from main at the base, the build record from the head, a merge group read as one (EE-339); gates 4 to 6 read a build's spec (D11)", "node", ["packages/daedalus/scripts/preflight-test.ts"]],
   ["the preflight: a build record the change only moves between the two build folders is the same build, not this change's (D11, EE-361)", "node", ["packages/daedalus/scripts/builds-moved-test.ts"]],
   ["the preflight: doc-claims.lock.json beside a new model is the one file a check writes, so it needs no build spec, and a page under docs/reference is docs like the rest of docs/ (D11, EE-361)", "node", ["packages/daedalus/scripts/preflight-lock-test.ts"]],
