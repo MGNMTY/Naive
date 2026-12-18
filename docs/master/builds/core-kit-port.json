@@ -11,8 +11,9 @@
     "version": 1,
     "kinds": [],
     "effect": [
-      "repos/effect/packages/effect/src/Context.ts",
-      "repos/effect/packages/effect/src/Layer.ts"
+      "repos/effect/packages/effect/src/Context.ts#Reference",
+      "repos/effect/packages/effect/src/Layer.ts#succeed",
+      "repos/effect/packages/effect/src/Layer.ts#Layer"
     ],
     "edge_cases": [
       {
