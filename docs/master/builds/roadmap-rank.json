@@ -38,7 +38,7 @@
     "acceptance": [
       "packages/daedalus/scripts/roadmap-rank-test.ts"
     ],
-    "skeleton": "b72319ad3c384c899751d9332908ad0c6d070434",
+    "skeleton": "6b942aa4d4c42a93b61d4d933ffd78c8136d31f1",
     "frozen": [
       "packages/daedalus/scripts/roadmap-rank-test.ts"
     ],
