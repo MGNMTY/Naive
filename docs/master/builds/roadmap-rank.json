@@ -1,0 +1,47 @@
+{
+  "id": "roadmap-rank",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-18-master-roadmap",
+  "decisions": [
+    "EE-418"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-418",
+        "case": "an item's rank is the highest rankViews rank among its views and designs, 0 when none has one",
+        "test": "packages/daedalus/scripts/roadmap-rank-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "inside a phase an item never precedes one it names in after; otherwise higher rank first, ties by id",
+        "test": "packages/daedalus/scripts/roadmap-rank-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "derive(r, f, rank) orders each phase's items, so report and planChart(r, rank) list them in that order",
+        "test": "packages/daedalus/scripts/roadmap-rank-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "readItemRank reads the uses edges from check-view-interfaces; roadmap-state.ts passes it to derive, --mermaid and --plan-chart, and docs/reference/ROADMAP.md is regenerated in the derived order",
+        "test": "packages/daedalus/scripts/roadmap-rank-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-rank-test.ts"
+    ],
+    "skeleton": "0",
+    "frozen": [
+      "packages/daedalus/scripts/roadmap-rank-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k"
+  }
+}

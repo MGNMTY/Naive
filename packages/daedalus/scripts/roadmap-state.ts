@@ -256,7 +256,8 @@ function requiresOf(i: Item, f: Facts): Effective[] {
 }
 
 /** Every item's state and every phase's, pure. Items derive in dependency order; call it on a plan with no problems. */
-export function derive(r: Roadmap, f: Facts): PhaseState[] {
+export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> = new Map()): PhaseState[] {
+  void rank;
   const byId = new Map(r.items.map((i) => [i.id, i] as const));
   const done = new Map<string, ItemState>();
   const stateOf = (id: string): ItemState => {
@@ -377,7 +378,8 @@ export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
 }
 
 /** docs/reference/ROADMAP.md: the plan without states, which changes only when the plan does. Pure. */
-export function planChart(r: Roadmap): string {
+export function planChart(r: Roadmap, rank: ReadonlyMap<string, number> = new Map()): string {
+  void rank;
   return [
     "# Roadmap",
     "",
