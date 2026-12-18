@@ -1,5 +1,5 @@
 // Daedalus as an extension (EE-353, EE-359, A5 section 6): the build-method extension's definition, made once with
-// Extension.make, bundled by packages/naive/src/engine/extensions.ts. A business that builds software switches it on;
+// Extension.make, bundled by packages/daedalus/scripts/check-extensions.ts through the core's Bundled port. A business that builds software switches it on;
 // the core never imports anything here but this definition.
 
 import { Extension, qualify } from "../../naive/src/platform/extensions/extension.ts";

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/A5-sdks-and-variation-points/README.md",
-  "anchor": "c204001c0825f794",
-  "owner": "F-master",
-  "text": "3. **The core never imports an extension.** An extension imports only the metamodel and the SDK. The Naive platform loads it through the kind registry. The core declares a port, the `Bundled` service in the extension SDK, and reads the bundled extensions only through it; the composition root (the build kit's own entry and its tests) provides the bundle (EE-420). That port is not built: today `packages/naive/src/engine/extensions.ts` imports Daedalus directly."
-}

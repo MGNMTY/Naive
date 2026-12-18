@@ -92,6 +92,8 @@ export const steps: Step[] = [
   ["the extension SDK: Extension.make, rules E1 to E4 each broken on a copy, and the nomigrate bug path of models/extension (EE-353)", "node", ["packages/naive/src/platform/extensions/extension-test.ts"]],
   ["the extension-install kind and the door's enabled gate: the lifecycle, person-only acts, and the nogate bug path of models/extension (EE-353)", "node", ["packages/naive/src/engine/kinds/extension-install-test.ts"]],
   ["extensions: rules E1 to E4 hold for every bundled extension against the core (EE-353)", "node", ["packages/naive/src/engine/kinds/extension-install-check.ts"]],
+  ["extensions: rules E1 to E4 hold for every bundled extension against the core (EE-353, EE-420)", "node", ["packages/daedalus/scripts/check-extensions.ts"]],
+  ["core-kit port: the core reads bundled extensions only through its Bundled port (EE-420)", "node", ["packages/daedalus/scripts/core-kit-port-test.ts"]],
   ["daedalus kinds: the module rule is the arch-graph model's State and Truthful on every input, and the view, check and standard rules each state (EE-354)", "node", ["packages/daedalus/src/kinds-test.ts"]],
   ["daedalus placement: the registry.cfg bug path, zones, the shrink-only list, the graph, plan, scaffold and the extension (EE-354)", "node", ["packages/daedalus/src/placement-test.ts"]],
   ["daedalus deletions: an undone five-step delete line fails unless listed, a done listed line is stale, and an entry no build cites is not read (D11)", "node", ["packages/daedalus/src/deletions-test.ts"]],
