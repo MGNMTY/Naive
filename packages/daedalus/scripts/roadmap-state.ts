@@ -33,6 +33,7 @@ import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
+import type { PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
@@ -47,7 +48,11 @@ const ids = Schema.optionalKey(Schema.Array(Schema.String));
 /** The product a plan with no products holds (EE-418): one partition, Naive. */
 export const DEFAULT_PRODUCT = "naive";
 /** A readiness level 1 to 9 (ISO 16290 style): 3 designed, 5 built, 7 used by a named consumer, 9 dogfooded. */
-export const ExitRow = Schema.Struct({ capability: Schema.String, level: Schema.Number, evidence: Schema.String });
+export const ExitRow = Schema.Struct({
+  capability: Schema.String, level: Schema.Number, evidence: Schema.String,
+  /** A person's message id or an EE id attesting the evidence holds (roadmap-exit build). */
+  met_by: Schema.optionalKey(Schema.String),
+});
 export type ExitRow = typeof ExitRow.Type;
 export const Phase = Schema.Struct({
   /** The product the phase belongs to; a phase is keyed by product and number. */
@@ -162,7 +167,7 @@ export interface PhaseState {
   readonly phase: number;
   readonly title: string;
   readonly exit: readonly ExitRow[];
-  readonly state: RoadmapState;
+  readonly state: PhaseRead;
   readonly items: readonly ItemState[];
 }
 
