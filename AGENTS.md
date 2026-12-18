@@ -151,6 +151,8 @@ Then work as pstack's worker role.
 5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node packages/daedalus/scripts/preflight.ts --base origin/main`, which must say `ready`.
 6) Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
 
+Cursor and Hermes split this work by lane: [`packages/daedalus/BUILDERS.md`](./packages/daedalus/BUILDERS.md).
+
 ## Effect is the foundation
 
 Effect is what Naive's code is made of (EE-125).
