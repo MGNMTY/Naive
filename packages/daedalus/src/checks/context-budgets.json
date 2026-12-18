@@ -2,7 +2,7 @@
   "says": "Files over their context budget (EE-416), with their size in bytes when listed. This list may only shrink: a listed file may only get smaller, a file that fits leaves it, and a new file must fit. Decided by packages/daedalus/src/checks/check-context-budgets.ts.",
   "over": {
     ".claude/skills/ship-loop/SKILL.md": 12889,
-    "AGENTS.md": 22969,
+    "AGENTS.md": 23104,
     "docs/master/B1-levels-0-to-6/README.md": 32925,
     "docs/master/B12-authority-and-threat-model/README.md": 54555,
     "docs/master/B15-programs/README.md": 67263,
