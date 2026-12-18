@@ -11,12 +11,10 @@ export type PhaseRead = RoadmapState | "exit-unmet";
 
 /** The rows that do not hold: those with no `met_by`. Pure. */
 export function unmet(exit: readonly ExitRow[]): ExitRow[] {
-  void exit;
-  return [];
+  return exit.filter((r) => !r.met_by);
 }
 
 /** The phase's read from its items' rolled-up state and its exit rows: exit-unmet when the items are done and a row does not hold. Pure. */
 export function phaseRead(items: RoadmapState, exit: readonly ExitRow[]): PhaseRead {
-  void exit;
-  return items;
+  return items === "done" && unmet(exit).length > 0 ? "exit-unmet" : items;
 }
