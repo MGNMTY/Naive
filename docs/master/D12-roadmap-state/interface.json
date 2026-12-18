@@ -1,0 +1,10 @@
+{
+  "view": "D12",
+  "uses": [
+    { "member": "D11:build", "why": "An item is built when its listed build records are merged, and a phase's built level reads the same records." },
+    { "member": "D11:claim", "why": "The builder queue orders claims by the rank this view derives inside each phase." },
+    { "member": "B6:decision", "why": "A listed decision counts only when a person's decision is in force." }
+  ],
+  "off_graph": [],
+  "requests": []
+}
