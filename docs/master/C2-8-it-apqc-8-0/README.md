@@ -191,7 +191,7 @@ The edges:
 ### 10.3 How each part is made good, not only present (decided 01:25Z)
 
 Each part of the architecture names:
-1. its standard, where the field already lists the edge cases (WCAG 2.2 for interfaces, OWASP ASVS for security, ISO/IEC 25010 for quality);
+1. its standard, where the field already lists the edge cases (WCAG 2.2 for interfaces, [OWASP ASVS](ref:owasp-asvs) for security, ISO/IEC 25010 for quality);
 2. its fitness functions, run as checks;
 3. its edge cases as states of a statechart, so a model check finds the missing ones;
 4. a rule that every review miss becomes a new check.

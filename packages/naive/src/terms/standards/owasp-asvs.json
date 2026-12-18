@@ -14,6 +14,7 @@
     "record_types": [],
     "views": [
       "B12-authority-and-threat-model",
+      "C2-8-it-apqc-8-0",
       "daedalus/aspects-and-registry"
     ]
   },
