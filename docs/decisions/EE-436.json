@@ -1,0 +1,26 @@
+{
+  "id": "EE-436",
+  "date": "2026-12-18",
+  "decision": "The registry is part of the encoded standard and lives in packages/daedalus/src/standard/: rules.ts declares one Rule value per rule and rules.json is generated from the declarations, committed, shipped in every release and checked for drift. A rule id and its about are readable from the released package data with no TypeScript run, which a decision file, a workflow and an issue title all need. The declarations stay in code so a compiler checks the subject union and a reviewer reads the rule beside what it judges, and the committed file owns nothing: it is a projection with a drift check, the pattern packages/naive/src/checks/rule-map.ts already uses. A rule's state is never written anywhere; it is derived on every read, extending checkState in packages/daedalus/src/kinds.ts with advisory and retired.",
+  "why": "EE-371 puts the encoded standard, the section list, the header schema and the relationship kinds in packages/daedalus/src/standard/, and the rules that enforce them belong beside them: one folder, one subject. A hand-kept registry file would drift from the rules, which is the bug docs/master/models/arch-graph already models in registry.cfg, and a code-only registry could not be read by a decision file or a release consumer that does not run the kit. Declared in code, generated into data, checked for drift is the only shape that is both drift-proof and readable at a pin. Torian verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-371",
+    "EE-368",
+    "EE-354"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/standard/rules.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A rule declared outside packages/daedalus/src/standard/, a rules.json edited by hand rather than generated, or any file that stores a rule's state. The registry's own --check drift gate and its entry in packages/daedalus/scripts/registries.json replace this judgment when the rule-registry build lands.",
+    "owner": "F-master"
+  }
+}

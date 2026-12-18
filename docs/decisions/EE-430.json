@@ -1,0 +1,24 @@
+{
+  "id": "EE-430",
+  "date": "2026-12-18",
+  "decision": "The registry declares checks only, and the rule map becomes its reader. The five other rule families the rule map already lists (node kind events, Lean theorems, TLA+ model invariants, refusal rules in code, and stateful things not yet on the machine) stay derived from the code and are not declared again. packages/naive/src/checks/rule-map.ts reads the registry as its checkers source in place of globbing check-*.ts, and docs/reference/RULE_MAP.md keeps listing every family. Counted on 2026-12-18: 1,354 rules, of which 515 are kind events, 248 Lean theorems, 307 model invariants, 138 refusal rules, 92 checkers and 54 not on the machine.",
+  "why": "The five derived families cannot drift, because they are read off the code on every run, so declaring them would duplicate what the rule map already reads. The registry declares only what cannot be derived: a rule's runner, its shrink-only list, how it lands, and what a person must settle before it may be promoted. Torian verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-429"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/rule-map.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A registry entry for a Lean theorem, a model invariant or a kind event, or a rule map that keeps globbing check-*.ts once the registry holds the checkers. The rule map's registry reader replaces this judgment when the registry-reader build lands.",
+    "owner": "F-master"
+  }
+}
