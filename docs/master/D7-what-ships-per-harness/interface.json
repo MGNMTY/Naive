@@ -1,0 +1,42 @@
+{
+  "view": "D7",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Maps the APQC function-level skill boundary (13 installed skills) and on-demand process guidance to the harness plugin."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Filters every MCP reply at the door by the lower of person and harness clearance (EE-342) and excludes C4."
+    },
+    {
+      "member": "B12:signing-key",
+      "why": "Keeps act signing in Naive's local CLI key store so third-party harnesses never sign."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Retires broken or dropped harness entries through the one retire act (Retire.tla) and handles keyless chat confirmations as person steps."
+    },
+    {
+      "member": "D3:reasoning-loop",
+      "why": "Binds generated MCP tools, typed failures, and pairs installation probes with D3's harness x model conformance suite."
+    },
+    {
+      "member": "D4:worker",
+      "why": "Ensures two harnesses used by one person serialize through the same router and Business entity door."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "D1",
+      "rule": "process workflows as Effect programs served on demand",
+      "why": "D1 defines process workflows as Effect programs; D7 serves their guidance over MCP instead of installing hundreds of local skills."
+    },
+    {
+      "view": "D6",
+      "rule": "go-to-market plugin strategy vs our own harness",
+      "why": "D7 delivers the go-to-market plugin inside existing harnesses while D6 designs Naive's own harness."
+    }
+  ],
+  "requests": []
+}

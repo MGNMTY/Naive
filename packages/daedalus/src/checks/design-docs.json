@@ -48,7 +48,6 @@
     "D4": 1,
     "D5": 1,
     "D6": 1,
-    "D7": 2,
     "D8": 1,
     "D9": 1
   },
@@ -71,7 +70,6 @@
     "docs/master/D4-durability-cluster-and-workers/README.md": 1,
     "docs/master/D5-other-effect-modules/README.md": 5,
     "docs/master/D6-our-harness/README.md": 2,
-    "docs/master/D7-what-ships-per-harness/README.md": 2,
     "docs/master/D8-outside-design-tools/README.md": 2,
     "docs/master/D9-observability/README.md": 1,
     "docs/master/README.md": 6,
@@ -107,7 +105,6 @@
   },
   "b-concepts-bound": {
     "B14": 1,
-    "B15": 1,
     "B16": 1,
     "B17": 1
   },
