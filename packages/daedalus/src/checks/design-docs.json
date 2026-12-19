@@ -72,7 +72,6 @@
     "docs/master/D5-other-effect-modules/README.md": 5,
     "docs/master/D6-our-harness/README.md": 2,
     "docs/master/D7-what-ships-per-harness/README.md": 2,
-    "docs/master/D8-outside-design-tools/README.md": 2,
     "docs/master/D9-observability/README.md": 1,
     "docs/master/README.md": 6,
     "packages/naive/src/core/effect/README.md": 1,
@@ -107,7 +106,6 @@
   },
   "b-concepts-bound": {
     "B14": 1,
-    "B15": 1,
     "B16": 1,
     "B17": 1
   },
