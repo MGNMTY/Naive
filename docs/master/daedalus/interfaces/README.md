@@ -38,7 +38,7 @@ An element is described by three element views ([EE-377](../../../decisions/EE-3
 
 Its relationships are realization (white box to black box), `uses` with its pin (an [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) correspondence), allocation (a function assigned to the structure that performs it, placed, not designed yet), and the [SysML v2](ref:sysml-v2) trace kinds satisfy, verify, refine, and derive as named edges (placed, not designed yet). Every element's description has a variability section (placed, not designed yet).
 
-Gray box is not a view ([EE-378](../../../decisions/EE-378.json)). It is a property of the `verify` trace edge, with the values black-box, white-box, and gray-box, so a check can count how much of each contract is proven from outside. A consumer that needs gray-box access shows the black-box face is incomplete, and that member is promoted into the contract.
+Gray box is not a view ([EE-378](../../../decisions/EE-378.json)). It is a property of the `verify` trace edge, with the values black-box, white-box, and gray-box, so a check can count how much of each contract is proven from outside. A consumer that needs gray-box access shows the black-box face is incomplete, and that member is promoted into the contract. A whole-system verification item, whose `verify` edge targets a set of views, is gray-box when it traces the joins between those views ([EE-474](../../../decisions/EE-474.json)).
 
 ```mermaid
 flowchart LR
@@ -178,6 +178,8 @@ stateDiagram-v2
 6. A `uses` of a prose rule must be on the off-graph list, which may only shrink (not built).
 7. Every black-box entry names the white-box entry that realizes it (not built).
 
+One more correspondence rule spans views without being one of these seven: the static cross-view contract check, item WSV-3 of [whole-system verification](../whole-system-verification/record.md). It is black-box, reads only declared contracts, and reports a port, schema, command, path, state name or authority rule named differently in two views, or a required face with no matching provided face. Rules 1 to 7 check `uses` resolution, pins, requests and links; WSV-3 checks that two views describe the same handoff the same way.
+
 An overdue request goes on the owner's card through the build kit's health run, a program step, not a check.
 
 ### Terms
@@ -191,6 +193,7 @@ None of these is in the ontology yet. Each enters through the term engine as pro
 - **realizes:** `packages/daedalus/src/checks/check-view-interfaces.ts` realizes rules 1, 3, 4, and 5 of this view's black box; [the Decisions view](../../B6-decisions/README.md), [the Documents view](../../B9-documents-and-snapshots/README.md), and [the Nouns view](../../B17-nouns-definitions-and-metrics/README.md) are Naive instances conforming to it.
 - **allocation:** `check-view-interfaces.ts` and `view-links.json` are allocated to `packages/daedalus`; overdue-request escalation is allocated to `packages/daedalus/src/testing/health.ts`.
 - **satisfy / verify / refine / derive ([SysML v2](ref:sysml-v2)):** [ViewInterface.tla](./model/ViewInterface.tla) verifies the offer and request lifecycle invariants; `check-view-interfaces.ts` verifies rules 1, 3, 4, and 5 on every pull request; gray-box is a property on the `verify` edge ([EE-378](../../../decisions/EE-378.json)).
+- **verify (whole-system):** checked by WSV-3, the static cross-view contract check, in [whole-system verification](../whole-system-verification/record.md).
 
 ## Runtime view
 
@@ -303,7 +306,7 @@ Torian approved these three decisions on 2026-12-19, on the recommendations in p
 
 ## Open work
 
-- Design the context side, allocation, the trace kinds, and the variability section ([EE-377](../../../decisions/EE-377.json)).
+- Design the context side, allocation, the trace kinds (including `verify` with its box property and its set-of-views target, EE-474), and the variability section ([EE-377](../../../decisions/EE-377.json)).
 - Design Daedalus's `inherits` command ([EE-375](../../../decisions/EE-375.json)).
 - Build the member hash and rules 2, 6, and 7 of `check-view-interfaces.ts` (not built).
 - Add the optional `purpose` member to kind contracts ([EE-469](../../../decisions/EE-469.json)).

@@ -151,6 +151,7 @@ stateDiagram-v2
 - **realizes:** White box realizes black box via `check-docs-claims.ts`, `doc-pins.ts`, and the planned manifest, generator, and metadata checks.
 - **allocation:** Allocated to `packages/daedalus/src/checks/` (`check-config-manifest.ts`, `check-generated-blocks.ts`, `check-docs-claims.ts`) and run by `test.ts`, `packages/daedalus/scripts/quick-check.ts`, and `.github/workflows/test.yml`.
 - **satisfy / verify / refine / derive ([SysML v2](ref:sysml-v2)):** Consumer repositories satisfy this view; [ConfigItem.tla](./model/ConfigItem.tla) verifies its invariants at design level; `check-docs-claims.ts` and the planned checks verify it in CI.
+- **verify (whole-system):** checked by WSV-1 (cold-start trace), WSV-2 (upgrade and version-pin trace), WSV-3 (static cross-view contract check) and WSV-5 (walking skeleton integration test) in [whole-system verification](../whole-system-verification/record.md).
 
 ## Runtime view
 

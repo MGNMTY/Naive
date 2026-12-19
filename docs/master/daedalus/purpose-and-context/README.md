@@ -158,6 +158,7 @@ Filesystem reads for `company/daedalus.json`, extension bundle checks and placem
 | [Consumer readiness](../consumer-readiness/README.md) | governs | Enforces named first consumer and real-use readiness so Daedalus stays pull-driven |
 | [SDKs and variation points](../../A5-sdks-and-variation-points/README.md#6-the-extension-sdk) | consumed by Daedalus | Defines Naive's extension SDK (`Extension.make`, `Bundled` port) that Daedalus plugs into |
 | [The build method in Effect](../../D14-the-build-method-in-effect/README.md) | binds | Binds Daedalus's extension kinds and checks onto the Naive platform |
+| [whole-system verification](../whole-system-verification/record.md) | checked by | WSV-1 (cold-start trace) and WSV-3 (static cross-view contract check) |
 
 ## Runtime view
 

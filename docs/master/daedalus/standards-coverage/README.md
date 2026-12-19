@@ -202,6 +202,7 @@ The TypeScript interfaces `Element`, `Index`, `Baseline`, and `Input` in `covera
 - **[The architecture standard](../architecture-standard/README.md):** Defines the 13-section view shape (EE-406) whose Standards section and header rows are the primary consumers of `ref:<id>` links.
 - **[Aspects and registry](../aspects-and-registry/README.md):** Maps standards and [ISO 25010](ref:iso-iec-25010) quality characteristics onto vendor facts and aspect slots; relies on this view's catalog ids.
 - **[Build readiness](../../D11-build-readiness/README.md):** Runs `coverage.ts` and `citations.ts` inside `node test.ts` and enforces that `coverage.json` and `citations.json` only shrink on pull requests.
+- **verify, [whole-system verification](../whole-system-verification/record.md):** checked by WSV-3, the static cross-view contract check.
 
 ## Runtime view
 
