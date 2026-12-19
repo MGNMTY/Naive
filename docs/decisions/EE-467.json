@@ -1,0 +1,24 @@
+{
+  "id": "EE-467",
+  "date": "2026-12-19",
+  "decision": "EE-405 is confirmed as written: a view's state is one of the four derived states designed, verified, realized and done. This confirmation removes the flag that EE-405 was decided on delegation and awaited Torian's review.",
+  "why": "EE-405 was decided on Torian's delegation on 2026-12-17 10:26Z and flagged for his review. The four states match the TLC-verified ViewState.tla model in this view (design.cfg holds; skipverify.cfg breaks RealizedImpliesBound) and the existing Daedalus checks. Torian approved all six recommendations on pull requests #1044 and #1045 on 2026-12-19 (chat message t1055u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-405",
+    "EE-410"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view state other than designed, verified, realized or done, or a doc that still treats the four EE-405 view states as awaiting Torian's review.",
+    "owner": "F-master"
+  }
+}
