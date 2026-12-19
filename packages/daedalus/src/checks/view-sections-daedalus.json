@@ -51,17 +51,6 @@
       "decisions",
       "gap"
     ],
-    "daedalus/interfaces": [
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "quality",
-      "standards",
-      "decisions",
-      "gap"
-    ],
     "daedalus/physical-realization-ports": [
       "header",
       "stakeholders",

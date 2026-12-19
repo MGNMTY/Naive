@@ -32,7 +32,8 @@
       "daedalus/aspects-and-registry",
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
-      "daedalus/rule-registry"
+      "daedalus/rule-registry",
+      "daedalus/interfaces"
     ]
   },
   "gaps": [],

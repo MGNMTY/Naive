@@ -27,7 +27,8 @@
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
       "daedalus/groundwork-and-who-runs-it",
-      "daedalus/rule-registry"
+      "daedalus/rule-registry",
+      "daedalus/interfaces"
     ]
   },
   "gaps": [
