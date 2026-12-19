@@ -22,7 +22,7 @@ A whole-system verification item is a verification item whose `verify` edge targ
 
 - **WSV-1** walks a brand-new consumer repository from nothing through manifest setup, spec, build, canary, release and upgrade. Each step names the view that acts, the face it uses, the view that receives, and the handoff. A missing or contradictory handoff is a finding.
 - **WSV-2** walks a consumer pinned behind the latest release: the `kit.ts` fallback, shrink-only list growth only on an upgrade pull request, and generated-block drift. It uses the same step table.
-- **WSV-3** is an [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) correspondence rule, in the same family as the seven rules of `check-view-interfaces.ts`. It is black-box because it reads only declared contracts: a port, schema, command, path, state name or authority rule named differently in two views, or a required face with no provided face.
+- **WSV-3** is a correspondence rule between views, in the same family as the seven rules of `check-view-interfaces.ts`. It is black-box because it reads only declared contracts: a port, schema, command, path, state name or authority rule named differently in two views, or a required face with no provided face.
 - **WSV-4** turns the findings into one verdict for one `main` commit.
 - **WSV-5** runs after code exists. In-memory driven-port adapters prove wiring and logic; at least one smoke case binds a real temporary git repository, which proves git mechanics such as worktree resolution. Merge-queue behavior stays outside a local smoke case and belongs to CI.
 
