@@ -20,7 +20,8 @@
       "daedalus/aspects-and-registry",
       "daedalus/driving-ports",
       "daedalus/consumer-readiness",
-      "daedalus/rule-registry"
+      "daedalus/rule-registry",
+      "A2-terms"
     ]
   },
   "gaps": [],
