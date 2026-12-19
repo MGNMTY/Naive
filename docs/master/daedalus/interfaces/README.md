@@ -14,8 +14,8 @@ This page is part of the standard for a complete architecture, which belongs to 
 | Evidence | [model](./model/ViewInterface.tla), [chart](./model/chart.mmd), [check-view-interfaces.ts](../../../../packages/daedalus/src/checks/check-view-interfaces.ts) |
 | Encoded as schema | partial: `interface.json` is decoded in `check-view-interfaces.ts`; the member hash schema and kind-contract purpose member are not built |
 | Implemented | partly: the `interface.json` reader and the check's rules 1, 3, 4 and 5 are built in [`check-view-interfaces.ts`](../../../../packages/daedalus/src/checks/check-view-interfaces.ts); the member hash and rules 2, 6 and 7 are not built |
-| Sources | interface contracts design, 2026-12-17 (EE-374 to EE-380, EE-406, EE-407) |
-| Fold pass | expanded to the full 13-section standard on 2026-12-19, folding in the [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) and [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) citation links from pull request 839 |
+| Sources | interface contracts design, 2026-12-17 (EE-374 to EE-380, EE-406, EE-407); [EE-468](../../../decisions/EE-468.json), [EE-469](../../../decisions/EE-469.json), [EE-470](../../../decisions/EE-470.json); Torian approved this view's recommendations on pull request #1045 on 2026-12-19 (chat message t1055u), recorded as EE-468 to EE-470 |
+| Fold pass | expanded to the full 13-section standard on 2026-12-19, folding in the [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) and [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) citation links from pull request 839; Torian approved its recommendations on pull request #1045, recorded as EE-468 to EE-470 |
 | Serves | every view that declares provided or required faces or links to another view |
 
 ## Stakeholders and concerns
@@ -278,11 +278,11 @@ Finding from `caller.cfg`: the check cannot tell who wrote a kind contract. The 
 | [EE-380](../../../decisions/EE-380.json) | First live interface request (R1) approved by Torian | `docs/master/B9-documents-and-snapshots/README.md` |
 | [EE-406](../../../decisions/EE-406.json) | Renames `Interfaces` and `Design` headings to `Black box` and `White box` | `packages/daedalus/src/checks/check-view-sections.ts` |
 | [EE-407](../../../decisions/EE-407.json) | Walking skeleton of `check-view-interfaces.ts` (rules 1, 3, 4, 5) | `packages/daedalus/src/checks/check-view-interfaces.ts` |
+| [EE-468](../../../decisions/EE-468.json) | Rule 2 member pin hash is the 12-hex SHA-256 prefix over canonical JSON (sorted keys, no whitespace) of the resolved kind-contract member | `needs-judgment` until the canonical member hash and rule 2 are built |
+| [EE-469](../../../decisions/EE-469.json) | Kind contracts gain an optional `purpose` member (defaulting to `interface.json` for views without kinds) | `needs-judgment` until the kind-contract `purpose` member is built |
+| [EE-470](../../../decisions/EE-470.json) | Catalog OMG UML 2.5.1 as `omg-uml-2-5-1.json` in `packages/naive/src/terms/standards/` in a follow-up standards build | `needs-judgment` until `omg-uml-2-5-1.json` is added |
 
-Proposed decisions for Torian's review are listed in the pull request body and are not written to `docs/decisions/` until approved:
-1. Canonical member hash input format for rule 2 (canonical JSON of the kind-contract member vs raw file bytes, with 12-hex SHA-256 prefix).
-2. Kind-contract amendment adding a `purpose` member so Purpose faces derive from kind contracts just like the other seven aspects.
-3. Adding an OMG UML 2.5.1 record to `packages/naive/src/terms/standards/` so UML provided/required/realization citations are cataloged.
+Torian approved these three decisions on 2026-12-19, on the recommendations in pull request #1045 (chat message t1055u).
 
 ## Gap table
 
@@ -297,7 +297,7 @@ Proposed decisions for Torian's review are listed in the pull request body and a
 | 7 | answered | A README links to another view without declaring `uses`: rule 5 catches undeclared cross-view links against the shrink-only `view-links.json` baseline (D-group binding pointers exempt) |
 | 8 | answered | A consumer relies on a prose rule not yet in a kind contract: rule 6 (not built) requires it to be listed in `off_graph`, which may only shrink as rules move onto the graph |
 | 9 | answered | A black-box entry has no white-box realization: rule 7 (not built) requires every black-box entry to name the white-box entry that realizes it, complementing the EE-410 white-box binding check |
-| 10 | answered | Purpose aspect has no kind-contract member yet: held in `interface.json`'s `purpose` field until the kind-contract amendment is approved |
+| 10 | answered | Purpose aspect has no kind-contract member yet: held in `interface.json`'s `purpose` field until the optional `purpose` member approved in [EE-469](../../../decisions/EE-469.json) is built |
 | 11 | answered | Gray-box test needs internal access: recorded as `gray-box` on the `verify` edge ([EE-378](../../../decisions/EE-378.json)), signalling an incomplete black-box face to promote |
 | 12 | answered | Six interface terms not yet in the ontology: proposed for entry through the term engine (provided interface, required interface, interface request, correspondence, black-box view, white-box view) |
 
@@ -306,5 +306,6 @@ Proposed decisions for Torian's review are listed in the pull request body and a
 - Design the context side, allocation, the trace kinds, and the variability section ([EE-377](../../../decisions/EE-377.json)).
 - Design Daedalus's `inherits` command ([EE-375](../../../decisions/EE-375.json)).
 - Build the member hash and rules 2, 6, and 7 of `check-view-interfaces.ts` (not built).
-- Give kind contracts a `purpose` member, a kind-contract amendment for a person to agree.
+- Add the optional `purpose` member to kind contracts ([EE-469](../../../decisions/EE-469.json)).
+- Add the OMG UML 2.5.1 catalog record (`omg-uml-2-5-1.json`) to `packages/naive/src/terms/standards/` ([EE-470](../../../decisions/EE-470.json)).
 - Wire overdue interface request escalation into `packages/daedalus/src/testing/health.ts` (not built).
