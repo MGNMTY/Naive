@@ -60,6 +60,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["master-record", "B7-ownership-and-master-records"],
   ["mechanism-binding", "B2-the-element-contract-icom"],
   ["meetings", "C4-meetings-and-scheduling"],
+  ["method-run", "daedalus"],
   ["metering", "B11-outcomes-and-cost-metering"],
   ["metric", "B17-nouns-definitions-and-metrics"],
   ["need", "B5-needs-amendments-and-the-membership-test"],
