@@ -15,6 +15,7 @@
     "views": [
       "B12-authority-and-threat-model",
       "C2-8-it-apqc-8-0",
+      "D10-the-web-app",
       "daedalus/aspects-and-registry"
     ]
   },

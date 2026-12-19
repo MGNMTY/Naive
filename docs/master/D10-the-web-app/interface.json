@@ -1,0 +1,34 @@
+{
+  "view": "D10",
+  "uses": [
+    {
+      "member": "B12:signing-key",
+      "why": "Verifies 12-hour browser session keys, ES256 WebAuthn level 3 step-up assertions, passkey enrolment, and 7-day recovery."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Filters snapshots, SSE events, and rendered action buttons by the signed-in person's roles, clearance, and access lists."
+    },
+    {
+      "member": "B9:document",
+      "why": "Renders function master documents and key documents at /[function] and /d/[document]."
+    },
+    {
+      "member": "B9:publication",
+      "why": "Displays publication state and actions on rendered document pages."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Populates the /decisions queue with waiting decisions, recommendations, and flip conditions."
+    }
+  ],
+  "off_graph": [],
+  "requests": [
+    {
+      "id": "AP2",
+      "raised_by": "B9",
+      "asks": "Each act the web app sends carries, for every run of text it inserts, the run's input origin: typed, pasted or uploaded (EE-400, EE-401).",
+      "status": "requested"
+    }
+  ]
+}
