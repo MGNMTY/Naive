@@ -2,17 +2,16 @@
   "says": "Files over their context budget (EE-416), with their size in bytes when listed. This list may only shrink: a listed file may only get smaller, a file that fits leaves it, and a new file must fit. Decided by packages/daedalus/src/checks/check-context-budgets.ts.",
   "over": {
     ".claude/skills/ship-loop/SKILL.md": 12889,
-    "AGENTS.md": 23104,
+    "AGENTS.md": 23027,
     "docs/master/B1-levels-0-to-6/README.md": 32925,
     "docs/master/B12-authority-and-threat-model/README.md": 54555,
-    "docs/master/B15-programs/README.md": 67263,
-    "docs/master/B17-nouns-definitions-and-metrics/README.md": 35048,
-    "docs/master/B6-decisions/README.md": 49659,
-    "docs/master/B9-documents-and-snapshots/README.md": 43757,
-    "docs/master/C2-1-strategy-apqc-1-0/README.md": 75930,
-    "docs/master/D11-build-readiness/README.md": 43238,
-    "docs/master/D13-hosted-platform/README.md": 44761,
-    "docs/master/D2-element-and-record-type-modules-in-effect/README.md": 32784,
+    "docs/master/B15-programs/README.md": 67161,
+    "docs/master/B17-nouns-definitions-and-metrics/README.md": 35030,
+    "docs/master/B9-documents-and-snapshots/README.md": 43754,
+    "docs/master/C2-1-strategy-apqc-1-0/README.md": 75924,
+    "docs/master/D11-build-readiness/README.md": 43141,
+    "docs/master/D13-hosted-platform/README.md": 44726,
+    "docs/master/D2-element-and-record-type-modules-in-effect/README.md": 32783,
     "packages/naive/src/interfaces/skills/research/SKILL.md": 10628
   }
 }
