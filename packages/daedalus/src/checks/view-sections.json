@@ -1,20 +1,6 @@
 {
   "says": "The 13 sections of a complete view (EE-406) that each master design view lacked, or held with no text under it, and each side's unanswered aspects (black-box:<aspect>, white-box:<aspect>), when the list was reset to EE-406's shape. Per view id, its missing sections by id. It may only shrink: a miss not listed fails, and a listed section that is now present fails until --fix lowers the list. Reset from main 88407f8 on 2026-12-17, approved in advance by EE-406.",
   "missing": {
-    "A0": [
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "runtime",
-      "models",
-      "quality",
-      "standards",
-      "decisions",
-      "gap",
-      "open-work"
-    ],
     "A2": [
       "stakeholders",
       "context",

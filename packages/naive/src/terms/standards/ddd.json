@@ -11,7 +11,10 @@
   "uses": "The name and the rule for the part every framework in the Everything Ecosystem shares: a shared kernel, an explicitly bounded subset of the domain model, code included, that the teams agree to share, keep small and change only with each other's consent, held together by continuous integration. In the ecosystem it holds mechanisms (the record schema, the EE-095 term engine, the checks); frameworks hold their contents.",
   "used_by": {
     "nouns": [],
-    "record_types": []
+    "record_types": [],
+    "views": [
+      "A0-architecture-drivers"
+    ]
   },
   "gaps": [
     "The pattern says to keep the kernel small and agreed, but gives no check that a change to it was agreed or that it stayed small."
