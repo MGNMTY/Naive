@@ -17,6 +17,7 @@
       "signing-key"
     ],
     "views": [
+      "B10-wiring-hand-off-and-resource-lifetime",
       "B15-programs",
       "B18-the-business-folder",
       "B2-the-element-contract-icom",
