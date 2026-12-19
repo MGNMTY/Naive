@@ -14,8 +14,8 @@ The standard says what a complete architecture holds. Every view of every reposi
 | Evidence | [model](./model/ViewState.tla), [design.cfg](./model/design.cfg), [skipverify.cfg](./model/skipverify.cfg), [dupsource.cfg](./model/dupsource.cfg), [check-view-sections.ts](../../../../packages/daedalus/src/checks/check-view-sections.ts) |
 | Encoded as schema | partial: the 13 sections, 8 aspects, white-box bindings, header rows, and kind contracts are encoded in checks; the configuration item record and variability section are not built |
 | Implemented | partial: view sections, view header, design docs, gap table, and kind contract checks are built; the configuration item single-source check, context-side check, and physical binding are not built |
-| Sources | Torian's architecture standard decisions (2026-12-17), EE-354, EE-355, EE-371, EE-372, EE-376, EE-377, EE-379, EE-392, EE-405, EE-406, EE-409, EE-410 |
-| Fold pass | expanded to the full 13-section standard on 2026-12-19, folding in the [ISO/IEC 25010](ref:iso-iec-25010) citation link from pull request 838 |
+| Sources | Torian's architecture standard decisions (2026-12-17), EE-354, EE-355, EE-371, EE-372, EE-376, EE-377, EE-379, EE-392, EE-405, EE-406, EE-409, EE-410; [EE-465](../../../decisions/EE-465.json), [EE-466](../../../decisions/EE-466.json), [EE-467](../../../decisions/EE-467.json); Torian approved this view's recommendations on pull request #1044 on 2026-12-19 (chat message t1055u), recorded as EE-465 to EE-467 |
+| Fold pass | expanded to the full 13-section standard on 2026-12-19, folding in the [ISO/IEC 25010](ref:iso-iec-25010) citation link from pull request 838; Torian approved its recommendations on pull request #1044, recorded as EE-465 to EE-467, and confirmed EE-405 |
 | Serves | every view of every repository that pins a Daedalus release |
 
 ## Stakeholders and concerns
@@ -94,7 +94,7 @@ One entity of interest has one architecture description holding these eight part
 | Plan | what is desired minus what is actual, over the whole description |
 | Configuration items | every item under control, each with exactly one authoritative source |
 
-A view's state is one of `designed`, `verified`, `realized`, and `done`. Decided on Torian's delegation, 2026-12-17 10:26Z ([EE-405](../../../decisions/EE-405.json)), and flagged for his review.
+A view's state is one of `designed`, `verified`, `realized`, and `done`. Decided on Torian's delegation, 2026-12-17 10:26Z ([EE-405](../../../decisions/EE-405.json)), and confirmed by Torian on 2026-12-19 ([EE-467](../../../decisions/EE-467.json)).
 
 ### A view has three sides, not three views
 
@@ -254,15 +254,16 @@ These checks belong to Daedalus. Most now live under `packages/daedalus/src/chec
 | [EE-377](../../../decisions/EE-377.json) | Three element view sides joined by realization | `packages/daedalus/src/checks/check-view-sections.ts` |
 | [EE-379](../../../decisions/EE-379.json) | Contract shape, pinned `uses` edges, and person-answered interface requests | `packages/daedalus/src/checks/check-view-interfaces.ts` |
 | [EE-392](../../../decisions/EE-392.json) | General metamodel boundary; general only once a second binding works | `docs/master/daedalus/architecture-standard/README.md` |
-| [EE-405](../../../decisions/EE-405.json) | Four view states (`designed`, `verified`, `realized`, `done`) | `docs/master/daedalus/architecture-standard/model/ViewState.tla` |
+| [EE-405](../../../decisions/EE-405.json) | Four view states (`designed`, `verified`, `realized`, `done`), confirmed by Torian on 2026-12-19 ([EE-467](../../../decisions/EE-467.json)) | `docs/master/daedalus/architecture-standard/model/ViewState.tla` |
 | [EE-406](../../../decisions/EE-406.json) | The 13 sections of a complete view and baseline reset | `packages/daedalus/src/checks/check-view-sections.ts` |
 | [EE-409](../../../decisions/EE-409.json) | Shrink-only baseline registry | `packages/daedalus/scripts/preflight-baselines.ts` |
 | [EE-410](../../../decisions/EE-410.json) | Every white-box aspect answer names a resolving binding | `packages/daedalus/src/checks/check-view-sections.ts` |
 
-Proposed decisions for Torian's review are listed in the pull request body and are not written to `docs/decisions/` until approved:
-1. Configuration item record shape and single-source check scope (whether every file in `docs/master/` and `packages/` declares one authoritative owner or only registered configuration items).
-2. Variability section placement (whether variability lives as a row/subsection inside White box or as an explicit optional subsection of Structure, keeping the 13-section count unchanged).
-3. Formal sign-off on [EE-405](../../../decisions/EE-405.json) (the four view states `designed`, `verified`, `realized`, `done`, currently flagged for Torian's review).
+| [EE-465](../../../decisions/EE-465.json) | The single-authoritative-source check tracks only configuration items registered in a manifest, starting with standard tables, baselines and kind contracts, then widens gradually | `needs-judgment` until the configuration item manifest and its check are built |
+| [EE-466](../../../decisions/EE-466.json) | Element variability is an explicit subsection under Structure inside White box; the 13-section count of EE-406 stays unchanged | `needs-judgment` until the variability subsection rule is built |
+| [EE-467](../../../decisions/EE-467.json) | Confirms EE-405 as written: the four view states `designed`, `verified`, `realized`, `done` | `docs/master/daedalus/architecture-standard/model/ViewState.tla` |
+
+Torian approved these three decisions on 2026-12-19, on the recommendations in pull request #1044 (chat message t1055u).
 
 ## Gap table
 
