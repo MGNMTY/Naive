@@ -1,0 +1,67 @@
+{
+  "view": "C2.8",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "IT master records live at T8-placed single-owner routes under it/services, it/architecture-principles, it/data-models, it/configuration-items, it/instruction-files, it/releases, it/changes, it/incidents, and it/service-requests."
+    },
+    {
+      "member": "B8:request",
+      "why": "Cross-function boundaries (Capabilities project; Risk and compliance policy, control, continuity-plan, control-test, audit) use B8 requests instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts across all nine IT kinds are enforced by the door permission check, and 8.3.8 governs logical permission records."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs draft all nine IT kinds via schema-checked code acts within their run budget."
+    },
+    {
+      "member": "C1:phase",
+      "why": "IT processes run within the venture lifecycle phase and follow C1 rules R4, R7, and E2."
+    },
+    {
+      "member": "D11:build",
+      "why": "All nine kind build contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A5",
+      "rule": "extension SDK",
+      "why": "The build-method extension (APQC 8.5.2 to 8.5.4) is offered as a first-party extension through A5 section 6."
+    },
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "IT maps APQC level 1 (8.0), level 2 (8.1 to 8.7), and level 3 processes."
+    },
+    {
+      "view": "B2",
+      "rule": "element contract ICOM",
+      "why": "Level 3 IT processes author ICOM contracts first, from which levels 1 and 2 are computed."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places kind owners at 8.0, 8.2, and 8.7 and settles the E2 service-level split."
+    },
+    {
+      "view": "C5",
+      "rule": "channels and single connection port",
+      "why": "Customer fault reports arrive through C5 channels and IT connections (8.5.1, 8.6.4) sit behind C5's single connection port and token vault."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "IT kinds reuse Case.tla, Run.tla, Request.tla, Document.tla, Register.tla, and Acts.tla in D2."
+    },
+    {
+      "view": "D14",
+      "rule": "build-method Effect binding",
+      "why": "D14 holds the Effect binding, models, and runtime views of the build-method extension."
+    }
+  ],
+  "requests": []
+}
