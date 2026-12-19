@@ -2,7 +2,7 @@
 
 Up: [Daedalus](../README.md)
 
-Two questions about the [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) processes were settled on Torian's delegation on 2026-12-17 at 10:26Z, and both are flagged for his review: in what order the work happens ([EE-407](../../../decisions/EE-407.json)), and which processes Daedalus runs as programs rather than people ([EE-408](../../../decisions/EE-408.json)). The index that gives each process a record and one home lives in [standards coverage](../standards-coverage/README.md); this view specifies what the processes mean for the order of work, how authority splits between deterministic programs and people, and how planning separates a general metamodel from binding-specific computation.
+Two questions about the [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) processes were settled on Torian's delegation on 2026-12-17 at 10:26Z, and Torian confirmed both as written on 2026-12-19 at 11:32Z: in what order the work happens ([EE-407](../../../decisions/EE-407.json)), and which processes Daedalus runs as programs rather than people ([EE-408](../../../decisions/EE-408.json)). The index that gives each process a record and one home lives in [standards coverage](../standards-coverage/README.md); this view specifies what the processes mean for the order of work, how authority splits between deterministic programs and people, and how planning separates a general metamodel from binding-specific computation.
 
 | Field | Value |
 |---|---|
@@ -14,8 +14,8 @@ Two questions about the [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) processes w
 | Evidence | [ProcessAuthority.tla](../models/process-authority/ProcessAuthority.tla), [Consumer.tla](../models/consumer/Consumer.tla), [Readiness.tla](../models/readiness/Readiness.tla), [Recommendation.tla](../models/recommendation/Recommendation.tla), [`packages/daedalus/scripts/roadmap-state.ts`](../../../../packages/daedalus/scripts/roadmap-state.ts) |
 | Encoded as schema | partial (roadmap items and decision records are schema-checked; the 15288 process authority registry is not built) |
 | Implemented | partially built (individual checks, `roadmap-state.ts`, `claims.ts` and `preflight.ts` run as scripts; the method program that holds the process order and the 15288 coverage index are not built) |
-| Sources | [EE-406](../../../decisions/EE-406.json), [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json), [EE-431](../../../decisions/EE-431.json), [EE-437](../../../decisions/EE-437.json), [EE-438](../../../decisions/EE-438.json) |
-| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; pending Torian's review |
+| Sources | [EE-406](../../../decisions/EE-406.json), [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json), [EE-431](../../../decisions/EE-431.json), [EE-437](../../../decisions/EE-437.json), [EE-438](../../../decisions/EE-438.json), [EE-453](../../../decisions/EE-453.json), [EE-454](../../../decisions/EE-454.json) |
+| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-453 and EE-454, and confirmed EE-407 and EE-408 |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
@@ -232,11 +232,15 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 
 | Decision | What it settles for this view | Enforcer |
 |---|---|---|
-| [EE-407](../../../decisions/EE-407.json) | Groundwork (15288 organizational project-enabling processes) comes first as a consumer-pulled walking skeleton, then technical processes run on each idea purpose-first (flagged for Torian's review) | `ProcessAuthority.tla`, `Consumer.tla` |
-| [EE-408](../../../decisions/EE-408.json) | Splits 15288 processes into deterministic Daedalus programs (6.3.5 to 6.3.8, 6.4.9, rule-settled 6.3.2) and person-owned processes (6.1.1 to 6.1.2, 6.2.3 to 6.2.4, 6.3.3 to 6.3.4, 6.4.1, 6.4.11) (flagged for Torian's review) | `ProcessAuthority.tla`, `check-decisions.ts` |
+| [EE-407](../../../decisions/EE-407.json) | Groundwork (15288 organizational project-enabling processes) comes first as a consumer-pulled walking skeleton, then technical processes run on each idea purpose-first (confirmed by Torian on 2026-12-19 at 11:32Z) | `ProcessAuthority.tla`, `Consumer.tla` |
+| [EE-408](../../../decisions/EE-408.json) | Splits 15288 processes into deterministic Daedalus programs (6.3.5 to 6.3.8, 6.4.9, rule-settled 6.3.2) and person-owned processes (6.1.1 to 6.1.2, 6.2.3 to 6.2.4, 6.3.3 to 6.3.4, 6.4.1, 6.4.11) (confirmed by Torian on 2026-12-19 at 11:32Z) | `ProcessAuthority.tla`, `check-decisions.ts` |
 | [EE-431](../../../decisions/EE-431.json) | Candidate rules register advisory-first until a person sets thresholds | `docs/master/daedalus/rule-registry/README.md` |
 | [EE-437](../../../decisions/EE-437.json) | Every capability names its first consumer so groundwork never becomes inventory | `Consumer.tla` |
 | [EE-438](../../../decisions/EE-438.json) | Readiness counts only real consumer use, never self-tests alone | `Readiness.tla` |
+| [EE-453](../../../decisions/EE-453.json) | The EE-408 program-versus-person split is encoded as a typed 15288 process authority registry in `packages/daedalus`, and the build-method program refuses any agent attempt to settle a person-owned process | `needs-judgment` until the process authority registry is built |
+| [EE-454](../../../decisions/EE-454.json) | Project planning (6.3.1), `Plan = desired - actual`, is one binding-dispatched Effect `Context.Tag` planner port in `packages/daedalus`; each binding computes the difference | `needs-judgment` until the planner port is built |
+
+Torian approved these two decisions, and confirmed EE-407 and EE-408 as written, on 2026-12-19 at 11:32Z, on the recommendations in pull request #990.
 
 ## Gap table
 
@@ -260,7 +264,6 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 1. **Executable build method program (`daedalus-method-program`).** The program that performs these processes and holds their order is not built; today checks run as scripts and agents follow prose ([the build method as a program](../build-method-program/README.md), roadmap item `daedalus-method-program`).
 2. **[ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) coverage index (`daedalus-standards-coverage`).** The index giving each 15288 process a catalog record, one home and a verified source is not built ([standards coverage](../standards-coverage/README.md), roadmap item `daedalus-standards-coverage`). The ids and titles here come from free sources and a person has not yet checked them against the published text.
 3. **Binding-dispatched planner interface (6.3.1).** Define the Effect `Context.Tag` contract for `Plan = desired - actual` so the software binding (architecture graph and roadmap) and physical binding (BOM and work orders) implement one interface. Not built.
-4. **Torian's review of EE-407 and EE-408.** Both decisions were recorded under delegation on 2026-12-17 and remain flagged for Torian's explicit confirmation.
 
 ### Folded out of this view
 
