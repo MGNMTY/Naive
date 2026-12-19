@@ -80,7 +80,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The quick check, the preflight and the claims |
+| `scripts/` | The quick check (`quick-check.ts`) and the transcript diagnosis (`diagnose-transcripts.ts`); the preflight and the claims live in `packages/daedalus/scripts/` |
 | `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion, the shard seconds, the layer, stack and dependency rules with the lists they read, the registry check (`registries.json`, D11, EE-346) and the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
 | `tools/` | [The tools zone: the vendored source we build against](./tools/README.md) |
 

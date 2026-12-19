@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tchjhnsn/naive.git",
+    "url": "git+https://github.com/MGNMTY/Naive.git",
     "directory": "packages/daedalus"
   },
   "engines": {
