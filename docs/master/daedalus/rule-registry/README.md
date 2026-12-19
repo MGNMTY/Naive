@@ -37,7 +37,7 @@ flowchart TB
     health["src/testing/health.ts<br/>one issue per rule that did not fire"]
   end
   subgraph consumer["a repository that pins the kit, Naive first"]
-    pin["company/daedalus.json, the pin"]
+    pin["daedalusVersion pin (EE-478)"]
     own["its own rules, through the extension SDK"]
     dec["docs/decisions/EE-NNN.json<br/>enforcer names a rule id"]
     suite["test.ts, the suite's steps"]

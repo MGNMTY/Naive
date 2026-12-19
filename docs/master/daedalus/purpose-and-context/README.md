@@ -21,7 +21,7 @@ Daedalus is the general architecture framework and build kit used to design, ver
 ## Stakeholders and concerns
 
 - **Torian (founder and owner).** Daedalus must stay a distinct build kit with clear naming, never conflated with the monorepo or the Naive platform, and must never approve its own rule changes without a pinned prior release.
-- **Our own repositories.** Each repository needs one pinned Daedalus release (`company/daedalus.json`) that it upgrades in its own pull request so builds stay deterministic and decoupled from unreleased kit edits.
+- **Our own repositories.** Each repository needs one pinned Daedalus release (`daedalusVersion` in root `daedalus.manifest.json`, [EE-478](../../../decisions/EE-478.json)) that it upgrades in its own pull request so builds stay deterministic and decoupled from unreleased kit edits.
 - **Software-building businesses on the Naive platform.** A business box must be able to switch the Daedalus build-method extension on or off per box through Naive's extension SDK without the Naive platform core importing Daedalus.
 - **Agents that build and write specs.** Agents need unambiguous boundaries on what Daedalus checks (designs, decisions, specs, claims, roadmap) versus what external compilers and caches do, and must never cross the boundary into approving work.
 
@@ -39,7 +39,7 @@ flowchart LR
   compilers["Compilers and build caches (Bazel, Buck2, Pants)"]
   person["Person (Torian / reviewer)"]
 
-  repos -- "pins daedalus-vX.Y.Z in company/daedalus.json" --> daedalus
+  repos -- "pins daedalus-vX.Y.Z in daedalusVersion of daedalus.manifest.json" --> daedalus
   biz -- "enables build-method extension via" --> sdk
   sdk -- "registers DAEDALUS" --> daedalus
   agents -- "guided and checked by" --> daedalus
@@ -67,7 +67,7 @@ Give every consumer (our repositories, software-building Naive businesses and ag
 
 ### Function
 
-- **Consumer onboarding (repositories).** A repository declares its Daedalus version in `company/daedalus.json` and upgrades in a dedicated pull request ([EE-368](../../../decisions/EE-368.json)).
+- **Consumer onboarding (repositories).** A repository declares its Daedalus version in `daedalusVersion` of root `daedalus.manifest.json` ([EE-478](../../../decisions/EE-478.json); `company/daedalus.json` is Naive's legacy alias) and upgrades in a dedicated pull request ([EE-368](../../../decisions/EE-368.json)).
 - **Consumer onboarding (Naive business boxes).** A Naive business switches the `daedalus` extension on per box through the extension SDK, registering Daedalus's kinds, checks and programs without modifying the Naive platform core ([EE-353](../../../decisions/EE-353.json), [EE-420](../../../decisions/EE-420.json)).
 - **Agent constraint enforcement.** Daedalus exposes deterministic checks and specs that guide agents and reject non-conforming changes; agents never judge whether work is good.
 - **Self-checking bootstrap.** The previous released Daedalus tag checks Daedalus's own design and code, just as Rust compiles each compiler with the prior released compiler ([EE-368](../../../decisions/EE-368.json)).
@@ -76,7 +76,7 @@ Give every consumer (our repositories, software-building Naive businesses and ag
 
 | Action | Who may perform it | Guard |
 |---|---|---|
-| Upgrade a repository's Daedalus pin | Human reviewer merges a dedicated upgrade pull request | `company/daedalus.json` schema and inheritance rules ([testing and releases](../testing-and-releases/README.md)) |
+| Upgrade a repository's Daedalus pin | Human reviewer merges a dedicated upgrade pull request | the `daedalusVersion` schema and inheritance rules ([testing and releases](../testing-and-releases/README.md)) |
 | Enable or disable the Daedalus extension on a box | Box owner or authorized operator | Box extension gate ([Extension.tla](../models/extension/Extension.tla)) |
 | Change Daedalus's name, scope or non-goals | Torian (person only) | Decision record ([EE-359](../../../decisions/EE-359.json), [EE-361](../../../decisions/EE-361.json), [EE-392](../../../decisions/EE-392.json)) |
 | Declare work acceptable or merge a check change | Person (or verifier + auto-merge on rules a person set) | Bootstrapping rule: a branch check never approves itself |
@@ -92,7 +92,7 @@ Give every consumer (our repositories, software-building Naive businesses and ag
 
 | Artifact | Location / Form | Role |
 |---|---|---|
-| Consumer pin | `company/daedalus.json` | Names the immutable released tag (`daedalus-v<version>`) a repository runs |
+| Consumer pin | `daedalusVersion` in root `daedalus.manifest.json` ([EE-478](../../../decisions/EE-478.json)) | Names the immutable released tag (`daedalus-v<version>`) a repository runs. `company/daedalus.json` is Naive's legacy alias until an upgrade pull request migrates it |
 | Extension manifest | `DAEDALUS` in `packages/daedalus/src/extension.ts` | Declares Daedalus's id, version, Naive platform range, kinds, checks and programs for Naive boxes |
 | Bundle composition root | `packages/daedalus/scripts/check-extensions.ts` | Registers `DAEDALUS` with Naive's `Bundled` port and verifies install rules E1 to E4 |
 | Package placement boundary | `packages/daedalus/src/placement.ts` | Enforces that `packages/daedalus` stays one bounded package declared in the master design |
@@ -135,7 +135,7 @@ Box-level extension gating and migration safety are specified by `Extension.tla`
 
 ### Structure
 
-The package layout keeps Daedalus self-contained under `packages/daedalus` (extension manifest in `src/extension.ts`, kinds in `src/kinds.ts`, placement check in `src/placement.ts`, release pin in `src/testing/release.ts`, bundle check in `packages/daedalus/scripts/check-extensions.ts`) and decodes its pin schema with Effect `Schema`. Binding: `packages/daedalus/src/extension.ts`, `packages/daedalus/src/kinds.ts`, `packages/daedalus/src/placement.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`.
+The package layout keeps Daedalus self-contained under `packages/daedalus` (extension manifest in `src/extension.ts`, kinds in `src/kinds.ts`, placement check in `src/placement.ts`, release pin in `src/testing/release.ts`, bundle check in `packages/daedalus/scripts/check-extensions.ts`) and decodes its pin schema with Effect `Schema`. Its one allowed shared-core dependency is `packages/effect-core`, the neutral workspace package that holds the shared low-level Effect primitives (`Errors`, `Fs`, `Process`, `Tracer`) for both `packages/daedalus` and `packages/naive`; every other part of `packages/naive`, including Naive's domain and application surfaces, stays forbidden ([EE-479](../../../decisions/EE-479.json)). The existing imports from `packages/naive/src/core/effect/*` are the tracked migration target, so builders add no new import into `packages/naive`. `packages/effect-core` and the extraction are `not built`. Binding: `packages/daedalus/src/extension.ts`, `packages/daedalus/src/kinds.ts`, `packages/daedalus/src/placement.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`.
 
 ### Derivation
 
@@ -194,7 +194,7 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 - **Functional suitability (appropriateness).** Clear non-goals keep Daedalus focused on architecture and build-method checks rather than duplicating compilers or build caches.
 - **Compatibility (co-existence and modularity).** The one-way `Bundled` port dependency guarantees the Naive platform core builds and runs with zero compile-time imports from Daedalus.
 - **Reliability (fault tolerance).** The bootstrapping rule prevents a defective check edit from approving itself and turning silent on `main`.
-- **Maintainability (modularity and analyzability).** Every consumer repository pins one [SemVer](ref:semver) tag in `company/daedalus.json`, and `placement.ts` prevents undocumented folder sprawl.
+- **Maintainability (modularity and analyzability).** Every consumer repository pins one [SemVer](ref:semver) tag in `daedalusVersion` of root `daedalus.manifest.json` ([EE-478](../../../decisions/EE-478.json)), and `placement.ts` prevents undocumented folder sprawl.
 
 ## Standards
 
@@ -203,7 +203,7 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 | [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) | Defines this page as a context and boundary view within the single master architecture description |
 | [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) | Supplies the system life cycle context and stage classification |
 | [ISO/IEC 25010](ref:iso-iec-25010) | Supplies the quality characteristics in the Quality section |
-| [SemVer](ref:semver) | Governs `company/daedalus.json` release pins and the `DAEDALUS` extension version and Naive platform range |
+| [SemVer](ref:semver) | Governs `daedalusVersion` release pins and the `DAEDALUS` extension version and Naive platform range |
 | [TLA+](ref:tla-plus) | Formal verification of `Extension.tla`, `Inherit.tla` and `Consumer.tla` under TLC |
 
 ## Decisions
@@ -216,6 +216,8 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 | [EE-368](../../../decisions/EE-368.json) | Each repository pins a released Daedalus in `company/daedalus.json` and upgrades in its own PR; the prior release checks Daedalus itself | `company/daedalus.json`, `packages/daedalus/src/testing/kit.ts` |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus is a general architecture framework plus build kit, never called "[information engineering](ref:martin-1989-information-engineering)" | `docs/master/daedalus/README.md` |
 | [EE-420](../../../decisions/EE-420.json) | The build kit registers `DAEDALUS` with the core's `Bundled` port at the composition root; core never imports kit | `packages/daedalus/scripts/check-extensions.ts` |
+| [EE-478](../../../decisions/EE-478.json) | The canonical release pin is `daedalusVersion` in root `daedalus.manifest.json`; `company/daedalus.json` is Naive's legacy alias until an upgrade pull request migrates it | `needs-judgment` until the `daedalusVersion` field and its reader are built |
+| [EE-479](../../../decisions/EE-479.json) | The shared Effect primitives live in `packages/effect-core` (`not built`), the allowed shared-core boundary; other `packages/naive` surfaces stay forbidden, and existing `core/effect` imports are the migration target | `needs-judgment` until a dependency boundary check is built |
 | [EE-451](../../../decisions/EE-451.json) | Per-PR bootstrapping is enforced from pinned release tags: once `company/daedalus.json` is upgraded to a `>=0.3.0` release in its own upgrade PR, CI rejects any check fallback to the branch under test unless the check's `since` version is strictly newer than the pin | `needs-judgment` until the `>=0.3.0` pin and the strict bootstrap provenance gate are built |
 | [EE-452](../../../decisions/EE-452.json) | Internal repositories keep pinning Daedalus through git tag worktrees (`daedalus-v<version>`); publishing `packages/daedalus` to a public registry waits until a first external repository is named as a consumer, and [EE-449](../../../decisions/EE-449.json) sets how that publish then happens | `needs-judgment` until the published package workflow is built |
 
@@ -226,7 +228,7 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | Repository upgrades happen through a dedicated pin-bump PR (`Inherit.tla`); extension upgrades require a migration when dropping a state (`Extension.tla`) |
-| 2 | answered | Consumer repositories pin only a tag in `company/daedalus.json` and keep their own shrink-only lists; Naive boxes store their own enabled-extension state ([Black box: Structure](#structure)) |
+| 2 | answered | Consumer repositories pin only a tag in `daedalusVersion` of root `daedalus.manifest.json` and keep their own shrink-only lists; Naive boxes store their own enabled-extension state ([Black box: Structure](#structure)) |
 | 3 | answered | Repository checks start on PR or health schedule; box extension activation starts when a box owner enables `daedalus` ([Black box: Authority](#authority)) |
 | 4 | answered | If `company/daedalus.json` is older than a check's `since` version, `kitRun` falls back explicitly to the branch and prints why ([Black box: Behavior](#behavior)) |
 | 5 | answered | If an upgrade PR is not opened or reviewed, the consumer stays safely on its pinned release with green `main` (`Inherit.tla`) |
@@ -234,7 +236,7 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 | 7 | answered | A broken check edit cannot approve itself once per-PR bootstrapping runs from a `>=0.3.0` tag; meanwhile the scheduled health run tests the released tag ([Black box: Behavior](#behavior)) |
 | 8 | answered | Scope creep is bounded by explicit non-goals (no compiler or build cache) and the named first consumer rule (`Consumer.tla`) |
 | 9 | open | Naming the monorepo (EE-361) and publishing Daedalus to an external registry (EE-368) are externally visible and hard to reverse; neither is built |
-| 10 | answered | Multiple repositories pin independently via their own `company/daedalus.json`, and Naive boxes toggle the extension independently ([Black box: Behavior](#behavior)) |
+| 10 | answered | Multiple repositories pin independently via their own `daedalusVersion`, in root `daedalus.manifest.json`, and Naive boxes toggle the extension independently ([Black box: Behavior](#behavior)) |
 | 11 | answered | Cancelling an upgrade PR or failing `checkExtensions` leaves the existing pin or box state untouched ([Black box: Authority](#authority)) |
 | 12 | answered | Authority per action is fixed in [Black box: Authority](#authority): people approve pins, names and decisions; code enforces checks and box gates; agents never decide |
 

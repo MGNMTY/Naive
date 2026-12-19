@@ -23,7 +23,7 @@ Daedalus runs our build method (ground, sketch, agree, build, verify, ship) as a
 - **Torian (founder and owner).** Agents must never skip agreement, invent decisions or verify their own work. He wants every stage transition enforced by code, every open choice surfaced before build, and pstack upgrades gated on the canary corpus so nothing silently drifts.
 - **Outside builders and spec writers (Cursor, Claude, Hermes).** They need one unambiguous sequence of stages, pinned work instructions that do not shift mid-run, and machine-checked preconditions so a run fails closed instead of guessing.
 - **Independent verifiers.** They need a clear boundary between `build` and `verify`, a pinned spec and instruction hash to check against, and a structural rule that a builder cannot post its own passing verdict.
-- **Downstream repositories pinning Daedalus.** They consume the build method through their release pin in `company/daedalus.json` and need every work instruction and pstack skill to be reproducible at that pin.
+- **Downstream repositories pinning Daedalus.** They consume the build method through their release pin, `daedalusVersion` in root `daedalus.manifest.json` ([EE-478](../../../decisions/EE-478.json)), and need every work instruction and pstack skill to be reproducible at that pin.
 
 ## Context
 

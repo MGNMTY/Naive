@@ -2,7 +2,7 @@
 
 Up: [Daedalus](../README.md)
 
-Two rules of the build kit over one derived node. **Named first consumer**: every Daedalus capability names the idea, view or roadmap item that will use it first, through that consumer's own `uses` edge, and a capability nothing points at after N releases is flagged unused. **Readiness counts only real use**: a capability reaches `proven` only when a consumer ran it in real operation and a person signed what it found, so the kit's own tests rank lower. Both serve one goal, that the kit is pulled by its users and never pushed at them. Torian agreed both as design on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA) and verified the spec behind this view at 22:06Z (cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on its recommendation. The [candidate checks list](../README.md#candidate-checks) held both rules in two paragraphs and now points here.
+Two rules of the build kit over one derived node. **Named first consumer**: every Daedalus capability names the idea, view or roadmap item that will use it first, through that consumer's `uses` edge, and a capability nothing points at after N releases is flagged unused. **Readiness counts only real use**: a capability reaches `proven` only when a consumer ran it in real operation and a person signed what it found, so the kit's own tests rank lower. Both serve one goal: the kit is pulled by its users and never pushed at them. Torian agreed both as design on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA) and verified the spec behind this view at 22:06Z (cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on its recommendation. The [candidate checks list](../README.md#candidate-checks) held both rules in two paragraphs and now points here.
 
 | Field | Value |
 |---|---|
@@ -10,8 +10,8 @@ Two rules of the build kit over one derived node. **Named first consumer**: ever
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform and of the Naive platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
-| Verification method | analysis: [models/consumer](../models/consumer/README.md) and [models/readiness](../models/readiness/README.md), TLC 1.7.4, eight configs; inspection by Torian of the spec behind it, 2026-12-17 22:06Z |
-| Evidence | [Consumer.tla](../models/consumer/Consumer.tla), [Readiness.tla](../models/readiness/Readiness.tla), and the canary cases [`model-consumer.json`](../../../../packages/daedalus/corpus/cases/model-consumer.json) and [`model-readiness.json`](../../../../packages/daedalus/corpus/cases/model-readiness.json) |
+| Verification method | analysis: [models/consumer](../models/consumer/README.md) and [models/readiness](../models/readiness/README.md), TLC 1.7.4, eight configs; inspected by Torian, 2026-12-17 22:06Z |
+| Evidence | [Consumer.tla](../models/consumer/Consumer.tla), [Readiness.tla](../models/readiness/Readiness.tla), and canary cases [`model-consumer.json`](../../../../packages/daedalus/corpus/cases/model-consumer.json) and [`model-readiness.json`](../../../../packages/daedalus/corpus/cases/model-readiness.json) |
 | Encoded as schema | no |
 | Implemented | not built. What it reads that is built: the placement check, the four derived kinds, the corpus, the health run, the pin, `kitRun` and the view interface check |
 | Sources | Torian 2026-12-17 10:07Z and 22:06Z; the design spec; [EE-437](../../../decisions/EE-437.json) to [EE-444](../../../decisions/EE-444.json) |
@@ -27,7 +27,7 @@ Two rules of the build kit over one derived node. **Named first consumer**: ever
 
 ## Context
 
-A capability lives inside the kit. Everything that gives it a rung lives outside the kit, except its own tests, which is the point of the ladder.
+A capability lives inside the kit. Everything that gives it a rung lives outside the kit except its own tests, which is the point of the ladder.
 
 ```mermaid
 flowchart TB
@@ -76,11 +76,11 @@ flowchart TB
 
 ### The pin, and why the readiness rule waits
 
-A real use must come from the release a consumer's pin names, so the rule can say nothing while our own checks run from the branch under test. `company/daedalus.json` pins 0.1.0, and `kitRun` answers `from: "branch"` for the placement, deletions and canary checks, each of which needs 0.2.0 or later. The tag `daedalus-v0.2.0` exists and **the pin cannot move to it today**: the released 0.2.0 canary loads `scripts/tla.ts` and `scripts/preflight.ts` from the tree under test, and both moved to `packages/daedalus/scripts/` <!-- claim-ok: historical paths in released daedalus-v0.2.0 -->; it reads its own corpus baseline instead of the tree's; and its placement check reads `tools/repos/effect` as orphans. A kit fix and a 0.3.0 release come first, which is why the readiness rule comes after the pin ([EE-444](../../../decisions/EE-444.json)). Until then the ladder's honest answer is that nothing is proven, which is the clearest argument for finishing the pin work.
+A real use must come from the release a consumer's pin names, so the rule can say nothing while our own checks run from the branch under test. `company/daedalus.json` pins 0.1.0, and `kitRun` answers `from: "branch"` for the placement, deletions and canary checks, each of which needs 0.2.0 or later. The tag `daedalus-v0.2.0` exists and **the pin cannot move to it today**: the released 0.2.0 canary loads `scripts/tla.ts` and `scripts/preflight.ts` from the tree under test, and both moved to `packages/daedalus/scripts/` <!-- claim-ok: historical paths in released daedalus-v0.2.0 -->; it reads its own corpus baseline instead of the tree's; and its placement check reads `tools/repos/effect` as orphans. A kit fix and a 0.3.0 release come first, so the readiness rule comes after the pin ([EE-444](../../../decisions/EE-444.json)). Until then the ladder's honest answer is that nothing is proven, the clearest argument for finishing the pin work.
 
 ## Black box: the provided and required face of each aspect
 
-The element is the two rules together with the capability node they read, because neither rule is usable without the node and the node has no other purpose. The faces are in the design order of [EE-375](../../../decisions/EE-375.json).
+The element is the two rules together with the capability node they read: neither rule is usable without the node, and the node has no other purpose. The faces are in the design order of [EE-375](../../../decisions/EE-375.json).
 
 | Aspect | Provided face | Required face |
 |---|---|---|
@@ -90,7 +90,7 @@ The element is the two rules together with the capability node they read, becaus
 | Behavior | two state sets another part may pin: the seven rungs `unasked`, `asked`, `specified`, `built`, `canaried`, `released` and `proven`, and the five consumer stages `none`, `asked`, `built`, `released` and `gone`. No events | the request lifecycle of the [interfaces view](../interfaces/README.md); the check kind's `registered`, `required` and `failing`, read and never changed; and a build record's merge, from [Build readiness](../../D11-build-readiness/README.md) |
 | Structure | the node id `daedalus:capability/<sort>/<name>`, with `sort` one of rule, kind, program or standard. The use record `use/<capability>/<consumer>/<run>`, written through the router by whichever pipeline ran the capability. The register as JSON | records it reads and never writes: each consumer's `interface.json`, the [build records](../../builds/daedalus-consumer-readiness-view.json), the corpus, `company/daedalus.json` and a roadmap item's acceptance field. One file it owns, the shrink-only list of unused capabilities (not built) |
 | Derivation | three pure functions, each breakable on a copy in a test: `rung(facts)`, `counts(use, facts)` and `unused(caps, n)`, and the derived register | the member hash from the interfaces work, which versions a capability so a consumer's pin can go stale. It is not built, and until it is, a `uses` edge pins nothing and both rules read its presence alone |
-| Effects | one, and it is the health run's rather than the rule's: an issue per finding. The rule writes only its exit code, and under `--fix` a shorter list. Running it twice changes nothing | the forge through `gh api`, as [`github.ts`](../../../../packages/daedalus/src/testing/github.ts) already calls it, and `VentureFs` and `NaiveProcess` for the tree and for git. No service beyond those |
+| Effects | one, the health run's not the rule's: an issue per finding. The rule writes only its exit code, and under `--fix` a shorter list. Running it twice changes nothing | the forge through `gh api`, as [`github.ts`](../../../../packages/daedalus/src/testing/github.ts) already calls it, and `VentureFs` and `NaiveProcess` for the tree and for git. No service beyond those |
 | Observation | the span `daedalus.capabilities`, with member, sort, rung, consumers, releases-since and counted-uses. One line per finding on stdout, and the register under `--json` | the clock, read only through [`clock.ts`](../../../../packages/naive/src/platform/clock.ts), and the release timeline from tags, the only time this element reads |
 
 ## White box: how each face is met
@@ -156,11 +156,11 @@ export function rung(f: CapabilityFacts): Rung {
 }
 ```
 
-**What real operation means.** A use of a capability is in real operation when a run of it satisfies all four facts below. A run that misses any one of them is a test run. Test runs are facts and they are read, and they lift a capability no higher than `canaried`.
+**What real operation means.** A use of a capability is in real operation when a run of it satisfies all four facts below. A run that misses any one of them is a test run. Test runs are facts, are read, and lift a capability no higher than `canaried`.
 
 | # | Fact | How code reads it |
 |---|---|---|
-| 1 | **Provenance.** The kit ran from the release tag the consumer's pin names, not from the branch under test | `kitRun` in [`kit.ts`](../../../../packages/daedalus/src/testing/kit.ts) answers it purely, as `from: "release"` or `from: "branch"`, with the reason when it is the branch |
+| 1 | **Provenance.** The kit ran from the release tag the consumer's pin names, not the branch under test | `kitRun` in [`kit.ts`](../../../../packages/daedalus/src/testing/kit.ts) answers it purely, as `from: "release"` or `from: "branch"`, with the reason when it is the branch |
 | 2 | **Subject.** It ran against a consumer's own repository at a commit of it, not a corpus case or a seeded input | the runner writes the subject, and the corpus runner writes `corpus-case/<id>` in its own git worktree |
 | 3 | **Consequence.** The verdict was a required status check on a pull request that merged at that head, or the run blocked it | the check-run API, read as [`github.ts`](../../../../packages/daedalus/src/testing/github.ts) reads issues |
 | 4 | **Consumer.** The consumer is a node with a `uses` edge at this capability, and it is not Daedalus itself | the inverted `uses` edges of the consumer rule, and an identity test against the kit's own module |
@@ -181,7 +181,7 @@ Fact 1 is not written twice: `u.from` comes from `kitRun(...).from` when the rec
 
 ### Effects
 
-The health run opens one issue per finding and comments on the open issue rather than filing a second, and a retirement deletes files through a five-step entry a person agreed. The rules themselves write only an exit code and a shorter list. Binding: [`health.ts`](../../../../packages/daedalus/src/testing/health.ts).
+The health run opens one issue per finding and comments on the open issue instead of filing a second, and a retirement deletes files through a five-step entry a person agreed. The rules write only an exit code and a shorter list. Binding: [`health.ts`](../../../../packages/daedalus/src/testing/health.ts).
 
 ### Observation
 
@@ -195,6 +195,8 @@ The register under `--json` names, for every capability, which fact was missing,
 | this view | realizes | roadmap item `daedalus-rule-registry` | the item that owns both rules and is their first consumer ([EE-444](../../../decisions/EE-444.json)) |
 | the readiness rule | requires | `daedalus-ci-pin` and the pin upgrade past 0.1.0 | fact 1 reads false for every run until our own checks run from a release |
 | a phase's exit row of the master roadmap | reads | a capability's rung | the mapping above. Reading an exit row off the register is not built |
+
+- **verify (whole-system):** checked by WSV-1 (cold-start trace) and WSV-3 (static cross-view contract check) in [whole-system verification](../whole-system-verification/record.md).
 
 ## Runtime view
 
@@ -221,19 +223,19 @@ sequenceDiagram
   Note over K: canaried to released, and the consumer rule is quiet
 ```
 
-That is as far as the kit's own work can take a capability. The walk is the design path of [consumer/design.cfg](../models/consumer/design.cfg) and [readiness/design.cfg](../models/readiness/design.cfg), and both hold.
+That is as far as the kit's own work takes a capability. The walk is the design path of [consumer/design.cfg](../models/consumer/design.cfg) and [readiness/design.cfg](../models/readiness/design.cfg), and both hold.
 
 ### A consumer's pipeline proves it
 
-Trigger: the consumer moves its pin to the release that carries the capability. Its pipeline checks that tag out and runs the capability against its own tree, and the run writes one use record: from the tag, subject a repository at a commit, a required status, merged. `counts()` reads all four facts as true, so there is one counted use and the rung is still `released`, waiting on a signature. The health run puts a card in front of Torian with that first finding, and his acceptance by message id lifts the rung to `proven`.
+Trigger: the consumer moves its pin to the release that carries the capability. Its pipeline checks that tag out and runs the capability against its own tree, and the run writes one use record: from the tag, subject a repository at a commit, a required status, merged. `counts()` reads all four facts as true, so one counted use exists and the rung is still `released`, waiting on a signature. The health run puts a card in front of Torian with that first finding, and his acceptance by message id lifts the rung to `proven`.
 
 A check can fire on real input and still be wrong, so code holds the rung at `released` until the record of that judgment exists, and code never makes the judgment. With that guard off, [readiness/noaccept.cfg](../models/readiness/noaccept.cfg) breaks `ProvenNeedsPerson` in six steps: a real use lifts the capability to proven with nobody's signature on the finding.
 
 ### Failure: the corpus counts as use
 
-The bug path of [readiness/testsprove.cfg](../models/readiness/testsprove.cfg). Somebody widens the rung so the canary corpus counts, on the ground that the corpus is a real run against a real checkout. A capability climbs the normal path to `released`, the nightly corpus run exercises it as it exercises everything, its first finding is against Daedalus's own tree, Torian reads that finding and signs it because it is correct, and the rung reads `proven`. End state: a capability no consumer has ever run, from a release no consumer has ever pinned, is published as proven, and an agent working a build relies on it. Every fact behind the rung is true and the rung is the lie. The design refuses it at fact 2, because the corpus runner writes `corpus-case/<id>` as its subject and there is no label to get wrong.
+The bug path of [readiness/testsprove.cfg](../models/readiness/testsprove.cfg). Somebody widens the rung so the canary corpus counts, because the corpus is a real run against a real checkout. A capability climbs the normal path to `released`, the nightly corpus run exercises it as it exercises everything, its first finding is against Daedalus's own tree, Torian reads that finding and signs it because it is correct, and the rung reads `proven`. End state: a capability no consumer has ever run, from a release no consumer has ever pinned, is published as proven, and an agent working a build relies on it. Every fact behind the rung is true and the rung is the lie. The design refuses it at fact 2, because the corpus runner writes `corpus-case/<id>` as its subject and there is no label to get wrong.
 
-The other five bug paths are walked step by step in [the build method in Effect](../../D14-the-build-method-in-effect/README.md), which is where this repository reads its models.
+The other five bug paths are walked step by step in [the build method in Effect](../../D14-the-build-method-in-effect/README.md), where this repository reads its models.
 
 ## Models
 
@@ -257,12 +259,12 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 
 ## Standards
 
-- **[NASA's technology readiness levels](ref:nasa-2017-technology-readiness-levels)**, nine with a software description each. Taken: an ordered ladder whose level is the last gate passed; the relevant against operational environment distinction, which is the whole point of the ladder; and the reason the top rung needs a signature, because level 9 asks for documented operational results. Not taken: nine levels, because the repository holds six distinguishable fact sets above `unasked`.
-- **[ISO 16290:2013](ref:iso-16290)**, the readiness levels and their criteria of assessment. Taken: a level has conditions to be met rather than a score. Not taken: its text, which is paid while this repository is public, so only the id, the title and our own definitions are stored.
-- **Manufacturing readiness levels**, ten, correlated to the nine TRLs. Taken: the separation of how ready a thing is from how ready the process that makes it is. Cited as a parallel and not adopted.
+- **[NASA's technology readiness levels](ref:nasa-2017-technology-readiness-levels)**, nine with a software description each. Taken: an ordered ladder whose level is the last gate passed; the relevant against operational environment distinction, , the whole point of the ladder; and the reason the top rung needs a signature, because level 9 asks for documented operational results. Not taken: nine levels, because the repository holds six distinguishable fact sets above `unasked`.
+- **[ISO 16290:2013](ref:iso-16290)**, the readiness levels and their criteria of assessment. Taken: a level has conditions to be met not a score. Not taken: its text, which is paid while this repository is public, so only the id, the title and our own definitions are stored.
+- **Manufacturing readiness levels**, ten, correlated to the nine TRLs. Taken: the separation of how ready a thing is from how ready its making process is. Cited as a parallel, not adopted.
 - **You aren't gonna need it**, from [Extreme Programming](ref:beck-1999-extreme-programming-explained). Taken whole: foreseeing a need is allowed, and it has to be written down as somebody else's request.
-- **[Team Topologies](ref:team-topologies)** and the thinnest viable kit a stream team pulls from. Taken: build only what the current stage needs, which the unused flag keeps true. The words pull and push are Torian's framing and not theirs.
-- **[Consumer-driven contracts](ref:pact-provider-verification-results)**, from Pact. Taken: a provider publishes what a consumer asked for, and the verification record belongs to the pair, which is what the use record is. Not taken: the verification matrix, because it counts real runs and not replayed recordings.
+- **[Team Topologies](ref:team-topologies)** and the thinnest viable kit a stream team pulls from. Taken: build only what the current stage needs, which the unused flag keeps true. The words pull and push are Torian's framing, not theirs.
+- **[Consumer-driven contracts](ref:pact-provider-verification-results)**, from Pact. Taken: a provider publishes what a consumer asked for, and the verification record belongs to the pair, what the use record is. Not taken: the verification matrix, because it counts real runs and not replayed recordings.
 
 Each source linked above has a catalog record, held to the copyright rule of [EE-403](../../../decisions/EE-403.json); the manufacturing readiness levels have none yet. See [standards coverage](../standards-coverage/README.md).
 
@@ -274,8 +276,8 @@ Each source linked above has a catalog record, held to the copyright rule of [EE
 - [EE-440](../../../decisions/EE-440.json): the one rung a person lifts, and the other two acts that are a person's.
 - [EE-441](../../../decisions/EE-441.json): N is three releases, both rules open advisory, and the readiness rule never fails a build.
 - [EE-442](../../../decisions/EE-442.json): what counts as a consumer, and that the register is derived with nothing committed.
-- [EE-443](../../../decisions/EE-443.json): `uses` becomes an edge kind rather than a reuse of `cites`.
-- [EE-444](../../../decisions/EE-444.json): the order of work, the pin first and then the readiness rule, and the first consumer of both rules.
+- [EE-443](../../../decisions/EE-443.json): `uses` becomes an edge kind not a reuse of `cites`.
+- [EE-444](../../../decisions/EE-444.json): the order of work, the pin first then the readiness rule, and the first consumer of both rules.
 
 It rests on [EE-354](../../../decisions/EE-354.json) (every stateful thing is a node), [EE-392](../../../decisions/EE-392.json) (what Daedalus is), [EE-368](../../../decisions/EE-368.json) and [EE-371](../../../decisions/EE-371.json) (Naive consumes the kit only through its pin), [EE-374](../../../decisions/EE-374.json) to [EE-379](../../../decisions/EE-379.json) (the interface contract), [EE-409](../../../decisions/EE-409.json) (shrink-only baselines) and [EE-418](../../../decisions/EE-418.json) (the master roadmap).
 
@@ -292,7 +294,7 @@ The 12 questions of [EE-341](../../../decisions/EE-341.json), HAZOP guide words 
 | 5 | answered | A person answers late or never: the signature never comes and the capability sits at `released`. Nothing blocks and nothing times out. The card that puts the unsigned first finding in front of its owner is **not built** |
 | 6 | answered | The same event arrives twice: a use record is keyed by the check-run id, and `rung` and `unused` are pure functions of a set, so a repeat changes nothing |
 | 7 | answered | An answer is wrong: `NeverFlagsUsed` and `TestsRankLower` are the invariants, each with a bug config and a known-bad corpus case, and the health run catches a rule that stopped firing |
-| 8 | answered | What bounds its cost and time: git's file list, each consumer's `interface.json`, the corpus coverage and the tags, no other file contents, no model, and one paged check-run call per capability, which is the cost |
+| 8 | answered | What bounds its cost and time: git's file list, each consumer's `interface.json`, the corpus coverage and the tags, no other file contents, no model, and one paged check-run call per capability, the cost |
 | 9 | answered | What leaves the box: the health run's issue, and a retirement's deletion through a five-step entry a person agreed. Neither is the rule's own write |
 | 10 | answered | Two of it run at once: it is a pure function of one tree at one commit, so two heads get two answers and the merge re-derives. The only written state is a shrink-only list, and the only write to it lowers it |
 | 11 | answered | It is retired part way: retirement is guarded by the flag and `NoDanglingUse` is the invariant, with unguarded.cfg the path when the guard is off. Carrying it out is a five-step delete, acceptance test the deletions check |
