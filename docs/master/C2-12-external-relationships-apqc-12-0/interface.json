@@ -1,0 +1,87 @@
+{
+  "view": "C2.12",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "External relationships master records live at T8-placed single-owner routes under <business>/relationships/contracts, <business>/relationships/press-releases, <business>/relationships/partners, and <business>/relationships/advocacy."
+    },
+    {
+      "member": "B8:request",
+      "why": "Cross-function boundaries (such as filing in 12.3.1) use B8 requests that rise to the lowest common ancestor instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts across contract, press-release, partner, and advocacy-position are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs draft all four External relationships kinds via schema-checked code acts."
+    },
+    {
+      "member": "C1:phase",
+      "why": "External relationships processes run within the venture lifecycle phase and follow C1 rules R4, R7, and E4."
+    },
+    {
+      "member": "D11:build",
+      "why": "All four kind build contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A1",
+      "rule": "external port boundary",
+      "why": "Function 12 acts as the venture's external port, owning boundary state only."
+    },
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "External relationships maps APQC level 1 (12.0), level 2 (12.1 to 12.5), and level 3 processes."
+    },
+    {
+      "view": "B2",
+      "rule": "element contract ICOM",
+      "why": "Level 3 External relationships processes author ICOM contracts first, from which levels 1 and 2 are computed."
+    },
+    {
+      "view": "B3",
+      "rule": "T5 and T8 ownership placement",
+      "why": "T8 places kind owners at 12.0, 12.4, and 12.5 and governs relationship-by-role ownership placement."
+    },
+    {
+      "view": "B4",
+      "rule": "compiled outputs",
+      "why": "Outbound stakeholder-update records are compiled from other functions' records rather than stored as independent source facts."
+    },
+    {
+      "view": "C2.9",
+      "rule": "raise ownership in Finance",
+      "why": "Raise moves to Finance because its amount and terms are Finance's facts."
+    },
+    {
+      "view": "C2.11",
+      "rule": "E4 legal-matter ownership",
+      "why": "This view authored the legal-matter build contract, whose owner sits in Risk and compliance under E4."
+    },
+    {
+      "view": "C3",
+      "rule": "relationships port",
+      "why": "Function 12 serves as the external port alongside the C3 relationship and engagement loop."
+    },
+    {
+      "view": "C4",
+      "rule": "investor obligations ownership",
+      "why": "Investor obligations are confirmed owned here in External relationships."
+    },
+    {
+      "view": "C6",
+      "rule": "shareholder register gap",
+      "why": "The shareholder register producer for 12.1.3 is tracked as a known gap alongside C6."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "External relationships kinds reuse Commitment.tla, Document.tla, Register.tla, and Acts.tla in D2 (and Case.tla / Program.tla for the E4 contracts)."
+    }
+  ],
+  "requests": []
+}
