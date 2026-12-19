@@ -68,6 +68,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["operators", "B14-operators"],
   ["owner-migration", "B7-ownership-and-master-records"],
   ["person-wait", "B15-programs"],
+  ["process-authority", "daedalus"],
   ["phase", "C1-the-venture-and-the-13-functions"],
   ["placement", "B3-theorems-t1-to-t8"],
   ["plan", "B16-plans-verbs-and-requirements"],
