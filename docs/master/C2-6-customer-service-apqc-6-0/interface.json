@@ -1,0 +1,52 @@
+{
+  "view": "C2.6",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "Customer service master records live at T8-placed single-owner routes under support/cases, support/recalls, support/returns, and support/surveys."
+    },
+    {
+      "member": "B8:request",
+      "why": "Cross-function inputs and KCS frequent-question routing use B8 requests instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts on support-case, recall, return-authorisation, and survey transitions are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs draft recall, return-authorisation, and survey records and execute the KCS frequent-questions loop."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Customer service processes run within the venture lifecycle phase and follow C1 rules R4, E2, E3, and E5."
+    },
+    {
+      "member": "D11:build",
+      "why": "All four kind build contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Customer service maps APQC level 1 (6.0), level 2 (6.1 to 6.5), and level 3 processes."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 separates customer-facing help-article (6.0) from internal knowledge-article (13.0) and places kind owners at 6.0, 6.2, 6.4, and 6.5."
+    },
+    {
+      "view": "C5",
+      "rule": "shared channel-kind models",
+      "why": "The KCS frequent-questions loop reuses QuestionCluster.tla in C5."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "recall, return-authorisation, and survey reuse Case.tla, Request.tla, Program.tla, and Acts.tla in D2."
+    }
+  ],
+  "requests": []
+}
