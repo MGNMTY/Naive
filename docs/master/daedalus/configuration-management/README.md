@@ -14,8 +14,8 @@ Configuration management keeps every controlled item of a repository bound to on
 | Evidence | [model](./model/ConfigItem.tla), [design.cfg](./model/design.cfg), [drift.cfg](./model/drift.cfg), [dupsource.cfg](./model/dupsource.cfg), [check-docs-claims.ts](../../../../packages/daedalus/src/checks/check-docs-claims.ts), [doc-pins.ts](../../../../packages/daedalus/src/checks/doc-pins.ts) |
 | Encoded as schema | partial: doc claim pins and shrink-only baseline schemas exist; the canonical repository manifest schema and configuration item record are not built |
 | Implemented | partial: partial doc-path checking (`check-docs-claims.ts`), line-hash pinning (`doc-pins.ts`), and release pinning (`company/daedalus.json`) are built; the canonical manifest, inventory marker check, package/plugin metadata validator, widened root/doc coverage, and single-source check are not built |
-| Sources | Torian's four approved Configuration management decisions (2026-12-19), [EE-368](../../../decisions/EE-368.json), [EE-371](../../../decisions/EE-371.json), [EE-408](../../../decisions/EE-408.json), [EE-409](../../../decisions/EE-409.json), [EE-416](../../../decisions/EE-416.json), [EE-465](../../../decisions/EE-465.json), [EE-466](../../../decisions/EE-466.json); [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) clause 6.3.5, [EIA-649](ref:eia-649), [ISO 10007](ref:iso-10007) |
-| Fold pass | drafted to the full 13-section standard on 2026-12-19; awaiting Torian's verification on three proposed EE decisions in the pull request |
+| Sources | Torian's four approved Configuration management decisions (2026-12-19), [EE-368](../../../decisions/EE-368.json), [EE-371](../../../decisions/EE-371.json), [EE-408](../../../decisions/EE-408.json), [EE-409](../../../decisions/EE-409.json), [EE-416](../../../decisions/EE-416.json), [EE-465](../../../decisions/EE-465.json), [EE-466](../../../decisions/EE-466.json), [EE-471](../../../decisions/EE-471.json), [EE-472](../../../decisions/EE-472.json), [EE-473](../../../decisions/EE-473.json); [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) clause 6.3.5, [EIA-649](ref:eia-649), [ISO 10007](ref:iso-10007) |
+| Fold pass | drafted to the full 13-section standard on 2026-12-19; Torian approved its three recommendations on pull request #1076 on 2026-12-19, with the manifest path changed to `daedalus.manifest.json` at the repo root, recorded as EE-471 to EE-473 |
 | Serves | every repository that pins a Daedalus release, and every view governed by [The architecture standard](../architecture-standard/README.md) |
 
 ## Stakeholders and concerns
@@ -94,21 +94,21 @@ The canonical manifest holds only slow-changing identity and top-level structure
 | `plugin` | Plugin and marketplace URLs and manifest paths | `.claude-plugin/plugin.json`, `packages/naive/src/interfaces/plugin-mcp.json` |
 | `allowedTopLevelFolders` | Permitted top-level folders in repo root | `.claude`, `.claude-plugin`, `.github`, `company`, `docs`, `packages`, `scripts`, `tools` |
 
-The canonical manifest file and validator are not built. Proposed path (`company/repo-manifest.json`) is listed for Torian's approval in the pull request.
+The canonical manifest file and validator are not built. It lives at `daedalus.manifest.json` at the repo root ([EE-471](../../../decisions/EE-471.json)), not under `company/`, because `company/` is Naive's own company folder and not every Daedalus-managed repository has it.
 
 ### Core rule: generate the inventory, assert the prose
 
 1. **Generate the inventory.** Tables enumerating packages, top-level folders, CLI commands, plugin skills, or standard views sit inside explicit start/end markers and are generated deterministically from the canonical manifest and filesystem. CI regenerates each block in memory and fails on any byte difference.
 2. **Assert the prose.** Authored narrative, work instructions, and rationale are guarded by referential integrity checks: every relative Markdown link must resolve, every pinned code claim (`doc-pins.ts`) must match its confirmed hash, and every backticked path must exist on disk (or say `not built` with an owner in `docs/debt/not-built/`, or use `<placeholder>` syntax).
 
-The marker-based inventory generator and CI drift check are not built. Proposed marker syntax (`<!-- generated:<block-id> start -->` ... `<!-- generated:<block-id> end -->`) is listed for Torian's approval in the pull request.
+The marker-based inventory generator and CI drift check are not built. Generated blocks are delimited by `<!-- generated:<block-id> start -->` and `<!-- generated:<block-id> end -->` ([EE-472](../../../decisions/EE-472.json)).
 
 ### Hard CI checks with no new waiver lists
 
 1. **Manifest and top-level folder check (not built).** Validates the canonical manifest and fails if any unexpected top-level folder exists outside `allowedTopLevelFolders` (ignoring `.gitignore` outputs like `dist/` and `node_modules/`).
 2. **`package.json` and `plugin.json` metadata validation (not built).** Validates root and workspace `package.json` files and `.claude-plugin/plugin.json` (plus `plugin-mcp.json`) against the canonical manifest and filesystem: repository URL, owner, package name, version alignment, `bin`, `exports`, `files`, `skills`, and `mcpServers` paths.
 3. **All-root backticked path check (not built).** Widens `check-docs-claims.ts` to verify backticked paths across all nine top-level roots: `scripts/`, `tools/`, `company/`, `.github/`, `packages/`, `docs/`, `schema/`, `interface/`, and `purpose/` (today it checks only five).
-4. **Operational doc coverage (not built).** Widens `check-docs-claims.ts` to scan `packages/daedalus/work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, `CLAUDE.md`, and every `README.md` and `SKILL.md` (excluding `tools/repos/` and `dist/`).
+4. **Operational doc coverage (not built).** Widens `check-docs-claims.ts` to scan `packages/daedalus/work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, `CLAUDE.md`, and every `README.md` and `SKILL.md` (excluding `tools/repos/` and `dist/`). The enabling build pull request fixes every existing broken path it finds, with zero new waiver lists; only tracked `not built` entries and `<placeholder>` tokens stay allowed ([EE-473](../../../decisions/EE-473.json)).
 
 ### Single authoritative source per configuration item
 
@@ -206,8 +206,11 @@ Measured against [ISO/IEC 25010](ref:iso-iec-25010):
 | [EE-416](../../../decisions/EE-416.json) | Context size budgets for `AGENTS.md`, view READMEs, and skills | `packages/daedalus/src/checks/check-context-budgets.ts` |
 | [EE-465](../../../decisions/EE-465.json) | Single-source check tracks only explicitly registered configuration items | `needs-judgment` until built |
 | [EE-466](../../../decisions/EE-466.json) | Element variability lives under Structure inside White box | `needs-judgment` until built |
+| [EE-471](../../../decisions/EE-471.json) | The canonical repository manifest is `daedalus.manifest.json` at the repo root, not under `company/` | `needs-judgment` until built |
+| [EE-472](../../../decisions/EE-472.json) | Generated inventory blocks are delimited by `<!-- generated:<block-id> start -->` and `<!-- generated:<block-id> end -->` | `needs-judgment` until built |
+| [EE-473](../../../decisions/EE-473.json) | The enabling build fixes every existing broken path in newly scanned operational docs, with zero new waiver lists | `needs-judgment` until built |
 
-Torian's four approved design decisions (2026-12-19): (1) dedicated `Configuration management` view homing 15288 clause 6.3.5 and referenced by `The architecture standard`; (2) canonical manifest covers slow-changing identity and top-level structure only while high-churn per-PR files stay decentralized; (3) core rule "Generate the inventory, assert the prose"; (4) hard CI checks with no new waiver lists covering `package.json`/`plugin.json`, all nine roots, and operational docs. Three implementation-boundary choices are listed as proposed EE decisions in the pull request body.
+Torian's four approved design decisions (2026-12-19): (1) dedicated `Configuration management` view homing 15288 clause 6.3.5 and referenced by `The architecture standard`; (2) canonical manifest covers slow-changing identity and top-level structure only while high-churn per-PR files stay decentralized; (3) core rule "Generate the inventory, assert the prose"; (4) hard CI checks with no new waiver lists covering `package.json`/`plugin.json`, all nine roots, and operational docs. Torian approved this view's three remaining recommendations on pull request #1076 on 2026-12-19, changing the manifest path to `daedalus.manifest.json` at the repo root, recorded as [EE-471](../../../decisions/EE-471.json) to [EE-473](../../../decisions/EE-473.json). No open question remains in this view.
 
 ## Gap table
 
@@ -240,16 +243,16 @@ Torian's four approved design decisions (2026-12-19): (1) dedicated `Configurati
 
 | Gap | Question it leaves open | Step | Evidence | Proposed action |
 |---|---|---|---|---|
-| Canonical manifest path | Where does the manifest live (`company/repo-manifest.json` vs root)? | Step 2 | `company/daedalus.json` already holds the Daedalus pin | model (proposed EE: `company/repo-manifest.json`) |
-| Inventory marker syntax | What delimiter marks generated inventory blocks? | Step 7 | No marker convention exists in `packages/daedalus/src/checks/` yet | model (proposed EE: `<!-- generated:<block-id> start/end -->`) |
-| Day-one cleanup of operational docs | How are existing broken paths in newly scanned docs handled with zero waiver lists? | Step 7 | `check-docs-claims.ts` currently skips `work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md` | model (proposed EE: fix all broken paths in the enabling PR) |
+| Canonical manifest path | Where does the manifest live (under `company/` or at the root)? | Step 2 | `company/` is Naive's own company folder and not every Daedalus-managed repository has it | model (settled by [EE-471](../../../decisions/EE-471.json): `daedalus.manifest.json` at the repo root) |
+| Inventory marker syntax | What delimiter marks generated inventory blocks? | Step 7 | No marker convention exists in `packages/daedalus/src/checks/` yet | model (settled by [EE-472](../../../decisions/EE-472.json): `<!-- generated:<block-id> start/end -->`) |
+| Day-one cleanup of operational docs | How are existing broken paths in newly scanned docs handled with zero waiver lists? | Step 7 | `check-docs-claims.ts` currently skips `work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md` | model (settled by [EE-473](../../../decisions/EE-473.json): fix all broken paths in the enabling PR) |
 | Package/plugin cross-validation | `package.json` and `.claude-plugin/plugin.json` are not checked against canonical identity or disk | Step 7 | Root `package.json` and `.claude-plugin/plugin.json` inspected 2026-12-19 | model (open build #3) |
 
-Single gap to close next: settle the canonical manifest path and schema (`company/repo-manifest.json`), because the inventory generator, metadata validator, and single-source check all read from it.
+Single gap to close next: build the `daedalus.manifest.json` schema and validator ([EE-471](../../../decisions/EE-471.json)), because the inventory generator, metadata validator, and single-source check all read from it.
 
 ## Open work
 
-1. **Canonical repository manifest and top-level folder check (not built):** Define the Effect Schema for `company/repo-manifest.json`, seed it for `MGNMTY/Naive`, and add the manifest and `allowedTopLevelFolders` check to `packages/daedalus/src/checks/` and `preflight.ts`.
+1. **Canonical repository manifest and top-level folder check (not built):** Define the Effect Schema for `daedalus.manifest.json` at the repo root, seed it for `MGNMTY/Naive`, and add the manifest and `allowedTopLevelFolders` check to `packages/daedalus/src/checks/` and `preflight.ts`.
 2. **Inventory block generator and CI drift check (not built):** Implement the marker-based inventory generator (`--fix`) and read-only CI drift check (`<!-- generated:<block-id> start/end -->`).
 3. **`package.json` and `plugin.json` metadata validator (not built):** Validate root and workspace `package.json` files and `.claude-plugin/plugin.json` (plus `plugin-mcp.json`) against the canonical manifest and live filesystem paths.
 4. **All-root backticked path and operational-doc coverage (not built):** Widen `packages/daedalus/src/checks/check-docs-claims.ts` to check all nine roots (`scripts/`, `tools/`, `company/`, `.github/`, `packages/`, `docs/`, `schema/`, `interface/`, `purpose/`) and scan `packages/daedalus/work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, `CLAUDE.md`, and READMEs, fixing any existing broken references in the same PR with zero new waiver lists.

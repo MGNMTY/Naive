@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/configuration-management/README.md",
-  "anchor": "89ef049414b7e90a",
-  "owner": "F-master",
-  "text": "The marker-based inventory generator and CI drift check are not built. Proposed marker syntax (`<!-- generated:<block-id> start -->` ... `<!-- generated:<block-id> end -->`) is listed for Torian's approval in the pull request."
-}
