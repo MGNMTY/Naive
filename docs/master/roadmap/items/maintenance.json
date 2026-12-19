@@ -19,7 +19,8 @@
     "core-kit-port",
     "preflight-merge-queue",
     "claims-dry-run",
-    "view-sections-daedalus"
+    "view-sections-daedalus",
+    "ci-paths-docs-catalog"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
