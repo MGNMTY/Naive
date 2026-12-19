@@ -1,0 +1,20 @@
+{
+  "id": "view-sections-daedalus",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-406"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Sftw9Nf6YHgtuUdhQ8UrKb"
+  }
+}
