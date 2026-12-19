@@ -42,6 +42,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["derive", "B4-output-types-and-derivation"],
   ["disclosure", "C2-11-risk-and-compliance-apqc-11-0"],
   ["door-entity", "D4-durability-cluster-and-workers"],
+  ["driven-port", "daedalus"],
   ["durable-run", "D4-durability-cluster-and-workers"],
   ["element-slot", "B1-levels-0-to-6"],
   ["engagement", "C3-relationships-stakeholder-profiles-and-the-engagem"],

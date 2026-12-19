@@ -26,21 +26,6 @@
       "standards",
       "decisions",
       "gap"
-    ],
-    "daedalus/physical-realization-ports": [
-      "header",
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "runtime",
-      "models",
-      "quality",
-      "standards",
-      "decisions",
-      "gap",
-      "open-work"
     ]
   }
 }
