@@ -39,6 +39,32 @@ const GENERATED = new Set([
   "packages/naive/src/terms/ontology.md",
 ]);
 
+/** The docs claims lock: only check-docs-claims --fix-pins writes it, beside a doc that pins a claim. */
+export const CLAIMS_LOCK = "doc-claims.lock.json";
+
+/** The standards catalog: one record per standard, whose used_by.views a view's spec updates when it cites the
+ *  standard. Catalog data the docs cite, not code. */
+const STANDARDS_CATALOG = /^packages\/naive\/src\/terms\/standards\/[^/]+\.json$/;
+
+/** The shrink-only lists the docs checks keep: the views missing sections, the citations, the docs context budgets,
+ *  the design docs and the links between views. A spec lowers them as it completes a view. */
+export const DOCS_BASELINES: readonly string[] = [
+  "packages/daedalus/src/checks/view-sections.json",
+  "packages/daedalus/src/checks/view-sections-daedalus.json",
+  "packages/daedalus/src/citations.json",
+  "packages/daedalus/src/checks/context-budgets.json",
+  "packages/daedalus/src/checks/design-docs.json",
+  "packages/daedalus/src/checks/view-links.json",
+];
+
+/** A docs data file outside docs/: the claims lock, a standards catalog record, or a docs check's shrink-only list.
+ *  The preflight reads it as docs, so a spec pull request that updates it is not an unplanned code change (Torian
+ *  approved #994's recommendation, 2026-12-19 11:32Z). */
+export function isDocsData(path: string): boolean {
+  const file = path.replace(/^\.\//, "");
+  return file === CLAIMS_LOCK || STANDARDS_CATALOG.test(file) || DOCS_BASELINES.includes(file);
+}
+
 /** A file the docs job can check, so the suite does not have to. Generated pages the suite renders from
  *  code, and the site, are not in this set. The pages under docs/reference/ are not committed at all (EE-361), so
  *  none is ever in a change. */
@@ -47,15 +73,17 @@ export function isDocsPath(path: string): boolean {
   if (file.startsWith("company/site/")) return false;
   if (GENERATED.has(file)) return false;
   if (DOCS_TOOLING.includes(file)) return true;
+  if (isDocsData(file)) return true;
   if (file.startsWith("docs/")) return true;
   return file.endsWith(".md") || file.endsWith(".mdx");
 }
 
-/** JSON under docs/master/ or docs/decisions/: the roadmap, build records, five-step entries, kind contracts and
+/** JSON under docs/master/ or docs/decisions/, and the docs data outside docs/ (isDocsData): the roadmap, build records, five-step entries, kind contracts and
  *  decisions, which roadmap-state.ts, preflight.ts and their tests read. It stays docs for the preflight, but the
  *  gate runs the suite on it, so a plan edit cannot turn main red unseen. */
 export function isPlanData(path: string): boolean {
   const file = path.replace(/^\.\//, "");
+  if (isDocsData(file)) return true;
   return file.endsWith(".json") && (file.startsWith("docs/master/") || file.startsWith("docs/decisions/"));
 }
 
