@@ -2,19 +2,71 @@
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
+| Serves | FD1 (one live IT model across APQC 8.1 to 8.7), FD3 (person-only activation, approval, start, fulfilment, resolution, closure, and retirement on IT records), FD7 (external connections behind one connection port and token vault) |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition, written before the metamodel; re-derive |
 | Verification method | analysis: TLA+ models in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). TLC finds no error on the five design configs (Case 21, Run 24, Request 30, Document 24 and Register 18 distinct states). Each anyone config breaks AgentNeverMoves (section 7) |
 | Evidence | [`kinds/`](kinds/), one build contract per kind; [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 11 5. IT (category 8) |
 | Fold pass | light fold 2026-12-15, verified by Torian 04:52Z; section 10 verified by Torian 2026-12-17 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR); re-derivation pending |
+
+## Stakeholders and concerns
+
+| Stakeholder | Concern |
+|---|---|
+| Founders and IT leads | Running IT services, enterprise architecture, configuration items, incidents, service requests, change requests, and software releases without an agent firing deploys, approving changes, or closing incidents on its own. |
+| Capabilities, Risk and compliance, Channels, and Assets owners | Clean system-of-record boundaries: Capabilities owns `project`, Risk and compliance owns `policy`, `control`, `continuity-plan`, `control-test`, and `audit`, Channels owns `connection` behind one port and token vault, and Assets owns physical `access-grant` distinct from logical `permission`. |
+| Builders of Naive | Exact D11 build contracts for all nine IT kinds (`service`, `architecture-principle`, `venture-data-model`, `configuration-item`, `instruction-file`, `software-release`, `change-request`, `incident`, `service-request`), T8 route ownership across 8.0, 8.2, and 8.7, and narrowing `by: anyone` under EE-348. |
+| Auditors | Traceable [APQC Process Classification Framework](ref:apqc-pcf) 8.0 process contracts across 8.1 through 8.7 and [TLA+](ref:tla-plus) verified sender rules across Case, Run, Request, Document, and Register lifecycles. |
+
+## Context
+
+The entity of interest is APQC function 8.0 Manage Information Technology (process groups 8.1 through 8.7). Its neighbours:
+
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| Founders and IT leads | Outside the box | Signed person acts activating or retiring `service`, `architecture-principle`, `configuration-item`, and `instruction-file`; approving, superseding, or retiring `venture-data-model`; approving, rejecting, fulfilling, or cancelling `change-request` and `service-request`; starting, resolving, reopening, or closing `incident`; and approving or starting `software-release`. |
+| Deploy runner and code hosts | Outside the box | Deploy execution results (`finish` or `fail`) reported back to `software-release` through code acts (no runner reports a deploy yet). |
+| Channels and connections | Inside Naive ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)) | Customer fault reports triggering 8.7.8 incidents, and external integrations behind one connection port with credentials in the token vault (8.5.1, 8.6.4). |
+| Capabilities and Risk and compliance | Inside Naive | Cross-function B8 requests for `project` (8.2.2, 8.2.6) and for `policy`, `control`, `continuity-plan`, `control-test`, and `audit` (8.3.1 to 8.3.7). |
+| Venture and 13 functions | Inside Naive ([C1](../C1-the-venture-and-the-13-functions/README.md)) | Venture lifecycle phases, E2 service-level split (8.1.5), R4 request rule, and R7 concept split between logical `permission` and physical `access-grant`. |
+| Extension SDK and Daedalus | Inside Naive ([A5](../A5-sdks-and-variation-points/README.md), [D14](../D14-the-build-method-in-effect/README.md), [Daedalus](../daedalus/README.md)) | First-party build-method extension for APQC 8.5.2 to 8.5.4 (EE-392). |
+
+## Black box
+
+From outside the IT function, the contract covers all eight Naive aspects (structured per [arc42](ref:arc42) and [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)):
+
+| Aspect | External contract |
+|---|---|
+| Purpose | Run APQC 8.0 IT processes (customer needs, IT strategy and enterprise architecture, resilience and security boundaries, business information, integration, software lifecycle and deployment, and service delivery and user support) across nine owned IT record kinds. |
+| Structure | One level 1 APQC function (8.0 Manage Information Technology) across seven level 2 groups (8.1 to 8.7). Owns nine build contracts (`service`, `architecture-principle`, `venture-data-model`, `configuration-item`, `instruction-file`, `software-release`, `change-request`, `incident`, `service-request`) plus logical `permission`. |
+| Function | Drafts and submits IT records via schema-checked code acts; accepts signed person acts for all lifecycle commitments and operational transitions; records runner-reported release completion or failure; and coordinates cross-function portfolio, security, and integration needs via B8 requests and the connection port. |
+| Authority | Code may only fire draft-level acts (`create`, `submit`, `retire-proposed`, `cancel-draft`) after schema validation, plus `finish` and `fail` on `software-release` from the runner. Only a person may fire `approve`, `reject`, `start`, `resolve`, `reopen`, `close`, `withdraw`, `fulfil`, `cancel`, `activate`, or `retire`. Agents never fire lifecycle transitions (`AgentNeverMoves`). |
+| Behavior | `service`, `architecture-principle`, `configuration-item`, and `instruction-file` follow Register; `venture-data-model` follows Document; `change-request` and `service-request` follow Request; `incident` follows Case; `software-release` follows Run. Invalid writes or disallowed actors are refused with nothing appended; concurrent edits resolve by timeline `seq` or `VersionConflict` retry. |
+| Derivation | Service performance (8.1.7) and portfolio value (8.2.6) are derived records. No field inside the nine kind build contracts is derived from other fields on the same record. |
+| Effects | Reads and writes master records under `it/` routes, asks a language model to draft records from generator questions, calls external connections behind the single connection port, and appends signed acts through the door. |
+| Observation | Emits workflow `step` spans (`engine`, `operation`, `record`, `run`) and `door.act` spans (`business`, `act`, `seq`, `record`, `event`), stamped with `updated` timestamps from the venture clock. |
+
+## White box
+
+Internally, IT binds its process catalog and nine kind build contracts to graph members and shared D2 lifecycle models (implementation files are bound in the D views):
+
+| Aspect | Concrete binding |
+|---|---|
+| Purpose | Realizes APQC 8.0 (8.1.1 through 8.7.8) inside `C1:phase` via nine `D11:build` contracts: [service.json](kinds/service.json), [architecture-principle.json](kinds/architecture-principle.json), [venture-data-model.json](kinds/venture-data-model.json), [configuration-item.json](kinds/configuration-item.json), [instruction-file.json](kinds/instruction-file.json), [software-release.json](kinds/software-release.json), [change-request.json](kinds/change-request.json), [incident.json](kinds/incident.json), and [service-request.json](kinds/service-request.json). |
+| Structure | Master records bind to `B7:route` under nine single-owner routes: `it/services` (owner 8.0), `it/architecture-principles` (owner 8.2), `it/data-models` (owner 8.0), `it/configuration-items` (owner 8.0), `it/instruction-files` (writer 8.2.5, owner 8.2), `it/releases` (owner 8.0), `it/changes` (owner 8.0), `it/incidents` (writer 8.7.8, owner 8.7), and `it/service-requests` (writer 8.7.8, owner 8.7). |
+| Function | Binds drafting and door writes to `B15:workflow-run` and `D11:build` across all nine contracts, cross-function boundaries (Capabilities `project`, Risk and compliance `policy`, `control`, `continuity-plan`, `control-test`, `audit`) to `B8:request`, and external connections (8.5.1, 8.6.4) to [C5](../C5-channels-activities-conversations-identity-and-con/README.md). |
+| Authority | Binds sender enforcement to `B12:permission` across all nine contracts: `code` on draft events plus `software-release` `finish` and `fail`; `person` on every operational and commitment act. Narrowing `by: anyone` is tracked under EE-348. |
+| Behavior | Binds all nine kind lifecycles to shared TLA+ models in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla): `Case.tla` (`incident`), `Run.tla` (`software-release`), `Request.tla` (`change-request`, `service-request`), `Document.tla` (`venture-data-model`), and `Register.tla` (`service`, `architecture-principle`, `configuration-item`, `instruction-file`). |
+| Derivation | Marks 8.1.7 and 8.2.6 as derived outputs; all nine `D11:build` contracts ([service.json](kinds/service.json) and siblings) declare `"derived": []` (none: no intra-record derived fields). |
+| Effects | Each `D11:build` contract ([incident.json](kinds/incident.json), [software-release.json](kinds/software-release.json), and siblings) declares two operations (`draft <kind>` via `B15:workflow-run` model step and `write <kind>` via door act), with `software-release` receiving deploy runner completion through code acts. |
+| Observation | Each `D11:build` contract ([incident.json](kinds/incident.json) and siblings) declares `updated` clock reads, timeline `seq` ordering, `VersionConflict` conflict handling, and `B15:workflow-run` / door tracing spans. |
 
 ## 5. IT (category 8)
 
@@ -121,6 +173,63 @@ sequenceDiagram
 8. Failure: the release fails. Failed is absorbing, the incident stays in-progress, and a second attempt is a new release record.
 9. End: the release is completed, the change request is fulfilled, and the incident is closed.
 
+## 10. The build-method extension
+
+Daedalus's own part of the master design is [docs/master/daedalus](../daedalus/README.md) (EE-392). This section becomes a pointer to it in roadmap item `daedalus-part`.
+
+Designed 2026-12-16 to 17 and decided by Torian on cards (00:20Z to 01:25Z); recorded on main 2026-12-17. It is the model (M1) of how a business develops and maintains software: APQC 8.5.2 to 8.5.4 (lifecycle, architecture, creation). The Naive platform offers it as a first-party extension ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) with the GitHub connector, so only a business that builds software switches it on. Its Effect binding, models and runtime views are in [D14](../D14-the-build-method-in-effect/README.md). Not built.
+
+The detailed design of the build-method extension (the architecture as a stateful graph, complete architecture and view contents, and quality gates per [ISO/IEC 25010](ref:iso-iec-25010) and [OWASP ASVS](ref:owasp-asvs)) is preserved in [build-method-extension.md](build-method-extension.md) pending completion of roadmap item `daedalus-part`.
+
+## Relationships
+
+Declared in [interface.json](interface.json):
+
+- **Uses (`uses`):** `B7:route` (single-owner `it/` master record routes), `B8:request` (cross-function boundaries for `project`, `policy`, `control`, `continuity-plan`, `control-test`, and `audit`), `B12:permission` (door sender enforcement and logical `permission`), `B15:workflow-run` (workflow runs drafting all nine kinds), `C1:phase` (venture lifecycle phases, E2, R4, R7), and `D11:build` (kind build contract schema).
+- **Off-graph rules (`off_graph`):** `A5` (extension SDK for the build-method extension), `B1` (APQC levels 0 to 6), `B2` (level 3 ICOM authoring rule), `B3` (T8 ownership placement), `C5` (channels, fault reports, and the single connection port and token vault), `D2` (shared record-type lifecycle models), and `D14` (Effect binding of the build-method extension).
+
+## Models
+
+All five lifecycle shapes used by IT's nine kinds are checked with TLC against [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla):
+
+| Model | Kinds covered | Design config | Bug config |
+|---|---|---|---|
+| `Case.tla` | `incident` | `Case-design.cfg` holds (21 distinct states) | `Case-anyone.cfg` breaks `AgentNeverMoves` |
+| `Run.tla` | `software-release` | `Run-design.cfg` holds (24 distinct states) | `Run-anyone.cfg` breaks `AgentNeverMoves` |
+| `Request.tla` | `change-request`, `service-request` | `Request-design.cfg` holds (30 distinct states) | `Request-anyone.cfg` breaks `AgentNeverMoves` |
+| `Document.tla` | `venture-data-model` | `Document-design.cfg` holds (24 distinct states) | `Document-anyone.cfg` breaks `AgentNeverMoves` |
+| `Register.tla` | `service`, `architecture-principle`, `configuration-item`, `instruction-file` | `Register-design.cfg` holds (18 distinct states) | `Register-anyone.cfg` breaks `AgentNeverMoves` |
+
+## Quality
+
+Quality targets follow [ISO/IEC 25010](ref:iso-iec-25010) and [OWASP ASVS](ref:owasp-asvs):
+
+| Quality characteristic | Target | Verification |
+|---|---|---|
+| Security (sender authority) | Zero agent-initiated lifecycle transitions across all nine IT kinds; deploy starts require a signed person act. | TLC `AgentNeverMoves`, `PersonOnly`, and `SystemOnly` on all five design configs; EE-348 `by: anyone` narrowing build. |
+| Reliability (absorbing terminal states) | Terminal states (`closed`, `withdrawn`, `fulfilled`, `rejected`, `cancelled`, `completed`, `failed`, `retired`) never transition again; concurrent edits fail closed with `VersionConflict`. | TLC `AbsorbingStays` on all five design configs; timeline `seq` ordering and optimistic concurrency checks in [`kinds/`](kinds/). |
+| Functional suitability (boundary clarity) | Every level 3 process in 8.1 to 8.7 either writes an owned IT record, derives a view, or raises a typed B8 request to the owning function. | Level 3 ICOM authoring under B2 and B8 request wiring. |
+
+## Standards
+
+| Standard | Catalog reference | Role in this view |
+|---|---|---|
+| Architecture description | [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) | Viewpoint, stakeholders, concerns, and 13-section view framing. |
+| System lifecycle processes | [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) | Lifecycle stage (`design definition`) and verification framing. |
+| Process classification | [APQC Process Classification Framework](ref:apqc-pcf) | Category 8.0 Manage Information Technology (8.1 through 8.7). |
+| Formal verification | [TLA+](ref:tla-plus) | Model checking of Case, Run, Request, Document, and Register lifecycles. |
+| Architecture template | [arc42](ref:arc42) | Black-box and white-box decomposition across the eight aspects. |
+| Software product quality | [ISO/IEC 25010](ref:iso-iec-25010) | Quality characteristics and per-view quality targets. |
+| Application security | [OWASP ASVS](ref:owasp-asvs) | Security verification baseline for software build-method parts. |
+
+## Decisions
+
+- **EE-348 (adopted):** Kind build contracts in [`kinds/`](kinds/) declare sender authority, operations, invariants, and fixtures; narrowing `by: anyone` is one repo-wide build across all kinds.
+- **EE-361 (adopted):** Repository root placement fails closed and may only shrink.
+- **EE-392 (adopted):** Daedalus's own master design lives in [`docs/master/daedalus`](../daedalus/README.md); section 10 becomes a pointer in roadmap item `daedalus-part`.
+- **EE-406 (adopted):** Every view follows the 13-section architecture standard with eight aspects in both Black box and White box.
+- **T8 / R4 / R7 / E2 (adopted in C1 and B7):** Owners sit at level 2 or above (lowest common ancestor of writers), cross-function handoffs are B8 requests, logical `permission` is distinct from physical `access-grant`, and 8.1.5 service levels follow the E2 T8 split.
+
 ## 9. Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table), for this view and its nine kinds.
@@ -140,70 +249,14 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | 11 | answered | only a person cancels, withdraws or retires, and closed, withdrawn, fulfilled, rejected, cancelled, completed, failed and retired are absorbing ([section 7](#7-the-five-lifecycles-checked), AbsorbingStays) |
 | 12 | answered | [section 6](#6-build-contracts-for-the-nine-it-kinds): code writes drafts, a person makes every other act |
 
-## 10. The build-method extension
+## Open work
 
-Daedalus's own part of the master design is [docs/master/daedalus](../daedalus/README.md) (EE-392). This section becomes a pointer to it in roadmap item `daedalus-part`.
-
-Designed 2026-12-16 to 17 and decided by Torian on cards (00:20Z to 01:25Z); recorded on main 2026-12-17. It is the model (M1) of how a business develops and maintains software: APQC 8.5.2 to 8.5.4 (lifecycle, architecture, creation). The Naive platform offers it as a first-party extension ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) with the GitHub connector, so only a business that builds software switches it on. Its Effect binding, models and runtime views are in [D14](../D14-the-build-method-in-effect/README.md). Not built.
-
-### 10.1 The architecture as a stateful graph
-
-- **Desired state.** The business's architecture record (8.2.3 enterprise architecture) declares, view by view, the modules that realize each view and the zone of each.
-- **Actual state.** The folders in the business's repository and its history, read through the GitHub connection.
-- **The difference is the plan.** Every node's state is derived from the two on every read. The nodes not done, ordered by their dependencies, are the build plan.
-- **The graph is the index.** Every module folder is a node, and every node has its folder.
-- **Git is the only event stream** (decided 00:20Z). A merge to the main branch is the event, and reading the main branch at a commit is the replay. Nothing is stored twice.
-
-The node kinds, all derived, none stored:
-
-| Kind | States | Reads |
-|---|---|---|
-| view | undesigned, designed, verified, built, done | its status header and open not-built lines |
-| module | absent, declared, scaffolded, built, misplaced, orphan | the view that declares it, the folder tree, the builds merged |
-| build | as D11 | as D11 |
-| claim | as D11 | as D11 |
-| roadmap-item | as D12 | as D12, plus modules |
-| decision | gains a gate: in force only when every check it requires passes, or it is marked as needing judgment with an example of the failure | its record and its checks |
-| standard | recorded, checked, unchecked | its catalog record |
-| check | written, registered, required, failing | the test steps, the required checks, the last run |
-
-The edges:
-- a view contains the modules it declares;
-- a module **realizes** its view (decided 00:23Z);
-- a decision requires its check;
-- a build binds the modules it changes;
-- roadmap items follow each other.
-
-`realizes` is the one new edge kind. When the view changes, the module goes stale. When the view is deleted, the module is orphaned. It is declared only. No existing edge kind does both.
-
-**Placement.** Each module folder holds a small manifest naming the view or element it realizes and its zone (decided 00:23Z). A module is any folder that has, or must have, a README (00:25Z). The zones are product, company and tools (00:24Z). The check walks every folder and never trusts a hand-kept list. A folder no view declares is an orphan, and a folder away from its declared place is misplaced. Both fail. The root is the graph, not a module, and holds only the three zone folders and a fixed list of folders and files outside the graph (`docs/`, `.github/`, `.claude/`, `.claude-plugin/`, root config files and root entry scripts). That list fails closed: a root file it does not name fails, and it may only shrink (EE-361).
-
-**Our own repository** is one business's instance. Its modules, its zones and the move of the roles that work on it into the company zone are facts about our business. They live with our company's records, not in this view.
-
-### 10.2 What a complete architecture, view and build spec contain
-
-- **Architecture:** arc42's 12 sections (adopted 00:56Z), each mapped to the view that holds it. Four are open: the stack register, the partition, the cross-cutting concepts that have no home (errors, logging, accessibility), and per-view quality targets.
-- **The stack register** (00:56Z): one record naming every language, runtime and library, with its version, purpose, owning view, standard and status. A check fails when the package manifests name something the register doesn't.
-- **A view** fills 13 fixed sections (00:57Z): header; stakeholders and concerns; the design; partition; interfaces by contract id and version; records and kinds; runtime view; models; quality targets; standards by catalog id; decisions with their enforcers; gap table; open work with owners. Each section is answered, not applicable with a reason, or open with an owner. Today's gaps go into a baseline that may only shrink. Built: [`check-view-sections.ts`](../../../packages/daedalus/src/checks/check-view-sections.ts) finds each section by its heading and fails on a missing or empty one; today's misses are listed per view in [`view-sections.json`](../../../packages/daedalus/src/checks/view-sections.json). Whether a section is answered, not applicable with a reason, or open with an owner is read by a person. EE-406 replaced this list with the 13 sections of the architecture standard, and the check now reads that list and the eight aspects of each side ([the 13 sections of a complete view](../daedalus/architecture-standard/README.md)).
-- **A build spec** is a slice of one view. Every field is drawn from the view, so the spec adds no new facts. It is pinned to the view's version, and the build's merge commit deletes it (00:57Z). Once built, the code and its README are the source of truth.
-- **Quality** follows ISO/IEC 25010 (01:20Z). The characteristic and its target sit in the platform-independent views. The measure sits in the binding view for each technology. Each stack line carries its technology's default measures, and each product sets its own targets.
-
-### 10.3 How each part is made good, not only present (decided 01:25Z)
-
-Each part of the architecture names:
-1. its standard, where the field already lists the edge cases (WCAG 2.2 for interfaces, [OWASP ASVS](ref:owasp-asvs) for security, ISO/IEC 25010 for quality);
-2. its fitness functions, run as checks;
-3. its edge cases as states of a statechart, so a model check finds the missing ones;
-4. a rule that every review miss becomes a new check.
-
-Curated outside skills are listed per part, like standards. They are prompt text for single generate steps only, and they never decide whether work is good.
-
-## Folded out of this view
+### Folded out of this view
 
 - The measurement line (`connection` writing steps, unproduced types) moved to the assessments.
 - E2 links C1; connection links C5 for the port and token vault.
 
-## To re-derive
+### To re-derive
 
 1. ICOM is not authored: these tables list target outputs only. Under [B2](../B2-the-element-contract-icom/README.md) each level 3 process authors its ICOM first; levels 1 and 2 are computed from it.
 2. Every `boundary:` row was a handoff under the old R4. Under [C1](../C1-the-venture-and-the-13-functions/README.md) R4 (confirmed 04:32Z) it is a [B8](../B8-inputs-import-fail-request/README.md) request that rises to the lowest common ancestor; each row must name the record type requested and its owner under T5 and T8 ([B7](../B7-ownership-and-master-records/README.md)).
