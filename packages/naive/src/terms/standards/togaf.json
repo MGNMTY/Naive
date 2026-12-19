@@ -21,6 +21,9 @@
     "record_types": [
       "target-architecture",
       "pattern-catalog"
+    ],
+    "views": [
+      "B11-outcomes-and-cost-metering"
     ]
   },
   "gaps": [],

@@ -16,10 +16,11 @@
       "visibility-rubric"
     ],
     "views": [
+      "B11-outcomes-and-cost-metering",
       "B12-authority-and-threat-model",
       "daedalus/aspects-and-registry",
-      "daedalus/driving-ports",
       "daedalus/consumer-readiness",
+      "daedalus/driving-ports",
       "daedalus/rule-registry"
     ]
   },

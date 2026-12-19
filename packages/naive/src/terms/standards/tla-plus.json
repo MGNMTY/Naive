@@ -17,6 +17,7 @@
       "signing-key"
     ],
     "views": [
+      "B11-outcomes-and-cost-metering",
       "B15-programs",
       "B18-the-business-folder",
       "B2-the-element-contract-icom",
