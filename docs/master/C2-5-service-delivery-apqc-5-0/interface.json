@@ -1,0 +1,47 @@
+{
+  "view": "C2.5",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "Service delivery master records (service-level) live at T8-placed single-owner routes under service-delivery/service-levels/."
+    },
+    {
+      "member": "B8:request",
+      "why": "Boundary needs for Human capital team-plan (5.2.1) and shift-schedule (5.2.2) use B8 requests instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts (approve, supersede, retire) on service-level records are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs of element 5.0 draft, revise, and submit service-level records inside version-pinned runs."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Service delivery processes run within the venture lifecycle phase and follow C1 rules R4, E1, and E2."
+    },
+    {
+      "member": "D11:build",
+      "why": "The service-level build contract in kinds/service-level.json follows the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Service delivery maps APQC level 1 (5.0), level 2 (5.1 to 5.4), and level 3 (12 processes)."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places service-level ownership at 5.0 because 5.1.1, 5.3.1, and 5.3.4 write it."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "service-level reuses the shared Document.tla and Acts.tla lifecycle models in D2."
+    }
+  ],
+  "requests": []
+}
