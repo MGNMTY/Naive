@@ -2,7 +2,6 @@
   "says": "The master design views and node kinds that have no gap table yet (EE-341, docs/master/README.md \"Gap table\"), read by packages/daedalus/src/checks/check-gap-table.ts. It may only shrink: a subject leaves when its table is written, and --fix removes it. Taken from main 3e14db0 on 2026-12-15.",
   "missing": [
     "view:A0",
-    "view:A2",
     "view:A3",
     "view:A4",
     "view:B4",
