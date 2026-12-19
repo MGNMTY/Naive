@@ -22,21 +22,6 @@
       "white-box",
       "relationships"
     ],
-    "daedalus/build-method-program": [
-      "header",
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "runtime",
-      "models",
-      "quality",
-      "standards",
-      "decisions",
-      "gap",
-      "open-work"
-    ],
     "daedalus/groundwork-and-who-runs-it": [
       "header",
       "stakeholders",

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "ec964394db045a78",
+  "owner": "F-master",
+  "text": "| Reliability | a killed or paused run resumes from the last completed durable activity without re-running finished steps or losing its pinned instruction hash | `Workflow.scope` and `Activity.idempotencyKey` binding; restart test in build acceptance suite (not built) |"
+}
