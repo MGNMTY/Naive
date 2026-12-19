@@ -1,0 +1,24 @@
+{
+  "id": "EE-450",
+  "date": "2026-12-19",
+  "decision": "Every migration shipped with a Daedalus release is a pure, idempotent Effect transform under packages/daedalus/src/migrations/<version>/, with a --dry-run flag and a canary corpus case: one known-bad input that the codemod fixes so the new rule passes. The release codemod runner is not built.",
+  "why": "EE-371 has an upgrade PR list the existing violations of new rules; codemods let that PR fix them, and a codemod is only safe to run on a consumer's tree if it is pure, idempotent and shown by a canary case to make the new rule pass. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-371"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/testing-and-releases/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A release migration outside packages/daedalus/src/migrations/<version>/, one that is not pure or idempotent, one without a --dry-run flag, or one shipped without a canary case proving the migrated tree passes the new rule. The release codemod runner's acceptance tests replace this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

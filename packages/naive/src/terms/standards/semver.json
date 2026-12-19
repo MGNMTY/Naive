@@ -15,6 +15,9 @@
     ],
     "record_types": [
       "version-scope"
+    ],
+    "views": [
+      "daedalus/testing-and-releases"
     ]
   },
   "gaps": [],

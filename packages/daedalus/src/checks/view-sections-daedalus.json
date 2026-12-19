@@ -68,21 +68,6 @@
       "black-box",
       "white-box",
       "relationships"
-    ],
-    "daedalus/testing-and-releases": [
-      "header",
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "runtime",
-      "models",
-      "quality",
-      "standards",
-      "decisions",
-      "gap",
-      "open-work"
     ]
   }
 }
