@@ -22,20 +22,6 @@
       "white-box",
       "relationships"
     ],
-    "daedalus/groundwork-and-who-runs-it": [
-      "header",
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "runtime",
-      "models",
-      "quality",
-      "standards",
-      "decisions",
-      "gap"
-    ],
     "daedalus/interfaces": [
       "stakeholders",
       "context",

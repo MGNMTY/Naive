@@ -33,7 +33,8 @@
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
       "daedalus/rule-registry",
-      "daedalus/build-method-program"
+      "daedalus/build-method-program",
+      "daedalus/groundwork-and-who-runs-it"
     ]
   },
   "gaps": [],

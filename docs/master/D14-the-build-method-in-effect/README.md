@@ -320,6 +320,18 @@ The design config holds: TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `Di
 
 End state: the run reaches `done` on main with person agreement, pinned instructions and an independent verifier, or ends cleanly in `cancelled`.
 
+## Runtime view: groundwork precedes ideas and people settle human processes
+
+The full view is [groundwork and who runs it](../daedalus/groundwork-and-who-runs-it/README.md), and its model is [models/process-authority](../daedalus/models/process-authority/README.md). A named first consumer pulls groundwork before an idea enters technical processes; deterministic code runs verification, and only a person settles validation and other human-owned processes.
+
+The design config holds: TLC holds `TypeOK`, `GroundworkPulledByConsumer`, `IdeaFollowsGroundwork`, `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram` on process-authority/design.cfg.
+
+- **Failure: unpulled groundwork** (process-authority/groundworkunpulled.cfg breaks `GroundworkPulledByConsumer`). Groundwork starts with no named first consumer, building speculative inventory.
+- **Failure: idea before groundwork** (process-authority/ideabeforegroundwork.cfg breaks `IdeaFollowsGroundwork`). An idea enters technical work before organizational project-enabling groundwork is ready.
+- **Failure: an agent settles a human decision** (process-authority/agentdecides.cfg breaks `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram`). An agent marks validation settled without a person's sign-off.
+
+End state: groundwork is pulled by a named consumer, the idea completes deterministic program verification, and a person settles validation.
+
 ## Order of work
 
 From the plan Torian agreed at 01:27Z:
