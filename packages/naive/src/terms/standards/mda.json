@@ -13,7 +13,8 @@
     "nouns": [],
     "record_types": [],
     "views": [
-      "B18-the-business-folder"
+      "B18-the-business-folder",
+      "daedalus/architecture-standard"
     ]
   },
   "gaps": [],

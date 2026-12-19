@@ -11,7 +11,10 @@
   "uses": "Configuration management: identification, change control, status accounting and audit. The candidate model for the box as a system of record that tracks a configuration.",
   "used_by": {
     "nouns": [],
-    "record_types": []
+    "record_types": [],
+    "views": [
+      "daedalus/architecture-standard"
+    ]
   },
   "gaps": [],
   "note": "Added 2026-12-17 from the box definition discussion. No view on main cites it yet. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it. SAE text is restricted: cite and paraphrase."
