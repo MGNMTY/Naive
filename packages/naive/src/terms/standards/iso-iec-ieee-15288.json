@@ -30,7 +30,8 @@
       "daedalus/rule-registry",
       "daedalus/build-method-program",
       "daedalus/standards-coverage",
-      "daedalus/testing-and-releases"
+      "daedalus/testing-and-releases",
+      "daedalus/purpose-and-context"
     ]
   },
   "gaps": [

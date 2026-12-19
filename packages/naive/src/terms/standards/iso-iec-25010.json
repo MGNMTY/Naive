@@ -24,7 +24,8 @@
       "daedalus/build-method-program",
       "daedalus/groundwork-and-who-runs-it",
       "daedalus/standards-coverage",
-      "daedalus/testing-and-releases"
+      "daedalus/testing-and-releases",
+      "daedalus/purpose-and-context"
     ]
   },
   "gaps": [],
