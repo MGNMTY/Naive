@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/architecture-standard/README.md",
+  "anchor": "530778d23bb7763f",
+  "owner": "F-master",
+  "text": "Every item under control is a configuration item, and exactly one place is authoritative for it. A second copy is derived, generated, or a cache, and it says which. This is the identification, control, status accounting, and audit duty that [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s configuration management and information management processes carry, and that [EIA-649](ref:eia-649) sets out as principles. A fact that is authoritative in two places is a defect, which is the rule the docs already follow: each fact is written once, in the doc nearest the code that makes it true. The configuration item record and the check that holds an item to one source are not built."
+}

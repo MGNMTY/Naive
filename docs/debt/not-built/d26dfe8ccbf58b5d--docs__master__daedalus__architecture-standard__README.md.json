@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/architecture-standard/README.md",
+  "anchor": "d26dfe8ccbf58b5d",
+  "owner": "F-master",
+  "text": "- **allocation:** Each of the five standard checks is allocated to the `packages/daedalus` module; the configuration item single-source check is not yet allocated because it is not built."
+}

@@ -2,24 +2,33 @@
 
 Up: [Daedalus](../README.md)
 
-The standard says what a complete architecture holds. Every view of every repository that pins Daedalus must meet it, and Naive's views meet it by pinning a release ([EE-371](../../../decisions/EE-371.json)). The aspects, the element views and the relationships live here. Naive's business metamodel views cite them ([EE-392](../../../decisions/EE-392.json)).
+The standard says what a complete architecture holds. Every view of every repository that pins Daedalus must meet it, and Naive's views meet it by pinning a release ([EE-371](../../../decisions/EE-371.json)). The aspects, the element views, the 13 view sections, the white-box binding rule, and the relationships live here. Naive's business metamodel views cite them ([EE-392](../../../decisions/EE-392.json)).
 
-## The general metamodel
-
-What the standard describes is an **entity of interest**, [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010)'s term for whatever is being described: a program, a business, a building, a machine, a part. One entity of interest has one **architecture description**, and that description holds these parts and no others. Daedalus is an architecture description framework in the same standard's terms.
-
-| Part | What it holds |
+| Field | Value |
 |---|---|
-| Purpose | why the entity exists, and the goals it is measured against |
-| Stakeholders and concerns | who cares, and what each of them needs answered |
-| Viewpoints | the conventions a view may be written under. Each entity picks the viewpoints its concerns need, and no more |
-| Views | one per viewpoint, each with its three sides, its evidence, its state, and its gaps with open work |
-| Relationships | part-of, realizes, uses, allocation, and the trace kinds satisfy, verify, refine and derive |
-| Decisions and rationale | what was settled, by whom, and why the alternatives lost |
-| Plan | what is desired minus what is actual, over the whole description |
-| Configuration items | every item under control, each with exactly one authoritative source |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel, Daedalus's standard |
+| Layer (MOF) | M2, metamodel |
+| Platform (MDA, relative) | Independent of the Effect platform and of the Naive platform |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
+| Verification method | analysis: [model/ViewState.tla](./model/ViewState.tla), TLC 1.7.4, one holding config and two breaking; automated view-section, view-header, design-docs, gap-table, and kind-contract checks; inspection by Torian |
+| Evidence | [model](./model/ViewState.tla), [design.cfg](./model/design.cfg), [skipverify.cfg](./model/skipverify.cfg), [dupsource.cfg](./model/dupsource.cfg), [check-view-sections.ts](../../../../packages/daedalus/src/checks/check-view-sections.ts) |
+| Encoded as schema | partial: the 13 sections, 8 aspects, white-box bindings, header rows, and kind contracts are encoded in checks; the configuration item record and variability section are not built |
+| Implemented | partial: view sections, view header, design docs, gap table, and kind contract checks are built; the configuration item single-source check, context-side check, and physical binding are not built |
+| Sources | Torian's architecture standard decisions (2026-12-17), EE-354, EE-355, EE-371, EE-372, EE-376, EE-377, EE-379, EE-392, EE-405, EE-406, EE-409, EE-410; [EE-465](../../../decisions/EE-465.json), [EE-466](../../../decisions/EE-466.json), [EE-467](../../../decisions/EE-467.json); Torian approved this view's recommendations on pull request #1044 on 2026-12-19 (chat message t1055u), recorded as EE-465 to EE-467 |
+| Fold pass | expanded to the full 13-section standard on 2026-12-19, folding in the [ISO/IEC 25010](ref:iso-iec-25010) citation link from pull request 838; Torian approved its recommendations on pull request #1044, recorded as EE-465 to EE-467, and confirmed EE-405 |
+| Serves | every view of every repository that pins a Daedalus release |
 
-A view's state is one of designed, verified, realized and done. Decided on Torian's delegation, 2026-12-17 10:26Z ([EE-405](../../../decisions/EE-405.json)), and flagged for his review.
+## Stakeholders and concerns
+
+- **Torian (standard owner).** Every view in Naive and every future consumer repository must be complete, consistent, and checkable by code rather than prose judgment. Nothing enters the standard or resets a baseline without his explicit decision.
+- **View authors (spec writers).** Need one unambiguous list of the 13 sections, the 8 aspects, the purpose-first order, and the white-box binding syntax so a spec can be written once and verified mechanically.
+- **Builders.** Need every view to expose a clear black box and a bound white box so they can implement from the spec without inventing architecture during a build.
+- **Outside consumers pinning a Daedalus release.** Need the metamodel to stay independent of Naive and software-specific assumptions so a second repository, or a physical binding, can adopt the same standard ([EE-371](../../../decisions/EE-371.json), [EE-392](../../../decisions/EE-392.json)).
+- **Independent verifiers.** Need deterministic checks that prove a view has all 13 sections, answers all 8 aspects on both sides, names resolving bindings, and has no duplicate authoritative sources.
+
+## Context
+
+What the standard describes is an **entity of interest**, [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)'s term for whatever is being described: a program, a business, a building, a machine, or a part. One entity of interest has one **architecture description**, and that description holds eight parts and no others. Daedalus is an architecture description framework in the same standard's terms.
 
 ```mermaid
 flowchart TB
@@ -40,9 +49,56 @@ flowchart TB
   view -- "is realized by a binding" --> bind["Software binding: folders, git, encoded then built<br/>Physical binding: part numbers, change orders,<br/>manufactured then inspected"]
 ```
 
+The standard sits at the center of the Daedalus partition. [Aspects and the vendor registry](../aspects-and-registry/README.md) defines the eight aspects and their vendor homes. [Interfaces](../interfaces/README.md) defines the black-box and white-box contract shape and the `uses` pin check. [The rule registry](../rule-registry/README.md) gives each standard check a permanent rule id. [Standards coverage](../standards-coverage/README.md) indexes every external standard cited by the framework. [Physical realization ports](../physical-realization-ports/README.md) carries the non-software binding.
+
+## Black box
+
+| Aspect | Provided face | Required face |
+|---|---|---|
+| **Purpose** | One general metamodel and one 13-section view shape that any repository pinning Daedalus can enforce | The consumer repository's pin in `company/daedalus.json` and a person's approval for any standard change or baseline reset |
+| **Function** | The 8-part architecture description structure, the 3 sides of a view, the 13-section layout, the 8-aspect black-box and white-box rule, the white-box binding rule, the general definitions of effects and quality, and the check suite that enforces them | The 8 aspect definitions from [aspects and the vendor registry](../aspects-and-registry/README.md), the interface contract shape from [interfaces](../interfaces/README.md), and the standards catalog from [standards coverage](../standards-coverage/README.md) |
+| **Authority** | Every standard amendment and every baseline reset requires a signed decision by a person (such as [EE-406](../../../decisions/EE-406.json) and [EE-410](../../../decisions/EE-410.json)) | A person's recorded decision in a decision record under `docs/decisions/` before any check relaxes or resets a shrink-only baseline |
+| **Behavior** | A view moves through four derived states: `designed`, `verified`, `realized`, and `done` ([EE-405](../../../decisions/EE-405.json)), and each configuration item has at most one authoritative source | Git commit history, check results, and verification evidence on main from which view state is derived |
+| **Structure** | The 8 architecture description parts, the 13 view section ids, the 8 aspect names in purpose-first order, and the `black-box:<aspect>`, `white-box:<aspect>`, and `binding:<aspect>` baseline token shapes | View README files in `docs/master/` and `docs/master/daedalus/`, kind contracts in `kinds/*.json`, and shrink-only baseline files |
+| **Derivation** | View completeness (missing sections, unanswered aspects, unbound white-box rows) and view state derived purely from repository files and evidence | Current files on the working tree or main branch, plus the shrink-only baseline lists |
+| **Effects** | Read-only verification by default; `--fix` shrinks a baseline file when misses are resolved and never adds a miss | File system read access for checks and write access to shrink-only baseline JSON files when `--fix` is passed |
+| **Observation** | Structured check output reporting total views, missing sections, missing aspects, missing bindings, and exit code 0 (pass), 1 (finding), or 2 (unreadable input) | None: check runs are deterministic over files and do not read a wall clock |
+
+One required face is `none` with a reason: **Observation, clock read: none**, because standard compliance is a pure function of the repository snapshot at a commit, so wall-clock time never enters a check verdict.
+
+## White box
+
+| Aspect | How it is met |
+|---|---|
+| **Purpose** | Enforced as a pinned release contract via `packages/daedalus/src/checks/check-view-sections.ts` and the release pin described in [EE-371](../../../decisions/EE-371.json) |
+| **Function** | `SECTIONS`, `ASPECTS`, `SIDES`, and `aspectTexts` in `packages/daedalus/src/checks/check-view-sections.ts` encode the 13 sections and 8 aspects; `ROWS` in `packages/daedalus/src/checks/check-view-header.ts` encodes the header; `packages/daedalus/src/checks/check-design-docs.ts`, `packages/daedalus/src/checks/check-gap-table.ts`, and `packages/daedalus/src/checks/kind-contract.ts` encode the remaining standard rules |
+| **Authority** | Shrink-only baselines (`packages/daedalus/src/checks/view-sections.json` and `packages/daedalus/src/checks/view-sections-daedalus.json`) refuse any new miss unless a person signs a decision resetting the baseline; gated in `packages/daedalus/scripts/preflight.ts` |
+| **Behavior** | View state derivation (`designed`, `verified`, `realized`, `done`) is modeled in `docs/master/daedalus/architecture-standard/model/ViewState.tla` and backed by node-state derivation in `packages/daedalus/src/kinds.ts` |
+| **Structure** | The 13 section ids and 8 aspect ids live in `packages/daedalus/src/checks/check-view-sections.ts`; graph nodes and edge kinds (`realizes`, `uses`) live in `packages/daedalus/src/graph.ts` and `packages/daedalus/src/kinds.ts` |
+| **Derivation** | `check-view-sections.ts` parses headings and aspect tables out of every view README, resolves every white-box binding path against disk or kind contracts, and diffs the miss set against the shrink-only baseline; `packages/daedalus/src/checks/check-view-header.ts` derives header findings |
+| **Effects** | File reads and optional `--fix` baseline writes run through `VentureFs` (`readJson`, `writeJson`) in `packages/naive/src/core/effect/fs.ts` and exit via `runMain` in `packages/naive/src/core/effect/run.ts` |
+| **Observation** | Each check prints a one-line summary and per-finding diagnostics to stdout or `--json` via `packages/daedalus/src/checks/check-view-sections.ts` and `packages/daedalus/src/checks/check-design-docs.ts` |
+
+### The general metamodel
+
+One entity of interest has one architecture description holding these eight parts and no others:
+
+| Part | What it holds |
+|---|---|
+| Purpose | why the entity exists, and the goals it is measured against |
+| Stakeholders and concerns | who cares, and what each of them needs answered |
+| Viewpoints | the conventions a view may be written under. Each entity picks the viewpoints its concerns need, and no more |
+| Views | one per viewpoint, each with its three sides, its evidence, its state, and its gaps with open work |
+| Relationships | part-of, realizes, uses, allocation, and the trace kinds satisfy, verify, refine and derive |
+| Decisions and rationale | what was settled, by whom, and why the alternatives lost |
+| Plan | what is desired minus what is actual, over the whole description |
+| Configuration items | every item under control, each with exactly one authoritative source |
+
+A view's state is one of `designed`, `verified`, `realized`, and `done`. Decided on Torian's delegation, 2026-12-17 10:26Z ([EE-405](../../../decisions/EE-405.json)), and confirmed by Torian on 2026-12-19 ([EE-467](../../../decisions/EE-467.json)).
+
 ### A view has three sides, not three views
 
-Context, black box and white box are three **sides** of one view. They are not three [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) views, and a reader never has to assemble an element from three places. A view answers all three sides, or says which side is not applicable and why.
+Context, black box, and white box are three **sides** of one view. They are not three [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) views, and a reader never has to assemble an element from three places. A view answers all three sides, or says which side is not applicable and why.
 
 - **Context.** The entity and its neighbours, placed.
 - **Black box.** What the entity provides and what it requires, one provided face and one required face per aspect, across the eight aspects.
@@ -52,7 +108,7 @@ Context, black box and white box are three **sides** of one view. They are not t
 
 ### Configuration items have one authoritative source each
 
-Every item under control is a configuration item, and exactly one place is authoritative for it. A second copy is derived, generated or a cache, and it says which. This is the identification, control, status accounting and audit duty that [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s configuration management and information management processes carry, and that EIA-649 sets out as principles. A fact that is authoritative in two places is a defect, which is the rule the docs already follow: each fact is written once, in the doc nearest the code that makes it true. The configuration item record and the check that holds an item to one source are not built.
+Every item under control is a configuration item, and exactly one place is authoritative for it. A second copy is derived, generated, or a cache, and it says which. This is the identification, control, status accounting, and audit duty that [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s configuration management and information management processes carry, and that [EIA-649](ref:eia-649) sets out as principles. A fact that is authoritative in two places is a defect, which is the rule the docs already follow: each fact is written once, in the doc nearest the code that makes it true. The configuration item record and the check that holds an item to one source are not built.
 
 ### Bindings: software and physical
 
@@ -68,35 +124,31 @@ The metamodel above is general. A **binding** says how the parts are realized an
 
 Daedalus ships the software binding today ([the build method in Effect](../../D14-the-build-method-in-effect/README.md)). The physical binding is reached through the [physical realization ports](../physical-realization-ports/README.md), and the framework is called general only once a second binding works ([EE-392](../../../decisions/EE-392.json)).
 
-## The parts
+### The parts of the standard
 
 | Part | What it says | Source | State |
 |---|---|---|---|
-| The eight aspects | Structure, behavior, function, effects, derivation, authority, observation and purpose. Each has one home, and a design names its choice for every aspect or says "none" with a reason | project rule; the aspects-registry view (not on main yet) | described |
+| The eight aspects | Structure, behavior, function, effects, derivation, authority, observation, and purpose. Each has one home, and a design names its choice for every aspect or says "none" with a reason | [aspects and the vendor registry](../aspects-and-registry/README.md) | described |
 | The design order | Purpose, inherited requirements, function, authority, behavior, structure, derivation, effects, observation, then evaluate and loop | Torian's cards, 2026-12-17 07:54Z | described |
-| Element views | A context view, a black-box view (interface, contract, connector) and a white-box view, each per aspect, joined by realization | Torian 07:58Z and 08:01Z; [interfaces](../interfaces/README.md) (EE-376, EE-377) | described |
-| The contract shape | One provided face and one required face per aspect. Provided faces are derived from kind contracts and versioned by hash. Required faces are pinned `uses` edges in each view's `interface.json`. A missing member is a request filed in the target view, and only a person answers it | [interfaces](../interfaces/README.md) (EE-379); `interface.json` and its check not built | described |
-| Relationships | Realization, `uses` with its pin, allocation, and the [SysML](ref:sysml-v2) trace kinds satisfy, verify, refine and derive | Torian 08:01Z | described. `realizes` is built as an edge kind ([EE-354](../../../decisions/EE-354.json)) |
-| Gray box | Not a view. It is a property of the `verify` edge, with the values black-box, white-box and gray-box | approved by Torian 2026-12-17 08:34Z ([EE-372](../../../decisions/EE-372.json)) | described |
+| Element views | A context view, a black-box view (interface, contract, connector), and a white-box view, each per aspect, joined by realization | Torian 07:58Z and 08:01Z; [interfaces](../interfaces/README.md) ([EE-376](../../../decisions/EE-376.json), [EE-377](../../../decisions/EE-377.json)) | described |
+| The contract shape | One provided face and one required face per aspect. Provided faces are derived from kind contracts and versioned by hash. Required faces are pinned `uses` edges in each view's `interface.json`. A missing member is a request filed in the target view, and only a person answers it | [interfaces](../interfaces/README.md) ([EE-379](../../../decisions/EE-379.json)); `interface.json` and its check not built | described |
+| Relationships | Realization, `uses` with its pin, allocation, and the [SysML](ref:sysml-v2) trace kinds satisfy, verify, refine, and derive | Torian 08:01Z | described; `realizes` is built as an edge kind ([EE-354](../../../decisions/EE-354.json)) |
+| Gray box | Not a view. It is a property of the `verify` edge, with the values black-box, white-box, and gray-box | approved by Torian 2026-12-17 08:34Z ([EE-372](../../../decisions/EE-372.json)) | described |
 | Variability | A variability section in every element's description | Torian 08:01Z | described |
-| A complete architecture | arc42's 12 sections, each mapped to the view that holds it | [IT view, section 10.2](../../C2-8-it-apqc-8-0/README.md#102-what-a-complete-architecture-view-and-build-spec-contain), [EE-355](../../../decisions/EE-355.json) | described |
-| A complete view | 13 fixed sections, each answered, not applicable with a reason, or open with an owner. The list is [below](#the-13-sections-of-a-complete-view) ([EE-406](../../../decisions/EE-406.json)) | IT view, section 10.2; EE-406 | built on the previous list: [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) |
-| A complete build spec | A slice of one view, adding no facts, pinned to the view's version and deleted by its merge | IT view, section 10.2; [models/spec-life](../models/spec-life/SpecLife.tla) | partly built in the preflight |
-| Made good, not only present | Per part: its standard, fitness functions as checks, edge cases as statechart states, and every review miss becomes a check | [IT view, section 10.3](../../C2-8-it-apqc-8-0/README.md#103-how-each-part-is-made-good-not-only-present-decided-0125z), [EE-356](../../../decisions/EE-356.json) | described |
-| Every decision names its enforcer | A check, gate, test or model bug path, or "needs judgment" with an example and an owner | [EE-357](../../../decisions/EE-357.json) | built: [`check-decisions.ts`](../../../../packages/daedalus/src/checks/check-decisions.ts) |
+| A complete architecture | [arc42](ref:arc42)'s 12 sections, each mapped to the view that holds it | [IT view, section 10.2](../../C2-8-it-apqc-8-0/README.md#102-what-a-complete-architecture-view-and-build-spec-contain), [EE-355](../../../decisions/EE-355.json) | described |
 
-## The 13 sections of a complete view
+### The 13 sections of a complete view
 
-Every view fills 13 sections, in this order. Each one is answered, written as not applicable with a reason, or left open with an owner. Eight carry over unchanged, two are renamed to the sides of a view, two are new, and two fold away into the structure rows of the white box. Decided on Torian's delegation, 2026-12-17 10:26Z ([EE-406](../../../decisions/EE-406.json)), and flagged for his review.
+Every view of an architecture description holds these 13 sections in this order. A section that does not apply still appears and says why it does not. Decided on Torian's delegation, 2026-12-17 11:08Z ([EE-406](../../../decisions/EE-406.json)), replacing [EE-355](../../../decisions/EE-355.json)'s 12-section list so that the three sides of a view sit in the file where a reader expects them.
 
-| # | Section | Change |
+| # | Section | Change from EE-355 |
 |---|---|---|
 | 1 | Header | unchanged |
 | 2 | Stakeholders and concerns | unchanged |
 | 3 | Context | new: the view's context side |
 | 4 | Black box | renamed from Interfaces, and widened to all eight aspects |
 | 5 | White box | renamed from Design, and widened to all eight aspects |
-| 6 | Relationships | new: part-of, realizes, uses, allocation, satisfy, verify, refine and derive |
+| 6 | Relationships | new: part-of, realizes, uses, allocation, satisfy, verify, refine, and derive |
 | 7 | Runtime view | unchanged |
 | 8 | Models | unchanged |
 | 9 | Quality targets | unchanged |
@@ -107,22 +159,22 @@ Every view fills 13 sections, in this order. Each one is answered, written as no
 
 Partition, and Records and kinds, stop being sections of their own. Both are structure, so a view writes them as rows of the structure aspect inside its white box. Nothing is lost: the same facts move one level down and gain the aspect they belong to.
 
-The index that lists the views gains the columns view, viewpoint, context, black box, white box and built, so a reader sees at a glance which side of each view is written and which is only named.
+The index that lists the views gains the columns view, viewpoint, context, black box, white box, and built, so a reader sees at a glance which side of each view is written and which is only named.
 
-Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/daedalus/src/checks/view-sections.json), because a renamed section reads as a miss in every view until that view is rewritten. That is code, so it took its own build record (`view-shape`) and pull request, and EE-406 approved the reset in advance. The check now reads this list, and it also reads the eight aspects inside the black box and the white box: an aspect is answered by a table row whose first cell is its name, with text beside it, or by a deeper heading naming it with text under it, and each unanswered aspect is its own line in the baseline (`black-box:structure`), so a view can fill one aspect at a time.
+Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/daedalus/src/checks/view-sections.json), because a renamed section reads as a miss in every view until that view is rewritten. That is code, so it took its own build record (`view-shape`) and pull request, and [EE-406](../../../decisions/EE-406.json) approved the reset in advance. The check now reads this list, and it also reads the eight aspects inside the black box and the white box: an aspect is answered by a table row whose first cell is its name, with text beside it, or by a deeper heading naming it with text under it, and each unanswered aspect is its own line in the baseline (`black-box:structure`), so a view can fill one aspect at a time.
 
 **Every white-box answer names its binding** (Torian 2026-12-17 18:54Z, [EE-410](../../../decisions/EE-410.json)). Each of the eight white-box answers names what realizes it, as a link or a backticked path the check finds: a file of the vendored Effect source (`repos/effect/...`), a kind contract (`docs/master/<view>/kinds/<kind>.json`, or `<view>:<kind>`), or a code path; or it says `none: <reason>`. "TBD" and "TODO" never bind. A miss is listed as `binding:<aspect>` in the same shrink-only list as the sections. The check proves only that a binding is named and exists; whether it is enough to build from is read by the spec-complete claim gate and the build's frozen tests.
 
-## General definitions
+### General definitions
 
 Two aspects were defined by their software binding. The general definitions are below ([EE-372](../../../decisions/EE-372.json)).
 
 - **Effects.** An effect is what crosses into the environment and cannot be undone. The software binding maps an effect to an Effect program that runs only at an entry point. A physical binding maps it to a machine step or a shipment.
-- **Quality.** Every element has a quality slot. ISO/IEC 25010 fills it for software. Reliability standards, such as [IEC 60300](ref:iec-60300-1), and [ISO 9001](ref:iso-9001) fill it for physical systems.
+- **Quality.** Every element has a quality slot. [ISO/IEC 25010](ref:iso-iec-25010) fills it for software. Reliability standards, such as [IEC 60300](ref:iec-60300-1), and [ISO 9001](ref:iso-9001) fill it for physical systems.
 
-## The checks that encode the standard
+### The checks that encode the standard
 
-These checks belong to Daedalus. Most still sit in Naive's tree, and they move into one rule registry, with one id per rule, in roadmap item `daedalus-rule-registry`.
+These checks belong to Daedalus. Most now live under `packages/daedalus/src/checks/` and move into one rule registry, with one id per rule, in roadmap item `daedalus-rule-registry`.
 
 | Check | Path today |
 |---|---|
@@ -131,10 +183,109 @@ These checks belong to Daedalus. Most still sit in Naive's tree, and they move i
 | Design docs | [`check-design-docs.ts`](../../../../packages/daedalus/src/checks/check-design-docs.ts) |
 | Gap table | [`check-gap-table.ts`](../../../../packages/daedalus/src/checks/check-gap-table.ts) |
 | Kind contract | [`kind-contract.ts`](../../../../packages/daedalus/src/checks/kind-contract.ts) |
-| Decision enforcers | [`check-decisions.ts`](../../../../packages/daedalus/src/checks/check-decisions.ts) |
-| Stack register | [`check-stack-register.ts`](../../../../packages/daedalus/scripts/check-stack-register.ts) |
-| Preflight and roadmap state | [`preflight.ts`](../../../../packages/daedalus/scripts/preflight.ts), [`roadmap-state.ts`](../../../../packages/daedalus/scripts/roadmap-state.ts) |
-| Docs claims, Effect foundation, layer rules | [`check-docs-claims.ts`](../../../../packages/daedalus/src/checks/check-docs-claims.ts), [`check-effect-foundation.ts`](../../../../packages/daedalus/src/checks/check-effect-foundation.ts), [`layer-rules.ts`](../../../../packages/daedalus/scripts/layer-rules.ts) |
-| Placement, deletions, root list | [`packages/daedalus/src/`](../../../../packages/daedalus/README.md), already in Daedalus |
 
-The not-built ledger ([`check-not-built.ts`](../../../../packages/daedalus/src/checks/check-not-built.ts)) stays with Naive, because its ledger is Naive's own debt.
+## Relationships
+
+- **part-of:** Daedalus ([Daedalus partition](../README.md)).
+- **uses:** [Aspects and the vendor registry](../aspects-and-registry/README.md) (definitions of the eight aspects), [Interfaces](../interfaces/README.md) (black-box and white-box contract shape and `uses` pin check), [The rule registry](../rule-registry/README.md) (permanent rule ids for the standard's checks), [Standards coverage](../standards-coverage/README.md) (catalog of cited standards), and [Physical realization ports](../physical-realization-ports/README.md) (the non-software binding).
+- **realizes:** This view's white box realizes its black box through the five checks listed above; [the build method in Effect](../../D14-the-build-method-in-effect/README.md) realizes the software binding of this metamodel.
+- **allocation:** Each of the five standard checks is allocated to the `packages/daedalus` module; the configuration item single-source check is not yet allocated because it is not built.
+- **satisfy / verify / refine / derive ([SysML v2](ref:sysml-v2)):** Every view in Naive and every future Daedalus consumer satisfies this standard; `check-view-sections.ts`, `check-view-header.ts`, `check-design-docs.ts`, `check-gap-table.ts`, and `kind-contract.ts` verify it; [ViewState.tla](./model/ViewState.tla) verifies the view lifecycle and single-source invariants.
+
+## Runtime view
+
+### Authoring and checking a view
+
+1. A spec writer drafts or updates a view README with the 13 sections, 8 black-box aspect rows, and 8 bound white-box aspect rows.
+2. The writer runs `node packages/daedalus/src/checks/check-view-sections.ts --fix`, `check-view-header.ts`, `check-design-docs.ts`, `check-gap-table.ts`, `check-view-interfaces.ts`, and `citations.ts`.
+3. `check-view-sections.ts` parses every section heading, extracts each aspect row under Black box and White box, resolves every white-box binding path or kind contract on disk, and removes newly satisfied misses from `view-sections.json` or `view-sections-daedalus.json`.
+4. `preflight.ts` verifies the pull request against all required checks before merge.
+
+### Amending the standard
+
+1. A person approves a decision (for example, [EE-406](../../../decisions/EE-406.json) or [EE-410](../../../decisions/EE-410.json)) changing the section list, aspect list, or binding rule.
+2. A dedicated build pull request updates `check-view-sections.ts` and resets its baseline in the same change.
+3. Consumers adopt the new standard when they bump their pin in `company/daedalus.json`.
+
+### Failure scenario: unbound white-box row or dropped section
+
+1. A pull request leaves a white-box aspect as `TBD` or drops a previously present section.
+2. `check-view-sections.ts` detects a miss that is not listed in the shrink-only baseline and exits 1.
+3. `--fix` refuses to add a miss to the baseline, so the pull request cannot pass preflight until the section or binding is restored.
+
+## Models
+
+[model/ViewState.tla](./model/ViewState.tla), checked with TLC 1.7.4, models the four-state view lifecycle (`designed`, `verified`, `realized`, `done` from [EE-405](../../../decisions/EE-405.json)), white-box binding enforcement ([EE-410](../../../decisions/EE-410.json)), and single-authoritative-source configuration item discipline ([EIA-649](ref:eia-649)).
+
+| Config | Rule turned off | Result |
+|---|---|---|
+| [design.cfg](./model/design.cfg) | none | holds |
+| [skipverify.cfg](./model/skipverify.cfg) | `RequireVerified` (a view may jump from `designed` to `realized` without verification) | breaks (`RealizedImpliesBound`) |
+| [dupsource.cfg](./model/dupsource.cfg) | `SingleSource` (a second place may claim authority for the same configuration item) | breaks (`AtMostOneSource`) |
+
+## Quality
+
+- **Functional suitability ([ISO/IEC 25010](ref:iso-iec-25010)).** Every required section, aspect, and white-box binding is checked mechanically against real files rather than prose review alone.
+- **Reliability ([ISO/IEC 25010](ref:iso-iec-25010)).** All standard checks are pure over a repository snapshot, produce deterministic exit codes (0, 1, or 2), and never add misses on `--fix`.
+- **Maintainability ([ISO/IEC 25010](ref:iso-iec-25010)).** One table (`SECTIONS`, `ASPECTS`) in `check-view-sections.ts` is the single authoritative source for section recognition; baselines shrink monotonically as views complete.
+- **Portability ([ISO/IEC 25010](ref:iso-iec-25010)).** The metamodel separates general definitions from software and physical bindings so a second repository or physical domain can adopt it without Naive-specific assumptions.
+- **Physical quality slot ([IEC 60300](ref:iec-60300-1), [ISO 9001](ref:iso-9001)).** Physical realizations fill the quality section with reliability and quality-management metrics rather than software product quality characteristics.
+
+## Standards
+
+- [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): entity of interest, architecture description, viewpoints, views, and architecture description framework.
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): lifecycle stages, configuration management, and information management.
+- [ISO/IEC 25010](ref:iso-iec-25010): software product quality model filling the quality slot for software bindings.
+- [EIA-649](ref:eia-649): configuration management principles and single authoritative source per configuration item.
+- [SysML v2](ref:sysml-v2): trace relationship kinds (`satisfy`, `verify`, `refine`, `derive`).
+- [arc42](ref:arc42): complete architecture section mapping folded into the 13-section view standard.
+- [MDA](ref:mda): separation of the M2 metamodel from the Effect platform and the Naive platform.
+- [IEC 60300](ref:iec-60300-1) and [ISO 9001](ref:iso-9001): physical-binding counterparts for the quality slot.
+
+## Decisions
+
+| Decision | What it settles | Enforcer |
+|---|---|---|
+| [EE-354](../../../decisions/EE-354.json) | State derived on every read; `realizes` edge kind | `packages/daedalus/src/kinds.ts` |
+| [EE-355](../../../decisions/EE-355.json) | Initial complete-architecture section list and [ISO/IEC 25010](ref:iso-iec-25010) quality model (superseded in section list by EE-406) | `packages/daedalus/src/checks/check-view-sections.ts` |
+| [EE-371](../../../decisions/EE-371.json) | Every consumer repository meets the standard by pinning a Daedalus release | `packages/daedalus/src/testing/release.ts` |
+| [EE-372](../../../decisions/EE-372.json) | General definitions of Effects and Quality; gray box as a `verify` edge property | `docs/master/daedalus/architecture-standard/README.md` |
+| [EE-376](../../../decisions/EE-376.json) | Black-box and white-box faces per aspect | `packages/daedalus/src/checks/check-view-sections.ts` |
+| [EE-377](../../../decisions/EE-377.json) | Three element view sides joined by realization | `packages/daedalus/src/checks/check-view-sections.ts` |
+| [EE-379](../../../decisions/EE-379.json) | Contract shape, pinned `uses` edges, and person-answered interface requests | `packages/daedalus/src/checks/check-view-interfaces.ts` |
+| [EE-392](../../../decisions/EE-392.json) | General metamodel boundary; general only once a second binding works | `docs/master/daedalus/architecture-standard/README.md` |
+| [EE-405](../../../decisions/EE-405.json) | Four view states (`designed`, `verified`, `realized`, `done`), confirmed by Torian on 2026-12-19 ([EE-467](../../../decisions/EE-467.json)) | `docs/master/daedalus/architecture-standard/model/ViewState.tla` |
+| [EE-406](../../../decisions/EE-406.json) | The 13 sections of a complete view and baseline reset | `packages/daedalus/src/checks/check-view-sections.ts` |
+| [EE-409](../../../decisions/EE-409.json) | Shrink-only baseline registry | `packages/daedalus/scripts/preflight-baselines.ts` |
+| [EE-410](../../../decisions/EE-410.json) | Every white-box aspect answer names a resolving binding | `packages/daedalus/src/checks/check-view-sections.ts` |
+
+| [EE-465](../../../decisions/EE-465.json) | The single-authoritative-source check tracks only configuration items registered in a manifest, starting with standard tables, baselines and kind contracts, then widens gradually | `needs-judgment` until the configuration item manifest and its check are built |
+| [EE-466](../../../decisions/EE-466.json) | Element variability is an explicit subsection under Structure inside White box; the 13-section count of EE-406 stays unchanged | `needs-judgment` until the variability subsection rule is built |
+| [EE-467](../../../decisions/EE-467.json) | Confirms EE-405 as written: the four view states `designed`, `verified`, `realized`, `done` | `docs/master/daedalus/architecture-standard/model/ViewState.tla` |
+
+Torian approved these three decisions on 2026-12-19, on the recommendations in pull request #1044 (chat message t1055u).
+
+## Gap table
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | Standard changes while views are live: a standard amendment requires a signed decision and a baseline reset build PR, so existing views remain checked against the shrink-only baseline until rewritten |
+| 2 | answered | A cited binding moves or is deleted: `check-view-sections.ts` resolves every white-box binding path on every run and fails immediately if the target disappears |
+| 3 | answered | Partial completion of a view: baselines track individual misses (`black-box:<aspect>`, `white-box:<aspect>`, `binding:<aspect>`), so a view can be completed incrementally without ever regressing |
+| 4 | answered | Two places claim to be authoritative for one configuration item: forbidden by [EIA-649](ref:eia-649) and modeled in [ViewState.tla](./model/ViewState.tla); automated detection is open work (not built) |
+| 5 | answered | A section does not apply to a view: the section heading still appears and explains why it does not apply, rather than being silently omitted |
+| 6 | answered | A white-box aspect has no code binding: the row states `none: <reason>`; placeholder tokens like `TBD` and `TODO` are rejected by `check-view-sections.ts` |
+| 7 | answered | Software-specific assumptions leaking into the general metamodel: Effects and Quality have general definitions ([EE-372](../../../decisions/EE-372.json)), and software vs physical bindings are separated into distinct tables and views |
+| 8 | answered | Stale section numbers from before the restructure: caught by `check-view-header.ts` (finding rule 4) |
+| 9 | answered | Unlinked external standard citations: caught by `packages/daedalus/src/citations.ts` against the standards catalog |
+| 10 | answered | Concurrent PRs shrinking the same baseline: each view owns only its own key in `view-sections.json` or `view-sections-daedalus.json`, so rebasing merges cleanly without losing another view's shrink |
+| 11 | answered | View index drift from actual view completeness: the index columns (view, viewpoint, context, black box, white box, built) should be derived from `check-view-sections.ts --json` rather than maintained by hand (derivation script not built) |
+| 12 | answered | Verification of gray-box tests: gray box is modeled as a property of the `verify` edge (`black-box`, `white-box`, `gray-box`) rather than a fourth view side ([EE-372](../../../decisions/EE-372.json)) |
+
+## Open work
+
+- Build the configuration item record and single-source check (not built).
+- Define and check the variability subsection and context-side completeness rule (not built).
+- Build the derived view-index generator so the columns view, viewpoint, context, black box, white box, and built come directly from `check-view-sections.ts --json` (not built).
+- Move the five standard checks into the unified rule registry under roadmap item `daedalus-rule-registry`.
+- Validate the general metamodel against a second (physical) binding through [physical realization ports](../physical-realization-ports/README.md) ([EE-392](../../../decisions/EE-392.json)).
