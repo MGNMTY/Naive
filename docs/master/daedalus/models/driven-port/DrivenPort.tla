@@ -74,6 +74,7 @@ HardcodeVendorInCode ==
   /\ step < 6
   /\ ~ForbidVendorInCode
   /\ portDesigned = TRUE
+  /\ userNeed = TRUE
   /\ vendorInCode = FALSE
   /\ vendorInCode' = TRUE
   /\ adapterExists' = TRUE
