@@ -32,7 +32,8 @@
       "daedalus/aspects-and-registry",
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
-      "daedalus/rule-registry"
+      "daedalus/rule-registry",
+      "B3-theorems-t1-to-t8"
     ]
   },
   "gaps": [],
