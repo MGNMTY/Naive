@@ -22,8 +22,9 @@
     ],
     "views": [
       "B15-programs",
-      "B6-decisions",
       "B2-the-element-contract-icom",
+      "B6-decisions",
+      "C2-9-finance-apqc-9-0",
       "D2-element-and-record-type-modules-in-effect"
     ]
   },
