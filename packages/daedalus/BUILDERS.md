@@ -14,6 +14,8 @@ Each runs the same loop, which stops at the first step that has something to do:
 
 - Cursor takes open builds first (`node packages/daedalus/scripts/claims.ts queue`, then `claims.ts take`), and the build-method step 8 work (folder moves) that Torian handed it.
 - Hermes takes shrink-only lists first, and takes an open build only when the queue holds more unclaimed builds than Cursor holds.
+- Daedalus first (Torian, 2026-12-19): when the queue holds open builds for both, take one that realizes a Daedalus view (`docs/master/daedalus/`, build readiness, the build method in Effect) before a Naive one, because Daedalus is what everything else is built with.
+- When no build is claimable, Cursor may write specs in the [spec writer lane](./SPEC-WRITERS.md), Daedalus views first.
 
 ## When two builders want the same work
 
