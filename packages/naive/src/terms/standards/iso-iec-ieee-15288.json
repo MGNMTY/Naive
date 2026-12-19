@@ -23,17 +23,18 @@
       "D11-build-readiness",
       "D12-roadmap-state",
       "D13-hosted-platform",
+      "D14-the-build-method-in-effect",
       "daedalus/architecture-standard",
       "daedalus/aspects-and-registry",
+      "daedalus/build-method-program",
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
       "daedalus/groundwork-and-who-runs-it",
-      "daedalus/rule-registry",
-      "daedalus/build-method-program",
-      "daedalus/standards-coverage",
-      "daedalus/testing-and-releases",
       "daedalus/physical-realization-ports",
-      "daedalus/purpose-and-context"
+      "daedalus/purpose-and-context",
+      "daedalus/rule-registry",
+      "daedalus/standards-coverage",
+      "daedalus/testing-and-releases"
     ]
   },
   "gaps": [

@@ -236,7 +236,8 @@ Settled decisions realized or referenced by this view:
 - **EE-392:** Daedalus partition under `docs/master/daedalus/` (this view moves there in `daedalus-part`).
 - **EE-406, EE-409, EE-410, EE-416:** 13-section complete view shape, shrink-only baselines, white-box binding verification and 32 KB view README context budget.
 
-Proposed decisions for unbuilt parts (driving-port persistence store, GitHub connection port adapter and scheduled health-run Effect daemon) are raised in the pull request body for Torian's decision; no decision file is written until a person agrees.
+- **EE-463:** Driving-port `check-run` durability uses Effect `WorkflowEngine` keyed by `(capability, commit, key)` (local file layer for CLI, Neon Postgres for hosted).
+- **EE-464:** `packages/daedalus` repository/issue reads route through a typed Effect `GitHubPort` service (with local `gh` token fallback).
 
 ## 12. Gap table
 
