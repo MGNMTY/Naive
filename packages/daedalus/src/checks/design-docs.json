@@ -44,7 +44,6 @@
     "D12": 1,
     "D13": 1,
     "D2": 1,
-    "D3": 1,
     "D4": 1,
     "D5": 1,
     "D6": 1,
@@ -67,7 +66,6 @@
     "docs/master/D11-build-readiness/README.md": 1,
     "docs/master/D13-hosted-platform/README.md": 2,
     "docs/master/D2-element-and-record-type-modules-in-effect/README.md": 1,
-    "docs/master/D3-models-and-ai/README.md": 2,
     "docs/master/D4-durability-cluster-and-workers/README.md": 1,
     "docs/master/D5-other-effect-modules/README.md": 5,
     "docs/master/D6-our-harness/README.md": 2,
@@ -260,9 +258,7 @@
     "workflow-run/ConcurrentDurable.cfg": 1,
     "workflow-run/WorkflowRun.cfg": 1,
     "workflow-run/WorkflowWaitNoAnswerFirst.cfg": 1,
-    "workflows-as-effect/Run.cfg": 1,
     "workflows-as-effect/RunNoCheck.cfg": 1,
-    "workflows-as-effect/RunPlus.cfg": 1,
     "workflows-as-effect/RunPlusNoKey.cfg": 1
   },
   "model-pins": {
