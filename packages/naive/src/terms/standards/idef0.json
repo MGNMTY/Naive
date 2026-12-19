@@ -19,7 +19,8 @@
       "B15-programs",
       "B2-the-element-contract-icom",
       "D2-element-and-record-type-modules-in-effect",
-      "daedalus/build-method-program"
+      "daedalus/build-method-program",
+      "daedalus/interfaces"
     ]
   },
   "gaps": [],

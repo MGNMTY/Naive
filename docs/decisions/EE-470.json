@@ -1,0 +1,24 @@
+{
+  "id": "EE-470",
+  "date": "2026-12-19",
+  "decision": "OMG UML 2.5.1 (used for provided interface, required interface, and realization terminology) will be added as a catalog record (omg-uml-2-5-1.json) in packages/naive/src/terms/standards/ in a follow-up standards build so every external standard named in Interfaces is linked via ref:. The omg-uml-2-5-1.json record is not built.",
+  "why": "Leaving OMG UML 2.5.1 as plain prose leaves an external standard uncataloged in the standards registry. Adding omg-uml-2-5-1.json brings it under the same ref: citation and coverage tracking as the other external standards. Torian approved all six recommendations on pull requests #1044 and #1045 on 2026-12-19 (chat message t1055u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-377",
+    "EE-379"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A follow-up standards catalog build that omits omg-uml-2-5-1.json or leaves OMG UML 2.5.1 unlinked in docs/master/daedalus/interfaces/README.md. Replaced by citations.ts and standards coverage checks once omg-uml-2-5-1.json is added.",
+    "owner": "F-master"
+  }
+}

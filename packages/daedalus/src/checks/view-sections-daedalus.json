@@ -1,16 +1,4 @@
 {
   "says": "Daedalus partition views missing EE-406 sections, seeded 2026-12-19 when the check first read them; may only shrink",
-  "missing": {
-    "daedalus/interfaces": [
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "quality",
-      "standards",
-      "decisions",
-      "gap"
-    ]
-  }
+  "missing": {}
 }
