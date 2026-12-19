@@ -5,7 +5,7 @@
   "identifier": "SAE EIA-649C",
   "version": "C (2019)",
   "url": "https://www.sae.org/standards/content/eia649c/",
-  "status": "considered",
+  "status": "adopted",
   "checked": null,
   "copyright": "restricted",
   "uses": "Configuration management: identification, change control, status accounting and audit. The candidate model for the box as a system of record that tracks a configuration.",
