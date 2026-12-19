@@ -26,7 +26,8 @@
       "daedalus/driving-ports",
       "daedalus/build-method-program",
       "daedalus/groundwork-and-who-runs-it",
-      "daedalus/testing-and-releases"
+      "daedalus/testing-and-releases",
+      "daedalus/purpose-and-context"
     ]
   },
   "gaps": [],

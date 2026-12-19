@@ -17,7 +17,8 @@
       "version-scope"
     ],
     "views": [
-      "daedalus/testing-and-releases"
+      "daedalus/testing-and-releases",
+      "daedalus/purpose-and-context"
     ]
   },
   "gaps": [],
