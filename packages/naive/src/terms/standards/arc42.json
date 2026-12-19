@@ -17,7 +17,8 @@
       "B6-decisions",
       "D12-roadmap-state",
       "D2-element-and-record-type-modules-in-effect",
-      "daedalus/driving-ports"
+      "daedalus/driving-ports",
+      "daedalus/architecture-standard"
     ]
   },
   "gaps": [],

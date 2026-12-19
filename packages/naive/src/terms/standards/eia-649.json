@@ -13,7 +13,8 @@
     "nouns": [],
     "record_types": [],
     "views": [
-      "daedalus/physical-realization-ports"
+      "daedalus/physical-realization-ports",
+      "daedalus/architecture-standard"
     ]
   },
   "gaps": [],

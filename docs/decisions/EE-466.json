@@ -1,0 +1,24 @@
+{
+  "id": "EE-466",
+  "date": "2026-12-19",
+  "decision": "Element variability is an explicit subsection under Structure inside the White box section. The 13-section count of EE-406 stays unchanged; variability is not a new 14th top-level section. The variability subsection rule and its check are not built.",
+  "why": "Variability describes how an element's structure differs across variants, so it belongs with Structure in the white box. Adding a 14th section would reopen EE-406's fixed layout that every view and check-view-sections.ts already follow. Torian approved all six recommendations on pull requests #1044 and #1045 on 2026-12-19 (chat message t1055u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-406",
+    "EE-376"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view that places element variability as a 14th top-level section, or a change to the 13-section count of EE-406 made to hold variability. The variability subsection rule in check-view-sections.ts and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}
