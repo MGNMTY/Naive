@@ -1,0 +1,60 @@
+{
+  "view": "C2.3",
+  "uses": [
+    {
+      "member": "B6:decision",
+      "why": "Issuing a quote or sales order is a public commitment that only a person may sign."
+    },
+    {
+      "member": "B7:route",
+      "why": "The ten Marketing and Sales kinds live at T8-placed single-owner routes (including sales/quotes and sales/orders)."
+    },
+    {
+      "member": "B8:request",
+      "why": "Missing inputs and cross-function requests (including Finance 9.2.2 invoicing) use B8 requests."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Door permission checks enforce code-only drafts and person-only commitments across all ten kinds."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs execute quote, order, campaign, plan, and study drafting steps inside run budgets."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Marketing and Sales processes run within the venture lifecycle phase and follow C1 rules R4 and E8."
+    },
+    {
+      "member": "C2.9:invoice",
+      "why": "Finance 9.2.2 reads issued sales-order boundary outputs to write invoices."
+    },
+    {
+      "member": "D11:build",
+      "why": "All ten kind contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Marketing and Sales maps APQC level 1 (3.0), level 2 (3.1 to 3.5), and level 3 process rows."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places all ten kind owners at level 2 (3.1, 3.2, 3.3, 3.5) or level 1 (3.0)."
+    },
+    {
+      "view": "C3",
+      "rule": "relationship roles and engagement spacing",
+      "why": "Customer and partner relationship roles and quote follow-up spacing live in C3."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "Commitment, Program, Document, and Register TLA+ models live in D2."
+    }
+  ],
+  "requests": []
+}

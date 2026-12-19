@@ -32,7 +32,8 @@
       "daedalus/aspects-and-registry",
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
-      "daedalus/rule-registry"
+      "daedalus/rule-registry",
+      "C2-3-marketing-and-sales-apqc-3-0"
     ]
   },
   "gaps": [],
