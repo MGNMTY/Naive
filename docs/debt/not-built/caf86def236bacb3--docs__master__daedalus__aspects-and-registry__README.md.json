@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "caf86def236bacb3",
+  "owner": "F-master",
+  "text": "- Build-time checks (`check-stack-register.ts` once generated, profile coverage check, and vendor lint; not built) exit 0 on pass and non-zero with structured JSON findings on violations, matching `packages/daedalus/src/standard/coverage.ts`. Binding: `packages/daedalus/src/standard/coverage.ts`, `packages/naive/src/core/effect/run.ts`, `tools/repos/effect/packages/effect/src/Effect.ts`."
+}

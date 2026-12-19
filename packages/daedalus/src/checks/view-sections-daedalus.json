@@ -16,12 +16,6 @@
       "gap",
       "open-work"
     ],
-    "daedalus/aspects-and-registry": [
-      "context",
-      "black-box",
-      "white-box",
-      "relationships"
-    ],
     "daedalus/interfaces": [
       "stakeholders",
       "context",
