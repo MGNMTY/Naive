@@ -1,0 +1,47 @@
+{
+  "view": "C2.4",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "The seven Supply Chain kinds live at T8-placed single-owner routes (including supply-chain/requisitions)."
+    },
+    {
+      "member": "B8:request",
+      "why": "Missing inputs in Supply Chain processes raise explicit B8 requests to their owners."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Door permission checks enforce code-only drafts and runner outcomes and person-only approvals, starts, and fulfilments."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs execute requisition, plan, production-order, and shipment drafting steps inside run budgets."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Supply Chain processes run within the venture lifecycle phase and follow C1 rules R1 and R7 (one forecast)."
+    },
+    {
+      "member": "D11:build",
+      "why": "All seven kind contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Supply Chain maps APQC level 1 (4.0), level 2 (4.1 to 4.4), and level 3 (22 processes)."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places all seven kind owners at level 2 (4.1, 4.3, 4.4) or level 1 (4.0)."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "Document, Request, Run, and Register TLA+ models live in D2."
+    }
+  ],
+  "requests": []
+}
