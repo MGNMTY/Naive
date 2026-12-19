@@ -32,7 +32,8 @@
       "daedalus/aspects-and-registry",
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
-      "daedalus/rule-registry"
+      "daedalus/rule-registry",
+      "C2-2-products-apqc-2-0"
     ]
   },
   "gaps": [],

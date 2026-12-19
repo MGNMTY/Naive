@@ -1,0 +1,47 @@
+{
+  "view": "C2.2",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "Products master records and kind routes (product/bugs and IP assets) live at T8-placed single-owner routes."
+    },
+    {
+      "member": "B8:request",
+      "why": "Cross-function inputs and 2.3.2 market-test validation feedback use B8 requests instead of handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts on bug and ip-asset transitions are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "2.1.3 workflow runs draft ip-asset records inside version-pinned run budgets."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Products processes run within the venture lifecycle phase and follow C1 rules R4 and E4."
+    },
+    {
+      "member": "D11:build",
+      "why": "Products kind contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Products maps APQC level 1 (2.0), level 2 (2.1 to 2.3), and level 3 (12 processes)."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places bug ownership at 2.3 and ip-asset ownership at 2.1."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "ip-asset reuses the shared Register.tla and Acts.tla models in D2."
+    }
+  ],
+  "requests": []
+}
