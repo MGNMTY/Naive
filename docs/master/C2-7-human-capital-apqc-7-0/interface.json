@@ -1,0 +1,47 @@
+{
+  "view": "C2.7",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "Human capital master records live at T8-placed single-owner routes under people/org-units, people/skills, people/training-plans, people/timesheets, and people/schedules."
+    },
+    {
+      "member": "B8:request",
+      "why": "Cross-function boundaries (Finance pay-run, IT service-request and connection, Legal policy/contract/legal-matter/obligation, Capabilities measure) use B8 requests instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts on org-unit, skill, training-plan, timesheet, and shift-schedule transitions are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs draft all five Human capital kinds via schema-checked code acts."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Human capital processes run within the venture lifecycle phase and follow C1 rules R4, R7, R8, and E3."
+    },
+    {
+      "member": "D11:build",
+      "why": "All five kind build contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Human capital maps APQC level 1 (7.0), level 2 (7.1 to 7.8), and level 3 (38 processes)."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places kind owners at 7.1 (org-unit, skill), 7.3 (training-plan), and 7.7 (timesheet, shift-schedule), and settles the E3 survey split."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "Human capital kinds reuse Document.tla, Register.tla, Request.tla, and Acts.tla in D2."
+    }
+  ],
+  "requests": []
+}
