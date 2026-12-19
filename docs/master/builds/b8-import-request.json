@@ -1,0 +1,80 @@
+{
+  "id": "b8-import-request",
+  "realizes": [
+    "B8",
+    "D2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-345"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "request",
+        "model": "docs/master/models/import-request",
+        "design_cfg": "Design.cfg",
+        "bug_cfgs": [
+          "NoDedupe.cfg",
+          "Cycle.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Option.ts",
+      "repos/effect/packages/effect/src/workflow/Activity.ts",
+      "repos/effect/packages/effect/src/Graph.ts",
+      "packages/naive/src/core/effect/router-port.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "NoDedupe.cfg",
+        "case": "two imports of the same missing type write one request, basis lists both",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "Cycle.cfg",
+        "case": "a requirement cycle is refused statically",
+        "test": "packages/naive/src/checks/check-requirements-test.ts"
+      },
+      {
+        "source": "B8 bullet 1",
+        "case": "an import outside the contract is refused statically (already built: contractRule)",
+        "test": "packages/naive/src/functions/metamodel/element-test.ts"
+      },
+      {
+        "source": "D2",
+        "case": "an optional input missing is Option.none, no request",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "T6",
+        "case": "a required input missing fails RecordMissing and raises one request",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "T7",
+        "case": "the door refuses the request write: RecordMissing says why",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "ImportRequest Design.cfg",
+        "case": "OneRequest, RequestsMet",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/import-test.ts",
+      "packages/naive/src/checks/check-requirements-test.ts"
+    ],
+    "skeleton": "3e02c416e3127ca56ba28eeb809104cb12a22b32",
+    "frozen": [
+      "packages/naive/src/engine/program/import-test.ts",
+      "packages/naive/src/checks/check-requirements-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5"
+  }
+}
