@@ -27,7 +27,8 @@
       "daedalus/consumer-readiness",
       "daedalus/driving-ports",
       "daedalus/groundwork-and-who-runs-it",
-      "daedalus/rule-registry"
+      "daedalus/rule-registry",
+      "C2-4-supply-chain-apqc-4-0"
     ]
   },
   "gaps": [
