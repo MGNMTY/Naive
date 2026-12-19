@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "849d6d1708bc633b",
+  "owner": "F-master",
+  "text": "| 6 | open | Duplicate event delivery is handled by `Activity.idempotencyKey`, but idempotent event deduplication for `method-run` transitions is not built |"
+}

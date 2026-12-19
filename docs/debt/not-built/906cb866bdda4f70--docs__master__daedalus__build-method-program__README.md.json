@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "906cb866bdda4f70",
+  "owner": "F-master",
+  "text": "| Maintainability | adding or updating a work instruction changes one versioned file and its manifest hash without touching workflow control flow | work-instruction manifest check and orphan-instruction check (not built) |"
+}

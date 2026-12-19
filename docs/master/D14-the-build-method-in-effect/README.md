@@ -307,6 +307,19 @@ The two design configs hold: TLC holds `PulledNotPushed`, `UnusedIsFlagged`, `Ne
 
 End state: the capability is at `proven`, its rung is derived from facts other parts own, and nothing the kit did to itself moved it there.
 
+## Runtime view: a build method run walks six stages
+
+The full view is [the build method as a program](../daedalus/build-method-program/README.md), and its model is [models/method-run](../daedalus/models/method-run/README.md). One run starts in `ground`, pins the in-force work instruction version and pstack release, routes inquiry questions in code, advances through `sketch`, suspends in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
+
+The design config holds: TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` on method-run/design.cfg in 128 distinct states.
+
+- **Failure: an agent skips person agreement** (method-run/skipagree.cfg breaks `BuildRequiresPersonAgreement` in 5 states). The run jumps from `sketch` directly to `build` with `agreedByPerson = FALSE`. So `build` is reachable only from `agree` via `person-agree` checked by `wellFormedAgreement`.
+- **Failure: an uncontested disputation** (method-run/uncontested.cfg breaks `DisputationRequiresSurvey` in 3 states). A scholastic disputation runs with `surveyPositions = 0`. So the pure code router sends `contested` questions to `standards-survey` unless `surveyPositions >= 2`.
+- **Failure: mid-run instruction drift** (method-run/midrundrift.cfg breaks `PinnedInstructionsImmutable` in 4 states). A newer work instruction enters force while a run is live, and the next step reads the new version instead of the pinned version. So every step resolves its prompt strictly from the hash pinned at `start`.
+- **Failure: builder self-verifies** (method-run/selfverify.cfg breaks `IndependentVerifier` in 8 states). The builder agent approves its own build and enters `ship`. So `verifier-pass` requires `verifier !== builder` in code.
+
+End state: the run reaches `done` on main with person agreement, pinned instructions and an independent verifier, or ends cleanly in `cancelled`.
+
 ## Order of work
 
 From the plan Torian agreed at 01:27Z:
