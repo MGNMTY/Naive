@@ -40,7 +40,6 @@
     "C6": 1,
     "D1": 1,
     "D10": 1,
-    "D11": 1,
     "D12": 1,
     "D13": 1,
     "D2": 1,
@@ -107,7 +106,6 @@
   },
   "b-concepts-bound": {
     "B14": 1,
-    "B15": 1,
     "B16": 1,
     "B17": 1
   },
@@ -118,9 +116,6 @@
     "box-lifecycle/deleteall.cfg": 1,
     "box-lifecycle/keyinpitr.cfg": 1,
     "box-lifecycle/noexport.cfg": 1,
-    "build-spec/BuildSpecNoFreeze.cfg": 1,
-    "build-spec/BuildSpecNoVersion.cfg": 1,
-    "build/cached.cfg": 1,
     "channel-kinds/Consent.cfg": 1,
     "channel-kinds/ConsentBugAgentGrants.cfg": 1,
     "channel-kinds/ConsentBugCheckAtIntentOnly.cfg": 1,
