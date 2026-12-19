@@ -20,7 +20,9 @@
     "preflight-merge-queue",
     "claims-dry-run",
     "view-sections-daedalus",
-    "ci-paths-docs-catalog"
+    "ci-paths-docs-catalog",
+    "repo-urls-readme-cleanup",
+    "daedalus-repository-url"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
