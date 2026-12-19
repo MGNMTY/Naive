@@ -7,7 +7,6 @@
     "A3": 1,
     "A4": 1,
     "A5": 1,
-    "B1": 1,
     "B10": 1,
     "B11": 1,
     "B12": 1,
@@ -59,7 +58,6 @@
     "docs/master/A2-terms/README.md": 2,
     "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/README.md": 3,
     "docs/master/A5-sdks-and-variation-points/README.md": 3,
-    "docs/master/B1-levels-0-to-6/README.md": 1,
     "docs/master/B14-operators/README.md": 1,
     "docs/master/B17-nouns-definitions-and-metrics/README.md": 1,
     "docs/master/D1-the-levels-in-effect/README.md": 1,
@@ -91,7 +89,6 @@
     "packages/naive/test/verification/lint-finance/README.md": 2
   },
   "binding-terms": {
-    "B1": 3,
     "B12": 11,
     "B14": 2,
     "B15": 20,
@@ -252,9 +249,6 @@
     "team-seat/TeamBugRename.cfg": 1,
     "team-seat/TeamSeat.cfg": 1,
     "team-seat/TeamSeatOnly.cfg": 1,
-    "version-pin/vp-nocachekey.cfg": 1,
-    "version-pin/vp-noguard.cfg": 1,
-    "version-pin/vp-nomigration.cfg": 1,
     "webapp/head.cfg": 1,
     "workflow-run/Concurrent.cfg": 1,
     "workflow-run/ConcurrentDurable.cfg": 1,
