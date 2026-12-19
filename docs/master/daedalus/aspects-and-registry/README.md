@@ -12,7 +12,7 @@ Up: [the master design](../../README.md)
 | Evidence | the model README; the arena and architect records in the project folder naive-design/aspects-registry |
 | Encoded as schema | no |
 | Implemented | partly: the six vendor decisions EE-362 to EE-367 are on main. The aspect records, the catalog records, the registry records, reference profiles, the profile-row kind, the coverage check and the vendor lint are not built |
-| Sources | Torian 2026-12-17 04:08Z, 04:13Z, 04:18Z (fold thread); cards 04:38Z and 04:39Z; 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh: reference profiles, narrow scope, backfill first, roadmap place); 08:15Z (the aspects live in Daedalus); 08:27Z (ports for physical systems) |
+| Sources | Torian 2026-12-17 04:08Z, 04:13Z, 04:18Z (fold thread); cards 04:38Z and 04:39Z; 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh: reference profiles, narrow scope, backfill first, roadmap place); 08:15Z (the aspects live in Daedalus); 08:27Z (ports for physical systems); [EE-459](../../../decisions/EE-459.json), [EE-460](../../../decisions/EE-460.json); Torian approved this view's recommendations on 2026-12-19 at 11:32Z, recorded as EE-459 and EE-460 |
 | Fold pass | new 2026-12-17, verified by Torian 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg) |
 | Serves | every design: each names its choice per aspect, or "none" with a reason |
 | Binds | [Decisions](../../B6-decisions/README.md), [Needs, amendments and the membership test](../../B5-needs-amendments-and-the-membership-test/README.md), [The outside](../../A3-the-outside-boundary-roles-system-of-record-capabi/README.md), [Physical realization ports](../physical-realization-ports/README.md) |
@@ -330,6 +330,10 @@ ArchiMate (adopted, with our four aspects as an extension), TOGAF (building bloc
 | EE-396 | The stack register is generated from the profiles; its 26 undecided rows move onto one backfill decision | `check-stack-register.ts` once generated (not built) |
 | EE-397 | Reference profiles, narrow scope and the registry's place in Daedalus | the profile coverage check (not built) |
 | EE-362 to EE-367 | The six backfilled vendor decisions | as each record names |
+| [EE-459](../../../decisions/EE-459.json) | At most one open slot decision per `(system_id, slot_id)`; a second open request returns the existing open decision | `needs-judgment` until the router rule and its model in `Recommendation.tla` are built |
+| [EE-460](../../../decisions/EE-460.json) | A ranking pass re-checks only stale vendor facts whose updated value could flip the top-ranked option | `needs-judgment` until the re-check cost bound is built |
+
+Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #993.
 
 ## Gap table
 
