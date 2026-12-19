@@ -94,7 +94,7 @@ test("growth findings stay on a normal change and drop only under an exemption",
 const SCRIPT = fileURLToPath(new URL("./preflight-baselines.ts", import.meta.url));
 
 /** A temporary repository whose base pins 0.1.0 and holds a 1-entry placement baseline; `edit` changes the head. */
-function runChange(edit: (dir: string, write: (p: string, v: unknown) => void) => void): { status: number; out: string } {
+function runChange(edit: (_dir: string, _write: (_p: string, _v: unknown) => void) => void): { status: number; out: string } {
   const dir = mkdtempSync(join(tmpdir(), "baselines-"));
   const write = (p: string, v: unknown) => { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), JSON.stringify(v, null, 2)); };
   const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, stdio: "pipe" }).toString();
@@ -121,7 +121,7 @@ function runChange(edit: (dir: string, write: (p: string, v: unknown) => void) =
   }
 }
 
-const growPlacement = (_dir: string, write: (p: string, v: unknown) => void) => write("packages/daedalus/src/placement.json", { says: "may only shrink", entries: ["a.ts", "b.ts"] });
+const growPlacement = (_dir: string, write: (_p: string, _v: unknown) => void) => write("packages/daedalus/src/placement.json", { says: "may only shrink", entries: ["a.ts", "b.ts"] });
 
 test("a normal pull request that grows a baseline fails", () => {
   const r = runChange(growPlacement);
