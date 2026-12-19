@@ -1,0 +1,117 @@
+{
+  "says": "Daedalus partition views missing EE-406 sections, seeded 2026-12-19 when the check first read them; may only shrink",
+  "missing": {
+    "daedalus/architecture-standard": [
+      "header",
+      "stakeholders",
+      "context",
+      "black-box",
+      "white-box",
+      "relationships",
+      "runtime",
+      "models",
+      "quality",
+      "standards",
+      "decisions",
+      "gap",
+      "open-work"
+    ],
+    "daedalus/aspects-and-registry": [
+      "context",
+      "black-box",
+      "white-box",
+      "relationships"
+    ],
+    "daedalus/build-method-program": [
+      "header",
+      "stakeholders",
+      "context",
+      "black-box",
+      "white-box",
+      "relationships",
+      "runtime",
+      "models",
+      "quality",
+      "standards",
+      "decisions",
+      "gap",
+      "open-work"
+    ],
+    "daedalus/groundwork-and-who-runs-it": [
+      "header",
+      "stakeholders",
+      "context",
+      "black-box",
+      "white-box",
+      "relationships",
+      "runtime",
+      "models",
+      "quality",
+      "standards",
+      "decisions",
+      "gap"
+    ],
+    "daedalus/interfaces": [
+      "stakeholders",
+      "context",
+      "black-box",
+      "white-box",
+      "relationships",
+      "quality",
+      "standards",
+      "decisions",
+      "gap"
+    ],
+    "daedalus/physical-realization-ports": [
+      "header",
+      "stakeholders",
+      "context",
+      "black-box",
+      "white-box",
+      "relationships",
+      "runtime",
+      "models",
+      "quality",
+      "standards",
+      "decisions",
+      "gap",
+      "open-work"
+    ],
+    "daedalus/purpose-and-context": [
+      "header",
+      "stakeholders",
+      "context",
+      "black-box",
+      "white-box",
+      "relationships",
+      "runtime",
+      "models",
+      "quality",
+      "standards",
+      "decisions",
+      "gap",
+      "open-work"
+    ],
+    "daedalus/standards-coverage": [
+      "context",
+      "black-box",
+      "white-box",
+      "relationships"
+    ],
+    "daedalus/testing-and-releases": [
+      "header",
+      "stakeholders",
+      "context",
+      "black-box",
+      "white-box",
+      "relationships",
+      "runtime",
+      "models",
+      "quality",
+      "standards",
+      "decisions",
+      "gap",
+      "open-work"
+    ]
+  }
+}

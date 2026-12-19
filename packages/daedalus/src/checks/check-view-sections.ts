@@ -14,7 +14,11 @@
 //   - a section holds text when a line under it, before the next heading of its level or above, is neither blank nor
 //     a heading. A heading with nothing under it is a miss marked empty.
 //
-// view-sections.json, beside this file, lists per view id the sections it lacked when the list was written. It may
+// The views are the A to D folders of docs/master/ (readViews) and the Daedalus partition's folders of
+// docs/master/daedalus/ but builds and models, read as `daedalus/<folder>` (readDaedalusViews, since 2026-12-19).
+//
+// view-sections.json, beside this file, lists per view id the sections it lacked when the list was written; the
+// Daedalus views have their own list, view-sections-daedalus.json, under the same rules. It may
 // only shrink: a miss it does not list exits 1, and so does a listed section that is now present, until --fix lowers
 // the list. --fix never adds a miss. A file that cannot be read exits 2.
 //
@@ -35,6 +39,10 @@ import { readViews, root, type View } from "./check-design-docs-baseline.ts";
 import { headerOf } from "./check-view-header.ts";
 
 export const LIST = "packages/daedalus/src/checks/view-sections.json";
+/** The Daedalus partition's own list: its views were invisible to this check until 2026-12-19, so they start their own baseline. */
+export const DAEDALUS_LIST = "packages/daedalus/src/checks/view-sections-daedalus.json";
+/** Folders of docs/master/daedalus/ that hold records or models, not a view. */
+const NOT_VIEWS = new Set(["builds", "models"]);
 
 /** The 13 sections, in order (EE-406). `heading` is the text a view's heading starts with; null is the header table. */
 export const SECTIONS = [
@@ -196,15 +204,15 @@ export function sectionMisses(view: View, resolves?: (ref: string, kind: "link" 
 const listedOf = (listed: Listed, view: string): readonly string[] => listed.missing[view] ?? [];
 
 /** The misses the list does not name, and the list's lines whose section is now present. Pure. */
-export function compareMisses(misses: readonly Miss[], listed: Listed): string[] {
+export function compareMisses(misses: readonly Miss[], listed: Listed, list: string = LIST): string[] {
   const out: string[] = [];
   const have = new Set(misses.map((m) => `${m.view} ${m.section}`));
   for (const m of misses) {
-    if (!listedOf(listed, m.view).includes(m.section)) out.push(`${m.view} ${m.section}: new, not listed in ${LIST}; add the section: ${m.message}`);
+    if (!listedOf(listed, m.view).includes(m.section)) out.push(`${m.view} ${m.section}: new, not listed in ${list}; add the section: ${m.message}`);
   }
   for (const [view, sections] of Object.entries(listed.missing)) {
     for (const section of sections) {
-      if (!have.has(`${view} ${section}`)) out.push(`${view} ${section}: listed in ${LIST} but now present; lower the list (it only shrinks, --fix does it)`);
+      if (!have.has(`${view} ${section}`)) out.push(`${view} ${section}: listed in ${list} but now present; lower the list (it only shrinks, --fix does it)`);
     }
   }
   return out;
@@ -249,10 +257,28 @@ export function bindingRefs(text: string): Array<{ ref: string; kind: "link" | "
 
 const cannot = (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${LIST}: ${describe(e)}`, cause: e });
 
-/** Every view's misses as the repository holds them now, against the list. */
+/** A Daedalus view's id: `daedalus/<folder>`, so it never collides with a Naive view's id. Pure. */
+export const isDaedalusView = (id: string): boolean => id.startsWith("daedalus/");
+
+/** The Daedalus partition's views: every folder of docs/master/daedalus/ with a README.md, but builds and models. */
+export const readDaedalusViews = Effect.fn("readDaedalusViews")(function* () {
+  const fs = yield* VentureFs;
+  const dir = "docs/master/daedalus";
+  const entries = yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot));
+  const views: View[] = [];
+  for (const e of [...entries].filter((e) => e.isDirectory && !NOT_VIEWS.has(e.name)).sort((a, b) => a.name.localeCompare(b.name))) {
+    const file = `${dir}/${e.name}/README.md`;
+    if (!(yield* fs.exists(join(root, file)))) continue;
+    views.push({ id: `daedalus/${e.name}`, folder: `daedalus/${e.name}`, file, text: yield* fs.readText(join(root, file)).pipe(Effect.mapError(cannot)) });
+  }
+  return views;
+});
+
+/** Every view's misses as the repository holds them now, against its list: the Naive views against LIST, Daedalus's against DAEDALUS_LIST. */
 export const checkViewSections = Effect.fn("checkViewSections")(function* () {
-  const views = yield* readViews();
+  const views = [...(yield* readViews()), ...(yield* readDaedalusViews())];
   const listed = (yield* readJson(join(root, LIST)).pipe(Effect.mapError(cannot))) as Listed;
+  const daedalusListed = (yield* readJson(join(root, DAEDALUS_LIST)).pipe(Effect.mapError(cannot))) as Listed;
   const fs = yield* VentureFs;
   const folders = new Map(views.map((v) => [v.id, v.folder] as const));
   const present = new Set<string>();
@@ -266,20 +292,26 @@ export const checkViewSections = Effect.fn("checkViewSections")(function* () {
     const path = bindingPath(v, folders, ref, kind);
     return path !== null && present.has(path);
   }));
-  return { views: views.length, misses, listed, errors: compareMisses(misses, listed) };
+  const naive = misses.filter((m) => !isDaedalusView(m.view));
+  const daedalus = misses.filter((m) => isDaedalusView(m.view));
+  return {
+    views: views.length, misses, listed, daedalusListed,
+    errors: [...compareMisses(naive, listed), ...compareMisses(daedalus, daedalusListed, DAEDALUS_LIST)],
+  };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkViewSections();
     if (process.argv.includes("--fix")) {
-      yield* writeJson(join(root, LIST), lowerList(r.misses, r.listed)).pipe(Effect.mapError(cannot));
-      console.log(`view sections: --fix lowered ${LIST} to what was found; it never adds a miss`);
+      yield* writeJson(join(root, LIST), lowerList(r.misses.filter((m) => !isDaedalusView(m.view)), r.listed)).pipe(Effect.mapError(cannot));
+      yield* writeJson(join(root, DAEDALUS_LIST), lowerList(r.misses.filter((m) => isDaedalusView(m.view)), r.daedalusListed)).pipe(Effect.mapError(cannot));
+      console.log(`view sections: --fix lowered ${LIST} and ${DAEDALUS_LIST} to what was found; it never adds a miss`);
       return;
     }
     if (process.argv.includes("--json")) console.log(JSON.stringify({ views: r.views, misses: r.misses.length, errors: r.errors }, null, 2));
     else {
-      console.log(`view sections: ${r.views} views, ${r.misses.length} sections missing or empty; ${r.errors.length ? "new or stale lines below" : `all listed in ${LIST}`}`);
+      console.log(`view sections: ${r.views} views, ${r.misses.length} sections missing or empty; ${r.errors.length ? "new or stale lines below" : `all listed in ${LIST} and ${DAEDALUS_LIST}`}`);
       for (const e of r.errors) console.log(`  ${e}`);
     }
     process.exitCode = r.errors.length ? 1 : 0;
