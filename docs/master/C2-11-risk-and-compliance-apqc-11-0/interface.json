@@ -1,0 +1,62 @@
+{
+  "view": "C2.11",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "Risk and compliance master records live at T8-placed single-owner routes under legal/policies, legal/policy-exceptions, legal/risks, legal/controls, legal/filings, legal/authority-notices, legal/audits, legal/audit-findings, legal/corrective-actions, legal/legal-holds, <business>/relationships/matters, legal/continuity-plans, legal/exercises, and governance/disclosures."
+    },
+    {
+      "member": "B8:request",
+      "why": "The nine policy-defining processes in six other functions raise B8 requests to policy's single owner at 11.0, and cross-function boundaries (experts, resources, legal-matter, share risk knowledge) use B8 requests instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts across all fourteen Risk and compliance kinds, including disclosure approval, are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs draft Risk and compliance records via schema-checked code acts and run the disclose program."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Risk and compliance processes run within the venture lifecycle phase and follow C1 rules R1, R4, and E4."
+    },
+    {
+      "member": "D11:build",
+      "why": "All fourteen kind build contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Risk and compliance maps APQC level 1 (11.0), level 2 (11.1 to 11.4), and level 3 processes."
+    },
+    {
+      "view": "B2",
+      "rule": "element contract ICOM",
+      "why": "Level 3 Risk and compliance processes author ICOM contracts first, from which levels 1 and 2 are computed."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places kind owners at level 0 (disclosure), 11.0 (policy), 11.1 (risk), 11.2 (control, filing, authority-notice, audit, audit-finding), 11.3 (policy-exception, corrective-action, legal-hold, legal-matter), and 11.4 (continuity-plan, exercise)."
+    },
+    {
+      "view": "B9",
+      "rule": "snapshot rendering and sha256 digesting",
+      "why": "Disclosure renders a clearance-filtered snapshot of compiled documents and verifies its sha256 before logging and delivery."
+    },
+    {
+      "view": "C2.12",
+      "rule": "E4 legal-matter placement",
+      "why": "External relationships authored the legal-matter build contract under E4, and C1 places legal-matter ownership here at 11.3."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "Thirteen Risk and compliance kinds reuse Case.tla, Commitment.tla, Document.tla, Program.tla, Register.tla, Request.tla, Risk.tla, Run.tla, and Acts.tla in D2."
+    }
+  ],
+  "requests": []
+}
