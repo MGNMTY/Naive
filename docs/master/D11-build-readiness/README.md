@@ -46,7 +46,7 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 ### Function
 
 - **Gate 1 to 3 readiness evaluation (the `build` kind):** Check that every realized view is on `main` and verified (gate 1: `unplanned`), every changed code path is covered by a five-step entry whose `delete` verdicts are satisfied (gate 2: `designed`), and every cited decision is `in-force` (gate 3: `passed`); otherwise the build is `ready`.
-- **Exemptions:** Docs-only changes (`isDocsPath`) and dependency-pin-only changes (`package.json`, `package-lock.json`, `tools/repos/`) are exempt from build records. Plan data (JSON under `docs/master/` or `docs/decisions/`) is docs for preflight but runs tests in CI (`isPlanData`). Docs pull requests that edit a view's status lines are not exempt once EE-342's citation resolver is built.
+- **Exemptions:** Docs-only changes (`isDocsPath`, including `isDocsData`: `doc-claims.lock.json`, standards catalog records and docs-check shrink-only lists per EE-461) and dependency-pin-only changes (`package.json`, `package-lock.json`, `tools/repos/`) are exempt from build records. Plan data (JSON under `docs/master/` or `docs/decisions/`, plus `isDocsData`) is docs for preflight but runs tests in CI (`isPlanData`). Docs pull requests that edit a view's status lines are not exempt once EE-342's citation resolver is built.
 - **Build specs (gates 4 to 6):** For open builds handed to outside builders, require a pinned TLA+ model checked by TLC (gate 4), a person-agreed build spec with skeleton commit and frozen test paths (gate 5), and zero builder edits to frozen test files (gate 6).
 - **Build contracts (EE-348):** Every node kind declares its machine table, events, guards, invariants, and error tags in a JSON contract checked by `check-design-docs-contracts.ts`.
 - **Rules that were skills (EE-346):** Mechanical checks (view headers, platform words, binding terms, runtime views, bug paths, model pins, gap tables, not-built ledger, citations, view sections, context budgets) run as deterministic code checks with shrink-only baselines.
@@ -250,6 +250,8 @@ sequenceDiagram
 - **EE-348:** build contracts declaring every node kind.
 - **EE-361:** Daedalus build records under `docs/master/daedalus/builds/`, unique ids across both build folders.
 - **EE-415 to EE-417:** context budgets for living docs and open-build context packs.
+- **EE-461** (Torian, 2026-12-19): `isDocsData` (`doc-claims.lock.json`, standards catalog records and docs-check shrink-only baselines) is docs for preflight (`isDocsPath`) and plan data for CI (`isPlanData`).
+- **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
 
 ## Gap table
 
@@ -272,5 +274,4 @@ sequenceDiagram
 
 - **Require `preflight.yml` and enable `--claims` in CI:** Make `.github/workflows/preflight.yml` required on `main`, enable `--claims` with `--hold` and merge-group handling, add `refs/claims/*` ruleset, auto-delete merged claim refs, and schedule hourly `claims.ts expire`.
 - **Resolve `verified by` and `agreed_by` citations (EE-342):** Verify EE ids against `docs/decisions/` and message ids against the conversation store, and end the docs-only exemption for status-line edits.
-- **Per-harness GitHub App identity and view claims:** Separate agent tokens for real claim authorship, and add `refs/claims/view-<id>` for concurrent spec writers.
-- **Classify `doc-claims.lock.json` and standards catalog JSON in `isDocsPath`:** Update `packages/daedalus/scripts/ci-paths.ts` so pure spec PRs updating pinned doc claims or standard `used_by.views` pass `preflight.ts` without needing a code build record.
+- **Per-harness GitHub App identity and view claims (EE-462):** Separate agent tokens for real claim authorship, and add `refs/claims/view-<id>` for concurrent spec writers.
