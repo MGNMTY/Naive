@@ -40,10 +40,6 @@
       "ISO/IEC 25010",
       "OWASP Top"
     ],
-    "docs/master/B14-operators/README.md": [
-      "ISO/IEC/IEEE 42010",
-      "ISO/IEC/IEEE 15288"
-    ],
     "docs/master/B15-programs/README.md": [
       "ISO/IEC/IEEE 42010",
       "ISO/IEC/IEEE 15288"

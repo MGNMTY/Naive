@@ -2,10 +2,75 @@
   "view": "B14",
   "uses": [
     {
+      "member": "B6:decision",
+      "why": "Decisions are addressed to roles, resolved at decide time, and operator proposals are B6 decisions."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Role configuration (today's permission kind) holds the ceiling of limits and decision rights that holdings narrow."
+    },
+    {
+      "member": "B12:signing-key",
+      "why": "Ending or suspending a holding revokes the holder's session keys and outside worker credentials; step-up requires fresh passkey verification."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Task performers resolve to roles, unanswered person steps share the CEO climb, and program version pinning mirrors template pinning."
+    },
+    {
       "member": "C5:connection",
-      "why": "B14's README cites Role.tla, kept in C5's plugin-setup model folder. C5 publishes only the connection kind, so this edge names C5:connection; it does not say B14 depends on connections."
+      "why": "B14's README cites Role.tla, kept in C5's plugin-setup model folder, and aligns channel provider naming with connection records."
+    },
+    {
+      "member": "D3:reasoning-loop",
+      "why": "The agent runtime reads worker holdings and invokes model adapters through the model port."
+    },
+    {
+      "member": "D4:worker",
+      "why": "Today's separate worker kind folds into B14's holding kind and the durable runtime enforces cascades and climbs."
     }
   ],
-  "off_graph": [],
+  "off_graph": [
+    {
+      "view": "A0",
+      "rule": "Serves architecture drivers FD1, FD3 and FD6.",
+      "why": "Serves architecture drivers FD1, FD3 and FD6."
+    },
+    {
+      "view": "A3",
+      "rule": "Defines the outside mechanism execution port for devices, model providers, harnesses and compute.",
+      "why": "Defines the outside mechanism execution port for devices, model providers, harnesses and compute."
+    },
+    {
+      "view": "A4",
+      "rule": "Resolves bare 'operator' naming by renaming channel operators to 'channel provider'.",
+      "why": "Resolves bare 'operator' naming by renaming channel operators to 'channel provider'."
+    },
+    {
+      "view": "B4",
+      "rule": "Decide steps supply decision classes for template derivation; formula operators were dropped.",
+      "why": "Decide steps supply decision classes for template derivation; formula operators were dropped."
+    },
+    {
+      "view": "B11",
+      "rule": "Meters worker run spend against the holding budget ceiling (cost-entry is not a published kind yet).",
+      "why": "Meters worker run spend against the holding budget ceiling (cost-entry is not a published kind yet)."
+    },
+    {
+      "view": "D1",
+      "rule": "Binds the holding and person-pointer node kinds onto the Effect graph.",
+      "why": "Binds the holding and person-pointer node kinds onto the Effect graph."
+    },
+    {
+      "view": "D2",
+      "rule": "Binds record type modules and derived reads for operators.",
+      "why": "Binds record type modules and derived reads for operators."
+    },
+    {
+      "view": "D9",
+      "rule": "Resolves bare 'operator' naming by renaming deployment operators to 'the Naive platform's on-call staff'.",
+      "why": "Resolves bare 'operator' naming by renaming deployment operators to 'the Naive platform's on-call staff'."
+    }
+  ],
   "requests": []
 }
