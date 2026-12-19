@@ -85,7 +85,7 @@ Every part built today is in the information tier. The physical tier is reached 
 Each is owned by roadmap item `daedalus-part` unless it says otherwise.
 1. [The build method in Effect](../D14-the-build-method-in-effect/README.md), gap 10, says two views declaring one module fail the placement check. [`packages/daedalus/README.md`](../../../packages/daedalus/README.md) says they are not refused, and the code matches the README.
 2. [The IT view](../C2-8-it-apqc-8-0/README.md) section 10 opens with the words `Not built`, while most of 10.1 and the view-sections check of 10.2 are built.
-3. `packages/daedalus/package.json` names the repository tchjhnsn/naive. It moved to MGNMTY/Naive.
+3. Fixed: `packages/daedalus/package.json` named the repository tchjhnsn/naive, and now names MGNMTY/Naive, where the repository moved.
 4. `packages/daedalus/module.json` realizes the build method in Effect view and the IT view. After the move it realizes the Daedalus views.
 5. The Build readiness and Roadmap state headers say they move to the IT view. They move here instead.
 6. [EE-368](../../decisions/EE-368.json) says our CI runs the last released kit, never the branch under test. Every job now reads the pin, and the pinned 0.1.0 kit predates the placement, deletions and canary checks as they stand, so all three still run from the branch and each run says why ([testing and releases](testing-and-releases/README.md)). The pin upgrade to 0.2.0, its own pull request, moves them over.
