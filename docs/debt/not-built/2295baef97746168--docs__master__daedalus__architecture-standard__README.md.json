@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/architecture-standard/README.md",
+  "anchor": "2295baef97746168",
+  "owner": "F-master",
+  "text": "| Encoded as schema | partial: the 13 sections, 8 aspects, white-box bindings, header rows, and kind contracts are encoded in checks; the configuration item record and variability section are not built |"
+}

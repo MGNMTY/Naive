@@ -26,7 +26,8 @@
       "daedalus/testing-and-releases",
       "daedalus/driving-ports",
       "daedalus/physical-realization-ports",
-      "daedalus/purpose-and-context"
+      "daedalus/purpose-and-context",
+      "daedalus/architecture-standard"
     ]
   },
   "gaps": [],
