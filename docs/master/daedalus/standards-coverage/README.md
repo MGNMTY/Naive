@@ -14,7 +14,7 @@ Naive holds APQC's framework to one rule: every element has exactly one home, an
 | Evidence | [model](./model/Coverage.tla), [chart](./model/chart.mmd), tests `packages/daedalus/src/standard/coverage-test.ts`, `packages/daedalus/src/citations-test.ts`, `packages/naive/src/terms/standards/cited-references-test.ts` |
 | Encoded as schema | no |
 | Implemented | partly: catalog records, the cited-references test, the citation check, the 15288 process index and the coverage check are built; the 42010 concept index and the element-coverage node kind are not built |
-| Sources | Daedalus standards design, 2026-12-17 ([EE-403](../../../decisions/EE-403.json)) |
+| Sources | Daedalus standards design, 2026-12-17 ([EE-403](../../../decisions/EE-403.json)), [EE-337](../../../decisions/EE-337.json), [EE-392](../../../decisions/EE-392.json), [EE-457](../../../decisions/EE-457.json), [EE-458](../../../decisions/EE-458.json); Torian approved this view's recommendations on 2026-12-19 at 11:32Z, recorded as EE-457 and EE-458 |
 | Serves | Every Daedalus and Naive design view that cites an outside standard or reference, and every release claiming tailored conformance to [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) |
 | Binds | [The architecture standard](../architecture-standard/README.md), [Aspects and registry](../aspects-and-registry/README.md), [Purpose and context](../purpose-and-context/README.md), [Build readiness](../../D11-build-readiness/README.md) |
 
@@ -256,9 +256,15 @@ Failure path (from [skipread.cfg](./model/skipread.cfg)): if sign-off does not w
 
 ## Decisions
 
-- [EE-403](../../../decisions/EE-403.json): the 15288 backbone, 42010 metamodel index, tailored conformance, citation by `ref:<id>`, and deferring paid standard texts until the company has capital.
-- [EE-337](../../../decisions/EE-337.json): the APQC element-coverage rule that this view mirrors for Daedalus's own standards.
-- [EE-392](../../../decisions/EE-392.json): Daedalus owns the standard for a complete architecture, so coverage indexes live in `packages/daedalus/src/standard/coverage/`.
+| Decision | What it settles for this view | Enforcer |
+|---|---|---|
+| [EE-403](../../../decisions/EE-403.json) | The 15288 backbone, 42010 metamodel index, tailored conformance, citation by `ref:<id>`, and deferring paid standard texts until the company has capital | `packages/daedalus/src/citations.ts` |
+| [EE-337](../../../decisions/EE-337.json) | The APQC element-coverage rule that this view mirrors for Daedalus's own standards | `packages/naive/src/checks/check-pcf-elements.ts` |
+| [EE-392](../../../decisions/EE-392.json) | Daedalus owns the standard for a complete architecture, so coverage indexes live in `packages/daedalus/src/standard/coverage/` | `needs-judgment` |
+| [EE-457](../../../decisions/EE-457.json) | Changing a coverage index's standard edition resets every element's `text` to `not-held` and clears `signed_off` until a person checks the new edition | `needs-judgment` until the edition-bump invalidation is built |
+| [EE-458](../../../decisions/EE-458.json) | A standard element removed or split across editions stays append-only as `retired` with a `superseded_by` link, never deleted | `needs-judgment` until the `element-coverage` node kind is built |
+
+Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #992.
 
 ## Gap table
 
