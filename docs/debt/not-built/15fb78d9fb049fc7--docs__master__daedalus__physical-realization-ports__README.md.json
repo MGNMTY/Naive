@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "15fb78d9fb049fc7",
+  "owner": "F-master",
+  "text": "Today the repository holds seven standard catalog JSON records in `packages/naive/src/terms/standards/` (`iso-10303.json`, `reqif.json`, `sysml-v2.json`, `fmi.json`, `iec-62264.json`, `iec-62541.json`, `iec-63278-1.json`) and the roadmap item `docs/master/roadmap/items/physical-realization-ports.json`; the port modules and adapter `Layer` implementations are not built. Binding: `packages/naive/src/terms/standards/iso-10303.json`, `packages/naive/src/terms/standards/sysml-v2.json`, `docs/master/roadmap/items/physical-realization-ports.json`, `tools/repos/effect/packages/effect/src/Layer.ts`."
+}

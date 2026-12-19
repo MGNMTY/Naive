@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "7f2850aa74490f08",
+  "owner": "F-master",
+  "text": "Each of the eight driven ports will be modeled as one Effect `Context.Tag` interface in `packages/daedalus/src/ports/physical/` (not built) with typed request/response `Schema` definitions derived from its open standard, so callers depend only on the Tag and never on a vendor module. Binding: `tools/repos/effect/packages/effect/src/Context.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`."
+}
