@@ -14,8 +14,8 @@ Daedalus is the general architecture framework and build kit used to design, ver
 | Evidence | [Extension.tla](../models/extension/Extension.tla), [Inherit.tla](../models/inherit/Inherit.tla), [Consumer.tla](../models/consumer/Consumer.tla), [`company/daedalus.json`](../../../../company/daedalus.json), [`packages/daedalus/src/extension.ts`](../../../../packages/daedalus/src/extension.ts) |
 | Encoded as schema | yes (`Pin` in [`release.ts`](../../../../packages/daedalus/src/testing/release.ts), `DAEDALUS` via `Extension.make` in [`extension.ts`](../../../../packages/daedalus/src/extension.ts)) |
 | Implemented | mostly built (`company/daedalus.json`, `packages/daedalus/src/extension.ts`, `packages/daedalus/scripts/check-extensions.ts`, `packages/daedalus/src/placement.ts`). Per-PR bootstrapping from a `>=0.3.0` tag and external repository package publishing are not built |
-| Sources | [EE-353](../../../decisions/EE-353.json), [EE-358](../../../decisions/EE-358.json), [EE-359](../../../decisions/EE-359.json), [EE-361](../../../decisions/EE-361.json), [EE-368](../../../decisions/EE-368.json), [EE-392](../../../decisions/EE-392.json), [EE-406](../../../decisions/EE-406.json), [EE-420](../../../decisions/EE-420.json) |
-| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; pending Torian's review |
+| Sources | [EE-353](../../../decisions/EE-353.json), [EE-358](../../../decisions/EE-358.json), [EE-359](../../../decisions/EE-359.json), [EE-361](../../../decisions/EE-361.json), [EE-368](../../../decisions/EE-368.json), [EE-392](../../../decisions/EE-392.json), [EE-406](../../../decisions/EE-406.json), [EE-420](../../../decisions/EE-420.json), [EE-451](../../../decisions/EE-451.json), [EE-452](../../../decisions/EE-452.json) |
+| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-451 and EE-452 |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
@@ -215,6 +215,10 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 | [EE-368](../../../decisions/EE-368.json) | Each repository pins a released Daedalus in `company/daedalus.json` and upgrades in its own PR; the prior release checks Daedalus itself | `company/daedalus.json`, `packages/daedalus/src/testing/kit.ts` |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus is a general architecture framework plus build kit, never called "[information engineering](ref:martin-1989-information-engineering)" | `docs/master/daedalus/README.md` |
 | [EE-420](../../../decisions/EE-420.json) | The build kit registers `DAEDALUS` with the core's `Bundled` port at the composition root; core never imports kit | `packages/daedalus/scripts/check-extensions.ts` |
+| [EE-451](../../../decisions/EE-451.json) | Per-PR bootstrapping is enforced from pinned release tags: once `company/daedalus.json` is upgraded to a `>=0.3.0` release in its own upgrade PR, CI rejects any check fallback to the branch under test unless the check's `since` version is strictly newer than the pin | `needs-judgment` until the `>=0.3.0` pin and the strict bootstrap provenance gate are built |
+| [EE-452](../../../decisions/EE-452.json) | Internal repositories keep pinning Daedalus through git tag worktrees (`daedalus-v<version>`); publishing `packages/daedalus` to a public registry waits until a first external repository is named as a consumer, and [EE-449](../../../decisions/EE-449.json) sets how that publish then happens | `needs-judgment` until the published package workflow is built |
+
+Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #989.
 
 ## Gap table
 

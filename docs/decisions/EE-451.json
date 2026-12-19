@@ -1,0 +1,24 @@
+{
+  "id": "EE-451",
+  "date": "2026-12-19",
+  "decision": "Per-PR bootstrapping of Daedalus is enforced from pinned release tags. A Daedalus release of 0.3.0 or later that carries the kit pin fix is cut, and company/daedalus.json is upgraded to it in its own upgrade pull request. Once the pin is at 0.3.0 or later, CI rejects any check fallback to the branch under test unless the check's since version is strictly newer than the pinned release, so no branch check can approve its own change on a pull request. The release cut, the pin upgrade and the strict bootstrap provenance gate are not built.",
+  "why": "EE-368 has the prior release check Daedalus itself, but today only the scheduled health run does so; per-PR checks fall back to the branch because company/daedalus.json is still at 0.1.0, which leaves a window where a changed check approves its own change. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), and again chose the recommendations on 2026-12-19 (chat message t1072u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-368",
+    "EE-371"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/purpose-and-context/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A per-PR check on Daedalus's own repository that falls back to the branch under test after company/daedalus.json is pinned at 0.3.0 or later, when the check's since version is not strictly newer than the pin. The strict bootstrap provenance gate in kit.ts and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

@@ -47,21 +47,6 @@
       "decisions",
       "gap",
       "open-work"
-    ],
-    "daedalus/purpose-and-context": [
-      "header",
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "runtime",
-      "models",
-      "quality",
-      "standards",
-      "decisions",
-      "gap",
-      "open-work"
     ]
   }
 }
