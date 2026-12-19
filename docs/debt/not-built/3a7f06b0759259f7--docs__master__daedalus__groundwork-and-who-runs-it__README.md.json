@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+  "anchor": "3a7f06b0759259f7",
+  "owner": "F-master",
+  "text": "1. **Executable build method program (`daedalus-method-program`).** The program that performs these processes and holds their order is not built; today checks run as scripts and agents follow prose ([the build method as a program](../build-method-program/README.md), roadmap item `daedalus-method-program`)."
+}
