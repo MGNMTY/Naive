@@ -92,7 +92,7 @@
   },
   "binding-terms": {
     "B1": 3,
-    "B12": 11,
+    "B12": 1,
     "B14": 2,
     "B15": 20,
     "B16": 7,
@@ -180,9 +180,6 @@
     "hosted-worker/Fixed.cfg": 1,
     "hosted-worker/Resume.cfg": 1,
     "hosted-worker/Worker.cfg": 1,
-    "identity/NoKeepLast.cfg": 1,
-    "identity/NoLock.cfg": 1,
-    "identity/NoRootGuard.cfg": 1,
     "keys/OneKey.cfg": 1,
     "keys/OpenEnrol.cfg": 1,
     "keys/Stale.cfg": 1,
