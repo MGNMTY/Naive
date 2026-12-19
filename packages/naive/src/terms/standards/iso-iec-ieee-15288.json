@@ -34,7 +34,8 @@
       "daedalus/purpose-and-context",
       "daedalus/rule-registry",
       "daedalus/standards-coverage",
-      "daedalus/testing-and-releases"
+      "daedalus/testing-and-releases",
+      "daedalus/interfaces"
     ]
   },
   "gaps": [
