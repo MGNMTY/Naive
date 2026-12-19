@@ -1,8 +1,69 @@
 {
   "view": "B7",
-  "uses": [],
-  "off_graph": [],
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Level hierarchy (process groups, functions, venture) and schema version pinning."
+    },
+    {
+      "member": "B8:request",
+      "why": "Missing-record requests name only a record type so owner migrations re-resolve them at the door."
+    },
+    {
+      "member": "B9:document",
+      "why": "Process-group master documents render master records and snapshot views leaving the box."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Door admission checks, once-only act ids, decision rights, and mirrored observation admission."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Program version pinning, person waits for held drafts, and retire acts for removed sections."
+    },
+    {
+      "member": "C1:start",
+      "why": "Rule R3 ensuring every record type has a declared writer that can run from nothing."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B3",
+      "rule": "theorems T5 and T8 and owner-change reporting (R4)",
+      "why": "Owner computation and owner-change reporting are theorems and build checks, not yet encoded as a kind."
+    },
+    {
+      "view": "B4",
+      "rule": "derived record on-read computation and snapshot rule",
+      "why": "Derived record types are computed on read and only snapshots leave the box."
+    },
+    {
+      "view": "B11",
+      "rule": "run cost and time bounds",
+      "why": "Bounded run cost and time are enforced by B11 rather than per section write."
+    },
+    {
+      "view": "B18",
+      "rule": "pre-box business folder layout",
+      "why": "Business folders share the same function and master-record layout before upload."
+    },
+    {
+      "view": "D2",
+      "rule": "Effect module realization of record types",
+      "why": "Platform-specific binding for record type modules lives in D2."
+    },
+    {
+      "view": "D4",
+      "rule": "durable DoorEntity once-only admission",
+      "why": "Once-only timeline admission is realized by D4's durable door entity."
+    }
+  ],
   "requests": [
-    { "id": "R1", "raised_by": "A1", "asks": "An of-record or mirrored role on every record type, and the reconciliation item a person settles when a mirrored record disagrees with its outside source (EE-390).", "status": "requested" }
+    {
+      "id": "R1",
+      "raised_by": "A1",
+      "asks": "An of-record or mirrored role on every record type, and the reconciliation item a person settles when a mirrored record disagrees with its outside source (EE-390).",
+      "status": "requested"
+    }
   ]
 }
