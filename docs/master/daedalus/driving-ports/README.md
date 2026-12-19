@@ -2,13 +2,13 @@
 
 Up: [Daedalus's part of the master design](../README.md)
 
-Daedalus is reached today only by naming a file: one entry point per check, nine of them. This view designs three driving ports onto the same kit, so that a person at a terminal, a building agent and another program reach the same capabilities. Nothing here is built. Torian verified the design on 2026-12-17 at 22:05Z with one change: the inward ports are **driving ports** and the outward ones are **driven ports**, the standard hexagonal terms, never "doors" ([EE-423](../../../decisions/EE-423.json)). The outward half is [physical realization ports](../physical-realization-ports/README.md).
+Daedalus is reached today only by naming a file: one entry point per check. This view designs three driving ports onto the same kit, so a person at a terminal, a building agent and another program reach the same capabilities. Nothing here is built. Torian verified the design on 2026-12-17 at 22:05Z with one change: inward ports are **driving ports**, outward ones **driven ports**, the hexagonal terms, never "doors" ([EE-423](../../../decisions/EE-423.json)). The outward half is [physical realization ports](../physical-realization-ports/README.md).
 
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Interface, an instance of [the Interfaces standard](../interfaces/README.md) |
 | Layer (MOF) | M2 for the capability table, M1 for the three bindings |
-| Platform (MDA, relative) | The capability table and the resource model are independent of the Effect platform and of Node. The three bindings are the Effect and Node binding |
+| Platform (MDA, relative) | The capability table and resource model are independent of the Effect platform and Node. The three bindings are the Effect and Node binding |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
 | Verification method | analysis: [check-run](../models/check-run/README.md) and [port-contract](../models/port-contract/README.md), TLC 1.7.4, ten configs; inspection by Torian 2026-12-17 22:05Z |
 | Evidence | [CheckRun.tla](../models/check-run/CheckRun.tla), [PortContract.tla](../models/port-contract/PortContract.tla), and the state counts in the Models section |
@@ -22,13 +22,13 @@ Daedalus is reached today only by naming a file: one entry point per check, nine
 
 | Stakeholder | Concern | Where it is answered |
 |---|---|---|
-| Torian, at a terminal | One command for every check, and the one write stays his | the second runtime view |
-| A building agent | Discovering what the kit can do without being told a file path, and running a check that takes minutes | [EE-425](../../../decisions/EE-425.json) |
+| Torian, at a terminal | One command for every check, and the `person` writes stay his | the second runtime view |
+| A building agent | Discovering what the kit can do without a file path, and running a check that takes minutes | [EE-425](../../../decisions/EE-425.json) |
 | The verifier agent | The same checks on a head it did not write, with a verdict that names the commit it read | `VerdictPinned` |
 | A repository that pins the kit | Asking the kit about itself at the release it pinned, not at the branch under test | `PinnedStillAnswered` |
 | Whoever builds this | A surface that adds no capability to the kit | the rule below |
 
-One rule stands above them: **no port adds a capability the kit does not already have.** A port that needs new logic inside a check is a change to that check, in its own pull request.
+One rule stands above them: **no port adds a capability the kit does not already have.** A port needing new logic inside a check is a change to that check, in its own pull request.
 
 ## Context
 
@@ -71,16 +71,16 @@ flowchart TB
   REL -. "which version the ports serve" .-> CAT
 ```
 
-Git is the one event stream, and every state a port serves is derived from it. GitHub is reached only by the health run, and TLC only by the canary.
-**Not a dependency.** Naive's own command line, server and HTTP interface are siblings. They are the conventions to follow and must never be imported: Naive's three surfaces pass through one router that enforces schema, gate, reach and provenance over a record store, and Daedalus has no record store. Confusing the two is the largest risk here, so the authority face says plainly what stands in place of the gate.
+Git is the one event stream, and every state a port serves derives from it. GitHub is reached only by the health run, and TLC only by the canary.
+**Not a dependency.** Naive's own command line, server and HTTP interface are siblings. They are conventions to follow and must never be imported: Naive's three surfaces pass through one router that enforces schema, gate, reach and provenance over a record store, and Daedalus has no record store. Confusing the two is the largest risk here, so the authority face says what stands in place of the gate.
 
 ## Black box
 
-One provided and one required face per aspect, purpose first. The last column names the white-box entry that realizes each provided face.
+One provided and one required face per aspect, purpose first. The last column names the white-box entry realizing each provided face.
 
 | Aspect | Provided | Required | Realized by |
 |---|---|---|---|
-| Purpose | **None.** A goal belongs to the consumer, and the kit's own purpose is held in [purpose and context](../purpose-and-context/README.md). A port with an opinion about the work it checks would break the rule that only a person decides | **None**, for the same reason: no port reads a goal to decide anything, and every verdict is arithmetic over the repository | nothing: the empty face is itself the claim |
+| Purpose | **None.** A goal belongs to the consumer, and the kit's own purpose is held in [purpose and context](../purpose-and-context/README.md). A port with an opinion about the work it checks would break the rule that only a person decides | **None**, for the same reason: no port reads a goal to decide, and every verdict is arithmetic over the repository | nothing: the empty face is itself the claim |
 | Function | A **verdict** per check (`pass`, `fail` with each finding, or `cannot-run`), a **plan** of every module short of built, a **graph answer** for the nodes a query names, a **contract** as an OpenAPI document and as a tool list, and a **coverage report** of the corpus gaps | A checkout and a commit id; the module manifests and the three check lists; the corpus and its baseline; the build records a deletions check reads | the capability table and the kit service, both not built |
 | Authority | Every capability carries an actor, `anyone` or `person`. Exactly one is `person`: lowering a shrink-only list. The server and the HTTP bindings do not render a `person` capability at all, so an agent cannot reach it, be refused it, or argue about it | **None from Naive.** With no record store there is no gate, no reach rule and no provenance line. The authority is the file system's and git's: a write needs a writable checkout and a merge needs a person | the table's actor column, not built; the rule is `OnlyPersonWrites` |
 | Behavior | The **run** states `queued`, `running`, `passed`, `failed`, `cannot-run` and `cancelled`, the last four terminal, with the events ask, start, finish, cancel and, for the command line alone, fix. A run is the ports' only stateful thing | The four derived kinds' states, which a port renders and never invents: module, view, check and standard | the run kind, not built ([EE-426](../../../decisions/EE-426.json)) |
@@ -101,11 +101,11 @@ From the [SysML v2](ref:sysml-v2) API and Services, whose REST binding names Pro
 | Roots, Query | The root's top-level modules and the view index; which modules realize a view, which checks a decision requires | read |
 | **No counterpart** | **A run**: one execution of one check against one commit | write, as a job |
 
-That last row is the one departure. The precedent's writes create model data, and Daedalus has none to create: every element is derived from git on each read. The only thing a caller asks the kit to do is run a check, and a check run is a job, so it is served as one, answered with an acceptance and a location, and over the Model Context Protocol as a task.
+That last row is the one departure. The precedent's writes create model data, and Daedalus has none: every element is derived from git on each read. A caller only asks the kit to run a check, and a check run is a job, served as one: answered with an acceptance and a location, and as a task over the Model Context Protocol.
 
 ### Rules
 
-Not a ninth aspect. Each constrains faces above and is listed once so a consumer can pin it.
+Not a ninth aspect. Each constrains faces above and is listed once for a consumer to pin.
 
 | Rule | Constrains | Checked by |
 |---|---|---|
@@ -173,28 +173,28 @@ flowchart TB
 | Aspect | How the face is met | Binding |
 |---|---|---|
 | Purpose | Nothing realizes it. The table carries no goal field, so a port cannot publish one even by accident | none: the face is empty by design, and an empty face needs no code |
-| Function | One table entry per capability, with its id, resource, summary, input and output schema and three flags, and one service with one reusable effect per entry. A capability is added once and all three bindings gain it | inputs and outputs are Effect schemas, `repos/effect/packages/effect/src/schema/Schema.ts`; verdicts come from the checks in [`placement.ts`](../../../../packages/daedalus/src/placement.ts) |
-| Authority | Two flags, not one. `writes` says the capability changes files, so the HTTP binding would need a verb other than a read; `actor` says who may ask, so the two bindings over the wire drop the entry. The tool renderer drops every `person` capability, which makes `WriteNeverOverTheWire` true by absence and not by a guard | the write it guards is [the `--fix` write in placement.ts](../../../../packages/daedalus/src/placement.ts#L191-L194), which lowers a shrink-only list and never adds a line |
+| Function | One table entry per capability (id, resource, summary, input and output schema, three flags), and one service with one reusable effect per entry. A capability is added once and all three bindings gain it | inputs and outputs are Effect schemas, `repos/effect/packages/effect/src/schema/Schema.ts`; verdicts come from the checks in [`placement.ts`](../../../../packages/daedalus/src/placement.ts) |
+| Authority | Two flags, not one. `writes` says the capability changes files, so HTTP would need a non-read verb; `actor` says who may ask, so the two bindings over the wire drop the entry. The tool renderer drops every `person` capability, making `WriteNeverOverTheWire` true by absence, not by a guard | the write it guards is [the `--fix` write in placement.ts](../../../../packages/daedalus/src/placement.ts#L191-L194), which lowers a shrink-only list and never adds a line |
 | Behavior | A run's handle is written through the file service before the answer that carries it is sent, which makes `HandleDurable` true, and `byKey` returns the run a key already made, which makes `OneRunPerKey` true | the states a port renders are the derived kinds in [`kinds.ts`](../../../../packages/daedalus/src/kinds.ts); the run's own six states are not built |
-| Structure | Routes and tools are rendered from the table by two pure functions, so a test breaks each rule on a copy of it with no file system. The committed contract is regenerated and compared by a check, the pattern the authority map already uses | the renderers would be written on `repos/effect/packages/effect/src/http-api/HttpApi.ts` and `repos/effect/packages/effect/src/cli/Command.ts` ([EE-424](../../../decisions/EE-424.json)) |
+| Structure | Two pure functions render routes and tools from the table, so a test breaks each rule on a copy with no file system. A check regenerates and compares the contract, the pattern the authority map uses | the renderers would be written on `repos/effect/packages/effect/src/http-api/HttpApi.ts` and `repos/effect/packages/effect/src/cli/Command.ts` ([EE-424](../../../decisions/EE-424.json)) |
 | Derivation | Nothing is stored about an element: the kit walks git's file list at the commit the run pinned and calls the kinds' derive rules | [`architectureGraph` in graph.ts](../../../../packages/daedalus/src/graph.ts#L25-L29) builds the graph from the views and the placed modules, pure and deterministic |
-| Effects | Effects run at the three entry points and nowhere below. Errors are tagged and come from the shared set, never thrown, and processes start through the process service so a test runs on a fake | [`errors.ts`](../../../../packages/naive/src/core/effect/errors.ts) for the five failures, [`fs.ts`](../../../../packages/naive/src/core/effect/fs.ts) for every file and [`process.ts`](../../../../packages/naive/src/core/effect/process.ts) for git, java and gh |
+| Effects | Effects run at the three entry points and nowhere below. Errors are tagged, from the shared set, never thrown, and processes start through the process service so a test runs on a fake | [`errors.ts`](../../../../packages/naive/src/core/effect/errors.ts) for the five failures, [`fs.ts`](../../../../packages/naive/src/core/effect/fs.ts) for every file and [`process.ts`](../../../../packages/naive/src/core/effect/process.ts) for git, java and gh |
 | Observation | One span per capability call, opened by the kit service and not by the bindings, so all three ports are observed alike | [`tracer.ts`](../../../../packages/naive/src/core/effect/tracer.ts), with a run's times read through [`clock.ts`](../../../../packages/naive/src/platform/clock.ts) |
 
 ### The command line
 
 ```sh
-daedalus check <placement|deletions|root|canary> [--root <dir>] [--at <commit>] [--json] [--fix]
+daedalus check <id> [--root <dir>] [--at <commit>] [--json] [--fix]
 daedalus plan | contract [--check] | runs <list|show|cancel> [<run id>]
-daedalus elements | element <id> | relationships <id> | query <kind> <argument>
+daedalus inherits <id> | elements | element <id> | relationships <id> | query <kind> <argument>
 daedalus serve [--port 4340] [--mcp] | mcp | health [--repo <owner/name>] | due --event <event>
 ```
 
-None is built. The name flag on a fix is optional and names a person for the terminal's own message; the record of who lowered a list is the git author of the commit that carries the line, which a verifier already reads ([EE-427](../../../decisions/EE-427.json)).
+None is built. `<id>` is any check the pinned release declares, dispatched from `src/standard/rules.json` (EE-436) and `corpus/checks.json`: `config-manifest`, `generated-blocks`, `docs-claims`, `context-budgets`, `view-interfaces`, `placement`, `deletions`, `root`, `canary`, `preflight`. `daedalus inherits` is reserved (EE-375). The `person` writes, command line only: lowering a shrink-only list, regenerating marker-bounded blocks (`generate-blocks`), promoting a rule ([rule registry](../rule-registry/README.md)), signing off a standard ([standards coverage](../standards-coverage/README.md)). The optional name flag on a fix names a person for the terminal message; the git author of the commit carrying the line records who lowered it, which a verifier already reads ([EE-427](../../../decisions/EE-427.json)).
 
 ### Variability, and the gray box value per face
 
-Three variability points and no others: the checkout a process serves, the commit each read is as of, and whether the health run writes GitHub issues. Everything else is fixed by the pinned release, so the rule set, the shrink-only lists and the table move only when the pin moves.
+Three variability points and no others: the checkout a process serves, the commit each read is as of, and whether the health run writes GitHub issues. Everything else is fixed by the pinned release, so the rule set, shrink-only lists and table move only when the pin moves.
 
 The gray box value is a property of the verify edge and not a view of its own, so each provided face carries one. Function, authority, behavior and structure are black box: a verdict, a plan, a contract and every run state are observable at the port, and a `person` capability's absence is observable in the tool list. The run key and idempotency are gray box: two asks returning one run is observable, the key's hash inputs are not, and a consumer that needed to compute the key would show that face incomplete and promote the recipe into the contract. Spans are white box, proven by a test against the tracer.
 
@@ -209,7 +209,7 @@ The gray box value is a property of the verify edge and not a view of its own, s
 | derive | the nine rules | the inherited requirements of the views above, read by hand because the inherits command is not built |
 | counterpart | the driving ports here | [physical realization ports](../physical-realization-ports/README.md), the driven ports |
 
-No `uses` edge is declared in an `interface.json`, because the view interface check reads only the views whose folder is named by an id, and this view sits in the Daedalus partition.
+No `uses` edge is declared in an `interface.json`, because the view interface check reads only views whose folder is named by an id, and this view sits in the Daedalus partition.
 
 ## Runtime view
 
@@ -217,7 +217,7 @@ Three flows. Each step names the graph node it touches and its state. The run no
 
 ### An agent runs the placement check over the Model Context Protocol
 
-Trigger: a building agent has moved a module and wants to know whether the placement check still passes. People: none, until a finding needs one.
+Trigger: a building agent has moved a module and wants to know if the placement check still passes. People: none, until a finding needs one.
 
 ```mermaid
 sequenceDiagram
@@ -239,21 +239,21 @@ sequenceDiagram
   M-->>A: completed, fail, one finding, at commit c0
 ```
 
-**Failure path, from `check-run/nopin.cfg`.** Between the start and the walk a pull request merges and the head moves from c0 to c1. Without the pin the binding writes the verdict against c1, and the agent is told c1 passes placement when nothing read c1. The design refuses it: `at` is fixed when the run is created and the walk reads `at`, so a caller who wants c1 asks for a second run with its own key.
+**Failure path, from `check-run/nopin.cfg`.** Between start and walk a pull request merges and the head moves from c0 to c1. Without the pin the binding writes the verdict against c1, and the agent is told c1 passes placement when nothing read c1. The design refuses it: `at` is fixed when the run is created and the walk reads `at`, so a caller who wants c1 asks for a second run with its own key.
 
 **End state:** the run is failed with its verdict at c0, the check reads failing, the module reads orphan, and no file in the repository changed.
 
 ### A person lowers a shrink-only list
 
-Trigger: the placement check fails on a module a person has decided stays put. People: Torian, at a terminal.
+Trigger: the placement check fails because a listed module no longer fails, so its line must go. People: Torian, at a terminal.
 
-1. `daedalus check placement --at c0`. The run goes from queued to running with `at` fixed at c0, the module derives as misplaced, and the run finishes failed with its verdict at c0. The terminal prints the finding and the line that would be added.
-2. `daedalus check placement --fix`. The one write adds that line to the check's list. The module is still misplaced, and the list now names it as known.
+1. `daedalus check placement --at c0`. The run goes from queued to running with `at` fixed at c0, the listed module no longer fails, and it finishes failed with its verdict at c0. The terminal prints the finding and the line to drop.
+2. `daedalus check placement --fix`. The one write drops that resolved line from the check's shrink-only list and never adds a misplaced module.
 3. `daedalus check placement --at c0` again. A second run, a second key, and it passes. The check reads required.
 
-**Failure path, from `check-run/agentfix.cfg` and `port-contract/writeoverwire.cfg`.** Had the write been rendered as a tool, the agent of the first flow would reach it: the table holds the capability, the server offers it, and an agent silently adds its own module to the list, which is the exact inversion of the list's purpose. The design refuses it by absence, not by a guard, so there is no tool to call and no refusal to argue with. The commit that carries the lowered line names its author, and that is the record.
+**Failure path, from `check-run/agentfix.cfg` and `port-contract/writeoverwire.cfg`.** Had the write been rendered as a tool, the agent of the first flow would reach it, and an agent silently drops lines from the list, a person's act alone. The design refuses it by absence, not by a guard: there is no tool to call and no refusal to argue with. The commit that carries the lowered line names its author, and that is the record.
 
-**End state:** the list has one more line, named by a person, and the check is required again.
+**End state:** the list has one line fewer, lowered by a person, and the check is required again.
 
 ### A consumer repository reads the graph at its pinned release
 
@@ -261,19 +261,19 @@ Trigger: a repository that pins Daedalus asks which modules realize one of its v
 
 1. It reads the contract document at the version its pin names.
 2. It asks the query resource which modules realize that view, as of the commit it names. The view reads verified, each module it finds reads built.
-3. It places its new folder under the module the answer names. Nothing was written, and the kit served the pinned release and not the branch under test.
+3. It places its new folder under the module the answer names. Nothing was written, and the kit served the pinned release, not the branch under test.
 
 **Failure path, from `port-contract/removepinned.cfg`.** A capability is added and published, the consumer pins that version, and the capability is then retired under it, so the consumer's next call is refused for something its own pinned contract promises. The rule that a capability goes only once no live pin names it refuses that, and it is the deprecate-before-remove shape [the Interfaces standard](../interfaces/README.md) already models. Its enforcer is not built: no check reads which versions other repositories pin.
 
 ## Models
 
-Two models, ten configs, ten TLC runs, all executed. The state counts are the holding runs' own.
+Two models, ten configs, ten TLC runs, all executed. The state counts are the holding runs'.
 
-[check-run](../models/check-run/README.md) models one long-running check run through any binding and holds in 147 distinct states at depth 9; `nopin.cfg`, `nodurable.cfg`, `nodedup.cfg` and `agentfix.cfg` each break one rule. [port-contract](../models/port-contract/README.md) models the table, its three bindings, the document and a consumer's pin, and holds in 20 distinct states at depth 6; `handwritten.cfg`, `nogate.cfg`, `writeoverwire.cfg` and `removepinned.cfg` each break one rule. Each model's README gives the counts, the step lengths and what each guard leaves out.
+[check-run](../models/check-run/README.md) models one long-running check run through any binding and holds in 147 distinct states at depth 9; `nopin.cfg`, `nodurable.cfg`, `nodedup.cfg` and `agentfix.cfg` each break one rule. [port-contract](../models/port-contract/README.md) models the table, its three bindings, the document and a consumer's pin, and holds in 20 distinct states at depth 6; `handwritten.cfg`, `nogate.cfg`, `writeoverwire.cfg` and `removepinned.cfg` each break one rule. Each model's README gives the counts, step lengths and what each guard leaves out.
 
-Each config turns off exactly one guard and exactly one rule breaks, which is the evidence that each rule earns its place instead of following from another. The hand-written shape, the one alternative the architect pass took seriously, breaks in two steps, and that measured result is why the table was chosen over three adapters written by hand.
+Each config turns off exactly one guard and exactly one rule breaks, evidence that each rule earns its place instead of following from another. The hand-written shape, the architect pass's one serious alternative, breaks in two steps, which is why the table was chosen over three hand-written adapters.
 
-**Replay against the real code.** A model of code is wrong until its bug paths are replayed, and none of these can be, because no run exists in the kit today. When the ports are built, each of the eight bug paths becomes a known-bad case in the corpus, and the pin path becomes a test that moves the head between the start and the finish and asserts the verdict names the pinned commit. The cases that run these ten configs on every pull request are in [`packages/daedalus/corpus/cases`](../../../../packages/daedalus/corpus/cases).
+**Replay against the real code.** A model of code is wrong until its bug paths are replayed, and none can be yet, because no run exists in the kit. When the ports are built, each of the eight bug paths becomes a known-bad case in the corpus, and the pin path becomes a test that moves the head between start and finish and asserts the verdict names the pinned commit. The cases that run these ten configs on every pull request are in [`packages/daedalus/corpus/cases`](../../../../packages/daedalus/corpus/cases).
 
 ## Quality
 
@@ -281,23 +281,23 @@ The general quality slot of [the architecture standard](../architecture-standard
 
 | Characteristic | Target | How it would be read |
 |---|---|---|
-| Functional correctness | A verdict names the commit it read, every time | `VerdictPinned`, and the replay test above once the run is built |
+| Functional correctness | A verdict names the commit it read, always | `VerdictPinned`, and the replay test above once the run is built |
 | Compatibility | Three bindings never drift from one table | `NoDriftedBinding` and `ContractMatches`, with the contract comparison in the suite |
-| Reliability | A handle survives a restart of the process that gave it | `HandleDurable` |
-| Security | No capability reaches a writable action over the wire, and the HTTP binding is not a network service | `WriteNeverOverTheWire` and [EE-428](../../../decisions/EE-428.json) |
+| Reliability | A handle survives a restart of the process that issued it | `HandleDurable` |
+| Security | No capability reaches a writable action over the wire, and HTTP is not a network service | `WriteNeverOverTheWire` and [EE-428](../../../decisions/EE-428.json) |
 | Maintainability | A capability is added in one edit and all three ports gain it | the table owns what the kit can do |
 | Performance efficiency | Not answered: no budget bounds a run's time, the number of live runs or how much of a checkout a walk reads. It is not built | gap row 8 |
 
 ## Standards
 
-- [SysML v2](ref:sysml-v2), the API and Services part, for the resource model, the path shape and cursor paging. It was read from the pilot implementation's own published interface document and not from the issuer's text, which this machine could not reach, so the catalog record's `checked` field stays as it is until someone reads it.
+- [SysML v2](ref:sysml-v2), the API and Services part, for the resource model, the path shape and cursor paging. It was read from the pilot implementation's published interface document, not the issuer's text, so the catalog record's `checked` field stays until someone reads it.
 - The two in the header, for what a view is and the stage it sits at; [arc42](ref:arc42) for the runtime views, [ISO/IEC 25010](ref:iso-iec-25010) for the quality slot and [TLA+](ref:tla-plus) for the models.
 - The Model Context Protocol, revision 2026-07-28, with its tasks extension, for the server and for a run's handle ([EE-425](../../../decisions/EE-425.json)). Its catalog record is not built.
 - Ports and adapters, the hexagonal pattern, for the words driving and driven ([EE-423](../../../decisions/EE-423.json)). Its reference record and the two nouns in the ontology are not built.
 
 ## Decisions
 
-Each names what fails when the repository disagrees with it.
+Each names what fails when the repository disagrees.
 
 | Decision | What it settles | Enforcer |
 |---|---|---|
@@ -315,17 +315,17 @@ Each names what fails when the repository disagrees with it.
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | **The definition changes while an instance is live.** The table moves only when the pinned release moves, and a run is read against the table of the release that created it, because its handle names it. A consumer's pin is covered by [`PinnedStillAnswered`](#rules), whose enforcer is **not built**: no check reads which versions other repositories pin, because none can pin Daedalus yet |
-| 2 | answered | **Something it read changes.** Every read is as of a commit, and a run pins its commit when it is created. The head moving under a run is [the pin bug path](../models/check-run/README.md), walked in the first runtime view |
-| 3 | answered | **What starts it, and can it start itself.** A run starts from one of the three bindings and nothing else. The kit starts nothing on its own except the health run, which fires from a workflow. A run cannot start a run: no capability's output is another run's input ([effects](#black-box)) |
-| 4 | answered | **An input is missing.** A missing repository, commit, element or run is `NotFound`; a manifest that will not parse is `ParseError` and one that does not fit its schema is `SchemaInvalid`; a missing git, java or gh, or a jar whose checksum is wrong, is `CannotRun`, which is never a verdict ([effects](#black-box)) |
-| 5 | answered | **A person answers late or never.** The one capability that needs a person does not wait: it is refused unless a person asks for it, so nothing is ever in flight awaiting an answer. The server never uses the tasks extension's input-required status, and saying so is part of the contract ([EE-425](../../../decisions/EE-425.json)) |
+| 2 | answered | **Something it read changes.** Every read is as of a commit, and a run pins its commit when created. The head moving under a run is [the pin bug path](../models/check-run/README.md), walked in the first runtime view |
+| 3 | answered | **What starts it, and can it start itself.** A run starts from one of the three bindings and nothing else. The kit starts nothing itself except the health run, fired from a workflow. A run cannot start a run: no capability's output is another run's input ([effects](#black-box)) |
+| 4 | answered | **An input is missing.** A missing repository, commit, element or run is `NotFound`; a manifest that will not parse is `ParseError`, one that does not fit its schema `SchemaInvalid`; a missing git, java or gh, or a jar with a wrong checksum, is `CannotRun`, which is never a verdict ([effects](#black-box)) |
+| 5 | answered | **A person answers late or never.** A capability that needs a person does not wait: it is refused unless a person asks for it, so nothing is ever in flight awaiting an answer. The server never uses the tasks extension's input-required status, and saying so is part of the contract ([EE-425](../../../decisions/EE-425.json)) |
 | 6 | answered | **The same event arrives twice.** The run service returns the run a key already made. Every read is idempotent because nothing is stored, and lowering a list twice changes nothing ([derivation](#black-box)) |
-| 7 | answered | **An answer is wrong, and how that is caught.** Not by the ports: a port never judges a verdict. The canary corpus runs known-good and known-bad cases on every pull request, and the health run seeds each check with a bad input and opens an issue when the check does not fire. Behind both is the bootstrapping rule: the previous release checks this one, so a change to a port never approves itself ([models](#models)) |
+| 7 | answered | **An answer is wrong, and how that is caught.** Not by the ports: a port never judges a verdict. The canary corpus runs known-good and known-bad cases on every pull request, and the health run seeds each check with a bad input and opens an issue when the check does not fire. Behind both is the bootstrapping rule: the previous release checks this one, so a port change never approves itself ([models](#models)) |
 | 8 | open | **What bounds its cost and time.** A run has a time to live on its handle and a poll interval, both carried in the task result, and the model bounds polls. A budget is **not built**: nothing caps how long a check may run, how many runs may exist at once, or how much of a checkout a walk may read |
-| 9 | answered | **What leaves the box and cannot be undone.** Exactly two things, both the command line's alone: lowering a list writes files in the repository, idempotently, and the health run writes GitHub issues, and only when it is given a repository. No port sends mail, posts a comment, merges, pushes or tags ([effects](#black-box)) |
-| 10 | answered | **Two of it run at once on the same thing.** Two runs of one check at one commit are one run, by the key. Two runs of different checks do not interact: each derives its answer from the same immutable commit and writes only its own handle file, and a case that edits files runs in a git worktree of its own, as the canary already does ([derivation](#black-box)) |
+| 9 | answered | **What leaves the box and cannot be undone.** Exactly two things, both the command line's alone: lowering a list writes files in the repository, idempotently, and the health run writes GitHub issues, only when given a repository. No port sends mail, posts a comment, merges, pushes or tags ([effects](#black-box)) |
+| 10 | answered | **Two of it run at once on the same thing.** Two runs of one check at one commit are one run, by the key. Runs of different checks do not interact: each derives its answer from the same immutable commit and writes only its own handle file, and a case that edits files runs in its own git worktree, as the canary does ([derivation](#black-box)) |
 | 11 | answered | **It is ended, cancelled or retired part way.** A run is cancelled through the capability each binding renders for it. Cancellation is cooperative, and `CancelKeepsNoVerdict` makes it safe: a cancelled run reports no verdict, ever. A capability is retired under [`PinnedStillAnswered`](#rules), whose enforcer is **not built**, as row 1 says |
-| 12 | answered | **Who may act on it, and who decides.** Every capability carries an actor, exactly one is `person`, and the two bindings over the wire do not render it. [`OnlyPersonWrites` and `WriteNeverOverTheWire`](#rules) are the rules. Nothing a port serves is a decision: a verdict is arithmetic, and only a person lowers a list or merges a pull request ([rules](#rules)) |
+| 12 | answered | **Who may act on it, and who decides.** Every capability carries an actor, the `person` writes are listed under [the command line](#the-command-line), and the two bindings over the wire do not render them. [`OnlyPersonWrites` and `WriteNeverOverTheWire`](#rules) are the rules. Nothing a port serves is a decision: a verdict is arithmetic, and only a person lowers a list or merges a pull request ([rules](#rules)) |
 
 ## Open work
 
