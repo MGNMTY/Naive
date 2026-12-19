@@ -332,6 +332,18 @@ The design config holds: TLC holds `TypeOK`, `GroundworkPulledByConsumer`, `Idea
 
 End state: groundwork is pulled by a named consumer, the idea completes deterministic program verification, and a person settles validation.
 
+## Runtime view: physical realization driven ports keep vendors in registry data
+
+The full view is [physical realization ports](../daedalus/physical-realization-ports/README.md), and its model is [models/driven-port](../daedalus/models/driven-port/README.md). Each physical realization role is designed as one open-standard driven port before any adapter exists; adapters live in vendor registry data and are built only when a real user needs one; self-building a tool requires a recorded vendor gap and a person's decision.
+
+The design config holds: TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuildRequiresGapAndPerson` on driven-port/design.cfg.
+
+- **Failure: speculative adapter without a user** (driven-port/adapterwithoutuser.cfg breaks `AdapterNeedsPortAndUser`). An adapter is built before any real user needs it.
+- **Failure: vendor hardcoded in code** (driven-port/vendorincode.cfg breaks `CodeNamesNoVendor`). A vendor product is named directly in Daedalus code instead of vendor registry data.
+- **Failure: self-build without a recorded gap and person decision** (driven-port/buildwithoutgap.cfg breaks `SelfBuildRequiresGapAndPerson`). Daedalus builds a tool without a recorded gap showing no vendor fills it and without a person's determination.
+
+End state: the driven port is defined from its open standard, any adapter is selected purely from registry data on real user need, and any self-build rests on a recorded gap and person decision.
+
 ## Order of work
 
 From the plan Torian agreed at 01:27Z:

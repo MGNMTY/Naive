@@ -10,7 +10,10 @@
   "uses": "Linked data links between life cycle tools (requirements, change, quality). A candidate for linking the box's records to outside tools without copying them.",
   "used_by": {
     "nouns": [],
-    "record_types": []
+    "record_types": [],
+    "views": [
+      "daedalus/physical-realization-ports"
+    ]
   },
   "gaps": [],
   "note": "Added 2026-12-17 from the box definition discussion. No view on main cites it yet. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it."
