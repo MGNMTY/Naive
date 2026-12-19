@@ -17,9 +17,10 @@
     ],
     "views": [
       "B12-authority-and-threat-model",
+      "B16-plans-verbs-and-requirements",
       "daedalus/aspects-and-registry",
-      "daedalus/driving-ports",
       "daedalus/consumer-readiness",
+      "daedalus/driving-ports",
       "daedalus/rule-registry"
     ]
   },
