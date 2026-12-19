@@ -7,7 +7,8 @@
     "daedalus-ports"
   ],
   "builds": [
-    "cited-references"
+    "cited-references",
+    "daedalus-physical-realization-ports-view"
   ],
   "decisions": [
     "EE-373"

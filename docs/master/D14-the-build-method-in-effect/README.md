@@ -309,40 +309,34 @@ End state: the capability is at `proven`, its rung is derived from facts other p
 
 ## Runtime view: a build method run walks six stages
 
-The full view is [the build method as a program](../daedalus/build-method-program/README.md), and its model is [models/method-run](../daedalus/models/method-run/README.md). One run starts in `ground`, pins the in-force work instruction version and pstack release, routes inquiry questions in code, advances through `sketch`, suspends in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
+View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch`, waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
 
-The design config holds: TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` on method-run/design.cfg in 128 distinct states.
+TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` on method-run/design.cfg (128 states).
 
-- **Failure: an agent skips person agreement** (method-run/skipagree.cfg breaks `BuildRequiresPersonAgreement` in 5 states). The run jumps from `sketch` directly to `build` with `agreedByPerson = FALSE`. So `build` is reachable only from `agree` via `person-agree` checked by `wellFormedAgreement`.
-- **Failure: an uncontested disputation** (method-run/uncontested.cfg breaks `DisputationRequiresSurvey` in 3 states). A scholastic disputation runs with `surveyPositions = 0`. So the pure code router sends `contested` questions to `standards-survey` unless `surveyPositions >= 2`.
-- **Failure: mid-run instruction drift** (method-run/midrundrift.cfg breaks `PinnedInstructionsImmutable` in 4 states). A newer work instruction enters force while a run is live, and the next step reads the new version instead of the pinned version. So every step resolves its prompt strictly from the hash pinned at `start`.
-- **Failure: builder self-verifies** (method-run/selfverify.cfg breaks `IndependentVerifier` in 8 states). The builder agent approves its own build and enters `ship`. So `verifier-pass` requires `verifier !== builder` in code.
-
-End state: the run reaches `done` on main with person agreement, pinned instructions and an independent verifier, or ends cleanly in `cancelled`.
+- **Skip agree** (method-run/skipagree.cfg breaks `BuildRequiresPersonAgreement`): `build` requires `person-agree` (`wellFormedAgreement`).
+- **Uncontested disputation** (method-run/uncontested.cfg breaks `DisputationRequiresSurvey`): router sends `contested` questions to `standards-survey` when `surveyPositions < 2`.
+- **Instruction drift** (method-run/midrundrift.cfg breaks `PinnedInstructionsImmutable`): steps resolve prompts from the hash pinned at `start`.
+- **Self-verify** (method-run/selfverify.cfg breaks `IndependentVerifier`): `verifier-pass` requires `verifier !== builder`.
 
 ## Runtime view: groundwork precedes ideas and people settle human processes
 
-The full view is [groundwork and who runs it](../daedalus/groundwork-and-who-runs-it/README.md), and its model is [models/process-authority](../daedalus/models/process-authority/README.md). A named first consumer pulls groundwork before an idea enters technical processes; deterministic code runs verification, and only a person settles validation and other human-owned processes.
+View: [groundwork and who runs it](../daedalus/groundwork-and-who-runs-it/README.md); model: [models/process-authority](../daedalus/models/process-authority/README.md). A named first consumer pulls groundwork before an idea enters technical work; code verifies, people validate.
 
-The design config holds: TLC holds `TypeOK`, `GroundworkPulledByConsumer`, `IdeaFollowsGroundwork`, `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram` on process-authority/design.cfg.
+TLC holds `TypeOK`, `GroundworkPulledByConsumer`, `IdeaFollowsGroundwork`, `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram` on process-authority/design.cfg.
 
-- **Failure: unpulled groundwork** (process-authority/groundworkunpulled.cfg breaks `GroundworkPulledByConsumer`). Groundwork starts with no named first consumer, building speculative inventory.
-- **Failure: idea before groundwork** (process-authority/ideabeforegroundwork.cfg breaks `IdeaFollowsGroundwork`). An idea enters technical work before organizational project-enabling groundwork is ready.
-- **Failure: an agent settles a human decision** (process-authority/agentdecides.cfg breaks `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram`). An agent marks validation settled without a person's sign-off.
-
-End state: groundwork is pulled by a named consumer, the idea completes deterministic program verification, and a person settles validation.
+- **Unpulled groundwork** (process-authority/groundworkunpulled.cfg breaks `GroundworkPulledByConsumer`): groundwork needs a named first consumer.
+- **Idea before groundwork** (process-authority/ideabeforegroundwork.cfg breaks `IdeaFollowsGroundwork`): groundwork precedes technical work.
+- **Agent decides** (process-authority/agentdecides.cfg breaks `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram`): only a person settles validation.
 
 ## Runtime view: physical realization driven ports keep vendors in registry data
 
-The full view is [physical realization ports](../daedalus/physical-realization-ports/README.md), and its model is [models/driven-port](../daedalus/models/driven-port/README.md). Each physical realization role is designed as one open-standard driven port before any adapter exists; adapters live in vendor registry data and are built only when a real user needs one; self-building a tool requires a recorded vendor gap and a person's decision.
+View: [physical realization ports](../daedalus/physical-realization-ports/README.md); model: [models/driven-port](../daedalus/models/driven-port/README.md). Each physical role is one open-standard driven port; adapters live in registry data and wait for a real user; self-building needs a recorded vendor gap and a person's decision.
 
-The design config holds: TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuildRequiresGapAndPerson` on driven-port/design.cfg.
+TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuildRequiresGapAndPerson` on driven-port/design.cfg.
 
-- **Failure: speculative adapter without a user** (driven-port/adapterwithoutuser.cfg breaks `AdapterNeedsPortAndUser`). An adapter is built before any real user needs it.
-- **Failure: vendor hardcoded in code** (driven-port/vendorincode.cfg breaks `CodeNamesNoVendor`). A vendor product is named directly in Daedalus code instead of vendor registry data.
-- **Failure: self-build without a recorded gap and person decision** (driven-port/buildwithoutgap.cfg breaks `SelfBuildRequiresGapAndPerson`). Daedalus builds a tool without a recorded gap showing no vendor fills it and without a person's determination.
-
-End state: the driven port is defined from its open standard, any adapter is selected purely from registry data on real user need, and any self-build rests on a recorded gap and person decision.
+- **Speculative adapter** (driven-port/adapterwithoutuser.cfg breaks `AdapterNeedsPortAndUser`): adapters wait for a real user.
+- **Vendor in code** (driven-port/vendorincode.cfg breaks `CodeNamesNoVendor`): vendor products live in registry data, never code.
+- **Self-build without gap** (driven-port/buildwithoutgap.cfg breaks `SelfBuildRequiresGapAndPerson`): self-build requires a recorded gap and person sign-off.
 
 ## Order of work
 

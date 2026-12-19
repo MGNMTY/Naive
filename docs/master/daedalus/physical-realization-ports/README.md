@@ -14,8 +14,8 @@ Daedalus designs, simulates, plans and tracks physical systems as well as softwa
 | Evidence | [DrivenPort.tla](../models/driven-port/DrivenPort.tla), [VendorFact.tla](../models/vendor-fact/VendorFact.tla), [Recommendation.tla](../models/recommendation/Recommendation.tla), [`docs/master/roadmap/items/physical-realization-ports.json`](../../roadmap/items/physical-realization-ports.json) |
 | Encoded as schema | partial (seven standard catalog records exist in `packages/naive/src/terms/standards/` with `checked: null`; the eight driven-port contracts and vendor registry schema are not built) |
 | Implemented | not built (roadmap item `physical-realization-ports` designs the eight port contracts; no adapter is built until a real user needs one) |
-| Sources | [EE-373](../../../decisions/EE-373.json), [EE-406](../../../decisions/EE-406.json), [EE-423](../../../decisions/EE-423.json) |
-| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; pending Torian's review |
+| Sources | [EE-373](../../../decisions/EE-373.json), [EE-406](../../../decisions/EE-406.json), [EE-423](../../../decisions/EE-423.json), [EE-455](../../../decisions/EE-455.json), [EE-456](../../../decisions/EE-456.json) |
+| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-455 and EE-456 |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
@@ -209,6 +209,10 @@ Quality attributes follow [ISO/IEC 25010](ref:iso-iec-25010):
 |---|---|---|
 | [EE-373](../../../decisions/EE-373.json) | Daedalus designs, simulates, plans and tracks physical systems through one open-standard port per role; vendors are registry adapters; we build a tool ourselves only on a recorded gap | `DrivenPort.tla`, `physical-realization-ports.json` |
 | [EE-423](../../../decisions/EE-423.json) | Outward ports toward vendor products are driven ports; inward ports are driving ports; nothing here is called a door | `docs/master/daedalus/physical-realization-ports/README.md` |
+| [EE-455](../../../decisions/EE-455.json) | Initial physical driven-port contracts are scoped to read-only event ingestion; write-back operations wait for a dedicated authorization and safety decision | `needs-judgment` until the driven-port contract schemas are built |
+| [EE-456](../../../decisions/EE-456.json) | PLM change orders adopt OSLC Change Management (`oslc-core`) paired with EIA-649 (`eia-649`), and all eight standard catalog records are verified before port design | `needs-judgment` until the catalog verification checks and port contracts are built |
+
+Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #991.
 
 ## Gap table
 
