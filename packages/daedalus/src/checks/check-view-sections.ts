@@ -14,7 +14,11 @@
 //   - a section holds text when a line under it, before the next heading of its level or above, is neither blank nor
 //     a heading. A heading with nothing under it is a miss marked empty.
 //
-// view-sections.json, beside this file, lists per view id the sections it lacked when the list was written. It may
+// The views are the A to D folders of docs/master/ (readViews) and the Daedalus partition's folders of
+// docs/master/daedalus/ but builds and models, read as `daedalus/<folder>` (readDaedalusViews, since 2026-12-19).
+//
+// view-sections.json, beside this file, lists per view id the sections it lacked when the list was written; the
+// Daedalus views have their own list, view-sections-daedalus.json, under the same rules. It may
 // only shrink: a miss it does not list exits 1, and so does a listed section that is now present, until --fix lowers
 // the list. --fix never adds a miss. A file that cannot be read exits 2.
 //
