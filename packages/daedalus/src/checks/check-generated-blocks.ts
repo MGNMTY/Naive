@@ -6,7 +6,10 @@
 //   <!-- generated:<block-id> end -->
 //
 //   node packages/daedalus/src/checks/check-generated-blocks.ts [--root <dir>] [--json]   read-only drift check, exit 1 on any finding
-//   node packages/daedalus/src/checks/check-generated-blocks.ts [--root <dir>] --fix      rewrite only marker-bounded spans
+//   node packages/daedalus/scripts/generate-blocks.ts [--root <dir>]                     rewrite only marker-bounded spans
+//
+// The check never writes: --fix regeneration is the generator script, outside src/checks, so the direct-writes list
+// (packages/naive/src/platform/direct-writes.json, which may only shrink) gains no entry.
 
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -37,6 +40,8 @@ export interface GeneratedBlocksResult {
   readonly filesScanned: number;
   readonly blocksChecked: number;
   readonly filesUpdated: readonly string[];
+  /** In fix mode, the files whose marker spans changed, with their regenerated text; the caller writes them. */
+  readonly rewrites: readonly { readonly file: string; readonly content: string }[];
   readonly findings: readonly BlockFinding[];
 }
 
@@ -174,7 +179,7 @@ export function processMarkdown(
             line: active.startLine,
             rule: "generated-block-drift",
             blockId: active.id,
-            message: `generated block "${active.id}" is out of date; run --fix to regenerate`,
+            message: `generated block "${active.id}" is out of date; run node packages/daedalus/scripts/generate-blocks.ts to regenerate`,
             diff: blockDiff(actual, expected),
           });
           outLines.push(...expected.split("\n"), line);
@@ -228,7 +233,8 @@ const walkMarkdown = Effect.fnUntraced(function* (
   return out;
 });
 
-/** Runs the generated-block drift check (or --fix regeneration) across all tracked Markdown files. */
+/** Runs the generated-block drift check across all tracked Markdown files. In fix mode it returns the regenerated
+ *  text of each changed file in `rewrites` and writes nothing; scripts/generate-blocks.ts writes them. */
 export const checkGeneratedBlocks = Effect.fnUntraced(function* (
   root: string,
   options: { readonly fix?: boolean } = {},
@@ -263,6 +269,7 @@ export const checkGeneratedBlocks = Effect.fnUntraced(function* (
   const mdFiles = yield* walkMarkdown(root);
   const findings: BlockFinding[] = [];
   const filesUpdated: string[] = [];
+  const rewrites: { file: string; content: string }[] = [];
   let blocksChecked = 0;
 
   for (const rel of mdFiles) {
@@ -279,9 +286,7 @@ export const checkGeneratedBlocks = Effect.fnUntraced(function* (
       const structuralErrors = result.findings.filter((f) => f.rule !== "generated-block-drift");
       findings.push(...structuralErrors);
       if (result.nextContent !== content && structuralErrors.length === 0) {
-        yield* fs.writeText(abs, result.nextContent).pipe(
-          Effect.mapError((e) => new CannotRun({ message: `write ${rel}: ${describe(e)}`, cause: e })),
-        );
+        rewrites.push({ file: rel, content: result.nextContent });
         filesUpdated.push(rel);
       }
     } else {
@@ -289,7 +294,7 @@ export const checkGeneratedBlocks = Effect.fnUntraced(function* (
     }
   }
 
-  return { filesScanned: mdFiles.length, blocksChecked, filesUpdated, findings };
+  return { filesScanned: mdFiles.length, blocksChecked, rewrites, filesUpdated, findings };
 });
 
 export function formatBlockFindings(findings: readonly BlockFinding[]): string {
@@ -303,18 +308,20 @@ if (isMain) {
   const argv = process.argv.slice(2);
   const rootIdx = argv.indexOf("--root");
   const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : new URL("../../../..", import.meta.url).pathname;
-  const fix = argv.includes("--fix");
   const asJson = argv.includes("--json");
 
   void runMain(
     Effect.gen(function* () {
-      const result = yield* checkGeneratedBlocks(root, { fix });
+      if (argv.includes("--fix")) {
+        process.stdout.write("check-generated-blocks.ts is read-only; regenerate with node packages/daedalus/scripts/generate-blocks.ts\n");
+        process.exitCode = 2;
+        return;
+      }
+      const result = yield* checkGeneratedBlocks(root);
       if (asJson) {
         process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
       } else if (result.findings.length > 0) {
         process.stdout.write(`${formatBlockFindings(result.findings)}\nFAIL  ${result.findings.length} generated-block finding(s)\n`);
-      } else if (fix && result.filesUpdated.length > 0) {
-        process.stdout.write(`fixed ${result.filesUpdated.length} file(s): ${result.filesUpdated.join(", ")}\n`);
       } else {
         process.stdout.write(`pass  ${result.blocksChecked} generated block(s) across ${result.filesScanned} Markdown files fresh\n`);
       }

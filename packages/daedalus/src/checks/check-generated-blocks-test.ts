@@ -63,6 +63,8 @@ test("hand-edited block fails in check mode with diff, and --fix regenerates onl
       Effect.gen(function* () {
         const res = yield* checkGeneratedBlocks("/r", { fix: true });
         const fs = yield* VentureFs;
+        // The generator (packages/daedalus/scripts/generate-blocks.ts) writes what fix mode returns; the check never writes.
+        for (const w of res.rewrites) yield* fs.writeText(`/r/${w.file}`, w.content);
         const after = yield* fs.readText("/r/README.md");
         const rechecked = yield* checkGeneratedBlocks("/r");
         return { res, after, rechecked };
