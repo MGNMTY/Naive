@@ -62,12 +62,6 @@
       "decisions",
       "gap",
       "open-work"
-    ],
-    "daedalus/standards-coverage": [
-      "context",
-      "black-box",
-      "white-box",
-      "relationships"
     ]
   }
 }
