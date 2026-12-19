@@ -14,8 +14,8 @@ Daedalus runs our build method (ground, sketch, agree, build, verify, ship) as a
 | Evidence | [MethodRun.tla](../models/method-run/MethodRun.tla) and its five configs under [models/method-run](../models/method-run/README.md) |
 | Encoded as schema | no |
 | Implemented | not built (roadmap item `daedalus-method-program`). Built pieces it calls: preflight agreement check, claim lock and release pin |
-| Sources | [EE-369](../../../decisions/EE-369.json), [EE-392](../../../decisions/EE-392.json), [EE-393](../../../decisions/EE-393.json), [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json), [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json), [EE-413](../../../decisions/EE-413.json) |
-| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; pending Torian's review |
+| Sources | [EE-369](../../../decisions/EE-369.json), [EE-392](../../../decisions/EE-392.json), [EE-393](../../../decisions/EE-393.json), [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json), [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json), [EE-413](../../../decisions/EE-413.json), [EE-445](../../../decisions/EE-445.json), [EE-446](../../../decisions/EE-446.json), [EE-447](../../../decisions/EE-447.json), [EE-448](../../../decisions/EE-448.json) |
+| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-445 to EE-448 |
 | Serves | FD1 (stateful objects on one graph), FD2 (workflows are Effect programs, skills are prompt text) and FD3 (only a person decides), [A0](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
@@ -274,7 +274,12 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 | [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json) | Groundwork precedes idea technical processes; Daedalus runs rule-settled processes as programs and people keep decisions and validation | `needs-judgment` |
 | [EE-413](../../../decisions/EE-413.json) | Work instructions are versioned configuration items pinned at run start; only a person puts a version in force | `docs/master/B15-programs/models/work-instruction/WorkInstruction.tla` and `needs-judgment` |
 
-Open design choices proposed by this spec (such as where `method-run` state is persisted, retry and timeout bounds per stage, and the pstack pin file path) are listed in the pull request body as Proposed EE items for Torian to settle before any build is cut.
+| [EE-445](../../../decisions/EE-445.json) | Each `method-run` is one append-only event record per run, one JSON file per run in a dedicated git-tracked folder, never a shared ledger file | `needs-judgment` until the `method-run` store is built |
+| [EE-446](../../../decisions/EE-446.json) | pstack is vendored read-only under `tools/repos/pstack/` with its MIT notice, pinned in `company/pstack.json`, and checked by `check-pstack-pin.ts` | `needs-judgment` until `check-pstack-pin.ts` is built |
+| [EE-447](../../../decisions/EE-447.json) | Every shipped work instruction is tracked in a manifest with `id`, sha256 `version`, `status` and `extendsPstackPrinciple`, with an orphan check on a shrink-only baseline | `needs-judgment` until the manifest and orphan check are built |
+| [EE-448](../../../decisions/EE-448.json) | Stage retries, timeouts and token ceilings live in one typed config (3 retries per code or judge step, no automatic retry on `person-agree`, cancel on timeout); a run records the `main` sha at `start` and fails closed before `agree` or `ship` if a view or decision it read changed | `needs-judgment` until the stage budget config and stale-base guard are built |
+
+Torian approved these four decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #987.
 
 ## Gap table
 
