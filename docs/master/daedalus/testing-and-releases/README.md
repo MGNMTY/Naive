@@ -46,7 +46,7 @@ flowchart LR
   health -- "opens / comments / closes" --> issues
 ```
 
-Inside this view: the canary corpus, the scheduled health run, release tagging (`daedalus-v<version>`), the consumer pin (`company/daedalus.json`), last-release-only per-PR execution with `kit.ts` fallback reporting, the three inheritance rules ([EE-371](../../../decisions/EE-371.json)), and the planned published package and release codemods/migrations.
+Inside this view: the canary corpus, the scheduled health run, release tagging (`daedalus-v<version>`), the consumer pin (`company/daedalus.json`), last-release-only per-PR execution with `kit.ts` fallback reporting, the three inheritance rules ([EE-371](../../../decisions/EE-371.json)), the planned published package and release codemods/migrations, and the whole-system verification items in [whole-system verification](../whole-system-verification/record.md), which this view owns ([EE-474](../../../decisions/EE-474.json)).
 
 Outside this view: individual architecture rules and checks ([rule registry](../rule-registry/README.md)), capability maturity rungs ([consumer readiness](../consumer-readiness/README.md)), and the six-stage build method workflow ([build method as a program](../build-method-program/README.md)).
 
@@ -66,6 +66,7 @@ Ensure every Daedalus check is continuously proved to fire on bad inputs and pas
 | Select kit provenance per check | pinned release version, check id | `release` or `branch` with reason | runs from the pinned tag worktree when the pin is at or above the check's `since` version; otherwise runs from the branch and logs why |
 | Enforce inheritance on upgrades | PR diff, pin change, shrink-only lists | pass or refusal | only a PR that bumps `company/daedalus.json` may add entries to a shrink-only list; every other PR may only shrink it ([EE-371](../../../decisions/EE-371.json)) |
 | Publish package and release codemods | release tag, migration scripts | published package and codemod runner | not built (roadmap item `daedalus-release-migrations` and EE-368 point 3) |
+| Run the pre-build whole-system verification | the Daedalus views at one `main` commit | findings list and one verdict, pass or blocked, naming the commit and the checked views | items WSV-1 to WSV-4 of [whole-system verification](../whole-system-verification/record.md); blocking classes and order per [EE-477](../../../decisions/EE-477.json); the verdict is the entry condition on `build` for feature builds ([EE-475](../../../decisions/EE-475.json)) |
 
 ### Authority
 
@@ -93,6 +94,7 @@ Two statecharts govern this view:
 | Canary corpus | `packages/daedalus/corpus/checks.json` and `corpus/cases/*.json` | Known-good, known-bad and TLA+ model cases exercising every Daedalus check |
 | Health issue plan | derived per run in `health.ts` | Maps each check's status and open GitHub issues to `open`, `comment`, `close` or `noop` |
 | Release codemod bundle | planned per release | Automated migrations shipped alongside a new Daedalus release (not built) |
+| Whole-system verification record | `docs/master/daedalus/whole-system-verification/` (`record.md`) | The one authoritative list of whole-system verification items, their step tables, the exit rule and the verdicts |
 
 ### Derivation
 
@@ -166,6 +168,8 @@ Subprocess execution of checks and TLC runs through Effect programs in `runner.t
 | this view | gates | [the build method as a program](../build-method-program/README.md) | every pstack pin upgrade must pass the canary corpus before landing ([EE-369](../../../decisions/EE-369.json)) |
 | this view | uses | [the rule registry](../rule-registry/README.md) | every registered rule owes a known-good and known-bad corpus case before promotion |
 | this view | realizes | roadmap item `daedalus-release-migrations` | owns codemods and migrations shipped with a release |
+| this view | owns | [whole-system verification](../whole-system-verification/record.md) | holds items WSV-1 to WSV-5, the exit rule and the verdicts |
+| this view | verify (whole-system) | the views each item checks | WSV-1 and WSV-2 (gray-box scenario traces), WSV-3 (black-box correspondence rule), WSV-5 (gray-box integration test) |
 
 ## Runtime view
 
@@ -188,6 +192,13 @@ sequenceDiagram
   U->>M: merge upgrade PR
   Note over M: main is green at v2; later PRs may only shrink the list
 ```
+
+### The pre-build gate blocks feature builds
+
+1. Before Build #1, the spec-level items WSV-1 to WSV-3 run on the Daedalus views at one `main` commit, and WSV-4 gives the verdict by the exit rule.
+2. A blocking finding leaves the verdict blocked, so no feature build's `method-run` leaves `agree` for `build`, and Build #1 does not start, until the finding is fixed in the specs or a person accepts it as a known risk by message id or EE id.
+3. A passing verdict unlocks Build #1, the walking skeleton, whose integration test WSV-5 includes at least one smoke case against a real temporary git repository.
+4. Feature Build #2 starts only after Build #1 passes. A later change to any checked view makes the verdict stale, and the gate runs again.
 
 ### Failure scenarios (from TLC bug configs)
 
@@ -242,6 +253,9 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 
 Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #988.
 
+| [EE-474](../../../decisions/EE-474.json) | Whole-system verification items are `verify` edges to sets of views, stored once in `whole-system-verification/`, which this view owns | `needs-judgment` |
+| [EE-477](../../../decisions/EE-477.json) | Blocking finding classes, person-only known-risk acceptance, and the order spec-level gate, Build #1, feature Build #2 | `needs-judgment` |
+
 ## Gap table
 
 | # | State | Answer |
@@ -264,6 +278,7 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 1. **Upgrade `company/daedalus.json` past `0.1.0`.** Blocked on a `0.3.0` release after the kit pin fix so per-PR checks run from the released tag rather than falling back to the branch.
 2. **Published package for external repositories.** Publish `packages/daedalus` to a package registry with immutable semver versions and provenance so outside repositories can pin it. Not built (EE-368, point 3).
 3. **Release codemods and migrations (`daedalus-release-migrations`).** Ship optional codemods alongside a Daedalus release so an upgrade PR can fix new-rule violations automatically instead of only adding them to shrink-only lists. Not built (roadmap item `daedalus-release-migrations`).
+4. **Whole-system verification.** Build the static cross-view contract check (WSV-3), the gate reader (WSV-4), and the walking skeleton smoke case against a real temporary git repository (WSV-5); add `whole-system-verification` to the record folders that `check-view-sections.ts` skips. None of these is built.
 
 ### Folded out of this view
 

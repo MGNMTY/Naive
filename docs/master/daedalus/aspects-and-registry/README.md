@@ -247,6 +247,7 @@ Bind the eight-aspect vocabulary into Daedalus's standard package and bind the r
 - **[The outside](../../A3-the-outside-boundary-roles-system-of-record-capabi/README.md):** Supplies system manifests and boundary roles so profile rows can compare chosen vendors against what is actually connected or pinned.
 - **[Physical realization ports](../physical-realization-ports/README.md):** Each physical engineering port (STEP, ReqIF, SysML v2 API, FMI, ISA-95, OPC UA, AAS) is a slot in this registry whose vendor adapters live as registry data.
 - **[Standards coverage](../standards-coverage/README.md):** Owns the standards catalog linkage and coverage indexes for the standards referenced in the eight-aspect table.
+- **verify, [whole-system verification](../whole-system-verification/record.md):** checked by WSV-3, the static cross-view contract check.
 
 ## Runtime view
 

@@ -66,7 +66,7 @@ Replace prose-followed engineering rituals with one deterministic, resumable pro
 | Start a method run | target id (view, roadmap item or build), actor id | live `method-run` in `ground` with pinned instruction bundle hash and pstack version | refuses if another live run holds the same target or if the pstack pin does not match the vendored copy |
 | Route an inquiry question | question text, optional prior survey result | routed method: `standards-survey`, `gap-hunt` or `scholastic-disputation` | model classifies the question as `selection`, `missing` or `contested`; code picks the method; `contested` without at least two surviving survey positions is routed to `standards-survey` first ([EE-393](../../../decisions/EE-393.json)) |
 | Run a stage step | pinned work instruction id, typed step input | schema-checked step artifact and updated run state | each step declares its engine (`code`, `judge`, `generate` or `person`) and reads only the text pinned when the run started |
-| Gate stage transitions | current stage, required evidence, actor | next stage or structured refusal | `agree` -> `build` requires a person's agreement id; `verify` -> `ship` requires a verifier distinct from the builder |
+| Gate stage transitions | current stage, required evidence, actor | next stage or structured refusal | `agree` -> `build` requires a person's agreement id; `verify` -> `ship` requires a verifier distinct from the builder. For a feature build, `agree` -> `build` also requires a passing, fresh whole-system verification verdict ([EE-475](../../../decisions/EE-475.json)) |
 | Verify pstack pin | pinned version file and vendored tree | pass or failing check finding | refuses any diff between the pin and the read-only vendored copy; upgrades require a canary corpus pass ([EE-369](../../../decisions/EE-369.json)) |
 
 ### Authority
@@ -106,6 +106,8 @@ Four invariants hold on every reachable state (checked in [MethodRun.tla](../mod
 2. `DisputationRequiresSurvey`: `methodUsed = "disputation"` implies `surveyPositions >= 2`.
 3. `PinnedInstructionsImmutable`: every step reads the work instruction version pinned at `start`, never a newer version promoted mid-run.
 4. `IndependentVerifier`: reaching `ship` or `done` requires `verifier != "none"` and `verifier != builder`.
+
+A fifth condition holds at phase level, outside the six stages (EE-475): a feature build enters `build` only on a passing whole-system verdict for the specs at one `main` commit, and that verdict goes stale when any checked view changes on `main` ([EE-448](../../../decisions/EE-448.json)'s stale-base pattern). The spec-level gate passes before Build #1, and Build #1 passes before feature Build #2 ([EE-477](../../../decisions/EE-477.json)).
 
 ### Structure
 
@@ -186,6 +188,7 @@ Each activity records a structured run event (stage, pinned bundle hash, actor, 
 | this view | uses | [the architecture standard](../architecture-standard/README.md) | reads the 13-section view definition during `sketch` |
 | this view | uses | [Build readiness](../../D11-build-readiness/README.md) | relies on claims, frozen tests and preflight during `build`, `verify` and `ship` |
 | this view | uses | [testing and releases](../testing-and-releases/README.md) | runs the canary corpus on every pstack upgrade and ships work instructions inside each Daedalus release |
+| this view | reads | [whole-system verification](../whole-system-verification/record.md) (WSV-4) | the whole-system verdict that gates `agree` -> `build` for feature builds |
 | this view | aligns with | [Programs](../../B15-programs/README.md) | follows the same [EE-413](../../../decisions/EE-413.json) work-instruction lifecycle and [IDEF0](ref:idef0) control model |
 
 ## Runtime view
@@ -212,7 +215,8 @@ sequenceDiagram
   Note over M: stage = sketch -> agree (Workflow.suspend)
   M->>P: request agreement on open decisions
   P->>M: person-agree(EE-id / message-id)
-  Note over M: stage = build, builder = agentA
+  M->>M: feature build only: read the whole-system verdict for the current specs
+  Note over M: stage = build, builder = agentA (refused if the verdict is blocked, missing or stale)
   A->>M: implement bodies against frozen tests, advance-verify
   Note over M: stage = verify
   V->>M: verifier-pass(agentB != agentA)
@@ -280,6 +284,9 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 | [EE-448](../../../decisions/EE-448.json) | Stage retries, timeouts and token ceilings live in one typed config (3 retries per code or judge step, no automatic retry on `person-agree`, cancel on timeout); a run records the `main` sha at `start` and fails closed before `agree` or `ship` if a view or decision it read changed | `needs-judgment` until the stage budget config and stale-base guard are built |
 
 Torian approved these four decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #987.
+
+| [EE-475](../../../decisions/EE-475.json) | The whole-system verification gate is a phase-level entry condition on `build`; the six stages stay six | `needs-judgment` until the gate reader is built |
+| [EE-477](../../../decisions/EE-477.json) | Blocking finding classes, and the order spec-level gate, Build #1, feature Build #2 | `needs-judgment` |
 
 ## Gap table
 

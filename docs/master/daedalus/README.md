@@ -52,6 +52,8 @@ The prose of each Daedalus view lives in a folder here. The encoded standard (th
 | Named first consumer, and readiness from real use | [consumer-readiness](consumer-readiness/README.md) | described ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)); neither rule built |
 | Configuration management: canonical manifest, generated inventories, metadata and prose checks (ISO/IEC/IEEE 15288 6.3.5) | [configuration-management](configuration-management/README.md) | built (`daedalus.manifest.json`, `check-config-manifest.ts`, `check-generated-blocks.ts`, widened `check-docs-claims.ts`); single-source registry check (`EE-465`) not built |
 
+[`whole-system-verification/`](whole-system-verification/record.md) holds the whole-system verification items, a record owned by [testing and releases](testing-and-releases/README.md), not a view ([EE-474](../../decisions/EE-474.json)).
+
 [`builds/`](builds/) holds the build records of this repository whose `realizes` names only the build method's own views, `D11`, `D12` and `D14` (EE-361). Every other record stays in `docs/master/builds/`, a record that realizes a product view too included, and an id names one build, so it is in one folder. [Build readiness](../D11-build-readiness/README.md#the-records-it-reads) states the rule and [`packages/daedalus/src/builds.ts`](../../../packages/daedalus/src/builds.ts) checks it.
 
 The extension SDK stays in Naive's platform ([SDKs and variation points, section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). Daedalus is offered through it and cites it.

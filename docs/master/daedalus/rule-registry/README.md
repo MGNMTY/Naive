@@ -2,7 +2,7 @@
 
 Up: [Daedalus's part of the master design](../README.md)
 
-Daedalus refuses a build with rules. This view says where those rules are declared, what one rule record holds, how a rule's state is derived and never stored, how a rule lands advisory before anyone has set its threshold, and why a decision pins a rule by its id rather than by the path of the file that runs it. It designs roadmap item [`daedalus-rule-registry`](../../roadmap/items/daedalus-rule-registry.json) ([EE-392](../../../decisions/EE-392.json), narrowing [EE-359](../../../decisions/EE-359.json)), and nothing in it is built yet.
+Daedalus refuses a build with rules. This view says where those rules are declared, what one rule record holds, how a rule's state is derived and never stored, how a rule lands advisory before anyone has set its threshold, and why a decision pins a rule by its id, not by the path of the file that runs it. It designs roadmap item [`daedalus-rule-registry`](../../roadmap/items/daedalus-rule-registry.json) ([EE-392](../../../decisions/EE-392.json), narrowing [EE-359](../../../decisions/EE-359.json)), and nothing in it is built yet.
 
 | Field | Value |
 |---|---|
@@ -61,7 +61,7 @@ Outside the box: Torian, the forge (the required status checks, the open pull re
 
 ### The one judgment it encodes
 
-A rule belongs to Daedalus when it is true of **any** repository that pins the kit: it reads the architecture description, the placement of code against it, or the binding's own conventions. A rule stays with Naive when its subject is a Naive **product** fact, a business's records or a catalog Naive ships. That judgment is the `subject` field, a tagged union, so the verdict is derived from a value a compiler checks rather than from a comment ([EE-429](../../../decisions/EE-429.json), which carries the counts over all 150 check modules).
+A rule belongs to Daedalus when it is true of **any** repository that pins the kit: it reads the architecture description, the placement of code against it, or the binding's own conventions. A rule stays with Naive when its subject is a Naive **product** fact, a business's records or a catalog Naive ships. That judgment is the `subject` field, a tagged union, so the verdict is derived from a value a compiler checks, not from a comment ([EE-429](../../../decisions/EE-429.json), which carries the counts over all 150 check modules).
 
 ## Black box
 
@@ -78,7 +78,7 @@ Each aspect's two faces, in the purpose-first order of the [architecture standar
 | **Effects** | `generate()` writes one file. Nothing else leaves the box, and a read is pure and may be replayed | `VentureFs` for every read and write, `NaiveProcess` for git and the forge, and a tagged failure. An unreachable forge is `CannotRun`, never a pass |
 | **Observation** | One span per `generate()` and one per `check()`, with the rule count and the drift count as attributes. A rule's state is readable at any commit from the data at that commit | The one clock, for a retirement date. No other time is read |
 
-Two faces are `none` with a reason. **Purpose, required face beyond the roadmap item: none**, because a rule's worth is not a weighted goal, and a rule that serves nothing is caught by `daedalus:first-consumer` rather than by a purpose edge. **Effects, outbound beyond one file: none**, because the registry sends nothing, opens no issue and merges nothing; the health run opens issues and the ship steward merges, and each is its own rule that reads the registry.
+Two faces are `none` with a reason. **Purpose, required face beyond the roadmap item: none**, because a rule's worth is not a weighted goal; a rule that serves nothing is caught by `daedalus:first-consumer`, not by a purpose edge. **Effects, outbound beyond one file: none**, because the registry sends nothing, opens no issue and merges nothing; the health run and the ship steward are each their own rule that reads the registry.
 
 ## White box
 
@@ -86,7 +86,7 @@ Every answer names the code it binds to. The registry is not built, so each bind
 
 | Aspect | How it is met |
 |---|---|
-| **Purpose** | `rules()` grouped by state gives the counts. No goal record is read. The goal itself is the roadmap item, [`docs/master/roadmap/items/daedalus-rule-registry.json`](../../roadmap/items/daedalus-rule-registry.json) |
+| **Purpose** | `rules()` grouped by state gives the counts. No goal record is read. The goal is the roadmap item, [`docs/master/roadmap/items/daedalus-rule-registry.json`](../../roadmap/items/daedalus-rule-registry.json) |
 | **Function** | `rules()` decodes the generated data, `rule(id)` is a map lookup, and `rulesFor(path)` matches a change against each rule's `run` argv and its `file`, which `scripts/quick-check.ts` does by hand today. `generate()` and `check()` are the drift pattern of `packages/naive/src/checks/rule-map.ts` |
 | **Authority** | `lands` is a field a pull request sets, so a move from advisory to required is a reviewed change carrying a signed act, and a retirement needs a person in `by`. The gate that reads it is `packages/daedalus/scripts/preflight.ts` |
 | **Behavior** | `ruleState(facts)`, the pure rule of the [Models](#models) section, extends `checkState` in `packages/daedalus/src/kinds.ts` and keeps the order of its four existing states |
@@ -123,7 +123,7 @@ export const Rule = Schema.Struct({
 });
 ```
 
-`CheckEntry` in [`packages/daedalus/src/testing/case.ts`](../../../../packages/daedalus/src/testing/case.ts) already holds `id`, `file`, `about` and `run`, so it becomes `Pick<Rule, "id" | "file" | "about" | "run">` and [`checks.json`](../../../../packages/daedalus/corpus/checks.json) is generated from the registry: one fact, one place. Every id in that file parses under the wider grammar, so nothing migrates.
+`CheckEntry` in [`packages/daedalus/src/testing/case.ts`](../../../../packages/daedalus/src/testing/case.ts) already holds `id`, `file`, `about` and `run`, so it becomes `Pick<Rule, "id" | "file" | "about" | "run">` and [`checks.json`](../../../../packages/daedalus/corpus/checks.json) is generated from the registry: one fact, one place. Every id there parses under the wider grammar, so nothing migrates.
 
 ### How a decision's enforcer points at a rule id
 
@@ -137,7 +137,7 @@ The payoff is in step 8. Once an enforcer names `daedalus:docs-claims`, moving t
 
 ### How the candidate rules register
 
-The five candidate checks of [the Daedalus view](../README.md#candidate-checks) all land advisory, which is the state the registry adds for exactly this ([EE-431](../../../decisions/EE-431.json)). None of them is built.
+The five candidate checks of [the Daedalus view](../README.md#candidate-checks) all land advisory, the state the registry adds for exactly this ([EE-431](../../../decisions/EE-431.json)). None of them is built.
 
 | Rule | `lands` | `before_required` |
 |---|---|---|
@@ -147,7 +147,7 @@ The five candidate checks of [the Daedalus view](../README.md#candidate-checks) 
 | `daedalus:first-consumer` | advisory | the `uses` edge from a consumer; Torian sets how many releases |
 | `daedalus:readiness-real-use` | advisory | a readiness level per capability; a record of real operation |
 
-`before_required` is not prose for a reader. It is the list the promotion gate reads: a rule with a non-empty `before_required` cannot be promoted, and clearing an entry is a change a person signs. Two of the five never become ordinary checks and say so, which the registry records rather than leaving to memory.
+`before_required` is not prose for a reader; it is the list the promotion gate reads: a rule with a non-empty `before_required` cannot be promoted, and clearing an entry is a change a person signs. Two of the five never become ordinary checks and say so, which the registry records, not memory.
 
 ### What it fixes on the way past
 
@@ -164,6 +164,7 @@ The five candidate checks of [the Daedalus view](../README.md#candidate-checks) 
 | uses the rule that every decision names its enforcer, and the fitness-function slot a candidate rule fills | [the architecture standard](../architecture-standard/README.md) |
 | uses the roadmap item that is the goal it serves | [D12, roadmap state](../../D12-roadmap-state/README.md) |
 | is used by every decision whose enforcer names a rule id | [B6, decisions](../../B6-decisions/README.md) |
+| is checked by WSV-2 (upgrade and version-pin trace) and WSV-3 (static cross-view contract check) | [whole-system verification](../whole-system-verification/record.md) |
 
 They are written here and not in an `interface.json`, because [`check-view-interfaces.ts`](../../../../packages/daedalus/src/checks/check-view-interfaces.ts) reads a view as a folder of `docs/master/` named by an id such as `D11`, so it does not count a folder of the Daedalus partition as a view and would not read one. Declaring these edges as data is not built.
 
@@ -216,7 +217,7 @@ Without the id, this move rewrites the enforcer of every decision that names the
 
 ### Failure scenario: two branches claim one id
 
-The shortest path of `blindtoprs.cfg`, five states, replayed as what it would mean in the repository. This is the claim rule reading main alone, which is how the decision log's check works today.
+The shortest path of `blindtoprs.cfg`, five states, replayed as what it means in the repository. This is the claim rule reading main alone, which is how the decision log's check works today.
 
 ```mermaid
 sequenceDiagram
@@ -233,11 +234,11 @@ sequenceDiagram
   Note over Main: two rules now hold id 1
 ```
 
-What it costs: every decision pinned to that id names two rules, the health run's issue title matches two, and one rule's corpus cases judge the other. The fix is the one the model switches on, a claim that avoids the ids on main and the ids every other open pull request claims. This path cannot be replayed against the real code yet, because neither the registry nor the claim rule exists; the equivalent is replayable against the decision log today.
+What it costs: every decision pinned to that id names two rules, the health run's issue title matches two, and one rule's corpus cases judge the other. The fix is the model's, a claim that avoids the ids on main and on every other open pull request. This path cannot be replayed against the real code yet, since neither the registry nor the claim rule exists; the equivalent replays against the decision log today.
 
 ## Models
 
-The lifecycle is [`docs/master/daedalus/models/rule-life`](../models/rule-life/README.md), model checked with TLC 1.7.4. Its six configs are listed with their verdicts in [the build method view's runtime view of a rule's life](../../D14-the-build-method-in-effect/README.md#runtime-view-a-rule-of-the-registry-is-written-promoted-and-retired) and replayed by [`packages/daedalus/corpus/cases/model-rule-life.json`](../../../../packages/daedalus/corpus/cases/model-rule-life.json) on every pull request.
+The lifecycle is [`docs/master/daedalus/models/rule-life`](../models/rule-life/README.md), model checked with TLC 1.7.4. Its six configs, with verdicts, are in [the build method view's runtime view of a rule's life](../../D14-the-build-method-in-effect/README.md#runtime-view-a-rule-of-the-registry-is-written-promoted-and-retired) and replayed by [`packages/daedalus/corpus/cases/model-rule-life.json`](../../../../packages/daedalus/corpus/cases/model-rule-life.json) on every pull request.
 
 Six states. The first four are `checkState`'s today, in its order; `advisory` and `retired` are new and are not built.
 
@@ -302,7 +303,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010), the characteristics this design is a
 | Standard | Role here |
 |---|---|
 | [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) | This page is a view with a named viewpoint, and the registry is part of the metamodel the master design conforms to |
-| [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) | Architecture definition is the stage it sits in. The registry is a control on that stage, not a life-cycle process of its own |
+| [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) | Architecture definition is the stage it sits in. The registry controls that stage; it is not a life-cycle process of its own |
 | [ISO/IEC 25010](ref:iso-iec-25010) | The quality characteristics above, the general quality slot of the architecture standard |
 | TLA+ and TLC 1.7.4 | One holding config and one breaking config per design rule |
 
@@ -310,7 +311,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010), the characteristics this design is a
 
 Nine decisions settle this view, all on 2026-12-17 and 2026-12-18. [EE-392](../../../decisions/EE-392.json): the kit holds the checks and the gates, and the registry is its list of its own rules. [EE-429](../../../decisions/EE-429.json): one registry, two namespaces, the namespace derived from the subject. [EE-430](../../../decisions/EE-430.json): checks only, with the rule map reading the registry. [EE-431](../../../decisions/EE-431.json): `lands` and `before_required` per rule. [EE-432](../../../decisions/EE-432.json): the unit is the rule, named from the findings the code prints, and the kind keeps its name. [EE-433](../../../decisions/EE-433.json): the shrink-only set folds into the one baseline registry. [EE-434](../../../decisions/EE-434.json): an id resolves at the pin, an unknown id fails, and no rule retires until release migrations exist. [EE-435](../../../decisions/EE-435.json): one claim rule for a rule id and a decision id. [EE-436](../../../decisions/EE-436.json): declared in `src/standard/`, generated into data, checked for drift, with no stored state.
 
-Inherited and not restated here: [EE-371](../../../decisions/EE-371.json) for the encoded standard and the pin, [EE-368](../../../decisions/EE-368.json) for release consumption, [EE-359](../../../decisions/EE-359.json) for the canary corpus and the health run, [EE-357](../../../decisions/EE-357.json) for the enforcer field, [EE-354](../../../decisions/EE-354.json) for state derived on every read, and [EE-409](../../../decisions/EE-409.json) for the one registry of shrink-only baselines.
+Inherited, not restated: [EE-371](../../../decisions/EE-371.json) for the encoded standard and the pin, [EE-368](../../../decisions/EE-368.json) for release consumption, [EE-359](../../../decisions/EE-359.json) for the canary corpus and the health run, [EE-357](../../../decisions/EE-357.json) for the enforcer field, [EE-354](../../../decisions/EE-354.json) for state derived on every read, and [EE-409](../../../decisions/EE-409.json) for the one registry of shrink-only baselines.
 
 ## Gap table
 
@@ -321,10 +322,10 @@ Inherited and not restated here: [EE-371](../../../decisions/EE-371.json) for th
 | 3 | answered | What starts it, and whether it can start itself: only a merge changes a declaration and only a person promotes or retires, so it cannot promote itself, because `before_required` is cleared by a signed change ([the runtime view](#a-new-rule-lands-advisory-and-a-person-promotes-it)) |
 | 4 | answered | An input missing: a missing suite step gives `wired` false and the state `written`; an unreachable forge is `CannotRun`, so `lastRun` is null and the state falls back to `required` or `registered`, never silently to pass ([the black box](#black-box)) |
 | 5 | answered | A person answering late or never: a rule whose `before_required` is never cleared stays advisory for ever, a legitimate end state. `daedalus:subsystem.split-candidate` is designed to sit there ([the candidate rules](#how-the-candidate-rules-register)) |
-| 6 | answered | The same event twice: `generate()` writes the sorted array, so a second run changes nothing, which `check()` proves. Two merges adding one rule collide on the id, and [`reuseid.cfg`](../models/rule-life/reuseid.cfg) is the one way that goes wrong |
+| 6 | answered | The same event twice: `generate()` writes the sorted array, so a second run changes nothing, as `check()` proves. Two merges adding one rule collide on the id, and [`reuseid.cfg`](../models/rule-life/reuseid.cfg) is the one way that goes wrong |
 | 7 | answered | An answer being wrong: a rule that stops firing is caught by its known-bad case on every pull request and by the health run on main, one that fires wrongly by its known-good case. [`nocanary.cfg`](../models/rule-life/nocanary.cfg) is the path for a rule required before either exists |
 | 8 | answered | What bounds its cost: one JSON file of at most a few hundred entries, `generate()` one pass, and `rulesFor(path)` bounds a run by the rules a change touches, which `scripts/quick-check.ts` does today ([the white box](#white-box)) |
-| 9 | answered | What leaves the box and cannot be undone: one written file, and nothing is sent. A promotion and a demotion are undone by another signed change; a retired id is never handed on, and that is checked ([EE-434](../../../decisions/EE-434.json)) |
+| 9 | answered | What leaves the box and cannot be undone: one written file, and nothing is sent. A promotion and a demotion are undone by another signed change; a retired id is never reused, and that is checked ([EE-434](../../../decisions/EE-434.json)) |
 | 10 | answered | Two of it at once: two pull requests each claiming an id is the [`blindtoprs.cfg`](../models/rule-life/blindtoprs.cfg) path, fixed by reading every open pull request's claims. Two runs of `generate()` are idempotent, and two people promoting one rule converge on the same field |
 | 11 | answered | It being retired part way: `retired` has moves from `registered`, `advisory` and `required`, and `RetiredNeverRuns` checks that it runs nowhere. A rule retired while a decision pins it gives `enforcer-absent`, the right finding ([the enforcer](#how-a-decisions-enforcer-points-at-a-rule-id)) |
 | 12 | answered | Who may act, and who decides: [the black box](#black-box), authority. An agent declares; only a person promotes, demotes or retires; a threshold is a person's. Code decides every verdict and no model is asked anything |

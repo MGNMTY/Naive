@@ -65,7 +65,7 @@ The groundwork is [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s organizational 
 | Portfolio management | 6.2.3 | the roadmap and its items ([roadmap state](../../D12-roadmap-state/README.md)) |
 | Quality management | 6.2.5 | the standard for a complete architecture, and how each part is made good ([the architecture standard](../architecture-standard/README.md)) |
 
-Only once an idea has groundwork under it do the technical processes run on that idea, purpose first: business or mission analysis, stakeholder needs and requirements, system requirements, architecture definition, design definition, implementation, integration, verification, transition, validation, then operation and maintenance.
+Only once an idea has groundwork under it do the technical processes run on that idea, purpose first: business or mission analysis, stakeholder needs and requirements, system requirements, architecture definition, design definition, implementation, integration, verification, transition, validation, then operation and maintenance. Between architecture definition and implementation, the views are verified together: the pre-build whole-system verification gate (integration 6.4.8, verification 6.4.9) must pass before the first build ([EE-475](../../../decisions/EE-475.json), [whole-system verification](../whole-system-verification/record.md)).
 
 Groundwork is built as a walking skeleton. Each groundwork process is taken only as far as the first named consumer needs it, and never further. A capability built past that line is inventory, not groundwork ([consumer readiness](../consumer-readiness/README.md)).
 

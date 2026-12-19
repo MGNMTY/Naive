@@ -1,0 +1,32 @@
+{
+  "id": "EE-474",
+  "date": "2026-12-19",
+  "decision": "Gray box stays as EE-372 and EE-378 decided: not a view and not a view section, but a value of the box property on a verify edge. The values are: black-box, the item checks its target only through the target's provided and required faces; white-box, the item checks one view's internals; gray-box, the item checks behavior that crosses two or more views through their contracts plus partial knowledge of how the views are joined, or reaches past a view's black box. A verify edge may target one view or a set of views. A whole-system verification item is a verification item whose verify edge targets a set of views. The whole-system verification items are stored once in docs/master/daedalus/whole-system-verification/, a record folder owned by the testing-and-releases view, like builds/ and models/. Each checked view names the item ids that check it in a short line of its existing Relationships section and does not restate the item.",
+  "why": "Torian asked for whole-system grey-box items in the metamodel. Keeping gray box on the verify edge adopts them without amending EE-372 or EE-378, whose enforcer rejects a gray-box view or section. One record keeps one authoritative source per item, and the pointer lines let a reader of one view see which cross-view items check it. Torian approved the four recommendations of the gray-box metamodel design on 2026-12-19, answering \"Recommendations.\" (chat message t1090u) to the questions asked one at a time.",
+  "status": "in-force",
+  "related": [
+    "EE-372",
+    "EE-378",
+    "EE-405",
+    "EE-406"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/whole-system-verification/record.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A gray-box view or section added to the standard or a view, a whole-system verification item copied into a view instead of pointed at, or a second list of the items outside docs/master/daedalus/whole-system-verification/. The verify edge with its box property, once designed and encoded, replaces this judgment.",
+    "owner": "F-master"
+  }
+}

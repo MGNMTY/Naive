@@ -152,6 +152,7 @@ Standard citation linkage is checked continuously by `packages/daedalus/src/cita
 | [Aspects and registry](../aspects-and-registry/README.md) | reads vendor data from | Holds the vendor registry data, fresh vendor facts (`VendorFact.tla`) and option ranking (`Recommendation.tla`) |
 | [Groundwork and who runs it](../groundwork-and-who-runs-it/README.md) | supplies BOM/work-order inputs for | Project planning (6.3.1) in the physical binding derives `desired - actual` from BOMs and work orders read through these ports |
 | [Standards coverage](../standards-coverage/README.md) | tracks verification of | Tracks `checked` status for the seven physical engineering standards plus PLM change-order conventions |
+| [whole-system verification](../whole-system-verification/record.md) | checked by | WSV-3 (static cross-view contract check) and WSV-5 (walking skeleton integration test) |
 
 ## Runtime view
 
