@@ -1,0 +1,51 @@
+{
+  "view": "A5",
+  "uses": [
+    {
+      "member": "B12:permission",
+      "why": "Every client, configuration and install act enters the door and is checked for permission."
+    },
+    {
+      "member": "B12:signing-key",
+      "why": "Client, configuration and install acts are signed acts."
+    },
+    {
+      "member": "B14:role",
+      "why": "A variation point names the role allowed to change it, and a task budget is capped by its holding's budget."
+    },
+    {
+      "member": "B5:idea-slot",
+      "why": "A business's own elements and an extension's realized elements pass the membership test."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Decisions a client proposes are person decisions."
+    },
+    {
+      "member": "B7:route",
+      "why": "Configuration values migrate under the owner-change rule."
+    },
+    {
+      "member": "B8:request",
+      "why": "A client call that names a missing record gets RecordMissing, and missing inputs become requests."
+    },
+    {
+      "member": "B9:document",
+      "why": "A compile step's template is design only and never changes a fact."
+    },
+    {
+      "member": "B11:gap",
+      "why": "Metering covers runs, not client calls, which gap 8 records."
+    },
+    {
+      "member": "B15:recipe",
+      "why": "The sandboxed recipe kind is the precedent for pure extension code."
+    },
+    {
+      "member": "C2.8:software-release",
+      "why": "The build-method extension is the first user of the extension SDK and releases software through IT."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}
