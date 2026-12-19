@@ -1,7 +1,6 @@
 {
   "says": "The D11 docs gates' findings that existed when each gate was built (EE-346), read by check-view-header.ts and check-design-docs.ts through check-design-docs-baseline.ts. Per gate, a subject and its count of findings. It may only shrink: a gate fails when a count goes up, and when a count goes down until the list is lowered (--fix). Taken from main 9b1b1d9 on 2026-12-16.",
   "view-header": {
-    "A0": 1,
     "A1": 1,
     "A2": 1,
     "A3": 1,
@@ -54,7 +53,6 @@
   },
   "platform-word": {
     "company/site/waitlist/README.md": 2,
-    "docs/master/A0-architecture-drivers/README.md": 1,
     "docs/master/A1-the-box-and-its-zones/README.md": 1,
     "docs/master/A2-terms/README.md": 2,
     "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/README.md": 3,
@@ -155,8 +153,6 @@
     "decision-merge/DecisionRaceStale.cfg": 1,
     "decision-merge/Fixed.cfg": 1,
     "derive/DeriveKeyByRecord.cfg": 1,
-    "door-entity/dedupe.cfg": 1,
-    "door-entity/nodedupe.cfg": 1,
     "door-entity/send-plain.cfg": 1,
     "door-entity/tick-nokey.cfg": 1,
     "durable-run/memory.cfg": 1,
