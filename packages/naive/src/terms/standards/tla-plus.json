@@ -25,7 +25,8 @@
       "D2-element-and-record-type-modules-in-effect",
       "daedalus/driving-ports",
       "daedalus/build-method-program",
-      "daedalus/groundwork-and-who-runs-it"
+      "daedalus/groundwork-and-who-runs-it",
+      "daedalus/testing-and-releases"
     ]
   },
   "gaps": [],
