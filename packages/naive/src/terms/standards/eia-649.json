@@ -14,7 +14,8 @@
     "record_types": [],
     "views": [
       "daedalus/physical-realization-ports",
-      "daedalus/architecture-standard"
+      "daedalus/architecture-standard",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [],

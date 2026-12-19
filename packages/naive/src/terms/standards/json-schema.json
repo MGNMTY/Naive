@@ -16,7 +16,8 @@
     "record_types": [],
     "views": [
       "B18-the-business-folder",
-      "D2-element-and-record-type-modules-in-effect"
+      "D2-element-and-record-type-modules-in-effect",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [],

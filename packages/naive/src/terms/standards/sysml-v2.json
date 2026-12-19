@@ -15,7 +15,8 @@
       "daedalus/architecture-standard",
       "daedalus/driving-ports",
       "daedalus/interfaces",
-      "daedalus/physical-realization-ports"
+      "daedalus/physical-realization-ports",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [

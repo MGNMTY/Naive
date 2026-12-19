@@ -35,7 +35,8 @@
       "daedalus/rule-registry",
       "daedalus/standards-coverage",
       "daedalus/testing-and-releases",
-      "daedalus/interfaces"
+      "daedalus/interfaces",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [

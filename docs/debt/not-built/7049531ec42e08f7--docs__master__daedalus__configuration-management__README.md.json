@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/configuration-management/README.md",
+  "anchor": "7049531ec42e08f7",
+  "owner": "F-master",
+  "text": "4. **Operational doc coverage (not built).** Widens `check-docs-claims.ts` to scan `packages/daedalus/work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, `CLAUDE.md`, and every `README.md` and `SKILL.md` (excluding `tools/repos/` and `dist/`)."
+}

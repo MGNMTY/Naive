@@ -28,7 +28,8 @@
       "daedalus/physical-realization-ports",
       "daedalus/purpose-and-context",
       "daedalus/architecture-standard",
-      "daedalus/interfaces"
+      "daedalus/interfaces",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [],

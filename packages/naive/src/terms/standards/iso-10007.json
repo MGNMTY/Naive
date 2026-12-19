@@ -14,7 +14,8 @@
     "record_types": [],
     "views": [
       "B15-programs",
-      "daedalus/build-method-program"
+      "daedalus/build-method-program",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [],
