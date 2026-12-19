@@ -1,0 +1,24 @@
+{
+  "id": "EE-473",
+  "date": "2026-12-19",
+  "decision": "When check-docs-claims.ts is widened to all nine top-level roots and to the operational docs (packages/daedalus/work-instructions/, BUILDERS.md, SPEC-WRITERS.md, AGENTS.md, CLAUDE.md, READMEs), the enabling build pull request fixes every existing broken path it finds, with zero new waiver lists. Only tracked not built entries in docs/debt/not-built/ and <placeholder> tokens for hypothetical paths stay allowed. The widened check is not built.",
+  "why": "A waiver list for the paths already broken would hide drift from the first day and contradict the hard CI rule with no new waiver lists. Fixing them in the enabling build keeps that rule intact from the first merge. Torian approved the three recommendations on pull request #1076 on 2026-12-19, on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-409",
+    "EE-471"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/configuration-management/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build that widens check-docs-claims.ts and adds a waiver, ignore or baseline list for pre-existing broken paths instead of fixing them, or that flags a tracked not built entry or a <placeholder> token as broken. The widened check and its tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

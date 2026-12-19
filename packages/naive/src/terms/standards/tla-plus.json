@@ -28,7 +28,8 @@
       "daedalus/groundwork-and-who-runs-it",
       "daedalus/testing-and-releases",
       "daedalus/physical-realization-ports",
-      "daedalus/purpose-and-context"
+      "daedalus/purpose-and-context",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [],

@@ -1,0 +1,24 @@
+{
+  "id": "EE-471",
+  "date": "2026-12-19",
+  "decision": "The canonical repository manifest of the Configuration management view is daedalus.manifest.json at the repo root, not in a company folder. The manifest and its validator are not built.",
+  "why": "company/ is Naive's own company folder and is not something every Daedalus-managed repository has, so a manifest every such repository must carry belongs at the repo root under a Daedalus name. The existing company/daedalus.json stays where it is as this repository's Daedalus version pin. Torian approved the three recommendations on pull request #1076 on 2026-12-19, choosing daedalus.manifest.json at the repo root over the path the pull request first proposed under company/.",
+  "status": "in-force",
+  "related": [
+    "EE-368",
+    "EE-465"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/configuration-management/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A Daedalus configuration management build that places the canonical repository manifest anywhere other than daedalus.manifest.json at the repo root, such as under company/. The manifest validator and its tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

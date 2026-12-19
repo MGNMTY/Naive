@@ -15,7 +15,8 @@
     ],
     "record_types": [],
     "views": [
-      "D14-the-build-method-in-effect"
+      "D14-the-build-method-in-effect",
+      "daedalus/configuration-management"
     ]
   },
   "gaps": [],
