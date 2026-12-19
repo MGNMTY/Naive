@@ -1,0 +1,57 @@
+{
+  "view": "C2.10",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "Assets master records live at T8-placed single-owner routes under assets/property-options, assets/access, assets/work-orders, assets/permits, assets/plans, assets/hazardous-substances, and assets/waste-manifests."
+    },
+    {
+      "member": "B8:request",
+      "why": "Cross-function boundaries (Finance budget and asset sale, Supply chain inventory-item and shipment, Risk and compliance filing) use B8 requests instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts across all seven Assets kinds are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs draft all seven Assets kinds via schema-checked code acts."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Assets processes run within the venture lifecycle phase and follow C1 rules R4 and R7."
+    },
+    {
+      "member": "D11:build",
+      "why": "All seven kind build contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Assets maps APQC level 1 (10.0), level 2 (10.1 to 10.4), and level 3 processes."
+    },
+    {
+      "view": "B2",
+      "rule": "element contract ICOM",
+      "why": "Level 3 Assets processes author ICOM contracts first, from which levels 1 and 2 are computed."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places kind owners at 10.0, 10.1, 10.2, 10.3, and 10.4 and governs fixed-asset ownership placement."
+    },
+    {
+      "view": "C2.8",
+      "rule": "logical permission vs physical access-grant (R7)",
+      "why": "Assets's physical access-grant (10.1.3) and IT's logical permission (8.3.8) remain distinct concepts under R7."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "Assets kinds reuse Commitment.tla, Document.tla, Register.tla, Request.tla, and Acts.tla in D2."
+    }
+  ],
+  "requests": []
+}
