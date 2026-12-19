@@ -1,0 +1,77 @@
+{
+  "view": "C2.9",
+  "uses": [
+    {
+      "member": "B7:route",
+      "why": "Finance master records live at T8-placed single-owner routes under finance/invoices, finance/payments, finance/journal, finance/accounts, finance/statements, finance/forecasts, finance/pay-runs, finance/expenses, finance/instruments, finance/fraud-cases, finance/tax-registrations, and finance/customs-declarations."
+    },
+    {
+      "member": "B8:request",
+      "why": "Cross-function boundaries and internal control configuration handoffs use B8 requests instead of legacy handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-signed acts across all twelve Finance kinds are enforced by the door permission check."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Workflow runs draft, read, and sync Finance records via schema-checked code acts."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Finance processes run within the venture lifecycle phase and follow C1 rule R4."
+    },
+    {
+      "member": "D11:build",
+      "why": "All twelve kind build contracts in kinds/ follow the D11 build contract structure."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A1",
+      "rule": "box boundary and outside legal acts",
+      "why": "People and the legal company sit outside the box, where legal acts such as signing a SAFE occur."
+    },
+    {
+      "view": "A3",
+      "rule": "external and synced systems of record",
+      "why": "Billing, bank, accounting, payroll, expense, and tax rails remain external or synced systems of record; Naive never moves money."
+    },
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Finance maps APQC level 1 (9.0), level 2 (9.1 to 9.11), and level 3 processes."
+    },
+    {
+      "view": "B2",
+      "rule": "element contract ICOM",
+      "why": "Level 3 Finance processes author ICOM contracts first, from which levels 1 and 2 are computed."
+    },
+    {
+      "view": "B3",
+      "rule": "T8 ownership placement",
+      "why": "T8 places owners across 9.0 through 9.11 and governs cap table and internal-control ownership placement."
+    },
+    {
+      "view": "B4",
+      "rule": "derived output views",
+      "why": "money-summary and financial-statement (9.3.4) are derived views rather than primary stored records."
+    },
+    {
+      "view": "C2.1",
+      "rule": "boundary process pattern",
+      "why": "Internal controls (9.8.1 to 9.8.3) follow Strategy's boundary-process pattern and write no Finance record."
+    },
+    {
+      "view": "C3",
+      "rule": "stakeholder relationship state",
+      "why": "Recording a SAFE in 9.7.4 triggers the investor relationship transition from engaged to committed in Relationships."
+    },
+    {
+      "view": "D2",
+      "rule": "shared record-type lifecycle models",
+      "why": "Finance kinds reuse Commitment.tla, Request.tla, Register.tla, Document.tla, Run.tla, Case.tla, InvoicePayment.tla, and Acts.tla in D2."
+    }
+  ],
+  "requests": []
+}
