@@ -14,8 +14,8 @@ A broken build tool silently defects everything built with it or stalls merges w
 | Evidence | [HealthRun.tla](../models/health-run/HealthRun.tla), [Inherit.tla](../models/inherit/Inherit.tla), [`packages/daedalus/corpus/checks.json`](../../../../packages/daedalus/corpus/checks.json), [`packages/daedalus/src/testing/testing-test.ts`](../../../../packages/daedalus/src/testing/testing-test.ts) |
 | Encoded as schema | yes (`Pin` in [`release.ts`](../../../../packages/daedalus/src/testing/release.ts), corpus case schemas in [`case.ts`](../../../../packages/daedalus/src/testing/case.ts)) |
 | Implemented | mostly built (`packages/daedalus/src/testing/`, `daedalus-health.yml`, `daedalus-release.yml`, `test.yml`, `company/daedalus.json`). Published package and release codemods/migrations are not built |
-| Sources | [EE-359](../../../decisions/EE-359.json), [EE-368](../../../decisions/EE-368.json), [EE-371](../../../decisions/EE-371.json), [EE-392](../../../decisions/EE-392.json), [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json) |
-| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; pending Torian's review |
+| Sources | [EE-359](../../../decisions/EE-359.json), [EE-368](../../../decisions/EE-368.json), [EE-371](../../../decisions/EE-371.json), [EE-392](../../../decisions/EE-392.json), [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json), [EE-449](../../../decisions/EE-449.json), [EE-450](../../../decisions/EE-450.json) |
+| Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-449 and EE-450 |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [A0](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
@@ -236,6 +236,11 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 | [EE-368](../../../decisions/EE-368.json) | Daedalus is consumed only as releases through `company/daedalus.json`, with a published package planned for external repositories | `packages/daedalus/src/testing/release.ts`, `daedalus-release.yml` |
 | [EE-371](../../../decisions/EE-371.json) | Three inheritance rules: CI runs at the pin, the upgrade PR lists existing violations of new rules, and only an upgrade PR may grow a shrink-only list | `packages/daedalus/scripts/preflight.ts`, `packages/daedalus/src/testing/kit.ts` |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus is one package (`packages/daedalus`) | `packages/daedalus/src/placement.ts` |
+
+| [EE-449](../../../decisions/EE-449.json) | `packages/daedalus` is published as `@mgnmty/daedalus` on GitHub Packages first, from `daedalus-release.yml` on the `daedalus-v<version>` tag with npm provenance, and mirrored to public npm only when an outside business asks to pin it; publishing needs a `--dry-run` tarball check and a canary corpus pass on the exact release commit, and runs only from a signed release tag on `main` | `needs-judgment` until the published package workflow and its safeguards are built |
+| [EE-450](../../../decisions/EE-450.json) | Every migration shipped with a Daedalus release is a pure, idempotent Effect transform under `packages/daedalus/src/migrations/<version>/`, with a `--dry-run` flag and a canary case proving the migrated tree passes the new rule | `needs-judgment` until the release codemod runner is built |
+
+Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #988.
 
 ## Gap table
 
