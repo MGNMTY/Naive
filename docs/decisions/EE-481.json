@@ -1,0 +1,29 @@
+{
+  "id": "EE-481",
+  "date": "2026-12-20",
+  "decision": "Strategy (APQC 1.0) is the first level 1 business function contract to author and person-confirm, because it sits at the root of the Phase 2 roadmap dependency graph. It is the template the other level 1 function contracts follow. The Strategy level 1 contract is not built (B1 open work 5).",
+  "why": "Level 1 contracts are authored and person-confirmed by a person, and no level 1 function contract is confirmed yet, so the first one sets the pattern for the rest. Strategy hands its concept, strategy, initiatives and business model to every other function as controls, and sits at the root of the Phase 2 roadmap dependency graph, so confirming it first unblocks the downstream function contracts. Torian settled this B1 founder question on 2026-12-20 (chat message t1122s8131, \"Confirm Strategy (APQC 1.0) first.\"), answering \"Strategy (APQC 1.0) (Recommended)\", and PR #996 recorded it in the B1 view.",
+  "status": "in-force",
+  "related": [
+    "EE-480"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Another level 1 function contract authored and person-confirmed as the first verified level 1 contract before Strategy (APQC 1.0), or a level 1 contract template that does not follow the confirmed Strategy contract.",
+    "owner": "F-master"
+  }
+}
