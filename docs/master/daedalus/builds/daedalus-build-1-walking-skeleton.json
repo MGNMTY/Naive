@@ -1,0 +1,47 @@
+{
+  "id": "daedalus-build-1-walking-skeleton",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-477",
+    "EE-478",
+    "EE-479"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-479",
+        "case": "packages/effect-core holds the neutral shared Effect primitives with zero imports from packages/naive or packages/daedalus, and packages/naive/src/core/effect re-exports identical Context.Service tags",
+        "test": "packages/effect-core/src/effect-core-test.ts"
+      },
+      {
+        "source": "EE-478",
+        "case": "daedalusVersion in daedalus.manifest.json validates as semver and takes precedence over company/daedalus.json, which remains as legacy fallback",
+        "test": "packages/daedalus/src/testing/release-pin-test.ts"
+      },
+      {
+        "source": "EE-477",
+        "case": "driving-port contract enforces OnlyPersonWrites and WriteNeverOverTheWire by absence on MCP and HTTP renderers",
+        "test": "packages/daedalus/src/ports/ports-test.ts"
+      },
+      {
+        "source": "EE-477",
+        "case": "WSV-5 real temporary git repository smoke case exercises RealGitRepoPort detached worktree checkout, pin resolution, cleanup, and real CLI subprocess",
+        "test": "packages/daedalus/src/ports/wsv5-git-smoke-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/effect-core/src/effect-core-test.ts",
+      "packages/daedalus/src/ports/ports-test.ts",
+      "packages/daedalus/src/ports/wsv5-git-smoke-test.ts"
+    ],
+    "skeleton": "0d4c5e07e1799ea8af7b77a7106fc6aa37a02e08",
+    "frozen": [],
+    "agreed_by": "EE-477"
+  }
+}
