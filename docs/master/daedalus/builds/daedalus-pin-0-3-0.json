@@ -1,0 +1,18 @@
+{
+  "id": "daedalus-pin-0-3-0",
+  "realizes": ["D11"],
+  "five_step": "2026-12-19-configuration-management",
+  "decisions": ["EE-478", "EE-371"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {"source": "EE-478", "case": "the canonical release pin daedalusVersion in daedalus.manifest.json moves to the tagged release 0.3.0", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
+    ],
+    "acceptance": [],
+    "skeleton": "SKELETON",
+    "frozen": [],
+    "agreed_by": "EE-478"
+  }
+}
