@@ -4,30 +4,30 @@
 // arrows) is its own node, `element-slot/<element id>/<slot>`, because each one is filled, proposed, declared and
 // verified on its own.
 //
-//   transition("absent", "propose", "agent", { source: "model", p: 0.8 })   // { to: "proposed" }
+//   transition("absent", "propose", "judge", { source: "model", p: 0.8 })    // { to: "proposed" }
+//   transition("absent", "propose", "agent", { source: "model", p: 0.8 })    // refused: only the judge proposes
 //   transition("proposed", "declare", "agent")                               // held: a person declares
 //   transition("declared", "prove", "evidence", { method: "producer", level: 1 }) // refused: level 1 is a person's
 //
 // Four states, the element anatomy's cell states (EE-302) that the schema's tags already carry. `absent` is a hole,
-// `proposed` holds a value the evidence suggests and nothing has verified, `declared` holds a value written by pull
-// request, a choice its author makes and answers for, and `verified` holds a declared value that a structural proof
-// holds or, for the authored level 1 contract, a person confirmed (B1). Nothing absorbs: a value can always change
-// by pull request.
+// `proposed` holds a value the judge proposed from evidence and nothing has verified, `declared` holds a value written
+// by pull request, a choice its author makes and answers for, and `verified` holds a declared value that a structural
+// proof holds or, for the authored level 1 contract, a person confirmed (B1). Nothing absorbs: a value can always
+// change by pull request.
 //
-// Six events. `propose` is anyone's, because a model, an agent or a person may suggest a value, and it never lands
-// over a declared or verified value, so a suggestion never overwrites a choice. `declare` and `clear` are a person's
-// acts, and an agent's is held for a person, which is a pull request waiting for its author. `confirm` is a person's
-// act and an agent is refused, because confirming is the person's say. `prove` and `proof-fails` are the evidence
-// reader's observations: a structural proof (record-type, producer, covered, part-of) held or stopped holding. A
-// proof never verifies a level 1 slot (the `below-contract` guard), never a proposal (no row from `proposed`), and
-// a proof that stops holding never takes back what a person confirmed (the `proved` guard).
+// Six events. `propose` is the judge's alone (B1): non-judge actors are refused with `wrong-party`, and a proposal
+// never lands over a declared or verified value, so a suggestion never overwrites a choice. `declare` and `clear` are
+// a person's acts, and an agent's is held for a person, which is a pull request waiting for its author. `confirm` is a
+// person's act and an agent is refused, because confirming is the person's say. `prove` and `proof-fails` are the
+// evidence reader's observations: a structural proof (record-type, producer, covered, part-of) held or stopped holding.
+// A proof never verifies a level 1 slot (the `below-contract` guard), never a proposal (no row from `proposed`), and a
+// proof that stops holding never takes back what a person confirmed (the `proved` guard).
 //
-// The TLC model is docs/master/B1-levels-0-to-6/models/element-slot/ElementSlot.tla: the design config holds DeclaredByPerson and
-// ContractByPerson, and each of the three guards switched off breaks one of them.
+// The TLC model is docs/master/B1-levels-0-to-6/models/element-slot/ElementSlot.tla: the design config holds
+// DeclaredByPerson and ContractByPerson, and each of the three guards switched off breaks one of them.
 //
-// Not built. Nothing logs a slot's events: the declaration is the source, changed by pull request, so
-// functions/metamodel/element-nodes.ts reads a slot's state back from its tag by admitting the events the tag
-// implies, and a declaration whose tag the table refuses (a level 1 slot verified by a proof) reads one state lower.
+// Timeline emission for slot transitions lives in `./element-slot-timeline.ts`. Declarations on disk still read back
+// through `functions/metamodel/element-nodes.ts`, which admits each tag's events through this table.
 
 import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../platform/graph/machine.ts";
 import { describe, nodeId } from "../../platform/graph/machine.ts";
@@ -69,7 +69,7 @@ export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
   },
   initial: { s: "absent", data: { source: null, method: null } },
   events: {
-    propose: spec({ who: "anyone" }, "hold", null, "anyone may propose a value for a slot with its source; a proposal is never a choice (EE-302)"),
+    propose: spec({ who: "system", id: "judge" }, "refuse", "wrong-party", "only the judge proposes a value for a slot with its source; a proposal is never a choice (EE-302, B1)"),
     declare: spec({ who: "person" }, "hold", null, "only a person declares a slot's value: the pull request's author makes the choice and answers for it, so an agent's is held for a person (EE-302)"),
     prove: spec({ who: "system", id: "evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof holds over a declared value", "observation"),
     confirm: spec({ who: "person" }, "refuse", "person-originates", "only a person confirms a declared value: the level 1 contract is verified only this way (B1)"),
@@ -118,18 +118,43 @@ export const REGISTERED: readonly RegisteredKind[] = [described];
 export const slotNode = (element: string, slot: string): NodeId => nodeId(KIND, `${element}/${slot}`);
 
 /** Who fires an event, as the slot kind's callers name them. */
-export type By = "person" | "agent" | "evidence";
-const actorOf = (by: By): Actor =>
-  by === "person" ? { kind: "person", id: "a person", verified: true } : by === "agent" ? { kind: "agent", id: "an agent", session: null } : { kind: "system", id: "evidence" };
+export type By = "person" | "agent" | "evidence" | "judge";
+
+export const actorOf = (by: By): Actor =>
+  by === "person" ? { kind: "person", id: "a person", verified: true }
+  : by === "agent" ? { kind: "agent", id: "an agent", session: null }
+  : by === "judge" ? { kind: "system", id: "judge" }
+  : { kind: "system", id: "evidence" };
+
 const ctxOf = (actor: Actor): StepCtx => ({ actor, at: NO_CLOCK, depends: () => [], override: null, party: () => false, admitted: false });
 
-/** One step of the table from a state, total: a move it lacks, a failed guard or a held act leaves the state with the reason. */
-export function transition(from: { readonly s: SlotState; readonly data: SlotData }, event: SlotEvent, by: By, payload: unknown = {}):
-  { readonly to: { readonly s: SlotState; readonly data: SlotData }; readonly held: boolean; readonly refused: { readonly rule: string; readonly why: string } | null } {
-  const out = described.stepRaw({ s: from.s, data: from.data, causes: [] }, event, payload, ctxOf(actorOf(by)));
+export interface SlotTransitionResult {
+  readonly to: { readonly s: SlotState; readonly data: SlotData };
+  readonly held: boolean;
+  readonly refused: { readonly rule: string; readonly why: string } | null;
+}
+
+/** One step of the table from a state for any graph Actor, total. */
+export function transitionActor(
+  from: { readonly s: SlotState; readonly data: SlotData },
+  event: SlotEvent,
+  actor: Actor,
+  payload: unknown = {},
+): SlotTransitionResult {
+  const out = described.stepRaw({ s: from.s, data: from.data, causes: [] }, event, payload, ctxOf(actor));
   const to = { s: out.to.s as SlotState, data: out.to.data as SlotData };
   if (out.moved) return { to, held: false, refused: null };
   if (out.held) return { to, held: true, refused: null };
   const r = out.refused ?? { rule: "authority", why: elementSlot.events[event].why };
   return { to, held: false, refused: { rule: r.rule, why: r.why } };
+}
+
+/** One step of the table from a state, total: a move it lacks, a failed guard or a held act leaves the state with the reason. */
+export function transition(
+  from: { readonly s: SlotState; readonly data: SlotData },
+  event: SlotEvent,
+  by: By,
+  payload: unknown = {},
+): SlotTransitionResult {
+  return transitionActor(from, event, actorOf(by), payload);
 }
