@@ -1,0 +1,38 @@
+{
+  "id": "daedalus-release-migrations",
+  "realizes": ["D14"],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": ["EE-371", "EE-478"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/LLMS.md",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "dry-run and check modes report planned changes without writing to disk, and check exits 1 when changes are needed",
+        "test": "packages/daedalus/src/migrations/migrations-test.ts"
+      },
+      {
+        "source": "EE-371",
+        "case": "apply mode normalizes daedalusVersion in daedalus.manifest.json, syncs legacy company/daedalus.json when present, backfills missing lifecycle_phase, and is strictly idempotent",
+        "test": "packages/daedalus/src/migrations/migrations-test.ts"
+      },
+      {
+        "source": "EE-371",
+        "case": "malformed JSON in daedalus.manifest.json fails closed with CannotRun without corrupting files",
+        "test": "packages/daedalus/src/migrations/migrations-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/migrations/migrations-test.ts",
+      "packages/daedalus/src/testing/runner-worktree-test.ts"
+    ],
+    "skeleton": "e250f6499744245e6779da3914907954294b1172",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  }
+}
