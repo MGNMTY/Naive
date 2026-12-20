@@ -3875,16 +3875,18 @@ example : step element_retirement "absent" "no-such-event" { principal := .agent
 example : step element_retirement "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step element_retirement "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
-/-! ## element-slot: 151 cases over 4 states and 6 events -/
+/-! ## element-slot: 157 cases over 4 states and 6 events -/
 
 example : step element_slot "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .guard } := by decide
 example : step element_slot "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .guard } := by decide
 example : step element_slot "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .guard } := by decide
+example : step element_slot "absent" "propose" { principal := .system, system := "judge", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .guard } := by decide
 example : step element_slot "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .guard } := by decide
-example : step element_slot "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
-example : step element_slot "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
-example : step element_slot "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
-example : step element_slot "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
+example : step element_slot "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "absent", verdict := .refused .authority } := by decide
+example : step element_slot "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "absent", verdict := .refused .authority } := by decide
+example : step element_slot "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "absent", verdict := .refused .authority } := by decide
+example : step element_slot "absent" "propose" { principal := .system, system := "judge", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
+example : step element_slot "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "absent", verdict := .refused .authority } := by decide
 example : step element_slot "absent" "declare" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .moved } := by decide
 example : step element_slot "absent" "declare" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
 example : step element_slot "absent" "declare" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
@@ -3910,11 +3912,13 @@ example : step element_slot "absent" "clear" { principal := .system, system := "
 example : step element_slot "proposed" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .guard } := by decide
 example : step element_slot "proposed" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .guard } := by decide
 example : step element_slot "proposed" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .guard } := by decide
+example : step element_slot "proposed" "propose" { principal := .system, system := "judge", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .guard } := by decide
 example : step element_slot "proposed" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .guard } := by decide
-example : step element_slot "proposed" "propose" { principal := .person, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
-example : step element_slot "proposed" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
-example : step element_slot "proposed" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
-example : step element_slot "proposed" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
+example : step element_slot "proposed" "propose" { principal := .person, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .refused .authority } := by decide
+example : step element_slot "proposed" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .refused .authority } := by decide
+example : step element_slot "proposed" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .refused .authority } := by decide
+example : step element_slot "proposed" "propose" { principal := .system, system := "judge", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .moved } := by decide
+example : step element_slot "proposed" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["sourced"] : List String).contains n) = { to := "proposed", verdict := .refused .authority } := by decide
 example : step element_slot "proposed" "declare" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .moved } := by decide
 example : step element_slot "proposed" "declare" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
 example : step element_slot "proposed" "declare" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
@@ -3940,6 +3944,7 @@ example : step element_slot "proposed" "clear" { principal := .system, system :=
 example : step element_slot "declared" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .refused .noRow } := by decide
 example : step element_slot "declared" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .refused .noRow } := by decide
 example : step element_slot "declared" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "declared", verdict := .refused .noRow } := by decide
+example : step element_slot "declared" "propose" { principal := .system, system := "judge", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .refused .noRow } := by decide
 example : step element_slot "declared" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .refused .noRow } := by decide
 example : step element_slot "declared" "declare" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .moved } := by decide
 example : step element_slot "declared" "declare" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .held } := by decide
@@ -3981,6 +3986,7 @@ example : step element_slot "declared" "clear" { principal := .system, system :=
 example : step element_slot "verified" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "verified", verdict := .refused .noRow } := by decide
 example : step element_slot "verified" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "verified", verdict := .refused .noRow } := by decide
 example : step element_slot "verified" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "verified", verdict := .refused .noRow } := by decide
+example : step element_slot "verified" "propose" { principal := .system, system := "judge", party := false, overriding := false } (fun _ => false) = { to := "verified", verdict := .refused .noRow } := by decide
 example : step element_slot "verified" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "verified", verdict := .refused .noRow } := by decide
 example : step element_slot "verified" "declare" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "declared", verdict := .moved } := by decide
 example : step element_slot "verified" "declare" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "verified", verdict := .held } := by decide
