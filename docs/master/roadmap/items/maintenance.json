@@ -30,7 +30,8 @@
     "daedalus-lifecycle-roadmap",
     "daedalus-baseline-shards",
     "daedalus-pin-0-3-0",
-    "daedalus-pin-0-3-0-legacy-alias"
+    "daedalus-pin-0-3-0-legacy-alias",
+    "standards-view-shards"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

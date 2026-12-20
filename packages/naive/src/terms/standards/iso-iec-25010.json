@@ -14,22 +14,6 @@
     "record_types": [
       "language-rubric",
       "visibility-rubric"
-    ],
-    "views": [
-      "B12-authority-and-threat-model",
-      "daedalus/aspects-and-registry",
-      "daedalus/consumer-readiness",
-      "daedalus/rule-registry",
-      "daedalus/build-method-program",
-      "daedalus/groundwork-and-who-runs-it",
-      "daedalus/standards-coverage",
-      "daedalus/testing-and-releases",
-      "daedalus/driving-ports",
-      "daedalus/physical-realization-ports",
-      "daedalus/purpose-and-context",
-      "daedalus/architecture-standard",
-      "daedalus/interfaces",
-      "daedalus/configuration-management"
     ]
   },
   "gaps": [],

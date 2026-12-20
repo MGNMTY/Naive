@@ -50,6 +50,8 @@ t("the classifier script is not docs", !isDocsPath("packages/daedalus/scripts/ci
 t("the docs claims lock is docs", isDocsPath("doc-claims.lock.json"));
 t("a standards catalog record is docs", isDocsPath("packages/naive/src/terms/standards/iso-iec-ieee-42010.json"));
 t("a nested file under the standards catalog is not docs", !isDocsPath("packages/naive/src/terms/standards/old/iso-9001.json"));
+t("a view's standards shard is docs", isDocsPath("packages/naive/src/terms/standards/views/B1-levels-0-to-6.json"));
+t("a file nested under the view shards is not docs", !isDocsPath("packages/naive/src/terms/standards/views/old/B1.json"));
 t("a code check's shrink-only list is not docs", !isDocsPath("packages/daedalus/scripts/dependency-rules.json"));
 t("another lock file is not docs", !isDocsPath("packages/doc-claims.lock.json"));
 for (const file of [

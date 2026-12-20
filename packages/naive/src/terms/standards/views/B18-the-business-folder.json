@@ -1,0 +1,10 @@
+{
+  "view": "B18-the-business-folder",
+  "standards": [
+    "arc42",
+    "iso-iec-ieee-42010",
+    "json-schema",
+    "mda",
+    "tla-plus"
+  ]
+}

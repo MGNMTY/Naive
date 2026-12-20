@@ -555,6 +555,7 @@ export const steps: Step[] = [
   ["adopted standards: every standard a sentence of docs/master says the design adopts has an adopted record in the standards catalog (EE-356, EE-357)", "node", ["packages/naive/src/terms/standards/check-adopted.ts"]],
   ["adopted standards check: each rule breaks on an in-memory tree (EE-356, EE-357)", "node", ["packages/naive/src/terms/standards/check-adopted-test.ts"]],
   ["cited references: every standard and source the master design cited on 2026-12-17 has a record that names the views citing it (EE-150, EE-356)", "node", ["packages/naive/src/terms/standards/cited-references-test.ts"]],
+  ["standards view shards: the views that cite a standard are one shard per view, and no record holds used_by.views (standards-view-shards)", "node", ["packages/naive/src/terms/standards/view-shards-test.ts"]],
   ["record types match the schemas (regenerate with node packages/naive/src/records/record-types.ts)", "node", ["packages/naive/src/records/record-types.ts", "--check"]],
   ["workflows as TypeScript modules: the builders, finding a module, and code bodies and tests settling steps by rule on an in-memory business", "node", ["packages/naive/src/engine/workflow-module-test.ts"]],
   ["assets code steps: the servicing rule on the coaching venture and on an in-memory business, and CODE_STEPS runs only functions assets.ts exports with no step named twice", "node", ["packages/naive/src/engine/element-code/assets-test.ts"]],

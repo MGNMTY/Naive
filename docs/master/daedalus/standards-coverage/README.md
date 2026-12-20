@@ -197,7 +197,7 @@ The TypeScript interfaces `Element`, `Index`, `Baseline`, and `Input` in `covera
 
 ## Relationships
 
-- **Standards catalog (`packages/naive/src/terms/standards/`):** Owns the canonical identity record of every adopted and considered standard; this view links to those records by `id` and enforces `used_by.views` symmetry (C2, C3) and the "Coverage unproven" guard (K4).
+- **Standards catalog (`packages/naive/src/terms/standards/`):** Owns the canonical identity record of every adopted and considered standard; this view links to those records by `id` and enforces the symmetry (C2, C3) between a view's ref links and its shard in `packages/naive/src/terms/standards/views/` and the "Coverage unproven" guard (K4).
 - **Knowledge references (`packages/naive/src/records/layers/knowledge/references/references.json`):** Owns single-source papers, books and laws; this view enforces `ref:<id>` resolution (C1) and `view:<folder>` symmetry in `informs` (C2, C3).
 - **[The architecture standard](../architecture-standard/README.md):** Defines the 13-section view shape (EE-406) whose Standards section and header rows are the primary consumers of `ref:<id>` links.
 - **[Aspects and registry](../aspects-and-registry/README.md):** Maps standards and [ISO 25010](ref:iso-iec-25010) quality characteristics onto vendor facts and aspect slots; relies on this view's catalog ids.

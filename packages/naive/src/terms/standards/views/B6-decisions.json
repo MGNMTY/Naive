@@ -1,0 +1,9 @@
+{
+  "view": "B6-decisions",
+  "standards": [
+    "apqc-pcf",
+    "arc42",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}
