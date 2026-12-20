@@ -57,7 +57,7 @@
       "packages/naive/src/engine/program/version-pin-test.ts",
       "packages/naive/src/records/schema-migrations-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e272031db0b1b5cb09b954e44617889b631511dd",
     "frozen": [
       "packages/naive/src/engine/program/version-pin-test.ts",
       "packages/naive/src/records/schema-migrations-test.ts"
