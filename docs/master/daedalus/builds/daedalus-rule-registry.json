@@ -1,0 +1,51 @@
+{
+  "id": "daedalus-rule-registry",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-392",
+    "EE-429",
+    "EE-430",
+    "EE-431",
+    "EE-433",
+    "EE-434",
+    "EE-435",
+    "EE-436",
+    "EE-477"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-392",
+        "case": "Unified Rule Registry schema validates permanent RuleId grammar, unique sorted IDs, promotion gate (before_required empty for required rules), and severity alignment",
+        "test": "packages/daedalus/src/rules/rules-test.ts"
+      },
+      {
+        "source": "EE-431",
+        "case": "ruleState derives all six states (written, registered, advisory, required, failing, retired) with retired and advisory precedence over failing",
+        "test": "packages/daedalus/src/rules/rules-test.ts"
+      },
+      {
+        "source": "EE-434",
+        "case": "dispatchRule refuses unknown or retired rule IDs with Refused and dispatches known rules with advisory vs error exit semantics",
+        "test": "packages/daedalus/src/rules/rules-test.ts"
+      },
+      {
+        "source": "EE-477",
+        "case": "DaedalusKit and CLI wire rules.list and check.run through the unified Rule Registry with zero packages/naive imports",
+        "test": "packages/daedalus/src/rules/rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/rules/rules-test.ts"
+    ],
+    "frozen": [],
+    "agreed_by": "EE-392",
+    "skeleton": "PENDING"
+  }
+}
