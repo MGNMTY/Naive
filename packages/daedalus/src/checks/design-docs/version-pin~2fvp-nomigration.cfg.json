@@ -1,6 +1,0 @@
-{
-  "subject": "version-pin/vp-nomigration.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}

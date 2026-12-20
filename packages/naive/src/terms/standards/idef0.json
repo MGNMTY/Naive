@@ -16,6 +16,7 @@
       "worker"
     ],
     "views": [
+      "B1-levels-0-to-6",
       "B15-programs",
       "B2-the-element-contract-icom",
       "D2-element-and-record-type-modules-in-effect",

@@ -13,6 +13,7 @@
     "nouns": [],
     "record_types": [],
     "views": [
+      "B1-levels-0-to-6",
       "B18-the-business-folder",
       "D14-the-build-method-in-effect",
       "daedalus/architecture-standard"

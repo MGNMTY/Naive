@@ -1,6 +1,0 @@
-{
-  "subject": "version-pin/vp-nocachekey.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}
