@@ -8,7 +8,7 @@
     "kinds": [],
     "effect": [],
     "edge_cases": [
-      {"source": "EE-478", "case": "company/daedalus.json, Naive's legacy alias of the release pin, stays in sync with daedalusVersion at 0.3.1", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
+      {"source": "EE-478", "case": "company/daedalus.json, Naive's legacy alias of the release pin, stays in sync with daedalusVersion at 0.3.0", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
     ],
     "acceptance": [],
     "skeleton": "5af631034a9b02e324389e43f499f5f78b9a982c",
