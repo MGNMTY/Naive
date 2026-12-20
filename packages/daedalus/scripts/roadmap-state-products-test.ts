@@ -55,8 +55,8 @@ test("moving an item to another product changes its intent, and a new exit row c
 test("the report and the chart name each phase by product", () => {
   const r = roadmap([item("a", "naive"), item("k", "daedalus")]);
   const text = report(derive(r, facts())).join("\n");
-  assert.match(text, /Phase naive 0\. naive zero/);
-  assert.match(text, /Phase daedalus 0\. kit zero/);
+  assert.match(text, /Release naive 0\. naive zero/);
+  assert.match(text, /Release daedalus 0\. kit zero/);
   assert.match(text, /exit: the kit gates pull requests, level 7 \(a consumer pins a release\)/);
   const chart = mermaid(r).join("\n");
   assert.match(chart, /subgraph naive_0\["naive 0\. naive zero"\]/);
