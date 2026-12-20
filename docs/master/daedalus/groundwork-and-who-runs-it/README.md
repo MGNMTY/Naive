@@ -67,6 +67,19 @@ The groundwork is [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s organizational 
 
 Only once an idea has groundwork under it do the technical processes run on that idea, purpose first: business or mission analysis, stakeholder needs and requirements, system requirements, architecture definition, design definition, implementation, integration, verification, transition, validation, then operation and maintenance. Between architecture definition and implementation, the views are verified together: the pre-build whole-system verification gate (integration 6.4.8, verification 6.4.9) must pass before the first build ([EE-475](../../../decisions/EE-475.json), [whole-system verification](../whole-system-verification/record.md)).
 
+#### Lifecycle phases (Inception, Elaboration, Construction, Transition)
+
+The technical processes above run on each idea in one order, and the work on an idea moves through four iterative phases that group that order. The phase names come from the Unified Process. The 15288 names stay the standard's own, so each phase is defined by the 15288 processes it covers.
+
+| Phase | 15288 processes it covers | What ends the phase |
+|---|---|---|
+| Inception | business or mission analysis (6.4.1), stakeholder needs and requirements definition (6.4.2) | the purpose, the scope and the first named consumer are agreed, and the portfolio decision (6.2.3) lets the idea start |
+| Elaboration | system requirements definition (6.4.3), architecture definition (6.4.4), design definition (6.4.5), with the views verified together (integration 6.4.8, verification 6.4.9) | the **Walking Skeleton**, also called the **Executable Architecture Baseline**: one thin end-to-end slice runs against a real system. For Daedalus this was Build #1 and its WSV-5 pass, after the pre-build gate ([EE-475](../../../decisions/EE-475.json), [EE-477](../../../decisions/EE-477.json), [whole-system verification](../whole-system-verification/record.md)) |
+| Construction | implementation (6.4.6), integration (6.4.8), verification (6.4.9), build by build | every planned feature build is implemented, integrated and verified |
+| Transition | transition (6.4.10), validation (6.4.11), then operation and maintenance | a pinned release is validated on a real external consumer repository |
+
+The phases describe one system's progress, and groundwork is still pulled by a named consumer and never built ahead of it ([EE-407](../../../decisions/EE-407.json), [EE-437](../../../decisions/EE-437.json)). How heavy the checks are in each phase is set in [testing and releases](../testing-and-releases/README.md#verification-cadence-across-lifecycle-phases).
+
 Groundwork is built as a walking skeleton. Each groundwork process is taken only as far as the first named consumer needs it, and never further. A capability built past that line is inventory, not groundwork ([consumer readiness](../consumer-readiness/README.md)).
 
 #### Plan is general, its computation is binding-specific

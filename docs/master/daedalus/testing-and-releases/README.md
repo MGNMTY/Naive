@@ -200,6 +200,17 @@ sequenceDiagram
 3. A passing verdict unlocks Build #1, the walking skeleton, whose integration test WSV-5 includes at least one smoke case against a real temporary git repository.
 4. Feature Build #2 starts only after Build #1 passes. A later change to any checked view makes the verdict stale, and the gate runs again.
 
+### Verification cadence across lifecycle phases
+
+The V-Model pairs each design level with the check that proves it: component design with unit tests, interfaces with integration tests, architecture with system verification, and requirements with acceptance validation. Mapped onto the four lifecycle phases of [groundwork and who runs it](../groundwork-and-who-runs-it/README.md#lifecycle-phases-inception-elaboration-construction-transition), it sets how heavy the checks are at each point, so a feature build does not repeat the one-time Elaboration work.
+
+| When | Checks | How often |
+|---|---|---|
+| Elaboration | Architecture Verification, the design audit that shows the specs do not contradict each other (the pre-build whole-system verification gate); the Walking Skeleton proof, including WSV-5 against a real temporary git repository; and CI gate readiness, so later builds do not stall on broken gates | once, before feature builds |
+| Construction | on every pull request: automated CI checks, `preflight`, unit and integration tests, the independent `verifier`, and a deliberate-break proof for each new gate or contract | every pull request; the full Elaboration overhead is not repeated after each feature build |
+| Release or cross-cutting boundary | Whole-System Verification, a refresh of the [WSV record](../whole-system-verification/record.md), before a major release or when a cross-cutting boundary or invariant changes | at those boundaries only |
+| Transition | release pinning, and Acceptance Validation on a real external consumer repository, the `proven` rung of [consumer readiness](../consumer-readiness/README.md) | once per release that reaches a consumer |
+
 ### Failure scenarios (from TLC bug configs)
 
 - **Inherit model ([models/inherit](../models/inherit/README.md)):**
