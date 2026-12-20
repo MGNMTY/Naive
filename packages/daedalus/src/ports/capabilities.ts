@@ -1,4 +1,4 @@
-// Daedalus capability table for the Build #1 walking skeleton (driving-ports/README.md, EE-423, EE-477).
+// Daedalus capability table (driving-ports/README.md, EE-392, EE-423, EE-477).
 // One table entry per capability; no port adds a capability that is not declared here.
 import { Schema } from "effect";
 
@@ -31,6 +31,32 @@ export const ConfigManifestOutput = Schema.Struct({
   daedalusVersion: Schema.NullOr(Schema.String),
 });
 
+export const RulesListInput = Schema.Struct({
+  lands: Schema.optional(Schema.Literals(["advisory", "registered", "required"])),
+  subject: Schema.optional(Schema.Literals(["tree", "binding", "kit", "product", "business"])),
+  severity: Schema.optional(Schema.Literals(["error", "advisory"])),
+});
+
+export const RulesListOutput = Schema.Struct({
+  count: Schema.Number,
+  ids: Schema.Array(Schema.String),
+});
+
+export const RuleCheckInput = Schema.Struct({
+  root: Schema.String,
+  id: Schema.String,
+});
+
+export const RuleCheckOutput = Schema.Struct({
+  id: Schema.String,
+  ok: Schema.Boolean,
+  severity: Schema.Literals(["error", "advisory"]),
+  exitCode: Schema.Number,
+  findingsCount: Schema.Number,
+  baseline: Schema.NullOr(Schema.String),
+  summary: Schema.String,
+});
+
 export const WorktreeInspectInput = Schema.Struct({
   root: Schema.String,
   ref: Schema.optional(Schema.String),
@@ -53,7 +79,7 @@ export const BaselineLowerOutput = Schema.Struct({
   lowered: Schema.Boolean,
 });
 
-/** Canonical Build #1 capability table. */
+/** Canonical Daedalus capability table. */
 export const CAPABILITIES: readonly Capability[] = [
   {
     id: "pin.read",
@@ -64,6 +90,26 @@ export const CAPABILITIES: readonly Capability[] = [
     longRunning: false,
     inputSchema: RootInput,
     outputSchema: PinOutput,
+  },
+  {
+    id: "rules.list",
+    resource: "rules",
+    summary: "List all rules in the unified Daedalus Rule Registry with optional lands, subject, or severity filters.",
+    actor: "agent",
+    writes: false,
+    longRunning: false,
+    inputSchema: RulesListInput,
+    outputSchema: RulesListOutput,
+  },
+  {
+    id: "check.run",
+    resource: "check",
+    summary: "Dispatch any registered Daedalus check by permanent RuleId or unambiguous local alias.",
+    actor: "agent",
+    writes: false,
+    longRunning: false,
+    inputSchema: RuleCheckInput,
+    outputSchema: RuleCheckOutput,
   },
   {
     id: "check.config-manifest",

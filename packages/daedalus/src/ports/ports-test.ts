@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Layer, Tracer } from "effect";
 import { MemoryFs } from "../../../effect-core/src/fs.ts";
+import { ProcessFake } from "../../../effect-core/src/process.ts";
 import { memoryTracer } from "../../../effect-core/src/tracer.ts";
 import { CAPABILITIES, type Capability } from "./capabilities.ts";
 import { renderCliCommands, renderHttpRoutes, renderMcpTools, validateTable } from "./contract.ts";
@@ -76,8 +77,9 @@ test("DaedalusKitLive with MemoryFs and MemoryGitRepoPort resolves daedalusVersi
   const layer = Layer.merge(
     Layer.provideMerge(
       DaedalusKitLive,
-      Layer.merge(
+      Layer.mergeAll(
         MemoryFs(files),
+        ProcessFake(),
         MemoryGitRepoPort({
           "/repo": {
             head: "abc1234567890",
