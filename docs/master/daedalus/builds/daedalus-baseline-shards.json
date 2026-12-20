@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/baseline-shards-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "893aaad4b3e213f7dec959d9d01078c9d93a65d3",
     "frozen": [
       "packages/daedalus/src/checks/baseline-shards-test.ts"
     ],
