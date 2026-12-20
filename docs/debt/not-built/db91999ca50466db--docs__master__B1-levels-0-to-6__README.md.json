@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "db91999ca50466db",
+  "owner": "F-master",
+  "text": "| Implemented | partly: `check-pcf-elements` runs the level 1 contract check, `element` and `element-slot` kinds are built; a run is pinned to its program version (`pinCheck` in [program run](../../../packages/naive/src/engine/program/run.ts)); no level 1 contract is verified yet, and schema migrations, upcasters and judge-only proposals are not built |"
+}

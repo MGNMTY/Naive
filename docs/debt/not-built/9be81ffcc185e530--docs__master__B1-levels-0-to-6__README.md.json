@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B1-levels-0-to-6/README.md",
-  "anchor": "9be81ffcc185e530",
-  "owner": "F-master",
-  "text": "Built or not: a run is pinned to its program version (`pinCheck` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)). Schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built."
-}

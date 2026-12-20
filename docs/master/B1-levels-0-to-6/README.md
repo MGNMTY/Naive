@@ -1,270 +1,134 @@
-# B1 Levels 0 to 6
+# B1. Levels 0 to 6
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel |
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | inspection (Torian verified 02:48Z) |
-| Evidence | `packages/naive/src/functions/metamodel/element-test.ts`, `packages/naive/src/checks/check-pcf-elements-test.ts`, models/version-pin |
-| Encoded as schema | partly: `functions/metamodel/element.ts` (levels, slots, the level 1 contract rules) |
-| Implemented | partly: `check-pcf-elements` runs the level 1 contract check; no level 1 contract is verified yet |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Verification method | inspection (Torian verified 02:48Z) and analysis: TLA+ models [VersionPin](models/version-pin/VersionPin.tla), [Upcast](models/box-upcasters/Upcast.tla) and [ElementSlot](models/element-slot/ElementSlot.tla) |
+| Evidence | [element tests](../../../packages/naive/src/functions/metamodel/element-test.ts), [PCF element check tests](../../../packages/naive/src/checks/check-pcf-elements-test.ts), [VersionPin](models/version-pin/VersionPin.tla), [box-upcasters](models/box-upcasters/README.md), [ElementSlot](models/element-slot/ElementSlot.tla) |
+| Encoded as schema | partly: [metamodel element module](../../../packages/naive/src/functions/metamodel/element.ts) (levels, slots, level 1 contract rules), [element contract](kinds/element.json), [element-slot contract](kinds/element-slot.json) |
+| Implemented | partly: `check-pcf-elements` runs the level 1 contract check, `element` and `element-slot` kinds are built; a run is pinned to its program version (`pinCheck` in [program run](../../../packages/naive/src/engine/program/run.ts)); no level 1 contract is verified yet, and schema migrations, upcasters and judge-only proposals are not built |
 | Sources | 24 Level 0: venture; 24 Level 1: function; 24 Level 2: process group; 24 Level 3: process; 24 Level 4: activity; 24 Level 5: task; 24 Level 6: step; 17 1. The rule; 17 2. The levels; 1 4. Levels |
-| Fold pass | folded 2026-12-15, verified by Torian 04:18Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; updated 2026-12-17 (EE-391) |
+| Serves | FD1 (the enterprise is a stateful graph of typed elements), FD3 (every function boundary is sealed and person-confirmed), FD5 (timeline history is append-only and never rewritten) |
 
-## The rule
+## 2. Stakeholders and concerns
 
-Levels nest. Only level 1 declares arrows that cross a function's boundary: inputs from and outputs to other functions, controls and mechanisms (roles). Every lower level receives only what its parent hands it and returns its outputs to its parent. The parent declares the wiring between its children; a child never names a sibling or anything outside its parent (IDEF0, IEEE 1320.1: a parent diagram is the boundary of its children). Functions talk only through the venture, and a crossing rises only to the lowest common ancestor ([B10](../B10-wiring-hand-off-and-resource-lifetime/README.md)). Every level's definition names its immediate children and what each adds, checked against the tree.
+| Stakeholder | Primary concern |
+|---|---|
+| Founder (Torian) | Every enterprise decomposes into one clean seven-level hierarchy (0 to 6) with sealed boundaries, person-authored level 1 contracts, append-only timeline history and zero silent drift when schemas or versions move. |
+| Function and process owners | Clear accountability at levels 1 and 2 (record ownership, master documents, authored contracts) and customization freedom at level 5 tasks without breaking parent contracts. |
+| Performers (people, models, code) | Unambiguous level 6 operation-to-engine rules: code computes and compiles, the judge judges, a person decides, and every step is idempotent on retry. |
+| Binding architects | A metamodel independent of the Effect platform whose kinds (`element`, `element-slot`) and versioning rules (R5, EE-391) bind cleanly to [D1](../D1-the-levels-in-effect/README.md) without leaking runtime mechanics into the metamodel. |
 
-Each contract has one authored source. The level 1 contract, what crosses the function boundary, is authored, confirmed by a person and versioned, and it changes only through a need and an amendment ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). Level 3 is authored. Level 2 is computed from its processes, and a check compares it with level 1: an input or output that the level 1 contract lacks is a static error, found before anything runs. A contract computed from its children could never refuse a child, so level 1 is not computed.
+## 3. Context
 
-## The levels at a glance
+B1 defines the seven-level enterprise metamodel (Levels 0 to 6) grounded in [IDEF0](ref:idef0) (IEEE 1320.1) hierarchical boundary sealing and [APQC PCF](ref:apqc-pcf) 8.0 taxonomy.
+
+- **The nesting rule:** Levels nest strictly. Only level 1 declares arrows crossing a function boundary (inputs, outputs, controls, mechanisms). Every lower level receives only what its parent hands it and returns outputs to its parent. The parent declares wiring between siblings; a child never names a sibling or anything outside its parent ([B10](../B10-wiring-hand-off-and-resource-lifetime/README.md)).
+- **Single authored source per contract:** Level 1 contracts are authored, confirmed by a person, versioned, and changed only through a need and an amendment ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). Level 3 is authored first. Level 2 is computed from its processes and statically checked against level 1: an arrow level 1 lacks is a static error before anything runs.
+- **Boundary:** Runtime execution bindings live in [D1](../D1-the-levels-in-effect/README.md); ICOM arrow contracts live in [B2](../B2-the-element-contract-icom/README.md); record ownership lives in [B7](../B7-ownership-and-master-records/README.md); documents live in [B9](../B9-documents-and-snapshots/README.md); programs and waits live in [B15](../B15-programs/README.md).
+
+## 4. Black box
+
+| Aspect | Specification |
+|---|---|
+| Purpose | Define the seven-level metamodel (venture through step), its boundary-sealing rules, its slot-verification lifecycle (`element`, `element-slot`), its version-pinning rules (R5) and its append-only upcaster rules (EE-391). |
+| Function | Partition enterprise work across levels 0 to 6; check level 2 computed ICOM against person-confirmed level 1 contracts; govern allowed operation-to-engine pairs at level 6; validate model-generated task/step plans against parent contracts; track slot verification (`Hole`, `Proposed`, `Declared`, `Verified`); pin live runs to versions and upcast old timeline lines without rewriting history. |
+| Authority | Only a person authors/confirms level 1 contracts, declares or clears `element-slot` values, performs `decide` steps, approves external `communicate` acts, and moves a box's release pin. The judge proposes slot values with evidence; code checks plans, computes level 2 ICOM, proves level 3+ slots and derives `element` state. |
+| Behavior | Each `element-slot` moves `Hole -> Proposed -> Declared -> Verified` (by person or structural proof; proofs never verify level 1). `element` derives its state as the weakest of its slots. Versioned definitions follow drain (programs/contracts), migrate-and-upcast-writes (record schemas), code-hash cache keys (derived modules), append-only upcasters (timeline events), and append-only wire fields (persisted messages). Waits on confirmation follow R1; retirements follow R3. |
+| Structure | Seven nested levels (0 Venture, 1 Function, 2 Process group, 3 Process, 4 Activity, 5 Task, 6 Step); two node kinds (`element`, `element-slot`); six level 6 operations (`store`, `compute`, `compile`, `judge`, `decide`, `communicate`); four engines (code, judge, model, person). |
+| Derivation | Level 2 ICOM derives from its child level 3 processes. `element` verification state derives purely from its child `element-slot` states (weakest wins: any `Hole` -> `Hole`, any `Proposed` -> `Proposed`, any `Declared` -> `Declared`, all `Verified` -> `Verified`). |
+| Effects | Static contract checking over declarations; append-only timeline writes with per-event version tags; pure upcaster chains on read; migration acts appending new record lines without rewriting prior hashes. |
+| Observation | Static error reports for undeclared boundary crossings and unverified slot holes; derived `element` state rollups; hash-chain and checkpoint verification across release pin moves. |
+
+### The levels at a glance
 
 | Level | Is | Names from | Owns records | ICOM |
 |---|---|---|---|---|
-| 0 Venture | the versioned model of one enterprise (A-0 context and A0 wiring) | Naive | records owned across functions ([B7](../B7-ownership-and-master-records/README.md)) | A-0: the arrows between the venture and the outside. A0: the arrows between functions |
-| 1 Function | a lasting division of work by kind of result | APQC PCF 8.0 category, verbatim (13) | records owned across its process groups | authored and confirmed by a person; its process groups must fit inside it |
-| 2 Process group | one coherent part of a function's work | APQC, verbatim | the lowest level that owns records; one master record | computed from its processes, checked against level 1 |
-| 3 Process | a repeatable transformation with a trigger | APQC, verbatim | none | authored here first |
-| 4 Activity | one state a process run passes through | APQC, or Naive's own after the membership test | none (writes, does not own) | refines its parent's |
-| 5 Task | the smallest piece for one performer | APQC, or Naive's own after the membership test | none | refines its parent's |
-| 6 Step | one act on one node by one engine | Naive | none | refines its task's |
+| 0 Venture | Versioned model of one enterprise (A-0 context, A0 wiring); not the company, people, the Naive platform or a harness | Naive | Cross-function records ([B7](../B7-ownership-and-master-records/README.md)) | A-0: venture-to-outside; A0: function-to-function |
+| 1 Function | Lasting division of work by kind of result, one accountable owner role | APQC PCF 8.0 category, verbatim (13) | Cross-group records | Authored, person-confirmed, versioned; groups must fit inside |
+| 2 Process group | Coherent part of a function's work, accountable for one body of output and one master document | APQC, verbatim | Lowest level owning records (one master record) | Computed from processes, checked against level 1 |
+| 3 Process | Repeatable transformation with trigger, typed primary result, end state, quality/rate/cost measures | APQC, verbatim | None | Authored here first |
+| 4 Activity | One key milestone / state a process run passes through (parallel activities are parallel regions); entry guard and exit check, performs nothing itself | APQC, or Naive after membership test ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) | None (writes only) | Refines parent's |
+| 5 Task | Smallest piece handed to one performer with code-checkable done condition; open to per-business customization (13.1.2); implicit single task if activity has none | APQC, or Naive after membership test | None | Refines parent's |
+| 6 Step | One act on one node by one engine; decomposition stops here; idempotent on retry (evidence first) | Naive | None | Refines task's |
 
-APQC names and definitions stay word for word as reference notes; authored definitions are kept separate from them. Naive extends activities and tasks before it adds a process, and never adds an element without the membership test ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
+APQC names and definitions stay verbatim as reference notes separate from authored definitions.
 
-## Level 0: venture
+**Venture ontology (decided by Torian 2026-12-20):** "venture" is filed under party in [ontology.json](../../../packages/naive/src/terms/ontology.json) (`broader: ["party"]`). It is reclassified under box: the company is the party, and the venture is the box, the level 0 versioned model of one enterprise. **Migration note:** the `venture` noun moves from `broader: ["party"]` to `broader: ["box"]`, and the party top category stops naming a venture among its members, so only a person, group, organization or company is a party. A reference that files a venture under party is read as naming the company when it means the legal or deciding organization, and as naming the venture when it means the box and its records. The name "venture" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`). Applying the move across the ontology and metamodel schemas is not built (open work 4).
 
-- **Is:** the versioned model of one enterprise: records, rules, roles and one timeline. It is not the company, the people, the Naive platform or a harness.
-- **Names:** its functions, each with what it adds.
-- **ICOM:** two IDEF0 diagrams. The A-0 context diagram holds the arrows between the venture and the outside. The A0 diagram wires the functions to each other.
-- **End:** authored by the person (open).
-- **Ontology fix owed:** "venture" is filed under party. The company is the party; the venture is the box.
+### Level 5 generated plans and research suggestions
 
-## Level 1: function
+- **Generated plans (decided 02:44Z):** A model may propose a task/step plan as data; code checks it against the parent's contract (must-have outputs, tightening-only controls, budget, done conditions) before running. Person-only acts remain person-only; missing record types become needs; verified cheap plans become candidate templates via 13.1.2.
+- **Research suggestions:** Every research task contract requires suggesting missing record types, document types, computations and compilations as needs ([B5](../B5-needs-amendments-and-the-membership-test/README.md), source 5).
 
-**A lasting division of the enterprise's work by the kind of result it secures, with one accountable owner.** APQC calls this a "category", a grouping in its catalog.
-
-Tests:
-- **Distinct end:** it secures a kind of result no other function secures.
-- **Jointly exhaustive:** together, the functions cover all of the enterprise's work.
-- **Lasting:** it exists in every phase, or is switched off with a reason.
-- **One owner:** one accountable role.
-- **Own records:** it owns the record types that only its own elements write.
-- **Sealed:** it crosses only through the venture.
-
-Holds:
-- name (APQC, verbatim);
-- end (person);
-- domain (head noun);
-- members (process groups, from the tree, each with what it adds);
-- boundary (stated exclusions only);
-- owner role;
-- APQC text (note).
-
-ICOM: authored, confirmed by a person and versioned. It declares every arrow that crosses the function boundary. The computed ICOM of its process groups must fit inside it. A process that needs more is a static error, fixed by a need and an amendment ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) or by changing the process.
-
-## Level 2: process group
-
-**One coherent part of a function's work, securing one part of its end.**
-
-Tests:
-- **Part of the parent's end.**
-- **Distinct and jointly exhaustive** among its siblings.
-- **Accountable for one body of output, of any type.** It keeps at least the stored specification of that output, and that specification is its master record. A compute-and-compile group's specification holds its targets, selections and views. Work with no choice of its own is a derivation run by the Naive platform, not a process group.
-- **One master document,** titled by its head noun.
-- **The lowest level that owns records.**
-- **Sealed:** it asks only its function.
-- **Lasting.**
-
-Holds:
-- name;
-- end (as its share of the function's end);
-- domain (which also names its master record and document);
-- members (processes, each with what it adds);
-- boundary;
-- accountable role;
-- APQC text (note).
-
-ICOM: computed from its processes, and checked against its function's level 1 contract.
-
-## Level 3: process
-
-**A repeatable transformation inside one process group, started by a trigger, delivering one intended result.** APQC's overview: "a series of interrelated activities that convert inputs into results (outputs) ... consume resources ... require standards ... respond to control systems". Wording confirmed by Torian 04:18Z against APQC.
-
-Tests:
-- **Part of its group's end.**
-- **Distinct and jointly exhaustive.**
-- **Repeatable:** a trigger and an end state. Each run is a workflow-run node with its own statechart.
-- **One primary intended result,** typed.
-- **Measured:** quality, rate and cost.
-- **Sealed.**
-
-Holds:
-- name;
-- end;
-- trigger;
-- end state;
-- members (activities, each with what it adds);
-- boundary;
-- measures;
-- **ICOM, authored here first;**
-- APQC text (note).
-
-## Level 4: activity
-
-**One key event in a run of its process: one state the process run passes through.** Activities that happen at the same time are parallel regions of the run's statechart. APQC: "key events performed when executing a process".
-
-An activity performs nothing: it is a definition, an entry guard and an exit check, and its tasks and steps do the work ([B15](../B15-programs/README.md)). Every activity has at least one task, and every task at least one step.
-
-Tests:
-- **Its output is used:** the process wires it to a sibling or carries it up.
-- **Distinct and jointly exhaustive.**
-- **One milestone:** one run state.
-- **Refines its parent's ICOM, never adds to it.**
-- **Writes but does not own.**
-- **Its order comes from the process program.**
-
-Holds:
-- name;
-- end (its milestone);
-- the run state it moves to;
-- members (tasks, each with what it adds);
-- refined ICOM;
-- APQC text (note).
-
-Note: most decisions in the PCF sit here.
-
-## Level 5: task
-
-**The smallest piece of an activity that can be handed to one performer and checked as done.** APQC: tasks "may vary widely across industries".
-
-Tests:
-- **Its output is used** toward the activity's milestone.
-- **Distinct and jointly exhaustive.**
-- **One performer:** handoffs happen between tasks, never inside one.
-- **Checkable done:** a done condition code can check.
-- **Refines its parent's ICOM, never adds to it.**
-- **Keeps its context forever,** keyed by run and step.
-
-Holds:
-- name (APQC, or ours if an amendment);
-- end;
-- performer role;
-- done condition;
-- members (steps, each with what it adds);
-- refined ICOM;
-- APQC text (note).
-
-Agreed points:
-- **An activity with no tasks is one implicit task** until it needs a second performer.
-- **Tasks are the level most open to customization:** levels 1 to 4 are shared, and tasks may vary per business through 13.1.2.
-- **Generated plans (decided 02:44Z):**
-  - A model may propose a task and step plan, as data.
-  - Code checks the plan against the parent's contract before the program runs it. The contract covers must-have outputs, controls (which only tighten), budget and done conditions.
-  - Person-only acts stay the person's.
-  - A generated plan cannot invent record types. A missing type becomes a need.
-  - Plans that deliver verified outcomes cheaply become candidate templates, promoted through 13.1.2.
-- **Research suggestions:** every research task's contract requires suggestions of missing record types, document types, computations and compilations. Each enters as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md), source 5).
-
-## Level 6: step
-
-**One act on one node, by one engine** (code, the judge, a model generating, or a person). Decomposition stops here.
-
-Allowed pairs of operation and engine:
+### Level 6 allowed operation-to-engine pairs
 
 | Operation | Allowed engines |
 |---|---|
-| store | code (captured source), model (draft accepted by a person or the gate), person |
-| compute | code only |
-| compile | code only |
-| judge | the judge, answering a written question; code reads the answer at a line |
-| decide | person only. When a rule settles the answer, the step is a compute, not a decide |
-| communicate | code sends only what a person approved, or what falls under a standing approval |
+| `store` | code (captured source), model (draft accepted by person or gate), person |
+| `compute` | code only |
+| `compile` | code only |
+| `judge` | the judge answering a written question; code reads the answer at a line |
+| `decide` | person only (a rule-settled answer is a `compute`, not a `decide`) |
+| `communicate` | code sends only what a person approved or a standing approval covers |
 
-Tests:
-- **One act, one node, one engine.**
-- **Typed output,** with its context kept.
-- **Idempotent on retry** (evidence first).
-- **Refines its task's ICOM.**
-- **Generated steps use only the allowed pairs.**
+### Versions: everything versioned is pinned (R5), and upcasters (EE-391)
 
-Holds:
-- act;
-- engine;
-- typed output;
-- done condition;
-- prompt text, for judge and model steps (this is all a skill shrinks to).
-
-It has no members.
-
-## Versions: everything versioned is pinned (R5)
-
-[B15 8.1](../B15-programs/README.md#81-a-run-is-pinned-to-the-program-version-it-started-on) pins a run to the program version it started on. The same rule covers every definition that something live depends on.
-
-| Definition | Its version | What depends on it while live | A breaking change is carried by |
+| Definition | Version | Live dependents | Breaking change carried by |
 |---|---|---|---|
-| A program (level 3 and below) | hash of its element modules and prompts (B15 8.1) | runs | drain: the old version stays loaded while a run is pinned to it |
-| The level 1 contract and every ICOM arrow ([B2](../B2-the-element-contract-icom/README.md)) | part of the program's hash: it covers the ancestor contracts the program was checked against | runs, open requests | drain for runs; a request whose input was removed closes ([B8](../B8-inputs-import-fail-request/README.md)) |
-| A record-type schema ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) | the schema version in the record-type module | stored records, and runs pinned to an older program that write the type | migrate: one act that appends the migrated records as new lines, and the door migrates each write from a pinned run before storing it |
-| Derived-module code ([B4](../B4-output-types-and-derivation/README.md)) | the module's code hash | cached derived values | key: the cache key holds the code hash, so a change recomputes |
-| A timeline event type (EE-391) | the event version on each line | every line already written, and every checkpoint that covers it | upcast: old lines are read through upcasters and never rewritten |
-| Persisted Effect message schemas ([D4](../D4-durability-cluster-and-workers/README.md)) | the released schema | messages waiting in storage across a deploy | append only: new fields optional, none removed or retyped |
-| The Effect pin ([D5](../D5-other-effect-modules/README.md)) | the vendored `effect` version | journals, messages and queue items the old version wrote | replay: a pin bump passes a replay of live journals before rollout |
-| A session or an installed plugin | the Naive platform version it was opened against | the session or the installed copy | drain ([D6](../D6-our-harness/README.md), [D7](../D7-what-ships-per-harness/README.md) carry their own rows) |
+| Program (level 3 and below) | Hash of element modules and prompts ([B15 8.1](../B15-programs/README.md#81-a-run-is-pinned-to-the-program-version-it-started-on)) | Runs | Drain: old version stays loaded while any run is pinned |
+| Level 1 contract and ICOM arrows ([B2](../B2-the-element-contract-icom/README.md)) | Part of program hash | Runs, open requests | Drain for runs; request for removed input closes ([B8](../B8-inputs-import-fail-request/README.md)) |
+| Record-type schema ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) | Schema version in module | Stored records, pinned runs writing the type | Migrate: append migrated records as new lines; door migrates writes from pinned runs before storing |
+| Derived-module code ([B4](../B4-output-types-and-derivation/README.md)) | Module code hash | Cached derived values | Key: cache key includes code hash so changes recompute |
+| Timeline event type (EE-391) | Event version on each line | Written lines and checkpoints | Upcast: pure `v -> v + 1` upcasters on read; never rewrite lines; pin move refused if any box version lacks a chain; signed snapshots retire old upcasters; a signed snapshot is cut on each explicit release pin move, and periodic snapshots every N events come later only if replay latency warrants it (decided by Torian 2026-12-20) |
+| Persisted message schemas ([D4](../D4-durability-cluster-and-workers/README.md)) | Released schema | Waiting messages across deploy | Append-only: new fields optional, none removed or retyped |
+| Runtime dependency pin ([D5](../D5-other-effect-modules/README.md)) | Vendored runtime version | Journals, messages, queue items | Replay: pin bump passes live journal replay before rollout |
+| Session or installed plugin | Naive platform version | Live session or installed copy | Drain ([D6](../D6-our-harness/README.md), [D7](../D7-what-ships-per-harness/README.md)) |
 
-1. Every versioned definition records its version where its live dependents can name it.
-2. A build check classifies each change against the version on main as compatible or breaking, at the live dependents' positions (as B15 8.1 rule 4 does for programs).
-3. A breaking change is carried one of three ways, chosen by how long its dependents live. Dependents that end (runs, messages, sessions) drain on the old version. Dependents that live for ever (stored records) are migrated. Dependents that are caches are keyed by the version.
-4. A migration is a pure function shipped in the same pull request, and the build check refuses a breaking schema change without one. It runs in each business as one act through the door. The door also applies it to every write from a run pinned to an older version, before storing it.
-5. An old version is unloaded only when no live dependent names it (the retire guard of B15 8.1 rule 3).
-6. Moving a pinned run onto a new version stays a person's act (B15 8.1 rule 4).
+Owner changes under T8 follow the same migration-act pattern ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)).
 
-An owner change under T8 is the same kind of act ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)).
+### Waits and endings (R1, R3)
 
-### Model check
+1. **Person waits (R1):** A level 1 contract or level 0 end awaiting confirmation is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)); until answered it stays a held draft and processes build against the last confirmed version.
+2. **Retirements (R3):** Switching a function off or removing an element is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends)), refused while any pinned run or open request targets it. Stored records remain frozen and readable under their last owner.
 
-[`VersionPin.tla`](models/version-pin/VersionPin.tla): one definition goes from v1 to v2, and v2 breaks v1. A run may be pinned to v1 and store the record, and a reader may read a cached derived value. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordReadable` (every stored record decodes under the current definition), `RunVersionLoaded` and `DerivedFresh`.
+## 5. White box
 
-| Config | Result |
+| Aspect | Metamodel and contract binding |
 |---|---|
-| [vp-design](models/version-pin/vp-design.cfg) | holds, 58 distinct states |
-| [vp-nomigration](models/version-pin/vp-nomigration.cfg) (no migration over stored records) | `RecordReadable` breaks in 3 steps: a run starts on v1, stores the record, v2 is published and the record is left in v1's shape |
-| [vp-noupcast](models/version-pin/vp-noupcast.cfg) (the migration runs once at publish, and the door does not migrate later writes) | `RecordReadable` breaks in 3 steps: a run starts on v1, v2 is published with its migration, then the pinned run stores the record in v1's shape |
-| [vp-noguard](models/version-pin/vp-noguard.cfg) (v1 unloaded while pinned) | `RunVersionLoaded` breaks in 3 steps: a run starts on v1, v2 is published, v1 is unloaded under the run |
-| [vp-nocachekey](models/version-pin/vp-nocachekey.cfg) (the cache key has no code version) | `DerivedFresh` breaks in 3 steps: a derived value is computed under v1, v2 is published, a reader gets the v1 value |
+| Purpose | Encoded by the level and contract rules in [metamodel element module](../../../packages/naive/src/functions/metamodel/element.ts) and the kind contracts `B1:element` and `B1:element-slot`. |
+| Function | Level 1 contract checking and PCF element validation are realized by [check-pcf-elements](../../../packages/naive/src/checks/check-pcf-elements.ts) and [element-nodes](../../../packages/naive/src/functions/metamodel/element-nodes.ts). |
+| Authority | Person-only declaration/confirmation and level 1 proof guards are encoded in [element-slot contract](kinds/element-slot.json) (`B1:element-slot`) and [element-slot kind](../../../packages/naive/src/engine/kinds/element-slot.ts). |
+| Behavior | Pure slot transitions and weakest-slot element derivation are encoded in [element-slot kind](../../../packages/naive/src/engine/kinds/element-slot.ts) and [element kind](../../../packages/naive/src/engine/kinds/element.ts); program version hashing starts in [program run](../../../packages/naive/src/engine/program/run.ts) (`versionOf`). |
+| Structure | Kind contracts [element](kinds/element.json) (`B1:element`) and [element-slot](kinds/element-slot.json) (`B1:element-slot`); APQC catalog in [pcf-elements](../../../packages/naive/src/functions/metamodel/pcf-elements.ts). |
+| Derivation | Weakest-slot rollup in [element kind](../../../packages/naive/src/engine/kinds/element.ts) and level 2 ICOM computation in [metamodel element module](../../../packages/naive/src/functions/metamodel/element.ts). |
+| Effects | Hash-chained timeline lines in [run-chain](../../../packages/naive/src/core/run-chain.ts) (`chainLine`); a run is pinned to its program version (`pinCheck`); runtime execution, upcasters and migrations bind in [D1](../D1-the-levels-in-effect/README.md) (not built). |
+| Observation | Verified by [element tests](../../../packages/naive/src/functions/metamodel/element-test.ts), [PCF element check tests](../../../packages/naive/src/checks/check-pcf-elements-test.ts), [element kind tests](../../../packages/naive/src/engine/kinds/element-test.ts) and [element-slot kind tests](../../../packages/naive/src/engine/kinds/element-slot-test.ts). |
 
-The vp-noupcast path is why rule 4 has two halves: a migration at publish alone misses the writes that pinned runs make afterwards.
+## 6. Relationships
 
-```mermaid
-stateDiagram-v2
-  s0: v1 live
-  s1: v2 live, v1 loaded
-  s2: v1 live, run on v1
-  s3: v2 live, v1 unloaded
-  s4: v2 live, v1 loaded, run on v1
-  s5: v2 live, v1 loaded, run on v2
-  s6: v2 live, v1 unloaded, run on v2
-  [*] --> s0
-  s0 --> s1: a pull request publishes v2
-  s0 --> s2: a run starts
-  s1 --> s3: v1 is unloaded
-  s1 --> s5: a run starts
-  s2 --> s0: the run ends
-  s2 --> s4: a pull request publishes v2
-  s3 --> s6: a run starts
-  s4 --> s1: the run ends
-  s5 --> s1: the run ends
-  s5 --> s6: v1 is unloaded
-  s6 --> s3: the run ends
-```
+- **Bound to runtime by:** [D1. The levels in Effect](../D1-the-levels-in-effect/README.md).
+- **Refined by metamodel views:** [B2](../B2-the-element-contract-icom/README.md) (ICOM contract), [B4](../B4-output-types-and-derivation/README.md) (output types and derivation), [B5](../B5-needs-amendments-and-the-membership-test/README.md) (needs, amendments, membership test), [B7](../B7-ownership-and-master-records/README.md) (ownership and master records), [B8](../B8-inputs-import-fail-request/README.md) (inputs and requests), [B9](../B9-documents-and-snapshots/README.md) (documents and snapshots), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (wiring and hand-off), [B11](../B11-outcomes-and-cost-metering/README.md) (outcomes and cost), [B14](../B14-operators/README.md) (operators) and [B15](../B15-programs/README.md) (programs, waits, retire).
+- **Realized by binding views:** [D2](../D2-element-and-record-type-modules-in-effect/README.md), [D4](../D4-durability-cluster-and-workers/README.md), [D5](../D5-other-effect-modules/README.md), [D6](../D6-our-harness/README.md), [D7](../D7-what-ships-per-harness/README.md).
 
-### Runtime view: the budget's schema changes while a run waits on the founder
+## 7. Runtime view
 
-Trigger: Finance's 9.2.1 run, pinned to program v1, waits for the founder to confirm a draft budget. A Naive pull request splits the budget's `limit` into `amount` and `currency` (record-type schema v2) and ships the migration. The failure path is TLC's vp-noupcast bug path.
+### 7.1 Budget schema changes while a run waits on the founder (R5)
+
+Model: [`VersionPin.tla`](models/version-pin/VersionPin.tla). TLC holds `RecordReadable`, `RunVersionLoaded` and `DerivedFresh` on [`vp-design.cfg`](models/version-pin/vp-design.cfg) in 58 distinct states.
+
+1. Finance 9.2.1 runs pinned to program v1 and waits on the founder to confirm a draft budget (person wait).
+2. A Naive release splits `budget.limit` into `amount` and `currency` (schema v2) and ships a pure migration; CI refuses breaking schema changes without one.
+3. The release loads v2 while keeping v1 loaded (a run is pinned), runs one migration act appending v2 budget lines to the timeline, and records the schema move.
+4. The founder confirms the draft; the run resumes under v1 and attempts to store `finance/budget` in v1 shape.
+5. The door migrates the write from v1 to v2 before gating and storing it with `basedOn` preserved. Once the run ends and no run pins v1, the retire guard unloads v1.
+6. **Failure paths:** [`vp-nomigration.cfg`](models/version-pin/vp-nomigration.cfg) (3 steps) leaves stored v1 records undecodable under v2; [`vp-noupcast.cfg`](models/version-pin/vp-noupcast.cfg) (3 steps) skips door-side write migration so the resumed v1 run writes undecodable v1 bytes after publish; [`vp-noguard.cfg`](models/version-pin/vp-noguard.cfg) (3 steps) unloads v1 under a pinned run; [`vp-nocachekey.cfg`](models/version-pin/vp-nocachekey.cfg) (3 steps) serves stale v1 derived cache entries under v2.
 
 ```mermaid
 sequenceDiagram
@@ -299,29 +163,15 @@ sequenceDiagram
   end
 ```
 
-End state: the founder's confirmation lands on the program it was asked under, the stored budget is in v2's shape, and v1 unloads after its last pinned run.
+### 7.2 Box pin move with timeline upcasters (EE-391)
 
-Built or not: a run is pinned to its program version (`pinCheck` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)). Schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built.
+Model: [`Upcast.tla`](models/box-upcasters/Upcast.tla) ([README](models/box-upcasters/README.md)). TLC holds on [`Upcast-design.cfg`](models/box-upcasters/Upcast-design.cfg).
 
-### Upcasters: a version move never rewrites a line (EE-391)
-
-A migration never rewrites a timeline line, because each line is hashed into the line before it ([`chainLine`](../../../packages/naive/src/core/run-chain.ts)), so a rewrite breaks every later hash and any checkpoint already taken.
-Each event type is versioned, and each line keeps the version it was written at.
-The Naive platform reads an old version through upcasters: pure functions, each from version v to v + 1, shipped in the pull request that changes the event type.
-A person's move of a box's pin is refused while any version in the box has no upcaster chain to the new version.
-When a chain grows long, a snapshot (a signed checkpoint with a state image) lets old upcasters retire for the boxes past it.
-For stored records, rule 4's migration act appends the migrated records as new lines; it never edits the lines already written.
-Event versions per event type, upcasters, the chain check on a pin move and snapshots are not built.
-
-The model is [box-upcasters](models/box-upcasters/README.md).
-
-#### Runtime view: a box moves to a release that changes an event type
-
-1. A Naive release changes the event type of the budget record from version 3 to version 4 and ships the upcaster from 3 to 4 (node: none in the box; the release is Naive platform code).
-2. The founder asks to move the box's pin to the release (node: the box, state active).
-3. The door lists every event version in the box's timeline and checks that each has an upcaster chain to the new release's versions.
-4. Every chain is present, so the door admits the pin move as an act; no line is touched.
-5. A read of an old budget line runs it through the upcaster from 3 to 4 and returns the version 4 shape; the line's bytes and hash stay as written.
+1. A Naive release moves the budget event type from v3 to v4 and ships a pure `v3 -> v4` upcaster.
+2. The founder submits a signed act to move the box's release pin.
+3. The door scans every event version in the box timeline and verifies an unbroken upcaster chain to v4; if any version lacks a chain, the move is refused naming the missing upcaster.
+4. The pin move is admitted without touching prior lines; reads of old v3 lines apply the upcaster on the fly while preserving original bytes and hash chains.
+5. **Failure paths:** [`Upcast-nocheck.cfg`](models/box-upcasters/Upcast-nocheck.cfg) moves the pin without verifying chains and leaves old lines unreadable; [`Upcast-rewrite.cfg`](models/box-upcasters/Upcast-rewrite.cfg) rewrites old lines and breaks published checkpoints.
 
 ```mermaid
 sequenceDiagram
@@ -340,63 +190,15 @@ sequenceDiagram
   T->>R: version 3 bytes, upcast to version 4 on read
 ```
 
-Authority: only a person moves a box's pin.
-With every guard in place, [Upcast-design.cfg](models/box-upcasters/Upcast-design.cfg) holds.
-Failure paths: [Upcast-nocheck.cfg](models/box-upcasters/Upcast-nocheck.cfg) moves the pin without the chain check and an old line cannot be read; [Upcast-rewrite.cfg](models/box-upcasters/Upcast-rewrite.cfg) rewrites old lines on the move and a published checkpoint stops verifying.
-End state: the box is on the new release, every line reads in the new shape, and every checkpoint still verifies.
+### 7.3 Level 3 element slot moves from hole to verified
 
-## Element slots: who fills a contract
+Model: [`ElementSlot.tla`](models/element-slot/ElementSlot.tla). TLC holds `DeclaredByPerson`, `ContractByPerson`, `ElementVerifiedOnlyWhenAll` and `ElementHoleWhenAnyAbsent` on [`design.cfg`](models/element-slot/design.cfg) (25 states), [`level1.cfg`](models/element-slot/level1.cfg) (16 states) and [`chart.cfg`](models/element-slot/chart.cfg).
 
-Each element is a declaration with slots: the two verb parts, outputs, output types, inputs, controls, mechanism, trigger, conditions, purpose and arrows. Each slot is its own node, `element-slot`, with four states:
-
-- **Hole.** Nothing says what the slot holds.
-- **Proposed.** The judge recorded a value with its source: a model's answer or the evidence. Nothing has verified it.
-- **Declared.** A person wrote the value by pull request and answers for it.
-- **Verified.** A structural proof holds over the declared value (record type, producer, covered, part of), or a person confirmed it.
-
-Code decides who may move a slot. The judge proposes, and an agent's own proposal is held for a person. Only a person declares, confirms or clears. Only the evidence reader proves, or says that a proof stopped holding. A proposal never lands over a declared or verified value. A proof never verifies a level 1 slot, because the level 1 contract is authored and a person confirms it. A proof that stops holding takes back its own verification, never a person's confirmation.
-
-The element node, `element`, holds no state of its own. It reads its slots, and the weakest slot wins: any hole makes a hole, then any proposal makes it proposed, then any declared slot makes it declared. With every slot verified, the element is verified.
-
-```mermaid
-stateDiagram-v2
-  s0: Hole
-  s1: Declared
-  s2: Proposed
-  s3: Verified by a person
-  s4: Verified by a proof
-  [*] --> s0
-  s0 --> s1: a person declares (pull request)
-  s0 --> s2: the judge proposes, with a source
-  s1 --> s0: a person opens the slot again
-  s1 --> s3: a person confirms
-  s1 --> s4: a structural proof holds
-  s2 --> s0: a person opens the slot again
-  s2 --> s1: a person declares (pull request)
-  s3 --> s0: a person opens the slot again
-  s3 --> s1: a person declares (pull request)
-  s4 --> s0: a person opens the slot again
-  s4 --> s1: a person declares (pull request) or the proof stops holding
-```
-
-The build contracts are [element](kinds/element.json) and [element-slot](kinds/element-slot.json).
-
-### Model check: element slots
-
-[`ElementSlot.tla`](models/element-slot/ElementSlot.tla) runs two slots of one element through every event. Rules: `DeclaredByPerson` (a declared or verified value was declared by a person), `ContractByPerson` (at level 1, a verified slot was confirmed by a person), `ElementVerifiedOnlyWhenAll` and `ElementHoleWhenAnyAbsent`. Checked on TLC 1.8.0 on 2026-12-16.
-
-| Config | Result |
-|---|---|
-| [design.cfg](models/element-slot/design.cfg) (level 3, every guard on) | holds, 25 distinct states |
-| [level1.cfg](models/element-slot/level1.cfg) (level 1, every guard on) | holds, 16 distinct states |
-| [chart.cfg](models/element-slot/chart.cfg) (one slot, for the chart above) | holds |
-| [agentlands.cfg](models/element-slot/agentlands.cfg) (an agent's declare is not held) | `DeclaredByPerson` breaks in 2 steps: an agent declares a value |
-| [proveproposal.cfg](models/element-slot/proveproposal.cfg) (a proof may verify a proposal) | `DeclaredByPerson` breaks in 3 steps: the judge proposes, a proof verifies the proposal, and no person declared it |
-| [noguard.cfg](models/element-slot/noguard.cfg) (no level guard on proofs) | `ContractByPerson` breaks in 3 steps: a person declares a level 1 slot, and a proof verifies it |
-
-### Runtime view: a level 3 slot goes from hole to verified
-
-Trigger: the element generator reads the evidence for process 9.2.1 and finds a producer for its `outputs` slot. Each slot change lands in the element's declaration by pull request.
+1. The element generator feeds evidence for process 9.2.1's `outputs` slot to the judge, which proposes a value with source (`Hole -> Proposed`); `element 9.2.1` derives `proposed` once no holes remain.
+2. An agent's attempt to declare is held for a person; the slot stays `Proposed`.
+3. A person declares the value by pull request (`Proposed -> Declared`).
+4. The element check runs the structural `producer` proof at level 3 (`Declared -> Verified by proof`); once every slot is verified, `element 9.2.1` derives `verified`.
+5. **Failure paths:** [`agentlands.cfg`](models/element-slot/agentlands.cfg) (2 steps) lets an agent's declare land unheld; [`proveproposal.cfg`](models/element-slot/proveproposal.cfg) (3 steps) lets a proof verify an undeclared proposal; [`noguard.cfg`](models/element-slot/noguard.cfg) (3 steps) lets a proof verify a level 1 slot without person confirmation.
 
 ```mermaid
 sequenceDiagram
@@ -436,43 +238,68 @@ sequenceDiagram
   end
 ```
 
-End state: `element-slot/9.2.1/outputs` is verified by a proof, declared by a person. The element 9.2.1 is verified only once every slot is.
+## 8. Models
 
-Failure paths. The three bug configs are the three `alt` blocks, and the design refuses each. The proveproposal.cfg path is refused because a proof has no move from Proposed. The agentlands.cfg path is refused because an agent's declare is held for a person. The noguard.cfg path is refused because a proof at level 1 fails the level guard, so a person must confirm.
+| Model | Design config | Bug configs verified to fail |
+|---|---|---|
+| [VersionPin](models/version-pin/VersionPin.tla) | `vp-design.cfg` holds (58 states) | `vp-nomigration.cfg` (3 steps), `vp-noupcast.cfg` (3 steps), `vp-noguard.cfg` (3 steps), `vp-nocachekey.cfg` (3 steps) |
+| [Upcast](models/box-upcasters/Upcast.tla) | `Upcast-design.cfg` holds | `Upcast-nocheck.cfg`, `Upcast-rewrite.cfg` |
+| [ElementSlot](models/element-slot/ElementSlot.tla) | `design.cfg` holds (25 states), `level1.cfg` holds (16 states), `chart.cfg` holds | `agentlands.cfg` (2 steps), `proveproposal.cfg` (3 steps), `noguard.cfg` (3 steps) |
 
-Built or not: the slot and element node kinds and their tables are built, and a slot's state is read back from its tag in the declaration. Not built (owner F-master): the judge as the one sender of a proposal, because the code still lets anyone propose, and slot events on the timeline, because the declaration is the source.
+## 9. Quality
 
-## Waits and endings
+- **Static boundary soundness:** Undeclared level 2 inputs/outputs fail statically against level 1 before execution.
+- **Immutability of history:** Timeline lines are hash-chained (`chainLine`) and never rewritten; migrations append new lines and upcasters transform on read.
+- **Idempotency:** Every level 6 step is evidence-first and idempotent on retry.
+- **Runtime independence:** This view stays independent of the Effect platform ([D1](../D1-the-levels-in-effect/README.md)) and fits within the 32 KB view README budget (EE-416).
 
-Rules R1 and R3 of the gap triage of 2026-12-15.
+## 10. Standards
 
-1. A level 1 contract or the level 0 end waiting for a person's confirmation is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). Until it is answered the contract is a held draft at the gate, and processes build against the last confirmed version only.
-2. Switching a function off, or an amendment that removes an element, is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)). It is refused while a live run is pinned under the element or a request addressed to it is open. A person ends or migrates those first, and open requests go back to their asker as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). The element's stored records stay readable, frozen under their last owner. Ending one run part way is [B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8.
+- [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): Architecture description viewpoint (Metamodel) and stakeholder concerns.
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): Life cycle stage and verification methods.
+- [IDEF0](ref:idef0) (IEEE 1320.1): Parent diagram as boundary of its children; A-0 context and A0 function wiring; ICOM arrow decomposition.
+- [APQC PCF](ref:apqc-pcf) 8.0: Verbatim reference taxonomy for levels 1 to 5 (category, process group, process, activity, task).
+- [OMG MDA](ref:mda): Platform-independent metamodel (M2) separated from platform-specific bindings ([D1](../D1-the-levels-in-effect/README.md)).
 
-## Gap table
+## 11. Decisions
+
+Settled decisions encoded in this view:
+
+- **Torian 2026-12-15 13:45Z:** Level 1 contracts are authored and person-confirmed; level 2 is computed from processes and checked against level 1.
+- **Torian 2026-12-15 02:44Z:** Model-generated task/step plans are checked as data against the parent contract before execution; person-only acts stay person-only.
+- **Torian 2026-12-15 04:18Z:** Venture holds records and timeline only; router and decision queue belong to the Naive platform.
+- **EE-391 (Torian 2026-12-17 09:17Z):** Versioned timeline events and pure `v -> v + 1` upcasters; never rewrite timeline lines; record migrations append new lines.
+- **Torian 2026-12-20:** `venture` is reclassified from party to box in the Naive ontology: the company is the party and the venture is the box, with the migration note in [The levels at a glance](#the-levels-at-a-glance).
+- **Torian 2026-12-20:** Strategy (APQC 1.0) is the first level 1 function contract to author and person-confirm, because it sits at the root of the Phase 2 roadmap dependency graph.
+- **Torian 2026-12-20 (EE-391 snapshots):** Signed snapshots that retire old timeline upcasters are cut on explicit release pin moves first; periodic snapshots every N events are added later only if replay latency warrants it.
+
+Folded out of this view: process-as-program binding moved to [D1](../D1-the-levels-in-effect/README.md); owner placement lives in [B7](../B7-ownership-and-master-records/README.md); documents live in [B9](../B9-documents-and-snapshots/README.md).
+
+## 12. Gap table
 
 The 12 questions are in [the master design gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | the program's version covers its ancestor contracts, and every versioned definition drains, migrates or is keyed ([Versions](#versions-everything-versioned-is-pinned-r5), model [VersionPin](models/version-pin/VersionPin.tla)) |
-| 2 | answered | B1 ["The rule"](#the-rule), paragraph 2 (level 2 is recomputed from its processes and checked against level 1 before anything runs); for run outputs, [B15](../B15-programs/README.md) 8.2 and model [Staleness](../B15-programs/models/staleness/Staleness.tla). |
-| 3 | answered | B1 level 3 tests ("Repeatable: a trigger and an end state"); [B15](../B15-programs/README.md) 8.3 (three typed triggers, the trigger-cycle check) and model [TriggerCycle](../B15-programs/models/trigger-cycle/TriggerCycle.tla); activities open by their entry guard ([B15](../B15-programs/README.md) section 5). |
-| 4 | answered | B1 ["The rule"](#the-rule) (an input the level 1 contract lacks is a static error); at run time [B8](../B8-inputs-import-fail-request/README.md) (`RecordMissing`, one request) and [B15](../B15-programs/README.md) 8.4 rule 4 (required or optional inputs). |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
-| 6 | answered | B1 level 6 tests ("Idempotent on retry (evidence first)"); [B15](../B15-programs/README.md) 8.4 smaller rules (idempotency key is process plus subject). |
-| 7 | answered | B1 level 5 ("Checkable done: a done condition code can check"), level 6 allowed pairs, and "Generated plans" (code checks a model's plan against the parent's contract); [B15](../B15-programs/README.md) section 5 (exit check, unmet goes back) and 8.4 rule 6 (fixtures and evaluation sets). |
-| 8 | answered | B1 level 3 ("Measured: quality, rate and cost") and "Generated plans" (the contract covers budget); [B15](../B15-programs/README.md) 8.4 rule 7 and [B11](../B11-outcomes-and-cost-metering/README.md) section 5. |
-| 9 | answered | B1 level 6 table, row "communicate" (code sends only what a person approved or a standing approval covers); [B15](../B15-programs/README.md) 8.4 smaller rules (send holds until a person approves); [B4](../B4-output-types-and-derivation/README.md) rule 2 (what leaves is snapshotted). |
-| 10 | answered | [B15](../B15-programs/README.md) 8.4 smaller rules (one run per process and subject); [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) rule 1 (concurrent layers come from the wiring); [B7](../B7-ownership-and-master-records/README.md) section 3 (per-section base check when two writers meet). |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
-| 12 | answered | B1 level 1 and level 2 tests (one accountable owner role), level 5 (one performer role), level 6 (decide is person only); [B15](../B15-programs/README.md) section 1 rule 4 (performer by rule); the operator layer resolves the role to a person holder at decide time ([B14](../B14-operators/README.md)). |
+| 1 | answered | The program's version covers its ancestor contracts, and every versioned definition drains, migrates or is keyed ([Versions](#versions-everything-versioned-is-pinned-r5-and-upcasters-ee-391), model [VersionPin](models/version-pin/VersionPin.tla)). |
+| 2 | answered | [Context](#3-context) (level 2 is recomputed from its processes and checked against level 1 before anything runs); for run outputs, [B15](../B15-programs/README.md) 8.2 and model [Staleness](../B15-programs/models/staleness/Staleness.tla). |
+| 3 | answered | Level 3 tests (repeatable with trigger and end state); [B15](../B15-programs/README.md) 8.3 (three typed triggers, trigger-cycle check) and model [TriggerCycle](../B15-programs/models/trigger-cycle/TriggerCycle.tla); activities open by entry guard ([B15](../B15-programs/README.md) section 5). |
+| 4 | answered | [Context](#3-context) (an input level 1 lacks is a static error); at run time [B8](../B8-inputs-import-fail-request/README.md) (`RecordMissing`, one request) and [B15](../B15-programs/README.md) 8.4 rule 4 (required or optional inputs). |
+| 5 | answered | [Waits and endings](#waits-and-endings-r1-r3) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla). |
+| 6 | answered | Level 6 tests (idempotent on retry, evidence first); [B15](../B15-programs/README.md) 8.4 smaller rules (idempotency key is process plus subject). |
+| 7 | answered | Level 5 (checkable done), level 6 allowed pairs, and generated plans (code checks model plan against parent contract); [B15](../B15-programs/README.md) section 5 (exit check) and 8.4 rule 6 (fixtures and evaluation sets). |
+| 8 | answered | Level 3 (measured quality, rate, cost) and generated plans (budget); [B15](../B15-programs/README.md) 8.4 rule 7 and [B11](../B11-outcomes-and-cost-metering/README.md) section 5. |
+| 9 | answered | Level 6 `communicate` row (person approval or standing approval); [B15](../B15-programs/README.md) 8.4 smaller rules (send holds until person approves); [B4](../B4-output-types-and-derivation/README.md) rule 2 (what leaves is snapshotted). |
+| 10 | answered | [B15](../B15-programs/README.md) 8.4 smaller rules (one run per process and subject); [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) rule 1 (concurrent layers from wiring); [B7](../B7-ownership-and-master-records/README.md) section 3 (per-section base check). |
+| 11 | answered | [Waits and endings](#waits-and-endings-r1-r3) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla). |
+| 12 | answered | Level 1 and 2 tests (one accountable owner role), level 5 (one performer role), level 6 (`decide` is person only); [B15](../B15-programs/README.md) section 1 rule 4; operator layer resolves role to person at decide time ([B14](../B14-operators/README.md)). |
 
-## Folded out of this view
-- Torian's card 2026-12-17 09:17Z (EE-391): versioned events and upcasters, never rewrite lines; added the event-type row and the upcasters section, and the record-schema row now appends migrated records as new lines.
-- Torian's yes 2026-12-15 13:45Z (pstack review choice 1): the level 1 contract is authored and confirmed by a person; level 2 is computed and checked against it. "Computed from children" for level 1 is gone.
-- pstack review 2026-12-15: the research suggestions block was cut to one line (it was confidential and this repository is public; kept in private project files); the decide row says person only (a rule-settled answer is a compute); level 0 names both IDEF0 diagrams, A-0 and A0; the stale evidence note and the `check-pcf` name were dropped.
-- Section 17's level table is replaced by the table above. Its line "level 0 owns the router, decision queue and timeline" is dropped: under the 12-14 box versus platform decision the router and the decision queue are the Naive platform; the venture holds only their records and its timeline (confirmed by Torian 04:18Z).
-- "The process is an Effect program" moves to [D1](../D1-the-levels-in-effect/README.md), so this view stays independent of the Effect platform.
-- Owner placement (lowest common ancestor, never below level 2) lives in [B7](../B7-ownership-and-master-records/README.md); documents as rendered views live in [B9](../B9-documents-and-snapshots/README.md).
-- Section 1's level table is merged into the table above (its source and leaf-rule columns).
+## 13. Open work
+
+Items marked **not built** above, tracked in [not-built ledger](../../debt/not-built/):
+
+1. **Schema migrations (R5, not built):** a run is already pinned to its program version (`pinCheck` in [program run](../../../packages/naive/src/engine/program/run.ts)); add record schema versions, breaking-change CI check, migration acts and door write-migration for pinned runs, plus code-hash derived cache keys.
+2. **Timeline event versions, upcasters and signed snapshots (EE-391, not built):** version each event type on write, register pure `v -> v + 1` upcasters, enforce chain checks on box pin moves, and cut a signed snapshot with a state image on each explicit release pin move (periodic snapshots later only if replay latency warrants it).
+3. **Judge-only slot proposals and timeline slot events (not built, owner F-master):** restrict `element-slot` proposals to the judge sender and emit slot transitions to the timeline.
+4. **Venture ontology fix (decided 2026-12-20, not built):** reclassify `venture` from party to box in the ontology and metamodel schemas, so company is the party and venture is the box, following the migration note in [The levels at a glance](#the-levels-at-a-glance).
+5. **First verified level 1 function contract (not built):** author and person-confirm Strategy (APQC 1.0), chosen by Torian on 2026-12-20 as the first level 1 function contract, so `check-pcf-elements` verifies a live contract end to end.

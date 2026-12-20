@@ -18,6 +18,7 @@
     "views": [
       "A1-the-box-and-its-zones",
       "A5-sdks-and-variation-points",
+      "B1-levels-0-to-6",
       "B10-wiring-hand-off-and-resource-lifetime",
       "B12-authority-and-threat-model",
       "D11-build-readiness",
