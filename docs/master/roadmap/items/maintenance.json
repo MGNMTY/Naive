@@ -25,7 +25,8 @@
     "daedalus-repository-url",
     "daedalus-configuration-management-guardrails",
     "daedalus-upgrade-baseline-exemption",
-    "daedalus-build-1-walking-skeleton"
+    "daedalus-build-1-walking-skeleton",
+    "daedalus-effect-core-migration"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
