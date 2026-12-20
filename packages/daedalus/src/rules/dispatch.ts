@@ -2,7 +2,7 @@
 // Uses only packages/effect-core primitives; zero packages/naive imports.
 import { Effect } from "effect";
 import { CannotRun, Refused } from "../../../effect-core/src/errors.ts";
-import { type NaiveProcess, runProcess } from "../../../effect-core/src/process.ts";
+import { runProcess } from "../../../effect-core/src/process.ts";
 import { findRule, RULES } from "./registry.ts";
 import type { Lands, Rule, Severity } from "./schema.ts";
 
@@ -44,7 +44,7 @@ export interface DispatchOptions {
 export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
   idOrLocal: string,
   options: DispatchOptions,
-): Effect.fn.Return<RuleRunReport, CannotRun | Refused, NaiveProcess> {
+): Effect.fn.Return<RuleRunReport, CannotRun | Refused, "naive/NaiveProcess"> {
   const rules = options.rules ?? RULES;
   const rule = findRule(idOrLocal, rules);
   if (!rule) {
