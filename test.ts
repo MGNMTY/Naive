@@ -27,11 +27,16 @@ import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/t
 
 const root = new URL(".", import.meta.url).pathname;
 
-/** The version company/daedalus.json pins (packages/daedalus/src/testing/release.ts), or null when it pins none. */
+/** Resolves the pinned Daedalus version: prefers daedalusVersion in daedalus.manifest.json, falling back to company/daedalus.json (EE-478). */
 const pinnedVersion = (): string | null => {
+  const semver = /^\d+\.\d+\.\d+$/;
   try {
-    const version = (JSON.parse(readFileSync(join(root, "company/daedalus.json"), "utf8")) as { version?: unknown }).version;
-    return typeof version === "string" ? version : null;
+    const manifest = JSON.parse(readFileSync(join(root, "daedalus.manifest.json"), "utf8")) as { daedalusVersion?: unknown };
+    if (typeof manifest.daedalusVersion === "string" && semver.test(manifest.daedalusVersion)) return manifest.daedalusVersion;
+  } catch { /* fall through to legacy pin */ }
+  try {
+    const legacy = JSON.parse(readFileSync(join(root, "company/daedalus.json"), "utf8")) as { version?: unknown };
+    return typeof legacy.version === "string" && semver.test(legacy.version) ? legacy.version : null;
   } catch {
     return null;
   }
@@ -137,6 +142,8 @@ export const steps: Step[] = [
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
   ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
   ["the build kit's pin: which Daedalus check a pull request runs from the released kit and which from the branch under test, with no checkout, no release pinned, a pin older than the check and a pin that holds it (EE-371, Inherit.tla)", "node", ["packages/daedalus/src/testing/kit-test.ts"]],
+  ["the build kit's runner worktree isolation: node_modules symlinking, verification, dangling-link rejection and cleanup (EE-371, daedalus-ci-pin)", "node", ["packages/daedalus/src/testing/runner-worktree-test.ts"]],
+  ["the build kit's release migrations: versioned registry, 0.2.0 -> 0.3.0 codemod, check/dry-run/apply modes and strict idempotency (EE-371, daedalus-release-migrations)", "node", ["packages/daedalus/src/migrations/migrations-test.ts"]],
   ["the README template is in the build kit: it sits at packages/daedalus/readme-template.md, not under docs/, it carries the README shape, and the docs that send a writer to it name its new path (EE-359, EE-361)", "node", ["packages/daedalus/src/template-placed-test.ts"]],
   ["the model port and its one adapter: where the reasoning loop asks a model, with a stand-in HTTP client", "node", ["packages/naive/src/core/effect/model-test.ts"]],
   ["the one field path grammar: what the parser takes and refuses, what a path reads, and a list never crossed by a field step (EE-300)", "node", ["packages/naive/src/core/field-path-test.ts"]],
