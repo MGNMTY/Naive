@@ -240,10 +240,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
   const base = i >= 0 ? args[i + 1] : "origin/main";
+  const hi = args.indexOf("--head");
+  const head = hi >= 0 && args[hi + 1] ? args[hi + 1] : "HEAD";
   const ri = args.indexOf("--root");
   if (ri >= 0 && args[ri + 1]) ROOT = args[ri + 1];
   await runMain(Effect.gen(function* () {
-    const findings = yield* checkBaselines(base);
+    const findings = yield* checkBaselines(base, head);
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
     else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade or a signed baseline reset`);
     if (findings.length) process.exitCode = 1;
