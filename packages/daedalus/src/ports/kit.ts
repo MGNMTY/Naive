@@ -11,6 +11,7 @@ import { listRules, type RuleFilter } from "../rules/registry.ts";
 import type { Rule } from "../rules/schema.ts";
 import { MANIFEST_PIN, PIN, type ResolvedPin, resolvePinFromObjects } from "../testing/release.ts";
 import { GitRepoPort } from "./driven.ts";
+import { executeGraphQuery, type GraphQuery, type GraphQueryResult, loadArchitectureGraph, queryDecisionChecks } from "./query.ts";
 
 export type ConfigManifestReport = {
   readonly ok: boolean;
@@ -32,6 +33,7 @@ export type DaedalusKitShape = {
   readonly listRules: (filter?: RuleFilter) => Effect.Effect<readonly Rule[]>;
   readonly checkRule: (root: string, idOrLocal: string) => Effect.Effect<RuleRunReport, CannotRun | Refused>;
   readonly inspectWorktree: (root: string, ref?: string) => Effect.Effect<WorktreeInspectReport, CannotRun | Refused>;
+  readonly queryGraph: (root: string, query: GraphQuery, ref?: string) => Effect.Effect<GraphQueryResult, CannotRun | Refused>;
 };
 
 export const DaedalusKit = Context.Service<"daedalus/Kit", DaedalusKitShape>("daedalus/Kit");
@@ -54,6 +56,7 @@ export const DaedalusKitLive: Layer.Layer<
     const proc = yield* NaiveProcess;
     const fsLayer = Layer.succeed(VentureFs, fs);
     const procLayer = Layer.succeed(NaiveProcess, proc);
+    const repoLayer = Layer.merge(fsLayer, procLayer);
 
     const readPinAt = (root: string): Effect.Effect<ResolvedPin, CannotRun> =>
       Effect.gen(function* () {
@@ -128,12 +131,32 @@ export const DaedalusKitLive: Layer.Layer<
       return work.pipe(Effect.withSpan("daedalus.kit.worktree.inspect", { attributes: { root, ref: ref ?? "HEAD" } }));
     };
 
+    const queryDir = Effect.fnUntraced(function* (dir: string, query: GraphQuery) {
+      if (query.kind === "decision-checks") {
+        return queryDecisionChecks(query.decision);
+      }
+      const graph = yield* loadArchitectureGraph(dir).pipe(Effect.provide(repoLayer));
+      return executeGraphQuery(graph, query);
+    });
+
+    const queryGraphAt = (
+      root: string,
+      query: GraphQuery,
+      ref?: string,
+    ): Effect.Effect<GraphQueryResult, CannotRun | Refused> => {
+      const work = ref ? git.withWorktree(root, ref, (dir) => queryDir(dir, query)) : queryDir(root, query);
+      return work.pipe(
+        Effect.withSpan("daedalus.kit.graph.query", { attributes: { root, queryKind: query.kind, ref: ref ?? "HEAD" } }),
+      );
+    };
+
     return {
       readPin: readPinAt,
       checkConfigManifest: checkManifestAt,
       listRules: listRulesFiltered,
       checkRule: checkRuleAt,
       inspectWorktree: inspectAt,
+      queryGraph: queryGraphAt,
     };
   }),
 );

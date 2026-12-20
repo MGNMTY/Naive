@@ -70,6 +70,31 @@ export const WorktreeInspectOutput = Schema.Struct({
   findingsCount: Schema.Number,
 });
 
+export const GraphQueryInput = Schema.Struct({
+  root: Schema.String,
+  kind: Schema.Literals([
+    "nodes",
+    "edges",
+    "neighbors",
+    "dependencies",
+    "dependents",
+    "cycles",
+    "realizers",
+    "decision-checks",
+  ]),
+  ref: Schema.optional(Schema.String),
+  node: Schema.optional(Schema.String),
+  view: Schema.optional(Schema.String),
+  decision: Schema.optional(Schema.String),
+  nodeKind: Schema.optional(Schema.Literals(["daedalus:view", "daedalus:module"])),
+  edgeKind: Schema.optional(Schema.Literals(["contains", "realizes", "all"])),
+  state: Schema.optional(Schema.Literals(["orphan", "misplaced", "scaffolded", "built"])),
+});
+
+export const GraphQueryOutput = Schema.Struct({
+  kind: Schema.String,
+});
+
 export const BaselineLowerInput = Schema.Struct({
   root: Schema.String,
   checkId: Schema.String,
@@ -130,6 +155,16 @@ export const CAPABILITIES: readonly Capability[] = [
     longRunning: false,
     inputSchema: WorktreeInspectInput,
     outputSchema: WorktreeInspectOutput,
+  },
+  {
+    id: "graph.query",
+    resource: "query",
+    summary: "Query the Daedalus architecture graph (nodes, edges, neighbors, dependencies, dependents, cycles, realizers, decision-checks).",
+    actor: "agent",
+    writes: false,
+    longRunning: false,
+    inputSchema: GraphQueryInput,
+    outputSchema: GraphQueryOutput,
   },
   {
     id: "baseline.lower",
