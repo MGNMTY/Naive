@@ -13,9 +13,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { describe } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { describe } from "../../../effect-core/src/run.ts";
 
 export const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 export const EXCEPTIONS = "packages/daedalus/src/checks/design-docs.json";

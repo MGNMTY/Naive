@@ -17,5 +17,11 @@
   },
   "private": {
     "packages/naive/src/engine/signals": "the pure signal render; only the signal engine calls it"
+  },
+  "forbidden": {
+    "packages/daedalus -> packages/naive": {
+      "baseline": "packages/daedalus/scripts/daedalus-naive-boundary.json",
+      "why": "Daedalus is self-contained and must not import Naive surfaces; shared low-level Effect primitives live in packages/effect-core (EE-479)"
+    }
   }
 }

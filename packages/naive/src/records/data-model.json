@@ -7765,6 +7765,10 @@
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",
+      "reason": "Remaining non-effect imports from packages/daedalus into packages/naive (EE-479), a list that may only shrink, read by packages/daedalus/scripts/dependency-rules.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/scripts/dependency-rules.json",
       "reason": "The monorepo's known import cycles, read by packages/daedalus/scripts/dependency-rules.ts; repository tooling, not a record"
     },
