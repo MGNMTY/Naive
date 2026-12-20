@@ -49,4 +49,39 @@ A verdict names the `main` commit and the set of views it checked. It goes stale
 
 The verdict is a phase exit row read by the roadmap ([`models/roadmap-exit`](../models/roadmap-exit/README.md), `ExitHolds`). It is not a rung of the per-capability readiness ladder, which stays `unasked`, `asked`, `specified`, `built`, `canaried`, `released`, `proven` ([EE-476](../../../decisions/EE-476.json)).
 
-No verdict is recorded in this folder yet. The first pre-build run records one here.
+### The recorded pre-build verdict
+
+| Field | Value |
+|---|---|
+| Verdict | **GO** (`pass`) |
+| `main` commit | `6eddae03eaa68d7d4f492b07f5cca422165d3eb5` (after #1091 merged) |
+| Gate | WSV-4, over the findings of WSV-1 to WSV-3 and the pre-build coda audit of 2026-12-19 on `dd72dc90d` |
+| Views checked | every Daedalus view: architecture standard, aspects and registry, build method program, builds, configuration management, consumer readiness, driving ports, groundwork and who runs it, interfaces, models, physical realization ports, purpose and context, rule registry, standards coverage, testing and releases, and the partition root `docs/master/daedalus/README.md` |
+| Blocking findings open | none |
+| Agreement to start Build #1 | Torian, 2026-12-20, chat message t1093u ("Yes") |
+
+The coda audit found 5 blocking findings and gave NO-GO. All 5 are resolved on `main` at the commit above:
+
+| Finding | Blocking class (EE-477) | Resolved by |
+|---|---|---|
+| B1: `driving-ports` said `placement --fix` adds a line to the shrink-only list, against `architecture-standard`, `standards-coverage` and EE-409 | contradiction in authority | #1086 (`5f70c1eb1`): `--fix` now drops a resolved line and never adds one |
+| B2: `preflight-baselines.ts` failed every baseline growth, deadlocking the upgrade pull request that `testing-and-releases` and `architecture-standard` describe | missing handoff on the upgrade trace | #1091 (`6eddae03e`): a baseline may grow on a Daedalus upgrade pull request or under a person-signed baseline-reset decision |
+| B3: seven views and CI named the consumer pin at `company/daedalus.json`, while `configuration-management` puts the manifest at the root | contract mismatch | #1093 (`0ae518325`), [EE-478](../../../decisions/EE-478.json): the canonical pin is `daedalusVersion` in root `daedalus.manifest.json`, and `company/daedalus.json` is Naive's legacy alias |
+| B4: `driving-ports` listed 4 CLI checks and one `person` write, against the corpus and the other views | contract mismatch | #1086 (`5f70c1eb1`): `daedalus check <id>` dispatches from the rule registry and the corpus, `daedalus inherits` is reserved (EE-375), and the `person` writes are listed |
+| B5: `driving-ports` and `purpose-and-context` forbid importing `packages/naive`, while `packages/daedalus` imports its Effect primitives | contract mismatch | #1093 (`0ae518325`), [EE-479](../../../decisions/EE-479.json): the shared primitives belong in `packages/effect-core`, and every other `packages/naive` surface stays forbidden |
+
+The verdict is fresh only while no checked view changes on `main` after `6eddae03eaa68d7d4f492b07f5cca422165d3eb5` (EE-475). This record lives in a record folder, not a checked view.
+
+#### Non-blocking follow-up (does not block Build #1)
+
+These findings are non-blocking under EE-477 and are logged as follow-up:
+
+- The Authority row of the `driving-ports` black box still says "Exactly one is `person`: lowering a shrink-only list", while the command line section of the same view lists four `person` writes. This is a stale count left by the B4 fix, a wording follow-up; no two views name different actors for one event.
+- The canary runner (`runner.ts`) does not symlink `node_modules` into its temporary worktrees, so a real temporary git repository smoke case can fail to resolve dependencies. Build #1 fixes this as part of WSV-5.
+- `preflight.ts` `lands()` can evict a valid pull request when a concurrent merge-queue pull request edits another hunk of a shared file; a rebase rewrites the skeleton commit, which breaks `skeletonAncestor`; and the baseline, claim and decision id checks do not run on `merge_group`. Fix before parallel builder fan-out.
+- `company/daedalus.json` is pinned at 0.1.0, so `kit.ts` falls back to the branch for its checks until a 0.3.0 release and a pin upgrade.
+- `check-context-budgets.ts` and `check-view-interfaces.ts` match only `docs/master/[A-D]\d+-` folders, so they skip the Daedalus views.
+- `EdgeKind` lacks `uses` (tracked `not-built`), and `daedalus inherits` is open work (EE-375, tracked).
+- `daedalusVersion`, its readers and the pin migration (EE-478), and `packages/effect-core` with the extraction of the existing imports (EE-479), are not built.
+- The signed baseline-reset check of #1091 matches a `cmsg_` string rather than verifying a person's signature, and any pin bump exempts every baseline.
+- Stale open pull requests are triaged separately.
