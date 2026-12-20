@@ -16,6 +16,11 @@
       "description": "Daedalus, the build kit: the build-method extension, architecture graph, and configuration checks."
     },
     {
+      "name": "effect-core",
+      "path": "packages/effect-core",
+      "description": "Neutral shared low-level Effect primitives (Errors, Fs, Process, Tracer, run) used by packages/daedalus and packages/naive."
+    },
+    {
       "name": "create-venture",
       "path": "packages/create-venture",
       "description": "CLI scaffolder for creating a new Naive venture."

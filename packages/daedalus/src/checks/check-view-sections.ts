@@ -42,7 +42,7 @@ export const LIST = "packages/daedalus/src/checks/view-sections.json";
 /** The Daedalus partition's own list: its views were invisible to this check until 2026-12-19, so they start their own baseline. */
 export const DAEDALUS_LIST = "packages/daedalus/src/checks/view-sections-daedalus.json";
 /** Folders of docs/master/daedalus/ that hold records or models, not a view. */
-const NOT_VIEWS = new Set(["builds", "models"]);
+const NOT_VIEWS = new Set(["builds", "models", "whole-system-verification"]);
 
 /** The 13 sections, in order (EE-406). `heading` is the text a view's heading starts with; null is the header table. */
 export const SECTIONS = [

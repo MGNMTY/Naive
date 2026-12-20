@@ -7841,6 +7841,10 @@
       "reason": "The build kit's npm manifest (EE-359); not a record"
     },
     {
+      "path": "packages/effect-core/package.json",
+      "reason": "The neutral shared Effect primitives package npm manifest (EE-479); not a record"
+    },
+    {
       "path": "packages/daedalus/corpus/**",
       "reason": "The build kit's canary corpus: the check registry, the cases (past pull requests and the models' bug configs) and the coverage baseline that may only shrink, read by packages/daedalus/src/testing/runner.ts (EE-359); repository tooling, not a record"
     },

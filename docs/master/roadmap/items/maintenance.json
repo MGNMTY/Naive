@@ -24,7 +24,8 @@
     "repo-urls-readme-cleanup",
     "daedalus-repository-url",
     "daedalus-configuration-management-guardrails",
-    "daedalus-upgrade-baseline-exemption"
+    "daedalus-upgrade-baseline-exemption",
+    "daedalus-build-1-walking-skeleton"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
