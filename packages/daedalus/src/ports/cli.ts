@@ -5,6 +5,10 @@
 //   node packages/daedalus/src/ports/cli.ts rules list [--subject <subject>] [--lands <lands>] [--severity <severity>] [--json]
 //   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--json]
 //   node packages/daedalus/src/ports/cli.ts inspect [--root <dir>] [--at <ref>] [--json]
+//   node packages/daedalus/src/ports/cli.ts query <kind> [arg] [--root <dir>] [--at <ref>] [--json]
+//   node packages/daedalus/src/ports/cli.ts contract [--json]
+//   node packages/daedalus/src/ports/cli.ts mcp [--root <dir>]
+//   node packages/daedalus/src/ports/cli.ts serve [--port <port>] [--root <dir>]
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
@@ -12,12 +16,16 @@ import { CannotRun } from "../../../effect-core/src/errors.ts";
 import { NodeFs } from "../../../effect-core/src/fs.ts";
 import { NodeProcessLive } from "../../../effect-core/src/process.ts";
 import { runCliEffect } from "../../../effect-core/src/run.ts";
+import type { ModuleState } from "../kinds.ts";
 import { formatRulesHuman, formatRulesJson } from "../rules/registry.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES } from "./capabilities.ts";
-import { renderCliCommands, renderHttpRoutes, renderMcpTools, validateTable } from "./contract.ts";
+import { renderCliCommands, renderHttpRoutes, renderMcpTools, renderOpenApiDocument, validateTable } from "./contract.ts";
 import { RealGitRepoPort } from "./driven.ts";
+import { createDaedalusHttpServer } from "./http.ts";
 import { DaedalusKit, DaedalusKitLive } from "./kit.ts";
+import { startMcpStdioServer } from "./mcp.ts";
+import type { EdgeKindFilter, GraphQuery, GraphQueryResult } from "./query.ts";
 
 const flagValue = (argv: readonly string[], flag: string): string | undefined => {
   const idx = argv.indexOf(flag);
@@ -32,6 +40,71 @@ const DaedalusCliLayer = Layer.provideMerge(
     Layer.provide(RealGitRepoPort, Layer.merge(NodeFs, NodeProcessLive)),
   ),
 );
+
+const parseCliQuery = (argv: readonly string[]): GraphQuery | { readonly error: string } => {
+  const kind = argv[1];
+  const positional = argv[2] && !argv[2].startsWith("--") ? argv[2] : undefined;
+  const node = flagValue(argv, "--node") ?? positional;
+  const view = flagValue(argv, "--view") ?? positional;
+  const decision = flagValue(argv, "--decision") ?? positional;
+  const edgeKind = flagValue(argv, "--edge-kind") as EdgeKindFilter | undefined;
+  const nodeKind = flagValue(argv, "--node-kind") as "daedalus:view" | "daedalus:module" | undefined;
+  const state = flagValue(argv, "--state") as ModuleState | undefined;
+
+  switch (kind) {
+    case "nodes":
+      return { kind: "nodes", ...(nodeKind ? { nodeKind } : {}), ...(state ? { state } : {}) };
+    case "edges": {
+      const from = flagValue(argv, "--from");
+      const to = flagValue(argv, "--to");
+      const ek = edgeKind === "contains" || edgeKind === "realizes" ? edgeKind : undefined;
+      return { kind: "edges", ...(ek ? { edgeKind: ek } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}) };
+    }
+    case "neighbors":
+      return node ? { kind: "neighbors", node } : { error: "usage: daedalus query neighbors <nodeId>" };
+    case "dependencies":
+      return node
+        ? { kind: "dependencies", node, ...(edgeKind ? { edgeKind } : {}) }
+        : { error: "usage: daedalus query dependencies <nodeId>" };
+    case "dependents":
+      return node
+        ? { kind: "dependents", node, ...(edgeKind ? { edgeKind } : {}) }
+        : { error: "usage: daedalus query dependents <nodeId>" };
+    case "cycles":
+      return { kind: "cycles", ...(edgeKind ? { edgeKind } : {}) };
+    case "realizers":
+      return view ? { kind: "realizers", view } : { error: "usage: daedalus query realizers <viewId>" };
+    case "decision-checks":
+      return decision
+        ? { kind: "decision-checks", decision }
+        : { error: "usage: daedalus query decision-checks <decisionId>" };
+    default:
+      return {
+        error:
+          "usage: daedalus query <nodes|edges|neighbors|dependencies|dependents|cycles|realizers|decision-checks> [arg] [--root <dir>] [--at <ref>] [--json]",
+      };
+  }
+};
+
+const formatQueryHuman = (res: GraphQueryResult): string => {
+  switch (res.kind) {
+    case "nodes":
+      return `nodes (${res.count}):\n${res.nodes.map((n) => `  ${n.id}${n.kind === "daedalus:module" ? ` [${n.state}]` : ""}`).join("\n")}`;
+    case "edges":
+      return `edges (${res.count}):\n${res.edges.map((e) => `  ${e.from} --${e.kind}--> ${e.to}`).join("\n")}`;
+    case "neighbors":
+      return `neighbors of ${res.node} (found=${res.found}): in=${res.incoming.length}, out=${res.outgoing.length}`;
+    case "dependencies":
+    case "dependents":
+      return `${res.kind} of ${res.node} (${res.nodes.length}):\n${res.nodes.map((n) => `  ${n.id}`).join("\n")}`;
+    case "cycles":
+      return `cycles (${res.count}, edgeKind=${res.edgeKind}):\n${res.cycles.map((c) => `  ${c.join(" -> ")}`).join("\n")}`;
+    case "realizers":
+      return `realizers of ${res.view} (${res.modules.length}):\n${res.modules.map((m) => `  ${m.id}`).join("\n")}`;
+    case "decision-checks":
+      return `decision-checks for ${res.decision} (${res.count}):\n${res.rules.map((r) => `  ${r.id} [${r.lands}, ${r.severity}]`).join("\n")}`;
+  }
+};
 
 export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
   const json = argv.includes("--json");
@@ -55,6 +128,33 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
       console.log(`Daedalus capabilities: ${plan.cli.length} CLI, ${plan.mcp.length} MCP, ${plan.http.length} HTTP`);
       for (const c of plan.cli) console.log(`  ${c.command} [${c.actor}${c.writes ? ", writes" : ""}]`);
     }
+    return 0;
+  }
+
+  if (cmd === "contract") {
+    const doc = renderOpenApiDocument(CAPABILITIES);
+    console.log(JSON.stringify(doc, null, 2));
+    return 0;
+  }
+
+  if (cmd === "mcp") {
+    yield* Effect.tryPromise({
+      try: () => startMcpStdioServer({ defaultRoot: root }),
+      catch: (cause) => new CannotRun({ message: `mcp server failed: ${cause instanceof Error ? cause.message : String(cause)}`, cause }),
+    });
+    return 0;
+  }
+
+  if (cmd === "serve") {
+    const portArg = flagValue(argv, "--port");
+    const port = portArg ? Number(portArg) : 4340;
+    const host = flagValue(argv, "--host") ?? "127.0.0.1";
+    const running = yield* Effect.tryPromise({
+      try: () => createDaedalusHttpServer({ defaultRoot: root, port, host }),
+      catch: (cause) => new CannotRun({ message: `http server failed: ${cause instanceof Error ? cause.message : String(cause)}`, cause }),
+    });
+    console.log(`Daedalus HTTP driving port listening on ${running.url} (read-only)`);
+    yield* Effect.never;
     return 0;
   }
 
@@ -99,6 +199,16 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
     if (json) console.log(JSON.stringify(report, null, 2));
     else console.log(`HEAD ${report.head} | tracked: ${report.trackedCount} | pin: ${report.pin.version ?? "none"} (${report.pin.source}) | manifest: ${report.manifestOk ? "OK" : "FAIL"}`);
     return report.manifestOk ? 0 : 1;
+  }
+
+  if (cmd === "query") {
+    const parsed = parseCliQuery(argv);
+    if ("error" in parsed) {
+      return yield* Effect.fail(new CannotRun({ message: parsed.error }));
+    }
+    const result = yield* kit.queryGraph(root, parsed, ref);
+    console.log(json ? JSON.stringify(result, null, 2) : formatQueryHuman(result));
+    return 0;
   }
 
   return yield* Effect.fail(new CannotRun({ message: `unknown command: ${argv.join(" ")}` }));
