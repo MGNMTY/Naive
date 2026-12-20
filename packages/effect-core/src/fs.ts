@@ -1,9 +1,8 @@
-// The file system as an Effect service (EE-125). Naive code that reads or writes files asks for
-// VentureFs instead of importing node:fs, so a test can provide an in-memory one (MemoryFs) and a
-// host can provide its own. NodeFs is the default, backed by node:fs.
+// Neutral shared Effect file system service (EE-125, EE-479).
+// Uses node:fs/promises inside Effect.tryPromise (zero sync filesystem calls).
+// Both packages/naive and packages/daedalus share this exact VentureFs Context.Service tag and VentureFsShape.
 import { Context, Effect, Layer, Predicate } from "effect";
-import { appendFileSync, closeSync, existsSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { access, appendFile, chmod, link, mkdir, mkdtemp, open, readdir, readFile, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { IoError, NotFound, ParseError } from "./errors.ts";
@@ -38,55 +37,131 @@ export type VentureFsShape = {
 /** The file system service. Yield it inside Effect.gen: `const fs = yield* VentureFs`. */
 export const VentureFs = Context.Service<"naive/VentureFs", VentureFsShape>("naive/VentureFs");
 
+const codeOf = (e: unknown): string | undefined =>
+  Predicate.isObject(e) && "code" in e && typeof e.code === "string" ? e.code : undefined;
+
 const io = (path: string, op: string) => (cause: unknown) => new IoError({ path, op, cause });
 
-/** Makes a folder and every folder above it. The one place this module makes one. */
-const ensureDir = (path: string): void => { mkdirSync(path, { recursive: true }); };
+const readOrNotFound = (path: string) => (cause: unknown): IoError | NotFound =>
+  codeOf(cause) === "ENOENT" ? new NotFound({ what: "file", path }) : new IoError({ path, op: "read", cause });
 
-/** The direct children of a folder with whether each is a folder, sorted by name. The one place this module reads one. */
-const entriesOf = (dir: string): { name: string; isDirectory: boolean }[] => (existsSync(dir)
-  ? readdirSync(dir, { withFileTypes: true }).map((e) => ({ name: e.name, isDirectory: e.isDirectory() })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
-  : []);
-
-/** Every path under a folder, each relative to it, folders included, sorted. */
-const treeOf = (dir: string): string[] => entriesOf(dir)
-  .flatMap((e) => (e.isDirectory ? [e.name, ...treeOf(join(dir, e.name)).map((p) => join(e.name, p))] : [e.name]))
-  .sort();
-
+/** Async Node implementation backed by node:fs/promises (zero sync filesystem calls). */
 export const nodeFs: VentureFsShape = {
-  exists: (path) => Effect.sync(() => existsSync(path)),
-  readText: (path) => Effect.suspend((): Effect.Effect<string, IoError | NotFound> => (existsSync(path)
-    ? Effect.try({ try: () => readFileSync(path, "utf8"), catch: io(path, "read") })
-    : Effect.fail(new NotFound({ what: "file", path })))),
-  writeText: (path, text) => Effect.try({ try: () => { ensureDir(dirname(path)); writeFileSync(path, text); }, catch: io(path, "write") }),
-  writePrivate: (path, text) => Effect.tryPromise({
-    try: () => mkdir(dirname(path), { recursive: true, mode: 0o700 }).then(() => writeFile(path, text, { mode: 0o600 })).then(() => chmod(path, 0o600)),
-    catch: io(path, "write"),
-  }),
-  readBytes: (path) => Effect.suspend((): Effect.Effect<Buffer, IoError | NotFound> => (existsSync(path)
-    ? Effect.try({ try: () => readFileSync(path), catch: io(path, "read") })
-    : Effect.fail(new NotFound({ what: "file", path })))),
-  append: (path, text) => Effect.try({ try: () => { ensureDir(dirname(path)); appendFileSync(path, text); }, catch: io(path, "append") }),
-  createExclusive: (path) => Effect.try({
-    try: () => { ensureDir(dirname(path)); try { closeSync(openSync(path, "wx")); return true; } catch (e) { if (Predicate.hasProperty(e, "code") && e.code === "EEXIST") return false; throw e; } },
-    catch: io(path, "create"),
-  }),
-  stat: (path) => Effect.sync(() => { try { const s = statSync(path); return { ino: s.ino, mtimeMs: s.mtimeMs, isDirectory: s.isDirectory() }; } catch { return null; } }),
-  list: (dir) => Effect.try({ try: () => (existsSync(dir) ? readdirSync(dir).sort() : []), catch: io(dir, "list") }),
-  listEntries: (dir) => Effect.try({ try: () => entriesOf(dir), catch: io(dir, "list") }),
-  listTree: (dir) => Effect.try({ try: () => treeOf(dir), catch: io(dir, "list") }),
-  makeDirectory: (path) => Effect.try({ try: () => ensureDir(path), catch: io(path, "create") }),
-  makeTempDirectory: (prefix) => Effect.try({ try: () => mkdtempSync(join(tmpdir(), prefix)), catch: io(prefix, "create") }),
-  isDirectory: (path) => Effect.sync(() => existsSync(path) && statSync(path).isDirectory()),
-  rename: (from, to) => Effect.try({ try: () => { ensureDir(dirname(to)); renameSync(from, to); }, catch: io(from, "rename") }),
-  remove: (path) => Effect.try({ try: () => rmSync(path, { recursive: true, force: true }), catch: io(path, "remove") }),
-  removeEmptyDir: (path) => Effect.sync(() => { try { rmdirSync(path); return true; } catch { return false; } }),
-  link: (from, to) => Effect.try({ try: () => linkSync(from, to), catch: io(from, "link") }),
+  exists: (path) =>
+    Effect.tryPromise({ try: () => access(path).then(() => true), catch: () => false }).pipe(
+      Effect.catch(() => Effect.succeed(false)),
+    ),
+  readText: (path) => Effect.tryPromise({ try: () => readFile(path, "utf8"), catch: readOrNotFound(path) }),
+  writeText: (path, text) =>
+    Effect.tryPromise({
+      try: () => mkdir(dirname(path), { recursive: true }).then(() => writeFile(path, text)),
+      catch: io(path, "write"),
+    }),
+  writePrivate: (path, text) =>
+    Effect.tryPromise({
+      try: () =>
+        mkdir(dirname(path), { recursive: true, mode: 0o700 })
+          .then(() => writeFile(path, text, { encoding: "utf8", mode: 0o600 }))
+          .then(() => chmod(path, 0o600)),
+      catch: io(path, "write"),
+    }),
+  readBytes: (path) => Effect.tryPromise({ try: () => readFile(path), catch: readOrNotFound(path) }),
+  append: (path, text) =>
+    Effect.tryPromise({
+      try: () => mkdir(dirname(path), { recursive: true }).then(() => appendFile(path, text)),
+      catch: io(path, "append"),
+    }),
+  createExclusive: (path) =>
+    Effect.tryPromise({
+      try: () =>
+        mkdir(dirname(path), { recursive: true })
+          .then(() => open(path, "wx"))
+          .then((fh) => fh.close().then(() => true))
+          .catch((e: unknown) => {
+            if (codeOf(e) === "EEXIST") return false;
+            throw e;
+          }),
+      catch: io(path, "create"),
+    }),
+  stat: (path) =>
+    Effect.tryPromise({
+      try: () => stat(path).then((s) => ({ ino: s.ino, mtimeMs: s.mtimeMs, isDirectory: s.isDirectory() })),
+      catch: () => null,
+    }).pipe(Effect.catch(() => Effect.succeed(null))),
+  list: (dir) =>
+    Effect.tryPromise({
+      try: () =>
+        readdir(dir)
+          .then((entries) => entries.sort())
+          .catch((e: unknown) => {
+            if (codeOf(e) === "ENOENT") return [] as string[];
+            throw e;
+          }),
+      catch: io(dir, "list"),
+    }),
+  listEntries: (dir) =>
+    Effect.tryPromise({
+      try: () =>
+        readdir(dir, { withFileTypes: true })
+          .then((entries) =>
+            entries
+              .map((e) => ({ name: e.name, isDirectory: e.isDirectory() }))
+              .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
+          )
+          .catch((e: unknown) => {
+            if (codeOf(e) === "ENOENT") return [] as { name: string; isDirectory: boolean }[];
+            throw e;
+          }),
+      catch: io(dir, "list"),
+    }),
+  listTree: (dir) => {
+    const walk = (cur: string, prefix: string): Promise<string[]> =>
+      readdir(cur, { withFileTypes: true })
+        .then((entries) => {
+          const sorted = entries
+            .map((e) => ({ name: e.name, isDirectory: e.isDirectory() }))
+            .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+          return Promise.all(
+            sorted.map((e) => {
+              const rel = prefix ? `${prefix}/${e.name}` : e.name;
+              return e.isDirectory ? walk(join(cur, e.name), rel).then((sub) => [rel, ...sub]) : Promise.resolve([rel]);
+            }),
+          ).then((parts) => parts.flat());
+        })
+        .catch((e: unknown) => {
+          if (codeOf(e) === "ENOENT") return [] as string[];
+          throw e;
+        });
+    return Effect.tryPromise({
+      try: () => walk(dir, "").then((all) => all.sort()),
+      catch: io(dir, "list"),
+    });
+  },
+  makeDirectory: (path) =>
+    Effect.tryPromise({
+      try: () => mkdir(path, { recursive: true }).then(() => undefined),
+      catch: io(path, "mkdir"),
+    }),
+  makeTempDirectory: (prefix) =>
+    Effect.tryPromise({
+      try: () => mkdtemp(join(tmpdir(), prefix)),
+      catch: io(prefix, "mkdtemp"),
+    }),
+  isDirectory: (path) =>
+    Effect.tryPromise({ try: () => stat(path).then((s) => s.isDirectory()), catch: () => false }).pipe(
+      Effect.catch(() => Effect.succeed(false)),
+    ),
+  rename: (from, to) => Effect.tryPromise({ try: () => rename(from, to), catch: io(from, "rename") }),
+  remove: (path) => Effect.tryPromise({ try: () => rm(path, { recursive: true, force: true }), catch: io(path, "remove") }),
+  removeEmptyDir: (path) =>
+    Effect.tryPromise({ try: () => rmdir(path).then(() => true), catch: () => false }).pipe(
+      Effect.catch(() => Effect.succeed(false)),
+    ),
+  link: (from, to) => Effect.tryPromise({ try: () => link(from, to), catch: io(to, "link") }),
 };
 
 export const NodeFs = Layer.succeed(VentureFs, nodeFs);
 
-/** An in-memory file system for tests: paths are keys, folders are implied by prefixes. */
 export const memoryFs = (files: Record<string, string> = {}): VentureFsShape & { files: Map<string, string> } => {
   const map = new Map(Object.entries(files));
   const mtimes = new Map<string, number>();

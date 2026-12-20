@@ -9,9 +9,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
-import { describe } from "../../../effect-core/src/run.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { NodeFs, readJson, VentureFs } from "../../../effect-core/src/fs.ts";
+import { describe, runCliEffect } from "../../../effect-core/src/run.ts";
 
 /** Canonical manifest file at the repository root (EE-471). */
 export const MANIFEST_PATH = "daedalus.manifest.json";
@@ -465,7 +464,7 @@ if (isMain) {
   const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : new URL("../../../..", import.meta.url).pathname;
   const asJson = argv.includes("--json");
 
-  void runMain(
+  void runCliEffect(NodeFs, 
     Effect.gen(function* () {
       const { findings } = yield* checkConfigManifest(root);
       if (asJson) {
