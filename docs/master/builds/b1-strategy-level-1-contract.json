@@ -53,7 +53,7 @@
     "acceptance": [
       "packages/naive/src/functions/strategy/level-1-contract-test.ts"
     ],
-    "skeleton": "e36cd1bad9157874516f34ad76faa35f6af46bcc",
+    "skeleton": "2cb4bddda2d141b7e2e6d5fd3aec50165f57a796",
     "frozen": [
       "packages/naive/src/functions/strategy/level-1-contract-test.ts"
     ],
