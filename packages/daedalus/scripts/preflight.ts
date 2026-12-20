@@ -446,12 +446,17 @@ const noSpecAt = Effect.fn("preflight.noSpecAt")(function* (root: string, ref: s
 /** The shrink-only lists this change shrinks and does not grow: present at both ends, valid JSON, and `shrinks`. */
 const shrunkLists = Effect.fn("preflight.shrunkLists")(function* (root: string, base: string, head: string, changed: readonly string[]) {
   const out = new Set<string>();
-  for (const f of changed.filter((p) => SHRINK_ONLY.has(p))) {
+  // A sharded baseline is registered as its directory (ending in "/"): a changed shard counts as that baseline.
+  const baselineOf = (p: string): string | undefined => SHRINK_ONLY.has(p) ? p : [...SHRINK_ONLY].find((b) => b.endsWith("/") && p.startsWith(b));
+  for (const f of changed.filter((p) => baselineOf(p) !== undefined)) {
     const before = yield* show(root, base, f).pipe(Effect.option);
     const after = yield* show(root, head, f).pipe(Effect.option);
+    const owner = baselineOf(f)!;
+    // A shard that is deleted whole is its subject leaving the list, a shrink.
+    if (owner !== f && before._tag === "Some" && after._tag === "None") { out.add(owner); continue; }
     if (before._tag === "None" || after._tag === "None") continue;
     const parsed = yield* Effect.try({ try: () => [JSON.parse(before.value), JSON.parse(after.value)] as const, catch: () => undefined }).pipe(Effect.option);
-    if (parsed._tag === "Some" && shrinks(parsed.value[0], parsed.value[1])) out.add(f);
+    if (parsed._tag === "Some" && shrinks(parsed.value[0], parsed.value[1])) out.add(owner);
   }
   return out;
 });

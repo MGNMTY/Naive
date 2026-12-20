@@ -47,14 +47,15 @@ export const CLAIMS_LOCK = "doc-claims.lock.json";
 const STANDARDS_CATALOG = /^packages\/naive\/src\/terms\/standards\/[^/]+\.json$/;
 
 /** The shrink-only lists the docs checks keep: the views missing sections, the citations, the docs context budgets,
- *  the design docs and the links between views. A spec lowers them as it completes a view. */
+ *  the design docs and the links between views. A spec lowers them as it completes a view. An entry ending in "/" is a
+ *  sharded list: one file per subject under that directory (baseline-shards.ts). */
 export const DOCS_BASELINES: readonly string[] = [
-  "packages/daedalus/src/checks/view-sections.json",
+  "packages/daedalus/src/checks/view-sections/",
   "packages/daedalus/src/checks/view-sections-daedalus.json",
-  "packages/daedalus/src/citations.json",
-  "packages/daedalus/src/checks/context-budgets.json",
-  "packages/daedalus/src/checks/design-docs.json",
-  "packages/daedalus/src/checks/view-links.json",
+  "packages/daedalus/src/citations/",
+  "packages/daedalus/src/checks/context-budgets/",
+  "packages/daedalus/src/checks/design-docs/",
+  "packages/daedalus/src/checks/view-links/",
 ];
 
 /** A docs data file outside docs/: the claims lock, a standards catalog record, or a docs check's shrink-only list.
@@ -62,7 +63,7 @@ export const DOCS_BASELINES: readonly string[] = [
  *  approved #994's recommendation, 2026-12-19 11:32Z). */
 export function isDocsData(path: string): boolean {
   const file = path.replace(/^\.\//, "");
-  return file === CLAIMS_LOCK || STANDARDS_CATALOG.test(file) || DOCS_BASELINES.includes(file);
+  return file === CLAIMS_LOCK || STANDARDS_CATALOG.test(file) || DOCS_BASELINES.some((b) => (b.endsWith("/") ? file.startsWith(b) : file === b));
 }
 
 /** A file the docs job can check, so the suite does not have to. Generated pages the suite renders from

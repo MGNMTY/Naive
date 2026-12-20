@@ -1,0 +1,6 @@
+{
+  "subject": "workflows-as-effect/RunPlusNoKey.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

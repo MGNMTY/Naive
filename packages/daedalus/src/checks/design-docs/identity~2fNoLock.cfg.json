@@ -1,0 +1,6 @@
+{
+  "subject": "identity/NoLock.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

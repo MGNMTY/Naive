@@ -1,0 +1,6 @@
+{
+  "subject": "control",
+  "gates": {
+    "contract-2": 2
+  }
+}

@@ -174,7 +174,7 @@ Separate canonical standard identity (kept in Naive's catalog so both products s
 | 15288 process coverage index | `packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json` | Daedalus | yes |
 | 42010 concept coverage index | `packages/daedalus/src/standard/coverage/iso-iec-ieee-42010.json` | Daedalus | not built |
 | Coverage check and shrink-only baseline | `packages/daedalus/src/standard/coverage.ts`, `packages/daedalus/src/standard/coverage.json` | Daedalus | yes |
-| Citation check and shrink-only baseline | `packages/daedalus/src/citations.ts`, `packages/daedalus/src/citations.json` | Daedalus | yes |
+| Citation check and shrink-only baseline | `packages/daedalus/src/citations.ts`, `packages/daedalus/src/citations/` | Daedalus | yes |
 | `element-coverage` node kind contract | `packages/daedalus/src/standard/element-coverage.ts` (proposed) | Daedalus | not built |
 
 The TypeScript interfaces `Element`, `Index`, `Baseline`, and `Input` in `coverage.ts` and `Doc`, `Baseline`, and `Input` in `citations.ts` will migrate to Effect `Schema` structs when the `element-coverage` node kind is built (not built). Binding: `packages/daedalus/src/standard/coverage.ts`, `packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json`, `packages/daedalus/src/citations.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`.

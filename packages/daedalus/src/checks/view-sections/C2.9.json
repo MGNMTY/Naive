@@ -1,0 +1,16 @@
+{
+  "view": "C2.9",
+  "missing": [
+    "stakeholders",
+    "context",
+    "black-box",
+    "white-box",
+    "relationships",
+    "models",
+    "quality",
+    "standards",
+    "decisions",
+    "gap",
+    "open-work"
+  ]
+}

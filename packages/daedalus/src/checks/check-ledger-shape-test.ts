@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { entryId, formatEntry } from "./check-not-built.ts";
 import { checkLedgerShape, ledgerShapeErrors, SPLIT_FILES } from "./check-ledger-shape.ts";
+import { SHARDED } from "../baseline-shards.ts";
 import { runMain } from "../../../effect-core/src/run.ts";
 
 const entry = { file: "a/README.md", anchor: "0123456789abcdef", owner: "V1", text: "The lock is not built." };
@@ -27,6 +28,12 @@ test("restoring the old decisions log fails", () => {
   assert.match(out[0], /docs\/decisions\/decisions\.json is back/);
 });
 
+test("restoring a monolithic docs baseline fails", () => {
+  const out = ledgerShapeErrors(["packages/daedalus/src/checks/design-docs.json"], [], []);
+  assert.equal(out.length, 1);
+  assert.match(out[0], /design-docs\.json is back\. It was split into packages\/daedalus\/src\/checks\/design-docs\/, one file per subject/);
+});
+
 test("a new single-file ledger under docs/debt fails", () => {
   const out = ledgerShapeErrors([], ["other.json"], []);
   assert.equal(out.length, 1);
@@ -41,7 +48,7 @@ test("an item file not named by its id fails", () => {
 });
 
 test("every split file is one this check names", () => {
-  assert.deepEqual([...SPLIT_FILES], ["docs/debt/not-built.json", "docs/decisions/decisions.json"]);
+  assert.deepEqual([...SPLIT_FILES], ["docs/debt/not-built.json", "docs/decisions/decisions.json", ...SHARDED.map((s) => s.legacy)]);
 });
 
 test("the repository passes", async () => {

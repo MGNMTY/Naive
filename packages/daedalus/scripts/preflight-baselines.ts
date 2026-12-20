@@ -27,7 +27,9 @@ import { runMain } from "../../effect-core/src/run.ts";
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }
 
-/** One registered baseline. */
+/** One registered baseline. A `file` ending in "/" is a sharded baseline: a directory with one file per subject
+ *  (packages/daedalus/src/baseline-shards.ts). Its size is the sum over its shards, and on a base from before
+ *  the split it is the size of the monolithic file of the same name plus ".json". */
 export interface Baseline {
   readonly file: string;
   readonly check: string;
@@ -47,17 +49,17 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
   b("packages/daedalus/scripts/roadmap-coverage.json", "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
-  b("packages/daedalus/src/citations.json", "packages/daedalus/src/citations.ts", [{ paths: "packages/naive/src/terms/standards/*.json", fields: ["used_by.views"] }]),
+  b("packages/daedalus/src/citations/", "packages/daedalus/src/citations.ts", [{ paths: "packages/naive/src/terms/standards/*.json", fields: ["used_by.views"] }]),
   b("packages/daedalus/src/standard/coverage.json", "packages/daedalus/src/standard/coverage.ts"),
   b("packages/daedalus/src/checks/contact-details.json", "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
   b("packages/daedalus/src/checks/decision-enforcers.json", "packages/daedalus/src/checks/check-decisions.ts"),
-  b("packages/daedalus/src/checks/context-budgets.json", "packages/daedalus/src/checks/check-context-budgets.ts", [{ paths: "AGENTS.md" }, { paths: "**/SKILL.md" }]),
-  b("packages/daedalus/src/checks/design-docs.json", "packages/daedalus/src/checks/check-design-docs.ts"),
+  b("packages/daedalus/src/checks/context-budgets/", "packages/daedalus/src/checks/check-context-budgets.ts", [{ paths: "AGENTS.md" }, { paths: "**/SKILL.md" }]),
+  b("packages/daedalus/src/checks/design-docs/", "packages/daedalus/src/checks/check-design-docs.ts"),
   b("packages/daedalus/src/checks/effect-foundation.json", "packages/daedalus/src/checks/check-effect-foundation.ts"),
-  b("packages/daedalus/src/checks/gap-table.json", "packages/daedalus/src/checks/check-gap-table.ts"),
-  b("packages/daedalus/src/checks/view-sections.json", "packages/daedalus/src/checks/check-view-sections.ts"),
+  b("packages/daedalus/src/checks/gap-table/", "packages/daedalus/src/checks/check-gap-table.ts"),
+  b("packages/daedalus/src/checks/view-sections/", "packages/daedalus/src/checks/check-view-sections.ts"),
   b("packages/daedalus/src/checks/view-sections-daedalus.json", "packages/daedalus/src/checks/check-view-sections.ts"),
-  b("packages/daedalus/src/checks/view-links.json", "packages/daedalus/src/checks/check-view-interfaces.ts"),
+  b("packages/daedalus/src/checks/view-links/", "packages/daedalus/src/checks/check-view-interfaces.ts"),
   b("packages/daedalus/scripts/decisions-unsettled.json", "packages/daedalus/scripts/decisions-unsettled.ts", [{ paths: "docs/decisions/EE-*.json" }]),
   b("packages/daedalus/scripts/daedalus-naive-boundary.json", "packages/daedalus/scripts/dependency-rules.ts"),
   b("packages/daedalus/scripts/dependency-rules.json", "packages/daedalus/scripts/dependency-rules.ts"),
@@ -215,7 +217,19 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
   const files = (yield* git(["ls-tree", "-r", "--name-only", head])).split("\n").filter((f) => f.endsWith(".json") && !f.startsWith("tools/"));
   const seen: Seen[] = [];
   const registered = new Set(BASELINES.map((x) => x.file));
+  const dirs = BASELINES.map((x) => x.file).filter((f) => f.endsWith("/"));
+  const sums = new Map<string, { base: number | null; head: number }>();
   for (const path of files) {
+    const dir = dirs.find((d) => path.startsWith(d));
+    if (dir !== undefined) {
+      const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
+      const acc = sums.get(dir) ?? { base: 0, head: 0 };
+      acc.head += at === undefined ? 0 : listSize(at);
+      const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
+      if (before._tag === "Some" && before.value !== undefined && acc.base !== null) acc.base += listSize(before.value);
+      sums.set(dir, acc);
+      continue;
+    }
     const quick = registered.has(path) || /\/(checks|scripts|src|engine|platform|metamodel|site)\/|^docs\/master\/[^/]+\.json$/.test(path);
     if (!quick) continue;
     const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
@@ -223,6 +237,19 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
     if (!baseline && !registered.has(path)) continue;
     const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
     seen.push({ path, baseline, base: before._tag === "Some" && before.value !== undefined ? listSize(before.value) : null, head: at === undefined ? null : listSize(at) });
+  }
+  for (const dir of dirs) {
+    const acc = sums.get(dir);
+    const legacy = dir.slice(0, -1) + ".json";
+    const legacyHead = files.includes(legacy);
+    if (acc === undefined && !legacyHead) { seen.push({ path: dir, baseline: true, base: null, head: null }); continue; }
+    let baseSize: number | null = acc?.base ?? null;
+    const onBase = (yield* git(["ls-tree", "-r", "--name-only", base, dir]).pipe(Effect.orElseSucceed(() => ""))).trim();
+    if (onBase === "") {
+      const before = yield* git(["show", `${base}:${legacy}`]).pipe(Effect.map(parse), Effect.option);
+      baseSize = before._tag === "Some" && before.value !== undefined ? listSize(before.value) : null;
+    }
+    seen.push({ path: dir, baseline: true, base: baseSize, head: (acc?.head ?? 0) + (legacyHead ? 1e9 : 0) });
   }
   const pinBumped = (yield* Effect.forEach(PINS, (pin) => Effect.gen(function* () {
     const before = yield* git(["show", `${base}:${pin.file}`]).pipe(Effect.option);

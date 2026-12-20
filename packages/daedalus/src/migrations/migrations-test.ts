@@ -58,7 +58,6 @@ test("0.2.0 -> 0.3.0 dry-run and check modes report needed changes without mutat
     assert.deepEqual(plan.changedFiles, [
       "company/daedalus.json",
       "daedalus.manifest.json",
-      "docs/master/roadmap/items/item-a.json",
     ]);
     assert.equal(readFileSync(join(dir, "daedalus.manifest.json"), "utf8"), beforeManifest);
   } finally {
@@ -66,12 +65,12 @@ test("0.2.0 -> 0.3.0 dry-run and check modes report needed changes without mutat
   }
 });
 
-test("0.2.0 -> 0.3.0 apply mode normalizes pin, preserves existing lifecycle_phase, and is strictly idempotent", async () => {
+test("0.2.0 -> 0.3.0 apply mode normalizes pin, leaves lifecycle_phase as declared or missing, and is strictly idempotent", async () => {
   const dir = makeFixtureRepo();
   try {
     const first = await run(runMigrations({ root: dir, mode: "apply", targetVersion: "0.3.0" }));
     assert.equal(first.steps[0]?.status, "applied");
-    assert.equal(first.changedFiles.length, 3);
+    assert.equal(first.changedFiles.length, 2);
 
     const manifest = JSON.parse(readFileSync(join(dir, "daedalus.manifest.json"), "utf8")) as Record<string, unknown>;
     const legacy = JSON.parse(readFileSync(join(dir, "company", "daedalus.json"), "utf8")) as Record<string, unknown>;
@@ -80,7 +79,7 @@ test("0.2.0 -> 0.3.0 apply mode normalizes pin, preserves existing lifecycle_pha
 
     assert.equal(manifest.daedalusVersion, "0.3.0");
     assert.equal(legacy.version, "0.3.0");
-    assert.equal(itemA.lifecycle_phase, "construction");
+    assert.equal(itemA.lifecycle_phase, undefined, "a missing lifecycle_phase stays missing: the phase is agreed intent");
     assert.equal(itemB.lifecycle_phase, "elaboration");
 
     // Second apply with explicit --from 0.2.0 must be a complete no-op (strict idempotency).

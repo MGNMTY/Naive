@@ -301,7 +301,7 @@ sequenceDiagram
 
 End state: the founder's confirmation lands on the program it was asked under, the stored budget is in v2's shape, and v1 unloads after its last pinned run.
 
-Built or not: programs record a version (`versionOf` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)) but the run is not pinned to it, and schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built.
+Built or not: programs record a version (`versionOf` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)), and a run is pinned to it: `pinCheck` refuses to replay a run whose program changed since it was opened (`VersionMismatch`), and the run stays waiting on its pinned version. Schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built.
 
 ### Upcasters: a version move never rewrites a line (EE-391)
 

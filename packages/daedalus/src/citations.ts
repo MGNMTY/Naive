@@ -8,7 +8,7 @@
 //   C3 a record names a view that does not exist, or that does not link the record;
 //   C4 a citation the detector finds outside any ref link is not in citations.json, or one listed there is no longer
 //      found (stale). The detector reads author-year citations and standard-shaped names (check-adopted's PATTERNS).
-// citations.json lists today's unlinked citations per file and may only shrink; --fix lowers it and never adds.
+// citations/ lists today's unlinked citations per file and may only shrink; --fix lowers it and never adds.
 // The rules are pure; files are read through VentureFs at the edge, so the test breaks each rule on an in-memory tree.
 //
 //   node packages/daedalus/src/citations.ts [--root <dir>] [--json] [--fix]
@@ -16,12 +16,14 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../effect-core/src/errors.ts";
-import { VentureFs, writeJson } from "../../effect-core/src/fs.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
 import { describe, runMain } from "../../effect-core/src/run.ts";
 import { PATTERNS } from "../../naive/src/terms/standards/check-adopted.ts";
 
 export const MASTER = "docs/master";
-export const LIST = "packages/daedalus/src/citations.json";
+/** The shrink-only list of unlinked citations, one shard per citing file under this directory (baseline-shards.ts). */
+export const LIST = "packages/daedalus/src/citations";
 /** What the list is, written at its head by --fix. */
 export const SAYS = "Citations in docs/master found with no ref link, by file. It may only shrink: link a citation to its catalog record ([text](ref:<id>)) and run --fix (EE-403).";
 export const STANDARDS = "packages/naive/src/terms/standards";
@@ -156,9 +158,7 @@ export const readInput = Effect.fn("daedalus.citations.readInput")(function* (ro
       if (isObject(r) && typeof r.id === "string") records.set(r.id, strings(r.informs).filter((i) => i.startsWith("view:")).map((i) => i.slice(5)));
     }
   }
-  const list = yield* readParsed(join(root, LIST), LIST);
-  const unlinked: Record<string, string[]> = {};
-  if (isObject(list) && isObject(list.unlinked)) for (const [f, c] of Object.entries(list.unlinked)) unlinked[f] = strings(c);
+  const unlinked: Record<string, string[]> = yield* readKeyedLists(root, LIST, "unlinked", "file");
   return { docs, readmes, records, baseline: { unlinked } } satisfies Input;
 });
 
@@ -174,7 +174,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const input = yield* readInput(root);
     if (args.includes("--fix")) {
-      yield* writeJson(join(root, LIST), { says: SAYS, ...lowered(input.baseline, foundIn(input.docs)) }).pipe(Effect.mapError(cannot(LIST)));
+      yield* writeKeyedLists(root, LIST, "unlinked", "file", lowered(input.baseline, foundIn(input.docs)).unlinked);
       console.log(`citations: --fix lowered ${LIST} to the citations still found; it never adds one`);
       return;
     }

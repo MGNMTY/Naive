@@ -1,0 +1,6 @@
+{
+  "subject": "recipe/Recipe.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

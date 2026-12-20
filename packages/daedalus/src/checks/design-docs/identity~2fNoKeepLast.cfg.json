@@ -1,0 +1,6 @@
+{
+  "subject": "identity/NoKeepLast.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "view": "B17",
+  "missing": [
+    "stakeholders",
+    "context",
+    "black-box",
+    "white-box",
+    "relationships",
+    "models",
+    "quality",
+    "standards",
+    "decisions",
+    "open-work"
+  ]
+}

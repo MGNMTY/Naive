@@ -1,0 +1,6 @@
+{
+  "subject": "person-wait/nolatch.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

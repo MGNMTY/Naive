@@ -10,7 +10,7 @@ Typed codemods and upgrade migrations shipped with each Daedalus release ([EE-37
 |---|---|
 | `schema.ts` | Effect schemas and types for semver versions, migration modes (`check`, `dry-run`, `apply`), file changes, step results, and plans |
 | `registry.ts` | Semver ordering, upgrade-path selection, built-in `MIGRATIONS` registry, and `runMigrations` Effect program |
-| `codemods/v0_2_to_v0_3.ts` | `0.2.0 -> 0.3.0` codemod normalizing the release pin to `daedalus.manifest.json` (`daedalusVersion`) and backfilling default `lifecycle_phase` on roadmap items |
+| `codemods/v0_2_to_v0_3.ts` | `0.2.0 -> 0.3.0` codemod normalizing the release pin to `daedalus.manifest.json` (`daedalusVersion`) and leaving roadmap `lifecycle_phase` as declared, because a phase is agreed intent (D12) |
 | `cli.ts` | Command-line entrypoint supporting `--root`, `--from`, `--to`, `--check`, `--dry-run`, `--apply`, and `--json` |
 | `index.ts` | Barrel exports for the migration framework |
 | `migrations-test.ts` | Unit, idempotency, malformed-input, and CLI subprocess tests |
