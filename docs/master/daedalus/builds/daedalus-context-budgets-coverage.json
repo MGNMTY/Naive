@@ -28,7 +28,7 @@
       "packages/daedalus/src/checks/check-context-budgets-test.ts",
       "packages/daedalus/src/checks/check-view-interfaces-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "1c64f08b7225800afc9cbc3fa941cd9b27b03e71",
     "frozen": [
       "packages/daedalus/src/checks/check-context-budgets-test.ts",
       "packages/daedalus/src/checks/check-view-interfaces-test.ts"

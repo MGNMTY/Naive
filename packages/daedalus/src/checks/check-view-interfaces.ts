@@ -62,7 +62,9 @@ export interface Edge { readonly from: string; readonly to: string; readonly mem
 /** view-links.json: per view id, the views its README links to with no edge, when the list was written. */
 export interface Listed { readonly says?: string; readonly unlinked: Readonly<Record<string, readonly string[]>> }
 
-const MEMBER = /^([A-D]\d+(?:\.\d+)?)(?::([a-z][\w-]*)((?:\.[\w-]+)*)|#([\w-]+))$/;
+/** Folders of docs/master/daedalus/ that hold records, models or verification logs, not a view. */
+const NOT_VIEWS = new Set(["builds", "models", "whole-system-verification"]);
+const MEMBER = /^([A-D]\d+(?:\.\d+)?|daedalus\/[a-z][a-z0-9-]*)(?::([a-z][\w-]*)((?:\.[\w-]+)*)|#([\w-]+))$/;
 const PERSON = /^cmsg_[0-9A-Za-z]+$/;
 const PIN = /^[0-9a-f]{12}$/;
 
@@ -117,11 +119,26 @@ export function ruleFindings(faces: readonly Face[]): string[] {
 }
 
 const LINK = /\]\((?:\.\.\/)+(?:docs\/master\/)?([A-D]\d[\w-]*)\//g;
+const DAEDALUS_LINK = /\]\((?:\.\.\/)+(?:docs\/master\/daedalus\/)?([a-z][a-z0-9-]*)\//g;
 
 /** Per view, the other non-binding views its README links to. Pure. */
 export function linksOf(faces: readonly Face[]): Map<string, Set<string>> {
+  const daedalusIds = new Set(faces.filter((f) => f.view.id.startsWith("daedalus/")).map((f) => f.view.id));
   const out = new Map<string, Set<string>>();
   for (const f of faces) {
+    const isDaedalus = f.view.id.startsWith("daedalus/");
+    // Daedalus views without interface.json yet are still validated by rules 1, 3 and 4; once a Daedalus view
+    // declares an interface.json, rule 5 also enforces that its links to other Daedalus views carry a uses edge.
+    if (isDaedalus && !f.iface) continue;
+    if (isDaedalus) {
+      for (const m of f.view.text.matchAll(DAEDALUS_LINK)) {
+        const to = `daedalus/${m[1]!}`;
+        if (!daedalusIds.has(to) || to === f.view.id) continue;
+        if (!out.has(f.view.id)) out.set(f.view.id, new Set());
+        out.get(f.view.id)!.add(to);
+      }
+      continue;
+    }
     for (const m of f.view.text.matchAll(LINK)) {
       const to = viewId(m[1]!);
       if (!to || to === f.view.id || to.startsWith("D")) continue;
@@ -167,11 +184,30 @@ export function lowerList(unlinked: Readonly<Record<string, readonly string[]>>,
 
 const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
 
+/** The Daedalus partition's views, docs/master/daedalus/<folder>/README.md, skipping record and model folders. */
+export const readDaedalusViews = Effect.fn("readDaedalusViews")(function* () {
+  const fs = yield* VentureFs;
+  const base = join(root, MASTER, "daedalus");
+  if (!(yield* fs.exists(base))) return [] as View[];
+  const entries = yield* fs.listEntries(base).pipe(Effect.mapError(cannot(`${MASTER}/daedalus`)));
+  const out: View[] = [];
+  for (const e of entries) {
+    if (!e.isDirectory || NOT_VIEWS.has(e.name)) continue;
+    const folder = `daedalus/${e.name}`;
+    const file = `${MASTER}/${folder}/README.md`;
+    const path = join(root, file);
+    if (!(yield* fs.exists(path))) continue;
+    const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(file)));
+    out.push({ id: folder, folder, file, text });
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id));
+});
+
 /** Every view's face as the repository holds it now. */
 export const readFaces = Effect.fn("readFaces")(function* () {
   const fs = yield* VentureFs;
   const faces: Face[] = [];
-  for (const view of yield* readViews()) {
+  for (const view of [...(yield* readViews()), ...(yield* readDaedalusViews())]) {
     const dir = join(root, MASTER, view.folder);
     const kinds = new Set((yield* fs.list(join(dir, "kinds")).pipe(Effect.mapError(cannot(`${view.folder}/kinds`)))).filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -5)));
     const path = join(dir, "interface.json");
