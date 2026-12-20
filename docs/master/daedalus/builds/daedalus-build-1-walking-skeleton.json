@@ -40,8 +40,8 @@
       "packages/daedalus/src/ports/ports-test.ts",
       "packages/daedalus/src/ports/wsv5-git-smoke-test.ts"
     ],
-    "skeleton": "0d4c5e07e1799ea8af7b77a7106fc6aa37a02e08",
     "frozen": [],
-    "agreed_by": "EE-477"
+    "agreed_by": "EE-477",
+    "skeleton": "5cb34462bcc24212f07431925c664a45bc5302e4"
   }
 }

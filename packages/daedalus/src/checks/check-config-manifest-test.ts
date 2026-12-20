@@ -115,3 +115,23 @@ test("plugin.json version drift, broken skill path, and broken mcpServers arg ta
   assert.ok(rules.has("plugin-skill-path"));
   assert.ok(rules.has("plugin-mcp-arg-target"));
 });
+
+test("optional daedalusVersion semver field passes checkConfigManifest (EE-478)", async () => {
+  const files = baseFiles();
+  const parsed = JSON.parse(files[`/r/${MANIFEST_PATH}`]!) as Record<string, unknown>;
+  parsed.daedalusVersion = "0.2.0";
+  files[`/r/${MANIFEST_PATH}`] = JSON.stringify(parsed);
+  const { manifest, findings } = await runCheck(files);
+  assert.ok(manifest !== null);
+  assert.equal(manifest.daedalusVersion, "0.2.0");
+  assert.deepEqual(findings, []);
+});
+
+test("invalid daedalusVersion fails with manifest-schema (EE-478)", async () => {
+  const files = baseFiles();
+  const parsed = JSON.parse(files[`/r/${MANIFEST_PATH}`]!) as Record<string, unknown>;
+  parsed.daedalusVersion = "not-a-semver";
+  files[`/r/${MANIFEST_PATH}`] = JSON.stringify(parsed);
+  const { findings } = await runCheck(files);
+  assert.ok(findings.some((f) => f.rule === "manifest-schema"));
+});
