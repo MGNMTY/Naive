@@ -130,6 +130,39 @@ Model: [`VersionPin.tla`](models/version-pin/VersionPin.tla). TLC holds `RecordR
 5. The door migrates the write from v1 to v2 before gating and storing it with `basedOn` preserved. Once the run ends and no run pins v1, the retire guard unloads v1.
 6. **Failure paths:** [`vp-nomigration.cfg`](models/version-pin/vp-nomigration.cfg) (3 steps) leaves stored v1 records undecodable under v2; [`vp-noupcast.cfg`](models/version-pin/vp-noupcast.cfg) (3 steps) skips door-side write migration so the resumed v1 run writes undecodable v1 bytes after publish; [`vp-noguard.cfg`](models/version-pin/vp-noguard.cfg) (3 steps) unloads v1 under a pinned run; [`vp-nocachekey.cfg`](models/version-pin/vp-nocachekey.cfg) (3 steps) serves stale v1 derived cache entries under v2.
 
+```mermaid
+sequenceDiagram
+  box Naive (pull request)
+    participant C as build check
+  end
+  box Hosted (Naive platform)
+    participant R as workflow-run 9.2.1 (pinned v1)
+    participant D as door (router and gate)
+    participant M as finance master record
+    participant T as timeline
+  end
+  box Outside
+    participant F as founder
+  end
+  Note over R: run: waiting on the founder (DurableDeferred)
+  C->>C: budget schema v1 to v2 is breaking; migration shipped, so allowed
+  C->>D: release installs: v2 loaded, v1 kept (a run is pinned)
+  D->>M: migration act: stored budget rewritten to v2's shape
+  D->>T: one entry: budget schema v1 to v2
+  F->>D: confirm the draft (signed act)
+  D->>R: resume, replay under v1
+  R->>D: store finance/budget in v1's shape
+  D->>D: migrate the write to v2, then gate
+  D->>M: write budget, v2 shape, basedOn kept
+  Note over M: section budget: current, v2
+  R-->>D: run done; no run pinned to v1
+  D->>D: unload v1 (retire guard passes)
+  alt the door stores the pinned run's write as is (vp-noupcast)
+    D->>M: budget written in v1's shape
+    Note over M: v2 readers fail to decode the budget
+  end
+```
+
 ### 7.2 Box pin move with timeline upcasters (EE-391)
 
 Model: [`Upcast.tla`](models/box-upcasters/Upcast.tla) ([README](models/box-upcasters/README.md)). TLC holds on [`Upcast-design.cfg`](models/box-upcasters/Upcast-design.cfg).
@@ -140,6 +173,23 @@ Model: [`Upcast.tla`](models/box-upcasters/Upcast.tla) ([README](models/box-upca
 4. The pin move is admitted without touching prior lines; reads of old v3 lines apply the upcaster on the fly while preserving original bytes and hash chains.
 5. **Failure paths:** [`Upcast-nocheck.cfg`](models/box-upcasters/Upcast-nocheck.cfg) moves the pin without verifying chains and leaves old lines unreadable; [`Upcast-rewrite.cfg`](models/box-upcasters/Upcast-rewrite.cfg) rewrites old lines and breaks published checkpoints.
 
+```mermaid
+sequenceDiagram
+  participant F as Founder (outside)
+  participant D as Door (Naive platform)
+  participant T as Box timeline
+  participant R as Reader (Naive platform)
+  F->>D: signed act: move the pin to the new release
+  D->>T: list every event version in the box
+  alt a version has no upcaster chain
+    D-->>F: refused, the version and the missing upcaster named
+  else every version is chained
+    D->>T: admit the pin move; no line rewritten
+  end
+  R->>T: read an old line
+  T->>R: version 3 bytes, upcast to version 4 on read
+```
+
 ### 7.3 Level 3 element slot moves from hole to verified
 
 Model: [`ElementSlot.tla`](models/element-slot/ElementSlot.tla). TLC holds `DeclaredByPerson`, `ContractByPerson`, `ElementVerifiedOnlyWhenAll` and `ElementHoleWhenAnyAbsent` on [`design.cfg`](models/element-slot/design.cfg) (25 states), [`level1.cfg`](models/element-slot/level1.cfg) (16 states) and [`chart.cfg`](models/element-slot/chart.cfg).
@@ -149,6 +199,44 @@ Model: [`ElementSlot.tla`](models/element-slot/ElementSlot.tla). TLC holds `Decl
 3. A person declares the value by pull request (`Proposed -> Declared`).
 4. The element check runs the structural `producer` proof at level 3 (`Declared -> Verified by proof`); once every slot is verified, `element 9.2.1` derives `verified`.
 5. **Failure paths:** [`agentlands.cfg`](models/element-slot/agentlands.cfg) (2 steps) lets an agent's declare land unheld; [`proveproposal.cfg`](models/element-slot/proveproposal.cfg) (3 steps) lets a proof verify an undeclared proposal; [`noguard.cfg`](models/element-slot/noguard.cfg) (3 steps) lets a proof verify a level 1 slot without person confirmation.
+
+```mermaid
+sequenceDiagram
+  box Naive (pull request)
+    participant G as element generator
+    participant J as judge
+    participant A as agent
+    participant P as person (author)
+    participant C as element checks
+  end
+  box Graph
+    participant S as element-slot 9.2.1/outputs
+    participant E as element 9.2.1
+  end
+  G->>J: evidence for 9.2.1 outputs, with its source
+  J->>S: propose (source evidence, p 0.8)
+  Note over S: Hole to Proposed
+  Note over E: proposed (no hole left, a proposal remains)
+  A->>S: declare
+  Note over S: held for a person, stays Proposed
+  P->>S: declare (pull request merged)
+  Note over S: Declared
+  C->>S: prove (method producer, level 3)
+  Note over S: Verified by a proof
+  Note over E: verified when every other slot is verified
+  alt a proof may verify a proposal (proveproposal.cfg)
+    C->>S: prove while Proposed
+    Note over S: verified with no person's choice behind it
+  end
+  alt an agent's declare is not held (agentlands.cfg)
+    A->>S: declare lands
+    Note over S: Declared by an agent
+  end
+  alt no level guard (noguard.cfg)
+    C->>S: prove a level 1 slot
+    Note over S: the level 1 contract verified without a person
+  end
+```
 
 ## 8. Models
 
