@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/upcasters-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "acef7aebfea37cb9a3aaa770d1067ef5a1b100af",
     "frozen": [
       "packages/naive/src/platform/graph/upcasters-test.ts"
     ],
