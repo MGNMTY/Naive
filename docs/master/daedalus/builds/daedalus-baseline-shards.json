@@ -1,0 +1,41 @@
+{
+  "id": "daedalus-baseline-shards",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-346",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-346",
+        "case": "the six docs baselines (design-docs, view-sections, view-links, context-budgets, gap-table, citations) are directories with one shard per subject, so two spec pull requests for different views write different files",
+        "test": "packages/daedalus/src/checks/baseline-shards-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a sharded baseline keeps the shrink-only rule: a new unlisted violation fails its check, and a new shard grows the directory's size against main",
+        "test": "packages/daedalus/src/checks/baseline-shards-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "an old monolithic baseline file that comes back fails check-ledger-shape.ts",
+        "test": "packages/daedalus/src/checks/baseline-shards-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/baseline-shards-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/src/checks/baseline-shards-test.ts"
+    ],
+    "agreed_by": "EE-409"
+  }
+}
