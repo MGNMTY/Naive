@@ -14,30 +14,6 @@
     "record_types": [
       "role",
       "worker"
-    ],
-    "views": [
-      "A1-the-box-and-its-zones",
-      "A5-sdks-and-variation-points",
-      "B1-levels-0-to-6",
-      "B10-wiring-hand-off-and-resource-lifetime",
-      "B12-authority-and-threat-model",
-      "D11-build-readiness",
-      "D12-roadmap-state",
-      "D13-hosted-platform",
-      "D14-the-build-method-in-effect",
-      "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry",
-      "daedalus/build-method-program",
-      "daedalus/consumer-readiness",
-      "daedalus/driving-ports",
-      "daedalus/groundwork-and-who-runs-it",
-      "daedalus/physical-realization-ports",
-      "daedalus/purpose-and-context",
-      "daedalus/rule-registry",
-      "daedalus/standards-coverage",
-      "daedalus/testing-and-releases",
-      "daedalus/interfaces",
-      "daedalus/configuration-management"
     ]
   },
   "gaps": [

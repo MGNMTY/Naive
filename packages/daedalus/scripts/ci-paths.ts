@@ -42,9 +42,12 @@ const GENERATED = new Set([
 /** The docs claims lock: only check-docs-claims --fix-pins writes it, beside a doc that pins a claim. */
 export const CLAIMS_LOCK = "doc-claims.lock.json";
 
-/** The standards catalog: one record per standard, whose used_by.views a view's spec updates when it cites the
- *  standard. Catalog data the docs cite, not code. */
+/** The standards catalog: one record per standard. Catalog data the docs cite, not code. */
 const STANDARDS_CATALOG = /^packages\/naive\/src\/terms\/standards\/[^/]+\.json$/;
+
+/** The views that cite each standard, one shard per view: a view's spec writes its own shard when it cites a standard
+ *  (standards-view-shards). Catalog data like the records, not code. */
+const STANDARDS_VIEW_SHARDS = /^packages\/naive\/src\/terms\/standards\/views\/[^/]+\.json$/;
 
 /** The shrink-only lists the docs checks keep: the views missing sections, the citations, the docs context budgets,
  *  the design docs and the links between views. A spec lowers them as it completes a view. An entry ending in "/" is a
@@ -64,7 +67,7 @@ export const DOCS_BASELINES: readonly string[] = [
  *  approved #994's recommendation, 2026-12-19 11:32Z). */
 export function isDocsData(path: string): boolean {
   const file = path.replace(/^\.\//, "");
-  return file === CLAIMS_LOCK || STANDARDS_CATALOG.test(file) || DOCS_BASELINES.some((b) => (b.endsWith("/") ? file.startsWith(b) : file === b));
+  return file === CLAIMS_LOCK || STANDARDS_CATALOG.test(file) || STANDARDS_VIEW_SHARDS.test(file) || DOCS_BASELINES.some((b) => (b.endsWith("/") ? file.startsWith(b) : file === b));
 }
 
 /** A file the docs job can check, so the suite does not have to. Generated pages the suite renders from

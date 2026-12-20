@@ -7881,6 +7881,10 @@
       "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/terms/standards/views/*.json",
+      "reason": "Per view, the standards of packages/naive/src/terms/standards/ that the view cites, one shard per view so two view specs write different files (standards-view-shards, EE-403); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/citations/*.json",
       "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
     },

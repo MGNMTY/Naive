@@ -1,0 +1,11 @@
+{
+  "view": "B2-the-element-contract-icom",
+  "standards": [
+    "apqc-pcf",
+    "arc42",
+    "archimate",
+    "idef0",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}

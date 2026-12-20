@@ -10,10 +10,7 @@
   "uses": "The interface for exchanging and co-simulating models. The simulation port of the physical realization ports view.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "daedalus/physical-realization-ports"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it."

@@ -1,0 +1,11 @@
+{
+  "view": "D2-element-and-record-type-modules-in-effect",
+  "standards": [
+    "apqc-pcf",
+    "arc42",
+    "idef0",
+    "iso-iec-ieee-42010",
+    "json-schema",
+    "tla-plus"
+  ]
+}

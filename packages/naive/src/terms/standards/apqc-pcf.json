@@ -19,13 +19,6 @@
     ],
     "record_types": [
       "pcf"
-    ],
-    "views": [
-      "B1-levels-0-to-6",
-      "B15-programs",
-      "B6-decisions",
-      "B2-the-element-contract-icom",
-      "D2-element-and-record-type-modules-in-effect"
     ]
   },
   "gaps": [],

@@ -1,7 +1,8 @@
 // The citation check (EE-403): every reference the master design makes has a home, a catalog record, linked by id.
 //
-// A view cites a record with a link whose target is ref:<record id>. A standard record names the views that cite it in
-// used_by.views; a reference record names them as view:<folder> in informs. A view is the nearest folder under
+// A view cites a record with a link whose target is ref:<record id>. The views that cite a standard are the view shards
+// in packages/naive/src/terms/standards/views/, one file per view (standards-view-shards); a reference record names its
+// views as view:<folder> in informs. A view is the nearest folder under
 // docs/master that holds a README.md.
 //   C1 a ref link names no record;
 //   C2 the record a ref link names does not name the citing view;
@@ -27,6 +28,8 @@ export const LIST = "packages/daedalus/src/citations";
 /** What the list is, written at its head by --fix. */
 export const SAYS = "Citations in docs/master found with no ref link, by file. It may only shrink: link a citation to its catalog record ([text](ref:<id>)) and run --fix (EE-403).";
 export const STANDARDS = "packages/naive/src/terms/standards";
+/** One shard per view: { "view": <view>, "standards": [<standard id>, ...] }. */
+export const VIEW_SHARDS = `${STANDARDS}/views`;
 export const LAYERS = "packages/naive/src/records/layers";
 
 /** The shrink-only list of citations found with no ref link, by file. */
@@ -149,7 +152,16 @@ export const readInput = Effect.fn("daedalus.citations.readInput")(function* (ro
   for (const e of yield* fs.listEntries(join(root, STANDARDS)).pipe(Effect.mapError(cannot(STANDARDS)))) {
     if (e.isDirectory || !e.name.endsWith(".json") || e.name.endsWith(".schema.json")) continue;
     const r = yield* readParsed(join(root, STANDARDS, e.name), `${STANDARDS}/${e.name}`);
-    if (isObject(r) && typeof r.id === "string") records.set(r.id, isObject(r.used_by) ? strings(r.used_by.views) : []);
+    if (isObject(r) && typeof r.id === "string") records.set(r.id, []);
+  }
+  // The view shards, turned back into standard -> views. A shard naming a standard with no record is kept, so C3
+  // reports the view it names only if that view does not link it; an unknown id is standards-test's S6.
+  if (yield* fs.exists(join(root, VIEW_SHARDS))) {
+    for (const name of (yield* fs.list(join(root, VIEW_SHARDS)).pipe(Effect.mapError(cannot(VIEW_SHARDS)))).filter((n) => n.endsWith(".json")).sort()) {
+      const shard = yield* readParsed(join(root, VIEW_SHARDS, name), `${VIEW_SHARDS}/${name}`);
+      if (!isObject(shard) || typeof shard.view !== "string") continue;
+      for (const id of strings(shard.standards)) records.set(id, [...(records.get(id) ?? []), shard.view]);
+    }
   }
   const layers = (yield* fs.listTree(join(root, LAYERS)).pipe(Effect.mapError(cannot(LAYERS)))).filter((p) => p.endsWith("/references/references.json"));
   for (const p of layers) {

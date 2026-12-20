@@ -1,0 +1,7 @@
+{
+  "view": "B10-wiring-hand-off-and-resource-lifetime",
+  "standards": [
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010"
+  ]
+}
