@@ -585,6 +585,7 @@ export const steps: Step[] = [
   ["packages/effect-core: neutral shared Effect primitives (errors, fs, process, tracer, run) pass with zero Naive or Daedalus imports (EE-479)", "node", ["packages/effect-core/src/effect-core-test.ts"]],
   ["Daedalus Build #1 driving ports: capability table, pure renderers, OnlyPersonWrites, WriteNeverOverTheWire, and in-memory Kit/GitRepoPort pass (EE-477, EE-478, EE-479)", "node", ["packages/daedalus/src/ports/ports-test.ts"]],
   ["Daedalus Build #1 WSV-5 smoke: real temporary git repo, detached worktree at earlier commit, daedalusVersion pin + legacy fallback, cleanup, and CLI subprocess pass (EE-477, EE-478)", "node", ["packages/daedalus/src/ports/wsv5-git-smoke-test.ts"]],
+  ["Daedalus unified Rule Registry: schema, state table, corpus parity, validation, dispatch refusal, and ports wiring pass (EE-392, EE-429 to EE-436)", "node", ["packages/daedalus/src/rules/rules-test.ts"]],
   ["generated inventory blocks in Markdown match daedalus.manifest.json and the filesystem with zero drift (EE-472)", "node", ["packages/daedalus/src/checks/check-generated-blocks.ts"]],
   ["generated inventory block checker catches drift and structural marker errors and --fix rewrites only marker spans (EE-472)", "node", ["packages/daedalus/src/checks/check-generated-blocks-test.ts"]],
   ["record writer: a valid record is written and logged with its bytes, an invalid one is refused, a version reads back as of its time", "node", ["packages/naive/src/store/record-write-test.ts"]],

@@ -16,6 +16,6 @@ Daedalus Build #1 walking skeleton for driving and driven ports ([EE-477](../../
 | `contract.ts` | Pure driving-port renderers (`renderCliCommands`, `renderMcpTools`, `renderHttpRoutes`) and `validateTable` |
 | `driven.ts` | `GitRepoPort` driven port with `MemoryGitRepoPort` and `RealGitRepoPort` (detached git worktrees over `NaiveProcess` with guaranteed cleanup) |
 | `kit.ts` | `DaedalusKit` service opening one Effect span per capability call |
-| `cli.ts` | Minimal walking-skeleton CLI (`plan`, `pin`, `check config-manifest`, `inspect`) |
+| `cli.ts` | Minimal walking-skeleton CLI (`plan`, `pin`, `rules list`, `check <rule-id>`, `inspect`) |
 | `ports-test.ts` | Unit tests for table invariants, pure renderers, in-memory adapters, and Effect spans |
 | `wsv5-git-smoke-test.ts` | WSV-5 real temporary git repository smoke test exercising detached worktrees, `daedalusVersion` resolution, legacy `company/daedalus.json` fallback, cleanup, and CLI subprocess |

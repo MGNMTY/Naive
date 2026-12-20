@@ -1,10 +1,14 @@
-// DaedalusKit service for the Build #1 walking skeleton (driving-ports/README.md, EE-477, EE-478, EE-479).
+// DaedalusKit service (driving-ports/README.md, rule-registry/README.md, EE-392, EE-477, EE-478, EE-479).
 // Every capability call opens one Effect span so CLI, MCP, and HTTP bindings are observed identically.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
 import { CannotRun, type Refused } from "../../../effect-core/src/errors.ts";
 import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
+import { NaiveProcess } from "../../../effect-core/src/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
+import { dispatchRule, type RuleRunReport } from "../rules/dispatch.ts";
+import { listRules, type RuleFilter } from "../rules/registry.ts";
+import type { Rule } from "../rules/schema.ts";
 import { MANIFEST_PIN, PIN, type ResolvedPin, resolvePinFromObjects } from "../testing/release.ts";
 import { GitRepoPort } from "./driven.ts";
 
@@ -25,6 +29,8 @@ export type WorktreeInspectReport = {
 export type DaedalusKitShape = {
   readonly readPin: (root: string) => Effect.Effect<ResolvedPin, CannotRun>;
   readonly checkConfigManifest: (root: string) => Effect.Effect<ConfigManifestReport, CannotRun>;
+  readonly listRules: (filter?: RuleFilter) => Effect.Effect<readonly Rule[]>;
+  readonly checkRule: (root: string, idOrLocal: string) => Effect.Effect<RuleRunReport, CannotRun | Refused>;
   readonly inspectWorktree: (root: string, ref?: string) => Effect.Effect<WorktreeInspectReport, CannotRun | Refused>;
 };
 
@@ -36,12 +42,18 @@ const readJsonOptional = Effect.fnUntraced(function* (path: string) {
   return yield* readJson(path).pipe(Effect.catch(() => Effect.succeed(null)));
 });
 
-export const DaedalusKitLive: Layer.Layer<"daedalus/Kit", never, "naive/VentureFs" | "daedalus/GitRepoPort"> = Layer.effect(
+export const DaedalusKitLive: Layer.Layer<
+  "daedalus/Kit",
+  never,
+  "naive/VentureFs" | "daedalus/GitRepoPort" | "naive/NaiveProcess"
+> = Layer.effect(
   DaedalusKit,
   Effect.gen(function* () {
     const fs = yield* VentureFs;
     const git = yield* GitRepoPort;
+    const proc = yield* NaiveProcess;
     const fsLayer = Layer.succeed(VentureFs, fs);
+    const procLayer = Layer.succeed(NaiveProcess, proc);
 
     const readPinAt = (root: string): Effect.Effect<ResolvedPin, CannotRun> =>
       Effect.gen(function* () {
@@ -66,6 +78,37 @@ export const DaedalusKitLive: Layer.Layer<"daedalus/Kit", never, "naive/VentureF
         Effect.withSpan("daedalus.kit.check.config-manifest", { attributes: { root } }),
       );
 
+    const listRulesFiltered = (filter?: RuleFilter): Effect.Effect<readonly Rule[]> => {
+      const rules = listRules(filter);
+      return Effect.succeed(rules).pipe(
+        Effect.withSpan("daedalus.kit.rules.list", { attributes: { count: rules.length } }),
+      );
+    };
+
+    const checkRuleAt = (root: string, idOrLocal: string): Effect.Effect<RuleRunReport, CannotRun | Refused> =>
+      dispatchRule(idOrLocal, {
+        root,
+        inProcess: {
+          "daedalus:config-manifest": (dir) =>
+            checkManifestAt(dir).pipe(
+              Effect.map((report) => ({
+                ok: report.ok,
+                findingsCount: report.findings.length,
+                summary: report.ok
+                  ? `OK  daedalus:config-manifest (${dir})`
+                  : `FAIL  daedalus:config-manifest (${report.findings.length} finding(s))`,
+                output: report.findings
+                  .map((f) => `FAIL  ${f.rule}: ${f.file} (${f.claim}, expected ${f.expected})`)
+                  .join("\n"),
+                daedalusVersion: report.daedalusVersion,
+              })),
+            ),
+        },
+      }).pipe(
+        Effect.provide(procLayer),
+        Effect.withSpan("daedalus.kit.check.run", { attributes: { root, rule: idOrLocal } }),
+      );
+
     const inspectDir = Effect.fnUntraced(function* (dir: string) {
       const head = yield* git.headCommit(dir);
       const tracked = yield* git.listTrackedFiles(dir);
@@ -88,6 +131,8 @@ export const DaedalusKitLive: Layer.Layer<"daedalus/Kit", never, "naive/VentureF
     return {
       readPin: readPinAt,
       checkConfigManifest: checkManifestAt,
+      listRules: listRulesFiltered,
+      checkRule: checkRuleAt,
       inspectWorktree: inspectAt,
     };
   }),
