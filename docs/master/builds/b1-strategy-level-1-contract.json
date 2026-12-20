@@ -1,0 +1,62 @@
+{
+  "id": "b1-strategy-level-1-contract",
+  "realizes": [
+    "B1",
+    "C2.1"
+  ],
+  "five_step": "2026-12-16-strategy-folder",
+  "decisions": [
+    "EE-337"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "element-slot",
+        "model": "docs/master/B1-levels-0-to-6/models/element-slot",
+        "design_cfg": "level1.cfg",
+        "bug_cfgs": [
+          "noguard.cfg",
+          "agentlands.cfg",
+          "proveproposal.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/functions/metamodel/element.ts",
+      "packages/naive/src/functions/metamodel/element-nodes.ts",
+      "packages/naive/src/engine/kinds/element-slot.ts",
+      "packages/naive/src/checks/check-pcf-elements.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "level1.cfg",
+        "case": "Strategy (APQC 1.0) declares its 6 sourced slots via PR (state declared) and only a person confirm act transitions them to verified",
+        "test": "packages/naive/src/functions/strategy/level-1-contract-test.ts"
+      },
+      {
+        "source": "agentlands.cfg",
+        "case": "an agent attempting confirmStrategyContract is refused by element-slot (authority)",
+        "test": "packages/naive/src/functions/strategy/level-1-contract-test.ts"
+      },
+      {
+        "source": "noguard.cfg",
+        "case": "a structural proof on any level 1 contract slot is refused by personRule and element-slot",
+        "test": "packages/naive/src/functions/strategy/level-1-contract-test.ts"
+      },
+      {
+        "source": "B1 section 3",
+        "case": "once person-confirmed, contractRule enforces Strategy level 1 boundary against level 3 process inputs and outputs",
+        "test": "packages/naive/src/functions/strategy/level-1-contract-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/strategy/level-1-contract-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/functions/strategy/level-1-contract-test.ts"
+    ],
+    "agreed_by": "EE-337"
+  }
+}
