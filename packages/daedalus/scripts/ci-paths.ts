@@ -55,6 +55,7 @@ export const DOCS_BASELINES: readonly string[] = [
   "packages/daedalus/src/citations/",
   "packages/daedalus/src/checks/context-budgets/",
   "packages/daedalus/src/checks/design-docs/",
+  "packages/daedalus/src/checks/gap-table/",
   "packages/daedalus/src/checks/view-links/",
 ];
 
