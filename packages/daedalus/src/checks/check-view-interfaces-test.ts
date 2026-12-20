@@ -69,9 +69,28 @@ test("rule 5's list only shrinks: an unlisted link fails, a listed link now decl
   assert.match(stale[0]!, /lower/);
   assert.deepEqual(lowerList({ B6: ["B9"], C1: ["B1"] }, { says: "x", unlinked: { B6: ["B9", "B8"] } }), { says: "x", unlinked: { B6: ["B9"] } });
 });
-test("the repository: every view is read, every edge resolves, and the list holds", async () => {
+test("daedalus views: members, rules 1/3/4, and rule 5 for views with interface.json are enforced", () => {
+  assert.equal(targetOf("daedalus/driving-ports:port.kind"), "daedalus/driving-ports");
+  assert.equal(targetOf("daedalus/rule-registry#R1"), "daedalus/rule-registry");
+  const daedFace = (name: string, text = "", iface: ViewInterface | null = null, kinds: readonly string[] = []): Face => ({
+    view: { id: `daedalus/${name}`, folder: `daedalus/${name}`, file: `docs/master/daedalus/${name}/README.md`, text },
+    kinds: new Set(kinds),
+    iface,
+  });
+  const target = daedFace("driving-ports", "", null, ["port"]);
+  const ok = daedFace("consumer-readiness", "[p](../driving-ports/README.md)", uses("daedalus/consumer-readiness", "daedalus/driving-ports:port"));
+  const bad = daedFace("consumer-readiness", "", uses("daedalus/consumer-readiness", "daedalus/driving-ports:missing"));
+  assert.deepEqual(ruleFindings([ok, target]), []);
+  assert.equal(ruleFindings([bad, target]).length, 1);
+  assert.match(ruleFindings([bad, target])[0]!, /rule 1/);
+  // Rule 5 checks intra-Daedalus links once a Daedalus view declares interface.json, and skips views without one.
+  const declared = daedFace("consumer-readiness", "[p](../driving-ports/README.md)", { view: "daedalus/consumer-readiness" });
+  const undeclared = daedFace("rule-registry", "[p](../driving-ports/README.md)", null);
+  assert.deepEqual(unlinkedOf([declared, undeclared, target]), { "daedalus/consumer-readiness": ["daedalus/driving-ports"] });
+});
+test("the repository: every A-D and daedalus view is read, every edge resolves, and the list holds", async () => {
   const r = await runMain(checkViewInterfaces());
   assert.ok(r);
-  assert.ok(r.views > 40);
+  assert.ok(r.views >= 68);
   assert.deepEqual(r.errors, []);
 });
