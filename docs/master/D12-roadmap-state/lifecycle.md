@@ -17,6 +17,9 @@ Each roadmap item may declare two structured fields validated by Effect Schema i
 
 Existing items without `lifecycle_phase` or `verification_level` remain valid during migration, while any declared invalid value is rejected by `Item` schema decoding and `problems()`. Readiness and exit-gate status remain derived on every read, never stored.
 
-## Consumer-default guarantee
+## Consumer scaffolding and CLI
 
-The lifecycle schema, exit-gate defaults, critical-path renderer (`--critical-path`), and idempotent starter scaffolding (`createStarterRoadmapPlan`, `scaffoldRoadmap`) live in `packages/daedalus/src/lifecycle-roadmap.ts` and `packages/daedalus/scripts/roadmap-state.ts`. Every repository initialized or checked with Daedalus receives Release -> Lifecycle Phase (`inception` -> `elaboration` -> `construction` -> `transition`) and V-Model exit-gate structure out of the box.
+Daedalus ships the lifecycle schema, exit-gate defaults, critical-path renderer, and starter scaffolding in `packages/daedalus/src/lifecycle-roadmap.ts` and `packages/daedalus/scripts/roadmap-state.ts`:
+
+- Initialize a starter Release 0 lifecycle roadmap (`inception` -> `elaboration` -> `construction` -> `transition`) in any repository with `node packages/daedalus/scripts/roadmap-state.ts --init-roadmap --product <id> --title <title> --agreed-by <id> [--root <dir>]` (backed by `createStarterRoadmapPlan` and idempotent `scaffoldRoadmap`).
+- Render the Release -> Lifecycle Phase -> V-Model exit gate critical path with `node packages/daedalus/scripts/roadmap-state.ts --critical-path`.

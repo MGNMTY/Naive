@@ -189,3 +189,33 @@ test("createStarterRoadmapPlan and scaffoldRoadmap ship valid lifecycle defaults
   );
   assert.deepEqual(second.wrote, []);
 });
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+
+test("--init-roadmap CLI wires scaffoldRoadmap end to end and produces a valid plan under problems(), planChanges(), and derive()", () => {
+  const starter = createStarterRoadmapPlan({ productId: "acme", productTitle: "Acme", agreedBy: "EE-1" });
+  assert.deepEqual(problems(starter), []);
+  assert.deepEqual(planChanges(undefined, starter, []), []);
+  const [rel0] = derive(starter, { views: new Map(), decisions: new Map(), builds: new Set() });
+  assert.equal(rel0!.items[0]!.state, "building");
+  assert.equal(rel0!.items[1]!.state, "waiting");
+
+  const dir = mkdtempSync(join(tmpdir(), "daedalus-init-roadmap-"));
+  try {
+    const script = new URL("./roadmap-state.ts", import.meta.url).pathname;
+    const out1 = execFileSync(process.execPath, [
+      script, "--init-roadmap", "--product", "acme", "--title", "Acme", "--agreed-by", "EE-1", "--root", dir,
+    ], { encoding: "utf8" });
+    assert.ok(out1.includes("wrote docs/master/roadmap/plan.json"));
+    assert.ok(out1.includes("wrote docs/master/roadmap/items/acme-transition.json"));
+    const out2 = execFileSync(process.execPath, [
+      script, "--init-roadmap", "--product", "acme", "--title", "Acme", "--agreed-by", "EE-1", "--root", dir,
+    ], { encoding: "utf8" });
+    assert.match(out2, /0 files written/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

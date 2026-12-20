@@ -8,6 +8,8 @@
 //   node packages/daedalus/scripts/roadmap-state.ts --mermaid [--ref <ref>] [--since <ref>]
 //   node packages/daedalus/scripts/roadmap-state.ts --plan-chart [--check]
 //   node packages/daedalus/scripts/roadmap-state.ts --check-plan --base <ref> [--head <ref>]
+//   node packages/daedalus/scripts/roadmap-state.ts --critical-path [--ref <ref>] [--plan <ref>]
+//   node packages/daedalus/scripts/roadmap-state.ts --init-roadmap --product <id> --title <title> --agreed-by <id> [--root <dir>]
 //
 // `--plan <ref>` reads the plan at one commit and the records at another, so the plan of today replays against the
 // history (`--ref <old commit> --plan HEAD`). `--mermaid` prints the state chart, coloured by state, and with `--since`
@@ -43,6 +45,7 @@ import {
   VerificationLevel,
   lifecycleRank,
   resolveVerificationLevel,
+  scaffoldRoadmap,
   validateLifecycleFields,
 } from "../src/lifecycle-roadmap.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
@@ -621,6 +624,28 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const program = Effect.gen(function* () {
+    if (args.includes("--init-roadmap")) {
+      const productId = arg("--product");
+      const productTitle = arg("--title");
+      const agreedBy = arg("--agreed-by");
+      if (!productId || !productTitle || !agreedBy) {
+        return yield* new Refused({
+          rule: "roadmap-state",
+          message: "--init-roadmap requires --product <id>, --title <title>, and --agreed-by <id>",
+        });
+      }
+      const targetRoot = arg("--root") ?? root;
+      const releaseTitle = arg("--release-title");
+      const result = yield* scaffoldRoadmap(targetRoot, {
+        productId,
+        productTitle,
+        agreedBy,
+        ...(releaseTitle !== undefined ? { releaseTitle } : {}),
+      }).pipe(Effect.provide(NodeFs));
+      if (result.wrote.length === 0) console.log("roadmap already initialized: 0 files written");
+      else for (const f of result.wrote) console.log(`wrote ${f}`);
+      return;
+    }
     if (args.includes("--check-plan")) {
       const found = yield* checkPlan(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD");
       for (const line of found.length ? found.map((f) => `FAIL  roadmap: ${f}`) : ["pass  roadmap: the plan change keeps every rule (EE-360)"]) console.log(line);

@@ -123,7 +123,8 @@ A phase is done when all its items are done, and otherwise it takes the earliest
 - `--mermaid` prints the plan as a flowchart coloured by state, and with `--since <ref>` the items whose state changed, regressions first. The preflight workflow writes both to every pull request's job summary.
 - `--check-plan --base <ref> --head <ref>` checks a change to the plan (EE-360), and the preflight workflow runs it on every pull request: a build record the change adds is listed by an item; no listed build is unlisted, only moved (to the standing item when no other fits); an item removed has its followers rewired onto what it came after, or a follower that loses an earlier item cites the change; any other change to an item's intent gives it a new `agreed_by`, and an item added or removed, or a phase changed, gives `plan.json` a new one. Listing builds and recording a person's answer need no citation.
 - `--plan-chart` prints the plan as a chart without states. Nothing is committed: states are printed on read, and a committed chart would go stale on every merge and conflict between pull requests (EE-361). `test.ts` runs `--plan-chart --check`, which renders the page to a temporary file, so a chart that stops rendering from the plan fails the suite.
-- `--critical-path` groups each Release by `lifecycle_phase` and V-Model `verification_level` ([lifecycle.md](lifecycle.md); defaults in `packages/daedalus/src/lifecycle-roadmap.ts`).
+- `--critical-path` and `--init-roadmap` group each Release by `lifecycle_phase` and V-Model `verification_level` ([lifecycle.md](lifecycle.md)).
+- The Claude Doc roadmap stays the prose plan; its top note points to `roadmap-state.ts` as live state.
 
 ## The master roadmap
 
