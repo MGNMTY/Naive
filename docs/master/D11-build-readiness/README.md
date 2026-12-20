@@ -151,7 +151,7 @@ Binding: `packages/daedalus/scripts/preflight.ts`, `packages/naive/src/engine/ki
 ### Derivation
 
 - `packages/naive/src/engine/kinds/build.ts` computes readiness purely from `(buildRecord, views, fiveStep, decisions, diff, frozenCheck)` with zero stored status field.
-- `packages/daedalus/scripts/preflight-baselines.ts` verifies that any modified shrink-only baseline strictly decreased relative to `origin/main`.
+- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no modified shrink-only baseline grew relative to `origin/main`, except on a Daedalus upgrade pull request that raises the version pin or a pull request that adds a person-signed baseline-reset decision (EE-371).
 - `packages/daedalus/src/checks/check-context-budgets.ts` derives byte sizes of living docs and enforces `context-budgets.json` shrinking. Binding: `packages/naive/src/engine/kinds/build.ts`, `packages/daedalus/scripts/preflight-baselines.ts`, `packages/daedalus/src/checks/check-context-budgets.ts`.
 
 ### Effects
@@ -234,7 +234,7 @@ sequenceDiagram
 
 - **Zero stale readiness:** Derived on every read from base-commit truth (`Build.tla`).
 - **Deterministic pinned verification:** TLC runs against a pinned TLA+ jar (`tla.ts`) with reproducible exit codes.
-- **Monotonic baselines:** Every shrink-only list (`preflight-baselines.ts`) may only decrease.
+- **Monotonic baselines:** Every shrink-only list (`preflight-baselines.ts`) may only decrease, except on a Daedalus upgrade pull request or under a person-signed baseline-reset decision (EE-371).
 - **Bounded context:** Living docs and builder context packs stay within EE-416 byte and token limits.
 
 ## Standards
