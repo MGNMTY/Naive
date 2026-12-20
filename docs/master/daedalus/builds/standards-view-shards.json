@@ -33,7 +33,7 @@
     "acceptance": [
       "packages/naive/src/terms/standards/view-shards-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "36fb69ccac98d519f2e6707650bf0c673d11c143",
     "frozen": [
       "packages/naive/src/terms/standards/view-shards-test.ts"
     ],
