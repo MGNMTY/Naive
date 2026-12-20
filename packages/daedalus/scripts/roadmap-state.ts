@@ -22,7 +22,7 @@
 // It is a script of this repository and not a `naive` command: `naive roadmap` names a business's decision roadmaps
 // (packages/naive/src/engine/roadmaps.ts), and the Naive platform's own plan is not a business's. A view's level is
 // read from its README header (the Fold pass row says who verified it, Implemented, Stage), the gap table list
-// (packages/daedalus/src/checks/gap-table.json: a view listed there has no gap table yet, so its 12 rows are open and
+// (packages/daedalus/src/checks/gap-table/: a view listed there has no gap table yet, so its 12 rows are open and
 // unowned) and the not-built ledger (an entry's file name carries the doc it owns a line of).
 
 import { join } from "node:path";
@@ -567,8 +567,18 @@ const required = Effect.fn("roadmap-state.required")(function* (reader: Reader, 
 /** The facts at one ref for everything a roadmap lists. */
 export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: string, ref: string, r: Roadmap) {
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/master/"])).map((p) => p.slice("docs/master/".length));
-  const gap = yield* git(root, ["show", `${ref}:packages/daedalus/src/checks/gap-table.json`]).pipe(Effect.option);
-  const missing = new Set<string>(gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []);
+  // gap-table/ holds one shard per subject with no gap table yet; a ref from before the split holds gap-table.json.
+  const shards = lines(yield* git(root, ["ls-tree", "-r", "--name-only", ref, "packages/daedalus/src/checks/gap-table/"]).pipe(Effect.orElseSucceed(() => ""))).filter((f) => f.endsWith(".json"));
+  const missing = new Set<string>();
+  if (shards.length > 0) {
+    for (const f of shards) {
+      const m = ((yield* json(f, yield* git(root, ["show", `${ref}:${f}`]))) as { missing?: unknown }).missing;
+      if (typeof m === "string") missing.add(m);
+    }
+  } else {
+    const gap = yield* git(root, ["show", `${ref}:packages/daedalus/src/checks/gap-table.json`]).pipe(Effect.option);
+    for (const m of gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []) missing.add(m);
+  }
   const ledger = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/debt/not-built/"]));
   const views = new Map<string, ViewFacts>();
   for (const v of new Set(r.items.flatMap((i) => [...list(i.views), ...list(i.designs)]))) {

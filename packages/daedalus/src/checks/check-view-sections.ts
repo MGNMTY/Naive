@@ -36,9 +36,11 @@ import { CannotRun } from "../../../effect-core/src/errors.ts";
 import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
 import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
+import { readKeyedLists, writeKeyedLists } from "../baseline-shards.ts";
 import { headerOf } from "./check-view-header.ts";
 
-export const LIST = "packages/daedalus/src/checks/view-sections.json";
+/** The Naive views' shrink-only list, one shard per view under this directory (baseline-shards.ts). */
+export const LIST = "packages/daedalus/src/checks/view-sections";
 /** The Daedalus partition's own list: its views were invisible to this check until 2026-12-19, so they start their own baseline. */
 export const DAEDALUS_LIST = "packages/daedalus/src/checks/view-sections-daedalus.json";
 /** Folders of docs/master/daedalus/ that hold records or models, not a view. */
@@ -277,7 +279,7 @@ export const readDaedalusViews = Effect.fn("readDaedalusViews")(function* () {
 /** Every view's misses as the repository holds them now, against its list: the Naive views against LIST, Daedalus's against DAEDALUS_LIST. */
 export const checkViewSections = Effect.fn("checkViewSections")(function* () {
   const views = [...(yield* readViews()), ...(yield* readDaedalusViews())];
-  const listed = (yield* readJson(join(root, LIST)).pipe(Effect.mapError(cannot))) as Listed;
+  const listed: Listed = { missing: yield* readKeyedLists(root, LIST, "missing", "view") };
   const daedalusListed = (yield* readJson(join(root, DAEDALUS_LIST)).pipe(Effect.mapError(cannot))) as Listed;
   const fs = yield* VentureFs;
   const folders = new Map(views.map((v) => [v.id, v.folder] as const));
@@ -304,7 +306,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkViewSections();
     if (process.argv.includes("--fix")) {
-      yield* writeJson(join(root, LIST), lowerList(r.misses.filter((m) => !isDaedalusView(m.view)), r.listed)).pipe(Effect.mapError(cannot));
+      yield* writeKeyedLists(root, LIST, "missing", "view", lowerList(r.misses.filter((m) => !isDaedalusView(m.view)), r.listed).missing);
       yield* writeJson(join(root, DAEDALUS_LIST), lowerList(r.misses.filter((m) => isDaedalusView(m.view)), r.daedalusListed)).pipe(Effect.mapError(cannot));
       console.log(`view sections: --fix lowered ${LIST} and ${DAEDALUS_LIST} to what was found; it never adds a miss`);
       return;

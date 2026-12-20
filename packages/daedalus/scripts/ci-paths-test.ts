@@ -53,12 +53,12 @@ t("a nested file under the standards catalog is not docs", !isDocsPath("packages
 t("a code check's shrink-only list is not docs", !isDocsPath("packages/daedalus/scripts/dependency-rules.json"));
 t("another lock file is not docs", !isDocsPath("packages/doc-claims.lock.json"));
 for (const file of [
-  "packages/daedalus/src/checks/view-sections.json",
+  "packages/daedalus/src/checks/view-sections/B1.json",
   "packages/daedalus/src/checks/view-sections-daedalus.json",
-  "packages/daedalus/src/citations.json",
-  "packages/daedalus/src/checks/context-budgets.json",
-  "packages/daedalus/src/checks/design-docs.json",
-  "packages/daedalus/src/checks/view-links.json",
+  "packages/daedalus/src/citations/docs~2fmaster~2fA0-architecture-drivers~2fREADME.md.json",
+  "packages/daedalus/src/checks/context-budgets/AGENTS.md.json",
+  "packages/daedalus/src/checks/design-docs/B1.json",
+  "packages/daedalus/src/checks/view-links/B1.json",
 ]) t("the docs check's shrink-only list " + file + " is docs", isDocsPath(file));
 const specFiles = [
   "docs/master/daedalus/build-method-program/README.md",

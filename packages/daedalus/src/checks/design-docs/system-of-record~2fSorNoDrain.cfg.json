@@ -1,0 +1,6 @@
+{
+  "subject": "system-of-record/SorNoDrain.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

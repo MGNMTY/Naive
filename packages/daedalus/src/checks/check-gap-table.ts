@@ -28,13 +28,15 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
-export const MISSING = "packages/daedalus/src/checks/gap-table.json";
+/** The shrink-only list of subjects with no gap table, one shard per subject under this directory (baseline-shards.ts). */
+export const MISSING = "packages/daedalus/src/checks/gap-table";
 const MASTER = "docs/master";
 
 /** The 12 questions, fixed for every subject (docs/master/README.md). A new one is added for all at once. */
@@ -129,7 +131,7 @@ export function gapErrors(subjects: readonly Subject[], kinds: readonly string[]
 export const checkGapTable = Effect.gen(function* () {
   const fs = yield* VentureFs;
   const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
-  const listed = (yield* readJson(join(root, MISSING)).pipe(Effect.mapError(cannot(MISSING)))) as Missing;
+  const listed: Missing = { missing: yield* readMembers(root, MISSING, "missing") };
   const folders = (yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).filter((e) => e.isDirectory).map((e) => e.name).sort();
   const kinds = KINDS.map((k) => k.id as string);
   const subjects: Subject[] = [];
@@ -154,7 +156,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const have = new Set<string>(r.tables.map((t) => t.subject)), all = new Set<string>(r.subjects);
     if (fix) {
       const kept = r.listed.missing.filter((s) => all.has(s) && !have.has(s));
-      if (kept.length !== r.listed.missing.length) yield* writeJson(join(root, MISSING), { ...r.listed, missing: kept });
+      if (kept.length !== r.listed.missing.length) yield* writeMembers(root, MISSING, "missing", kept);
       console.log(`gap tables: --fix removed ${r.listed.missing.length - kept.length} from ${MISSING}`);
       return;
     }

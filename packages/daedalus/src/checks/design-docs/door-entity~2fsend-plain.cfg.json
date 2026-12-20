@@ -1,0 +1,6 @@
+{
+  "subject": "door-entity/send-plain.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

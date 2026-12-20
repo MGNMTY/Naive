@@ -7737,15 +7737,15 @@
       "reason": "The in-force decisions that name no enforcer yet, a list that may only shrink, read by packages/daedalus/src/checks/check-decisions.ts (EE-357); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/design-docs.json",
+      "path": "packages/daedalus/src/checks/design-docs/*.json",
       "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/daedalus/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/view-links.json",
+      "path": "packages/daedalus/src/checks/view-links/*.json",
       "reason": "Per view, the other views its README linked to with no uses edge or request when the view-interface check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-view-interfaces.ts (EE-379); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/view-sections.json",
+      "path": "packages/daedalus/src/checks/view-sections/*.json",
       "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
     },
     {
@@ -7753,11 +7753,11 @@
       "reason": "The EE-406 sections each Daedalus partition view (docs/master/daedalus/<view>/) lacked when the view-sections check first read them on 2026-12-19, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts; repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/context-budgets.json",
+      "path": "packages/daedalus/src/checks/context-budgets/*.json",
       "reason": "The files over their context budget (AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB) with their sizes in bytes, a list that may only shrink, read by packages/daedalus/src/checks/check-context-budgets.ts (EE-416); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/gap-table.json",
+      "path": "packages/daedalus/src/checks/gap-table/*.json",
       "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },
     {
@@ -7881,7 +7881,7 @@
       "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/citations.json",
+      "path": "packages/daedalus/src/citations/*.json",
       "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
     },
     {

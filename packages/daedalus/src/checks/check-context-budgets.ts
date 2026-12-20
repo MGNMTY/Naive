@@ -10,11 +10,13 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { runMain } from "../../../effect-core/src/run.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
-export const LIST = "packages/daedalus/src/checks/context-budgets.json";
+/** The shrink-only list of oversized files, one shard per file under this directory (baseline-shards.ts). */
+export const LIST = "packages/daedalus/src/checks/context-budgets";
 
 /** One budget: the files it covers and the most bytes each may hold. */
 export interface Budget { readonly name: string; readonly covers: (path: string) => boolean; readonly bytes: number }
@@ -102,9 +104,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const json = process.argv.includes("--json"), fix = process.argv.includes("--fix");
   await runMain(Effect.gen(function* () {
     const sizes = yield* readSizes();
-    const listed = (yield* readJson(join(root, LIST)).pipe(Effect.mapError(cannot(LIST)))) as Listed;
+    const listed: Listed = { over: yield* readKeyedNumbers(root, LIST, "bytes", "path") };
     if (fix) {
-      yield* writeJson(join(root, LIST), lowerBudgets(sizes, listed));
+      yield* writeKeyedNumbers(root, LIST, "bytes", "path", lowerBudgets(sizes, listed).over);
       console.log(`context budgets: --fix lowered ${LIST}; it never adds a file`);
       return;
     }

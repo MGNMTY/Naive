@@ -17,7 +17,10 @@ const references = (refs: { id: string; views: string[] }[]) =>
 const empty: Baseline = { unlinked: {} };
 
 const tree = (files: Record<string, string>, baseline: Baseline = empty) =>
-  ({ [`${STD}/arc42.json`]: standard("arc42"), [REFS]: references([]), "packages/daedalus/src/citations.json": JSON.stringify(baseline), ...files });
+  ({ [`${STD}/arc42.json`]: standard("arc42"), [REFS]: references([]), ...shardBaseline(baseline), ...files });
+const shardName = (key: string) => key.replace(/[^A-Za-z0-9._-]/g, (c) => "~" + c.charCodeAt(0).toString(16).padStart(2, "0")) + ".json";
+/** The baseline as shards, one per citing file under packages/daedalus/src/citations/. */
+const shardBaseline = (baseline: Baseline) => Object.fromEntries(Object.entries(baseline.unlinked).map(([file, unlinked]) => [`packages/daedalus/src/citations/${shardName(file)}`, JSON.stringify({ file, unlinked })]));
 const run = (files: Record<string, string>) => Effect.runSync(checkCitations("/r").pipe(Effect.provide(MemoryFs(Object.fromEntries(Object.entries(files).map(([k, v]) => [`/r/${k}`, v]))))));
 
 test("a file's view is the nearest folder under docs/master that holds a README.md", () => {

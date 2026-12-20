@@ -32,8 +32,10 @@ import { CannotRun } from "../../../effect-core/src/errors.ts";
 import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
 import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
+import { readKeyedLists, writeKeyedLists } from "../baseline-shards.ts";
 
-export const LIST = "packages/daedalus/src/checks/view-links.json";
+/** The shrink-only list of undeclared links, one shard per view under this directory (baseline-shards.ts). */
+export const LIST = "packages/daedalus/src/checks/view-links";
 
 const Use = Schema.Struct({ member: Schema.String, pin: Schema.optional(Schema.String), why: Schema.String });
 const OffGraph = Schema.Struct({ view: Schema.String, rule: Schema.String, why: Schema.String });
@@ -225,7 +227,7 @@ export const readFaces = Effect.fn("readFaces")(function* () {
 /** The check: rule findings, rule 5 against the list, and the declared edges. */
 export const checkViewInterfaces = Effect.fn("checkViewInterfaces")(function* () {
   const faces = yield* readFaces();
-  const listed = (yield* readJson(join(root, LIST)).pipe(Effect.mapError(cannot(LIST)))) as Listed;
+  const listed: Listed = { unlinked: yield* readKeyedLists(root, LIST, "unlinked", "view") };
   const unlinked = unlinkedOf(faces);
   return { views: faces.length, edges: edgesOf(faces), unlinked, listed, errors: [...ruleFindings(faces), ...compareLinks(unlinked, listed)] };
 });
@@ -234,7 +236,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkViewInterfaces();
     if (process.argv.includes("--fix")) {
-      yield* writeJson(join(root, LIST), lowerList(r.unlinked, r.listed)).pipe(Effect.mapError(cannot(LIST)));
+      yield* writeKeyedLists(root, LIST, "unlinked", "view", lowerList(r.unlinked, r.listed).unlinked);
       console.log(`view interfaces: --fix lowered ${LIST} to what was found; it never adds a link`);
       return;
     }

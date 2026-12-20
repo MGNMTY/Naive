@@ -1,0 +1,6 @@
+{
+  "subject": "decision-merge/Fixed.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "subject": "packages/naive/src/interfaces/tests/README.md",
+  "gates": {
+    "platform-word": 1
+  }
+}

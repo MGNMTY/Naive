@@ -1,0 +1,6 @@
+{
+  "subject": "models/system-of-record",
+  "gates": {
+    "model-pins": 1
+  }
+}

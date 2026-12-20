@@ -103,7 +103,7 @@ function runChange(edit: (_dir: string, _write: (_p: string, _v: unknown) => voi
     git("config", "user.email", "t@example.com");
     git("config", "user.name", "t");
     write("company/daedalus.json", { version: "0.1.0" });
-    for (const x of BASELINES) write(x.file, { says: "may only shrink", entries: ["a.ts"] });
+    for (const x of BASELINES) write(x.file.endsWith("/") ? x.file + "a.json" : x.file, { says: "may only shrink", entries: ["a.ts"] });
     git("add", "-A");
     git("commit", "-qm", "base");
     const base = git("rev-parse", "HEAD").trim();

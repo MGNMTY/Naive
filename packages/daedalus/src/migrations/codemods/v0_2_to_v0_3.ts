@@ -1,8 +1,8 @@
 // Release migration 0.2.0 -> 0.3.0 (EE-371, EE-478, daedalus-release-migrations):
 // 1. Normalizes the Daedalus release pin to daedalus.manifest.json (daedalusVersion: "0.3.0"), syncing legacy
 //    company/daedalus.json when present so legacy readers stay consistent during transition.
-// 2. Backfills default lifecycle_phase ("construction") on roadmap items under docs/master/roadmap/items/*.json
-//    that omit lifecycle_phase, preserving any already-declared phase.
+// 2. Leaves each roadmap item lifecycle_phase as declared (or undeclared): the phase is agreed intent, so the
+//    migration never fills one in.
 // Strictly idempotent: running apply twice produces zero changes on the second run.
 import { Effect } from "effect";
 import { join } from "node:path";
@@ -12,8 +12,6 @@ import { MANIFEST_PIN, PIN } from "../../testing/release.ts";
 import type { FileChange, MigrationDefinition, MigrationMode, MigrationStepResult } from "../schema.ts";
 
 const TARGET_VERSION = "0.3.0";
-const DEFAULT_LIFECYCLE_PHASE = "construction";
-const ROADMAP_ITEMS_DIR = "docs/master/roadmap/items";
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v);
@@ -98,33 +96,9 @@ const runV02ToV03 = Effect.fn("daedalus.migrations.v0_2_to_v0_3")(function* (
     }
   }
 
-  // 3. Backfill default lifecycle_phase on roadmap items that omit it
-  const itemsAbs = join(root, ROADMAP_ITEMS_DIR);
-  if (yield* fs.isDirectory(itemsAbs)) {
-    const files = (yield* fs.list(itemsAbs).pipe(
-      Effect.mapError((e) => new CannotRun({ message: `cannot list ${ROADMAP_ITEMS_DIR}: ${e.message}` })),
-    ))
-      .filter((f) => f.endsWith(".json"))
-      .sort();
-
-    for (const file of files) {
-      const rel = `${ROADMAP_ITEMS_DIR}/${file}`;
-      const abs = join(itemsAbs, file);
-      const text = yield* fs.readText(abs).pipe(
-        Effect.mapError((e) => new CannotRun({ message: `cannot read ${rel}: ${e.message}` })),
-      );
-      const obj = yield* parseJsonObject(rel, text);
-      if (typeof obj.lifecycle_phase !== "string" || obj.lifecycle_phase.trim().length === 0) {
-        const updated = { ...obj, lifecycle_phase: DEFAULT_LIFECYCLE_PHASE };
-        changes.push({
-          path: rel,
-          kind: "update",
-          summary: `backfill lifecycle_phase="${DEFAULT_LIFECYCLE_PHASE}"`,
-        });
-        pendingWrites.push({ abs, text: formatJson(updated) });
-      }
-    }
-  }
+  // 3. lifecycle_phase is declared intent: D12 (docs/master/D12-roadmap-state/lifecycle.md) says changing it
+  //    needs a new agreed_by, and an item without it stays valid. So the migration leaves a missing phase missing
+  //    instead of writing "construction", which would mislabel items still in design (Naive Phase 1 is in elaboration).
 
   if (mode === "apply" && pendingWrites.length > 0) {
     for (const w of pendingWrites) {
@@ -151,9 +125,9 @@ export const migrationV02ToV03: MigrationDefinition = {
   id: "0.2.0-to-0.3.0",
   from: "0.2.0",
   to: "0.3.0",
-  title: "Normalize Daedalus release pin to daedalus.manifest.json and backfill roadmap lifecycle defaults",
+  title: "Normalize Daedalus release pin to daedalus.manifest.json",
   description:
-    "Moves the canonical release pin to daedalusVersion in daedalus.manifest.json, syncs legacy company/daedalus.json when present, and backfills missing lifecycle_phase fields on roadmap items.",
+    "Moves the canonical release pin to daedalusVersion in daedalus.manifest.json, syncs legacy company/daedalus.json when present, and leaves roadmap lifecycle_phase as declared, since a phase is agreed intent.",
   decision: "EE-371",
   run: runV02ToV03,
 };
