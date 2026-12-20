@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/naive/src/terms/upper-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "655e11a2d2fe13bf4d334576889a952d0754954e",
     "frozen": [
       "packages/naive/src/terms/upper-test.ts"
     ],
