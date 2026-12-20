@@ -8,10 +8,10 @@
     "kinds": [],
     "effect": [],
     "edge_cases": [
-      {"source": "EE-478", "case": "the canonical release pin daedalusVersion in daedalus.manifest.json moves to the tagged release 0.3.0", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
+      {"source": "EE-478", "case": "the canonical release pin daedalusVersion in daedalus.manifest.json moves to the tagged release 0.3.1", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
     ],
     "acceptance": [],
-    "skeleton": "64c8dd95186adac8eb6008941a5be1a00c91bd4c",
+    "skeleton": "5af631034a9b02e324389e43f499f5f78b9a982c",
     "frozen": [],
     "agreed_by": "EE-478"
   }
