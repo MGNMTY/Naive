@@ -1,31 +1,32 @@
-// Last-release-only CI (EE-359, EE-478): the canonical Daedalus release pin of every managed repository is
-// daedalusVersion in daedalus.manifest.json at the repository root. company/daedalus.json stays as Naive's legacy
-// alias until an upgrade pull request migrates it. A release is the tag daedalus-v<version of packages/daedalus>.
+// Last-release-only CI (EE-359): our repository pins a released build kit in company/daedalus.json, and CI runs the
+// kit at its tag, never the branch under test. A release is the tag daedalus-v<version of packages/daedalus>, cut by
+// .github/workflows/daedalus-release.yml on the first push to main that carries a version with no tag yet.
 import { Schema } from "effect";
 
-/** Canonical manifest pin path (EE-478). */
-export const MANIFEST_PIN = "daedalus.manifest.json";
-/** Legacy Naive alias pin path (EE-359, EE-478). */
+/** Our repository's pin. */
 export const PIN = "company/daedalus.json";
-
-const SemverPattern = /^\d+\.\d+\.\d+$/;
 
 export const Pin = Schema.Struct({
   about: Schema.String,
-  version: Schema.NullOr(Schema.String.check(Schema.isPattern(SemverPattern))),
+  version: Schema.NullOr(Schema.String.check(Schema.isPattern(/^\d+\.\d+\.\d+$/))),
 });
 export type Pin = typeof Pin.Type;
+
+/** The release tag of a kit version. Pure. */
+export function tagOf(version: string): string {
+  return `daedalus-v${version}`;
+}
+
+/** Canonical manifest pin path (EE-478). */
+export const MANIFEST_PIN = "daedalus.manifest.json";
+
+const SemverPattern = /^\d+\.\d+\.\d+$/;
 
 export type ResolvedPin = {
   readonly source: typeof MANIFEST_PIN | typeof PIN | "none";
   readonly version: string | null;
   readonly tag: string | null;
 };
-
-/** The release tag of a kit version. Pure. */
-export function tagOf(version: string): string {
-  return `daedalus-v${version}`;
-}
 
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 const validSemver = (v: unknown): v is string => typeof v === "string" && SemverPattern.test(v);
