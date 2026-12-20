@@ -63,7 +63,7 @@
       "packages/naive/src/engine/kinds/element-slot-test.ts",
       "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
     ],
-    "skeleton": "c6b983385176ef47730119af0f21ccc7d00edd0c",
+    "skeleton": "c73f7daf65bc0465ff1371a3bb1ef3d02b38ba47",
     "frozen": [
       "packages/naive/src/engine/kinds/element-slot-test.ts",
       "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
