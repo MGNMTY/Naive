@@ -3,28 +3,49 @@
   "realizes": [
     "B1"
   ],
-  "five_step": "2026-12-17-build-method",
+  "five_step": "2026-12-16-strategy-folder",
   "decisions": [
-    "EE-344"
+    "EE-344",
+    "EE-391"
   ],
   "spec": {
     "version": 1,
-    "kinds": [
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
       {
-        "kind": "box",
-        "model": "docs/master/models/box-upcasters",
-        "design_cfg": "Upcast-design.cfg",
-        "bug_cfgs": [
-          "Upcast-nocheck.cfg",
-          "Upcast-rewrite.cfg"
-        ]
+        "source": "EE-391",
+        "case": "each event type is versioned on write as a positive integer and legacy lines without a version default to v1",
+        "test": "packages/naive/src/platform/graph/upcasters-test.ts"
+      },
+      {
+        "source": "EE-391",
+        "case": "upcasters are registered strictly as pure v -> v + 1 steps; non-contiguous steps or duplicate (kind, from) registrations are refused",
+        "test": "packages/naive/src/platform/graph/upcasters-test.ts"
+      },
+      {
+        "source": "Upcast-nocheck.cfg",
+        "case": "a box release pin move is refused naming the event kind, written version and missing upcaster step whenever any uncovered timeline event lacks an unbroken chain to the target version",
+        "test": "packages/naive/src/platform/graph/upcasters-test.ts"
+      },
+      {
+        "source": "Upcast-rewrite.cfg",
+        "case": "moving a box release pin never rewrites prior timeline lines; old lines keep their original bytes and published checkpoints remain an exact prefix while reads upcast on the fly",
+        "test": "packages/naive/src/platform/graph/upcasters-test.ts"
+      },
+      {
+        "source": "EE-391",
+        "case": "explicit release pin moves cut an Ed25519-signed snapshot with a state image (cut_reason explicit-release-pin-move, no periodic snapshots) so older upcasters can retire after the snapshot",
+        "test": "packages/naive/src/platform/graph/upcasters-test.ts"
       }
     ],
-    "effect": [],
-    "edge_cases": [],
-    "acceptance": [],
-    "skeleton": "dde8aadede0455a9d4905820da122ecbffefb2cc",
-    "frozen": [],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BRenwrihj5TvYkmanKx7et"
+    "acceptance": [
+      "packages/naive/src/platform/graph/upcasters-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/platform/graph/upcasters-test.ts"
+    ],
+    "agreed_by": "EE-391"
   }
 }
