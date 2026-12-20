@@ -7861,6 +7861,10 @@
       "reason": "The release of the build kit our CI runs (EE-359), read by .github/workflows/daedalus-health.yml and decoded by packages/daedalus/src/testing/release.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/consumer-readiness/unused.json",
+      "reason": "The capabilities released with no consumer uses edge after N releases, a list that may only shrink, decoded by packages/daedalus/src/consumer-readiness/check.ts (EE-437 to EE-444); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/placement.json",
       "reason": "The modules that failed the placement check when it was built, a list that may only shrink, read by packages/daedalus/src/placement.ts (EE-354); repository tooling, not a record"
     },

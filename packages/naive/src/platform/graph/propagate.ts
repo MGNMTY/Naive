@@ -122,6 +122,12 @@ export const EDGE_RULES: Readonly<Record<EdgeKind, EdgeRule>> = {
     { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
     { when: { stage: ["absent", "gone"] }, cause: "orphaned", weight: "impaired" },
   ]),
+  // A consumer uses a published interface member or Daedalus capability pinned to its deterministic member hash
+  // (EE-379, EE-437). A deleted or retired target orphans the consumer; moving past the pin makes it stale.
+  uses: rule("uses", [
+    { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
+    { when: { stage: ["absent", "gone"] }, cause: "orphaned", weight: "impaired" },
+  ]),
 };
 
 const WEIGHTS: readonly Weight[] = ["note", "impaired", "down"];
