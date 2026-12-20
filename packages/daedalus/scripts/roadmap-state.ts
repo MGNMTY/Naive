@@ -35,6 +35,16 @@ import type { EdgeKind, Effective, Instant, NodeId } from "../../../packages/nai
 import { ClaimRefsGit, claimReport } from "./claims.ts";
 import { orderItems, readItemRank } from "./roadmap-rank.ts";
 import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import {
+  LIFECYCLE_EXIT_GATES,
+  LIFECYCLE_PHASE_LABELS,
+  LIFECYCLE_PHASES,
+  LifecyclePhase,
+  VerificationLevel,
+  lifecycleRank,
+  resolveVerificationLevel,
+  validateLifecycleFields,
+} from "../src/lifecycle-roadmap.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
@@ -80,7 +90,12 @@ export const Item = Schema.Struct({
   id: Schema.String,
   /** The product the item belongs to (EE-418); required once the plan names its products. */
   product: Schema.optionalKey(Schema.String),
+  /** Release or milestone bucket number; the word "phase" in reports refers only to lifecycle_phase. */
   phase: Schema.Number,
+  /** Declared system lifecycle phase (inception, elaboration, construction, transition; ISO/IEC/IEEE 15288). */
+  lifecycle_phase: Schema.optionalKey(LifecyclePhase),
+  /** Declared V-Model exit verification level (unit, integration, system_verification, acceptance_validation). */
+  verification_level: Schema.optionalKey(VerificationLevel),
   title: Schema.String,
   after: Schema.Array(Schema.String),
   /** Views the item finishes: each must reach done. */
@@ -158,6 +173,8 @@ export interface ItemState {
   readonly id: string;
   readonly product: string;
   readonly phase: number;
+  readonly lifecycle_phase?: LifecyclePhase;
+  readonly verification_level?: VerificationLevel;
   readonly title: string;
   readonly state: RoadmapState;
   readonly data: RoadmapData;
@@ -224,6 +241,7 @@ export function problems(r: Roadmap): string[] {
     else if (!products.has(productOf(i))) out.push(`${i.id} names unknown product ${productOf(i)}`);
     else if (!phases.has(phaseKey(productOf(i), i.phase))) out.push(`${i.id} is in unknown phase ${phaseKey(productOf(i), i.phase)}`);
     if (!wellFormedAgreement(i.agreed_by)) out.push(`${i.id} agreed_by ${JSON.stringify(i.agreed_by)} names no person's message or EE id`);
+    for (const err of validateLifecycleFields(i)) out.push(err);
     for (const a of i.after) {
       const before = byId.get(a);
       if (!before) out.push(`${i.id} comes after unknown item ${a}`);
@@ -277,7 +295,18 @@ export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> =
     const edges: Partial<Record<EdgeKind, Effective[]>> = { follows, requires: requiresOf(i, f) };
     const k = roadmapItemState((e) => edges[e] ?? []);
     const levels = Object.fromEntries(list(i.views).map((v) => [v, viewLevel(f.views.get(v))] as const));
-    const s: ItemState = { id, product: productOf(i), phase: i.phase, title: i.title, state: k.s, data: k.data, views: levels };
+    const verificationLevel = resolveVerificationLevel(i);
+    const s: ItemState = {
+      id,
+      product: productOf(i),
+      phase: i.phase,
+      ...(i.lifecycle_phase !== undefined ? { lifecycle_phase: i.lifecycle_phase } : {}),
+      ...(verificationLevel !== undefined ? { verification_level: verificationLevel } : {}),
+      title: i.title,
+      state: k.s,
+      data: k.data,
+      views: levels,
+    };
     done.set(id, s);
     return s;
   };
@@ -292,7 +321,7 @@ export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> =
 function intent(i: Item, before: ReadonlySet<string>): string {
   const sorted = (xs: readonly string[] | undefined) => [...list(xs)].sort();
   return JSON.stringify({
-    product: productOf(i), phase: i.phase, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
+    product: productOf(i), phase: i.phase, lifecycle_phase: i.lifecycle_phase ?? null, verification_level: i.verification_level ?? null, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
     decisions: sorted(i.decisions), milestone: i.milestone === true, standing: i.standing === true,
     waits_on: i.waits_on ? { person: i.waits_on.person, for: i.waits_on.for } : null,
     accepts: i.accepts ? { person: i.accepts.person, output: i.accepts.output } : null, scope: i.scope ?? null,
@@ -403,18 +432,64 @@ export function planChart(r: Roadmap, rank: ReadonlyMap<string, number> = new Ma
   ].join("\n");
 }
 
-/** What the script prints. */
+function renderItemLines(i: ItemState, indent: string): string[] {
+  if (i.state === "standing") return [`${indent}${i.id}: standing, never ends`];
+  const gateTag = i.verification_level ? ` [gate: ${i.verification_level}]` : "";
+  const out = [`${indent}${i.id}: ${i.state}${gateTag}${i.data.gate ? `, until ${i.data.gate}` : ""}`];
+  if (i.data.failing.length) out.push(`${indent}  ${i.data.failing.join(", ")}`);
+  const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);
+  if (i.state === "waiting" && own.length) out.push(`${indent}  its views: ${own.join(", ")}`);
+  return out;
+}
+
+/** What the script prints: Release/Milestone buckets organized by lifecycle phase and V-Model exit gate. */
 export function report(phases: readonly PhaseState[]): string[] {
   const out: string[] = [];
   for (const p of phases) {
-    out.push(`Phase ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
+    out.push(`Release ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
     for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence}), ${e.met_by ? `met by ${e.met_by}` : "unmet"}`);
-    for (const i of p.items) {
-      if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
-      out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""}`);
-      if (i.data.failing.length) out.push(`    ${i.data.failing.join(", ")}`);
-      const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);
-      if (i.state === "waiting" && own.length) out.push(`    its views: ${own.join(", ")}`);
+    const hasLifecycle = p.items.some((i) => i.lifecycle_phase !== undefined);
+    if (!hasLifecycle) {
+      for (const i of p.items) out.push(...renderItemLines(i, "  "));
+      continue;
+    }
+    for (const lp of LIFECYCLE_PHASES) {
+      const grouped = p.items.filter((i) => i.lifecycle_phase === lp);
+      if (grouped.length === 0) continue;
+      out.push(`  Lifecycle phase: ${LIFECYCLE_PHASE_LABELS[lp]} (exit gate: ${LIFECYCLE_EXIT_GATES[lp].verificationLevel})`);
+      for (const i of grouped) out.push(...renderItemLines(i, "    "));
+    }
+    const untagged = p.items.filter((i) => i.lifecycle_phase === undefined);
+    if (untagged.length > 0) {
+      out.push("  Lifecycle phase: Unassigned");
+      for (const i of untagged) out.push(...renderItemLines(i, "    "));
+    }
+  }
+  return out;
+}
+
+/** Critical-path view organized by Release/Milestone and canonical lifecycle phase (inception -> elaboration -> construction -> transition). Pure. */
+export function criticalPath(phases: readonly PhaseState[]): string[] {
+  const out: string[] = [];
+  for (const p of phases) {
+    const active = p.items.filter((i) => i.state !== "standing");
+    out.push(`Release ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
+    const sorted = [...active].sort((a, b) => lifecycleRank(a.lifecycle_phase) - lifecycleRank(b.lifecycle_phase));
+    for (const lp of LIFECYCLE_PHASES) {
+      const inPhase = sorted.filter((i) => i.lifecycle_phase === lp);
+      if (inPhase.length === 0) continue;
+      const gate = LIFECYCLE_EXIT_GATES[lp];
+      out.push(`  ${LIFECYCLE_PHASE_LABELS[lp]} [exit gate: ${gate.verificationLevel}]:`);
+      for (const i of inPhase) {
+        out.push(`    - ${i.id}: ${i.state} [gate: ${i.verification_level ?? gate.verificationLevel}]${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
+      }
+    }
+    const untagged = sorted.filter((i) => i.lifecycle_phase === undefined);
+    if (untagged.length > 0) {
+      out.push("  Unassigned:");
+      for (const i of untagged) {
+        out.push(`    - ${i.id}: ${i.state}${i.verification_level ? ` [gate: ${i.verification_level}]` : ""}${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
+      }
     }
   }
   return out;
@@ -574,6 +649,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     if (args.includes("--json")) console.log(JSON.stringify(phases, null, 2));
+    else if (args.includes("--critical-path")) for (const line of criticalPath(phases)) console.log(line);
     else for (const line of report(phases)) console.log(line);
     if (args.includes("--claims")) {
       console.log("Claims (refs/claims/* on GitHub)");
