@@ -1,0 +1,49 @@
+{
+  "id": "daedalus-ports",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-392",
+    "EE-423",
+    "EE-425",
+    "EE-428",
+    "EE-477",
+    "EE-478",
+    "EE-479"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-392",
+        "case": "Architecture graph query port answers nodes, edges, neighbors, dependencies, dependents, cycles, realizers, and decision-checks deterministically in JSON",
+        "test": "packages/daedalus/src/ports/driving-ports-test.ts"
+      },
+      {
+        "source": "EE-425",
+        "case": "MCP stdio driving port exposes only read-only agent tools from renderMcpTools, omits person writes by absence, and exchanges newline-delimited JSON-RPC frames over stdio",
+        "test": "packages/daedalus/src/ports/driving-ports-test.ts"
+      },
+      {
+        "source": "EE-428",
+        "case": "Local HTTP driving port binds loopback 127.0.0.1, serves SysML v2 precedent GET endpoints and OpenAPI 3.1.0 contract, and returns 405 Method Not Allowed on POST, PUT, PATCH, and DELETE",
+        "test": "packages/daedalus/src/ports/driving-ports-test.ts"
+      },
+      {
+        "source": "EE-477",
+        "case": "Full daedalus CLI wires plan, pin, rules list, check, inspect, query, contract, mcp, and serve with zero packages/naive imports",
+        "test": "packages/daedalus/src/ports/driving-ports-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/ports/driving-ports-test.ts"
+    ],
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM",
+    "skeleton": ""
+  }
+}
