@@ -23,11 +23,10 @@ const flagValue = (argv: readonly string[], flag: string): string | undefined =>
 
 const DaedalusCliLayer = Layer.provideMerge(
   DaedalusKitLive,
-  Layer.merge(NodeFs, Layer.provide(RealGitRepoPort, NodeProcessLive)),
+  Layer.merge(NodeFs, Layer.provide(RealGitRepoPort, Layer.merge(NodeFs, NodeProcessLive))),
 );
 
-export const runCli = (argv: readonly string[]) =>
-  Effect.gen(function* () {
+export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
     const json = argv.includes("--json");
     const rootArg = flagValue(argv, "--root");
     const root = resolve(rootArg ?? process.cwd());

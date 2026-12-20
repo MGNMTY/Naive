@@ -30,12 +30,11 @@ export type DaedalusKitShape = {
 
 export const DaedalusKit = Context.Service<"daedalus/Kit", DaedalusKitShape>("daedalus/Kit");
 
-const readJsonOptional = (path: string) =>
-  Effect.gen(function* () {
-    const fs = yield* VentureFs;
-    if (!(yield* fs.exists(path))) return null;
-    return yield* readJson(path).pipe(Effect.catch(() => Effect.succeed(null)));
-  });
+const readJsonOptional = Effect.fnUntraced(function* (path: string) {
+  const fs = yield* VentureFs;
+  if (!(yield* fs.exists(path))) return null;
+  return yield* readJson(path).pipe(Effect.catch(() => Effect.succeed(null)));
+});
 
 export const DaedalusKitLive: Layer.Layer<"daedalus/Kit", never, "naive/VentureFs" | "daedalus/GitRepoPort"> = Layer.effect(
   DaedalusKit,
@@ -67,22 +66,21 @@ export const DaedalusKitLive: Layer.Layer<"daedalus/Kit", never, "naive/VentureF
         Effect.withSpan("daedalus.kit.check.config-manifest", { attributes: { root } }),
       );
 
-    const inspectAt = (root: string, ref?: string): Effect.Effect<WorktreeInspectReport, CannotRun | Refused> => {
-      const inspectDir = (dir: string) =>
-        Effect.gen(function* () {
-          const head = yield* git.headCommit(dir);
-          const tracked = yield* git.listTrackedFiles(dir);
-          const pin = yield* readPinAt(dir);
-          const report = yield* checkManifestAt(dir);
-          return {
-            head,
-            trackedCount: tracked.length,
-            pin,
-            manifestOk: report.ok,
-            findingsCount: report.findings.length,
-          };
-        });
+    const inspectDir = Effect.fnUntraced(function* (dir: string) {
+      const head = yield* git.headCommit(dir);
+      const tracked = yield* git.listTrackedFiles(dir);
+      const pin = yield* readPinAt(dir);
+      const report = yield* checkManifestAt(dir);
+      return {
+        head,
+        trackedCount: tracked.length,
+        pin,
+        manifestOk: report.ok,
+        findingsCount: report.findings.length,
+      };
+    });
 
+    const inspectAt = (root: string, ref?: string): Effect.Effect<WorktreeInspectReport, CannotRun | Refused> => {
       const work = ref ? git.withWorktree(root, ref, inspectDir) : inspectDir(root);
       return work.pipe(Effect.withSpan("daedalus.kit.worktree.inspect", { attributes: { root, ref: ref ?? "HEAD" } }));
     };

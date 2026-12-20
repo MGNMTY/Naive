@@ -464,7 +464,8 @@ if (isMain) {
   const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : new URL("../../../..", import.meta.url).pathname;
   const asJson = argv.includes("--json");
 
-  void runCliEffect(NodeFs, 
+  void runCliEffect(
+  NodeFs,
     Effect.gen(function* () {
       const { findings } = yield* checkConfigManifest(root);
       if (asJson) {

@@ -1,10 +1,9 @@
 // Driven port for Git repository mechanics (EE-423, EE-477, EE-479).
-// Provides both a deterministic in-memory adapter for unit tests and a real git worktree adapter over NaiveProcess.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Provides both a deterministic in-memory adapter for unit tests and a real git worktree adapter over NaiveProcess and VentureFs.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
 import { CannotRun, type Refused } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
 import { NaiveProcess, runProcess } from "../../../effect-core/src/process.ts";
 
 export type GitRepoPortShape = {
@@ -52,17 +51,17 @@ export const MemoryGitRepoPort = (fixtures: Readonly<Record<string, MemoryGitFix
     },
   });
 
-/** Real git adapter backed by NaiveProcess from packages/effect-core. */
-export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "naive/NaiveProcess"> = Layer.effect(
+/** Real git adapter backed by NaiveProcess and VentureFs from packages/effect-core (zero direct node:fs calls). */
+export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "naive/NaiveProcess" | "naive/VentureFs"> = Layer.effect(
   GitRepoPort,
   Effect.gen(function* () {
     const proc = yield* NaiveProcess;
+    const fs = yield* VentureFs;
     const git = (repoRoot: string, args: readonly string[], feature: string) =>
       proc.run({ feature, command: "git", args, cwd: repoRoot });
 
     return {
-      headCommit: (repoRoot) =>
-        Effect.gen(function* () {
+      headCommit: Effect.fnUntraced(function* (repoRoot: string) {
           const res = yield* git(repoRoot, ["rev-parse", "HEAD"], "git headCommit");
           if (res.status !== 0) {
             return yield* Effect.fail(new CannotRun({ message: `git rev-parse HEAD failed in ${repoRoot}: ${res.stderr.trim()}` }));
@@ -70,8 +69,7 @@ export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "naive/
           return res.stdout.trim();
         }),
 
-      listTrackedFiles: (repoRoot) =>
-        Effect.gen(function* () {
+      listTrackedFiles: Effect.fnUntraced(function* (repoRoot: string) {
           const res = yield* git(repoRoot, ["ls-files"], "git listTrackedFiles");
           if (res.status !== 0) {
             return yield* Effect.fail(new CannotRun({ message: `git ls-files failed in ${repoRoot}: ${res.stderr.trim()}` }));
@@ -79,30 +77,32 @@ export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "naive/
           return res.stdout.split("\n").filter(Boolean);
         }),
 
-      showFileAtCommit: (repoRoot, commit, relPath) =>
-        Effect.gen(function* () {
+      showFileAtCommit: Effect.fnUntraced(function* (repoRoot: string, commit: string, relPath: string) {
           const res = yield* git(repoRoot, ["show", `${commit}:${relPath}`], "git showFileAtCommit");
           if (res.status !== 0) return null;
           return res.stdout;
         }),
 
-      withWorktree: (repoRoot, ref, use) =>
-        Effect.gen(function* () {
-          const baseTmp = mkdtempSync(join(tmpdir(), "daedalus-wt-"));
+      withWorktree: Effect.fnUntraced(function* <A, E, R>(repoRoot: string, ref: string, use: (worktreeDir: string) => Effect.Effect<A, E, R>) {
+          const baseTmp = yield* fs.makeTempDirectory("daedalus-wt-").pipe(
+            Effect.mapError((cause) => new CannotRun({ message: `cannot create temp dir for worktree: ${cause.message}`, cause })),
+          );
           const wtDir = join(baseTmp, "checkout");
-          const addRes = yield* git(repoRoot, ["worktree", "add", "--detach", wtDir, ref], "git worktree add");
-          if (addRes.status !== 0) {
-            rmSync(baseTmp, { recursive: true, force: true });
-            return yield* Effect.fail(new CannotRun({ message: `git worktree add failed for ${ref}: ${addRes.stderr.trim()}` }));
-          }
           const cleanup = Effect.gen(function* () {
             yield* Effect.ignore(git(repoRoot, ["worktree", "remove", "--force", wtDir], "git worktree remove"));
             yield* Effect.ignore(git(repoRoot, ["worktree", "prune"], "git worktree prune"));
-            yield* Effect.sync(() => {
-              rmSync(baseTmp, { recursive: true, force: true });
-            });
+            yield* Effect.ignore(fs.remove(baseTmp));
           });
-          return yield* Effect.ensuring(use(wtDir), cleanup);
+          return yield* Effect.ensuring(
+            Effect.gen(function* () {
+              const addRes = yield* git(repoRoot, ["worktree", "add", "--detach", wtDir, ref], "git worktree add");
+              if (addRes.status !== 0) {
+                return yield* Effect.fail(new CannotRun({ message: `git worktree add failed for ${ref}: ${addRes.stderr.trim()}` }));
+              }
+              return yield* use(wtDir);
+            }),
+            cleanup,
+          );
         }),
     };
   }),

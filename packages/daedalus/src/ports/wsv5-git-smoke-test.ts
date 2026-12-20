@@ -18,7 +18,7 @@ const cliPath = fileURLToPath(new URL("./cli.ts", import.meta.url));
 
 const LiveLayer = Layer.provideMerge(
   DaedalusKitLive,
-  Layer.merge(NodeFs, Layer.provide(RealGitRepoPort, NodeProcessLive)),
+  Layer.merge(NodeFs, Layer.provide(RealGitRepoPort, Layer.merge(NodeFs, NodeProcessLive))),
 );
 
 function git(cwd: string, args: readonly string[]): string {
