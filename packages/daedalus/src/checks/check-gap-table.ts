@@ -27,9 +27,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 

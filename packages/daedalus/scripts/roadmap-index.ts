@@ -8,8 +8,8 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
-import { NodeFs, VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
-import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 import { roadmapState, type Item, type PhaseState, type Roadmap } from "./roadmap-state.ts";
 
 export const INDEX = "docs/master/roadmap/README.md";

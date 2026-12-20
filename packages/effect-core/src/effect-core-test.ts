@@ -8,7 +8,7 @@ import { Effect, Layer, Tracer } from "effect";
 import { CannotRun, IoError, isNaiveError, NotFound } from "./errors.ts";
 import { MemoryFs, readJson, VentureFs, writeJson } from "./fs.ts";
 import { fakeProcess, NaiveProcess, ProcessFake, runProcess } from "./process.ts";
-import { describe, exitCode } from "./run.ts";
+import { describe, exitCode, runMain, runPromise } from "./run.ts";
 import { asKind, inSession, memoryTracer } from "./tracer.ts";
 
 test("packages/effect-core exposes canonical Context.Service keys", () => {
@@ -92,4 +92,11 @@ test("ProcessFake layer helper works with default script", async () => {
     Effect.provide(runProcess({ feature: "noop", command: "true" }), ProcessFake()),
   );
   assert.equal(res.status, 0);
+});
+
+test("runPromise and runMain execute Effects on default neutral core services", async () => {
+  const fromPromise = await runPromise(Effect.succeed(7));
+  assert.equal(fromPromise, 7);
+  const fromMain = await runMain(Effect.succeed("ok"));
+  assert.equal(fromMain, "ok");
 });

@@ -6,9 +6,9 @@
 import { Effect, Schema } from "effect";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../../naive/src/core/effect/process.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { runProcess } from "../../../effect-core/src/process.ts";
 import { argvOf, Case, CheckEntry, judge, readExit, readTlc, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 

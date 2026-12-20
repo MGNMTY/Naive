@@ -9,9 +9,9 @@
 // What it does not prove: that a file within budget says only what it must. A person reads that.
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 export const LIST = "packages/daedalus/src/checks/context-budgets.json";

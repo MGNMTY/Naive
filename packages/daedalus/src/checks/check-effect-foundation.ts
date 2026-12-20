@@ -35,9 +35,9 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import ts from "typescript";
-import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = "packages/daedalus/src/checks/effect-foundation.json";

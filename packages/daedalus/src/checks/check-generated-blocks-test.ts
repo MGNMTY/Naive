@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { MemoryFs, VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { MemoryFs, VentureFs } from "../../../effect-core/src/fs.ts";
 import { MANIFEST_PATH } from "./check-config-manifest.ts";
 import { checkGeneratedBlocks, renderBlock } from "./check-generated-blocks.ts";
 

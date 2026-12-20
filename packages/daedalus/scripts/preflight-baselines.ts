@@ -20,9 +20,9 @@
 // Test: node packages/daedalus/scripts/preflight-baselines-test.ts
 
 import { Effect } from "effect";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { runProcess } from "../../naive/src/core/effect/process.ts";
-import { runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }
@@ -58,6 +58,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/checks/view-sections-daedalus.json", "packages/daedalus/src/checks/check-view-sections.ts"),
   b("packages/daedalus/src/checks/view-links.json", "packages/daedalus/src/checks/check-view-interfaces.ts"),
   b("packages/daedalus/scripts/decisions-unsettled.json", "packages/daedalus/scripts/decisions-unsettled.ts", [{ paths: "docs/decisions/EE-*.json" }]),
+  b("packages/daedalus/scripts/daedalus-naive-boundary.json", "packages/daedalus/scripts/dependency-rules.ts"),
   b("packages/daedalus/scripts/dependency-rules.json", "packages/daedalus/scripts/dependency-rules.ts"),
   b("packages/daedalus/scripts/layer-rules.json", "packages/daedalus/scripts/layer-rules.ts"),
   b("packages/daedalus/scripts/stack-rules.json", "packages/daedalus/scripts/stack-rules.ts"),
