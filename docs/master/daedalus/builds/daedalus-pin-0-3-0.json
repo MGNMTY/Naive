@@ -11,7 +11,7 @@
       {"source": "EE-478", "case": "the canonical release pin daedalusVersion in daedalus.manifest.json moves to the tagged release 0.3.0", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
     ],
     "acceptance": [],
-    "skeleton": "SKELETON",
+    "skeleton": "64c8dd95186adac8eb6008941a5be1a00c91bd4c",
     "frozen": [],
     "agreed_by": "EE-478"
   }

@@ -28,7 +28,9 @@
     "daedalus-build-1-walking-skeleton",
     "daedalus-effect-core-migration",
     "daedalus-lifecycle-roadmap",
-    "daedalus-baseline-shards"
+    "daedalus-baseline-shards",
+    "daedalus-pin-0-3-0",
+    "daedalus-pin-0-3-0-legacy-alias"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
