@@ -7,64 +7,60 @@
   "five_step": "2026-12-15b",
   "decisions": [],
   "spec": {
-    "version": 1,
+    "version": 2,
     "kinds": [
       {
-        "kind": "workflow-run",
-        "model": "docs/master/models/run-lifecycle",
-        "design_cfg": "rv-design.cfg",
+        "kind": "version-pin",
+        "model": "docs/master/B1-levels-0-to-6/models/version-pin",
+        "design_cfg": "vp-design.cfg",
         "bug_cfgs": [
-          "rv-nopin.cfg"
+          "vp-nomigration.cfg",
+          "vp-noupcast.cfg",
+          "vp-noguard.cfg",
+          "vp-nocachekey.cfg"
         ]
       }
     ],
     "effect": [
       "repos/effect/packages/effect/src/Schema.ts",
       "repos/effect/packages/effect/src/Data.ts",
-      "repos/effect/packages/effect/src/workflow/Workflow.ts",
-      "repos/effect/packages/effect/src/workflow/DurableDeferred.ts",
-      "packages/naive/src/core/effect/durable.ts"
+      "repos/effect/packages/effect/src/Effect.ts"
     ],
     "edge_cases": [
       {
-        "source": "rv-nopin.cfg",
-        "case": "r1 waits on v1, v2 ships, r1 resumes: refused, stays waiting on v1",
-        "test": "packages/naive/src/engine/program/run-test.ts"
+        "source": "vp-design.cfg",
+        "case": "B1 7.1 end-to-end: budget schema v1 splits limit into amount and currency while Finance 9.2.1 run waits on founder; migration act appends v2 record, resumed v1 run write is door-migrated with basedOn preserved, retire v1 refused while live and allowed once ended",
+        "test": "packages/naive/src/engine/program/version-pin-test.ts"
       },
       {
-        "source": "rv-design.cfg",
-        "case": "one run on v1 and one started after v2 each run under their own pin",
-        "test": "packages/naive/src/engine/program/run-test.ts"
+        "source": "vp-nomigration.cfg",
+        "case": "breaking schema change without version bump or unbroken v -> v + 1 migration chain is refused by checkSchemaEvolution, checkSchemaCatalog, and publishSchemaVersion; non-breaking additive optional field passes without migration",
+        "test": "packages/naive/src/records/schema-migrations-test.ts"
       },
       {
-        "source": "B15 8.1 rule 4",
-        "case": "a person ends a stuck pinned run: abandon is never refused",
-        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+        "source": "vp-noupcast.cfg",
+        "case": "door migrates a v1 write from a pinned run to v2 before gating and storing, preserving basedOn so every stored record decodes under v2; writes from unloaded versions fail",
+        "test": "packages/naive/src/engine/program/version-pin-test.ts"
       },
       {
-        "source": "B15 8.1",
-        "case": "a rerun pins the latest version",
-        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+        "source": "vp-noguard.cfg",
+        "case": "retireVersion refuses unloading v1 with VersionInUse while any live run pins v1, and succeeds once all v1 runs end; retiring the current version is always refused",
+        "test": "packages/naive/src/engine/program/version-pin-test.ts"
       },
       {
-        "source": "B15 8.1",
-        "case": "a runner event under another version is refused",
-        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
-      },
-      {
-        "source": "rv-noguard.cfg",
-        "case": "retiring v1 while pinned: out of scope, needs D13 versioned deploys (not built)",
-        "test": "none"
+        "source": "vp-nocachekey.cfg",
+        "case": "derived cache keys include module code hash so unchanged code hits cache and changed derived-module code recomputes instead of serving stale v1 values",
+        "test": "packages/naive/src/engine/program/version-pin-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/engine/kinds/workflow-run-test.ts",
-      "packages/naive/src/engine/program/run-test.ts"
+      "packages/naive/src/engine/program/version-pin-test.ts",
+      "packages/naive/src/records/schema-migrations-test.ts"
     ],
-    "skeleton": "10bb2efd214f7a38f4a49d7ecf2afb3df5a1dd58",
+    "skeleton": "",
     "frozen": [
-      "packages/naive/src/engine/kinds/workflow-run-test.ts",
-      "packages/naive/src/engine/program/run-test.ts"
+      "packages/naive/src/engine/program/version-pin-test.ts",
+      "packages/naive/src/records/schema-migrations-test.ts"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5"
   }
