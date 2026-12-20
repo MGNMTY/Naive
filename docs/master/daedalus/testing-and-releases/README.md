@@ -22,7 +22,7 @@ A broken build tool silently defects everything built with it or stalls merges w
 
 - **Torian (founder and owner).** A silent tool defect must be caught before it ships or within one health cycle, and a new Daedalus rule must never turn Naive's main branch red without an explicit upgrade pull request.
 - **Builders and spec writers.** They need deterministic CI verdicts from a pinned release, clear reporting when a check falls back to the branch because the pin predates it, and shrink-only lists that never grow outside an upgrade pull request.
-- **Downstream repositories consuming Daedalus.** They need immutable semantic-versioned releases (`daedalus-v<version>`), a single pin file (`company/daedalus.json`), and eventually a published package plus release codemods so upgrades fix violations rather than only listing them.
+- **Downstream repositories consuming Daedalus.** They need immutable semantic-versioned releases (`daedalus-v<version>`), a single pin field (`daedalusVersion` in root `daedalus.manifest.json`, [EE-478](../../../decisions/EE-478.json)), and eventually a published package plus release codemods so upgrades fix violations rather than only listing them.
 
 ## Context
 
@@ -32,7 +32,7 @@ This view realizes [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) process 6.2.2 (I
 flowchart LR
   dev["Developer or agent PR"]
   ci["Per-PR CI (test.yml)"]
-  pin["Repository pin (company/daedalus.json)"]
+  pin["Repository pin (daedalusVersion in daedalus.manifest.json)"]
   tag["Released kit tag (daedalus-vX.Y.Z)"]
   corpus["Canary corpus (known-good + known-bad)"]
   health["Scheduled health run (nightly / every 20 merges)"]
@@ -46,7 +46,7 @@ flowchart LR
   health -- "opens / comments / closes" --> issues
 ```
 
-Inside this view: the canary corpus, the scheduled health run, release tagging (`daedalus-v<version>`), the consumer pin (`company/daedalus.json`), last-release-only per-PR execution with `kit.ts` fallback reporting, the three inheritance rules ([EE-371](../../../decisions/EE-371.json)), the planned published package and release codemods/migrations, and the whole-system verification items in [whole-system verification](../whole-system-verification/record.md), which this view owns ([EE-474](../../../decisions/EE-474.json)).
+Inside this view: the canary corpus, the scheduled health run, release tagging (`daedalus-v<version>`), the consumer pin (`daedalusVersion` in root `daedalus.manifest.json`, with `company/daedalus.json` as Naive's legacy alias), last-release-only per-PR execution with `kit.ts` fallback reporting, the three inheritance rules ([EE-371](../../../decisions/EE-371.json)), the planned published package and release codemods/migrations, and the whole-system verification items in [whole-system verification](../whole-system-verification/record.md), which this view owns ([EE-474](../../../decisions/EE-474.json)).
 
 Outside this view: individual architecture rules and checks ([rule registry](../rule-registry/README.md)), capability maturity rungs ([consumer readiness](../consumer-readiness/README.md)), and the six-stage build method workflow ([build method as a program](../build-method-program/README.md)).
 
@@ -64,7 +64,7 @@ Ensure every Daedalus check is continuously proved to fire on bad inputs and pas
 | Run the scheduled health run | `main` at pinned release tag, nightly or every 20 merges | GitHub issue plan (open, comment or close) | a check counts as sound only when it passes on `main` and fails on its seeded bad input printing its finding; crashes without the finding count as unhealthy |
 | Cut a Daedalus release | push to `main` carrying a new semver in `packages/daedalus/package.json` | immutable git tag `daedalus-v<version>` | cut once per version when no tag exists yet ([SemVer](ref:semver)) |
 | Select kit provenance per check | pinned release version, check id | `release` or `branch` with reason | runs from the pinned tag worktree when the pin is at or above the check's `since` version; otherwise runs from the branch and logs why |
-| Enforce inheritance on upgrades | PR diff, pin change, shrink-only lists | pass or refusal | only a PR that bumps `company/daedalus.json` may add entries to a shrink-only list; every other PR may only shrink it ([EE-371](../../../decisions/EE-371.json)) |
+| Enforce inheritance on upgrades | PR diff, pin change, shrink-only lists | pass or refusal | only a PR that bumps the Daedalus pin (`daedalusVersion`, or `company/daedalus.json` while Naive's legacy alias stands) may add entries to a shrink-only list; every other PR may only shrink it ([EE-371](../../../decisions/EE-371.json)) |
 | Publish package and release codemods | release tag, migration scripts | published package and codemod runner | not built (roadmap item `daedalus-release-migrations` and EE-368 point 3) |
 | Run the pre-build whole-system verification | the Daedalus views at one `main` commit | findings list and one verdict, pass or blocked, naming the commit and the checked views | items WSV-1 to WSV-4 of [whole-system verification](../whole-system-verification/record.md); blocking classes and order per [EE-477](../../../decisions/EE-477.json); the verdict is the entry condition on `build` for feature builds ([EE-475](../../../decisions/EE-475.json)) |
 
@@ -75,7 +75,7 @@ Ensure every Daedalus check is continuously proved to fire on bad inputs and pas
 | Run canary corpus and per-PR checks | CI system or any developer/agent locally | read-only verification; cannot waive a failing check |
 | Open, comment on or close a health-run issue | `daedalus-health.yml` automation | strictly one open issue per unhealthy check (`OneIssue`) |
 | Cut a release tag (`daedalus-v<version>`) | `daedalus-release.yml` on `main` push | triggered only by a merged version bump in `packages/daedalus/package.json` |
-| Bump `company/daedalus.json` and add new-rule violations to shrink-only lists | upgrade PR reviewed and merged through the merge queue | only an upgrade PR may grow a shrink-only list (`OnlyUpgradeGrowsList`) |
+| Bump the Daedalus pin (`daedalusVersion`, or `company/daedalus.json` while Naive's legacy alias stands) and add new-rule violations to shrink-only lists | upgrade PR reviewed and merged through the merge queue | only an upgrade PR may grow a shrink-only list (`OnlyUpgradeGrowsList`) |
 | Publish external package or run a destructive release migration | person-approved release workflow | not built |
 
 ### Behavior
@@ -89,7 +89,7 @@ Two statecharts govern this view:
 
 | Artifact | Path or identity | Role |
 |---|---|---|
-| Consumer pin | `company/daedalus.json` | Holds `{ about, version }` pinning the repository to a released Daedalus version |
+| Consumer pin | `daedalusVersion` in root `daedalus.manifest.json` ([EE-478](../../../decisions/EE-478.json)) | Pins the repository to a released Daedalus version. [`company/daedalus.json`](../../../../company/daedalus.json), holding `{ about, version }`, is Naive's legacy alias until an upgrade pull request migrates it |
 | Release tag | `git tag daedalus-v<major>.<minor>.<patch>` | Immutable snapshot of the released build kit |
 | Canary corpus | `packages/daedalus/corpus/checks.json` and `corpus/cases/*.json` | Known-good, known-bad and TLA+ model cases exercising every Daedalus check |
 | Health issue plan | derived per run in `health.ts` | Maps each check's status and open GitHub issues to `open`, `comment`, `close` or `noop` |
@@ -254,6 +254,7 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #988.
 
 | [EE-474](../../../decisions/EE-474.json) | Whole-system verification items are `verify` edges to sets of views, stored once in `whole-system-verification/`, which this view owns | `needs-judgment` |
+| [EE-478](../../../decisions/EE-478.json) | The canonical release pin is `daedalusVersion` in root `daedalus.manifest.json`; `company/daedalus.json` is Naive's legacy alias until an upgrade pull request migrates it | `needs-judgment` until the `daedalusVersion` field and its reader are built |
 | [EE-477](../../../decisions/EE-477.json) | Blocking finding classes, person-only known-risk acceptance, and the order spec-level gate, Build #1, feature Build #2 | `needs-judgment` |
 
 ## Gap table

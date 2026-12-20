@@ -96,6 +96,8 @@ The canonical manifest holds only slow-changing identity and top-level structure
 
 The canonical manifest lives at [daedalus.manifest.json](../../../../daedalus.manifest.json) at the repo root ([EE-471](../../../decisions/EE-471.json)), not under `company/`, because `company/` is Naive's own company folder and not every Daedalus-managed repository has it. It is validated by [check-config-manifest.ts](../../../../packages/daedalus/src/checks/check-config-manifest.ts).
 
+**The release pin ([EE-478](../../../decisions/EE-478.json)).** The canonical Daedalus release pin of every Daedalus-managed repository is the `daedalusVersion` field of that root manifest. [`company/daedalus.json`](../../../../company/daedalus.json) is Naive's legacy alias of the pin: it stays where it is, and `release.ts`, `kit.ts` and CI keep reading it, until an upgrade pull request migrates Naive's pin into the root manifest. The `daedalusVersion` field, the readers that prefer it, and the migration are `not built`.
+
 Live generated package inventory (derived from `daedalus.manifest.json` by `check-generated-blocks.ts`):
 
 <!-- generated:repo-packages start -->
@@ -220,6 +222,7 @@ Measured against [ISO/IEC 25010](ref:iso-iec-25010):
 | [EE-466](../../../decisions/EE-466.json) | Element variability lives under Structure inside White box | `needs-judgment` until built |
 | [EE-471](../../../decisions/EE-471.json) | The canonical repository manifest is `daedalus.manifest.json` at the repo root, not under `company/` | `packages/daedalus/src/checks/check-config-manifest.ts` |
 | [EE-472](../../../decisions/EE-472.json) | Generated inventory blocks are delimited by `<!-- generated:<block-id> start -->` and `<!-- generated:<block-id> end -->` | `packages/daedalus/src/checks/check-generated-blocks.ts` |
+| [EE-478](../../../decisions/EE-478.json) | The canonical release pin is `daedalusVersion` in root `daedalus.manifest.json`; `company/daedalus.json` is Naive's legacy alias until an upgrade pull request migrates it | `needs-judgment` until the `daedalusVersion` field and its reader are built |
 | [EE-473](../../../decisions/EE-473.json) | The enabling build fixes every existing broken path in newly scanned operational docs, with zero new waiver lists | `packages/daedalus/src/checks/check-docs-claims.ts` |
 
 Torian's four approved design decisions (2026-12-19): (1) dedicated `Configuration management` view homing 15288 clause 6.3.5 and referenced by `The architecture standard`; (2) canonical manifest covers slow-changing identity and top-level structure only while high-churn per-PR files stay decentralized; (3) core rule "Generate the inventory, assert the prose"; (4) hard CI checks with no new waiver lists covering `package.json`/`plugin.json`, all nine roots, and operational docs. Torian approved this view's three remaining recommendations on pull request #1076 on 2026-12-19, changing the manifest path to `daedalus.manifest.json` at the repo root, recorded as [EE-471](../../../decisions/EE-471.json) to [EE-473](../../../decisions/EE-473.json). No open question remains in this view.

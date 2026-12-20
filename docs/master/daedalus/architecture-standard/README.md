@@ -55,7 +55,7 @@ The standard sits at the center of the Daedalus partition; its neighbours are li
 
 | Aspect | Provided face | Required face |
 |---|---|---|
-| **Purpose** | One general metamodel and one 13-section view shape that any repository pinning Daedalus can enforce | The consumer repository's pin in `company/daedalus.json` and a person's approval for any standard change or baseline reset |
+| **Purpose** | One general metamodel and one 13-section view shape that any repository pinning Daedalus can enforce | The consumer's `daedalusVersion` pin (EE-478) and a person's approval for any standard change or baseline reset |
 | **Function** | The 8-part architecture description structure, the 3 sides of a view, the 13-section layout, the 8-aspect black-box and white-box rule, the white-box binding rule, the general definitions of effects and quality, and the check suite enforcing them | The 8 aspect definitions from [aspects and the vendor registry](../aspects-and-registry/README.md), the interface contract shape from [interfaces](../interfaces/README.md), and the standards catalog from [standards coverage](../standards-coverage/README.md) |
 | **Authority** | Every standard amendment and every baseline reset requires a signed decision by a person (such as [EE-406](../../../decisions/EE-406.json) and [EE-410](../../../decisions/EE-410.json)) | A person's recorded decision in a decision record under `docs/decisions/` before any check relaxes or resets a shrink-only baseline |
 | **Behavior** | A view moves through four derived states: `designed`, `verified`, `realized`, and `done` ([EE-405](../../../decisions/EE-405.json)), and each configuration item has at most one authoritative source | Git commit history, check results, and verification evidence on main from which view state is derived |
@@ -198,7 +198,7 @@ Five checks belong to Daedalus, all under `packages/daedalus/src/checks/`: [`che
 
 1. A person approves a decision (for example, [EE-406](../../../decisions/EE-406.json) or [EE-410](../../../decisions/EE-410.json)) changing the section list, aspect list, or binding rule.
 2. A dedicated build pull request updates `check-view-sections.ts` and resets its baseline in the same change.
-3. Consumers adopt the new standard when they bump their pin in `company/daedalus.json`.
+3. Consumers adopt the new standard when they bump their `daedalusVersion` pin (EE-478).
 
 ### Failure scenario: unbound white-box row or dropped section
 

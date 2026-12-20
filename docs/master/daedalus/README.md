@@ -123,4 +123,4 @@ It starts advisory. A person sets the thresholds, and only then does it become a
 
 **Named first consumer** and **readiness counts only real use**, agreed by Torian on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA), are designed in their own view, [named first consumer, and readiness from real use](consumer-readiness/README.md), with their two models and the eight decisions that settle them ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)). Neither is built.
 
-Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every pull request and in the nightly health run (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368).
+Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every pull request and in the nightly health run (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368), Naive's legacy alias of the canonical pin, `daedalusVersion` in root `daedalus.manifest.json` (EE-478).
