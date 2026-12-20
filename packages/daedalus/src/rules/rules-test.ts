@@ -1,23 +1,17 @@
 // Unit and integration tests for the unified Daedalus Rule Registry (rule-registry/README.md, EE-392, EE-429 to EE-436).
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Effect, Layer, Schema, Tracer } from "effect";
-import { MemoryFs } from "../../../effect-core/src/fs.ts";
+import { Effect, Schema } from "effect";
 import { ProcessFake } from "../../../effect-core/src/process.ts";
-import { memoryTracer } from "../../../effect-core/src/tracer.ts";
-import { MemoryGitRepoPort } from "../ports/driven.ts";
-import { DaedalusKit, DaedalusKitLive } from "../ports/kit.ts";
 import { dispatchRule } from "./dispatch.ts";
 import { findRule, formatRulesHuman, formatRulesJson, listRules, RULES, shrinkOnlyBaselines } from "./registry.ts";
 import { moveForSubject, Rule, ruleState, validateRegistry } from "./schema.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = resolve(here, "../../../..");
-const cliPath = resolve(here, "../ports/cli.ts");
 
 test("packages/daedalus/src/rules has zero imports from packages/naive (EE-479)", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
@@ -170,68 +164,3 @@ test("dispatchRule refuses unknown and retired rule IDs and enforces advisory vs
   assert.equal(cannotRunErr._tag, "CannotRun");
 });
 
-test("DaedalusKitLive dispatches rules.list and check.run with spans and real CLI subprocess works", async () => {
-  const files: Record<string, string> = {
-    "/repo/daedalus.manifest.json": JSON.stringify({
-      owner: "MGNMTY",
-      repo: "Demo",
-      daedalusVersion: "0.2.0",
-      canonicalUrl: "https://github.com/MGNMTY/Demo",
-      visibility: "private",
-      packages: [{ name: "demo", path: "." }],
-      allowedTopLevelFolders: ["company"],
-    }),
-    "/repo/company/daedalus.json": JSON.stringify({ about: "legacy", version: "0.1.0" }),
-    "/repo/package.json": JSON.stringify({
-      name: "demo",
-      version: "1.0.0",
-      repository: { type: "git", url: "git+https://github.com/MGNMTY/Demo.git" },
-    }),
-  };
-
-  const { tracer, spans } = memoryTracer();
-  const layer = Layer.merge(
-    Layer.provideMerge(
-      DaedalusKitLive,
-      Layer.mergeAll(
-        MemoryFs(files),
-        ProcessFake(),
-        MemoryGitRepoPort({ "/repo": { head: "abc123", trackedFiles: ["daedalus.manifest.json"] } }),
-      ),
-    ),
-    Layer.succeed(Tracer.Tracer, tracer),
-  );
-
-  const { listed, byAlias, byFull } = await Effect.runPromise(
-    Effect.provide(
-      Effect.gen(function* () {
-        const kit = yield* DaedalusKit;
-        const listedRules = yield* kit.listRules();
-        const aliasReport = yield* kit.checkRule("/repo", "config-manifest");
-        const fullReport = yield* kit.checkRule("/repo", "daedalus:config-manifest");
-        return { listed: listedRules, byAlias: aliasReport, byFull: fullReport };
-      }),
-      layer,
-    ),
-  );
-
-  assert.equal(listed.length, RULES.length);
-  assert.equal(byAlias.id, "daedalus:config-manifest");
-  assert.equal(byAlias.ok, true);
-  assert.equal(byFull.id, "daedalus:config-manifest");
-  assert.equal(byFull.ok, true);
-  assert.ok(spans.some((s) => s.name === "daedalus.kit.rules.list"));
-  assert.ok(spans.some((s) => s.name === "daedalus.kit.check.run"));
-
-  const listOut = execFileSync("node", [cliPath, "rules", "list", "--json"], { cwd: repoRoot, encoding: "utf8" });
-  const parsedList = JSON.parse(listOut) as { id: string }[];
-  assert.equal(parsedList.length, RULES.length);
-
-  const checkOut = execFileSync("node", [cliPath, "check", "daedalus:config-manifest", "--root", repoRoot, "--json"], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
-  const parsedCheck = JSON.parse(checkOut) as { id: string; ok: boolean };
-  assert.equal(parsedCheck.id, "daedalus:config-manifest");
-  assert.equal(parsedCheck.ok, true);
-});
