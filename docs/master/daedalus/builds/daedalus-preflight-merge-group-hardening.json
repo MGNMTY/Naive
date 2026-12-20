@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-merge-queue-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "bdcd16408c064e5298254f3057aa78836cd7c11a",
     "frozen": [
       "packages/daedalus/scripts/preflight-merge-queue-test.ts"
     ],
