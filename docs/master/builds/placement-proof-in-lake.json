@@ -1,0 +1,33 @@
+{
+  "id": "placement-proof-in-lake",
+  "realizes": [
+    "B3"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B3",
+        "case": "the proof of T8 is one file in Naive's Lean library, imported by the library's root, so lake build checks it; no copy stays in the docs folder",
+        "test": "packages/daedalus/src/checks/placement-lean-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "the file states the seven lowest-common-ancestor theorems, that adding writers only moves the owner up, and that the owner raised to the process group still contains every writer and is never lower; none is admitted and no axiom is added",
+        "test": "packages/daedalus/src/checks/placement-lean-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/placement-lean-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/checks/placement-lean-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8C9WcdGM8eoyoiWyiZmAsme"
+  }
+}
