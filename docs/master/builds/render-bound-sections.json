@@ -1,0 +1,57 @@
+{
+  "id": "render-bound-sections",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-218",
+    "EE-282",
+    "EE-300"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B9",
+        "case": "each of the 17 sections that named a record and no field shows its record's own words, cited at the record and the field, and is not on the list of what is still to prepare",
+        "test": "packages/naive/src/interfaces/render-sections-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "with the record missing, or there and holding nothing for the section, a required section is on the list and an optional one is left out",
+        "test": "packages/naive/src/interfaces/render-sections-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "the fields these sections now read are withheld from an audience below their level, as every other bound value is",
+        "test": "packages/naive/src/interfaces/render-sections-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "the catalog check refuses a bound section that names no field (DK-1), and a section that still names none says it waits on its record, on the list too",
+        "test": "packages/naive/src/interfaces/render-sections-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "a * that stands for a folder reads the named file in each folder, and no draft folder, deeper file or folder without the file; a * that stands for a file reads as it did",
+        "test": "packages/naive/src/interfaces/render-sections-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "the competitive analysis and the business folder's page of it show a row for each competitor with signals, on the shipped example too",
+        "test": "packages/naive/src/interfaces/render-sections-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/render-sections-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/render-sections-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}

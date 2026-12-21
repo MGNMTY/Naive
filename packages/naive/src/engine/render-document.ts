@@ -100,8 +100,15 @@ const styleLine = (style: DocumentCatalog["kinds"][number]["style"]): string => 
   return [...fields].map(([id, f]) => `${venturePaths(records.find((r) => r.id === id))[0] ?? id} (${f.join(", ")})`).join("; ");
 };
 
-/** Every record a section's `from` reads: one for a plain path, all of them for a path with *, which folder the
- *  resolver (document-sources.ts) decides for each name the folder holds. */
+/** The logical paths of the records a `from` with a * reads in one business, in name order. */
+export const pathsOf = Effect.fnUntraced(function* (venture: string, from: string) {
+  const fs = yield* VentureFs;
+  const folder = dir(from);
+  const names = yield* fs.list(ventureFile(venture, folder));
+  return readsOf(from, names.map((n) => `${folder}/${n}`));
+});
+
+/** Every record a section's `from` reads: one for a plain path, all of them for a path with *. */
 const readSection = Effect.fnUntraced(function* (venture: string, from: string) {
   const fs = yield* VentureFs;
   if (!from.includes("*")) {
@@ -110,10 +117,8 @@ const readSection = Effect.fnUntraced(function* (venture: string, from: string) 
     // A prose record, such as a document's own passages (EE-282), is read as its text.
     return [{ path: from, body: from.endsWith(".md") ? yield* fs.readText(file) : yield* readJson(file) }];
   }
-  const folder = dir(from);
-  const names = yield* fs.list(ventureFile(venture, folder));
   const out: { path: string; body: unknown }[] = [];
-  for (const path of readsOf(from, names.map((n) => `${folder}/${n}`))) out.push({ path, body: yield* readJson(ventureFile(venture, path)) });
+  for (const path of yield* pathsOf(venture, from)) out.push({ path, body: yield* readJson(ventureFile(venture, path)) });
   return out;
 });
 

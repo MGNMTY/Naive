@@ -39,7 +39,8 @@
     "catch-up-model-cases",
     "branch-sweep",
     "tool-lock-model-cases",
-    "b1-timeline-upcasters"
+    "b1-timeline-upcasters",
+    "render-bound-sections"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
