@@ -13,7 +13,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no (except built E1/E5/E7/E8 failure-mode fixes in Strategy 1.1.1) |
 | Implemented | partly: EE-345 failure-mode fixes in [p1-1-1.ts](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts) and [sources.ts](../../../packages/naive/src/engine/program/sources.ts); plan types, verb catalog and funds check are unbuilt |
 | Fold pass | new 2026-12-16; 13-section spec 2026-12-19 |
-| Sources | Fold thread, 2026-12-15 22:06Z to 2026-12-16 01:39Z; EE-095, EE-345 |
+| Sources | Fold thread, 2026-12-15 22:06Z to 2026-12-16 01:39Z; draft `naive-design/master-design-restructure/plans/PLANS_VERBS_CONNECTORS_DRAFT.md` in the project files; EE-095, EE-345 |
 | Serves | FD1 (one graph), FD3 (signed acts, one door), FD6 (decisions), FD8 (code decides, models answer) |
 
 ## 1. Stakeholders and concerns
@@ -27,15 +27,23 @@ Up: [the master design](../README.md)
 
 ## 2. Context
 
-This view covers four things: what a plan is (and where a roadmap fits among plans); the verb catalog and frame rules; how levels narrow verbs and declare effects and failure modes; and how elements discover requirements without knowing the graph.
+This view covers four things:
+
+- what a plan is, and where a roadmap fits among plans;
+- the verb catalog: what each kind of verb needs;
+- how levels make verbs narrower, and what every element declares about its effects and failures;
+- how an element learns what it needs without knowing the graph.
+
+It is metamodel prose only. Nothing here is encoded or built.
 
 ### Plan is a superset; roadmap is one class
 
 A plan is a stored statement of intended or expected future action over time. Under the superset rule of [B5](../B5-needs-amendments-and-the-membership-test/README.md), Plan is never written directly. Each class has its own writer, and Plan as a whole is a derived union owned by the venture (level 0).
 
-Two fields separate plan classes:
-- **Schedules:** what moves over time (changes, money, people, materials, assets).
-- **Stance:** either a **commitment** (we intend this, and a person commits it, e.g. PCF 9.1.2.2 budgets) or an **expectation** (we think this will happen, computed from stored assumptions, nobody commits it, e.g. PCF 9.1.2.4 financial forecasts). PCF 9.1.2.5 variance analysis compares the two.
+Two fields separate the classes:
+
+- **Schedules**: what moves over time, such as changes, money, people, materials or assets.
+- **Stance**: either a commitment (we intend this, and a person commits it) or an expectation (we think this will happen; it is computed from stored assumptions and nobody commits it).
 
 The PCF draws the stance line itself:
 
@@ -45,9 +53,31 @@ The PCF draws the stance line itself:
 
 So a financial projection is a forecast, a sibling of the budget, and not a roadmap.
 
-A **roadmap** is the commitment class that schedules changes to what the business is or offers: horizons (dated or now/next/later), themes or goals, firmness per item (committed, planned, exploring), and links across market need, product and technology (Phaal). A roadmap places items without owning them; its owners follow [B7](../B7-ownership-and-master-records/README.md) lowest common ancestor: Strategic (1.3.3, 1.3.7 -> 1.3), Product (2.1.1.3, 2.1.1.5, 2.1.1.6 -> 2.1), Customer experience (1.2.8.4 -> 1.2), IT transformation (8.1.4.9 -> 8.1).
+A **roadmap** is the commitment class that schedules changes to what the business is or offers. Its shape:
 
-Every plan class has three parts: **stored** (versions or assumptions), **computed** (item states, variance, forecast figures; [D12](../D12-roadmap-state/README.md) `roadmap-item` is Naive's own computed part), and **compiled** (key document per audience, [B9](../B9-documents-and-snapshots/README.md)). Agreed 2026-12-15 22:24Z to 2026-12-16 00:27Z (message cmsg_01TRojivaFzywKqAKrsycdv8TKZiN3KAz4kzCVswKrg6ne).
+- horizons, either dated or now, next and later;
+- themes or goals for each horizon;
+- a firmness for each item: committed, planned or exploring;
+- links between layers: market need, then product, then technology (Phaal's technology roadmapping).
+
+A roadmap places items but does not own them: initiatives, projects and features stay their own records. Its owners follow from the ownership rule ([B7](../B7-ownership-and-master-records/README.md)), which takes the lowest common ancestor of the writers:
+
+| Roadmap | Writers (PCF) | Owner |
+|---|---|---|
+| Strategic | 1.3.3, 1.3.7 | 1.3 |
+| Product | 2.1.1.3, 2.1.1.5, 2.1.1.6 | 2.1 |
+| Customer experience | 1.2.8.4 | 1.2 |
+| IT transformation | 8.1.4.9 | 8.1 |
+
+Every plan class has three parts:
+
+- **Stored**: its versions (for a commitment) or its assumptions (for an expectation).
+- **Computed**: each item's state, variance against actuals, and a forecast's figures.
+- **Compiled**: the key document for each audience ([B9](../B9-documents-and-snapshots/README.md)).
+
+The `roadmap-item` kind of [D12](../D12-roadmap-state/README.md) is the computed part for Naive's own build roadmap.
+
+Agreed 2026-12-15 22:24Z to 2026-12-16 00:27Z (message cmsg_01TRojivaFzywKqAKrsycdv8TKZiN3KAz4kzCVswKrg6ne).
 
 ## 3. Black box
 
@@ -59,7 +89,7 @@ Every plan class has three parts: **stored** (versions or assumptions), **comput
 | Behavior | Committed plan version lifecycle: draft -> proposed -> committed -> superseded (plus withdrawn), with at most one version in force (`OneInForce`) and no dangling placed items (`NoDanglingItems`). Commitment guards are acyclic; proposal loops are bounded by policy rounds; computations are acyclic or bounded solvers. |
 | Structure | Plan classes (stored versions/assumptions, computed state/variance, compiled documents), verb-frame catalog rows on the Naive platform, element Effect declarations (Success, Failures, Requirements), and encumbrance allocations per budget line. |
 | Derivation | Funded state is derived on every read from live balance facts (cash fetched from bank + policy inflows - committed spend), never stored (`NoUncoveredStart`). Balance origin sets grade: bank-fetched is "original", person-stated is "funded (stated)", harness-claimed never counts. Plan as a whole is a derived union of its classes. |
-| Effects | Door-admitted signed acts commit plan versions, serialize allocations on a budget line, and raise typed `B8:request` nodes for missing inputs (`RecordMissing`), obligations (E5), infringements (E7), and plan amendments. Cited URLs are fetched and SHA-256 hashed on read (E8). |
+| Effects | Door-admitted signed acts commit plan versions, serialize allocations on a budget line, and raise typed `B8:request` nodes for missing inputs (`RecordMissing`), obligations (E5) and infringements (E7); a request to amend a committed plan when an item is retired is a proposed rule, not decided. Cited URLs are fetched and SHA-256 hashed on read (E8). |
 | Observation | Plan versions record input versions for staleness ([B15](../B15-programs/README.md)); variance against actuals triggers replanning; source hashes record `sha256`, `fetched` and `changed` status; losing competing items keep their recorded decision reason; lower-graded outcomes (none-found, stated balance, missing optional inputs, rescoped projects) carry explicit grades. |
 
 ## 4. White box
@@ -75,9 +105,9 @@ Every plan class has three parts: **stored** (versions or assumptions), **comput
 | Effects | Obligation and infringement requests emit B8:request records in [p1-1-1.ts](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts); bank balance fetches route through outside connectors ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md), A5:extension-install); compensation has no helper in vendored Effect workflow (binding: none: custom undo or upstream contribution needed). |
 | Observation | Source citation hashes (`sha256`, `fetched`, `changed`) are written by [sources.ts](../../../packages/naive/src/engine/program/sources.ts); plan-level variance and decision ranking telemetry bind to B6:decision ([B6](../B6-decisions/README.md)) and B15:workflow-run ([B15](../B15-programs/README.md)). |
 
-### Verb catalog, narrowing and effects
+### The verb catalog
 
-Each element has a content verb and a generic verb (MIT Process Handbook: create, modify, preserve, destroy, combine, separate, decide, manage). Each verb class gets a catalog row on the Naive platform (keyed on output class as well as verb word):
+Each element has a content verb and a generic verb (MIT Process Handbook: create, modify, preserve, destroy, combine, separate, decide, manage). Today [B4](../B4-output-types-and-derivation/README.md) maps a verb's class to an output type. Here, each verb class gets a catalog row:
 
 | Part | Meaning |
 |---|---|
@@ -87,30 +117,68 @@ Each element has a content verb and a generic verb (MIT Process Handbook: create
 | Mechanisms allowed | code, worker, person, or an outside system through a connector |
 | Person step | whether a person must decide, commit or approve |
 
-The element declares its full [IDEF0](ref:idef0) ICOM contract ([B2](../B2-the-element-contract-icom/README.md)).
+The catalog is defined once, on the Naive platform. The element that uses a verb declares its full contract (ICOM, [B2](../B2-the-element-contract-icom/README.md)):
+
+- inputs by record type;
+- controls;
+- mechanisms and instruments;
+- outputs: one class (never a superset), in its target state.
+
+The catalog keys on the output class as well as the verb's word, because the word alone misleads ("Develop sales forecast" is planning).
 
 A check compares each element with its verb class's row. Every expected instrument the element does not declare is a finding: either a gap Naive should fill itself, or a connector to offer ([A5](../A5-sdks-and-variation-points/README.md), [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)). The check is not built.
 
-Plan pairs with monitor: variance against actuals (9.1.2.5) triggers replanning, and a plan version records the input versions it used so [B15](../B15-programs/README.md) staleness applies. Agreed 2026-12-16 00:43Z (message cmsg_01TRojivaFzywKqAKrsycdv8KnGdRZLsMuS7DdHYdw5rmf).
+Plan pairs with monitor. Variance against actuals (9.1.2.5) triggers replanning. A plan version records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies to it.
 
-Verbs narrow by level (1 to 2: governance verbs manage/develop/govern; 3 process: catalog classes plan/design/produce/deliver/monitor/assess/decide; 4 activity: outcome verbs only; 5 task: draft/compute/compile/decide/approve/request; 6 step: closed step grammar). Vague verbs are forbidden below level 3; "decide" is person-only at every level. Full APQC calibration, FrameNet/VerbNet frame rules, Pustejovsky qualia roles, ending bounds, T1 to T9 templates and Strategy 1.1.1 E1 to E8 worked examples live in [verbs-and-failure-modes.md](verbs-and-failure-modes.md).
+Agreed 2026-12-16 00:43Z (message cmsg_01TRojivaFzywKqAKrsycdv8KnGdRZLsMuS7DdHYdw5rmf).
 
+### Verbs narrow by level
+
+Each element's verb either specializes its parent's ("is a kind of", MIT Process Handbook specialization) or is one part of it ("is a part of", IDEF0 decomposition, as in hierarchical task networks). Each level may use only its allowed set:
+
+| Level | Allowed verbs |
+|---|---|
+| 1 to 2 | governance verbs: manage, develop, govern |
+| 3 process | catalog verb classes: plan, design, produce, deliver, monitor, assess, decide; manage only when the process's activities cover the whole cycle (plan, do, check, act) |
+| 4 activity | outcome verbs only, because an activity performs nothing and states what must be true |
+| 5 task | one performer and one act: draft, compute, compile, decide, approve, request |
+| 6 step | the closed step grammar: read, write, compute, compile, generate, judge, ask a person, fetch, send, wait |
+
+Vague verbs such as "manage" and "develop" are not allowed below level 3. The object narrows with the verb, so the record type narrows too.
+
+Definitions follow genus and differentia: "a [parent verb] that [how it differs]". "Decide" is a person's at every level.
+
+Where APQC's wording breaks the rule, our authored definition fixes it, and APQC's text stays as a note.
+
+What calibration over APQC found, frames, endings, assess and decide, and narrowing on objects (sections 4.1 to 4.5) are in [verbs-and-failure-modes.md](verbs-and-failure-modes.md).
+
+Agreed 2026-12-16 02:02Z and 02:11Z (messages cmsg_01TRojivaFzywKqAKrsycdv81wdAT28P3cxQ2L39sZvzqN, cmsg_01TRojivaFzywKqAKrsycdv8PiXV9C7vZ9p6WYXeNyhchm).
 The frame catalog, the qualia roles, the bound check and the narrowing check are not built.
 
-Agreed 2026-12-16 02:02Z and 02:11Z (messages cmsg_01TRojivaFzywKqAKrsycdv81wdAT28P3cxQ2L39sZvzqN, cmsg_01TRojivaFzywKqAKrsycdv8PiXV9C7vZ9p6WYXeNyhchm) and 2026-12-16 00:59Z (message cmsg_01TRojivaFzywKqAKrsycdv84Us52B55TELubywtxPtSMm).
+### Effects, states and failure modes
 
-Every element declares its effects via Effect<Success, Failures, Requirements>, mapping every outcome to a node state (waiting, open, met, unmet, handled, escalated, ended). Unhandled failures climb step -> task -> activity -> process; any failure reaching level 1 unhandled is refused statically. Missing inputs fail with `RecordMissing` ([B8](../B8-inputs-import-fail-request/README.md)). Agreed 2026-12-16 01:52Z (message cmsg_01TRojivaFzywKqAKrsycdv8JYwnzbBNvXJQFdNTdHhkR7).
+Every element declares all of its effects:
 
-Requirements are discovered from verb ancestors and verified at design time against parent wiring ([B1](../B1-levels-0-to-6/README.md)); missing cross-function needs become proposed amendments. Agreed 2026-12-16 01:04Z (message cmsg_01TRojivaFzywKqAKrsycdv8LNuyWYh5zddgSwD9VNxKez), with Torian's correction that the roadmap does need the budget.
+- **The Effect type is the declaration.** `Effect<Success, Failures, Requirements>` states the outputs in their target states (a postcondition), every failure as a tagged error, and everything the element needs.
+- **Every outcome has a state.** Each outcome maps to a state of the element's node kind: waiting, open, met, unmet, handled, escalated or ended. Every failure must have a way out.
+- **Failures climb the levels.** A failure the element does not handle passes up from step to task to activity to process. The first level that declares a handler takes it. The handlers are retry, request, escalate to a person, compensate or end. A failure that reaches level 1 unhandled is refused by a check before anything runs.
+- **Failure modes come from templates.** They follow failure mode and effects analysis (FMEA): mode, cause, effect, detection and handling. Each level and verb class has a template; an element inherits it and declares only its own extra modes.
+- **Edge cases each element must state:**
+  - partial success;
+  - silence past a deadline counts as a failure;
+  - two runs on the same subject;
+  - compensation: the vendored `effect/workflow` has no compensation helper, so undo would be our code or an Effect contribution;
+  - a success that is met with optional inputs missing is graded lower.
 
-### 6.1 Funded is a gate, and a real check
+The B8 rule covers a missing input. The import fails with `RecordMissing`, a request goes to the owner, and the element waits.
 
-- **Funded is a state of the item:** a roadmap item cannot move from planned to committed, nor its project from open to building, until funded.
-- **Funding comes from an allocation act:** roadmap owner proposes, Finance holder decides; allocations on a line never exceed the line; the door serializes allocations on a line.
-- **Competing items are ranked, then chosen:** [B6](../B6-decisions/README.md) ranks by strategic priority and a person chooses (no first-come-first-served, no automatic split; losing items keep their recorded reason).
-- **Money is checked and derived on every read:** encumbrances stay within available balance (bank-fetched cash + policy inflows - committed spend), never stored. Bank-fetched is "original", person-stated is "funded (stated)", harness-claimed never counts. Estimates use committed figure plus policy contingency.
-- **Defunding is proposed, never silent:** a cut lists every funded item it would defund; each defunded project holds on a person wait with a deadline escalating to CEO (never a model) to refund, rescope (graded lower) or stop (retire act); committed spend is honoured. Agreed 2026-12-16 01:27Z to 01:33Z (messages cmsg_01TRojivaFzywKqAKrsycdv89caxL7Uu25cBnDZz7Esf7K, cmsg_01TRojivaFzywKqAKrsycdv8943BndFCD8MonamczdTTuT, cmsg_01TRojivaFzywKqAKrsycdv8RiETFF1mY178kHoicDqYdE).
-- **Cycles:** commitment guards must be acyclic (static check); proposal loops (e.g. budget <-> roadmap) are bounded by policy rounds and ended by a person committing; computations are acyclic or solved by a bounded code solver with a tagged non-convergence error. Founder attention is measured by the decision-load detector of [B14](../B14-operators/README.md). Elements pin to a verb catalog version. Agreed 2026-12-16 01:35Z (message cmsg_01TRojivaFzywKqAKrsycdv87DJtn6qk3CfgM8TSjp5kRq).
+Agreed 2026-12-16 00:59Z (message cmsg_01TRojivaFzywKqAKrsycdv84Us52B55TELubywtxPtSMm). Nothing in this section is built.
+
+The template failure modes every element inherits (section 5.1) and the worked example for 1.1.1 (section 5.2) are in [verbs-and-failure-modes.md](verbs-and-failure-modes.md).
+
+### Requirements, funding and cycles
+
+How an element learns what it needs (section 6), funded as a gate (section 6.1) and cycles (section 6.2) are in [requirements-and-funding.md](requirements-and-funding.md).
 
 ## 5. Relationships
 
@@ -177,26 +245,44 @@ sequenceDiagram
 
 ## 7. Models
 
-All 14 [TLA+](ref:tla-plus) configurations across both model folders were verified with TLC (via pinned `tla2tools-1.7.4.jar`, since each folder holds multiple `.tla` modules):
+### What TLC checked
+
+[`Plan.tla`](models/plan/Plan.tla) models the versions of one committed plan: draft, proposed, committed, superseded and withdrawn. It checks three invariants:
+
+- OneInForce: at most one version is in force.
+- PersonCommits: only a person commits.
+- NoDanglingItems: a committed version places only items that exist.
+
+| Config | Turns off | Result |
+|---|---|---|
+| plan-design.cfg | nothing | holds, 510 distinct states |
+| plan-twoinforce.cfg | supersede on commit | OneInForce breaks |
+| plan-agentcommits.cfg | person-only commit | PersonCommits breaks |
+| plan-dangling.cfg | the item check at commit | NoDanglingItems breaks |
+
+[`Funds.tla`](models/plan/Funds.tla) models two items on one budget line, with cash that can drop and a balance that can go stale or be stated by a person. It checks NoUncoveredStart: no project starts building unless a fresh balance Naive fetched covered every encumbrance at that moment.
+
+| Config | Turns off | Result |
+|---|---|---|
+| funds-design.cfg | nothing | holds, 216 distinct states |
+| funds-stored.cfg | derivation: funded is stored at allocation | breaks: allocate, the balance goes stale, the project starts on the stored flag |
+| funds-stale.cfg | the origin and freshness check | breaks |
+
+The model does not cover an item retired under a plan that is already committed. The proposed rule for that case: the retirement files a request to amend the plan, and the retire act waits for a person. The model for that rule is not built.
+
+### The 1.1.1 failure-mode models
+
+TLC on [`models/failure-modes-1-1-1`](models/failure-modes-1-1-1/NoneFound.tla), one model per fix:
 
 | Model | Config | Turns off | Result |
 |---|---|---|---|
-| [Plan.tla](models/plan/Plan.tla) | `plan-design.cfg` | nothing | holds, 510 distinct states (`OneInForce`, `PersonCommits`, `NoDanglingItems`) |
-| [Plan.tla](models/plan/Plan.tla) | `plan-twoinforce.cfg` | supersede on commit | breaks: `OneInForce` (143 states) |
-| [Plan.tla](models/plan/Plan.tla) | `plan-agentcommits.cfg` | person-only commit | breaks: `PersonCommits` (18 states) |
-| [Plan.tla](models/plan/Plan.tla) | `plan-dangling.cfg` | item existence check at commit | breaks: `NoDanglingItems` (36 states) |
-| [Funds.tla](models/plan/Funds.tla) | `funds-design.cfg` | nothing | holds, 216 distinct states (`NoUncoveredStart`) |
-| [Funds.tla](models/plan/Funds.tla) | `funds-stored.cfg` | live derivation (stores funded at allocation) | breaks: `NoUncoveredStart` (31 states) |
-| [Funds.tla](models/plan/Funds.tla) | `funds-stale.cfg` | origin and freshness check | breaks: `NoUncoveredStart` (31 states) |
-| [NoneFound.tla](models/failure-modes-1-1-1/NoneFound.tla) | `nonefound-design.cfg` | nothing | holds, 7 distinct states (`EventuallyMet`, `NoneMetOnlyApproved`) |
-| [NoneFound.tla](models/failure-modes-1-1-1/NoneFound.tla) | `nonefound-today.cfg` | none-found branch | breaks: `EventuallyMet` (7 states) |
-| [NoneFound.tla](models/failure-modes-1-1-1/NoneFound.tla) | `nonefound-noperson.cfg` | person gate | breaks: `NoneMetOnlyApproved` (7 states) |
-| [ObligationRequest.tla](models/failure-modes-1-1-1/ObligationRequest.tla) | `request-design.cfg` | nothing | holds, 34 distinct states (`NamedNeverSilent`) |
-| [ObligationRequest.tla](models/failure-modes-1-1-1/ObligationRequest.tla) | `request-today.cfg` | request gate | breaks: `NamedNeverSilent` (9 states) |
-| [SourceHash.tla](models/failure-modes-1-1-1/SourceHash.tla) | `sourcehash-design.cfg` | nothing | holds, 26 distinct states (`MetRestsOnLastRead`) |
-| [SourceHash.tla](models/failure-modes-1-1-1/SourceHash.tla) | `sourcehash-today.cfg` | compare on re-read | breaks: `MetRestsOnLastRead` (20 states) |
-
-The model does not cover an item retired under a plan that is already committed. The proposed rule for that case: the retirement files a request to amend the plan, and the retire act waits for a person. The model for that rule is not built.
+| NoneFound.tla | nonefound-design.cfg | nothing | holds, 7 distinct states; EventuallyMet holds |
+| NoneFound.tla | nonefound-today.cfg | the none-found branch | EventuallyMet breaks: a market with none loops unmet |
+| NoneFound.tla | nonefound-noperson.cfg | the person gate | NoneMetOnlyApproved breaks |
+| ObligationRequest.tla | request-design.cfg | nothing | holds, 34 distinct states |
+| ObligationRequest.tla | request-today.cfg | the request gate | NamedNeverSilent breaks |
+| SourceHash.tla | sourcehash-design.cfg | nothing | holds, 26 distinct states |
+| SourceHash.tla | sourcehash-today.cfg | the compare on re-read | MetRestsOnLastRead breaks |
 
 ## 8. Quality
 
@@ -242,18 +328,18 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Plans and verb-catalog rows are versioned; elements pin to a catalog version ([section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
-| 2 | answered | A plan version records the input versions it used, and funded is derived on every read ([White box](#4-white-box), [section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
-| 3 | answered | Planning runs on a schedule, on a variance threshold, or when a plan above it changes; a commit is always a person's act ([White box](#4-white-box)). |
-| 4 | answered | A missing input fails with `RecordMissing` and the element waits ([White box](#4-white-box)). |
-| 5 | answered | A held project after defunding is a person wait with a deadline that escalates to the CEO operator ([section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
+| 1 | answered | Plans and verb-catalog rows are versioned; elements pin to a catalog version ([section 6.2](requirements-and-funding.md#62-cycles)). |
+| 2 | answered | A plan version records the input versions it used, and funded is derived on every read ([The verb catalog](#the-verb-catalog), [section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
+| 3 | answered | Planning runs on a schedule, on a variance threshold, or when a plan above it changes; a commit is always a person's act ([The verb catalog](#the-verb-catalog)). |
+| 4 | answered | A missing input fails with `RecordMissing` and the element waits ([Effects, states and failure modes](#effects-states-and-failure-modes)). |
+| 5 | answered | A held project after defunding is a person wait with a deadline that escalates to the CEO operator ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
 | 6 | answered | Allocations and commits are acts the door admits once ([B12](../B12-authority-and-threat-model/README.md)). |
-| 7 | answered | Funded needs an original, fresh balance; a stated balance is graded lower ([Models](#7-models), `funds-stale.cfg`). |
-| 8 | answered | Proposal loops have a round limit; solvers have a tolerance and a maximum number of rounds ([section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
+| 7 | answered | Funded needs an original, fresh balance; a stated balance is graded lower ([What TLC checked](#what-tlc-checked), funds-stale.cfg). |
+| 8 | answered | Proposal loops have a round limit; solvers have a tolerance and a maximum number of rounds ([section 6.2](requirements-and-funding.md#62-cycles)). |
 | 9 | open | A connector send that follows a commit (for example to a product tool) is held until the commit is signed; the outbound sync rule for plans is not built. |
-| 10 | answered | The door serializes allocations on a line, and OneInForce holds ([Models](#7-models)). |
-| 11 | open | Defunding is covered ([section 6.1](#61-funded-is-a-gate-and-a-real-check)); an item retired under a committed plan files an amendment request, and its model is not built. |
-| 12 | answered | Only a person commits a plan or decides an allocation; the roadmap owner proposes and Finance's holder decides ([section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
+| 10 | answered | The door serializes allocations on a line, and OneInForce holds ([What TLC checked](#what-tlc-checked)). |
+| 11 | open | Defunding is covered ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)); an item retired under a committed plan files an amendment request, and its model is not built. |
+| 12 | answered | Only a person commits a plan or decides an allocation; the roadmap owner proposes and Finance's holder decides ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
 
 ## 12. Open work
 
@@ -264,4 +350,5 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## Folded out of this view
 
-- Detailed APQC calibration counts, FrameNet/VerbNet frame rules, Pustejovsky qualia roles, ending bounds, T1 to T9 failure templates, and Strategy 1.1.1 E1 to E8 worked examples live in [verbs-and-failure-modes.md](verbs-and-failure-modes.md) to keep this view README under the 32 KB budget.
+- Sections 4.1 to 4.5 (what calibration over APQC found, frames, endings, assess and decide, narrowing on objects) and sections 5.1 and 5.2 (the template failure modes T1 to T9 and the 1.1.1 worked example E1 to E8) are in [verbs-and-failure-modes.md](verbs-and-failure-modes.md), word for word, to keep this view README under the 32 KB budget.
+- Section 6 (requirements: the verb says what, the parent says where from) with 6.1 (funded is a gate, and a real check) and 6.2 (cycles) is in [requirements-and-funding.md](requirements-and-funding.md), word for word, for the same reason.

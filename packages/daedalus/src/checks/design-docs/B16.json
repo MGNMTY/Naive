@@ -1,6 +1,7 @@
 {
   "subject": "B16",
   "gates": {
-    "b-concepts-bound": 1
+    "b-concepts-bound": 1,
+    "binding-terms": 2
   }
 }
