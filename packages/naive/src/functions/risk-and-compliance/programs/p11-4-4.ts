@@ -5,6 +5,7 @@ import { e11_4_4 } from "../pcf/p11-4-4.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e11_4_4, {
+  title: "Maintain continuous business operations",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["risk-and-compliance/11.1.1"] },

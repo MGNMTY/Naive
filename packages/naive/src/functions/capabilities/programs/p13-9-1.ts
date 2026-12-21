@@ -5,6 +5,7 @@ import { e13_9_1 } from "../pcf/p13-9-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_9_1, {
+  title: "Determine environmental health and safety impacts",
   activities: {
     "13.9.1.1": activity({
       title: "Evaluate environmental impact of products, services, and operations",

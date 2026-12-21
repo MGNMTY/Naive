@@ -5,6 +5,7 @@ import { e13_5_2 } from "../pcf/p13-5-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_5_2, {
+  title: "Assess KM capabilities",
   activities: {
     "13.5.2.1": activity({
       title: "Assess maturity of existing KM initiatives",

@@ -21,3 +21,25 @@ export interface RecordType<Id extends string, T> {
 
 export const recordType = <T>() => <const Id extends string>(spec: Omit<RecordType<Id, T>, "view">): RecordType<Id, T> =>
   ({ ...spec, view: () => recordView<T>(spec.schema) });
+
+/**
+ * A name an element uses for a thing that has no module yet: a record type a view names that was never created, or a
+ * document kind or computation whose own module is not built. It compiles, and it is counted: every owed name is on
+ * a list a check holds, and the list only shrinks.
+ */
+export interface Owed<Id extends string> {
+  readonly id: Id;
+  readonly owed: "record-type" | "document-kind" | "computation" | "role" | "control" | "trigger";
+  readonly why: string;
+  /** The words of a source text the name stands for, when the name was read from one. */
+  readonly words?: string;
+}
+export const owed = <const Id extends string>(id: Id, kind: Owed<Id>["owed"], why: string, words?: string): Owed<Id> =>
+  words === undefined ? { id, owed: kind, why } : { id, owed: kind, why, words };
+
+/** What an element may name where a record goes: a record type's handle, or an owed name. */
+export type RecordRef = Omit<RecordType<string, unknown>, "view"> | Owed<string>;
+const isObj = (u: unknown): u is Record<string, unknown> => typeof u === "object" && u !== null;
+export const isRecordRef = (u: unknown): u is RecordRef =>
+  isObj(u) && typeof u["id"] === "string" && (typeof u["schema"] === "string" || typeof u["owed"] === "string");
+export const isOwed = (u: unknown): u is Owed<string> => isObj(u) && typeof u["id"] === "string" && typeof u["owed"] === "string";

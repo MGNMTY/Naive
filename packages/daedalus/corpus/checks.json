@@ -94,5 +94,29 @@
         "packages/daedalus/src/checks/check-generated-blocks.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:element-imports",
+    "file": "packages/naive/src/checks/check-element-imports.ts",
+    "about": "An element module imports its own function's handles, another function's only at level 1, and the full module of its parent alone; names across functions below level 1 never pass a shrink-only baseline (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-element-imports.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:string-references",
+    "file": "packages/naive/src/checks/check-string-references.ts",
+    "about": "The places that still name a thing by a string and not an import, by kind, never pass a shrink-only baseline (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-string-references.ts"
+      ]
+    }
   }
 ]

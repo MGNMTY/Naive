@@ -6,8 +6,9 @@ import { open, type Element } from "../functions/metamodel/element.ts";
 import type { CodeStep } from "../engine/element-code/types.ts";
 import { activity, process, task, unchecked, unwritten, type Program } from "../engine/program/program.ts";
 import { holeCounts, programProblems, type Baseline } from "./check-programs.ts";
+import { elementId } from "../core/element-id.ts";
 
-const el = (id: string, level: Element["level"], parent: string): Element => open({ id, level, parent, apqc: null });
+const el = (id: string, level: Element["level"], parent: string): Element => open({ id, level, parent: elementId(parent), pcf_id: null });
 const elements = [el("1.1", 2, "1.0"), el("1.1.1", 3, "1.1"), el("1.1.1.1", 4, "1.1.1"), el("1.1.2", 3, "1.1")];
 const body: CodeStep = { element: "1.1.1.1", from: "strategy/w", step: "s", kind: "body", run: () => Effect.succeed({ ok: true, why: "" }) };
 const loose: CodeStep = { element: null, from: "strategy/review", step: "r", kind: "body", run: () => Effect.succeed({ ok: true, why: "" }) };

@@ -179,6 +179,7 @@ const computeGuesses = (records: ReadonlyMap<string, readonly Rec[]>): readonly 
 };
 
 export const program = process(e1_1_1, {
+  title: "Assess the external environment",
   // A test from the competitor review: whether new competitor signals arrived. It guards predicting a competitor's next
   // move, which is a task 1.1.1.2 does not hold yet, so it stays with the process until that task is written.
   unplaced: [codeStep(CODE_STEPS, "strategy/competitor-review", "predict-next-move", "test")],
