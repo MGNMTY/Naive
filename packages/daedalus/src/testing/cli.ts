@@ -16,7 +16,7 @@ import { runMain } from "../../../effect-core/src/run.ts";
 import { coverage } from "./coverage.ts";
 import { carryOut, openIssues } from "./github.ts";
 import { due, issuePlan, type CheckResult, type Trigger } from "./health.ts";
-import { loadCorpus, readTree, runCorpus, type Result } from "./runner.ts";
+import { coverageCorpus, loadCorpus, readTree, runCorpus, type Result } from "./runner.ts";
 
 /** The checkout this kit lives in. */
 const KIT = new URL("../../../../", import.meta.url).pathname;
@@ -31,7 +31,9 @@ const line = (r: Result): string =>
 /** Runs the corpus and coverage, prints one line per case and per gap, and returns the results. */
 const runAll = Effect.fn("daedalus.runAll")(function* () {
   const corpus = yield* loadCorpus(KIT);
-  const gaps = coverage(yield* readTree(root), corpus.entries, corpus.cases, corpus.baseline);
+  // The kit's cases run; coverage is held to the tree's own corpus and baseline, which change with the tree.
+  const mine = yield* coverageCorpus(root, corpus);
+  const gaps = coverage(yield* readTree(root), mine.entries, mine.cases, mine.baseline);
   const results = yield* runCorpus(root, corpus);
   for (const r of results) console.log(line(r));
   for (const g of gaps) console.log(`FAIL  coverage: ${g.about} ${g.problem}`);
