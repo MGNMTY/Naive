@@ -320,6 +320,23 @@ Failure path (`Box-nograce.cfg` breaks without the grace guard): at step 6 the s
 
 Failure path (`Box-oldexport.cfg` breaks when an earlier export counts): the founder exported last week, acted since, then closed, and the delete on day 30 would shred an act the owner's copy lacks. The design clears the archive at each close, so step 7 waits for step 5's archive (`box/acme`: closing until it is written).
 
+#### Gap table for the `box` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | The node keeps nothing but its logged events, which replay under the table of the day, and a checkpoint cut under another table is not read, because the machine's sha keys it ([section 10.1](#101-the-box-kind)). |
+| 2 | answered | The guards read only the node's own data and the event's payload: the close right and the instant are what the door read when it admitted the act, so a right taken away later does not undo a close already admitted ([section 10.1](#101-the-box-kind)). |
+| 3 | answered | A person's signed `found` starts a node, and nothing starts itself: the kind has no timer, and the delete is the cleanup singleton's act once the grace period is over ([runtime view](#runtime-view-a-founder-uploads-a-folder-closes-the-box-and-leaves)). |
+| 4 | answered | A found or close without the instant the door admits it, an act without the close right and a delete before the final archive are each refused by a guard that names why ([what TLC checked](#what-tlc-checked-for-the-kind)). |
+| 5 | answered | A person who never cancels lets the 30 days run out, and the cleanup singleton deletes once the final archive is written; a person who never founds leaves no node, which reads no box ([section 4](#4-export-close-and-delete), [section 10.1](#101-the-box-kind)). |
+| 6 | answered | A second `found` has a row only from absent, so one business id has one box (section 8, row 6); a second `close` has no row from closing, and a second `archived` keeps the box closing ([section 10.1](#101-the-box-kind)). |
+| 7 | answered | Each TLC bug config is replayed at the door by the build's frozen tests, the generated Lean cases check the table against the Lean machine, and a refused event names its rule, authority, guard or no row ([what TLC checked](#what-tlc-checked-for-the-kind)). |
+| 8 | answered | One step reads the node's data and the payload, and the read of a box replays that one node's events up to an instant; the grace period is 30 days ([section 10.1](#101-the-box-kind)). |
+| 9 | answered | The delete, which crypto-shreds the box and is absorbing, waits for the grace period and for an archive written after the current close ([section 4](#4-export-close-and-delete), [what TLC checked](#what-tlc-checked-for-the-kind)). |
+| 10 | answered | One node per business id admits one event at a time, so of a late cancel and the delete, whichever lands first wins ([section 10.1](#101-the-box-kind)). |
+| 11 | answered | A refused import goes back to absent and founds nothing, a cancel goes back to active and clears the close and its archive, and deleted is absorbing ([what TLC checked](#what-tlc-checked-for-the-kind)). |
+| 12 | answered | `found`, `suspend`, `resume`, `close` and `cancel` are the founder's or a holder of the close right's ([B14](../B14-operators/README.md)), the door's code reports, and the cleanup singleton alone deletes; Naive staff never act in a box ([B12](../B12-authority-and-threat-model/README.md), [section 10.1](#101-the-box-kind)). |
+
 ### 10.2 The import
 
 The import follows the box conventions of 2026-12-17 (EE-398): the founder's signed manifest is the one act, nothing is appended until every record has passed, and each record enters as an observation that cites the act ([B12 section 3.1](../B12-authority-and-threat-model/README.md#521-three-entry-classes-ee-387)).
