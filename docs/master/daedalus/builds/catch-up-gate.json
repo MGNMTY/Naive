@@ -51,7 +51,7 @@
     "acceptance": [
       "packages/daedalus/scripts/catch-up-gate-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "75661e215cbfb54263356e9735c6a462536899ef",
     "frozen": [
       "packages/daedalus/scripts/catch-up-gate-test.ts"
     ],
