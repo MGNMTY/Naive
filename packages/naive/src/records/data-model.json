@@ -7941,6 +7941,10 @@
       "reason": "EE-099: the record types still without a record generator, read by check-data-model.ts; a ratchet list, not a record"
     },
     {
+      "path": "packages/naive/src/checks/record-placement.json",
+      "reason": "T8: the record types whose declared owner is not yet proved from declared writers, read by check-record-placement.ts; a ratchet list, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/programs.json",
       "reason": "EE-340: the program holes per function and the code steps still waiting on their element, read by check-programs.ts; a ratchet list, not a record"
     },
