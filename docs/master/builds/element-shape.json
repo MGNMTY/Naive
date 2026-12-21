@@ -46,7 +46,7 @@
       "packages/naive/src/functions/metamodel/element-test.ts",
       "packages/naive/src/checks/check-pcf-elements-test.ts"
     ],
-    "skeleton": "PENDING",
+    "skeleton": "81049bbd16763c1da657097cb5ff7d37a4796529",
     "frozen": [
       "packages/naive/src/checks/check-element-imports-test.ts",
       "packages/naive/src/checks/check-string-references-test.ts",
