@@ -10,7 +10,7 @@
     "EE-483"
   ],
   "spec": {
-    "version": 1,
+    "version": 2,
     "kinds": [],
     "effect": [
       "tools/repos/effect/packages/effect/src/Graph.ts"
@@ -58,6 +58,21 @@
       },
       {
         "source": "B15",
+        "case": "ae-feeds: one program feeds two others one record type and the first one's write starts the second, with no person step or schedule: no loop",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "ae-two: a program that reads two record types from one writer is no loop, nor are two such programs beside each other",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a loop through a program that listens for the record a request asked for stays refused",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
         "case": "a program's own write starts nothing",
         "test": "packages/naive/src/checks/check-programs-union-test.ts"
       },
@@ -75,10 +90,10 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-union-test.ts"
     ],
-    "skeleton": "fc9f87aadaf26b2ace841ac3b6992e68ee224ee1",
+    "skeleton": "0000000000000000000000000000000000000000",
     "frozen": [
       "packages/naive/src/checks/check-programs-union-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Ep8GuD4KXVBDEWqHa5yLkm"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
   }
 }
