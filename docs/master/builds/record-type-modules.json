@@ -38,7 +38,7 @@
     "acceptance": [
       "packages/naive/importers/record-type-modules-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "7e454becbaac3cdd657697d117422cceb1755750",
     "frozen": [
       "packages/naive/importers/record-type-modules-test.ts"
     ],
