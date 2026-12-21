@@ -13,7 +13,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | partial (citation check, brand lint, publish lint, audience checks, and connection kind exist; Slides/PPTX adapters, id tagging, export filter, and return lint are pending build) |
 | Sources | 18 4. Design tools (moved from B9, confirmed 04:18Z); folded 2026-12-15, verified by Torian 04:43Z |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; 13-section spec 2026-12-19 |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
 **Binds:** [B9](../B9-documents-and-snapshots/README.md) (documents, snapshots, permissions), [C5](../C5-channels-activities-conversations-identity-and-con/README.md) (connections), [B12](../B12-authority-and-threat-model/README.md) (visibility ladder and audience clearance), [B11](../B11-outcomes-and-cost-metering/README.md) (metering for generate-only calls), [B15](../B15-programs/README.md) (retire act), and the capability manifest model in A3.
 
@@ -158,6 +158,17 @@ This binding view does not define a separate state machine; it binds two verifie
 - **Integrity on return:** Three-version comparison prevents stale decks from passing against superseded records and prevents blaming a team member for an internal record update.
 - **Idempotency and serialization:** Revision-keyed deduplication and one-at-a-time door ingestion per document prevent duplicate snapshots and lost updates.
 - **Resilience and cost control:** External API calls sit behind `RateLimiter` and `CircuitBreaker`; generate-only calls (Gamma) are budget-checked before execution and metered on completion.
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D8-C1 | An export to an outside design tool carries only passages allowed by the tool's clearance and the source records' access lists, and C4 never leaves the box (EE-342). | code predicate | none: pending implementation (see Open work) |
+| D8-C2 | Every returned snapshot passes the door lint (locked wording, `stringCheck` citation check EE-260, artifact lint, publish lint, `check-audience.ts`, `check-private.ts`) before approval or send; a failing return is kept with findings and cannot be approved until fixed or a person with authority updates the record. | code predicate | none: pending implementation (see Open work) |
+| D8-C3 | A return compares three versions (base, returned, current record), keys deduplication by the tool's revision id, and ingests returns for one document one at a time (first wins, later rebases three ways). | code predicate | none: pending implementation (see Open work) |
+| D8-C4 | A returned element whose object id was dropped or duplicated is left unmatched and checked as new words by the citation check rather than matched to another record. | code predicate | none: pending implementation (see Open work) |
+| D8-C5 | Generate-only calls (Gamma) are budget-checked before execution and metered on completion, and all tool API calls run behind `RateLimiter` and `CircuitBreaker`. | code predicate | none: pending implementation (see Open work) |
+| D8-C6 | Revoking a design-tool connection follows the one retire act and handles outstanding exports and pending returns. | model invariant | [Retire.tla](../B15-programs/models/retire/Retire.tla) |
 
 ## 9. Standards
 
