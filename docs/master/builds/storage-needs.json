@@ -1,0 +1,50 @@
+{
+  "id": "storage-needs",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-486"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "SN-1: a record type with a category that declares no need takes its category's defaults: master and reference few, transactional many, together none, numbering none; a declared need replaces only its own default",
+        "test": "packages/naive/src/records/storage-needs-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "SN-2: a record type with no category, or the derived category the page gives no default, states no need, and it is on the list of such types; a type off the list, or a listed id that is not such a type, fails, so the list only shrinks",
+        "test": "packages/naive/src/records/storage-needs-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "SN-3: the three stores state the page's table, and a store that does not meet a declared need (volume, together, numbering) gets every unmet need named and never fits; the computed needs are not compared",
+        "test": "packages/naive/src/records/storage-needs-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "SN-8: a type that names another under together is named back, or the check fails naming both",
+        "test": "packages/naive/src/records/storage-needs-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "SN-9: the answer for one type and store is the same when asked twice, and asking writes nothing",
+        "test": "packages/naive/src/records/storage-needs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/storage-needs-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/records/storage-needs-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
+  }
+}

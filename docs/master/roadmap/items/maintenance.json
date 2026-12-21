@@ -36,7 +36,8 @@
     "standards-view-shards",
     "kit-coverage-from-tree",
     "action-effects-model-cases",
-    "storage-need-model-cases"
+    "storage-need-model-cases",
+    "storage-needs"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

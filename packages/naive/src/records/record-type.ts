@@ -3,6 +3,7 @@
 // name a record type by import and a wrong name is a compile error, never a string a check has to look up.
 import type { Schema } from "effect";
 import { recordView } from "./record-validator.ts";
+import type { DeclaredNeeds } from "./storage-needs.ts";
 
 /** One record type, as code can name it. T is the record's generated type (types/records.d.ts). */
 export interface RecordType<Id extends string, T> {
@@ -15,6 +16,8 @@ export interface RecordType<Id extends string, T> {
   /** Where its records are kept in a business's folder, as the data model's path patterns; empty when it has none. */
   readonly paths: readonly string[];
   readonly schema: string;
+  /** What it needs from storage, when it needs more than its data category's defaults (storage-needs.ts, EE-486). */
+  readonly needs?: DeclaredNeeds;
   /** The Effect Schema for one record of this type: decoding checks the value against the JSON Schema. */
   readonly view: () => Schema.declare<T>;
 }
