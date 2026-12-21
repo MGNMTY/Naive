@@ -1,0 +1,45 @@
+{
+  "id": "catch-up-overlap-list",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-485"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "CU-1: if two open pull requests realize or change the same view, then each one's list of overlaps holds the other, with the views shared; a branch with no pull request overlaps the same way, named by its branch",
+        "test": "packages/daedalus/scripts/catch-up-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-2: if two pull requests share only files and no view, then neither is in the other's list",
+        "test": "packages/daedalus/scripts/catch-up-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-7: if the list is asked for a set of views before any pull request exists, then it gives the same overlaps a pull request with that topic gets",
+        "test": "packages/daedalus/scripts/catch-up-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a pull request that changes a kind contract (docs/master/<view>/kinds/<kind>.json) named by a uses edge of a view in the topic overlaps, with the member named; a contract no view of the topic uses does not",
+        "test": "packages/daedalus/scripts/catch-up-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/catch-up-test.ts"
+    ],
+    "skeleton": "7a236a3e3b698f009785c4d7f1ee198b19f623de",
+    "frozen": [
+      "packages/daedalus/scripts/catch-up-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx"
+  }
+}

@@ -65,7 +65,7 @@ export interface Edge { readonly from: string; readonly to: string; readonly mem
 export interface Listed { readonly says?: string; readonly unlinked: Readonly<Record<string, readonly string[]>> }
 
 /** Folders of docs/master/daedalus/ that hold records, models or verification logs, not a view. */
-const NOT_VIEWS = new Set(["builds", "models", "whole-system-verification"]);
+export const NOT_VIEWS: ReadonlySet<string> = new Set(["builds", "models", "whole-system-verification"]);
 const MEMBER = /^([A-D]\d+(?:\.\d+)?|daedalus\/[a-z][a-z0-9-]*)(?::([a-z][\w-]*)((?:\.[\w-]+)*)|#([\w-]+))$/;
 const PERSON = /^cmsg_[0-9A-Za-z]+$/;
 const PIN = /^[0-9a-f]{12}$/;

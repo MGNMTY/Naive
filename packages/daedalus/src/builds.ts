@@ -113,8 +113,8 @@ export const placedOnDisk = Effect.fn("daedalus.placedBuilds")(function* (root: 
 
 const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
 
-/** The part of a build record this check reads. */
-const Realizes = Schema.Struct({ realizes: Schema.optionalKey(Schema.Array(Schema.String)) });
+/** The part of a build record this check reads: the views it realizes. */
+export const Realizes = Schema.Struct({ realizes: Schema.optionalKey(Schema.Array(Schema.String)) });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);

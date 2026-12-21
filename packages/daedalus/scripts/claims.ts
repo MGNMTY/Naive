@@ -108,7 +108,7 @@ const lines = (text: string): string[] => text.split("\n").map((l) => l.trim()).
 const leaseRefused = (out: string): boolean => /stale info|\[rejected\]|already exists|fetch first/.test(out);
 
 /** The owner and name of a GitHub repository from a remote's URL, or null when it is not GitHub. */
-function repoOf(url: string): string | null {
+export function repoOf(url: string): string | null {
   const m = /github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?\/?$/.exec(url.trim());
   return m ? `${m[1]}/${m[2]}` : null;
 }
