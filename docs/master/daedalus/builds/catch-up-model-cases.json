@@ -1,0 +1,21 @@
+{
+  "id": "catch-up-model-cases",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx"
+  }
+}
