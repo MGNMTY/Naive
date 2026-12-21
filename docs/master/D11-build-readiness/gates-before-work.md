@@ -127,7 +127,7 @@ Every page under a view (a Markdown file beside the README) is a subject of the 
 1. It has its own table, in the shape the check already holds views to: a heading that holds "Gap table", the three columns, rows 1 to 12, and each row answered with a link, not applicable with a reason, or open with an owner in the not-built ledger.
 2. It carries one line that says the view's table covers it, with a link to that table.
 
-The second way is refused for a page that describes behavior. Code decides that from the page itself: it holds a sequence diagram, a state diagram, a link to a model file, or a conditions table. Such a page states things that can go wrong in time, so it answers the twelve questions itself. On main today 19 of the 46 pages describe behavior and 27 do not.
+The second way is refused for a page that describes behavior. Code decides that from the page itself: it holds a sequence diagram, a state diagram, a link to a model file, or a conditions table. Such a page states things that can go wrong in time, so it answers the twelve questions itself. On main today 18 of the 46 pages describe behavior and 28 do not.
 
 A page whose covering line points at a view with no table is not covered.
 
