@@ -7,6 +7,3 @@ _catalog/
 /dist/
 /.dist-tmp-*/
 /.dist-old-*/
-
-# The frozen b1-wire-schema-check acceptance test writes this probe into the records folder for a moment while it runs quick-check --list, so checks running beside it must not read it.
-packages/naive/src/records/wire-schema-check-probe.schema.json
