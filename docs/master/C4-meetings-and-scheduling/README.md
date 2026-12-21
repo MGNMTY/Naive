@@ -224,7 +224,7 @@ Failure path (the TLC bug path of `MeetingWalkBugPendingAtClose`): after the clo
 
 ### 6.3 Model check (TLC, pstack statechart)
 
-Model: `models/meetings/Meeting.tla`. One cadence occurrence, up to two meetings for it, and one send. The occurrence is derived. Invariants: `CountsOnce` (at most one held meeting counts), `SentToTheMeetingApproved` (a send is delivered only to the meeting it was approved for), `OnlyPersonProposes`, `NoSilentMiss`.
+Model: [Meeting.tla](models/meetings/Meeting.tla). One cadence occurrence, up to two meetings for it, and one send. The occurrence is derived. Invariants: `CountsOnce` (at most one held meeting counts), `SentToTheMeetingApproved` (a send is delivered only to the meeting it was approved for), `OnlyPersonProposes`, `NoSilentMiss`.
 
 | Config | Change | Result |
 |---|---|---|
