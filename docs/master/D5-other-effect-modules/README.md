@@ -5,7 +5,7 @@ Up: [the master design](../README.md)
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Binding to the Effect platform |
-| Layer (MOF) | Binding (realizes M2 and M1 on a platform) |
+| Layer (MOF) | Binding (realizes M2 and M1 on the Effect platform) |
 | Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1, vendored and pinned; every module used behind a Naive port) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD2, FD3, FD5, FD7 |
