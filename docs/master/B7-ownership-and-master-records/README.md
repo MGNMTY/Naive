@@ -145,92 +145,11 @@ sequenceDiagram
   end
 ```
 
-### 7.2 Competitor list moves up to Strategy on owner migration
+Additional worked runtime scenarios live in [runtime-scenarios.md](runtime-scenarios.md):
 
-Trigger: a pull request adds a writer of competitor-list in 1.2 while an agent draft is held in 1.1; T8 moves ownership to Strategy. Failure paths: `om-partial` moves sections only so accepting the draft writes to 1.1 (breaking RecordsWithOwner); `om-nomigration` moves nothing (breaking all three invariants). End state: one competitor list in Strategy's master record with full history linked and no draft or request left on 1.1.
-
-```mermaid
-sequenceDiagram
-  box Naive (pull request)
-    participant B as build check
-  end
-  box Hosted (Naive platform)
-    participant D as door (router and gate)
-    participant O as concept-and-vision master record
-    participant N as strategy master record (function)
-    participant T as timeline
-  end
-  box Outside
-    participant F as founder
-  end
-  B->>B: recompute T8: competitor-list owner 1.1 to Strategy
-  Note over B: refused unless PR ships migration
-  Note over O: section competitor-list: held (agent draft)
-  B->>D: release installs, migration act for each business
-  D->>O: read section, history, and held draft
-  D->>N: write section and held draft, hold kept
-  D->>T: one move entry linking old place to new
-  Note over N: section held; open requests now resolve to Strategy
-  F->>D: accept the competitor-list draft
-  D->>N: write as founder (section current)
-  alt migration moves sections only (om-partial)
-    D->>O: accept writes draft where it was held (T5 broken)
-  end
-  alt owner changes with no migration (om-nomigration)
-    Note over O: section, draft, and requests stay under 1.1
-  end
-```
-
-### 7.3 Telos route opens for intake
-
-Trigger: a new business opens intake; the telos route has two declared writers (intake, and process 1.1.4 which requires intake closed). Failure path: `PrereqLockOnlyProcess` breaks NoDeadlock from the first state because only 1.1.4 declares the write; rule R3 refuses it. End state: telos exists, intake is closed, and the route is open.
-
-```mermaid
-sequenceDiagram
-  box Outside
-    participant F as founder
-  end
-  box Hosted on the Naive platform
-    participant D as door (router and prerequisites lock)
-    participant I as intake
-  end
-  box Graph
-    participant R as route for strategy telos
-  end
-  Note over R: open (intake is not blocked)
-  F->>I: open intake
-  I->>D: write telos draft
-  D->>R: telos record written
-  F->>I: close intake (telos exists)
-  Note over R: open, process 1.1.4 prerequisite done
-  alt only process 1.1.4 declares telos write (PrereqLockOnlyProcess)
-    Note over R: locked (circular wait)
-    I->>D: write telos draft
-    D-->>I: refused: every declared writer blocked
-  end
-```
-
-### 7.4 Bank balance disagrees with the books (mirrored record)
-
-Trigger: the bank connector fetches a balance (mirrored observation) that differs from Finance's of-record cash derivation, raising an open reconciliation item. Failure path: an act trying to overwrite the mirrored balance is refused. End state: the owner records the missing of-record entry, books match the mirrored balance, and the reconciliation item closes on read.
-
-```mermaid
-sequenceDiagram
-  participant B as Bank (outside)
-  participant D as Door (Naive platform)
-  participant T as Box timeline
-  participant O as Finance owner (outside)
-  B->>D: fetched balance (observation)
-  D->>T: admit mirrored balance
-  T->>O: reconciliation item: books and bank differ
-  alt owner tries to edit mirrored balance
-    O->>D: act on mirrored record
-    D-->>O: refused: mirrored records change only by observation
-  else owner records missing entry
-    O->>D: signed act on of-record entry
-    D->>T: admit entry; item closes on next read
-  end
-```
+- [7.2 Competitor list moves up to Strategy on owner migration](runtime-scenarios.md#72-competitor-list-moves-up-to-strategy-on-owner-migration) (bug paths: `om-nomigration.cfg`, `om-partial.cfg`)
+- [7.3 Telos route opens for intake](runtime-scenarios.md#73-telos-route-opens-for-intake) (bug path: `PrereqLockOnlyProcess.cfg`)
+- [7.4 Bank balance disagrees with the books (mirrored record)](runtime-scenarios.md#74-bank-balance-disagrees-with-the-books-mirrored-record)
 
 ## 8. Models
 
@@ -277,6 +196,20 @@ stateDiagram-v2
 - **Route liveness:** rule R3 and NoDeadlock prevent circular prerequisite locks.
 - **Auditability and truthfulness:** retire-never-delete preserves history; mirrored records carry source, fetch time, and origin grade and reject manual edits.
 
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| B7-C1 | Every record type has one owner computed by T8 as the lowest common ancestor of its declared writers, never below level 2, and any step of the owner may write it (T5). | code predicate | `none: not built` |
+| B7-C2 | Holding an agent draft on one section of a master record must not block a person's save on another section of the same master record. | model invariant | [section.cfg](models/master-record/section.cfg) (`NoCrossBlock`) |
+| B7-C3 | A save based on a stale section version must be refused so a second save never overwrites a newer one. | model invariant | [section.cfg](models/master-record/section.cfg) (`NoLostUpdate`) |
+| B7-C4 | When a record type's owner moves (R4), the release must ship one atomic migration act that moves the section, its held draft, and open requests together. | model invariant | [om-design.cfg](models/owner-migration/om-design.cfg) (`RecordsWithOwner`, `DraftWithOwner`, `RequestToOwner`) |
+| B7-C5 | A route's declared writers must not be locked behind a circular prerequisite wait (R3). | model invariant | [PrereqLock.cfg](models/prereq-lock/PrereqLock.cfg) (`NoDeadlock`) |
+| B7-C6 | A mirrored record changes only by observation from its outside source; manual acts on a mirrored record must be refused (EE-390). | code predicate | `none: not built` |
+| B7-C7 | Master and reference record names must be unique within their owning function. | code predicate | `none: not built` |
+| B7-C8 | A retired section or record stays on the timeline and is never deleted. | model invariant | [Retire](../B15-programs/models/retire/Retire.tla) |
+
 ## 10. Standards
 
 - **[ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010):** adopted for viewpoint (Metamodel), stakeholders, and concerns.
@@ -321,3 +254,15 @@ All five tracked unbuilt items belong to owner F-master:
 3. **Unique-name check within a function:** enforce unique head-noun names inside each function.
 4. **Route requires-edge producers:** encode capability and prerequisite node kinds so routes derive locked state purely from edges.
 5. **Of-record and mirrored role plus reconciliation items (EE-390):** declare roles on every record type, refuse manual acts on mirrored records, and build the reconciliation item kind.
+
+## Folded out of this view
+- Torian's card 2026-12-17 09:17Z (EE-390): every record type is of record or mirrored; added as section 7.
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 7): the derived bullet names its owner rule.
+- Sections 3 and 4 no longer have a laptop copy or a sync: the box lives only on the hosted Naive platform (07:33Z card). The model was rewritten for one hosted copy; `fileLWW.cfg` is replaced by `noBase.cfg`.
+- 2026-12-16 17:26Z: this layout is also the layout of a business folder ([B18](../B18-the-business-folder/README.md)), the records a business keeps before it has a box. The folder is uploaded once and is never a copy that syncs.
+- Section 16 part 5's file layout ("each process group owns a folder ... every record is still its own file"; "one file per process group was considered and refused") is superseded by section 20 (decided 15:15Z to 15:23Z, amending 16.5): one master record per process group, transactional records one file per instance. Only its ownership rule is kept, in part 1.
+- T5 (one owner per record type, any step of the owner may write; 12-14 05:12Z card) is stated in part 1. Confirmed by Torian 04:18Z: that card said the owner is "function or venture"; the later level contract (13:28Z) places the owner at the lowest common ancestor, never below level 2, so a process group can own. Part 1 follows the later decision.
+- The header's verification and evidence now cite the master record model check (models/master-record), which this view already held.
+- The runtime view's hosted box now names the Naive platform. "A TypeScript module computes it" now says "a module", pointing to [B4](../B4-output-types-and-derivation/README.md) (how the module is written lives in [D2](../D2-element-and-record-type-modules-in-effect/README.md)).
+- Section references (16, 17, 18, 13) now point to views.
+- Moved sections 7.2, 7.3, and 7.4 word for word to [runtime-scenarios.md](runtime-scenarios.md) to keep this view README under the 32 KB budget.
