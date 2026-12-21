@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/branch-sweep-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "b914aa45eb06768c8342d09f1d23e63ab3356188",
     "frozen": [
       "packages/daedalus/scripts/ship/branch-sweep-test.ts"
     ],
