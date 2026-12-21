@@ -32,7 +32,7 @@ import { confidentialIn, fieldVisibility, personIn, type Level, type SidecarFiel
 import { passagePath, readsOf } from "./document-sources.ts";
 import { decisionFiles } from "./decisions.ts";
 import { gatherFacts, judge, requirementsIn } from "./prerequisites.ts";
-import { readDataModel, venturePaths } from "../records/index.ts";
+import { globRegExp, readDataModel, venturePaths } from "../records/index.ts";
 import type { Artifact, AudienceCatalog, DocumentCatalog } from "../records/types/records.d.ts";
 import { writeRecordEffect, programWriter } from "../store/record-write.ts";
 import { nowIso } from "../platform/clock.ts";
@@ -90,7 +90,6 @@ const readerNames = Effect.fnUntraced(function* (venture: string, artifact: stri
   }
   return paths.length ? { paths, names } : null;
 });
-const dir = (path: string) => path.replace(/\/[^/]*$/, "");
 
 /** The brand fields a kind is styled with (EE-230), grouped by the venture record that holds them. */
 const styleLine = (style: DocumentCatalog["kinds"][number]["style"]): string => {
@@ -100,12 +99,28 @@ const styleLine = (style: DocumentCatalog["kinds"][number]["style"]): string => 
   return [...fields].map(([id, f]) => `${venturePaths(records.find((r) => r.id === id))[0] ?? id} (${f.join(", ")})`).join("; ");
 };
 
-/** The logical paths of the records a `from` with a * reads in one business, in name order. */
+/**
+ * The logical paths of the records a `from` with a * reads in one business, in name order. A * may name a folder as
+ * well as a file (competitors/<any>/signals.json). A private or draft folder (its name starts with . or _) is left out.
+ */
 export const pathsOf = Effect.fnUntraced(function* (venture: string, from: string) {
   const fs = yield* VentureFs;
-  const folder = dir(from);
-  const names = yield* fs.list(ventureFile(venture, folder));
-  return readsOf(from, names.map((n) => `${folder}/${n}`));
+  const steps = from.split("/");
+  let at: string[] = [""];
+  for (const [i, step] of steps.entries()) {
+    const last = i === steps.length - 1;
+    const found: string[] = [];
+    for (const folder of at) {
+      if (!step.includes("*")) { found.push(`${folder}${step}`); continue; }
+      const names = globRegExp(step);
+      for (const e of yield* fs.listEntries(ventureFile(venture, folder.replace(/\/$/, ""))))
+        if (names.test(e.name) && (last || (e.isDirectory && !/^[._]/.test(e.name)))) found.push(`${folder}${e.name}`);
+    }
+    at = last ? found : found.map((path) => `${path}/`);
+  }
+  const out: string[] = [];
+  for (const path of readsOf(from, at)) if (yield* fs.exists(ventureFile(venture, path))) out.push(path);
+  return out;
 });
 
 /** Every record a section's `from` reads: one for a plain path, all of them for a path with *. */
