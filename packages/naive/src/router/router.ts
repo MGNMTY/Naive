@@ -111,6 +111,7 @@ import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
 import { schemaNameOf } from "../records/index.ts";
+import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
 import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
 import type { RecordRoute, Route } from "../records/routes/routes.ts";
@@ -757,11 +758,23 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
       Effect.flatMap((t) => Effect.try({ try: (): unknown => JSON.parse(t).id ?? null, catch: () => null })), Effect.orElseSucceed(() => null));
     if (own && rec.venture !== own) return { ok: false, error: `the record names venture ${rec.venture}, but it is being written to ${own}: set its venture field to ${own}, or write it to ${rec.venture}`, fix: fix(r) };
   }
+  // B1 R5 door migration: a write from a run pinned to an older record schema version migrates to current before gating.
+  const doorMigrated = yield* migrateDoorWrite({
+    dir,
+    route,
+    type: r.route.replace(/\/(?:\[[^\]]+\]|<[^>]+>)$/, ""),
+    input: rec,
+    session: typeof provenance.agent?.session === "string" ? provenance.agent.session : undefined,
+  }).pipe(Effect.catchTag("DoorMigrationRefused", (err) => Effect.succeed({ refused: err.message } as const)));
+  if ("refused" in doorMigrated) return { ok: false, error: doorMigrated.refused, ...deprecated };
+  rec = { ...doorMigrated.input };
   const gate = gateOf(r, dir);
   const text = JSON.stringify(rec, null, 2) + "\n";
   // The schema first, through RecordValidator, so nothing reaches any source unless it matches.
-  const failed = yield* schemaFailureEffect(schemaNameOf(String(r.schema)), JSON.parse(text));
-  if (failed !== null) return { ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) };
+  if (!doorMigrated.publishedSchemaValidated) {
+    const failed = yield* schemaFailureEffect(schemaNameOf(String(r.schema)), JSON.parse(text));
+    if (failed !== null) return { ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) };
+  }
   // The schema describes ends as after starts. A start that is not a time, or an end that is not after it, never opens.
   if (r.record === "time-box") { const span = timeBoxSpan(rec.starts, rec.ends); if (span) return { ok: false, error: span }; }
   // Pre-registration freeze hook (packages/naive/src/router/pre-registration.ts, EE-220): once a person has
