@@ -9,14 +9,14 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD1 (one live Strategy model across 1.1 to 1.4), FD3 (person-only transitions on Strategy goals, documents, and programs) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition, re-derived 2026-12-15 |
-| Verification method | analysis: the review C checker over the derivation table of this view, with a rule test breaking each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in Models. TLC finds no error on each design config; each anyone config breaks AgentNeverMoves (Build contracts) |
+| Verification method | analysis: the review C checker over the derivation table of this view, with a rule test breaking each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in [`models/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). TLC finds no error on each design config; each anyone config breaks AgentNeverMoves (Build contracts) |
 | Evidence | the review C checker over the derivation table of this view, exit 0 with no failure (section 12); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master); [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 1.0 Develop Vision and Strategy, Definitions and Key Measures (K012574); pcf.json on main; views B1, B4, B5, B7, B8, B9, B11, C1, C3, C6, the light-folded C2.1 |
 | Fold pass | re-derived 2026-12-15; group C review fixes verified by Torian 14:51Z |
 
-This view replaces the light-folded C2.1. Every authored item is marked (drafted, person confirms). APQC text is kept word for word as a reference note, apart from our definitions. PCF 8.0 has four process groups in 1.0 (1.1 to 1.4) and 24 processes; the brief named three groups; 1.4 is included. Detailed Level 1 to Level 3 process definitions and the generated contract table live in [processes.md](processes.md).
+This view replaces the light-folded C2.1. Every authored item is marked (drafted, person confirms). APQC text is kept word for word as a reference note, apart from our definitions. PCF 8.0 has four process groups in 1.0 (1.1 to 1.4) and 24 processes; the brief named three groups; 1.4 is included. The tables were generated from the review C derivation table, not kept in this repository; this file and the pages beside it are the table. Detailed Level 1 to Level 3 process definitions and the generated contract table live in [processes.md](processes.md).
 
 ## Stakeholders and concerns
 
@@ -56,7 +56,7 @@ What this view provides and requires, one row per aspect. Required graph members
 | Purpose | Vision, mission, values, strategic options, goals, strategic initiatives, and business models guiding the venture. | Need and amendment membership gate: `B5:idea-slot`. |
 | Function | 4 process groups (1.1 to 1.4), 24 processes, 83 activities, and boundary outputs (including `Compiled<key-document, strategic-plan>`). | Single-owner routes: `B7:route`. Boundary requests (RO1 to RO9): `B8:request`. |
 | Authority | Code submits schema-checked drafts (`create`, `revise`, `submit`); persons own every lifecycle transition (`activate`, `pause`, `complete`, `propose`). | Door signature and sender checks: `B12:permission`. |
-| Behavior | Three node-kind contracts (`corporate-transaction`, `goal`, `research-synthesis`) enforcing `AgentNeverMoves`, `PersonOnly`, `SystemOnly`, and `AbsorbingStays`. | Version-pinned workflow runs and escalation rules: `B15:workflow-run`. |
+| Behavior | Three node-kind contracts (`corporate-transaction`, `goal`, `research-synthesis`) whose lifecycle models hold `AgentNeverMoves`, `PersonOnly`, `SystemOnly`, and `AbsorbingStays`. | Version-pinned workflow runs and escalation rules: `B15:workflow-run`. |
 | Structure | 25 owned Strategy record types placed by T5 and T8 into four master records (`concept-and-vision.json`, `business-strategy.json`, `strategic-initiatives.json`, `business-models.json`) plus `strategy.json`. | None. |
 | Derivation | `strategic-plan` compiled at 1.0 from mission, values, vision, value-proposition, long-term-strategy, goals, and initiatives. | Computed and compiled output rules (B4) and snapshot rules (B9). |
 | Effects | Writes only to Strategy-owned routes; cross-function effects emit B8 requests (RO1 to RO9). | None. |
@@ -302,7 +302,7 @@ Verified with TLC:
 
 | Decision | What it says | Enforcer |
 |---|---|---|
-| Review C re-derivation (2026-12-15) | Re-derived 1.1 to 1.4 under T5, T8, and R1 to R10; accepted N1 to N4 new record types and amendment 1.2.1.N1 (values). | Review C checker and `data-model.json` |
+| Review C re-derivation (2026-12-15) | Re-derived 1.1 to 1.4 under T5, T8, and R1 to R10; accepted N1 to N4 new record types. Amendment 1.2.1.N1 (values) passed its membership test 2026-12-15 07:43Z (Torian, card); the formal test is person choice P6, proposed, not decided. | Review C checker and `data-model.json` |
 | EE-348 | Build contracts narrow `by: anyone` to `code` for schema-checked drafts and `person` for lifecycle moves. | the Strategy kind contracts (`goal`, `corporate-transaction`, `research-synthesis`) |
 | EE-351 | Strategy records live under the business folder's `strategy/` layout. | Route table |
 
