@@ -5,6 +5,7 @@ import { e3_3_6 } from "../pcf/p3-3-6.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_3_6, {
+  title: "Analyze and respond to customer insight",
   activities: {
     "3.3.6.1": activity({
       title: "Monitor and respond to social media activity",

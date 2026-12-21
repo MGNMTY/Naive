@@ -5,6 +5,7 @@ import { e12_5_3 } from "../pcf/p12-5-3.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e12_5_3, {
+  title: "Promote political stability",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["external-relationships/12.1.1"] },

@@ -1,5 +1,5 @@
 // Checks Naive's version of APQC's framework as code (EE-337): every element of packages/naive/src/functions/pcf.json
-// has exactly one Element module export, its APQC name, element id and definition are verbatim, it decodes against
+// has exactly one Element module export, it keeps APQC's id and carries APQC's name and definition as the comment above it, word for word (EE-483), it decodes against
 // the metamodel, the output-type rules and the level 1 contract rules (a person verifies level 1; each process group's ICOM,
 // computed from its processes, fits inside it) hold over the tree, and per function neither the holes nor the slots not yet
 // verified (holes plus proposals) grow past packages/naive/src/functions/metamodel/holes.json, a baseline that only shrinks.
@@ -14,6 +14,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { Element, holes, proposals, treeProblems, verifiedSlots, wrongGrades } from "../functions/metamodel/element.ts";
+import { apqcComment, nameOf } from "../functions/metamodel/apqc-comment.ts";
 import { stateCounts } from "../functions/metamodel/element-nodes.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
@@ -37,6 +38,24 @@ export const unverifiedCounts = (elements: readonly Element[]): Record<string, n
   countBy(elements, (e) => holes(e).length + proposals(e).length);
 
 /** Every rule, pure, so a test can break each one on a copy. */
+/**
+ * APQC's words above each element (EE-483): every element of pcf.json has, in some element module, its two comment
+ * lines exactly as APQC's source gives them, directly above its export, and no module carries an APQC comment line the
+ * source does not give. Pure: sources are the element modules' texts.
+ */
+export const commentProblems = (sources: readonly string[], pcf: readonly PcfEl[], defs: Record<string, string>): string[] => {
+  const all = sources.join("\n");
+  const problems: string[] = [];
+  const wanted = new Set<string>();
+  for (const p of pcf) {
+    const [name, definition] = apqcComment(p.pcf, p.name, defs[p.id] ?? "");
+    wanted.add(name as string); wanted.add(definition as string);
+    if (!all.includes(`${name}\n${definition}\nexport const ${nameOf(p.id)}: Element = {`)) problems.push(`${p.id}: APQC's name and definition are not the comment above the element, word for word`);
+  }
+  for (const line of all.split("\n")) if (line.startsWith("// APQC PCF 8.0, element ") && !wanted.has(line)) problems.push(`an APQC comment line APQC's source does not give: ${line.slice(0, 80)}`);
+  return problems;
+};
+
 export const elementProblems = (elements: readonly unknown[], pcf: readonly PcfEl[], defs: Record<string, string>, baseline: Baseline): string[] => {
   const problems: string[] = [];
   const decoded: Element[] = [];
@@ -56,11 +75,11 @@ export const elementProblems = (elements: readonly unknown[], pcf: readonly PcfE
     const e = byId.get(p.id);
     if (!e) { problems.push(`${p.id}: no element module exports it`); continue; }
     if (e.level !== p.level) problems.push(`${p.id}: level ${e.level}, pcf.json says ${p.level}`);
-    if (!e.apqc || e.apqc.name !== p.name || e.apqc.pcf_id !== p.pcf) problems.push(`${p.id}: APQC name or element id is not verbatim`);
-    else if (e.apqc.definition !== (defs[p.id] ?? "")) problems.push(`${p.id}: APQC definition is not verbatim`);
+    if (e.pcf_id !== p.pcf) problems.push(`${p.id}: pcf_id is ${e.pcf_id}, APQC's id is ${p.pcf}`);
   }
   for (const e of decoded) if (!known.has(e.id)) problems.push(`${e.id}: not an element of pcf.json (ours are numbered parent plus N, not built)`);
-  for (const e of decoded) for (const slot of wrongGrades(e)) problems.push(`${e.id}: ${slot} claims a grade its evidence no longer earns`);
+  const apqc = new Map(pcf.map((p) => [p.id, { name: p.name, definition: defs[p.id] ?? "" }]));
+  for (const e of decoded) for (const slot of wrongGrades(e, apqc.get(e.id) ?? null)) problems.push(`${e.id}: ${slot} claims a grade its evidence no longer earns`);
   for (const p of treeProblems(decoded)) problems.push(`${p.element}: ${p.rule}: ${p.detail}`);
   for (const [what, now, caps] of [["holes", holeCounts(decoded), baseline.holes], ["unverified slots", unverifiedCounts(decoded), baseline.unverified]] as const) {
     for (const [f, n] of Object.entries(now)) {
@@ -90,7 +109,13 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
     const next = { ...baseline, holes: lower(baseline.holes, holeCounts(pcfElements)), unverified: lower(baseline.unverified, unverifiedCounts(pcfElements)) };
     yield* fs.writeText(join(ROOT, BASELINE), `${JSON.stringify(next, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
   }
-  const problems = elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline);
+  const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
+  const sources: string[] = [];
+  for (const fn of yield* io(fs.list(join(ROOT, "packages/naive/src/functions")))) {
+    const dir = join(ROOT, "packages/naive/src/functions", fn, "pcf");
+    for (const f of yield* io(fs.list(dir))) if (/^p[0-9-]+\.ts$/.test(f)) sources.push(yield* io(fs.readText(join(dir, f))));
+  }
+  const problems = [...elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline), ...commentProblems(sources, pcf, defs)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} element problems` });

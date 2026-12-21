@@ -5,6 +5,7 @@ import { e13_3_3 } from "../pcf/p13-3-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_3_3, {
+  title: "Manage non-conformance",
   activities: {
     "13.3.3.1": activity({
       title: "Assess potential impact",

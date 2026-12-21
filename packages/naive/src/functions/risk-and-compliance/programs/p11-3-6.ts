@@ -5,6 +5,7 @@ import { e11_3_6 } from "../pcf/p11-3-6.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e11_3_6, {
+  title: "Amend or create policy",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["risk-and-compliance/11.1.1"] },

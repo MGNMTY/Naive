@@ -5,6 +5,7 @@ import { e7_8_2 } from "../pcf/p7-8-2.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e7_8_2, {
+  title: "Conduct employee engagement surveys",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["human-capital/7.1.1"] },

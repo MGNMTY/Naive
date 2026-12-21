@@ -7765,6 +7765,14 @@
       "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/string-references.json",
+      "reason": "EE-483: by kind, the places that still name a thing by a string and not an import, read by check-string-references.ts; a ratchet count, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/element-imports.json",
+      "reason": "EE-483: per function, the names of another function's elements that element modules below level 1 import, read by check-element-imports.ts; a ratchet count, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
     },

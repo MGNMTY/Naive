@@ -5,6 +5,7 @@ import { e4_1_7 } from "../pcf/p4-1-7.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e4_1_7, {
+  title: "Review distribution planning policies",
   activities: {
     "4.1.7.1": activity({
       title: "Review distribution network",
