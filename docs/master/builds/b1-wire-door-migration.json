@@ -1,0 +1,56 @@
+{
+  "id": "b1-wire-door-migration",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/core/effect/errors.ts",
+      "packages/naive/src/core/effect/fs.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "VersionPin.tla StartRun",
+        "case": "the run start in engine/program/run.ts pins a real program run to the venture's current record schema version through version-pin.ts and records the pin on disk",
+        "test": "packages/naive/src/engine/program/door-migration-test.ts"
+      },
+      {
+        "source": "vp-noupcast.cfg",
+        "case": "B1 7.1: a real run pinned to v1 waits on the founder, budget schema v2 is published, the founder confirms, and writeRecordEffect in router/router.ts migrates the resumed run's v1 write to v2 before storing, with basedOn (derived_from) kept",
+        "test": "packages/naive/src/engine/program/door-migration-test.ts"
+      },
+      {
+        "source": "B1 R5",
+        "case": "a write through the router whose provenance session names a run pinned to v1 is migrated to v2 before the schema check and stored as v2, with derived_from kept",
+        "test": "packages/naive/src/engine/program/door-migration-test.ts"
+      },
+      {
+        "source": "B1 R5",
+        "case": "a write through the router that no pinned run made is stored as it came",
+        "test": "packages/naive/src/engine/program/door-migration-test.ts"
+      },
+      {
+        "source": "vp-noguard.cfg",
+        "case": "retiring v1 is refused with VersionInUse naming the live run while a real run waiting on the founder pins v1, and succeeds once that run ends",
+        "test": "packages/naive/src/engine/program/door-migration-test.ts"
+      },
+      {
+        "source": "B1 R5",
+        "case": "migrateDoorWrite leaves a write alone when its session names no run",
+        "test": "packages/naive/src/engine/program/door-migration-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/door-migration-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/program/door-migration-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WnH5wb9K7g34qu7CgNjQZ6"
+  }
+}
