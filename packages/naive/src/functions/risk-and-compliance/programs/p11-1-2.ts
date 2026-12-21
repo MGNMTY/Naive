@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e11_1_2, {
+  title: "Oversee and coordinate enterprise risk management activities",
   activities: {
     "11.1.2.1": activity({
       title: "Identify enterprise level risks",

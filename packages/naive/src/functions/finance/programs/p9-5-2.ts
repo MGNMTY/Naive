@@ -5,6 +5,7 @@ import { e9_5_2 } from "../pcf/p9-5-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_5_2, {
+  title: "Manage pay",
   activities: {
     "9.5.2.1": activity({
       title: "Enter employee time worked into payroll system",

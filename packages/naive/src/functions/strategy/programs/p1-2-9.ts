@@ -5,6 +5,7 @@ import { e1_2_9 } from "../pcf/p1-2-9.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e1_2_9, {
+  title: "Communicate strategies internally and externally",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["strategy/1.1.1"] },

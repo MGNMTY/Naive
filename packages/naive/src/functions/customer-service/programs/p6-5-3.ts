@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_5_3, {
+  title: "Measure customer satisfaction with products and services",
   activities: {
     "6.5.3.1": activity({
       title: "Gather and solicit post-sale customer feedback on products and services",
