@@ -1,0 +1,30 @@
+{
+  "view": "B10",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Level 0 to 6 hierarchy and parent-child boundary contracts that govern where wiring arrows may run and which level owns each resource lifetime."
+    },
+    {
+      "member": "B7:route",
+      "why": "Per-section base check when concurrent siblings write to the same record."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Live run version pinning, activity exit checks, person waits, reverse-order compensation on retire or cancel, and run budgets."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A1",
+      "rule": "functions meet only at the venture boundary",
+      "why": "Box zones and venture-level function boundaries are architectural rules in A1, not encoded as a node kind."
+    },
+    {
+      "view": "D1",
+      "rule": "Effect workflow patterns, resource scopes, and worker dead-letter deadline racing (EE-338)",
+      "why": "Platform Effect bindings for the Workflow Patterns catalog, resource scopes (Scope.tla), and dead-letter races live in D1."
+    }
+  ],
+  "requests": []
+}

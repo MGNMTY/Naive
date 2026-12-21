@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "cbf0c06f7df28cf7",
+  "owner": "F-master",
+  "text": "- Not built; owner F-master: a record schema for `time-entry`, the SAFE and note kinds on `financial-instrument`, and the cap table citing instruments by id in place of holding them."
+}

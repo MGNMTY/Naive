@@ -5,6 +5,7 @@ import { e13_7_1 } from "../pcf/p13-7-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_7_1, {
+  title: "Define and manage organizational performance strategy",
   activities: {
     "13.7.1.1": activity({
       title: "Define enterprise measurement models",

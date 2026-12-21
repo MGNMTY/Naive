@@ -1,0 +1,6 @@
+{
+  "subject": "workflow-run/WorkflowRun.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

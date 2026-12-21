@@ -1,12 +1,19 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E9_3_4, E9_7, E9_7_3 } from "./handles.ts";
+import { E13_7_3 } from "../../capabilities/pcf/handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 10760, name: "Manage in-house bank accounts"
+// APQC PCF 8.0, element 10760, definition: "Managing financial services provided by an in-house bank structure in the corporation that is operating like a commercial bank."
 export const e9_7_3: Element = {
-  id: "9.7.3", level: 3, parent: "9.7",
-  apqc: { pcf_id: 10760, name: "Manage in-house bank accounts", definition: "Managing financial services provided by an in-house bank structure in the corporation that is operating like a commercial bank." },
+  id: "9.7.3", level: 3, parent: E9_7,
+  pcf_id: 10760,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -15,13 +22,18 @@ export const e9_7_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  arrows: proposed([{"to":"13.7.3","kind":"input"},{"to":"9.3.4","kind":"input"}], PAIRWISE_ARROWS, 0.95),
+  arrows: proposed([{"to":E13_7_3,"kind":"input"},{"to":E9_3_4,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
+// APQC PCF 8.0, element 10901, name: "Manage in-house bank accounts for subsidiaries"
+// APQC PCF 8.0, element 10901, definition: "Maintaining subsidiaries' company accounts opened with bank inside the corporation. Manage different financial services provided by in-house bank structure for parent companies' subsidiaries or branches."
 export const e9_7_3_1: Element = {
-  id: "9.7.3.1", level: 4, parent: "9.7.3",
-  apqc: { pcf_id: 10901, name: "Manage in-house bank accounts for subsidiaries", definition: "Maintaining subsidiaries' company accounts opened with bank inside the corporation. Manage different financial services provided by in-house bank structure for parent companies' subsidiaries or branches." },
+  id: "9.7.3.1", level: 4, parent: E9_7_3,
+  pcf_id: 10901,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +45,15 @@ export const e9_7_3_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10902, name: "Manage and facilitate inter-company borrowing transactions"
+// APQC PCF 8.0, element 10902, definition: "Arranging loans for subsidiaries from in-house banks."
 export const e9_7_3_2: Element = {
-  id: "9.7.3.2", level: 4, parent: "9.7.3",
-  apqc: { pcf_id: 10902, name: "Manage and facilitate inter-company borrowing transactions", definition: "Arranging loans for subsidiaries from in-house banks." },
+  id: "9.7.3.2", level: 4, parent: E9_7_3,
+  pcf_id: 10902,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.83, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -48,10 +65,15 @@ export const e9_7_3_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10903, name: "Manage centralized outgoing payments on behalf of subsidiaries"
+// APQC PCF 8.0, element 10903, definition: "Handling payments made for subsidiaries by parent company."
 export const e9_7_3_3: Element = {
-  id: "9.7.3.3", level: 4, parent: "9.7.3",
-  apqc: { pcf_id: 10903, name: "Manage centralized outgoing payments on behalf of subsidiaries", definition: "Handling payments made for subsidiaries by parent company." },
+  id: "9.7.3.3", level: 4, parent: E9_7_3,
+  pcf_id: 10903,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("pay", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -63,10 +85,15 @@ export const e9_7_3_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10904, name: "Manage central incoming payments on behalf of subsidiaries"
+// APQC PCF 8.0, element 10904, definition: "Handling payments received by parent company for subsidiaries."
 export const e9_7_3_4: Element = {
-  id: "9.7.3.4", level: 4, parent: "9.7.3",
-  apqc: { pcf_id: 10904, name: "Manage central incoming payments on behalf of subsidiaries", definition: "Handling payments received by parent company for subsidiaries." },
+  id: "9.7.3.4", level: 4, parent: E9_7_3,
+  pcf_id: 10904,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.87, ["stable"]), content: proposed("pay", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -78,10 +105,15 @@ export const e9_7_3_4: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10905, name: "Manage internal payments and netting transactions"
+// APQC PCF 8.0, element 10905, definition: "Taking care of all business outflows and recording as whole. Manage making all payments for the organization and its units or subsidiaries. Track in books of accounts of parent company."
 export const e9_7_3_5: Element = {
-  id: "9.7.3.5", level: 4, parent: "9.7.3",
-  apqc: { pcf_id: 10905, name: "Manage internal payments and netting transactions", definition: "Taking care of all business outflows and recording as whole. Manage making all payments for the organization and its units or subsidiaries. Track in books of accounts of parent company." },
+  id: "9.7.3.5", level: 4, parent: E9_7_3,
+  pcf_id: 10905,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.78, ["stable"]), content: proposed("pay", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -93,10 +125,15 @@ export const e9_7_3_5: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10906, name: "Calculate interest and fees for in-house bank accounts"
+// APQC PCF 8.0, element 10906, definition: "Computing all expenses paid to and receivables collected over the organization's banking activity. Calculate all charges and receivables, towards interest, fees, and any other payments over its own bank accounts. Record transactions in the books of accounts."
 export const e9_7_3_6: Element = {
-  id: "9.7.3.6", level: 4, parent: "9.7.3",
-  apqc: { pcf_id: 10906, name: "Calculate interest and fees for in-house bank accounts", definition: "Computing all expenses paid to and receivables collected over the organization's banking activity. Calculate all charges and receivables, towards interest, fees, and any other payments over its own bank accounts. Record transactions in the books of accounts." },
+  id: "9.7.3.6", level: 4, parent: E9_7_3,
+  pcf_id: 10906,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.36), content: proposed("calculate", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -108,10 +145,15 @@ export const e9_7_3_6: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10907, name: "Provide account statements for in-house bank accounts"
+// APQC PCF 8.0, element 10907, definition: "Facilitating account statements for all in-house banking activity."
 export const e9_7_3_7: Element = {
-  id: "9.7.3.7", level: 4, parent: "9.7.3",
-  apqc: { pcf_id: 10907, name: "Provide account statements for in-house bank accounts", definition: "Facilitating account statements for all in-house banking activity." },
+  id: "9.7.3.7", level: 4, parent: E9_7_3,
+  pcf_id: 10907,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.71, ["stable"]), content: proposed("provide", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),

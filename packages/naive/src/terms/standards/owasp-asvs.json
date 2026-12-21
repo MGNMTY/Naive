@@ -11,12 +11,7 @@
   "uses": "A list of verifiable security requirements for applications, cited as outside prior art for the authority aspect (access control, authentication, session management).",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "B12-authority-and-threat-model",
-      "C2-8-it-apqc-8-0",
-      "daedalus/aspects-and-registry"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. Nobody has yet opened the url and confirmed this record. Licensed CC BY-SA 4.0."

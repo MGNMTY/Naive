@@ -1,0 +1,6 @@
+{
+  "subject": "models/durable-run",
+  "gates": {
+    "model-pins": 1
+  }
+}

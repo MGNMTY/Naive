@@ -1,0 +1,24 @@
+{
+  "id": "EE-468",
+  "date": "2026-12-19",
+  "decision": "The 12-character member pin hash in check rule 2 is computed as the 12-hex SHA-256 prefix over canonical JSON (sorted keys, no whitespace) of the resolved kind-contract member, not over raw bytes of the kind contract file. The canonical member hash and check rule 2 are not built.",
+  "why": "Hashing canonical JSON of the specific resolved member keeps formatting-only edits and changes to unrelated members from churning consumer pins, while still catching any semantic change to the pinned member. Torian approved all six recommendations on pull requests #1044 and #1045 on 2026-12-19 (chat message t1055u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-379",
+    "EE-407"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A check rule 2 implementation that hashes raw kind-contract file bytes or hashes the whole file instead of canonical JSON (sorted keys, no whitespace) of the resolved member. Replaced by the member hash implementation and its tests in packages/daedalus/src/checks/check-view-interfaces.ts when built.",
+    "owner": "F-master"
+  }
+}

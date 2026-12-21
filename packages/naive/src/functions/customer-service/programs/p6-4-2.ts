@@ -5,6 +5,7 @@ import { e6_4_2 } from "../pcf/p6-4-2.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_4_2, {
+  title: "Assess the likelihood and consequences of occurrence of any hazards",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["customer-service/6.1.1"] },

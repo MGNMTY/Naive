@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/standards-coverage/README.md",
+  "anchor": "d7e32d15669aae43",
+  "owner": "F-standards",
+  "text": "- When encoded as a graph node kind, `element-coverage` will define an Effect `Schema` contract and statechart transition table in `packages/daedalus/src/standard/` (not built). Binding: `packages/daedalus/src/standard/coverage.ts`, `packages/daedalus/src/citations.ts`, `packages/naive/src/terms/standards/check-adopted.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`."
+}

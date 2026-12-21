@@ -6,7 +6,7 @@ This page says what the box is, what is inside it, what stays outside it, and ho
 Every sentence about something the code does not do yet says `not built`.
 [`AGENTS.md`](./AGENTS.md) is the short map for an agent, and the README beside each piece of code says how that piece works.
 
-Private for now (G-035).
+The repository is public for viewing only (EE-349); see the license at the end of this page.
 
 ## The box
 
@@ -59,7 +59,7 @@ The test for where a thing lives: if swapping it for another vendor changes noth
 | 3 | Process | 363 |
 | 4 | Activity | 1,352 |
 | 5 | Task | 215 |
-| 6 | Step | the steps of the 400 function workflows, each run by one engine: code, judge, generate or person |
+| 6 | Step | the steps of the 363 function workflows, each run by one engine: code, judge, generate or person |
 
 APQC's names and definitions are carried word for word, and `node packages/naive/src/checks/check-pcf.ts` holds them.
 The design's rules for the tree are these: an arrow joins only siblings or a child and its parent's boundary; a flow between two functions rises to the business and comes back down; a child inherits every control of its parent; and the owner of a record type is the lowest common ancestor of the elements that write it.
@@ -160,9 +160,10 @@ Moving the hand-written model port and MCP server onto Effect's `effect/ai` modu
 |---|---|
 | [`packages/naive/`](./packages/naive/README.md) | The framework: [`src/`](./packages/naive/src/README.md) (the code in units), [`frameworks/`](./packages/naive/frameworks/README.md), [`lean/`](./packages/naive/lean/README.md), [`library/`](./packages/naive/library/README.md), [`template/`](./packages/naive/template/README.md), [`test/`](./packages/naive/test/README.md) and [`upgrades/`](./packages/naive/upgrades/) (one guide per framework version) |
 | [`packages/create-venture/`](./packages/create-venture/README.md) | The generator, `npx create-venture` |
+| [`packages/daedalus/`](./packages/daedalus/README.md) | Daedalus, the build kit (EE-359, EE-361): the build that writes `dist/`, the preflight, the claims, the placement check and the layer, stack and dependency rules, in [`scripts/`](./packages/daedalus/scripts/) and [`src/`](./packages/daedalus/README.md) |
 | [`company/`](./company/README.md) | Our own business: [`agents/`](./company/agents/README.md), Naive's own roles, which work on this repository (EE-238), and our settings for the tools the product ships |
-| `docs/` | `decisions/` (the `EE-NNN` log), [`master/`](./docs/master/README.md) (the master design, its models and the architecture), `reference/` (generated from the code) and [`debt/`](./docs/debt/README.md) |
-| `scripts/` | The build, the quick check, the layer and dependency rules and the importers |
+| `docs/` | `decisions/` (the `EE-NNN` log), [`master/`](./docs/master/README.md) (the master design, its models and the architecture), [`master/roadmap/`](./docs/master/roadmap/README.md) (the master roadmap, EE-418), `reference/` (generated from the code) and [`debt/`](./docs/debt/README.md) |
+| `scripts/` | The quick check (`quick-check.ts`) and the transcript diagnosis (`diagnose-transcripts.ts`). The build and the rules moved to `packages/daedalus/scripts/`, and the importers to [`packages/naive/importers/`](./packages/naive/importers/README.md) |
 | `tools/` | Vendored source of the libraries Naive depends on, read-only and not shipped |
 | `company/site/` | Naive's marketing site, its own npm project |
 
@@ -176,9 +177,9 @@ Mentura is hosted Naive (EE-162) and lives in its own repository; Naive never na
 ## Where to go next
 
 - [`AGENTS.md`](./AGENTS.md): the map an agent reads first, with the rules.
-- [`docs/master/README.md`](./docs/master/README.md): the master design, its 55 views and the status of each.
+- [`docs/master/README.md`](./docs/master/README.md): the master design, its 55 views in A to D and Daedalus's 15 views, and the status of each.
 - [`packages/naive/src/README.md`](./packages/naive/src/README.md): the code, unit by unit.
-- `docs/decisions/`: the decision log, one `EE-<NNN>.json` per decision. The master design of 2026-12-14 is not yet recorded there as decisions (not built).
+- `docs/decisions/`: the decision log, one `EE-<NNN>.json` per decision. Parts of the master design of 2026-12-14 are recorded there as decisions, among them EE-383 (the box), EE-392 (Daedalus as an architecture framework), EE-405 and EE-406 (the architecture standard and the 13 sections of a view) and EE-418 (the master roadmap).
 
 ## License
 

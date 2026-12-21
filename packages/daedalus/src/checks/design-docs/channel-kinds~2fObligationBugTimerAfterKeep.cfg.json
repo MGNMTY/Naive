@@ -1,0 +1,6 @@
+{
+  "subject": "channel-kinds/ObligationBugTimerAfterKeep.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

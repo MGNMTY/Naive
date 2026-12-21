@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_2_4, {
+  title: "Process returns",
   activities: {
     "6.2.4.1": activity({
       title: "Authorize return",

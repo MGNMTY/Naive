@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/testing-and-releases/README.md",
+  "anchor": "a1d50113c924934a",
+  "owner": "F-master",
+  "text": "2. **Published package for external repositories.** Publish `packages/daedalus` to a package registry with immutable semver versions and provenance so outside repositories can pin it. Not built (EE-368, point 3)."
+}

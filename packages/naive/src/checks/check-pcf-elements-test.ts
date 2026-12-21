@@ -1,9 +1,11 @@
 // Tests check-elements' rules on copies: today's elements pass, and each broken copy fails naming its rule.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { pcfElements } from "../functions/metamodel/pcf-elements.ts";
 import { hole, type Element } from "../functions/metamodel/element.ts";
-import { elementProblems, holeCounts, unverifiedCounts, type Baseline } from "./check-pcf-elements.ts";
+import { commentProblems, elementProblems, holeCounts, unverifiedCounts, type Baseline } from "./check-pcf-elements.ts";
+import { owed } from "../records/record-type.ts";
+const ref = (id: string) => owed(id, "record-type", "a name a test uses");
 
 const root = new URL("../../../..", import.meta.url).pathname;
 const pcf = JSON.parse(readFileSync(`${root}packages/naive/src/functions/pcf.json`, "utf8")).elements;
@@ -20,8 +22,14 @@ const fails = (els: readonly unknown[], pattern: RegExp, b = baseline) => {
 test("today's elements pass", () => assert.deepEqual(elementProblems(pcfElements, pcf, defs, baseline), []));
 test("a missing element fails", () => fails(pcfElements.filter((e) => e.id !== "1.1.1.1"), /1\.1\.1\.1: no element module/));
 test("an element exported twice fails", () => fails([...pcfElements, pcfElements[5]], /exported twice/));
-test("a reworded APQC name fails", () => fails(swap("1.1.1", (e) => ({ ...e, apqc: e.apqc && { ...e.apqc, name: "Assess the environment" } })), /1\.1\.1: APQC name/));
-test("a reworded APQC definition fails", () => fails(swap("1.1.1", (e) => ({ ...e, apqc: e.apqc && { ...e.apqc, definition: "x" } })), /definition is not verbatim/));
+test("another pcf_id than APQC's fails", () => fails(swap("1.1.1", (e) => ({ ...e, pcf_id: 1 })), /1\.1\.1: pcf_id is 1/));
+const sources = readdirSync(`${root}packages/naive/src/functions`).flatMap((fn) => { try { return readdirSync(`${root}packages/naive/src/functions/${fn}/pcf`).filter((f) => /^p[0-9-]+\.ts$/.test(f)).map((f) => readFileSync(`${root}packages/naive/src/functions/${fn}/pcf/${f}`, "utf8")); } catch { return []; } });
+test("today's modules carry APQC's words as the comment above each element", () => assert.deepEqual(commentProblems(sources, pcf, defs), []));
+test("a reworded APQC name in the comment fails", () => assert.ok(commentProblems(sources.map((t) => t.replace('name: "Establish service delivery governance"', 'name: "Establish governance"')), pcf, defs).some((x) => /^5\.1\.1: APQC's name and definition/.test(x))));
+test("a reworded APQC definition in the comment fails", () => assert.ok(commentProblems(sources.map((t) => t.replace("Establishing service delivery governance through", "Setting up governance through")), pcf, defs).some((x) => /^5\.1\.1: /.test(x))));
+test("an APQC comment moved away from its element fails", () => assert.ok(commentProblems(sources.map((t) => t.replace("\nexport const e5_1_1: Element", "\n\nexport const e5_1_1: Element")), pcf, defs).some((x) => /^5\.1\.1: /.test(x))));
+test("an APQC comment line the source does not give fails", () => assert.ok(commentProblems([...sources, '// APQC PCF 8.0, element 1, name: "Invented"'], pcf, defs).some((x) => /does not give/.test(x))));
+test("an element holds none of APQC's words as data", () => assert.ok(pcfElements.every((e) => !("apqc" in e))));
 test("an element pcf.json lacks fails", () => fails([...pcfElements, { ...pcfElements[3], id: "1.1.99" }], /1\.1\.99: not an element/));
 test("a value outside the metamodel fails", () => fails(swap("1.1.1", (e) => ({ ...e, outputs: "a report" } as unknown as Element)), /does not decode/));
 test("a proposal claiming a grade its evidence does not earn fails", () => {
@@ -44,11 +52,11 @@ test("a level 1 contract verified by a person that its processes fit passes; one
   const fn = pcfElements.find((e) => e.id === "1.0")!;
   const contract = (inputs: string[], outputs: string[]) => ({
     ...fn,
-    inputs: { _tag: "Verified" as const, value: inputs.map((record_type) => ({ record_type, place: "inside" as const })), method: "person" as const },
-    outputs: { _tag: "Verified" as const, value: outputs.map((record_type) => ({ record_type, type: "stored" as const, place: "inside" as const })), method: "person" as const },
+    inputs: { _tag: "Verified" as const, value: inputs.map((id) => ({ record: ref(id), place: "inside" as const })), method: "person" as const },
+    outputs: { _tag: "Verified" as const, value: outputs.map((id) => ({ record: ref(id), type: "stored" as const, place: "inside" as const })), method: "person" as const },
   });
   const proc = (e: Element): Element => e.id === "1.1.1"
-    ? { ...e, inputs: [{ record_type: "market-data", place: "outside" }], outputs: [{ record_type: "environment-assessment", type: "computed", place: "inside" }] }
+    ? { ...e, inputs: [{ record: ref("market-data"), place: "outside" }], outputs: [{ record: ref("environment-assessment"), type: "computed", place: "inside" }] }
     : e;
   const els = (f: Element) => pcfElements.map((e) => e.id === "1.0" ? f : proc(e));
   assert.deepEqual(elementProblems(els(contract(["market-data"], ["environment-assessment"])), pcf, defs, baseline), []);

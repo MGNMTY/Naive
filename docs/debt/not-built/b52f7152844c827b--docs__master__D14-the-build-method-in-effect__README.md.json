@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "b52f7152844c827b",
+  "owner": "F-master",
+  "text": "| `plan`, `scaffold`, `placement` | Effect programs run at entry points; long runs use `Workflow` | Partly built: [`plan.ts`](../../../packages/daedalus/src/plan.ts), [`placement.ts`](../../../packages/daedalus/src/placement.ts); `scaffold` not built |"
+}
