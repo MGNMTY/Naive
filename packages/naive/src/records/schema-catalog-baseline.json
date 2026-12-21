@@ -1,0 +1,4 @@
+{
+  "says": "Findings of checkSchemaCatalog over the real record schemas against main's copies when b1-wire-schema-check was built (B1 R5). This list may only shrink: fix the schema change or add its version bump and pure migration, then lower the list.",
+  "findings": []
+}

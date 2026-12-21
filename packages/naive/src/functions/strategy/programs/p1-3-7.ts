@@ -5,6 +5,7 @@ import { e1_3_7 } from "../pcf/p1-3-7.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e1_3_7, {
+  title: "Refine strategic initiatives and project plans as needed",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["strategy/1.1.1"], records: ["strategy/pre-registration"] },

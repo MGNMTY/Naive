@@ -27,6 +27,7 @@ import { VentureFs } from "../src/core/effect/fs.ts";
 import { out } from "../src/core/effect/print.ts";
 import { runMain } from "../src/core/effect/run.ts";
 import type { Element } from "../src/functions/metamodel/element.ts";
+import { APQC_NAME } from "../src/functions/metamodel/apqc-names.ts";
 import { pcfElements } from "../src/functions/metamodel/pcf-elements.ts";
 import type { Program } from "../src/engine/program/program.ts";
 import { graphWorkflowOf } from "../src/engine/program/graph.ts";
@@ -64,12 +65,12 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
     const tests = mine.filter((c) => c.kind === "test" && c.element === a.id);
     const bodies = mine.filter((c) => c.kind === "body" && c.element === a.id);
     const tasks = [
-      ...kids(a.id).map((t) => `        ${quote(t.id)}: task.hole(${quote(t.apqc?.name ?? t.id)}, "not written yet"),`),
+      ...kids(a.id).map((t) => `        ${quote(t.id)}: task.hole(${quote(APQC_NAME[t.id] ?? t.id)}, "not written yet"),`),
       ...bodies.map((c, i) => `        ${quote(`${a.id}.N${i + 1}`)}: task.code.rule(${quote(c.step.replaceAll("-", " "))}, ${ref(c)}),`),
     ];
     return [
       `    ${quote(a.id)}: activity({`,
-      `      title: ${quote(a.apqc?.name ?? a.id)},`,
+      `      title: ${quote(APQC_NAME[a.id] ?? a.id)},`,
       "      entry: unwritten,",
       "      exit: unchecked,",
       ...(tests.length ? [`      when: [${tests.map((c) => `asWhen(${ref(c)})`).join(", ")}],`] : []),
@@ -82,7 +83,7 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
   const usesWhen = mine.some((c) => c.kind === "test" && kids(p.id).some((a) => a.id === c.element));
   const names = ["process", ...(activities.length ? ["activity", "task", "unchecked", "unwritten"] : []), ...(usesWhen ? ["asWhen"] : [])].toSorted();
   return [
-    `// ${fn} ${p.id} "${p.apqc?.name ?? p.id}". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).`,
+    `// ${fn} ${p.id} "${APQC_NAME[p.id] ?? p.id}". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).`,
     "// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.",
     "",
     `import { ${elementName(p.id)} } from "../pcf/${programFile(p.id)}";`,
@@ -90,6 +91,7 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
     `import { ${names.join(", ")} } from ${engine("program/program.ts")};`,
     "",
     `export const program = process(${elementName(p.id)}, {`,
+    ...(APQC_NAME[p.id] ? [`  title: ${quote(APQC_NAME[p.id] as string)},`] : []),
     activities.length ? `  activities: {\n${activities.join("\n")}\n  },` : "  activities: {},",
     ...(unplaced.length ? [`  unplaced: [${unplaced.map(ref).join(", ")}],`] : []),
     "});",

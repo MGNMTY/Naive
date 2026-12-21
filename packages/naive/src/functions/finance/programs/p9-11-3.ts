@@ -5,6 +5,7 @@ import { e9_11_3 } from "../pcf/p9-11-3.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e9_11_3, {
+  title: "Classify products",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["finance/9.1.1"] },
