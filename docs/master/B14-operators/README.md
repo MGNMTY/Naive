@@ -112,41 +112,11 @@ A fact about this business goes in the box. A rule for every business goes on th
 
 ### Holding statechart
 
-```mermaid
-stateDiagram-v2
-  [*] --> proposed: code proposes on a need, or Human capital proposes
-  proposed --> held: a person signs the appointment
-  held --> suspended: suspend act (carries to its delegates)
-  suspended --> held: resume act
-  held --> ended: end act or the expiry timer (carries to its delegates)
-  suspended --> ended: end act
-  proposed --> ended: dropped
-  ended --> [*]
-```
+Full holding lifecycle statechart word for word in [templates-and-controls.md](templates-and-controls.md#holding-statechart).
 
 ### Adding operators, compensating controls, and template derivation
 
-**Operators are added only when a need shows up or a projection calls for one** (Torian, 14:47Z). There is no upfront set of roles per business. Code proposes "you may need a CFO" from four detectors, and a person appoints:
-
-| Detector | Fires when |
-|---|---|
-| decision load | the decisions climbing to the CEO for one role's scope pass a line the business sets |
-| separation conflict | one holder would hold two duties that COSO separates, and a second person is available |
-| task kind | a process needs a worker the business does not have yet |
-| projection | the business's own plan or phase projects a need (a hire, a raise, a regulated activity) |
-
-Until then, everything in that role's scope goes to the CEO (rule 5).
-
-**Separation of duties for a solo founder works through compensating controls** (COSO). Separation cannot hold while one person holds every duty, so the conflict is recorded, not waived, and a detective control applies: a delay before the act takes effect, a worker reviewer that flags but never decides, or an outside reviewer. When a second person joins, the separation conflict detector proposes the split.
-
-**An operator template is a role definition scoped to level 0 or one level 1 function.** It is not a second kind: a CFO is Finance's accountable role and a CEO is level 0's. Templates are derived on the Naive platform by rules from the element modules, which are the same for every business:
-
-1. **Decision classes.** Every step whose operation is `decide` ([B4](../B4-output-types-and-derivation/README.md), [B6](../B6-decisions/README.md)) is one decision class. Decision is not an output type, so the classes come from decide steps.
-2. **Accountability points.** Level 0 and each of the 13 functions get one accountable template.
-3. **Split or merge by rule.** Separation of duties, coupling (decisions that feed each other stay together) and load.
-4. **Configuration.** A template's decision rights are the decision classes in its scope. Its default limits are the controls on those elements. What it may delegate to workers is everything in scope that is not person-only.
-
-Analogs (O*NET, ESCO, APQC's role mapping, real org charts) check the derivation and never source it. A disagreement becomes a question for a person. The derived templates wait until the 13 function passes are done (Torian, 12:08Z), because the decision classes are complete only then.
+Operators are added only on need or projection (four detectors: decision load, separation conflict, task kind, projection), solo-founder separation conflicts use COSO compensating controls, and role templates are derived from decide steps once the 13 function passes finish. Full text word for word in [templates-and-controls.md](templates-and-controls.md).
 
 ## 5. Relationships
 
@@ -204,7 +174,7 @@ Bug paths:
 4. `roleOnly`: P appointed and delegates to W -> decision raised to CFO -> W decides.
 5. `noPinGuard`: P appointed under template v1 -> Naive platform publishes v2 -> retires v1 while P is still pinned.
 
-Design chart from `chart.cfg` (356 states, one amount) is rendered in [runtime-scenarios.md](runtime-scenarios.md#design-chart-chartcfg).
+Design chart from `chart.cfg` (one amount, 356 states, so it fits the chart budget; `Design.cfg` checks two amounts) is rendered in [runtime-scenarios.md](runtime-scenarios.md#design-chart-chartcfg).
 
 Left out of the model: more than one role per holder, teams, compensating controls, budgets (rule 10 is a plain bound), the account lifecycle on the Naive platform (the roles door model of [B12](../B12-authority-and-threat-model/README.md)) and worker expiry ([B12](../B12-authority-and-threat-model/README.md), WorkerReach). Hidden on the chart: payments, refusals, narrowing and template versions, which stay inside one chart state.
 
@@ -216,6 +186,21 @@ Grounded in [ISO/IEC 25010](ref:iso-iec-25010):
 - **Functional suitability (appropriateness):** Zero upfront org-chart ceremony for a solo founder; operators appear only when a detector or projection calls for them, and compensating controls preserve auditability while one person holds conflicting duties.
 - **Reliability (fault tolerance and version stability):** Decisions with no live person holder never stall; they climb deterministically to the CEO. Template versions remain loaded while any live holding pins them (`PinnedLoaded`).
 - **Maintainability (modularity):** Clean three-layer boundary keeps shared Naive platform definitions separate from per-business box state and outside execution ports.
+
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| B14-C1 | Only a live person holding the addressed role may decide a decision; workers never decide (rules 3, 4, 11). | model invariant | [design.cfg](models/operators/design.cfg) (`PersonDecides`, `DecidedByHolder`) |
+| B14-C2 | Every act by a holder must stay within the holder's active holding limits and the role's current limits (rules 3, 6). | model invariant | [design.cfg](models/operators/design.cfg) (`Authorized`, `HoldingWithinRole`) |
+| B14-C3 | When a role narrows its limits, every active holding of that role must narrow to stay within the new limits (rule 6). | model invariant | [design.cfg](models/operators/design.cfg) (`HoldingWithinRole`) |
+| B14-C4 | Suspending or ending a holding must cascade to its delegates in the same atomic act so no worker outlives its sponsor (rule 8). | model invariant | [design.cfg](models/operators/design.cfg) (`DelegationCovered`) |
+| B14-C5 | A decision is routed to a role and resolved to a live person holder at decide time, climbing to the CEO when none exists or on deadline (rule 5). | model invariant | [design.cfg](models/operators/design.cfg) (`DecidedByHolder`) |
+| B14-C6 | A template version must stay loaded while any active holding is pinned to it (rule 9). | model invariant | [design.cfg](models/operators/design.cfg) (`PinnedLoaded`) |
+| B14-C7 | A worker's run spend must stay within its holding's budget ceiling (rule 10). | code predicate | `none: not built` |
+| B14-C8 | A solo founder's separation-of-duties conflict must be recorded with a compensating control rather than waived, and split proposed when a second person joins. | code predicate | `none: not built` |
+| B14-C9 | A detector only proposes an operator; only a person's appoint act creates a durable holding. | person's act | `none: not built` |
 
 ## 9. Standards
 
@@ -230,7 +215,6 @@ Grounded in [ISO/IEC 25010](ref:iso-iec-25010):
 ## 10. Decisions
 
 - **Adopted:** EE-235, EE-300, EE-308, EE-309 (operators metamodel and role library foundations), EE-342 (optional step-up passkey assertion on role config or holding limits), EE-348 (build contract [kinds/role.json](kinds/role.json)).
-- **Folded out of this view:** The 2026-12-15 roles and mechanisms draft is folded in (its five-things table became Context/White box, mechanism binding is rule 2, CFO runtime view is scenario 2; its roles model is superseded by [Operators.tla](models/operators/Operators.tla) and B12's roles door model). Its "solo founder holds every template at once" and upfront configuration proposal were replaced by rule 1 and on-need addition (Torian, 14:47Z). Step 1 of template derivation became "decide steps" because decision is not an output type.
 
 ## 11. Gap table
 
@@ -240,11 +224,11 @@ The 12 questions of the [gap table](../README.md#gap-table), for the holding kin
 |---|---|---|
 | 1 | answered | [rules](#rules) 9; [models](#7-models) noPinGuard |
 | 2 | answered | [rules](#rules) 6 (role narrows, holdings narrow); [models](#7-models) noNarrow |
-| 3 | answered | [Adding operators](#adding-operators-compensating-controls-and-template-derivation): a detector proposes, a person appoints; nothing appoints itself; [models](#7-models) (Detect, ProposeP, AppointP) |
+| 3 | answered | [Adding operators](templates-and-controls.md): a detector proposes, a person appoints; nothing appoints itself; [models](#7-models) (Detect, ProposeP, AppointP) |
 | 4 | answered | no person holder: the decision goes to the CEO ([rules](#rules) 5) |
 | 5 | answered | [rules](#rules) 5 (climb on deadline); [models](#7-models) (Climb). An unanswered proposal stays with the CEO and changes nothing |
 | 6 | answered | the door's idempotence check runs first ([B12](../B12-authority-and-threat-model/README.md) section 3) |
-| 7 | answered | a worker's write is checked by the door and its drafts held for a person; for a solo founder, the compensating controls of [White box](#adding-operators-compensating-controls-and-template-derivation) |
+| 7 | answered | a worker's write is checked by the door and its drafts held for a person; for a solo founder, the compensating controls of [White box](templates-and-controls.md) |
 | 8 | answered | [rules](#rules) 10 (run budget within holding budget); the expiry timer |
 | 9 | answered | only a person's act under the business's name ([B12](../B12-authority-and-threat-model/README.md) section 3, check 5); a worker's outside credential is revoked with its holding |
 | 10 | answered | two holders of one role: the door's serialized inbox admits the first decide act and refuses the second, because a decided decision has no decide move ([B12](../B12-authority-and-threat-model/README.md) section 3, check 4) |
@@ -262,3 +246,11 @@ holding, person pointer, operator proposal (a decision of B6's kind, so it may n
 The build needs, in D views: the holding kind and its door check ([D1](../D1-the-levels-in-effect/README.md), [D2](../D2-element-and-record-type-modules-in-effect/README.md)); the agent runtime reading holdings ([D3](../D3-models-and-ai/README.md), [D4](../D4-durability-cluster-and-workers/README.md)); decision addressing and the climb in the door ([D4](../D4-durability-cluster-and-workers/README.md)).
 
 Not built: the holding kind and the worker kind's fold into it; the person pointer kind; decisions addressed to a role, resolved at decide time, and the climb to the CEO; the carry to delegates; template versions and pinning; run budgets bounded by holding budgets; the four need detectors and operator proposals; compensating controls; template derivation; "operator" as an ontology noun with a retired pattern for the other senses, and "operator console" renamed there.
+
+## Folded out of this view
+
+- The 2026-12-15 roles and mechanisms draft (project files, never on main) is folded in: its five-things table is sections 3 and 4, mechanism binding is rule 2, and its CFO runtime view is scenario 2. Its roles model is superseded as evidence by this view's model and B12's roles door model.
+- The draft's "a solo founder holds every template at once" and its upfront configuration proposal are replaced by rule 1 and section 6 (Torian, 14:47Z: add operators only on need or projection).
+- The 12:02Z plan's step 1 ("elements whose output type is decision") became "decide steps", because decision is not an output type.
+- Moved the six worked runtime scenarios and the `chart.cfg` statechart to [runtime-scenarios.md](runtime-scenarios.md).
+- Moved `### Holding statechart` and `### Adding operators, compensating controls, and template derivation` word for word to [templates-and-controls.md](templates-and-controls.md) to keep this view README under the 32 KB budget.
