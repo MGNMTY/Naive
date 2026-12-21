@@ -133,7 +133,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/box-test.ts"
     ],
-    "skeleton": "e8b6ff47bbad13026a18bf63a1a02e8cb25a5a62",
+    "skeleton": "6d60ea414b7cffe9688ca567da32f902b67d49c6",
     "frozen": [
       "packages/naive/src/engine/kinds/box-test.ts",
       "docs/master/D13-hosted-platform/kinds/box.json",
