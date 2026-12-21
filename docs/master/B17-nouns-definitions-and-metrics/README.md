@@ -54,7 +54,7 @@ The black-box view of this view, under Daedalus's standard for a complete archit
 | Observation | spans `metric.reading`, `metric.breach-request`, `metric.state`, `noun.state`, `noun.check` | the timeline and the clock |
 | Rules | `OneRequest`, `BreachIsFresh`, `BreachNotLost`, `OnlyPersonAdmits`, `AdmittedPassedEngine`, `CodeUsesAdmitted`, `DesignUsesLive`, `ReplacementLive` | the Decisions view's `OnlyPersonDecides` |
 
-Noun admission is the `noun` kind (section 6b, EE-382, EE-404): its statechart, guards and five catalog rules are built and tested in `packages/naive/src/engine/kinds/noun.ts`. The migration of `ontology.json` into noun files is not built, so until it lands `ontology.json`'s status field stays on the off-graph list.
+Noun admission is the `noun` kind (section 6b, EE-382, EE-404): its statechart, guards and five catalog rules are built and tested by build `noun-kind`. The migration of `ontology.json` into noun files is not built, so until it lands `ontology.json`'s status field stays on the off-graph list.
 
 The uses and the off-graph rules are declared in [interface.json](interface.json). One off-graph rule has no view to name yet: the standards catalog's status, adopted or mapped, which the noun check reads.
 
@@ -193,7 +193,7 @@ The white-box view: how each face above is met, taken from the same kind contrac
 
 ### 6b. The noun kind (EE-382, EE-404)
 
-Noun admission is the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json), and its code is `packages/naive/src/engine/kinds/noun.ts`. Noun files, the catalog check that reads them and the door sending the kind's events are not built.
+Noun admission is the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json), and build `noun-kind` built its statechart, guards and catalog rules. Noun files, the catalog check that reads them and the door sending the kind's events are not built.
 
 **What it replaces.** `ontology.json` stores a `status` on each of its 160 nouns: new 69, proposed 54, kept 23, retired 14. Only retired changes what code does ([models/noun](models/noun/README.md)). New and kept say where a word came from, and proposed and retired say where it is in its life, so one field answers two questions. Proposed means nothing today: the four function nouns the gate types handoffs with and all 13 nouns that name a term are proposed. Six of 11 `replaced_by` values name no noun.
 
