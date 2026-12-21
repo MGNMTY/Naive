@@ -18,7 +18,9 @@
 //   stale          it has run before and reads a record type a started program writes, so it runs again
 //
 // A program with a person step is a break: the programs it sets off are listed with `after_person`, and they are not
-// counted in `runs`. The loop check, the fan-out cap, the document completion event and emphasis are later builds.
+// counted in `runs`. The two edge rules (what a write starts, whom a missing read asks) also make `causeEdges`, which the loop
+// check over the programs reads (`unionCycles` in ../checks/check-programs.ts, condition AE-1). The fan-out cap, the
+// document completion event and emphasis are later builds.
 
 import { Effect } from "effect";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
@@ -88,9 +90,23 @@ export interface ProgramRecords { readonly writes: ReadonlySet<string>, readonly
 /** One way a program may start another: `from`'s write or missing read starts `to`, carried by one record type. */
 export interface CauseEdge { readonly from: string, readonly to: string, readonly cause: Cause, readonly record: string }
 
-/** Every edge by which one program may start another, over the programs as written, whatever the store holds. Pure. */
-export function causeEdges(_facts: ReadonlyMap<string, ProgramRecords>): CauseEdge[] {
-  return [];
+/** The programs a write of one record type may start: each that listens for it, and each other that reads it. Pure. */
+const startedBy = (facts: ReadonlyMap<string, ProgramRecords>, record: string): { readonly program: string, readonly cause: Cause }[] =>
+  [...facts].flatMap(([program, f]) => (f.listens.has(record) || f.reads.has(record) ? [{ program, cause: f.listens.has(record) ? "record-state" : "stale" }] : []));
+/** The programs asked for a missing record of one type: each that writes it. Pure. */
+const askedFor = (facts: ReadonlyMap<string, ProgramRecords>, record: string): string[] => [...facts].flatMap(([program, f]) => (f.writes.has(record) ? [program] : []));
+
+/**
+ * Every edge by which one program may start another, over the programs as written: a write starts what listens for the
+ * record type and re-runs what reads it, and a read asks what writes it. Whether the record exists and which programs
+ * have run is the store's, so `setsOff` narrows these two rules by its `world` and a check over the programs does not. A
+ * program starts itself by none. Pure.
+ */
+export function causeEdges(facts: ReadonlyMap<string, ProgramRecords>): CauseEdge[] {
+  return [...facts].flatMap(([from, f]) => [
+    ...[...f.writes].flatMap((record) => startedBy(facts, record).map(({ program, cause }): CauseEdge => ({ from, to: program, cause, record }))),
+    ...[...f.reads].flatMap((record) => askedFor(facts, record).map((to): CauseEdge => ({ from, to, cause: "request", record }))),
+  ]).filter((e) => e.from !== e.to);
 }
 
 /** The programs with a step only a person takes. Pure. */
@@ -99,7 +115,7 @@ export function personPrograms(workflows: readonly GraphWorkflow[]): Set<string>
 }
 
 /** Per program, the record types it writes, reads and listens for, read off the graph's edges through its routes. */
-function programFacts(g: ElementGraph): Map<string, { writes: Set<string>, reads: Set<string>, listens: Set<string> }> {
+function programFacts(g: ElementGraph): Map<string, ProgramRecords> {
   const { nodes, edges } = toJson(g);
   const resolves = new Map<string, string[]>();
   for (const e of edges) if (e.kind === "resolves") resolves.set(e.from, [...(resolves.get(e.from) ?? []), e.to.slice("record:".length)]);
@@ -116,20 +132,15 @@ function programFacts(g: ElementGraph): Map<string, { writes: Set<string>, reads
 /** What one action sets off. Pure. */
 export function setsOff(world: World, action: Action): SetsOff {
   const facts = programFacts(world.graph);
-  const programs = [...facts.keys()].sort(byString);
   const started = new Map<string, Started & { readonly chain: readonly string[] }>();
   const loops: string[][] = [];
   const written = new Set<string>(action.kind === "write" ? [action.record] : []);
   type Next = Started & { readonly chain: readonly string[] };
   const queue: Next[] = [];
   /** The programs a write of one record type starts: its listeners, and its readers that have run. */
-  const fromWrite = (record: string, by: string | null, depth: number, after: boolean, chain: readonly string[]): Next[] => programs.flatMap((p): Next[] => {
-    const f = facts.get(p)!;
-    if (p === by) return [];
-    if (f.listens.has(record)) return [{ program: p, cause: "record-state", by, record, depth, after_person: after, chain }];
-    if (f.reads.has(record) && world.ran.has(p)) return [{ program: p, cause: "stale", by, record, depth, after_person: after, chain }];
-    return [];
-  });
+  const fromWrite = (record: string, by: string | null, depth: number, after: boolean, chain: readonly string[]): Next[] => startedBy(facts, record)
+    .filter((s) => s.program !== by && (s.cause !== "stale" || world.ran.has(s.program)))
+    .map((s): Next => ({ ...s, by, record, depth, after_person: after, chain }));
   if (action.kind === "start") { if (facts.has(action.program)) queue.push({ program: action.program, cause: "action", by: null, record: null, depth: 0, after_person: false, chain: [] }); }
   else queue.push(...fromWrite(action.record, null, 1, false, []));
   while (queue.length) {
@@ -143,7 +154,7 @@ export function setsOff(world: World, action: Action): SetsOff {
     const after = next.after_person || world.person.has(next.program);
     for (const r of [...f.reads].sort(byString)) {
       if (world.existing.has(r) || written.has(r)) continue;
-      for (const p of programs) if (p !== next.program && facts.get(p)!.writes.has(r)) queue.push({ program: p, cause: "request", by: next.program, record: r, depth: next.depth + 1, after_person: next.after_person, chain });
+      for (const p of askedFor(facts, r)) if (p !== next.program) queue.push({ program: p, cause: "request", by: next.program, record: r, depth: next.depth + 1, after_person: next.after_person, chain });
     }
     for (const r of [...f.writes].sort(byString)) { written.add(r); queue.push(...fromWrite(r, next.program, next.depth + 1, after, chain)); }
   }
