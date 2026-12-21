@@ -437,6 +437,11 @@
       "paths": "package-lock.json",
       "verdict": "keep",
       "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
+    },
+    {
+      "paths": "packages/naive/importers/record-type-modules*.ts",
+      "verdict": "add",
+      "why": "The generator of one module per record type, packages/naive/src/records/types/<id>.record.ts, each exporting the handle an element imports to name a record type (EE-483). Nothing on main gives a record type an importable name: a search of packages/naive/src/records/ and packages/naive/importers/ found one generated types file, records.d.ts, and no module per type."
     }
   ]
 }
