@@ -62,6 +62,33 @@ What this view provides and requires, one row per aspect. Required graph members
 | Effects | Writes only to Strategy-owned routes; cross-function effects emit B8 requests (RO1 to RO9). | None. |
 | Observation | High-level strategic measures (1.3.4), initiative execution reviews (1.3.6), and bet reviews (1.2.2.2). | Cost and outcome metering rules (B11). |
 
+### The level 1 boundary
+
+| Arrow | Record type | Owner | Producers today | Read by |
+|---|---|---|---|---|
+| Input | stakeholder-list | None | None | 1.1.4 |
+| Input | money-summary | Finance (9.0), computed | 10 | 1.1.3, 1.1.5, 1.2.2, 1.2.6, 1.2.7, 1.3.1, 1.3.2, 1.3.3, 1.3.4, 1.4.1, 1.4.2 |
+| Input | product | Products (2.0) | 11 | 1.1.1, 1.1.2, 1.1.3, 1.2.1, 1.2.2, 1.2.7, 1.2.8, 1.4.1 |
+| Input | product-capability | Products (2.0) | 17 | 1.2.7, 1.2.8 |
+| Input | marketing-brand | Marketing and Sales (3.0) | 1 | 1.2.8 |
+| Input | marketing-message | Marketing and Sales (3.0) | 4 | 1.2.9 |
+| Input | budget | Finance (9.0) | 3 | 1.1.3, 1.3.2, 1.4.1 |
+| Input | ownership | Finance (9.0) | 1 | 1.1.5, 1.2.3 |
+| Input | team-plan | Human Capital (7.0) | 8 | 1.1.3, 1.2.5, 1.3.3 |
+| Input | validation-team | Human Capital (7.0) | 0 | 1.2.5 |
+| Input | bug | 2.3 | 2 | 1.2.8 |
+| Input | connection | IT (8.0) | 4 | 1.1.3 |
+| Input | venture-goal | venture (0), by T8 over intake and 1.1.4.1 | 1 | 1.1.4, 1.2.1, 1.2.6 |
+| Input | people | Human capital (7.0) | 8 | 1.1.4 |
+| Control | decision rights, delegation, founder agreement, publication policy, venture phase, exit criteria | venture (0) | 0 for the first four | see the process contracts |
+| Output | mission, values, vision, value-proposition, goal, strategic-initiative, stakeholder-profile, business-model, customer-experience-strategy, long-term-strategy | Strategy | | controls on every function |
+| Output (key documents, Compiled at 1.0) | one-pager, business plan, pitch deck, SWOT, strategic plan | Strategy | | B9 |
+| Mechanism | strategy agent, code, the founder (person-only acts) | | | |
+
+### The tree
+
+Strategy holds 4 process groups (1.1 to 1.4), 24 processes, and 83 activities. Full process tree word for word in [contract-details.md](contract-details.md#1-the-tree), and detailed level 2/3 process contracts in [processes.md](processes.md).
+
 ## White box
 
 How Strategy meets each aspect, one row per aspect, with concrete bindings.
@@ -77,48 +104,7 @@ How Strategy meets each aspect, one row per aspect, with concrete bindings.
 | Effects | Workflow runs draft records through the door; cross-function writes raise B8 requests. Binding: [corporate-transaction.json](kinds/corporate-transaction.json). |
 | Observation | Initiative execution reviews (1.3.6) and goal transitions append acts to the box timeline. Binding: [goal.json](kinds/goal.json). |
 
-## 1. The tree
-
-```mermaid
-flowchart TB
-  V[0 Venture]
-  V --> S[1.0 Develop Vision and Strategy]
-  S --> G11["1.1 Define the business concept and long-term vision"]
-  G11 --> P111["1.1.1 Assess the external environment"]
-  G11 --> P112["1.1.2 Survey market and determine customer needs and wants"]
-  G11 --> P113["1.1.3 Assess the internal environment"]
-  G11 --> P114["1.1.4 Establish strategic vision"]
-  G11 --> P115["1.1.5 Conduct organization restructuring opportunities"]
-  S --> G12["1.2 Develop business strategy"]
-  G12 --> P121["1.2.1 Develop overall mission statement"]
-  G12 --> P122["1.2.2 Define and evaluate strategic options to achieve the mission"]
-  G12 --> P123["1.2.3 Set/Develop long-term enterprise strategy"]
-  G12 --> P124["1.2.4 Coordinate and align cross-functional and process strategies"]
-  G12 --> P125["1.2.5 Create organizational design"]
-  G12 --> P126["1.2.6 Develop and set organizational objectives"]
-  G12 --> P127["1.2.7 Formulate business unit strategies"]
-  G12 --> P128["1.2.8 Develop customer experience strategy"]
-  G12 --> P129["1.2.9 Communicate strategies internally and externally"]
-  S --> G13["1.3 Develop and measure strategic initiatives"]
-  G13 --> P131["1.3.1 Develop strategic initiatives"]
-  G13 --> P132["1.3.2 Evaluate strategic initiatives"]
-  G13 --> P133["1.3.3 Select strategic initiatives"]
-  G13 --> P134["1.3.4 Establish high-level measures"]
-  G13 --> P135["1.3.5 Execute strategic initiatives"]
-  G13 --> P136["1.3.6 Review execution of strategic initiatives"]
-  G13 --> P137["1.3.7 Refine strategic initiatives and project plans as needed"]
-  S --> G14["1.4 Develop and maintain business models"]
-  G14 --> P141["1.4.1 Develop business models"]
-  G14 --> P142["1.4.2 Maintain business models"]
-  G14 --> P143["1.4.3 Establish business model governance"]
-```
-
-4 process groups, 24 processes, 83 activities (one an amendment). Activity rows name only what each adds.
-
-
-Detailed Level 1, Level 2, and Level 3 process breakdowns (sections 2 and 3) and the generated contract table (section 13) are in [processes.md](processes.md).
-
-## 4. Owners placed by T5 and T8
+### Owners placed by T5 and T8
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker.
 
@@ -152,155 +138,7 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 
 The checker test confirms the 04:43Z point: if 1.2.8 also wrote the stakeholder profile, T8 would put the owner at 1.0. In this draft it does not.
 
-## 5. The level 1 boundary
-
-| Arrow | Record type | Owner | Producers today | Read by |
-|---|---|---|---|---|
-| Input | stakeholder-list | None | None | 1.1.4 |
-| Input | money-summary | Finance (9.0), computed | 10 | 1.1.3, 1.1.5, 1.2.2, 1.2.6, 1.2.7, 1.3.1, 1.3.2, 1.3.3, 1.3.4, 1.4.1, 1.4.2 |
-| Input | product | Products (2.0) | 11 | 1.1.1, 1.1.2, 1.1.3, 1.2.1, 1.2.2, 1.2.7, 1.2.8, 1.4.1 |
-| Input | product-capability | Products (2.0) | 17 | 1.2.7, 1.2.8 |
-| Input | marketing-brand | Marketing and Sales (3.0) | 1 | 1.2.8 |
-| Input | marketing-message | Marketing and Sales (3.0) | 4 | 1.2.9 |
-| Input | budget | Finance (9.0) | 3 | 1.1.3, 1.3.2, 1.4.1 |
-| Input | ownership | Finance (9.0) | 1 | 1.1.5, 1.2.3 |
-| Input | team-plan | Human Capital (7.0) | 8 | 1.1.3, 1.2.5, 1.3.3 |
-| Input | validation-team | Human Capital (7.0) | 0 | 1.2.5 |
-| Input | bug | 2.3 | 2 | 1.2.8 |
-| Input | connection | IT (8.0) | 4 | 1.1.3 |
-| Input | venture-goal | venture (0), by T8 over intake and 1.1.4.1 | 1 | 1.1.4, 1.2.1, 1.2.6 |
-| Input | people | Human capital (7.0) | 8 | 1.1.4 |
-| Control | decision rights, delegation, founder agreement, publication policy, venture phase, exit criteria | venture (0) | 0 for the first four | see the process contracts |
-| Output | mission, values, vision, value-proposition, goal, strategic-initiative, stakeholder-profile, business-model, customer-experience-strategy, long-term-strategy | Strategy | | controls on every function |
-| Output (key documents, Compiled at 1.0) | one-pager, business plan, pitch deck, SWOT, strategic plan | Strategy | | B9 |
-| Mechanism | strategy agent, code, the founder (person-only acts) | | | |
-
-## 6. Requests (B8), replacing every handoff
-
-Inbound: a process imports a record not yet existing.
-
-| Id | Record type | Importer | Owner asked | Note |
-|---|---|---|---|---|
-| RQ1 | product-capability | 1.2.7 | Products (2.0); element per C2.2 re-derivation | 0 producers today; Products must declare a writer or the request escalates to a need there |
-| RQ2 | product-capability | 1.2.8 | Products (2.0) | joins RQ1 (B8: one request per missing record) |
-| RQ3 | team-plan | 1.1.3 | Human Capital (7.0) | 0 producers today |
-| RQ4 | team-plan | 1.2.5 | Human Capital (7.0) | joins RQ3 |
-| RQ5 | team-plan | 1.3.3 | Human Capital (7.0) | joins RQ3 |
-| RQ6 | validation-team | 1.2.5 | Human Capital (7.0) | 0 producers today |
-| RQ7 | venture-goal | 1.1.4 | venture (0): intake's run declares the write | person-only: a decision card to the founder |
-| RQ8 | venture-goal | 1.2.1 | venture (0) | joins RQ7 |
-| RQ9 | venture-goal | 1.2.6 | venture (0) | joins RQ7 |
-| RQ10 | decision rights | 1.4.3 | venture (0) | control; person-only, a decision card |
-| RQ11 | delegation | 1.2.5 | venture (0) | control; person-only |
-| RQ12 | founder agreement | 1.1.5 | venture (0) | control; person-only, signed by persons |
-| RQ13 | publication policy | 1.2.9 | venture (0) | control; person-only |
-| RQ14 | exit | 1.1.5 | 1.2 (1.2.3.3 writes it, see P3) | replaces the old Finance boundary input with 0 producers |
-
-Outbound: what a process asks of another function's owner when its result needs work there.
-
-| Id | Process | Request | Owner asked |
-|---|---|---|---|
-| RO1 | 1.1.4 | communicate vision | Marketing and Sales (3.0), owner of marketing-message; External Relationships (12.0) for stakeholder updates |
-| RO2 | 1.1.5 | carry out deal | Finance (9.0), owner of ownership; External Relationships (12.0) |
-| RO3 | 1.2.1 | communicate mission | Marketing and Sales (3.0), owner of marketing-message |
-| RO4 | 1.2.4 | realign | the owner of each misaligned goal or initiative, found by T8 in that function |
-| RO5 | 1.2.5 | team plan | Human Capital (7.0), owner of team-plan |
-| RO6 | 1.2.7 | refine unit | the owner of each unit record (Products 2.0 for product) |
-| RO7 | 1.2.9 | communicate | Marketing and Sales (3.0) and External Relationships (12.0) |
-| RO8 | 1.3.3 | inform | each performing function's level 1 owner |
-| RO9 | 1.3.5 | start initiative | the function named on the initiative; its owner of project (C2.13 re-derive item) |
-
-## 7. Needs (B5)
-
-| Id | Record type | Raised by | Owner guess | Proposal | Status |
-|---|---|---|---|---|---|
-| N1 | customer-experience-strategy | 1.2.8 output; read by 1.3.1 and Customer Service (6.0) | 1.2 (writers 1.2.8.2 to 1.2.8.4) | new record type, a section of the business-strategy master record; the element 1.2.8 is APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | long-term-strategy | 1.2.3 output; read by 1.2.4, 1.2.5, 1.2.6, 1.2.9, 1.3.1 and the strategic plan | 1.2 (writers 1.2.3.1, .2, .4 to .7) | new record type, a keyed map per area in the business-strategy master record | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | validation-plan | read by 1.3.1; 0 producers, no owner | 1.1 (writer 1.1.2.1) | B5 step 5 quick path: 1.1.2.1 (conduct research) declares the write | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | research-synthesis | read by 1.2.2; 0 producers, no owner | 1.1 (writer 1.1.2.3) | B5 step 5 quick path: 1.1.2.3 (assess needs and wants) declares the write | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-
-
-## 8. Reads deleted
-
-The deleted reads audit (rule of 15:12Z: delete first, own what survives) is in [processes.md](processes.md#8-reads-deleted-rule-of-1512z-delete-first-own-what-survives).
-
-## 9. Today's workflows that are not APQC elements
-
-| Workflow | Maps to | Status |
-|---|---|---|
-| intake (strategy) | level 1 trigger opening first runs of 1.1.2, 1.1.3, 1.1.4 and 1.2.1 (see P1) | mapped (drafted, person confirms) |
-| competitor-review | a scheduled run of 1.1.1 | mapped (drafted, person confirms) |
-| run-experiment | a run of activity 1.1.2.1 | mapped (drafted, person confirms) |
-| bet-review | a run of activity 1.2.2.2 (see P2) | mapped (drafted, person confirms) |
-
-## 10. The six To re-derive items
-
-| Item | Resolution |
-|---|---|
-| 1. Customer stakeholder profile owner | C3 (verified) makes 1.1.4.2 its only writer; 1.2.8 reads it and writes the customer-experience-strategy (N1). LCA{1.1.4.2} = 1.1.4, lifted to level 2: owner 1.1. B7's example layout puts stakeholder profiles in business-strategy.json: that line should move to concept-and-vision.json (a fix for B7, not made here). |
-| 2. Handoff in the boundary-only processes | Each of the six now ends in a typed result (Decision, Computed, Compiled or Request) and raises B8 requests named RO1 to RO9 to the record type's owner. None of them owns a record, as decided. |
-| 3. Strategic plan as a document rung | A key document: Compiled<key-document, strategic-plan> at 1.0, compiled from mission, values, vision, value-proposition, long-term-strategy, goals and initiatives. |
-| 4. Mission route | A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route strategy/mission is retired in the design; the schema's path line is a code change (not built). |
-| 5. TypeScript sketch | Moves to D2; this draft keeps only the boundary table. |
-| 6. Owner in the runtime view's missing-record reply | owner 1.1 via 1.1.4.2 (from item 1). |
-
-## 11. Person choices (cards later)
-
-| Id | Question | Options | Recommended | Why |
-|---|---|---|---|---|
-| P1 | Where intake's writes sit (constraints, problem, profile, pre-registration, venture-goal) | (1) intake is a trigger running the owning processes, which declare the writes (owners stay at level 2) / (2) intake is a level 1 writer (every type it writes moves to owner 1.0) | (1) | keeps owners at level 2 and keeps the first producer unblocked, as the prereq-lock model requires |
-| P2 | Who writes bets | (1) 1.2.2.2 only (bet-review is its run): owner 1.2 / (2) 1.2.2.2 and 1.3.6: owner 1.0 / (3) merge bet into strategic-initiative | (1) | a bet is the claim behind an option; 1.3.6 reads it and decides, it does not write it |
-| P3 | Who owns exit (today a Finance input with no producer) | (1) 1.2.3.3 writes it: owner 1.2 / (2) Finance writes it: stays a boundary input with a request to Finance | (1) | APQC 1.2.3.3 is named for exactly this; Finance records the money effects of an exit, not the strategy |
-| P4 | Who writes the venture-goal after intake | (1) intake only (owner venture); 1.1.4.1 writes vision and reads venture-goal / (2) intake and 1.1.4.1 (owner venture either way) | (1) | same owner, fewer writers; the vision is 1.1.4's result |
-| P5 | validation-pricing and validation-solution | (1) owned by 1.1 for now (writer 1.1.2.1), revisited when Marketing (3.3.3 pricing) and Products are re-derived / (2) move now to Marketing and Products | (1) | if Marketing or Products also writes them, T8 moves them to the venture; that is checked when those functions are re-derived |
-| P6 | The amendment 1.2.1.N1 values activity | (1) run the formal membership test now (B5 part 4) / (2) keep it marked pending until all 13 functions are re-derived | (1) | it is the only amendment in Strategy and the test is cheap |
-
-## 12. Checker results
-
-The checker over the derivation table: pass, no failures. Notes: R6 1.2.1.N1: amendment, membership test passed 2026-12-15 07:43Z after widening 1.2.1 to core ideology (Torian, card).
-
-The first run failed 11 times: money-summary, read by 11 processes, had no computing element in the table. It is Finance's Computed record; the table now names Finance as its computer. R4 (no owner below level 2) holds by construction of the lift; a declared owner below level 2 fails R2.
-
-Rule tests:
-
-```
-baseline pass
-caught | 1.2.8 also writes the stakeholder profile (04:43Z conflict) | ['R2 stakeholder-profile: T8 gives 1.0, declared 1.1']
-caught | 1.1.5 loses its trigger | ['R1 1.1.5: missing trigger']
-caught | venture-goal request removed | ['R3 1.1.4: venture-goal has 0 producers and no request or need']
-caught | an L3 declared as owner | ['R2 vision: T8 gives 1.1, declared 1.1.4']
-caught | 1.2 forgets to name 1.2.8 | ["R5 1.2: names [] extra, ['1.2.8'] missing"]
-caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment without membership-test status']
-```
-
-
-## Findings for other views (not changed here)
-
-- B7's Strategy layout puts stakeholder profiles in business-strategy.json; by C3 and T8 they belong in concept-and-vision.json.
-- C3 names the route strategy/stakeholders/<role>.json; under B7 the profile is a keyed section of 1.1's master record. One of the two should change.
-- B4 names three output types; boundary-only processes end in a Decision (B6) or Request (B8) node. B4 or B11 should say these count as a typed primary result.
-- validation-pricing and validation-solution may also be written by Marketing and Sales and by Products; if so T8 moves them to the venture (P5).
-
-## Gap table
-
-The 12 questions of the [gap table](../README.md#gap-table).
-
-| # | State | Answer |
-|---|---|---|
-| 1 | answered | each process run is pinned to its program's version ([B15](../B15-programs/README.md) 8.1) |
-| 2 | answered | section 13 triggers (for example 1.1.3 reruns when Finance or IT changes a record it reads); [B15](../B15-programs/README.md) 8.2 |
-| 3 | answered | section 13 trigger column; whether triggers form a cycle is the trigger-cycle check of [B15](../B15-programs/README.md) 8.3 |
-| 4 | answered | [section 6](#6-requests-b8-replacing-every-handoff) (B8 requests) and section 7 (needs) |
-| 5 | open | not built (owner F-master): a founder who never settles the mission or vision; the escalation is [B15](../B15-programs/README.md) 8.4 rule 5 |
-| 6 | answered | [B15](../B15-programs/README.md) 8.4 (one run per process and subject) |
-| 7 | answered | [section 12](#12-checker-results): checker and rule tests; a person confirms each drafted item |
-| 8 | answered | [B15](../B15-programs/README.md) 8.4 rule 7 (run budget) |
-| 9 | not applicable | inside Strategy: the strategy brief (1.2.9) leaves only through a request to the function sending it |
-| 10 | answered | [section 4](#4-owners-placed-by-t5-and-t8): T8 gives one owner per record type |
-| 11 | open | not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
-| 12 | answered | [section 11](#11-person-choices-cards-later): person choices; only a person settles a drafted item |
-
-## Build contracts
+### Build contracts
 
 Each kind below is generated from its record schema's transitions block; its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element writing the record; the owner is that element or its level 2 parent, never below level 2 (T8).
 
@@ -328,6 +166,79 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
+### Requests (B8), replacing every handoff
+
+Strategy raises boundary requests RO1 to RO9 to peer functions instead of cross-function handoffs. Full requests table word for word in [contract-details.md](contract-details.md#6-requests-b8-replacing-every-handoff).
+
+### Needs (B5)
+
+| Id | Record type | Raised by | Owner guess | Proposal | Status |
+|---|---|---|---|---|---|
+| N1 | customer-experience-strategy | 1.2.8 output; read by 1.3.1 and Customer Service (6.0) | 1.2 (writers 1.2.8.2 to 1.2.8.4) | new record type, a section of the business-strategy master record; the element 1.2.8 is APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | long-term-strategy | 1.2.3 output; read by 1.2.4, 1.2.5, 1.2.6, 1.2.9, 1.3.1 and the strategic plan | 1.2 (writers 1.2.3.1, .2, .4 to .7) | new record type, a keyed map per area in the business-strategy master record | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | validation-plan | read by 1.3.1; 0 producers, no owner | 1.1 (writer 1.1.2.1) | B5 step 5 quick path: 1.1.2.1 (conduct research) declares the write | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N4 | research-synthesis | read by 1.2.2; 0 producers, no owner | 1.1 (writer 1.1.2.3) | B5 step 5 quick path: 1.1.2.3 (assess needs and wants) declares the write | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+
+### Reads deleted
+
+The deleted reads audit (rule of 15:12Z: delete first, own what survives) is in [processes.md](processes.md#8-reads-deleted-rule-of-1512z-delete-first-own-what-survives).
+
+### Today's workflows that are not APQC elements
+
+| Workflow | Maps to | Status |
+|---|---|---|
+| intake (strategy) | level 1 trigger opening first runs of 1.1.2, 1.1.3, 1.1.4 and 1.2.1 (see P1) | mapped (drafted, person confirms) |
+| competitor-review | a scheduled run of 1.1.1 | mapped (drafted, person confirms) |
+| run-experiment | a run of activity 1.1.2.1 | mapped (drafted, person confirms) |
+| bet-review | a run of activity 1.2.2.2 (see P2) | mapped (drafted, person confirms) |
+
+### The six To re-derive items
+
+| Item | Resolution |
+|---|---|
+| 1. Customer stakeholder profile owner | C3 (verified) makes 1.1.4.2 its only writer; 1.2.8 reads it and writes the customer-experience-strategy (N1). LCA{1.1.4.2} = 1.1.4, lifted to level 2: owner 1.1. B7's example layout puts stakeholder profiles in business-strategy.json: that line should move to concept-and-vision.json (a fix for B7, not made here). |
+| 2. Handoff in the boundary-only processes | Each of the six now ends in a typed result (Decision, Computed, Compiled or Request) and raises B8 requests named RO1 to RO9 to the record type's owner. None of them owns a record, as decided. |
+| 3. Strategic plan as a document rung | A key document: Compiled<key-document, strategic-plan> at 1.0, compiled from mission, values, vision, value-proposition, long-term-strategy, goals and initiatives. |
+| 4. Mission route | A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route strategy/mission is retired in the design; the schema's path line is a code change (not built). |
+| 5. TypeScript sketch | Moves to D2; this draft keeps only the boundary table. |
+| 6. Owner in the runtime view's missing-record reply | owner 1.1 via 1.1.4.2 (from item 1). |
+
+### Checker results
+
+The checker over the derivation table: pass, no failures. Notes: R6 1.2.1.N1: amendment, membership test passed 2026-12-15 07:43Z after widening 1.2.1 to core ideology (Torian, card).
+
+The first run failed 11 times: money-summary, read by 11 processes, had no computing element in the table. It is Finance's Computed record; the table now names Finance as its computer. R4 (no owner below level 2) holds by construction of the lift; a declared owner below level 2 fails R2.
+
+Rule tests:
+
+```
+baseline pass
+caught | 1.2.8 also writes the stakeholder profile (04:43Z conflict) | ['R2 stakeholder-profile: T8 gives 1.0, declared 1.1']
+caught | 1.1.5 loses its trigger | ['R1 1.1.5: missing trigger']
+caught | venture-goal request removed | ['R3 1.1.4: venture-goal has 0 producers and no request or need']
+caught | an L3 declared as owner | ['R2 vision: T8 gives 1.1, declared 1.1.4']
+caught | 1.2 forgets to name 1.2.8 | ["R5 1.2: names [] extra, ['1.2.8'] missing"]
+caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment without membership-test status']
+```
+
+## Relationships
+
+| View | Relationship |
+|---|---|
+| The venture view ([C1](../C1-the-venture-and-the-13-functions/README.md)) | Enforces R1 to R10 across Strategy and level 0. |
+| The programs view ([B15](../B15-programs/README.md)) | Runs Strategy workflows, bounds retries, and enforces escalation rules (Gap rows 1, 2, 5, 8, 11). |
+| The inputs and requests view ([B8](../B8-inputs-import-fail-request/README.md)) | Carries Strategy boundary requests RO1 to RO9 to peer functions. |
+| The ownership view ([B7](../B7-ownership-and-master-records/README.md)) | Defines master-record file layout for 1.1 to 1.4 and `strategy.json`. |
+| The needs and amendments view ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) | Governs N1 to N4 new record types and amendment 1.2.1.N1 (values). |
+| The authority view ([B12](../B12-authority-and-threat-model/README.md)) | Enforces signed person acts on Strategy transitions. |
+
+### Findings for other views (not changed here)
+
+- B7's Strategy layout puts stakeholder profiles in business-strategy.json; by C3 and T8 they belong in concept-and-vision.json.
+- C3 names the route strategy/stakeholders/<role>.json; under B7 the profile is a keyed section of 1.1's master record. One of the two should change.
+- B4 names three output types; boundary-only processes end in a Decision (B6) or Request (B8) node. B4 or B11 should say these count as a typed primary result.
+- validation-pricing and validation-solution may also be written by Marketing and Sales and by Products; if so T8 moves them to the venture (P5).
+
 ## Runtime view: a model drafts a corporate transaction, a person moves it
 
 Trigger: element 1.1.5 needs a `corporate-transaction`. Where: the hosted working copy. Node: `corporate-transaction:<id>` (route strategy/corporate-transactions).
@@ -353,18 +264,6 @@ sequenceDiagram
 4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`; the writer reads again.
 5. End: the node is active.
 
-
-## Relationships
-
-| View | Relationship |
-|---|---|
-| The venture view ([C1](../C1-the-venture-and-the-13-functions/README.md)) | Enforces R1 to R10 across Strategy and level 0. |
-| The programs view ([B15](../B15-programs/README.md)) | Runs Strategy workflows, bounds retries, and enforces escalation rules (Gap rows 1, 2, 5, 8, 11). |
-| The inputs and requests view ([B8](../B8-inputs-import-fail-request/README.md)) | Carries Strategy boundary requests RO1 to RO9 to peer functions. |
-| The ownership view ([B7](../B7-ownership-and-master-records/README.md)) | Defines master-record file layout for 1.1 to 1.4 and `strategy.json`. |
-| The needs and amendments view ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) | Governs N1 to N4 new record types and amendment 1.2.1.N1 (values). |
-| The authority view ([B12](../B12-authority-and-threat-model/README.md)) | Enforces signed person acts on Strategy transitions. |
-
 ## Models
 
 Verified with TLC:
@@ -379,6 +278,17 @@ Verified with TLC:
 | Derivation consistency | Zero ownership or boundary-read failures across all 24 processes and 83 activities. | Review C checker (exit 0; see Evidence row). |
 | Sender safety | Agents never advance Strategy kinds; only persons move person-owned states. | `Goal-design.cfg`, `Document-design.cfg`, and `Program-design.cfg` hold in TLC. |
 | Context budget | Spec `README.md` stays under 32,768 bytes, with detailed process tables in `processes.md`. | Context-budget check. |
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| C2.1-C1 | An agent must never advance a Strategy kind (`goal`, `corporate-transaction`, `research-synthesis`); code writes schema-checked drafts and only a person moves person-owned states. | model invariant | [Goal-design.cfg](models/goal/Goal-design.cfg), [Document-design.cfg](../D2-element-and-record-type-modules-in-effect/models/record-types/Document-design.cfg), [Program-design.cfg](../D2-element-and-record-type-modules-in-effect/models/record-types/Program-design.cfg) (`AgentNeverMoves`, `PersonOnly`, `SystemOnly`, `AbsorbingStays`) |
+| C2.1-C2 | Every Strategy record type has one owner placed by T5 and T8 at the lowest common ancestor of its writers, never below level 2. | code predicate | `none: not built` |
+| C2.1-C3 | Every cross-function Strategy handoff enters as a `B8:request` (RO1 to RO9) rather than a direct write across owners. | code predicate | `none: not built` |
+| C2.1-C4 | Strategy's first-producer telos route must remain unblocked by circular prerequisites (R3). | model invariant | [PrereqLock.cfg](../B7-ownership-and-master-records/models/prereq-lock/PrereqLock.cfg) (`NoDeadlock`) |
+| C2.1-C5 | Every Strategy workflow run pins its program version and fails stale writes with `VersionConflict`. | code predicate | `none: not built` |
+| C2.1-C6 | Every drafted APQC element or person choice (P1 to P6) stays drafted until confirmed by a person's signed act. | person's act | `none: not built` |
 
 ## Standards
 
@@ -396,9 +306,44 @@ Verified with TLC:
 | EE-348 | Build contracts narrow `by: anyone` to `code` for schema-checked drafts and `person` for lifecycle moves. | the Strategy kind contracts (`goal`, `corporate-transaction`, `research-synthesis`) |
 | EE-351 | Strategy records live under the business folder's `strategy/` layout. | Route table |
 
+### Person choices (cards later)
+
+| Id | Question | Options | Recommended | Why |
+|---|---|---|---|---|
+| P1 | Where intake's writes sit (constraints, problem, profile, pre-registration, venture-goal) | (1) intake is a trigger running the owning processes, which declare the writes (owners stay at level 2) / (2) intake is a level 1 writer (every type it writes moves to owner 1.0) | (1) | keeps owners at level 2 and keeps the first producer unblocked, as the prereq-lock model requires |
+| P2 | Who writes bets | (1) 1.2.2.2 only (bet-review is its run): owner 1.2 / (2) 1.2.2.2 and 1.3.6: owner 1.0 / (3) merge bet into strategic-initiative | (1) | a bet is the claim behind an option; 1.3.6 reads it and decides, it does not write it |
+| P3 | Who owns exit (today a Finance input with no producer) | (1) 1.2.3.3 writes it: owner 1.2 / (2) Finance writes it: stays a boundary input with a request to Finance | (1) | APQC 1.2.3.3 is named for exactly this; Finance records the money effects of an exit, not the strategy |
+| P4 | Who writes the venture-goal after intake | (1) intake only (owner venture); 1.1.4.1 writes vision and reads venture-goal / (2) intake and 1.1.4.1 (owner venture either way) | (1) | same owner, fewer writers; the vision is 1.1.4's result |
+| P5 | validation-pricing and validation-solution | (1) owned by 1.1 for now (writer 1.1.2.1), revisited when Marketing (3.3.3 pricing) and Products are re-derived / (2) move now to Marketing and Products | (1) | if Marketing or Products also writes them, T8 moves them to the venture; that is checked when those functions are re-derived |
+| P6 | The amendment 1.2.1.N1 values activity | (1) run the formal membership test now (B5 part 4) / (2) keep it marked pending until all 13 functions are re-derived | (1) | it is the only amendment in Strategy and the test is cheap |
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | each process run is pinned to its program's version ([B15](../B15-programs/README.md) 8.1) |
+| 2 | answered | section 13 triggers (for example 1.1.3 reruns when Finance or IT changes a record it reads); [B15](../B15-programs/README.md) 8.2 |
+| 3 | answered | section 13 trigger column; whether triggers form a cycle is the trigger-cycle check of [B15](../B15-programs/README.md) 8.3 |
+| 4 | answered | [section 6](contract-details.md#6-requests-b8-replacing-every-handoff) (B8 requests) and section 7 (needs) |
+| 5 | open | not built (owner F-master): a founder who never settles the mission or vision; the escalation is [B15](../B15-programs/README.md) 8.4 rule 5 |
+| 6 | answered | [B15](../B15-programs/README.md) 8.4 (one run per process and subject) |
+| 7 | answered | [section 12](#checker-results): checker and rule tests; a person confirms each drafted item |
+| 8 | answered | [B15](../B15-programs/README.md) 8.4 rule 7 (run budget) |
+| 9 | not applicable | inside Strategy: the strategy brief (1.2.9) leaves only through a request to the function sending it |
+| 10 | answered | [section 4](#owners-placed-by-t5-and-t8): T8 gives one owner per record type |
+| 11 | open | not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
+| 12 | answered | [section 11](#person-choices-cards-later): person choices; only a person settles a drafted item |
+
 ## Open work
 
 - Resolve person choices P1 to P6 (section 11) with Torian.
 - Add schemas for `stakeholder-profile`, `customer-experience-strategy` (N1), `long-term-strategy` (N2), and retire route `strategy/mission` into `business-strategy.json`.
 - Narrow `by: anyone` across Strategy kind schemas (EE-348) so code enforces `Goal-design.cfg`, `Document-design.cfg`, and `Program-design.cfg`.
 - Port the review C Strategy derivation checker into the repository and implement Gap rows 5 and 11 escalation and mid-flight initiative stop paths.
+
+## Folded out of this view
+- The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except the owner named (1.1) and the mission route (a section of business-strategy.json).
+- Moved level 2 definitions, level 3 process contracts, and the generated contract table word for word to [processes.md](processes.md).
+- Moved `## 1. The tree` and `## 6. Requests (B8), replacing every handoff` word for word to [contract-details.md](contract-details.md) to keep this view README under the 32 KB budget.
