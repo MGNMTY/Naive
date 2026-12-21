@@ -13,7 +13,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | new 2026-12-15 (A0 found the web app as a whole unserved); D6 part 6 (object-first, decided 12-14 04:32Z to 04:35Z); D5 (Next.js and shadcn with Atom, 03:30Z) |
-| Fold pass | new 2026-12-15, verified by Torian 05:49Z; 13-section spec 2026-12-19 |
+| Fold pass | new 2026-12-15, verified by Torian 05:49Z |
 
 **Serves:** A0 drivers "signed acts through one door, only a person decides" and interaction capability. **Binds:** A1 (the door), B1 and the node kinds (objects and their events), [B6](../B6-decisions/README.md) (decisions a person makes), [B9](../B9-documents-and-snapshots/README.md) (documents rendered), [B12](../B12-authority-and-threat-model/README.md) (keys, WebAuthn, and read filters), C3 to C5 (relationships, meetings, channels as objects), [D3](../D3-models-and-ai/README.md) (models attached to objects), [D6](../D6-our-harness/README.md) (our harness, AG-UI).
 
@@ -175,6 +175,17 @@ Verified [TLA+](ref:tla-plus) model in [LiveView.tla](models/webapp/LiveView.tla
 - **Security and privacy:** Read filtering at the door prevents leaking existence or fields of restricted records over snapshots or SSE; WebAuthn private keys never leave the authenticator; session keys are non-extractable and expire after ~12 hours.
 - **Idempotency:** UUIDv7 `actId` inside the signed payload serves as the `Business` entity `PrimaryKey`, preventing duplicate acts on network retries.
 - **Bounded resources:** One filtered SSE stream per page with a per-person cap (falling back to snapshot polling) prevents connection exhaustion.
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D10-C1 | Every person's act submitted from the web app carries a signed UUIDv7 `actId` used as the door's `PrimaryKey` so retried clicks return the stored reply rather than executing twice. | code predicate | none: pending implementation (see Open work) |
+| D10-C2 | Browser signing uses a non-extractable 12-hour session key approved by a passkey, with WebAuthn level 3 ES256 step-up verification for high-authority acts and 7-day founder-cancellable recovery (EE-338, EE-342). | code predicate | none: pending implementation (see Open work) |
+| D10-C3 | Both HTTP snapshots and SSE live updates are filtered server-side by the signed-in person's clearance so C4 and above-clearance fields never reach the browser (EE-342). | code predicate | none: pending implementation (see Open work) |
+| D10-C4 | Every SSE stream is bounded per page and per person so an open tab cannot exhaust server connections. | code predicate | none: pending implementation (see Open work) |
+| D10-C5 | Action buttons on object pages are generated from each kind's statechart and the door's currently allowed events for the caller's role; new kinds render at `/o/[kind]/[id]` without new screen code. | code predicate | none: pending implementation (see Open work) |
+| D10-C6 | Retiring a browser session or passkey follows the one retire act and prevents further acts from the revoked credential. | model invariant | [Retire.tla](../B15-programs/models/retire/Retire.tla) |
 
 ## 9. Standards
 

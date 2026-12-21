@@ -20,6 +20,10 @@
     {
       "member": "B6:decision",
       "why": "Populates the /decisions queue with waiting decisions, recommendations, and flip conditions."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Retiring a browser session or passkey follows the B15 retire protocol (Retire.tla)."
     }
   ],
   "off_graph": [],

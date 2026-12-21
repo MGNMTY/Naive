@@ -11,10 +11,7 @@
     "nouns": [
       "listener"
     ],
-    "record_types": [],
-    "views": [
-      "D10-the-web-app"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added on 2026-12-08 when nouns' standards became catalog ids, from the citation in ontology.json, with a url that answered that day. Nobody has yet read the standard at its url and confirmed this record against it. The noun's citation says W3C DOM; the DOM Living Standard at WHATWG replaced the W3C DOM specifications."

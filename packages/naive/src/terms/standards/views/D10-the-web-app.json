@@ -1,0 +1,12 @@
+{
+  "view": "D10-the-web-app",
+  "standards": [
+    "arc42",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "nextjs-app-router",
+    "owasp-asvs",
+    "tla-plus",
+    "whatwg-dom"
+  ]
+}
