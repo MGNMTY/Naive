@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
-  "anchor": "27c10db22c049f43",
-  "owner": "F-master",
-  "text": "- Program modules for level 3 processes, a run calling `importRecord` for each task's reads, `store` and the step builders (part 3). Not built; owner F-master. `importRecord` itself is built ([import.ts](../../../packages/naive/src/engine/program/import.ts))."
-}
