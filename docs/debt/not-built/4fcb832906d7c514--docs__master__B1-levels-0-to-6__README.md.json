@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "4fcb832906d7c514",
+  "owner": "F-master",
+  "text": "| Effects | Hash-chained timeline lines in [run-chain](../../../packages/naive/src/core/run-chain.ts) (`chainLine`); a run is pinned to its program version (`pinCheck`); runtime execution, upcasters and migrations bind in [D1](../D1-the-levels-in-effect/README.md) (not built). |"
+}

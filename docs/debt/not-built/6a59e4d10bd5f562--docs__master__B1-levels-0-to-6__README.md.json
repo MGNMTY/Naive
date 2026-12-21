@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "6a59e4d10bd5f562",
+  "owner": "F-master",
+  "text": "3. **Judge-only slot proposals and timeline slot events (not built, owner F-master):** restrict `element-slot` proposals to the judge sender and emit slot transitions to the timeline."
+}

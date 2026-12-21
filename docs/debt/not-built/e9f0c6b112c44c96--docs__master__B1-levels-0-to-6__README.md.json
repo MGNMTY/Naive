@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "e9f0c6b112c44c96",
+  "owner": "F-master",
+  "text": "4. **Venture ontology fix (decided 2026-12-20, not built):** reclassify `venture` from party to box in the ontology and metamodel schemas, so company is the party and venture is the box, following the migration note in [The levels at a glance](#the-levels-at-a-glance)."
+}
