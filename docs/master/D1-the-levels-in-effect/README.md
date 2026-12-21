@@ -210,3 +210,24 @@ A coverage check from B to D is planned (not built). Today these B concepts have
 | [B11](../B11-outcomes-and-cost-metering/README.md) | the per-attempt cost entry against an `Activity` result and its replay ([D4](../D4-durability-cluster-and-workers/README.md)); token usage from the provider's report in `Response` usage parts, reconciled by request id, with a `Tokenizer` count marked `estimate` when the report is missing ([D3](../D3-models-and-ai/README.md)); person time from signed acts. Telemetry is never a source ([D9](../D9-observability/README.md) section 1) | partial: the budget check before an attempt is bound ([Bounds](#bounds-and-record-state-triggers)); the rest is not |
 | [B12](../B12-authority-and-threat-model/README.md) | suspend and end as one act that revokes the outside credential ([D4](../D4-durability-cluster-and-workers/README.md)); untrusted-input marking and injection cases ([D3](../D3-models-and-ai/README.md)); provider data rules, webhook signature checks and `Redacted` secrets ([D5](../D5-other-effect-modules/README.md)); deny rules per harness ([D7](../D7-what-ships-per-harness/README.md)) | none |
 | C3 | the engagement program (retry while not declined, wait on spacing and factor goals) | partial: `Schedule` as config data ([D5](../D5-other-effect-modules/README.md)); the program itself is not bound |
+
+## Folded out of this view
+
+Moved by the 13-section restructure (EE-406):
+- "Naming traps": moved into [3. Context](#3-context) as the paragraph "Naming traps (keep strictly apart in code)". Its three traps stay: Effect's `Activity` is our level 6 step, Effect's `Worker` is not our digital worker, and Effect's `Scope` is not a level's boundary.
+- "Starting a process on a record state": moved into [Bounds and record-state triggers](#bounds-and-record-state-triggers) in 4. Black box as the "Record-state start" bullet. Gap table row 3 now links there.
+
+Earlier fold record, kept from the view before the restructure:
+- 2026-12-15 gap rules (R7, R8, R10): the Scope section said `Workflow.scope` closes only when the run completes. On the vendored cluster engine it closes when the run's activation ends, so a resource used after a wait is acquired in the body and acquired again by every replay; `Scope.tla` is rewritten with the activation step (configs `replay`, `once`, `attempt`, replacing `workflow` and `task`). The dead letter is no longer "kept for a person to requeue", because `PersistedQueue` has no requeue. The B11 coverage row no longer names `Telemetry` as a usage source ([D9](../D9-observability/README.md) section 1). Added the record-state start and the Bounds section.
+- 2026-12-15 local fix: the Scope section said a suspended run's activation ends after `ShardingConfig.ts`'s 1-minute `entityMaxIdleTime`; workflow entities use a fixed 10 seconds (`ClusterWorkflowEngine.ts`), shown by a test written for the upstream doc fix.
+- 2026-12-15 local fix: `importRecord` is a memoized `Activity` returning the record version (level 6 row).
+- 2026-12-15 review (EE-338): hand-off is an in-run `Deferred` filled from a recorded `Activity` result; `DurableDeferred` only for waits across the run. The sketch drops `outputSlot`, `fills` and `awaiting`.
+- 2026-12-15 review (EE-338): level 1's climb is computed from the declared `inputs`, with `importRecord` typed by them, instead of type inference through `R` (a string-keyed `importRecord` never put a record in `R`).
+- 2026-12-15 review (EE-338): a worker task races its `DurableQueue` result against a deadline (`models/deadletter`).
+- 2026-12-15 review: the structured loop row said `Activity.retry`, which retries a failed step and is not a loop. The milestone row names no Effect form and is added to the gap list.
+- Level 0 row: the engine is the cluster workflow engine and the router is the `Business` entity per business ([D4](../D4-durability-cluster-and-workers/README.md), 03:21Z); one Layer per business from `LayerMap` ([D5](../D5-other-effect-modules/README.md), 03:30Z); runtime labelled the Naive platform's (B1, confirmed 04:18Z).
+- "Outbound messages leave through a `DurableQueue` to the sender" replaced by a `Send` message on the `Business` entity (D4); marked confirmed by Torian 04:43Z.
+- A signed act completes its `DurableDeferred` only after the timeline append (D4, 03:21Z).
+- The Siblings section (moved from B10 at 04:18Z) is retitled and points to B10 for the rules; its content is unchanged.
+- Added: naming traps, and the B to D coverage gap list (for the planned check).
+- Section numbers replaced by view links.
