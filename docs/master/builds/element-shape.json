@@ -1,0 +1,58 @@
+{
+  "id": "element-shape",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "an element holds APQC's id as its only APQC data, and its own name, definition and object as slots that start as holes; APQC's name and definition are two comment lines above the element, and a comment that is reworded, moved or invented fails",
+        "test": "packages/naive/src/checks/check-pcf-elements-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a filled element decodes: an output and an input name a record type by its handle or an owed name, a control, a role and a trigger the same way, a parent and an arrow name an element by its handle, and a plain string in any of those places does not decode",
+        "test": "packages/naive/src/functions/metamodel/element-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "an element module imports its own function's handles; another function's handles only in a level 1 module; the full module of its parent alone; a sibling's, a child's or another function's full module and any other import each fail",
+        "test": "packages/naive/src/checks/check-element-imports-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "the names of another function's elements below level 1 are counted per function against a baseline that holds today's counts exactly, and one more than the baseline fails",
+        "test": "packages/naive/src/checks/check-element-imports-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a string that stands for a thing is counted by kind (what a program writes and requires, a role and a control reference in an element, a record field no check resolves); a handle and a title count none; one more of any kind than the baseline fails and one fewer passes",
+        "test": "packages/naive/src/checks/check-string-references-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-element-imports-test.ts",
+      "packages/naive/src/checks/check-string-references-test.ts",
+      "packages/naive/src/functions/metamodel/element-test.ts",
+      "packages/naive/src/checks/check-pcf-elements-test.ts"
+    ],
+    "skeleton": "PENDING",
+    "frozen": [
+      "packages/naive/src/checks/check-element-imports-test.ts",
+      "packages/naive/src/checks/check-string-references-test.ts",
+      "packages/naive/src/functions/metamodel/element-test.ts",
+      "packages/naive/src/checks/check-pcf-elements-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8McjmwXPqk5jpuQpgDRfQKX, cmsg_01TRojivaFzywKqAKrsycdv8AxmJEzFTfX5kdhxAWZdyjt"
+  }
+}
