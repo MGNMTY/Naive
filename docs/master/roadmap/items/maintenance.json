@@ -37,7 +37,8 @@
     "kit-coverage-from-tree",
     "action-effects-model-cases",
     "catch-up-model-cases",
-    "branch-sweep"
+    "branch-sweep",
+    "b1-timeline-upcasters"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

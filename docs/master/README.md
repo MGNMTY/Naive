@@ -122,6 +122,8 @@ A table sits in a view's README under a heading that holds "Gap table". When the
 
 The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). The second is B14 Operators, in [section 9](B14-operators/README.md#9-gap-table). [`check-gap-table.ts`](../../packages/daedalus/src/checks/check-gap-table.ts) fails when a view or a registered node kind has no table, a table breaks this shape, or an open row has no ledger entry. Every view and kind without a table is listed in [`gap-table.json`](../../packages/daedalus/src/checks/gap-table/), which may only shrink (EE-341).
 
+A page under a view answers the same questions (EE-485, [two gates before work starts, part 2](D11-build-readiness/gates-before-work.md#2-the-twelve-questions-on-every-page)). It has its own table under a heading that holds "Gap table" and names no kind, or the one line `Gap table: covered by [the view's table](README.md#gap-table)`. The check refuses that line on a page that describes behavior: one with a sequence diagram, a state diagram, a link to a model file or a conditions table. The pages that meet neither are listed in [`gap-table-pages`](../../packages/daedalus/src/checks/gap-table-pages/), which may only shrink.
+
 ## Old section to view
 
 | Old section | Now in |

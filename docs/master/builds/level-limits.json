@@ -1,0 +1,46 @@
+{
+  "id": "level-limits",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-336",
+    "EE-340"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B1",
+        "case": "the levels table in code equals the view's levels at a glance row by row, and the operation table equals the view's level 6 allowed operation-to-engine pairs, so the doc and the code cannot drift; the six operations and four engines are the ones the view's Structure row names",
+        "test": "packages/naive/src/functions/metamodel/level-limits-test.ts"
+      },
+      {
+        "source": "B1",
+        "case": "a process group is the lowest level that owns records and levels 3 to 6 own none; an activity performs nothing itself, a task and a step perform, and where the view does not say whether a level performs the table says so with null",
+        "test": "packages/naive/src/functions/metamodel/level-limits-test.ts"
+      },
+      {
+        "source": "B1",
+        "case": "a program step whose operation is compute or compile and whose performer is not code fails, a judge step not performed by a worker fails, every task kind the step grammar expands passes, and a step whose operation the view's table does not name is not judged",
+        "test": "packages/naive/src/functions/metamodel/level-limits-test.ts"
+      },
+      {
+        "source": "B1",
+        "case": "the limits of a level print from the same table: an activity's say it performs nothing and owns no records, a process group's say it owns records, and only a step's list each operation with its allowed engines",
+        "test": "packages/naive/src/functions/metamodel/level-limits-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/metamodel/level-limits-test.ts"
+    ],
+    "skeleton": "2950d3da97261e3dcdacb38bd3e58d8982fe3f0b",
+    "frozen": [
+      "packages/naive/src/functions/metamodel/level-limits-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
+  }
+}
