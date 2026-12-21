@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tool-lock-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "40d598b7d398c6fa385c05d1f66da373f2b7dca1",
     "frozen": [
       "packages/naive/src/interfaces/tool-lock-test.ts"
     ],
