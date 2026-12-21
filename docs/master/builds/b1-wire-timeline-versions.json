@@ -1,0 +1,51 @@
+{
+  "id": "b1-wire-timeline-versions",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-16-strategy-folder",
+  "decisions": [
+    "EE-391",
+    "EE-482"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-391",
+        "case": "appendJournal in core/timeline-port.ts stamps every event a production write appends (provenance record and timeline appendLine) with the version it is written at, encoded as encodeVersionedEvent encodes it (event_version inside the payload); an event that names its version keeps it, and legacy lines are never rewritten",
+        "test": "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
+      },
+      {
+        "source": "Upcast-nocheck.cfg",
+        "case": "every production read of the timeline goes through readUpcastedTimeline: timelineOf, which readAll, ownViews, graphOf and checkState read through, refuses when an event has no unbroken upcaster chain to the release pin's target version",
+        "test": "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
+      },
+      {
+        "source": "Upcast-rewrite.cfg",
+        "case": "after a release pin move, a production read returns old events upcast on the fly to the pin's target versions, from the latest verified signed snapshot, keeping line order, stamps and nodes, and never rewrites a journal line",
+        "test": "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
+      },
+      {
+        "source": "EE-391",
+        "case": "naive box pin move calls moveBoxReleasePin and refuses a move with no upcaster chain, naming the event kind and the missing step, and writes nothing; only a person's act moves the pin",
+        "test": "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
+      },
+      {
+        "source": "EE-482",
+        "case": "each explicit naive box pin move cuts exactly one Ed25519-signed snapshot with cut_reason explicit-release-pin-move, and reads and writes between moves cut none, so no snapshot is cut on a schedule",
+        "test": "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
+    ],
+    "skeleton": "2ce4f3cb402374a75d374de762ef6ac52230d8f4",
+    "frozen": [
+      "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WnH5wb9K7g34qu7CgNjQZ6"
+  }
+}
