@@ -45,8 +45,10 @@ export const STATES = ["answered", "not applicable", "open"] as const;
 export type RowState = typeof STATES[number];
 export const HEADER = ["#", "State", "Answer"] as const;
 
-/** A view is `view:<id>`, a kind `kind:<id>`. */
-export type Subject = `view:${string}` | `kind:${string}`;
+/** A view is `view:<id>`, a kind `kind:<id>`, a page under a view `page:<view id>/<file>`. */
+export type Subject = `view:${string}` | `kind:${string}` | `page:${string}`;
+/** The shrink-only list of pages that do not meet the page rule yet, one shard per page (EE-485). */
+export const PAGES_MISSING = "packages/daedalus/src/checks/gap-table-pages";
 
 export interface Row { readonly n: number; readonly state: string; readonly answer: string; readonly line: string }
 export interface Table { readonly subject: Subject; readonly file: string; readonly heading: string; readonly header: readonly string[]; readonly rows: readonly Row[] }
@@ -105,6 +107,49 @@ export function tableErrors(t: Table, ledger: ReadonlySet<string>): string[] {
     else if (r.state === "open" && !ledger.has(entryId({ file: t.file, anchor: anchorOf(r.line) }))) out.push(`${row}: open, but ${LEDGER}/ has no entry for this line; add one with its owner (check-not-built.ts says how)`);
   }
   return out;
+}
+
+/** One page under a view (a Markdown file beside the README), as the page rule reads it (EE-485). */
+export interface Page {
+  readonly subject: Subject;
+  readonly file: string;
+  /** The id of the view the page sits under. */
+  readonly view: string;
+  /** True when the page describes behavior, so the view's table cannot cover it. */
+  readonly behavior: boolean;
+  /** The anchor in the view's README the page's covering line links, or null when it has no such line. */
+  readonly covering: string | null;
+  /** The page's own tables: every "Gap table" heading that names no kind. More than one is a finding. */
+  readonly tables: readonly Table[];
+}
+
+/**
+ * True when a page describes behavior: a mermaid sequence or state diagram, a link to a TLA+ model file, or a
+ * conditions table (a table whose header starts `| Id | Condition |`). Pure.
+ */
+export function describesBehavior(_text: string): boolean {
+  return false;
+}
+
+/**
+ * The covering line of a page, `Gap table: covered by [the view's table](README.md#<anchor>)`, as the anchor it
+ * links; null when the page has none. A line inside a fenced block does not count. Pure.
+ */
+export function coveringLine(_text: string): string | null {
+  return null;
+}
+
+/** One page as the rule reads it. A heading that names a kind in backticks is not the page's table. Pure. */
+export function pageOf(file: string, view: string, _text: string): Page {
+  return { subject: `page:${view}/${file.split("/").pop()!}`, file, view, behavior: false, covering: null, tables: [] };
+}
+
+/**
+ * What the pages break (EE-485). `viewsWithTable` holds the ids of the views whose README has its own table,
+ * `listed` the pages listed as not meeting the rule yet. Pure.
+ */
+export function pageErrors(_pages: readonly Page[], _viewsWithTable: ReadonlySet<string>, _listed: Missing, _ledger: ReadonlySet<string>): string[] {
+  return [];
 }
 
 /** Every finding over the whole repository, pure, so the test can break each rule on a copy. */

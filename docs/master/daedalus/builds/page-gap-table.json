@@ -1,0 +1,46 @@
+{
+  "id": "page-gap-table",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-485",
+    "EE-341"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "PG-1: a page under a view with neither its own gap table nor a covering line fails unless it is listed as not meeting the rule yet; a listed page that meets the rule or no longer exists fails, so the list only shrinks",
+        "test": "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "PG-2: a covering line does not meet the rule on a page that holds a mermaid sequence or state diagram, a link to a TLA+ model file or a conditions table, listed or not; a flowchart, another table and the bare words do not count as behavior",
+        "test": "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "PG-3: a covering line counts only outside fenced blocks, only when it links the view's README, and only when that view has a gap table of its own",
+        "test": "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "PG-4: a page's own table is held to the shape a view's is (header, rows 1 to 12, each state's proof), two tables on one page fail, and a heading that names a kind in backticks is not the page's table",
+        "test": "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx"
+  }
+}
