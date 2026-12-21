@@ -47,7 +47,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-triggers-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "0813fbdf71c391caaddabe47d9fa787a1964c046",
     "frozen": [
       "packages/naive/src/checks/check-programs-triggers-test.ts"
     ],
