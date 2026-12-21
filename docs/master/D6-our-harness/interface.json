@@ -1,0 +1,56 @@
+{
+  "view": "D6",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Places our harness outside the venture box behind the Naive platform router."
+    },
+    {
+      "member": "B11:gap",
+      "why": "Meters every model call and enforces run or role budgets before each LanguageModel call."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Applies EE-342 audience visibility filtering to prompt context and holds agent writes for person approval."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Routes acting outside MCP tools through the send hold and bounds person waits via PersonWait."
+    },
+    {
+      "member": "C4:meeting",
+      "why": "Drives the stage 1 quarterly investor pack preparation and approval runtime flow on a booked meeting occurrence."
+    },
+    {
+      "member": "D3:reasoning-loop",
+      "why": "Shares the effect/ai reasoning-loop contract, typed failures, and conformance rules."
+    },
+    {
+      "member": "D4:worker",
+      "why": "Opens hosted stage 0 sessions from DurableQueue worker tasks and serializes router writes per business."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "D1",
+      "rule": "session depth bound of 1 and worker dead-letter deadlines",
+      "why": "D1 Bounds ensures a session never opens a child session and DeadLetter bounds silent workers."
+    },
+    {
+      "view": "D7",
+      "rule": "go-to-market plugin strategy for outside harnesses",
+      "why": "D7 owns shipping the Naive plugin into existing harnesses while D6 designs our own harness."
+    },
+    {
+      "view": "D9",
+      "rule": "gen_ai.* Telemetry span export",
+      "why": "D9 consumes effect/ai Telemetry spans emitted by our harness."
+    },
+    {
+      "view": "D10",
+      "rule": "object-first web app client over AG-UI",
+      "why": "D10 is stage 1's browser client streaming our harness's loop over AgUiServer."
+    }
+  ],
+  "requests": []
+}

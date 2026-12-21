@@ -1,0 +1,67 @@
+{
+  "view": "B16",
+  "uses": [
+    {
+      "member": "A5:extension-install",
+      "why": "Connector variation points and retry caps for missing instruments and bank balance fetches."
+    },
+    {
+      "member": "B1:element",
+      "why": "Parent elements wire requirements discovered from the verb tree down to child elements."
+    },
+    {
+      "member": "B5:idea-slot",
+      "why": "Plan follows the B5 superset rule: each plan class has its own writer and Plan is a derived union."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Competing roadmap items are ranked by the decision engine and chosen by a person."
+    },
+    {
+      "member": "B7:route",
+      "why": "Roadmap ownership follows the lowest-common-ancestor rule across writers; B7 names missing record types."
+    },
+    {
+      "member": "B8:request",
+      "why": "Missing inputs (RecordMissing), regulatory obligations (E5) and possible infringements (E7) raise typed requests."
+    },
+    {
+      "member": "B9:document",
+      "why": "Every plan class compiles key documents per audience."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Door admits signed plan commits and serializes budget-line allocations."
+    },
+    {
+      "member": "B14:role",
+      "why": "Person-only commits, Finance allocation decisions, CEO escalation on defunding, and founder attention metering."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Plan input-version staleness, durable person waits on defunding, and Strategy 1.1.1 failure-mode handling."
+    },
+    {
+      "member": "D12:roadmap-item",
+      "why": "Computed part for Naive's own build roadmap."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A3",
+      "rule": "Outside connector boundary for bank balances and missing-instrument connectors.",
+      "why": "Outside connector boundary for bank balances and missing-instrument connectors."
+    },
+    {
+      "view": "B2",
+      "rule": "Elements declare full ICOM contracts checked against their verb catalog row.",
+      "why": "Elements declare full ICOM contracts checked against their verb catalog row."
+    },
+    {
+      "view": "B4",
+      "rule": "Maps verb classes to output types (stored, computed, compiled).",
+      "why": "Maps verb classes to output types (stored, computed, compiled)."
+    }
+  ],
+  "requests": []
+}

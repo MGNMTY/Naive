@@ -1,6 +1,0 @@
-{
-  "subject": "hosted-worker/Worker.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}

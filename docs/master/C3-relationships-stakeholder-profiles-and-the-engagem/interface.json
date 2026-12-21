@@ -1,0 +1,59 @@
+{
+  "view": "C3",
+  "uses": [
+    {
+      "member": "B5:idea-slot",
+      "why": "Adding a new stakeholder role to the role table passes the B5 membership test."
+    },
+    {
+      "member": "B8:request",
+      "why": "Unmet counterpart factors from engagement rounds and prospecting asks from Strategy become B8 requests to the producing function."
+    },
+    {
+      "member": "B9:document",
+      "why": "Stakeholder profiles reuse the shared document lifecycle (draft, approved, retired) with person-only approval."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-only authority over accepting, contacting, committing, ending relationships, and opening engagement rounds is enforced at the door."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Each engagement executes as one durable workflow-run keyed by its relationship or team."
+    },
+    {
+      "member": "C1:board-meeting",
+      "why": "Board member relationships commit onto the venture-owned board record under C1 rule E4."
+    },
+    {
+      "member": "C2.1:goal",
+      "why": "Engagement round goals live on meeting agendas rather than C2.1:goal so Strategy retains sole T8 ownership of goal."
+    },
+    {
+      "member": "C4:meeting",
+      "why": "Each round of the engagement program binds to one meeting node and stores its round goals on the meeting agenda."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Outreach deliveries and external contact channel pointers go through the founder's C5 connection without storing contact details in the box."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A1",
+      "rule": "counterparts outside the box",
+      "why": "Every counterpart sits outside the box and no raw contact details enter the box."
+    },
+    {
+      "view": "B3",
+      "rule": "T7 outside counterparts and T8 single-owner placement",
+      "why": "T7 places counterparts outside the box and T8 keeps stakeholder-profile in 1.1 and goal in 1.2."
+    },
+    {
+      "view": "B4",
+      "rule": "derived records not stored",
+      "why": "Role coverage and alignment are derived on read and never stored as mutable fields."
+    }
+  ],
+  "requests": []
+}

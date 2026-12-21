@@ -2,25 +2,65 @@
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis |
-| Evidence | models/relationship, models/engagement |
+| Serves | FD1 (one unified graph representation for every outside party and role), FD3 (person-only authority over accepting, contacting, committing, ending relationships, and opening engagement rounds) |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/relationship/](models/relationship/) and [models/engagement/](models/engagement/) (all 8 configs checked with TLC: 2 design configs hold, 6 bug configs break their named invariants) |
+| Evidence | [models/relationship/](models/relationship/), [models/engagement/](models/engagement/) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 2 1. Goal; 2 4. The three objects; 2 5. The relationship statechart; 2 6. Model check (pstack statechart, TLC 2.19); 2 7. Runtime views; 2 10. The engagement program |
 | Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
-## 1. Goal
+## Stakeholders and concerns
 
-Give every outside party the venture deals with one way to be on the graph, from the first time we think of them to the day they commit or leave, so that any element can ask "who do we have, and who could we have, in this role?"
+| Stakeholder | Concern |
+|---|---|
+| Founders and port-function leads | Tracking every outside party (investors, lenders, customers, candidates, advisors, board members) from first prospect through commitment without agents contacting or committing on their own, and running durable multi-round engagements that wait on real counterpart factors. |
+| Strategy (1.1.4.2) and onboarding | Knowing per role whether stakeholder coverage is unchecked, checked with none, or has at least one accepted party, and defining one stakeholder-profile shape per role. |
+| Builders of Naive | Clear ownership under T8 across process group 1.1, port functions (3, 7, 12), and the engagement workflow run, plus verified [TLA+](ref:tla-plus) invariants before schemas and workflows are coded. |
+| Auditors | Traceable evidence for alignment, person-only signing gates on outreach and commitment, and zero raw contact details stored in the box. |
 
-## 4. The three objects
+## Context
+
+The entity of interest is the venture's outside-party relationship model, stakeholder role profiles, derived role coverage, and durable engagement program. It gives every outside party the venture deals with one way to be on the graph, from the first time we think of them to the day they commit or leave, so that any element can ask "who do we have, and who could we have, in this role?". Its neighbours:
+
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| Founders and port-function leads | Outside the box | Signed person acts to approve profiles, accept or drop prospects, contact, re-engage, commit, end relationships, set round goals, and open engagement rounds. |
+| Counterparts (investors, customers, lenders, candidates, directors) | Outside the box | Meetings, replies, named factors ("come back with 10 customers"), and declines via connections ([A1](../A1-the-box-and-its-zones/README.md), T7 in [B3](../B3-theorems-t1-to-t8/README.md)). |
+| Strategy (1.1.4.2) and port functions (3, 7, 12) | Inside the box | Stakeholder profiles (owned by 1.1), proposed relationships, and [B8](../B8-inputs-import-fail-request/README.md) requests for missing counterpart factors. |
+| Meetings and channels ([C4](../C4-meetings-and-scheduling/README.md), [C5](../C5-channels-activities-conversations-identity-and-con/README.md)) | Inside the box | Per-round meeting nodes, round goals on meeting agendas, and outbound deliveries through the founder's connections. |
+
+## Black box
+
+| Aspect | Specification |
+|---|---|
+| Purpose | Represent every outside party per role on one graph, derive honest role coverage and alignment from evidence, and run one durable multi-round engagement program across all counterpart types. |
+| Function | Manage `stakeholder-profile` records (one per role), `relationship/<party>/<role>` nodes, derived `role-coverage` (`unchecked`, `checked-none`, `has`), derived `alignment`, and durable engagement runs keyed by relationship or team. |
+| Authority | Only a person approves a stakeholder profile, accepts, drops, contacts, re-engages, commits, or ends a relationship, sets round goals, sets spacing, and opens or abandons an engagement round. Agents may propose relationships, draft agendas, propose round goals, and prepare materials. |
+| Behavior | Relationships move through `proposed -> prospect -> contacted -> engaged -> committed -> ended` (with `dropped`, `declined`, `lapsed` branches; committed never lapses). Engagement rounds loop over tagged outcomes (`AllMet`, `GoalsUnmet { factors }`, `NoReply`, `Declined`), waiting on both founder spacing and durable factor completion before opening the next round. |
+| Structure | Three core concepts: `stakeholder-profile` (shared document lifecycle, owned by 1.1), `relationship/<party>/<role>` (port functions write it, party record shared), and engagement runs (one `workflow-run` per relationship or team, one meeting node per round). Contact channels stay outside the box. |
+| Derivation | Both role coverage and alignment are derived on every read ([B4](../B4-output-types-and-derivation/README.md)) and never stored, preventing stale coverage or multi-writer conflicts. |
+| Effects | Outbound outreach goes only through a person-signed [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery on the founder's connection; unmet round factors emit [B8](../B8-inputs-import-fail-request/README.md) requests to the owning function; quiet committed relationships raise an overdue cause without changing state. |
+| Observation | Verified by two [TLA+](ref:tla-plus) models (`Relationship.tla`, 258 states; `Engagement.tla`, 127 states) and 6 bug configs proving every authority, durability, spacing, and coverage invariant. |
+
+## White box
+
+| Aspect | Realization |
+|---|---|
+| Purpose | Realized as M1 domain models ([models/relationship/Relationship.tla](models/relationship/Relationship.tla), [models/engagement/Engagement.tla](models/engagement/Engagement.tla)) and future schemas and Effect workflows bound in [D1](../D1-the-levels-in-effect/README.md) and [D4](../D4-durability-cluster-and-workers/README.md). |
+| Function | `stakeholder-profile` reuses the shared document lifecycle (`B9:document`); engagement runs reuse `B15:workflow-run`; each round binds to `C4:meeting`; unmet factors emit `B8:request`; outreach binds to `C5:connection`. |
+| Authority | Person-only transitions on profiles, relationships, and engagement rounds are gated by `B12:permission` at the router door, checked by `OnlyPersonCommits`, `OnlyPersonContacts`, and `OnlyPersonOpens` in [models/relationship/](models/relationship/) and [models/engagement/](models/engagement/). |
+| Behavior | Relationship state transitions are specified in [models/relationship/Relationship.tla](models/relationship/Relationship.tla); engagement retry, durable timers, and factor waits are specified in [models/engagement/Engagement.tla](models/engagement/Engagement.tla) and realized on Effect workflows in [D1](../D1-the-levels-in-effect/README.md) and [D4](../D4-durability-cluster-and-workers/README.md). |
+| Structure | One `relationship/<party>/<role>` node per party per role; round goals sit as fields on `C4:meeting` agendas rather than `C2.1:goal` so Strategy keeps sole T8 ownership of `goal`. |
+| Derivation | Role coverage (`unchecked`, `checked-none`, `has`) and `alignment` are pure read-time derivations under [B4](../B4-output-types-and-derivation/README.md), compiled into 1.1.4.2 maps without a stored field. |
+| Effects | Outbound outreach uses the founder's `C5:connection`; unmet factors write `B8:request` nodes to the producing function (Sales, Finance, Products, Human capital); durable waits survive restarts by reading request records from the graph. |
+| Observation | TLC verification on [models/relationship/Relationship.cfg](models/relationship/Relationship.cfg) and [models/engagement/Engagement.cfg](models/engagement/Engagement.cfg); runtime tracing and span bindings belong to [D9](../D9-observability/README.md) and [D13](../D13-hosted-platform/README.md). |
 
 ### 4.1 Stakeholder profile (process group 1.1 owns it; 1.1.4.2 writes it)
 
@@ -47,7 +87,7 @@ The role list is data, and adding a role passes the membership test ([B5](../B5-
 
 Per role: `unchecked` (nobody has asked), `checked-none` (the founder answered "no one"), `has` (at least one relationship past proposed). Derived on every read from the founder's answer and the relationships, stored nowhere except the answer itself. This is what lets 1.1.4.2 and onboarding tell "checked, none" from "never checked", and ask only once.
 
-## 5. The relationship statechart
+### 5. The relationship statechart
 
 ```mermaid
 stateDiagram-v2
@@ -77,93 +117,11 @@ Authority: only a person accepts, drops, contacts, re-engages, commits or ends. 
 
 A committed relationship never lapses. Going quiet after commitment (an investor with no update in a quarter) is a cause on the node (overdue), not a state change; TLC found this (below).
 
-## 6. Model check (pstack statechart, TLC 2.19)
-
-Model: `models/relationship/Relationship.tla`, one party in one role plus its role coverage, follow-up timer of 2 ticks.
-
-| Config | Result |
-|---|---|
-| `Relationship.cfg` (the design) | No error. 258 distinct states. Holds OnlyPersonCommits, OnlyPersonContacts, NoLapseAfterCommit, AlignmentHasEvidence, CoverageHonest, EndedStays |
-| `RelationshipAgentCommits.cfg` (commit open to an agent) | OnlyPersonCommits breaks in 6 steps: propose, accept, contact, engage, agent commits |
-| `RelationshipLapseCommitted.cfg` (timer applies to committed) | NoLapseAfterCommit breaks in 9 steps: committed, two quiet ticks, lapsed |
-| `RelationshipStaleCoverage.cfg` (accept does not update coverage) | CoverageHonest breaks in 4 steps: founder says "no one", agent proposes, person accepts, coverage still says none |
-
-Each bug path is a failure scenario below.
-
-## 7. Runtime views
-
-### 7.1 A solo founder with no investors gets prospects
-
-Trigger: the founder runs Establish strategic vision (1.1.4). Everything inside runs where the venture runs.
-
-```mermaid
-sequenceDiagram
-  box Outside
-    participant Fo as Founder
-  end
-  box Venture
-    participant R as Router (Naive platform) and timeline
-    participant S as 1.1 (1.1.4.2)
-    participant X as 12 External relationships
-  end
-  S->>R: read role coverage for investor
-  Note over S,R: coverage investor: unchecked (not built)
-  S->>Fo: anyone already, anyone in mind, or no one?
-  Fo->>R: signed act: no one, and yes to help
-  Note over R: coverage investor: checked-none
-  S->>R: write stakeholder profile (investor), draft
-  Fo->>R: signed act: approve profile
-  Note over R: profile investor: draft to approved (document lifecycle built; record type not built)
-  R->>X: request (B8): find parties matching the investor profile
-  X->>R: propose 3 relationships from the founder's network export
-  Note over R: relationship x3: proposed
-  Fo->>R: signed act: accept 2, drop 1
-  Note over R: 2 prospect, 1 dropped; coverage investor: has
-  alt accept leaves coverage at checked-none (TLC StaleCoverage)
-    Note over R: refused by design: coverage is derived from the relationships on every read, never stored
-  end
-```
-
-End state: an approved investor profile, two prospects, coverage `has`. Nobody was contacted; that is the founder's next act.
-
-### 7.2 First meeting, a warm introduction, and an agent that tries to commit
-
-```mermaid
-sequenceDiagram
-  box Outside
-    participant Fo as Founder
-    participant In as Investor
-  end
-  box Venture
-    participant R as Router (Naive platform) and timeline
-    participant X as 12 External relationships
-    participant A as Agent (worker of 12)
-  end
-  Fo->>R: signed act: contact (email through the founder's connection)
-  Note over R: relationship: prospect to contacted
-  In->>Fo: meeting held
-  Fo->>R: signed act: minutes; next step "partner meeting Friday"; introduction to Dana
-  Note over R: relationship: contacted to engaged (evidence); alignment (derived): partly
-  R->>X: new party Dana, relationship proposed, introduced_by this investor
-  A->>R: commit the investor
-  alt agent commits (TLC AgentCommits)
-    R-->>A: refused, rule person-originates; status unchanged
-  end
-  Fo->>R: signed act: commit, SAFE signed and entered in ownership
-  Note over R: relationship: engaged to committed
-  loop each quarter
-    R->>X: no update sent this quarter?
-    Note over R: cause overdue on the relationship, state stays committed (TLC LapseCommitted refused)
-  end
-```
-
-Credentials: outreach uses the founder's own connection; no credential enters a record. Money: the SAFE is the founder's signed act, recorded by Finance in the cap table.
-
-## 10. The engagement program
+### 10. The engagement program
 
 Decided 2026-12-14 (Torian): an engagement is a program (in Effect: [D1](../D1-the-levels-in-effect/README.md)), and the same program handles every engagement with a counterpart: a prospect or customer, an investor or lender, a candidate or employee (HR), and an internal team meeting. The counterpart is always a person outside the box ([A1](../A1-the-box-and-its-zones/README.md), T7 in [B3](../B3-theorems-t1-to-t8/README.md)). Inside the box are the engagement's goals, its schedule and its record of each round.
 
-### 10.1 The shape
+#### 10.1 The shape
 
 - An engagement is one run of the workflow-run kind, keyed by the relationship it serves or, for an internal meeting, by the team.
 - Each round is one meeting node (the meeting kind's states are in [C4](../C4-meetings-and-scheduling/README.md)). A follow-up meeting is a new meeting record.
@@ -179,7 +137,7 @@ Decided 2026-12-14 (Torian): an engagement is a program (in Effect: [D1](../D1-t
 - The spacing is a schedule written as data, in the business's settings, per role or per engagement, with `set_by` a person. Naive ships a default as an unvalidated prior, as the loop's retries do. Naive may recommend a spacing; only the founder sets one.
 - Agents may draft the next round's agenda, propose round goals and prepare materials. Only a person opens a round (contacts the counterpart), sets its goals and commits.
 
-### 10.2 One program for every engagement
+#### 10.2 One program for every engagement
 
 | Engagement | Counterpart (outside) | Relationship node | Commit means | Typical factor |
 |---|---|---|---|---|
@@ -191,27 +149,25 @@ Decided 2026-12-14 (Torian): an engagement is a program (in Effect: [D1](../D1-t
 
 Only the key, the role table and what commit means differ. The program, the tagged results, the schedule and the waits are the same.
 
-### 10.3 Model check (TLC 2.19)
+Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests.
 
-Model: `models/engagement/Engagement.tla`. It covers one engagement over at most 3 rounds, with spacing 2. Invariants: only a person opens a round (`OnlyPersonOpens`); a round never opens while a named factor is unmet (`NoStartBeforeFactors`); no round opens after a decline (`NoStartAfterDecline`). Properties: every round opened had goals set (`OpenHadGoals`); a stopped engagement stays stopped.
+## Relationships
 
-| Config | What it changes | Result |
-|---|---|---|
-| `Engagement.cfg` | the design | no error, 127 distinct states |
-| `EngagementInMemory.cfg` | the program keeps factors in memory, not durably | `NoStartBeforeFactors` breaks in 9 states |
-| `EngagementSpacingOnly.cfg` | the wait is spacing only | `NoStartBeforeFactors` breaks in 8 states |
-| `EngagementRetryDecline.cfg` | retry on every error, a decline included | `NoStartAfterDecline` breaks in 8 states |
+Declared graph dependencies live in [interface.json](interface.json):
 
-Bug paths, which are the failure scenarios below:
-- In memory: SetGoals, Start, GoalsUnmet (factors named), SetGoals, Tick, Tick, Crash (factors forgotten), Start. The founder goes back to the investor with nothing they asked for. Fix: factors are request records and the program is durable, so a restart reads them again.
-- Spacing only: SetGoals, Start, GoalsUnmet, SetGoals, Tick, Tick, Start. The spacing passed, so the round opened with the factor still unmet. Fix: the wait asks for spacing and factors.
-- Retry decline: SetGoals, Start, Declined, SetGoals, Tick, Tick, Start. Fix: the retry stops on `Declined`. Reaching out again after a decline is a person's act on the relationship (declined to contacted, part 5), which starts a new engagement.
+- **Uses (graph members):** `B5:idea-slot` (role-list membership amendments), `B8:request` (unmet counterpart factors and prospecting requests), `B9:document` (shared lifecycle for `stakeholder-profile`), `B12:permission` (person-only signing gate on outreach, commit, and round open), `B15:workflow-run` (durable engagement run), `C1:board-meeting` (venture-owned board governance under E4), `C2.1:goal` (kept distinct from round agenda goals under T8), `C4:meeting` (one meeting node per engagement round), and `C5:connection` (external contact pointer and delivery channel).
+- **Off-graph rules:** [A1](../A1-the-box-and-its-zones/README.md) (counterparts outside the box, no contact details stored inside), [B3](../B3-theorems-t1-to-t8/README.md) (T7 outside counterparts, T8 single-owner placement), and [B4](../B4-output-types-and-derivation/README.md) (computed role coverage and alignment).
+- **Binding pointers:** [D1](../D1-the-levels-in-effect/README.md), [D4](../D4-durability-cluster-and-workers/README.md), [D9](../D9-observability/README.md), and [D13](../D13-hosted-platform/README.md).
+
+## Runtime views
+
+Runtime views 7.1 (a solo founder with no investors gets prospects) and 7.2 (first meeting, a warm introduction, and an agent that tries to commit) are in [runtime-views.md](runtime-views.md), moved there word for word.
 
 ### 10.4 Runtime view: an investor says "come back with ten customers"
 
 Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the hosted Naive platform ([D13](../D13-hosted-platform/README.md)), under the router.
 
-1. The founder sets the round's goals on the agenda of meeting m1 (person). The engagement run starts (workflow-run: running).
+1. The founder sets the round's goals on the agenda of meeting m1 (person). The engagement run starts (`workflow-run`: running).
 2. An agent drafts the rest of the agenda. Meeting m1: proposed.
 3. The founder opens the round (a durable wait answered by a person): Meeting m1: proposed to booked. Relationship acme-vc (investor): prospect to contacted (person). An agent's attempt is refused: contacting is a person's act.
 4. The meeting closes with the result `GoalsUnmet { factors: ["10 paying customers"] }`. Meeting m1: booked to held. Code writes request r1 "ten paying customers" to Marketing and sales (request: none to requested). A person accepts it.
@@ -252,7 +208,71 @@ sequenceDiagram
   Note over P: not built: the whole program
 ```
 
-Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests.
+## Models
+
+### 6. Model check (pstack statechart, TLC 2.19)
+
+Model: `models/relationship/Relationship.tla`, one party in one role plus its role coverage, follow-up timer of 2 ticks.
+
+| Config | Result |
+|---|---|
+| `Relationship.cfg` (the design) | No error. 258 distinct states. Holds OnlyPersonCommits, OnlyPersonContacts, NoLapseAfterCommit, AlignmentHasEvidence, CoverageHonest, EndedStays |
+| `RelationshipAgentCommits.cfg` (commit open to an agent) | OnlyPersonCommits breaks in 6 steps: propose, accept, contact, engage, agent commits |
+| `RelationshipLapseCommitted.cfg` (timer applies to committed) | NoLapseAfterCommit breaks in 9 steps: committed, two quiet ticks, lapsed |
+| `RelationshipStaleCoverage.cfg` (accept does not update coverage) | CoverageHonest breaks in 4 steps: founder says "no one", agent proposes, person accepts, coverage still says none |
+
+Each bug path is a failure scenario below.
+
+### 10.3 Model check (TLC 2.19)
+
+Model: `models/engagement/Engagement.tla`. It covers one engagement over at most 3 rounds, with spacing 2. Invariants: only a person opens a round (`OnlyPersonOpens`); a round never opens while a named factor is unmet (`NoStartBeforeFactors`); no round opens after a decline (`NoStartAfterDecline`). Properties: every round opened had goals set (`OpenHadGoals`); a stopped engagement stays stopped.
+
+| Config | What it changes | Result |
+|---|---|---|
+| `Engagement.cfg` | the design | no error, 127 distinct states |
+| `EngagementInMemory.cfg` | the program keeps factors in memory, not durably | `NoStartBeforeFactors` breaks in 9 states |
+| `EngagementSpacingOnly.cfg` | the wait is spacing only | `NoStartBeforeFactors` breaks in 8 states |
+| `EngagementRetryDecline.cfg` | retry on every error, a decline included | `NoStartAfterDecline` breaks in 8 states |
+
+Bug paths, which are the failure scenarios below:
+- In memory: SetGoals, Start, GoalsUnmet (factors named), SetGoals, Tick, Tick, Crash (factors forgotten), Start. The founder goes back to the investor with nothing they asked for. Fix: factors are request records and the program is durable, so a restart reads them again.
+- Spacing only: SetGoals, Start, GoalsUnmet, SetGoals, Tick, Tick, Start. The spacing passed, so the round opened with the factor still unmet. Fix: the wait asks for spacing and factors.
+- Retry decline: SetGoals, Start, Declined, SetGoals, Tick, Tick, Start. Fix: the retry stops on `Declined`. Reaching out again after a decline is a person's act on the relationship (declined to contacted, part 5), which starts a new engagement.
+
+## Quality
+
+| Property | Target | How enforced |
+|---|---|---|
+| Authority safety | Agents never accept, contact, commit, end a relationship, or open an engagement round | Person-only checks at the door (`B12:permission`), proven by `OnlyPersonCommits`, `OnlyPersonContacts`, `OnlyPersonOpens`. |
+| Privacy and zero contact details | No raw email addresses or phone numbers stored in the box | Contact channels remain in the founder's external tools; box holds only connection pointers ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). |
+| Durability across restarts | Counterpart factors and spacing survive process crashes | Factors stored as `B8:request` records and waited on durably (`EngagementInMemory.cfg` bug path excluded). |
+| Coverage honesty | Role coverage never contradicts accepted relationships | Derived on every read ([B4](../B4-output-types-and-derivation/README.md)), never cached (`RelationshipStaleCoverage.cfg` bug path excluded). |
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| C3-1 | Only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
+| C3-2 | No raw email address or phone number enters the box; contact channels remain in external tools and the box holds only connection pointers. | code predicate | the contact-details check (EE-412) |
+| C3-3 | If a counterpart names factors for the next round, then they are persisted durably as requests and survive restarts. | model invariant | `Engagement.cfg` |
+| C3-4 | Role coverage is derived on every read from accepted relationships and never contradicts them. | model invariant | `Relationship.cfg` |
+
+## Standards
+
+- [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) (architecture description viewpoint and stakeholder concerns).
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) (system lifecycle stage: design definition).
+- [arc42](ref:arc42) (context, black box, white box, runtime views, quality, decisions).
+- [TLA+](ref:tla-plus) (formal statechart and engagement-loop model checking).
+
+## Decisions
+
+- **2026-12-14 02:49Z (Torian):** `icp-profile` merges into `stakeholder-profile` as the customer role's profile; one shape for all roles.
+- **2026-12-14 03:04Z (Torian):** A party may hold multiple roles, with one `relationship/<party>/<role>` node per role.
+- **2026-12-14 03:31Z (Torian):** Contact channels stay in the founder's own tools; the box holds only a pointer through a connection and zero contact details.
+- **2026-12-14 (Torian):** One durable engagement program handles every counterpart engagement (customer, investor, lender, candidate, internal team).
+- **2026-12-15 04:32Z (Torian):** Alignment is computed (not stored), and stakeholder-profile is owned by process group 1.1 (1.1.4.2 sole writer) (confirmed by Torian 04:32Z).
+- **08:37Z (Torian):** Torian added the amendments 12.1.N1 (investor) and 12.3.N1 (board member); both passed the membership test.
+- **2026-12-15 14:51Z (Torian, group C review fixes verified):** Engagement round goals live as fields on the meeting's agenda (not `goal` records), and counterpart factors become B8 requests.
 
 ## Gap table
 
@@ -268,12 +288,20 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 6 | open | not built (owner F-master): the same introduction arriving twice |
 | 7 | answered | [section 5](#5-the-relationship-statechart): `AlignmentHasEvidence`; section 6 bug paths |
 | 8 | answered | [10.3](#103-model-check-tlc-219): at most 3 rounds, spaced 2 apart |
-| 9 | answered | section 5: only a person contacts or commits; what is sent is a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery |
+| 9 | answered | [section 5](#5-the-relationship-statechart): only a person contacts or commits; what is sent is a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery |
 | 10 | answered | [4.2](#42-relationship-port-functions-write-it): one relationship per party and role |
 | 11 | answered | [section 5](#5-the-relationship-statechart): `EndedStays` |
 | 12 | answered | [section 5](#5-the-relationship-statechart): only a person accepts, drops, contacts, re-engages, commits or ends |
 
+## Open work
+
+- **Owner F-master:** Implement `stakeholder-profile` (merging `icp-profile`), `relationship/<party>/<role>` schema and statechart, derived role coverage, and derived alignment.
+- **Owner F-master:** Implement the durable engagement program, per-role spacing config, agenda round goals, tagged round outcomes, and automatic B8 request creation for unmet factors.
+- **Owner F-master:** Close Gap 1 (handling a relationship already engaged when its role's stakeholder profile changes) and Gap 6 (idempotency when the same warm introduction arrives twice).
+- **Owner F-master:** Run the [B5](../B5-needs-amendments-and-the-membership-test/README.md) membership test on the remaining role-table elements (7.2.2.3, 3.5.1.1, 12.1.1).
+
 ## Folded out of this view
+- Runtime views 7.1 and 7.2 moved word for word to [runtime-views.md](runtime-views.md) on 2026-12-21, to keep this README under 32,768 bytes.
 - Alignment is computed, not stored: derived from evidence against the profile, compiled into the 1.1.4.2 map (confirmed by Torian 04:32Z).
 - Open question 1 (icp-profile) is answered: it merges into the stakeholder profile (02:49Z). Multi-role party (03:04Z) and contact channel location (03:31Z) decisions added to part 4.2.
 - Effect names in part 10 (`effect/workflow`, `Activity`, `DurableClock.sleep`, `DurableDeferred`, `Effect.retry`, `Schedule`) now point to D1 and D4; the runtime view diagram now uses plain terms (durable wait, durable timer) (confirmed by Torian 04:32Z).
