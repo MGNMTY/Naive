@@ -6,12 +6,12 @@ Up: [the master design](../README.md)
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Binding to the Effect platform |
 | Layer (MOF) | Binding (realizes M2 and M1 on the Effect platform) |
-| Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1: `Tracer`, `Metric`, `Logger`, `Redacted`, `Config`, `effect/observability`, `effect/ai/Telemetry`) and any OTLP collector (outside) |
+| Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1, `Tracer`, `Metric`, `Logger`, `effect/observability`, `effect/ai/Telemetry`) and to any OTLP collector (outside) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis (replay-safe metric boundary and non-authoritative telemetry separation) |
-| Evidence | none yet (telemetry never feeds a gate or proof; OTLP exporter queue bounds verified against `effect@4.2.1` declarations) |
-| Encoded as schema | partial (`packages/naive/src/records/telemetry.schema.json` exists for local opt-in CLI telemetry; OTLP server telemetry pending build) |
-| Implemented | partial (local opt-in telemetry in `packages/naive/src/engine/telemetry.ts`; span naming per level, seq/run attributes, RED metrics, redaction filter, and OTLP layer are pending build) |
+| Verification method | none yet |
+| Evidence | none yet |
+| Encoded as schema | no |
+| Implemented | no |
 | Sources | new 2026-12-15 (A0 found observability unserved); D5 rows for `observability` and ai `Telemetry` |
 | Fold pass | new 2026-12-15, verified by Torian 05:49Z |
 
@@ -57,14 +57,14 @@ So no check, gate, proof of work, or decision ever reads telemetry. A number tha
 
 | Aspect | Realization and bindings |
 |---|---|
-| Purpose | Realized as a Naive observability port wrapping `effect@4.2.1` (`node_modules/effect/dist/observability/Otlp.d.ts`, `Tracer.d.ts`, `Metric.d.ts`, `Logger.d.ts`) with local opt-in CLI telemetry already in `packages/naive/src/engine/telemetry.ts`. |
-| Function | Spans bind to `Effect.fn` and `Effect.withSpan` (`node_modules/effect/dist/Tracer.d.ts`); model call spans bind to `effect/ai/Telemetry` (`gen_ai.*` attributes); metrics bind to `node_modules/effect/dist/Metric.d.ts` and `node_modules/effect/dist/observability/PrometheusMetrics.d.ts`; RED definitions bind to `B17:metric` and `B17:metric-state`. |
-| Authority | Secrets bind to `node_modules/effect/dist/Redacted.d.ts` and `node_modules/effect/dist/Config.d.ts`; local opt-in consent binds to `packages/naive/src/engine/telemetry.ts` (`telemetry.enabled`, `telemetry.send`, `telemetry.set_by`); operator read access in a shared collector is `none: open work (gap 12, owner F-master)`. |
-| Behavior | Replay-once metric gating binds to Effect `Activity` boundaries ([D4](../D4-durability-cluster-and-workers/README.md)) and post-append door handlers; bounded OTLP drop behavior binds to `node_modules/effect/dist/observability/OtlpExporter.d.ts` (`maxQueueSize`, `onDrop`). |
-| Structure | Span hierarchy maps directly to [B1](../B1-levels-0-to-6/README.md) levels and [B17](../B17-nouns-definitions-and-metrics/README.md) metric contracts (`B17:metric`, `B17:metric-state`), with `OtlpResource` (`node_modules/effect/dist/observability/OtlpResource.d.ts`) tagging service name and version. |
-| Derivation | Business cost and verified-outcome figures remain derived on the timeline via `B11:target-part` and `B11:gap` ([B11](../B11-outcomes-and-cost-metering/README.md)); operational RED rollups derive from `OtlpMetrics` (`node_modules/effect/dist/observability/OtlpMetrics.d.ts`). |
-| Effects | Export binds to `Otlp.layer` (`node_modules/effect/dist/observability/Otlp.d.ts`), `OtlpTracer.d.ts`, `OtlpLogger.d.ts`, `OtlpMetrics.d.ts`, and `OtlpProxy.d.ts` (browser span proxy for [D10](../D10-the-web-app/README.md)) behind a version-pinned Naive port ([D5](../D5-other-effect-modules/README.md)). |
-| Observation | Structured logs bind to `node_modules/effect/dist/Logger.d.ts` tied to the active span; `onDrop` callbacks report exporter overflow counts without throwing into workflow code. |
+| Purpose | Realized as a Naive observability port wrapping `effect@4.2.1` (`tools/repos/effect/packages/effect/src/observability/Otlp.ts`, `tools/repos/effect/packages/effect/src/Tracer.ts`, `tools/repos/effect/packages/effect/src/Metric.ts`, `tools/repos/effect/packages/effect/src/Logger.ts`). |
+| Function | Spans bind to `Effect.fn` and `Effect.withSpan` (`tools/repos/effect/packages/effect/src/Tracer.ts`); model call spans bind to `effect/ai/Telemetry` (`gen_ai.*` attributes); metrics bind to `tools/repos/effect/packages/effect/src/Metric.ts` and `tools/repos/effect/packages/effect/src/observability/PrometheusMetrics.ts`; RED definitions bind to `B17:metric` and `B17:metric-state`. |
+| Authority | Secrets bind to `tools/repos/effect/packages/effect/src/Redacted.ts` and `tools/repos/effect/packages/effect/src/Config.ts`; operator read access in a shared collector is `none: open work (gap 12, owner F-master)`. |
+| Behavior | Replay-once metric gating binds to Effect `Activity` boundaries ([D4](../D4-durability-cluster-and-workers/README.md)) and post-append door handlers; bounded OTLP drop behavior binds to `tools/repos/effect/packages/effect/src/observability/OtlpExporter.ts` (`maxQueueSize`, `onDrop`). |
+| Structure | Span hierarchy maps directly to [B1](../B1-levels-0-to-6/README.md) levels and [B17](../B17-nouns-definitions-and-metrics/README.md) metric contracts (`B17:metric`, `B17:metric-state`), with `OtlpResource` (`tools/repos/effect/packages/effect/src/observability/OtlpResource.ts`) tagging service name and version. |
+| Derivation | Business cost and verified-outcome figures remain derived on the timeline via `B11:target-part` and `B11:gap` ([B11](../B11-outcomes-and-cost-metering/README.md)); operational RED rollups derive from `OtlpMetrics` (`tools/repos/effect/packages/effect/src/observability/OtlpMetrics.ts`). |
+| Effects | Export binds to `Otlp.layer` (`tools/repos/effect/packages/effect/src/observability/Otlp.ts`), `tools/repos/effect/packages/effect/src/observability/OtlpTracer.ts`, `tools/repos/effect/packages/effect/src/observability/OtlpLogger.ts`, `tools/repos/effect/packages/effect/src/observability/OtlpMetrics.ts`, and `tools/repos/effect/packages/effect/src/observability/OtlpProxy.ts` (browser span proxy for [D10](../D10-the-web-app/README.md)) behind a version-pinned Naive port ([D5](../D5-other-effect-modules/README.md)). |
+| Observation | Structured logs bind to `tools/repos/effect/packages/effect/src/Logger.ts` tied to the active span; `onDrop` callbacks report exporter overflow counts without throwing into workflow code. |
 
 ### What is traced
 
@@ -137,7 +137,7 @@ Failure path: if the collector is unreachable or stalls, the OTLP exporter queue
 
 ## 7. Models
 
-No separate TLA+ state machine is required for telemetry because telemetry holds no shared mutable business state and no check, gate, proof, or decision reads it. Replay-once counting relies on the verified Effect `Activity` durability boundary modeled in [D4](../D4-durability-cluster-and-workers/README.md).
+No separate TLA+ state machine is required for telemetry because telemetry holds no shared mutable business state and no check, gate, proof, or decision reads it. Replay-once counting relies on the Effect `Activity` durability boundary described in [D4](../D4-durability-cluster-and-workers/README.md).
 
 ## 8. Quality
 
@@ -196,6 +196,10 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 - **RED metrics template and pre-spend budget alerts** (owner: F-master): implement EE-346 RED counters/histograms per program and route and budget-threshold alerting inside `Activity` and door boundaries.
 - **Redaction enforcement and test suite** (owner: F-master): enforce schema/attribute allowlists (ids, kinds, states, counts only), `Redacted` secret stripping, and development-only opt-in for prompt/completion text.
 - **Multi-tenant collector operator access (gap 12)** (owner: F-master): define and enforce which operators may read which business's traces in a shared collector.
+
+### Not built
+
+Everything in this view: the span naming per level, the seq and run attributes, the metrics list, the redaction rules and the OTLP layer.
 
 ## Folded out of this view
 - 2026-12-15 gap rule (R10) and local fix: replays count once, and sampling bounds the volume. [D1](../D1-the-levels-in-effect/README.md)'s coverage table no longer names `Telemetry` as a source of usage, which contradicted section 1.
