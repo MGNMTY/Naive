@@ -159,6 +159,22 @@ Build contract: [kinds/reasoning-loop.json](kinds/reasoning-loop.json).
 - **Clearance isolation:** Audience checks at the Model port and clearance filtering on MCP replies ensure C4 records never leave the box and harnesses never see fields above their clearance (EE-342).
 - **Empirical model support:** Every supported harness x model pair must clear the conformance suite threshold set by Torian before being supported.
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D3-C1 | If a reasoning loop finishes `done`, then its final output passes the step's output schema. | model invariant | [Reason.cfg](models/workflows-as-effect/Reason.cfg) (`DoneMeansValid`) |
+| D3-C2 | A reasoning loop stays within its call budget and makes no model or tool call after reaching an absorbing state. | model invariant | [Reason.cfg](models/workflows-as-effect/Reason.cfg) (`WithinBudget`, `NoCallAfterEnd`) |
+| D3-C3 | If the router refuses a write during a reasoning loop, then `feed` carries the router's refusal outcome back to the model before leaving `feeding`. | model invariant | [Reason.cfg](models/workflows-as-effect/Reason.cfg) (`EveryRefusalIsSeen`) |
+| D3-C4 | A reasoning loop enters `stopped` only on a person's act. | person's act | [kinds/reasoning-loop.json](kinds/reasoning-loop.json) (`stop`) |
+| D3-C5 | A workflow run finishes only when proven, starts each agent at most once, and leaves `waiting` only on a person's act. | model invariant | [Run.cfg](models/workflows-as-effect/Run.cfg) (`FinishedMeansProven`, `AgentStartsOnce`, `OnlyAPersonLeavesWaiting`) |
+| D3-C6 | Sub-workflow runs keep one child per step with no orphan child and carry only proven results across reruns. | model invariant | [RunPlus.cfg](models/workflows-as-effect/RunPlus.cfg) (`JoinHolds`, `OneChildPerStep`, `NoOrphanChild`, `FinishedMeansChildFinished`, `RerunCarriesOnlyProven`) |
+| D3-C7 | A prompt sent through the Model port carries only fields allowed by provider clearance, calling role, and record access list (C4 never leaves the box), and MCP replies are filtered at the door by person and harness clearance (EE-342). | code predicate | none: pending implementation (see Open work) |
+| D3-C8 | Every MCP write tool uses its request id as the act id (`Business` entity `PrimaryKey`) so retries return the stored reply instead of creating a second held draft. | code predicate | none: pending implementation (see Open work) |
+| D3-C9 | Every model call and elicitation races a deadline feeding `CircuitBreaker`, and every tool loop checks worst-case cost (`maxSteps` times output token cap) before running. | code predicate | none: pending implementation (see Open work) |
+| D3-C10 | The MCP tool set changes only with the Naive platform version, and every reply returns the node's new state and currently allowed events for the caller's role (EE-338). | code predicate | none: pending implementation (see Open work) |
+| D3-C11 | A harness and model pair is supported only when it clears the conformance threshold set by Torian, and each step's `ExecutionPlan` pins only model ids with a passing evaluation set. | code predicate | none: open decision (Gap 1) |
+
 ## Standards
 
 | Standard | How this view uses it |
@@ -205,3 +221,12 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 - **Reasoning-loop implementation:** Encode the `reasoning-loop` kind from [kinds/reasoning-loop.json](kinds/reasoning-loop.json) and enforce refusal propagation (`EveryRefusalIsSeen`), budget checks, and person-only `stop`.
 - **Stable MCP server and skills generation (EE-338):** Generate the fixed per-event-kind MCP tool set and on-demand skills from element definitions, statecharts, and the A3 capability manifest.
 - **Harness x model conformance suite:** Build the `McpTest` conformance runner and store versioned pass/fail results against Torian's support line.
+
+## Folded out of this view
+- 2026-12-15 gap rules (R6, R7, R8, R10): the Person must decide row named `Tool.make`'s `needsApproval` for the MCP direction, but the vendored `McpServer` never reads it; approval sits in the door's hold. Added the row for a call sent twice (request id as act id), the bounded tool loop (`Chat` `maxSteps`), and usage from the provider's report with a marked estimate when it is missing.
+- 2026-12-15 review (EE-338): tools were generated per node state, so the list changed with every state move, broke prompt caching, and relied on harnesses honoring `list_changed`. The tool set is now stable, and the allowed events come back in every reply.
+- 2026-12-15 review: `Tool.needsApproval` is an option of `Tool.make`, not a function, and is named as one.
+- "Versioned with the platform" qualified as the Naive platform; skills also generated from the capability manifest (A3, confirmed 04:32Z as a Naive platform record).
+- Model port: `ExecutionPlan` fallback across providers (decided 03:30Z).
+- Conformance line: Torian sets it, as a bet line (decided 03:21Z); link to D7's probes.
+- "section 5 6.1" replaced by [D6](../D6-our-harness/README.md). D6's effect/ai table lists the same modules from the harness side; the two are kept, with D3 the rule and D6 the parts list.
