@@ -149,7 +149,6 @@ Decided 2026-12-14 (Torian): an engagement is a program (in Effect: [D1](../D1-t
 
 Only the key, the role table and what commit means differ. The program, the tagged results, the schedule and the waits are the same.
 
-
 Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests.
 
 ## Relationships
