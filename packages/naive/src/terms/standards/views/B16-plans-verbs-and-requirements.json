@@ -1,0 +1,11 @@
+{
+  "view": "B16-plans-verbs-and-requirements",
+  "standards": [
+    "apqc-pcf",
+    "idef0",
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}
