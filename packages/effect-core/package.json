@@ -1,0 +1,16 @@
+{
+  "name": "effect-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Neutral shared low-level Effect primitives (Errors, Fs, Process, Tracer, run) used by packages/daedalus and packages/naive.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MGNMTY/Naive.git",
+    "directory": "packages/effect-core"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

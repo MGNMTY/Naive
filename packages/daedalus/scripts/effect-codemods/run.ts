@@ -22,9 +22,9 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATTERNS, sourceFiles, totalOf } from "../../src/checks/check-effect-foundation.ts";
-import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { type Codemod, type Outcome, type Refusal } from "./ast.ts";
 import { asyncFn } from "./async-fn.ts";
 import { consolePrints } from "./console.ts";

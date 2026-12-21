@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "53bda860e9cd1a34",
+  "owner": "F-master",
+  "text": "2. **Design the eight driven-port black-box contracts.** Define one Effect `Context.Tag` and `Schema` contract per role from the verified standards before any adapter exists. Not built (roadmap item `physical-realization-ports`)."
+}

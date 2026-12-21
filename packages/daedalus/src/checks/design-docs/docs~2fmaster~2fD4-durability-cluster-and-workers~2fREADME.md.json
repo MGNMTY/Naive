@@ -1,0 +1,6 @@
+{
+  "subject": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "gates": {
+    "platform-word": 1
+  }
+}

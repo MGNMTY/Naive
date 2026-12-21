@@ -5,6 +5,7 @@ import { e9_6_3 } from "../pcf/p9-6-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_6_3, {
+  title: "Manage corporate credit cards",
   activities: {
     "9.6.3.1": activity({
       title: "Establish corporate credit card policies and approval limits",

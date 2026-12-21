@@ -250,6 +250,16 @@ Against [ISO/IEC 25010](ref:iso-iec-25010), the quality promises of this driver 
 | Maintainability: analysability | Driver IDs, rankings, constraints, and commonality rules live in one place with no duplicate restatement across views. | Single source table in section 5.1; other views cite by id only. |
 | Maintainability: modifiability | Adding or retiring a driver changes one table and triggers mechanical detection of broken `Serves` citations. | `check-view-header.ts` parses `| FD<n> |` directly from this file. |
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| A0-1 | If a master design view is added or updated, then its header `Serves` row cites at least one valid functional driver (`FD1` to `FD7`) from section 5.1. | code predicate | `packages/daedalus/src/checks/check-view-header.ts` |
+| A0-2 | Only a person may add, retire, or re-rank a functional driver, quality scenario, constraint, or foundation-versus-enhancement boundary. | person's act | `B6:decision` (person records decision) |
+| A0-3 | If a proposed feature is mandatory across every business, then it belongs to the foundation and must serve at least one `H` driver in section 5.2 before building. | person's act | `B6:decision` (person approves foundation feature) |
+| A0-4 | If a crash occurs between any two steps of a run or of the door, then no act is lost and none is written twice. | model invariant | `docs/master/D4-durability-cluster-and-workers/models/door-entity/dedupe.cfg` (`OnceOnTimeline`), `send-keyed.cfg` (`OnceOutside`), `tick-key.cfg` (`OneTickPerSlot`) |
+| A0-5 | High-trust work is integrated behind a port rather than rebuilt, and no credential or contact detail enters a box. | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
+
 ## 10. Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): architecture description viewpoints, stakeholders, concerns, and correspondence rules.

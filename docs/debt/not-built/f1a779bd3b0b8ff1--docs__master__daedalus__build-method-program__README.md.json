@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "f1a779bd3b0b8ff1",
+  "owner": "F-master",
+  "text": "| Implemented | not built (roadmap item `daedalus-method-program`). Built pieces it calls: preflight agreement check, claim lock and release pin |"
+}

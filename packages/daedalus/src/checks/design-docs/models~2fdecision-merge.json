@@ -1,0 +1,6 @@
+{
+  "subject": "models/decision-merge",
+  "gates": {
+    "model-pins": 1
+  }
+}

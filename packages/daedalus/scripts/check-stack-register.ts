@@ -23,10 +23,10 @@
 // "none" passes, and the count of them is printed so it can only be seen going down.
 
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../naive/src/core/effect/process.ts";
-import { describe, runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { describe, runMain } from "../../effect-core/src/run.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
 
 export const REGISTER = "packages/daedalus/scripts/stack-register.json";

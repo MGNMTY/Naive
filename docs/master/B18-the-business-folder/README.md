@@ -4,11 +4,11 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel |
 | Layer (MOF) | M2 (the folder's conventions), with one M0 instance named in section 7 (our own folder) |
 | Platform (MDA, relative) | independent of the Naive platform's realization: a folder needs no part of the Naive platform |
 | Serves | FD1 (one live model: the folder's states become facts only through a box's machine), FD3 (person-only records wait for a signature) |
-| Stage (ISO/IEC/IEEE 15288) | concept, being considered: agreed in the fold thread 2026-12-16 17:19Z to 17:26Z (messages cmsg_01TRojivaFzywKqAKrsycdv8CunC2P89SaYHzqkG3HqQsF, cmsg_01TRojivaFzywKqAKrsycdv8RiSK8x2mEyUbjsHr8beKTi) |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | concept, being considered: agreed in the fold thread 2026-12-16 17:19Z to 17:26Z (messages cmsg_01TRojivaFzywKqAKrsycdv8CunC2P89SaYHzqkG3HqQsF, cmsg_01TRojivaFzywKqAKrsycdv8RiSK8x2mEyUbjsHr8beKTi) |
 | Verification method | analysis: TLA+ model [`models/box-lifecycle`](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla), section 8 |
 | Encoded as schema | no |
 | Evidence | tests [check-folder-test.ts](../../../packages/naive/src/checks/check-folder-test.ts) (each checker rule breaks on a copy; a copy of the relay example passes once it names its conventions) |
@@ -230,6 +230,7 @@ The model is section 8's: [FolderImport.tla](../D13-hosted-platform/models/box-l
 ## Standards
 
 - [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): a metamodel view of the master design.
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): lifecycle framing for a business folder at the concept stage before a box is provisioned.
 - [MDA](ref:mda): the folder is the platform-independent model written down as data.
 - [JSON Schema](ref:json-schema): each record decodes against its type's schema.
 - [TLA+](ref:tla-plus): the import model; [arc42](ref:arc42) section 6: the runtime view.

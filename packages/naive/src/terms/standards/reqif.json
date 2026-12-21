@@ -10,10 +10,7 @@
   "uses": "Exchange of requirements between tools. The requirements exchange port of the physical realization ports view.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "daedalus/physical-realization-ports"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. Check OMG's license before copying text."

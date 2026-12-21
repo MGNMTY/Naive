@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "6cbb618d0dbc490f",
+  "owner": "F-master",
+  "text": "| Implemented | not built (roadmap item `physical-realization-ports` designs the eight port contracts; no adapter is built until a real user needs one) |"
+}

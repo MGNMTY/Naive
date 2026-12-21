@@ -1,0 +1,41 @@
+{
+  "id": "daedalus-preflight-merge-group-hardening",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-339",
+        "case": "concurrent merge-queue pull requests editing different hunks of a shared file pass lands(), while altered or dropped hunks fail",
+        "test": "packages/daedalus/scripts/preflight-merge-queue-test.ts"
+      },
+      {
+        "source": "EE-339",
+        "case": "rebased branches whose skeleton commit SHA was rewritten resolve to the rebased skeleton commit, while unrelated or malformed SHAs fail",
+        "test": "packages/daedalus/scripts/preflight-merge-queue-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "preflight.yml runs baselines, claims and decision-ID checks on merge_group as well as pull_request",
+        "test": "packages/daedalus/scripts/preflight-merge-queue-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-merge-queue-test.ts"
+    ],
+    "skeleton": "bdcd16408c064e5298254f3057aa78836cd7c11a",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-merge-queue-test.ts"
+    ],
+    "agreed_by": "EE-339"
+  }
+}

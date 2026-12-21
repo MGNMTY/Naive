@@ -5,6 +5,7 @@ import { e1_4_3 } from "../pcf/p1-4-3.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e1_4_3, {
+  title: "Establish business model governance",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["strategy/1.1.1"] },

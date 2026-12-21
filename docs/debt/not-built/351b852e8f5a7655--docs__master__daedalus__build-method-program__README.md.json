@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/build-method-program/README.md",
-  "anchor": "351b852e8f5a7655",
-  "owner": "F-master",
-  "text": "The program's router makes the choice in code, and a model only classifies the question into a type. The router is not built; until it is, the agent running the method applies the table."
-}

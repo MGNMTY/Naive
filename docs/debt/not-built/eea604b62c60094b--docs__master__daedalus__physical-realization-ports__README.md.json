@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "eea604b62c60094b",
+  "owner": "F-master",
+  "text": "1. **Verify the seven standard catalog records against published texts.** All seven records (`iso-10303`, `reqif`, `sysml-v2`, `fmi`, `iec-62264`, `iec-62541`, `iec-63278-1`) currently have `checked: null`, and PLM change orders still need a catalog record (such as an [OSLC](ref:oslc-core) Change Management or [EIA-649](ref:eia-649) reference). Not built (roadmap item `physical-realization-ports`)."
+}

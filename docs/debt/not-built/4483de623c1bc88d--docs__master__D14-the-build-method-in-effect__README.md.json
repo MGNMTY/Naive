@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "4483de623c1bc88d",
+  "owner": "F-master",
+  "text": "| Effects | Filesystem and git reads through `VentureFs`; check subprocess runs with exit code and stdout/stderr capture; GitHub issue open/comment/close on `daedalus-health` failures; durable check-run handle storage (not built); zero direct mutation of main outside merged pull requests. |"
+}
