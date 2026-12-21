@@ -17,7 +17,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `core-view-2-authority`: Core view 2: authority and the threat model (done)
 - `core-view-3-programs`: Core view 3: programs (done)
 - `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (done)
-- `b1-levels`: B1: each element owns its program (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `b1-levels`: B1: each element owns its program (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)

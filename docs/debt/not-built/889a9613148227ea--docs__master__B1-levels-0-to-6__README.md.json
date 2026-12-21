@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B1-levels-0-to-6/README.md",
-  "anchor": "889a9613148227ea",
-  "owner": "F-master",
-  "text": "**Venture ontology (decided by Torian 2026-12-20):** \"venture\" is filed under party in [ontology.json](../../../packages/naive/src/terms/ontology.json) (`broader: [\"party\"]`). It is reclassified under box: the company is the party, and the venture is the box, the level 0 versioned model of one enterprise. **Migration note:** the `venture` noun moves from `broader: [\"party\"]` to `broader: [\"box\"]`, and the party top category stops naming a venture among its members, so only a person, group, organization or company is a party. A reference that files a venture under party is read as naming the company when it means the legal or deciding organization, and as naming the venture when it means the box and its records. The name \"venture\" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`). Applying the move across the ontology and metamodel schemas is not built (open work 4)."
-}
