@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/build-method-program/README.md",
-  "anchor": "17999c45e99e0875",
-  "owner": "F-master",
-  "text": "| `packages/daedalus/work-instructions/` | Versioned prompt text for our own skills (gap-hunt, runtime-view, master-design, master-build, state-machines-and-effect, decision-record) | partly built: 6 files copied on 2026-12-19; manifest with sha256 versions and `extendsPstackPrinciple` is not built |"
-}
