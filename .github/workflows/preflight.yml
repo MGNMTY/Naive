@@ -10,7 +10,7 @@ name: preflight
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   merge_group:
 
 concurrency:
@@ -49,6 +49,16 @@ jobs:
             PROOF="--proof-head $(git rev-parse FETCH_HEAD)"
           fi
           node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" $PROOF
+      # The catch-up gate (EE-485, docs/master/D11-build-readiness/gates-before-work.md part 1): every open pull request
+      # whose topic overlaps this one's is answered under the heading Caught up. It runs on every push and every body
+      # edit, and not in a merge group, which has no body. A failed read of GitHub exits 2.
+      - name: Check the catch-up lines
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: node packages/daedalus/scripts/preflight.ts --catch-up "$PR_NUM" --repo "$REPO"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         env:

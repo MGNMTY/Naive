@@ -7889,6 +7889,10 @@
       "reason": "What the master roadmap misses, a baseline that may only shrink, decided by packages/daedalus/scripts/roadmap-coverage.ts (EE-418, EE-409); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/scripts/catch-up-excused.json",
+      "reason": "The pull requests open when the catch-up gate landed, which are not asked for Caught up lines of their own, a list that may only shrink, read by packages/daedalus/scripts/catch-up.ts (EE-485); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/scripts/decisions-unsettled.json",
       "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
     },
