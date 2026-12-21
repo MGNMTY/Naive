@@ -76,6 +76,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/naive/src/engine/known-leaks.json", "packages/naive/src/functions/marketing-and-sales/marketing/canaries-test.ts"),
   b("packages/naive/src/functions/metamodel/holes.json", "packages/naive/src/checks/check-pcf-elements.ts"),
   b("packages/naive/src/platform/direct-writes.json", "packages/naive/src/platform/check-direct-writes.ts"),
+  b("packages/naive/src/records/storage-needs-unstated.json", "packages/naive/src/records/check-storage-needs.ts"),
   b("packages/naive/src/records/schema-catalog-baseline.json", "packages/naive/src/records/schema-catalog-check.ts"),
   b("company/site/known-leaks.json", "company/site/scripts/canaries-test.mjs"),
 ];
