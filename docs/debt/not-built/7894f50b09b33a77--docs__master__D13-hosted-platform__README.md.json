@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "7894f50b09b33a77",
+  "owner": "F-master",
+  "text": "| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind is built on the graph machine (build `box`), and the door that sends its events and provisioning from a business folder (section 10) are not built |"
+}

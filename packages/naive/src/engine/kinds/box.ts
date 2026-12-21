@@ -1,6 +1,6 @@
 // The box as a node kind (D13 section 10.1, EE-300, EE-344): one node per business id, `box/<business id>`, on the
 // one machine every node kind runs (packages/naive/src/platform/graph/machine.ts). The table is the statechart TLC
-// checked in docs/master/models/box-lifecycle/Box.tla, whose rules are PersonActsArePersons, DoorReportsImport,
+// checked in docs/master/D13-hosted-platform/models/box-lifecycle/Box.tla, whose rules are PersonActsArePersons, DoorReportsImport,
 // OnlyCleanupDeletes, DeletedAfterGrace, FinalArchiveBeforeDelete and RefusedFoundsNothing. Its build contract is
 // docs/master/D13-hosted-platform/kinds/box.json.
 //
@@ -30,11 +30,12 @@
 //   grace-over     30 days have passed since the close (Box-nograce.cfg)
 //   final-archive  the final signed archive reached the owner after the close (Box-oldexport.cfg)
 //
-// Not built: this is the skeleton of build spec box (docs/master/builds/box.json); every body below is the builder's.
-// The table (states, events, who sends each, moves and the guards' names) is the contract's and stays as it is. Each
-// placeholder body answers a value the tests in box-test.ts reject, so all of them fail until it is built.
+// Built from build spec box (docs/master/builds/box.json), against its frozen tests in box-test.ts. The table (states,
+// events, who sends each, moves and the guards' names) is the contract's. The door that sends these events, the
+// cleanup singleton and the platform timeline that logs them are D13's and are not built here.
 
 import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Occurrence, Parsed, Refusal, RegisteredKind } from "../../platform/graph/machine.ts";
+import { describe, replay } from "../../platform/graph/machine.ts";
 
 const KIND = "box" as KindId;
 
@@ -92,9 +93,12 @@ const doorSays = <P,>(why: string): EventSpec<P> =>
 
 /** When the cleanup singleton may delete the box: the close plus the grace period. Null unless the box was closed. Pure. */
 export function deletesAfter(data: BoxData): Instant | null {
-  void data;
-  return null; // not built
+  if (data.closed_at === null) return null;
+  return new Date(Date.parse(data.closed_at) + GRACE_MS).toISOString() as Instant;
 }
+
+/** The instant a found or close payload carries, or null when it carries none. */
+const stampOf = (payload: unknown): unknown => (typeof payload === "object" && payload !== null ? (payload as { at?: unknown }).at : undefined);
 
 export const box: NodeKind<BoxState, BoxData, BoxEvents> = {
   id: KIND,
@@ -134,24 +138,38 @@ export const box: NodeKind<BoxState, BoxData, BoxEvents> = {
     { from: "closing", on: "cancel", to: "active", when: ["close-right"] },
     { from: "closing", on: "delete", to: "deleted", when: ["grace-over", "final-archive"] },
   ],
-  // Each guard answers null when it holds, else the reason it refuses (a reason a caller can read). Not built: every
-  // placeholder holds, so nothing is ever refused by a guard.
+  // Each guard answers null when it holds, else the reason it refuses (a reason a caller can read).
   guards: {
-    stamped: () => null, // not built: found and close carry the instant the door admits them
-    "close-right": () => null, // not built: the person is the founder or holds the close right; the reason names "close right"
-    "with-folder": () => null, // not built: the founding act carried a business folder
-    "grace-over": () => null, // not built: 30 days have passed since the close; the reason names the grace period
-    "final-archive": () => null, // not built: the final signed archive reached the owner after the close; the reason names the archive
+    stamped: ({ payload, at }) =>
+      stampOf(payload) === at ? null : `the act must carry the instant the door admits it (${at}), so it is never back-dated`,
+    "close-right": ({ payload }) =>
+      (typeof payload === "object" && payload !== null && (payload as { close_right?: unknown }).close_right === true)
+        ? null : "only the box's founder or a holder of the close right may do this",
+    "with-folder": ({ state }) => (state.data.folder ? null : "the founding act carried no business folder"),
+    "grace-over": ({ state, at }) => {
+      const after = deletesAfter(state.data);
+      if (after === null) return "the box was not closed, so its grace period has not started";
+      return at >= after ? null : `the 30-day grace period runs until ${after}`;
+    },
+    "final-archive": ({ state }) =>
+      (state.data.archive !== null ? null : "the final signed archive has not reached the owner since the close"),
   },
-  // What each admitted event keeps in the node's data. Not built: the placeholder keeps nothing.
+  // What each admitted event keeps in the node's data. A close starts a fresh grace period with no archive, so an
+  // archive written before it never counts (FinalArchiveBeforeDelete); a cancel ends it; a refused import leaves no box.
   reduce: (data, event): BoxData => {
-    void event;
-    return data; // not built
+    switch (event.kind) {
+      case "found": return { folder: event.payload.folder, founded_at: event.payload.at, closed_at: null, archive: null };
+      case "import-refused": return EMPTY;
+      case "close": return { ...data, closed_at: event.payload.at, archive: null };
+      case "archived": return { ...data, archive: event.payload.archive };
+      case "cancel": return { ...data, closed_at: null, archive: null };
+      default: return data;
+    }
   },
 };
 
 /** The kind described, for the one registry (index.ts), the Lean generator and the contract check. */
-export const REGISTERED: readonly RegisteredKind[] = []; // not built: the kind described with describe from machine.ts
+export const REGISTERED: readonly RegisteredKind[] = [describe(box)];
 
 /** The door's answer to one event: the state after it, and whether it moved, was held or was refused. */
 export interface Answer {
@@ -163,8 +181,8 @@ export interface Answer {
 
 /** One event through the one machine, as the door asks it: the actor's authority is judged, at the instant `at`. Pure. */
 export function transition(state: NodeState<BoxState, BoxData>, event: BoxEvent, payload: unknown, actor: Actor, at: Instant): Answer {
-  void event; void payload; void actor; void at;
-  return { to: state, moved: false, held: false, refused: null }; // not built
+  // No guard reads an edge, no event is overridable and none names a party, so the step needs only who and when.
+  return REGISTERED[0]!.stepRaw(state, event, payload, { actor, at, depends: () => [], override: null, party: () => false, admitted: false }) as Answer;
 }
 
 /** The one read of a box node. */
@@ -180,6 +198,7 @@ export interface BoxRead {
 
 /** Does this business have a box, and since when: its node's logged events folded at `on`. Pure. */
 export function boxAt(events: readonly Occurrence[], on: Instant): BoxRead {
-  void events; void on;
-  return { state: "absent", has_box: false, since: null, deletes_after: null }; // not built
+  const { s, data } = replay(box, events.filter((e) => e.at <= on), on).state;
+  const has_box = s !== "absent" && s !== "deleted";
+  return { state: s, has_box, since: has_box ? data.founded_at : null, deletes_after: s === "closing" ? deletesAfter(data) : null };
 }

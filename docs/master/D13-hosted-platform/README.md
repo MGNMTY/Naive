@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis: TLA+ models [`models/box-lifecycle/BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla) and [`models/box-lifecycle/Box.tla`](models/box-lifecycle/Box.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. TLC finds no error on Box-design.cfg (77 distinct states), and Box-anysender.cfg, Box-nograce.cfg and Box-oldexport.cfg each break, with the bug paths in section 10.1. |
 | Evidence | [`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
 | Encoded as schema | no |
-| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind and provisioning from a business folder (section 10) are not built |
+| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind is built on the graph machine (build `box`), and the door that sends its events and provisioning from a business folder (section 10) are not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L); the sections of a complete view added 2026-12-17 (EE-406), not yet verified |
 | Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:37Z (the Naive platform on Cloudflare, Fly plus Neon the fallback, EE-344), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
 
@@ -289,7 +289,7 @@ stateDiagram-v2
   deleted --> [*]
 ```
 
-The kind's build contract is [`kinds/box.json`](kinds/box.json), for the planned build [`box`](../builds/box.json).
+The kind's build contract is [`kinds/box.json`](kinds/box.json), and the build [`box`](../builds/box.json) built it against its frozen tests.
 
 #### What TLC checked for the kind
 
@@ -377,7 +377,7 @@ End state: the box is active, its log starts with the manifest act and one obser
 
 The manifest act, the dry run, the import receipt and the unconfirmed mark on a mirrored record are not built.
 
-Not built: the `box` kind, the `found` act with a folder, the import route (owner F-master).
+The `box` kind is built (build `box`). Not built: the `found` act with a folder at the door, the import route (owner F-master).
 
 ## 11. How a box keeps its history (EE-384)
 
@@ -481,7 +481,7 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 
 ## Open work
 
-- The `box` kind, the `found` act with a folder and the import route (build `box`, draft pull request #729). Not built; owner F-master.
+- The `found` act with a folder at the door and the import route; the `box` kind they drive is built (build `box`). Not built; owner F-master.
 - A sandbox copy of a whole box (EE-385), filed as request R1 in [`interface.json`](interface.json). Not built.
 - Where on Cloudflare the Naive platform's own timeline is kept (section 10.1). Not designed.
 - The encrypting Schema at the workflow activity boundary (section 4). Not built.

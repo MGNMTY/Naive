@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/engine/kinds/README.md",
-  "anchor": "2f5503c2097cf923",
-  "owner": "F-master",
-  "text": "- The box kind's bodies: its five guards, its `reduce`, `REGISTERED`, `transition`, `boxAt` and `deletesAfter` in [`box.ts`](./box.ts), its line in `index.ts`, and its Lean table. A builder claims build spec box and fills them against the frozen [`box-test.ts`](./box-test.ts)."
-}
