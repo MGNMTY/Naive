@@ -222,6 +222,10 @@ sequenceDiagram
   end
 ```
 
+### Flow 4: two pull requests reach one view
+
+Designed, not built here: [two gates before work starts](gates-before-work.md#16-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run. Failure path (`cu-open-only.cfg`, `cu-newer-only.cfg`): an older pull request on another topic pushes a change that reaches a view a newer one already holds. With the gate run only at opening, or owed only by the newer one, both merge and neither read the other. The catch-up gate runs on every push of either, so the older one's push fails until its body answers the newer one.
+
 ## Models
 
 | Model | Configs and results |
@@ -229,6 +233,7 @@ sequenceDiagram
 | [`models/build/Build.tla`](../daedalus/models/build/Build.tla) | `derived.cfg` holds (156 states); `cached.cfg` breaks when a decision or view changes after a cached pass |
 | [`models/claim/Claim.tla`](../daedalus/models/claim/Claim.tla) | `design.cfg` holds (108 states); `noatomic.cfg` breaks mutual exclusion; `noguard.cfg` breaks branch-to-claim match |
 | [`models/build-spec/BuildSpec.tla`](../daedalus/models/build-spec/BuildSpec.tla) | `BuildSpec.cfg` holds (14 states: `MergedMeetsSpec`); `BuildSpecNoFreeze.cfg` breaks in 5 steps; `BuildSpecNoVersion.cfg` breaks in 6 steps |
+| [`models/catch-up/CatchUp.tla`](../daedalus/models/catch-up/CatchUp.tla) | `cu-design.cfg` holds (154 states: `NoBlindPair`); `cu-open-only.cfg` and `cu-newer-only.cfg` break in 5 steps. The gate it models is designed on [two gates before work starts](gates-before-work.md) |
 
 ## Quality
 
@@ -252,6 +257,7 @@ sequenceDiagram
 - **EE-415 to EE-417:** context budgets for living docs and open-build context packs.
 - **EE-461** (Torian, 2026-12-19): `isDocsData` (`doc-claims.lock.json`, standards catalog records and docs-check shrink-only baselines) is docs for preflight (`isDocsPath`) and plan data for CI (`isPlanData`).
 - **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
+- **EE-485** (Torian, 2026-12-21): the catch-up gate and the gap table on every page, designed on [two gates before work starts](gates-before-work.md).
 
 ## Gap table
 
@@ -272,6 +278,7 @@ sequenceDiagram
 
 ## Open work
 
+- **The two gates before work starts (EE-485):** the catch-up gate and the page gap table, with their conditions and builds in order, on [their page](gates-before-work.md).
 - **Require `preflight.yml` and enable `--claims` in CI:** Make `.github/workflows/preflight.yml` required on `main`, enable `--claims` with `--hold` and merge-group handling, add `refs/claims/*` ruleset, auto-delete merged claim refs, and schedule hourly `claims.ts expire`.
 - **Resolve `verified by` and `agreed_by` citations (EE-342):** Verify EE ids against `docs/decisions/` and message ids against the conversation store, and end the docs-only exemption for status-line edits.
 - **Per-harness GitHub App identity and view claims (EE-462):** Separate agent tokens for real claim authorship, and add `refs/claims/view-<id>` for concurrent spec writers.
