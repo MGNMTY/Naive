@@ -30,6 +30,36 @@
     "expect": "pass"
   },
   {
+    "id": "model-action-effects-feeds",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-feeds.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-feeds.cfg"
+    ],
+    "about": "action-effects/ae-feeds.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-action-effects-two",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-two.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-two.cfg"
+    ],
+    "about": "action-effects/ae-two.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
     "id": "model-action-effects-separate",
     "check": "daedalus:tlc",
     "source": {
@@ -42,6 +72,38 @@
       "ae-separate.cfg"
     ],
     "about": "action-effects/ae-separate.cfg breaks RunsBounded, as its README says.",
+    "expect": "fail",
+    "says": "breaks RunsBounded"
+  },
+  {
+    "id": "model-action-effects-strict",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-strict.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-strict.cfg"
+    ],
+    "about": "action-effects/ae-strict.cfg breaks OrdinaryPasses, as its README says.",
+    "expect": "fail",
+    "says": "breaks OrdinaryPasses"
+  },
+  {
+    "id": "model-action-effects-loose",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-loose.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-loose.cfg"
+    ],
+    "about": "action-effects/ae-loose.cfg breaks RunsBounded, as its README says.",
     "expect": "fail",
     "says": "breaks RunsBounded"
   },
