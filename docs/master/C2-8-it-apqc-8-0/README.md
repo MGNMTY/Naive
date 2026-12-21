@@ -2,49 +2,109 @@
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
-| Verification method | analysis: TLA+ models in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). TLC finds no error on the five design configs (Case 21, Run 24, Request 30, Document 24 and Register 18 distinct states). Each anyone config breaks AgentNeverMoves (section 7) |
-| Evidence | [`kinds/`](kinds/), one build contract per kind; [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla) |
+| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Case, Run, Request, Document and Register lifecycle shapes |
+| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
-| Sources | 11 5. IT (category 8) |
-| Fold pass | light fold 2026-12-15, verified by Torian 04:52Z; section 10 verified by Torian 2026-12-17 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR); re-derivation pending |
+| Sources | APQC PCF 8.0, 8.0 Manage Information Technology (IT), Definitions and Key Measures; the record schemas on main |
+| Fold pass | re-derived 2026-12-15; three points settled by rules already decided and one decision of Torian's applied, 2026-12-21; the whole view awaits Torian's read |
 
-## 5. IT (category 8)
+## 1. What this view holds
 
-| Process | Target outputs |
+IT is function 8.0 of the 13. It is the business's own information technology, not the Naive platform: the services IT offers the business, its strategy and architecture, its security and resilience, its data model and which outside system holds each record, the solutions it builds or buys, how changes and releases are deployed, and day-to-day support.
+
+This view is the function's contract. The detail sits on three pages:
+
+- [The element tree, definitions and processes](processes.md): 7 process groups and 44 processes, each with our definition and APQC's text word for word.
+- [Owners, boundary, requests and needs](contract.md): where each of the 13 record types is owned, the inputs, the inbound and outbound requests, the 2 needs, the reads deleted, and one contract row per process.
+- [The build-method extension](build-method-extension.md): how a business that builds software develops and maintains it, kept word for word from the earlier view.
+
+No element is added to APQC's tree. A connection is written at four points of its life, so the function owns it. A system-of-record setting moves only by a person's signed act. IT writes its own policies and controls and asks Risk and compliance only for what Risk and compliance owns.
+
+Not built; owner F-master: the re-derived contract of IT. The code today holds the nine kinds listed under Build contracts, and no workflow writes or reads a change request or a software release.
+
+## Stakeholders and concerns
+
+| Stakeholder | Concern |
 |---|---|
-| 8.1.1 to 8.1.3, 8.1.6 Customer needs, services | service |
-| 8.1.4 Transformation guidance | boundary |
-| 8.1.5 Service levels | see E2 ([C1](../C1-the-venture-and-the-13-functions/README.md); split by T8) |
-| 8.1.7 Service performance | derived |
-| 8.2.1 Technology strategy | architecture-principle |
-| 8.2.2, 8.2.6 Portfolio, value portfolio | boundary: Capabilities `project`; derived |
-| 8.2.3 Enterprise architecture | architecture-principle, venture-data-model |
-| 8.2.4 Service management strategy | service |
-| 8.2.5 Control the management system | configuration-item, instruction-file |
-| 8.2.7 Innovation | boundary |
-| 8.3.1, 8.3.5 Security, privacy strategy | boundary: `policy`, `control` |
-| 8.3.2, 8.3.4, 8.3.7 Resilience, continuity | boundary: `continuity-plan` |
-| 8.3.3, 8.3.6 Control, compliance assessments | boundary: `control-test`, `audit` |
-| 8.3.8 Identity and authorization | permission |
-| 8.4.1 to 8.4.4 Business information | venture-data-model |
-| 8.5.1 Integration strategy | connection (connections behind one connection port, credentials in the Naive platform's token vault: [C5](../C5-channels-activities-conversations-identity-and-con/README.md)) |
-| 8.5.2 to 8.5.4 Lifecycle, architecture, creation | software-release |
-| 8.5.5 Maintenance | change-request |
-| 8.6.1 to 8.6.3, 8.6.5 Deployment | change-request, software-release |
-| 8.6.4 Implement solutions | connection |
-| 8.7.1 to 8.7.6 Service delivery and support | service, configuration-item |
-| 8.7.7 Infrastructure administration | configuration-item |
-| 8.7.8 User support | incident, service-request |
+| The founder | Approving every change and release, signing every connection and every move of a system of record, and never having an agent connect an outside system or widen a permission. |
+| People who use the business's systems | A service request and an incident are recorded once and somebody answers. |
+| Outside providers | Each is a supplier and a connection, with scopes on record and no secret kept inside the box. |
+| Auditors and regulators | Controls, their tests, permissions and incidents are on record with their evidence. |
+| The IT agent and its workers | Knowing which record each process writes and what to ask another function for. |
+| Authors of the other function views | A fixed list of what IT owns and what it asks of them. |
+| Builders of Naive | One contract row per process and one build contract per kind. |
 
-## 6. Build contracts for the nine IT kinds
+## Context
+
+The entity of interest is function 8.0 and every element below it. It sits inside the box at level 1 and speaks to the other functions only through the venture.
+
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| The founder, or a person the delegation names | Outside the box | Signed acts: approve a change, start a release, connect or revoke an outside system, move a system of record, widen a permission. |
+| Outside providers and their systems | Outside the box | Reached only through a connection; the Naive platform holds the tokens, the box holds the connection record. |
+| Strategy (1.0) | Inside the box | In: goals, strategic initiatives, constraints, bets. |
+| Products (2.0) | Inside the box | In: products, product capabilities, requirements, bugs. Out: a request for a requirement. |
+| Supply chain (4.0) | Inside the box | In: suppliers. Out: requests to add a supplier and for supplier contracts. |
+| Customer service (6.0) | Inside the box | In: the support policy and support cases. Out: requests for customer-facing release notes and help articles. |
+| Human capital (7.0) | Inside the box | In: people and the team plan. Out: requests for training, resources and employee communications. |
+| Finance (9.0) | Inside the box | In: budget and the spend register. Out: requests for budget. |
+| Assets (10.0) | Inside the box | In: fixed assets and access grants. A configuration item cites the register for a device. |
+| Risk and compliance (11.0) | Inside the box | In: risks, obligations, continuity plans, audits, control tests. Out: requests for risk entries, continuity plans, control tests and corrective actions. |
+| Capabilities (13.0) | Inside the box | In: process records and postmortems. Out: a request for a knowledge article. IT's 8.2.2 and Capabilities' 13.2.3 both write the project. |
+| The venture (0) | Inside the box | Decision rights, delegation, approval classes, the publication policy, and the owner of project, policy and control. |
+
+```mermaid
+flowchart LR
+  F[Founder] -- signed acts --> I[8.0 IT]
+  O[Outside systems] -. through a connection .- I
+  S[1.0 Strategy] -- goals, initiatives, constraints --> I
+  P[2.0 Products] -- products, requirements, bugs --> I
+  I -- requests: risk entry, continuity plan, control test --> RC[11.0 Risk and compliance]
+  I -- requests: training, resources --> HC[7.0 Human capital]
+  I -- requests: budget --> FI[9.0 Finance]
+  I -- its own policies and controls, project --> V[(venture: policy, control, project)]
+  I -- connection, permission, service, data model --> ALL[Every function]
+```
+
+## Black box
+
+What the function provides and requires, one row per aspect. Required graph members are declared in [interface.json](interface.json).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | The business's systems serve its goals, stay secure and recover. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
+| Function | 44 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
+| Authority | A person approves each change and release, signs each connection and revocation, moves each system of record and widens each permission. | Decisions and their states: `B6:decision`. |
+| Behavior | Lifecycles of the nine kinds under Build contracts, in five shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | 13 record types owned at a process group or at 8.0, and three at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. The connection port: `C5:connection`. |
+| Derivation | Computed: IT compliance status, service performance, the deployment schedule's state. Compiled: the IT service catalog, the IT performance report, the transformation roadmap. | Budget and spend, both Finance's. |
+| Effects | A deploy and a connection leave the box; only a person starts either. | The outside boundary view's rule for effects. |
+| Observation | Every write and decision lands on the timeline through the door. | None. |
+
+## White box
+
+How the function meets each aspect, with its binding.
+
+| Aspect | How |
+|---|---|
+| Purpose | Process 8.2.1 ties the IT strategy to goals, and 8.2.2 writes the projects that carry it. Binding: `none: not built`. |
+| Function | Each process is an element whose contract row names its trigger, outputs and inputs. Binding: [the element contract](../../../packages/naive/src/functions/metamodel/element.ts). |
+| Authority | Each approval is a person's event on the kind's machine; an agent's draft is held. Binding: [the change-request contract](kinds/change-request.json). |
+| Behavior | Each kind's machine is its schema's transitions table. Binding: [the incident contract](kinds/incident.json). |
+| Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
+| Derivation | Computed outputs are computed on read; compiled documents store no fact of their own. Binding: `none: not built`. |
+| Effects | A release reaches the outside only after a person's `start`, and the runner reports back. Binding: [the software-release contract](kinds/software-release.json). |
+| Observation | Writes go through the door and append to the timeline. Binding: [the service-request contract](kinds/service-request.json). |
+
+### Build contracts
 
 Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract, in [`kinds/`](kinds/), declares the rest a builder needs (D11, EE-348). The writer is the lowest common ancestor of the processes in section 5 that write the record, and the owner is that element, never below level 2 (T8).
 
@@ -70,21 +130,11 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open the draft events and `start`, `resolve`, `reopen` and `fulfil` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-## 7. The five lifecycles, checked
+The table's owner column is older than this re-derivation for any kind whose writers the contract page now lists differently; the placement rule over those writers governs, and the contracts change with the build that declares the writers (Open work).
 
-The models are in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each one holds one lifecycle's table, copied row by row from the transitions blocks of its kinds' schemas, and instances [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 6 says. The `anyone` config is the code today.
+## Runtime view
 
-| Model | Design config | Bug config |
-|---|---|---|
-| Case | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
-| Run | Run-design.cfg holds | Run-anyone.cfg breaks AgentNeverMoves |
-| Request | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
-| Document | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
-| Register | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
-
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
-
-## 8. Runtime view: a fault is fixed and released (8.7.8, 8.6.3, 8.6.5)
+### Scenario 1: a fault is fixed and released (8.7.8, 8.6.3, 8.6.5)
 
 Trigger: a customer reports a fault through a channel ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). Where: the hosted working copy. The code host and the deploy target are outside.
 
@@ -121,7 +171,128 @@ sequenceDiagram
 8. Failure: the release fails. Failed is absorbing, the incident stays in-progress, and a second attempt is a new release record.
 9. End: the release is completed, the change request is fulfilled, and the incident is closed.
 
-## 9. Gap table
+### Scenario 2: a system of record is moved (8.4.2)
+
+Trigger: 8.4.2.3 proposes that an outside system holds a record type, or Capabilities' 13.6.3 raises a request proposing one for content. Where: the hosted working copy. Nodes: the system-of-record setting for one record type (route it/information), the connection it depends on, and the request.
+
+```mermaid
+sequenceDiagram
+  participant K as Capabilities 13.6.3
+  participant W as Workflow run of 8.4.2
+  participant D as Door
+  participant P as Person
+  participant C as check-sources (code)
+  K->>D: request: propose a system of record for content
+  D-->>W: request open
+  W->>W: draft the proposal (record type, system, connection)
+  W->>C: is the connection active, and does one system hold this type
+  C-->>W: yes
+  W->>D: proposal (code, held)
+  P->>D: move the system of record (a signed act)
+  D-->>P: setting moved
+  D-->>K: request fulfilled
+  alt an agent moves the setting
+    W->>D: move (agent)
+    D-->>W: refused: only a person moves a system of record
+  end
+  alt two systems claim one record type
+    P->>D: move to a second system
+    C-->>D: refused: one system of record per record type
+  end
+```
+
+1. 13.6.3 does not write the setting. It raises a request, a node of the inputs and requests view: absent to open. This is the rule result under Decisions.
+2. The run of 8.4.2 drafts the proposal and code checks two things: the connection is active, and no other system holds the type. Nothing is appended yet. Route it/information: held.
+3. A person moves the setting by a signed act. Setting for the record type: Naive's default to the named system (person). The request: open to fulfilled. (drafted, person confirms)
+4. Failure, an agent moves the setting: this is the bug path of the anyone configs, a state only a person may reach, reached by an agent. Under the design the door refuses it and the setting stays where it was.
+5. Failure, a second system claims the type: code refuses the move, and the first setting stands. A person must first move the type away from the first system.
+6. Failure, the connection is revoked later: the setting does not change by itself. Reads of the type fail closed with a tagged error and raise a request to 8.4.2. (drafted, person confirms)
+7. End: one system holds the record type, a person chose it, and the choice is on the timeline.
+
+## Relationships
+
+Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
+
+| View | Relationship |
+|---|---|
+| The inputs and requests view | Every handoff of IT is a request (`B8:request`). |
+| The decisions view | Approving a change, connecting a system and moving a system of record are decisions or signed acts (`B6:decision`). |
+| The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
+| The connections view | The connection port and the token vault (`C5:connection`). |
+| The Strategy view | Owner of goals, initiatives, constraints and bets (`C2.1:goal`). |
+| The Risk and compliance view | Owner of risks, obligations, continuity plans, audits and control tests. IT writes its own policies and controls. |
+| The Capabilities view | Its 13.2.3 writes the project with IT's 8.2.2; its 13.6.3 proposes content systems of record by request. |
+| The Assets view | Owner of the register and of access grants, the physical half of access. |
+| The outside boundary view | The system-of-record lifecycle and the rule that only a person moves it. |
+| The venture view | Rules R1 to R10; rule R7 keeps the permission and the access grant as two concepts; owner of project, policy and control. |
+| The ownership view | Master records and folders for the record types. |
+| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
+| [The build method's Effect binding](../D14-the-build-method-in-effect/README.md) | The binding of the build-method extension page. |
+
+## Models
+
+The models are in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each one holds one lifecycle's table, copied row by row from the transitions blocks of its kinds' schemas, and instances [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 6 says. The `anyone` config is the code today.
+
+| Model | Design config | Bug config |
+|---|---|---|
+| Case | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
+| Run | Run-design.cfg holds | Run-anyone.cfg breaks AgentNeverMoves |
+| Request | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
+| Document | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| Register | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+
+The connection as master data, the permission, the IT service level and the system-of-record setting have no model in this view (Open work).
+
+## Quality
+
+| Quality | Target | Measured by |
+|---|---|---|
+| One owner per record type | every record type of IT has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists them as having no declared writer in code yet |
+| No orphan read | every input has a writer, a computing element, a request or a need | the same script |
+| A person commits | no agent approves a change, starts a release, connects a system or moves a system of record | the design configs of the five shapes |
+| One system per record type | no record type has two systems of record | not measured yet |
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| IT-1 | If an event approves a change request or starts a release, then a person sent it. | model invariant | [Request-design.cfg](../D2-element-and-record-type-modules-in-effect/models/record-types/Request-design.cfg) |
+| IT-2 | If a record type of IT has writers, then its owner is their lowest common ancestor, lifted to level 2. | theorem | [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean), `lifted_contains` and `lifted_level` |
+| IT-3 | If a system-of-record setting moves, then a person signed the move. | person's act | `none: not built` |
+| IT-4 | If a move names a system for a record type that another system holds, then the move is refused. | code predicate | `none: not built` |
+| IT-5 | If a connection is connected or revoked, then a person signed it and the box holds no secret. | person's act | `none: not built` |
+| IT-6 | If a permission is widened past the delegation's ceiling, then the door refuses it. | code predicate | `none: not built` |
+| IT-7 | If a breach is found, then the process that found it opens the incident, with no request to another group. | code predicate | `none: not built` |
+| IT-8 | If an IT process needs a policy or a control of IT's own, then it writes it and raises no request. | code predicate | `none: not built` |
+| IT-9 | If a release is running and the runner never reports, then it is surfaced after its time limit. | code predicate | `none: not built` |
+
+## Standards
+
+- APQC Process Classification Framework 8.0, function 8.0: the elements, their ids and their text, kept word for word on the processes page.
+- IDEF0: each process contract is stated as inputs, controls, outputs and mechanisms.
+
+## Decisions
+
+Three points the December draft left as choices are settled by rules already decided, and one decision of Torian's is applied.
+
+| Point | Result | What gives it |
+|---|---|---|
+| Who owns the connection | the rule gives 8.0 | APQC's wording has four activities write it over its life: 8.5.1.5 declares, 8.5.3.3 writes the integration contract, 8.6.4.3 connects, 8.5.2.5 revokes; then the placement rule |
+| Who owns the incident | the rule gives 8.0 | APQC's wording has security (8.3.8.6) and operations (8.7.5, 8.7.6, 8.7.8) each open one where it is found; then the placement rule |
+| Who sets a system of record | the rule gives: a person, by a signed act on the setting; 8.4.2 drafts and checks, 13.6.3 proposes by request, so the owner is 8.4 | only a person makes a commitment, and the outside boundary view's lifecycle; the placement rule over 8.4.2.3 to 8.4.2.5 |
+| Who writes IT's policies and controls | IT's own activities write them; with writers in every function the placement rule puts policy and control at the venture. Seven outbound requests and four inbound ones are retired | Torian, 2026-12-21 08:22Z, decision card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst |
+| Who owns the project | the rule gives the venture | the decided writes at 8.2.2 and Capabilities' 13.2.3, then the placement rule |
+
+| Id | Decision | Agreed |
+|---|---|---|
+| | Needs N1 and N2 are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
+| EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
+| EE-392 | The build method's own design lives in the Daedalus part of the master design. | [docs/master/daedalus](../daedalus/README.md) |
+
+## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table), for this view and its nine kinds.
 
@@ -129,86 +300,32 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 |---|---|---|
 | 1 | answered | a kind's table changes only by a Naive pull request, and a changed record schema gets a new version and a migration (item 11 of each contract in [`kinds/`](kinds/), [D11](../D11-build-readiness/README.md)) |
 | 2 | open | not built (owner F-master): an approved change request is not checked again when the configuration item it changes is retired |
-| 3 | answered | a workflow run of the writing process starts each draft ([section 8](#8-runtime-view-a-fault-is-fixed-and-released-878-863-865)); no kind starts itself |
-| 4 | answered | a missing input is a request to its owner ([B8](../B8-inputs-import-fail-request/README.md)) |
+| 3 | answered | a workflow run of the writing process starts each draft ([Scenario 1](#scenario-1-a-fault-is-fixed-and-released-878-863-865)); no kind starts itself |
+| 4 | answered | a missing input is a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | open | not built (owner F-master): an incident or service request nobody starts waits with no reminder, and a running release the runner never reports stays running |
 | 6 | answered | the door writes an act id once (the `write` operation of each contract in [`kinds/`](kinds/)) |
-| 7 | answered | code checks a model's draft against the record schema, and a person approves every change and release ([section 8](#8-runtime-view-a-fault-is-fixed-and-released-878-863-865)) |
-| 8 | answered | one model step per draft, inside its workflow run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
-| 9 | answered | a deploy leaves the box and cannot be undone, so only a person starts a release ([section 8](#8-runtime-view-a-fault-is-fixed-and-released-878-863-865), step 4) |
+| 7 | answered | code checks a model's draft against the record schema, and a person approves every change and release ([Scenario 1](#scenario-1-a-fault-is-fixed-and-released-878-863-865)) |
+| 8 | answered | one model step per draft, inside its workflow run's budget ([the programs view](../B15-programs/README.md)) |
+| 9 | answered | a deploy leaves the box and cannot be undone, so only a person starts a release ([Scenario 1](#scenario-1-a-fault-is-fixed-and-released-878-863-865), step 4) |
 | 10 | answered | two acts on one record are ordered by timeline seq and the second is refused; two edits of one draft are a version conflict (item 10 of each contract in [`kinds/`](kinds/)) |
-| 11 | answered | only a person cancels, withdraws or retires, and closed, withdrawn, fulfilled, rejected, cancelled, completed, failed and retired are absorbing ([section 7](#7-the-five-lifecycles-checked), AbsorbingStays) |
-| 12 | answered | [section 6](#6-build-contracts-for-the-nine-it-kinds): code writes drafts, a person makes every other act |
+| 11 | answered | only a person cancels, withdraws or retires, and closed, withdrawn, fulfilled, rejected, cancelled, completed, failed and retired are absorbing ([Models](#models), AbsorbingStays) |
+| 12 | answered | [Build contracts](#build-contracts): code writes drafts, a person makes every other act |
 
-## 10. The build-method extension
+## Open work
 
-Daedalus's own part of the master design is [docs/master/daedalus](../daedalus/README.md) (EE-392). This section becomes a pointer to it in roadmap item `daedalus-part`.
-
-Designed 2026-12-16 to 17 and decided by Torian on cards (00:20Z to 01:25Z); recorded on main 2026-12-17. It is the model (M1) of how a business develops and maintains software: APQC 8.5.2 to 8.5.4 (lifecycle, architecture, creation). The Naive platform offers it as a first-party extension ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) with the GitHub connector, so only a business that builds software switches it on. Its Effect binding, models and runtime views are in [D14](../D14-the-build-method-in-effect/README.md). Not built.
-
-### 10.1 The architecture as a stateful graph
-
-- **Desired state.** The business's architecture record (8.2.3 enterprise architecture) declares, view by view, the modules that realize each view and the zone of each.
-- **Actual state.** The folders in the business's repository and its history, read through the GitHub connection.
-- **The difference is the plan.** Every node's state is derived from the two on every read. The nodes not done, ordered by their dependencies, are the build plan.
-- **The graph is the index.** Every module folder is a node, and every node has its folder.
-- **Git is the only event stream** (decided 00:20Z). A merge to the main branch is the event, and reading the main branch at a commit is the replay. Nothing is stored twice.
-
-The node kinds, all derived, none stored:
-
-| Kind | States | Reads |
-|---|---|---|
-| view | undesigned, designed, verified, built, done | its status header and open not-built lines |
-| module | absent, declared, scaffolded, built, misplaced, orphan | the view that declares it, the folder tree, the builds merged |
-| build | as D11 | as D11 |
-| claim | as D11 | as D11 |
-| roadmap-item | as D12 | as D12, plus modules |
-| decision | gains a gate: in force only when every check it requires passes, or it is marked as needing judgment with an example of the failure | its record and its checks |
-| standard | recorded, checked, unchecked | its catalog record |
-| check | written, registered, required, failing | the test steps, the required checks, the last run |
-
-The edges:
-- a view contains the modules it declares;
-- a module **realizes** its view (decided 00:23Z);
-- a decision requires its check;
-- a build binds the modules it changes;
-- roadmap items follow each other.
-
-`realizes` is the one new edge kind. When the view changes, the module goes stale. When the view is deleted, the module is orphaned. It is declared only. No existing edge kind does both.
-
-**Placement.** Each module folder holds a small manifest naming the view or element it realizes and its zone (decided 00:23Z). A module is any folder that has, or must have, a README (00:25Z). The zones are product, company and tools (00:24Z). The check walks every folder and never trusts a hand-kept list. A folder no view declares is an orphan, and a folder away from its declared place is misplaced. Both fail. The root is the graph, not a module, and holds only the three zone folders and a fixed list of folders and files outside the graph (`docs/`, `.github/`, `.claude/`, `.claude-plugin/`, root config files and root entry scripts). That list fails closed: a root file it does not name fails, and it may only shrink (EE-361).
-
-**Our own repository** is one business's instance. Its modules, its zones and the move of the roles that work on it into the company zone are facts about our business. They live with our company's records, not in this view.
-
-### 10.2 What a complete architecture, view and build spec contain
-
-- **Architecture:** arc42's 12 sections (adopted 00:56Z), each mapped to the view that holds it. Four are open: the stack register, the partition, the cross-cutting concepts that have no home (errors, logging, accessibility), and per-view quality targets.
-- **The stack register** (00:56Z): one record naming every language, runtime and library, with its version, purpose, owning view, standard and status. A check fails when the package manifests name something the register doesn't.
-- **A view** fills 13 fixed sections (00:57Z): header; stakeholders and concerns; the design; partition; interfaces by contract id and version; records and kinds; runtime view; models; quality targets; standards by catalog id; decisions with their enforcers; gap table; open work with owners. Each section is answered, not applicable with a reason, or open with an owner. Today's gaps go into a baseline that may only shrink. Built: [`check-view-sections.ts`](../../../packages/daedalus/src/checks/check-view-sections.ts) finds each section by its heading and fails on a missing or empty one; today's misses are listed per view in [`view-sections.json`](../../../packages/daedalus/src/checks/view-sections/). Whether a section is answered, not applicable with a reason, or open with an owner is read by a person. EE-406 replaced this list with the 13 sections of the architecture standard, and the check now reads that list and the eight aspects of each side ([the 13 sections of a complete view](../daedalus/architecture-standard/README.md)).
-- **A build spec** is a slice of one view. Every field is drawn from the view, so the spec adds no new facts. It is pinned to the view's version, and the build's merge commit deletes it (00:57Z). Once built, the code and its README are the source of truth.
-- **Quality** follows ISO/IEC 25010 (01:20Z). The characteristic and its target sit in the platform-independent views. The measure sits in the binding view for each technology. Each stack line carries its technology's default measures, and each product sets its own targets.
-
-### 10.3 How each part is made good, not only present (decided 01:25Z)
-
-Each part of the architecture names:
-1. its standard, where the field already lists the edge cases (WCAG 2.2 for interfaces, [OWASP ASVS](ref:owasp-asvs) for security, ISO/IEC 25010 for quality);
-2. its fitness functions, run as checks;
-3. its edge cases as states of a statechart, so a model check finds the missing ones;
-4. a rule that every review miss becomes a new check.
-
-Curated outside skills are listed per part, like standards. They are prompt text for single generate steps only, and they never decide whether work is good.
+- Record schemas for the IT service level and the system-of-record setting, and the connection moved to master data.
+- One build contract each for the connection, the permission and the two new types, with lifecycle models; the nine contracts brought to the owners the placement rule gives.
+- The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
+- The checker script and its rule tests brought into the repository.
+- The refusals and checks of conditions IT-3 to IT-9.
+- Gap rows 2 and 5.
+- The build-method extension page becomes a pointer to the Daedalus part in roadmap item `daedalus-part`.
 
 ## Folded out of this view
 
-- The measurement line (`connection` writing steps, unproduced types) moved to the assessments.
-- E2 links C1; connection links C5 for the port and token vault.
-
-## To re-derive
-
-1. ICOM is not authored: these tables list target outputs only. Under [B2](../B2-the-element-contract-icom/README.md) each level 3 process authors its ICOM first; levels 1 and 2 are computed from it.
-2. Every `boundary:` row was a handoff under the old R4. Under [C1](../C1-the-venture-and-the-13-functions/README.md) R4 (confirmed 04:32Z) it is a [B8](../B8-inputs-import-fail-request/README.md) request that rises to the lowest common ancestor; each row must name the record type requested and its owner under T5 and T8 ([B7](../B7-ownership-and-master-records/README.md)).
-3. `venture-data-model` (8.2.3, 8.4.1 to 8.4.4) and `instruction-file` (8.2.5): record types are Naive platform code ([D2](../D2-element-and-record-type-modules-in-effect/README.md), no runtime agent-written modules), so a business record cannot define types. Restate what these records hold (a business's choices over shipped types) or drop them.
-4. `permission` (8.3.8) versus physical `access-grant` (C2.10): keep both under R7, but confirm the owner of `permission` when other functions grant access.
-- 8.6.3 Manage change deployment control writes `change-request`; 8.6.4 and 8.6.5 write `software-release` (both schemas exist; no workflow writes or reads them) (added 05:45Z, Torian; found checking which elements GitHub Projects serves).
-- 8.2.2 declares the `project` write its step prose already describes ("Write each project next to the goal") (added 05:45Z, Torian; found checking which elements GitHub Projects serves).
-- Work item need: see C2.13 (added 05:45Z, Torian; found checking which elements GitHub Projects serves).
+- The light fold's target-output table is replaced by the processes page and the contract page.
+- The "To re-derive" list is closed. Its items are resolved on the contract page, section 10, with one reversal: IT now writes its own policies and controls.
+- The draft's three person choices are replaced by the table under Decisions.
+- Section 10 of the earlier view, the build-method extension, moved word for word to its own page beside this file.
+- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
+- Earlier folds: the measurement line moved to the assessments; E2 links the venture view; connection links the connections view for the port and token vault.
