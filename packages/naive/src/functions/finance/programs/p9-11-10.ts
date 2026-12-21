@@ -3,11 +3,13 @@
 
 import { e9_11_10 } from "../pcf/p9-11-10.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e9_11_10, {
   title: "Prepare letter of credit",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord],
 });

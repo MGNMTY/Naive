@@ -3,6 +3,9 @@
 
 import { e6_5_4 } from "../pcf/p6-5-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E6_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { SupportCase } from "../../../records/types/support-case.record.ts";
 
 export const program = process(e6_5_4, {
   title: "Evaluate and manage warranty performance",
@@ -39,6 +42,6 @@ export const program = process(e6_5_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["customer-service/6.1.1"] },
-  writes: ["decisions/*", "support/cases/[id]"],
+  requires: { meetings: [E6_1_1] },
+  writes: [DecisionRecord, SupportCase],
 });

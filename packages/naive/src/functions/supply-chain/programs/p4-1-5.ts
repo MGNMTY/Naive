@@ -5,6 +5,9 @@ import { e4_1_5 } from "../pcf/p4-1-5.ts";
 import { CODE_STEPS } from "../../../engine/element-code/supply-chain.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E4_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Supplier } from "../../../records/types/supplier.record.ts";
 
 export const program = process(e4_1_5, {
   title: "Plan distribution requirements",
@@ -84,6 +87,6 @@ export const program = process(e4_1_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["supply-chain/4.1.1"] },
-  writes: ["decisions/*", "supply-chain/suppliers/[id]"],
+  requires: { meetings: [E4_1_1] },
+  writes: [DecisionRecord, Supplier],
 });

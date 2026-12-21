@@ -3,6 +3,14 @@
 
 import { e12_1_1 } from "../pcf/p12-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E1_1_1 } from "../../strategy/pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Goal } from "../../../records/types/goal.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Investor } from "../../../records/types/investor.record.ts";
+import { Raise } from "../../../records/types/raise.record.ts";
+import { StakeholderUpdate } from "../../../records/types/stakeholder-update.record.ts";
+import { ValidationProblem } from "../../../records/types/validation-problem.record.ts";
 
 export const program = process(e12_1_1, {
   title: "Plan, build, and manage lender relations",
@@ -17,6 +25,6 @@ export const program = process(e12_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/goals", "strategy/problem"] },
-  writes: ["decisions/*", "investor-relations/raises/[id]", "investor-relations/updates/[id]", "investors/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E1_1_1], records: [Goal, ValidationProblem] },
+  writes: [DecisionRecord, Raise, StakeholderUpdate, Investor, Handoff],
 });

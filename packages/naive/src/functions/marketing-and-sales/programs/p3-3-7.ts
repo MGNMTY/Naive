@@ -3,6 +3,9 @@
 
 import { e3_3_7 } from "../pcf/p3-3-7.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { MarketingMessage } from "../../../records/types/marketing-message.record.ts";
 
 export const program = process(e3_3_7, {
   title: "Develop and manage packaging strategy",
@@ -33,6 +36,6 @@ export const program = process(e3_3_7, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["decisions/*", "marketing/message/[id]"],
+  requires: { meetings: [E3_1_1] },
+  writes: [DecisionRecord, MarketingMessage],
 });

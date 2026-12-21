@@ -3,6 +3,11 @@
 
 import { e2_1_2 } from "../pcf/p2-1-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E2_1_1 } from "../pcf/handles.ts";
+import { Bug } from "../../../records/types/bug.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Product } from "../../../records/types/product.record.ts";
 
 export const program = process(e2_1_2, {
   title: "Manage product and service life cycle",
@@ -47,6 +52,6 @@ export const program = process(e2_1_2, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: ["products/2.1.1"], records: ["product"] },
-  writes: ["decisions/*", "operations/handoff/[id]", "product/[id]", "product/bugs/[id]"],
+  requires: { meetings: [E2_1_1], records: [Product] },
+  writes: [DecisionRecord, Handoff, Product, Bug],
 });

@@ -3,6 +3,11 @@
 
 import { e3_5_3 } from "../pcf/p3-5-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { Customer } from "../../../records/types/customer.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Opportunity } from "../../../records/types/opportunity.record.ts";
 
 export const program = process(e3_5_3, {
   title: "Develop and manage sales proposals, bids, and quotes",
@@ -99,6 +104,6 @@ export const program = process(e3_5_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["customers/[id]", "decisions/*", "operations/handoff/[id]", "sales/opportunities/[id]"],
+  requires: { meetings: [E3_1_1] },
+  writes: [Customer, DecisionRecord, Handoff, Opportunity],
 });

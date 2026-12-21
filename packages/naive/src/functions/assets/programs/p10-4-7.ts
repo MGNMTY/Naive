@@ -3,11 +3,14 @@
 
 import { e10_4_7 } from "../pcf/p10-4-7.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E10_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
 
 export const program = process(e10_4_7, {
   title: "Recycle parts",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["assets/10.1.1"] },
-  writes: ["assets/register/[id]", "decisions/*"],
+  requires: { meetings: [E10_1_1] },
+  writes: [FixedAsset, DecisionRecord],
 });

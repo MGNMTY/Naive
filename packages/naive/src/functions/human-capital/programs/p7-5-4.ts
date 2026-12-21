@@ -3,11 +3,14 @@
 
 import { e7_5_4 } from "../pcf/p7-5-4.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E7_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { People } from "../../../records/types/people.record.ts";
 
 export const program = process(e7_5_4, {
   title: "Administer payroll",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["human-capital/7.1.1"] },
-  writes: ["decisions/*", "people"],
+  requires: { meetings: [E7_1_1] },
+  writes: [DecisionRecord, People],
 });

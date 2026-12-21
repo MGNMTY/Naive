@@ -3,6 +3,11 @@
 
 import { e13_9_2 } from "../pcf/p13-9-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E13_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Postmortem } from "../../../records/types/postmortem.record.ts";
+import { Process } from "../../../records/types/process.record.ts";
 
 export const program = process(e13_9_2, {
   title: "Develop EHS program",
@@ -33,6 +38,6 @@ export const program = process(e13_9_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["capabilities/13.1.1"] },
-  writes: ["capabilities/postmortems/[id]", "capabilities/processes/[id]", "decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E13_1_1] },
+  writes: [Postmortem, Process, DecisionRecord, Handoff],
 });

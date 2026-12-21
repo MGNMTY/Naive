@@ -3,6 +3,10 @@
 
 import { e8_7_1 } from "../pcf/p8-7-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E8_1_1 } from "../pcf/handles.ts";
+import { Connection } from "../../../records/types/connection.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e8_7_1, {
   title: "Define and establish service delivery strategy",
@@ -39,6 +43,6 @@ export const program = process(e8_7_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["it/8.1.1"] },
-  writes: ["decisions/*", "it/connections/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E8_1_1] },
+  writes: [DecisionRecord, Connection, Handoff],
 });

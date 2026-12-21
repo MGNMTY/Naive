@@ -49,7 +49,9 @@ export const owed = <const Id extends string>(id: Id, kind: Owed<Id>["owed"], wh
   words === undefined ? { id, owed: kind, why } : { id, owed: kind, why, words };
 
 /** What an element may name where a record goes: a record type's handle, or an owed name. */
-export type RecordRef = Omit<RecordType<string, unknown>, "view" | "sourceRole"> | Owed<string>;
+/** A record type as a reference to it: the handle a record type module exports, without its view or its source role. */
+export type RecordHandle = Omit<RecordType<string, unknown>, "view" | "sourceRole">;
+export type RecordRef = RecordHandle | Owed<string>;
 const isObj = (u: unknown): u is Record<string, unknown> => typeof u === "object" && u !== null;
 export const isRecordRef = (u: unknown): u is RecordRef =>
   isObj(u) && typeof u["id"] === "string" && (typeof u["schema"] === "string" || typeof u["owed"] === "string");

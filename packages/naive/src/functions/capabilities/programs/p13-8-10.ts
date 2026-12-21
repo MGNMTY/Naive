@@ -3,11 +3,14 @@
 
 import { e13_8_10 } from "../pcf/p13-8-10.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E13_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e13_8_10, {
   title: "Report on analysis",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["capabilities/13.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E13_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

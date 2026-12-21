@@ -3,6 +3,9 @@
 
 import { e4_4_1 } from "../pcf/p4-4-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E4_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Supplier } from "../../../records/types/supplier.record.ts";
 
 export const program = process(e4_4_1, {
   title: "Provide logistics governance",
@@ -51,6 +54,6 @@ export const program = process(e4_4_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["supply-chain/4.1.1"] },
-  writes: ["decisions/*", "supply-chain/suppliers/[id]"],
+  requires: { meetings: [E4_1_1] },
+  writes: [DecisionRecord, Supplier],
 });

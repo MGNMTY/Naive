@@ -3,11 +3,14 @@
 
 import { e3_3_1 } from "../pcf/p3-3-1.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e3_3_1, {
   title: "Establish goals, objectives, and measures for products/services by channel/segment",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E3_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

@@ -3,11 +3,13 @@
 
 import { e6_4_4 } from "../pcf/p6-4-4.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E6_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e6_4_4, {
   title: "Submit regulatory reports",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["customer-service/6.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E6_1_1] },
+  writes: [DecisionRecord],
 });

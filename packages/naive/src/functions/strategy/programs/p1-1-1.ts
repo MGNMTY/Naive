@@ -11,6 +11,16 @@ import { e1_1_1 } from "../pcf/p1-1-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/strategy.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { citationProblem } from "../../../engine/program/sources.ts";
+import { Competitor } from "../../../records/types/competitor.record.ts";
+import { Constraints } from "../../../records/types/constraints.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { ExitCriteria } from "../../../records/types/exit-criteria.record.ts";
+import { Goal } from "../../../records/types/goal.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Icp } from "../../../records/types/icp.record.ts";
+import { IndustryAnatomy } from "../../../records/types/industry-anatomy.record.ts";
+import { PreRegistration } from "../../../records/types/pre-registration.record.ts";
+import { ValidationProblem } from "../../../records/types/validation-problem.record.ts";
 import {
   activity, allOf, anyOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
   type Check, type Facts, type Rec,
@@ -298,5 +308,5 @@ export const program = process(e1_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "schedule", every: "monthly" }, { kind: "request" }],
-  writes: ["decisions/*", "strategy/constraints", "strategy/exit-criteria/[id]", "strategy/goals/[id]", "strategy/icp/[id]", "strategy/pre-registration/[id]", "strategy/problem", "industries/[id]", "operations/handoff/[id]", "purpose/competitor/[id]"],
+  writes: [DecisionRecord, Constraints, ExitCriteria, Goal, Icp, PreRegistration, ValidationProblem, IndustryAnatomy, Handoff, Competitor],
 });

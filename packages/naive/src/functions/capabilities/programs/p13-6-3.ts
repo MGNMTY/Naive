@@ -3,6 +3,9 @@
 
 import { e13_6_3 } from "../pcf/p13-6-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E13_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Process } from "../../../records/types/process.record.ts";
 
 export const program = process(e13_6_3, {
   title: "Define content systems of record and storage requirements",
@@ -21,6 +24,6 @@ export const program = process(e13_6_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["capabilities/13.1.1"] },
-  writes: ["capabilities/processes/[id]", "decisions/*"],
+  requires: { meetings: [E13_1_1] },
+  writes: [Process, DecisionRecord],
 });

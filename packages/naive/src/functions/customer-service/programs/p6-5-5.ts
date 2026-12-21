@@ -3,11 +3,13 @@
 
 import { e6_5_5 } from "../pcf/p6-5-5.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E6_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e6_5_5, {
   title: "Evaluate recall performance",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["customer-service/6.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E6_1_1] },
+  writes: [DecisionRecord],
 });

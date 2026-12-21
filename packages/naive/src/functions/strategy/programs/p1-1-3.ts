@@ -3,6 +3,11 @@
 
 import { e1_1_3 } from "../pcf/p1-1-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E1_1_1 } from "../pcf/handles.ts";
+import { Constraints } from "../../../records/types/constraints.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { PreRegistration } from "../../../records/types/pre-registration.record.ts";
 
 export const program = process(e1_1_3, {
   title: "Assess the internal environment",
@@ -45,6 +50,6 @@ export const program = process(e1_1_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/pre-registration"] },
-  writes: ["decisions/*", "strategy/constraints", "operations/handoff/[id]"],
+  requires: { meetings: [E1_1_1], records: [PreRegistration] },
+  writes: [DecisionRecord, Constraints, Handoff],
 });
