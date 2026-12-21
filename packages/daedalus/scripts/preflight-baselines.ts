@@ -57,6 +57,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/checks/design-docs/", "packages/daedalus/src/checks/check-design-docs.ts"),
   b("packages/daedalus/src/checks/effect-foundation.json", "packages/daedalus/src/checks/check-effect-foundation.ts"),
   b("packages/daedalus/src/checks/gap-table/", "packages/daedalus/src/checks/check-gap-table.ts"),
+  b("packages/daedalus/src/checks/gap-table-pages/", "packages/daedalus/src/checks/check-gap-table.ts"),
   b("packages/daedalus/src/checks/view-sections/", "packages/daedalus/src/checks/check-view-sections.ts"),
   b("packages/daedalus/src/checks/view-sections-daedalus.json", "packages/daedalus/src/checks/check-view-sections.ts"),
   b("packages/daedalus/src/checks/view-links/", "packages/daedalus/src/checks/check-view-interfaces.ts"),
