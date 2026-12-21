@@ -22,8 +22,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A new or changed ontology, schema or view that files venture under party, or a party top category that names a venture among its members after the move is built. An ontology check that fails when venture lists party as broader replaces this judgment when the move is built.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/naive/src/terms/upper-test.ts"
   }
 }
