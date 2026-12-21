@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+  "anchor": "3f2cb9aac89a26d3",
+  "owner": "F-master",
+  "text": "Noun admission is the `noun` kind (section 6b, EE-382, EE-404): its statechart, guards and five catalog rules are built and tested in `packages/naive/src/engine/kinds/noun.ts`. The migration of `ontology.json` into noun files is not built, so until it lands `ontology.json`'s status field stays on the off-graph list."
+}

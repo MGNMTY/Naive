@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
-  "anchor": "a809e703b2ff952b",
-  "owner": "F-master",
-  "text": "Noun admission is on the graph as the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json). Not built."
-}

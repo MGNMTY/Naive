@@ -23,10 +23,12 @@
 //   uncited               no code cites the noun and no retired noun points to it (reopencited.cfg)
 //   replacement-admitted  every replacement is admitted, or there is none and a reason (norepoint.cfg)
 //
-// Not built: this is the skeleton of build spec noun-kind (docs/master/builds/noun-kind.json); every body below is
-// the builder's. The table (states, events, who sends each, moves and the guards' names) is the contract's and stays
-// as it is. Each placeholder answers a value the tests in noun-test.ts reject, so all of them fail until it is built.
+// Built by build spec noun-kind (docs/master/builds/noun-kind.json). The table (states, events, who sends each, moves
+// and the guards' names) is the contract's. Writing the noun files, the catalog check reading them and the door
+// calling `transition` are a later build (not built).
 
+import { createHash } from "node:crypto";
+import { describe } from "../../platform/graph/machine.ts";
 import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../platform/graph/machine.ts";
 
 const KIND = "noun" as KindId;
@@ -100,14 +102,16 @@ const person = <P,>(why: string): EventSpec<P> => ({ class: "act", by: { who: "p
 
 /** The hash of a noun's words: sha256 hex over noun, meaning, broader and standard, in that order. Pure. */
 export function textHash(text: NounText): string {
-  void text;
-  return ""; // not built
+  return createHash("sha256").update(JSON.stringify([text.noun, text.meaning, text.broader, text.standard])).digest("hex");
 }
 
 /** A noun file's state: no file is absent; rejected_by, then retired_by, then admitted_by; else proposed. Pure. */
 export function nounState(file: NounFile | null): NounState {
-  void file;
-  return "absent"; // not built
+  if (file === null) return "absent";
+  if (file.rejected_by !== undefined) return "rejected";
+  if (file.retired_by !== undefined) return "retired";
+  if (file.admitted_by !== undefined) return "admitted";
+  return "proposed";
 }
 
 export const noun: NodeKind<NounState, NounData, NounEvents> = {
@@ -139,24 +143,52 @@ export const noun: NodeKind<NounState, NounData, NounEvents> = {
     { from: "admitted", on: "reopen", to: "proposed", when: ["uncited"] },
     { from: "admitted", on: "retire", to: "retired", when: ["replacement-admitted"] },
   ],
-  // Each guard answers null when it holds, else the reason it refuses. Not built: every placeholder holds.
+  // Each guard answers null when it holds, else the reason it refuses.
   guards: {
-    "engine-passes": () => null, // not built: the verdict passed and its hash is the current text's; the reason names "term engine"
-    uncited: () => null, // not built: nothing in code cites it and no retired noun points to it; the reason names "cited" or "points"
-    "replacement-admitted": () => null, // not built: every replacement admitted, or none and a reason; the reason names "replacement"
+    "engine-passes": ({ state }) => {
+      const { verdict, text_hash } = state.data;
+      if (verdict === null) return "the term engine has not checked this noun's text";
+      if (verdict.hash !== text_hash) return "the term engine's verdict is for an earlier text of this noun: it runs again on the current text";
+      if (!verdict.pass) return `the term engine refuses this noun's text: ${verdict.failed.join("; ") || "a check failed"}`;
+      return null;
+    },
+    uncited: ({ payload }) => {
+      const p = payload as Partial<ReopenPayload> | null;
+      const cited = p?.cited_in_code ?? [];
+      const pointed = p?.pointed_by ?? [];
+      if (cited.length) return `the noun is cited in code (${cited.join(", ")}): move those uses first`;
+      if (pointed.length) return `a retired noun points to it (${pointed.join(", ")}): re-point it first`;
+      return null;
+    },
+    "replacement-admitted": ({ payload }) => {
+      const p = payload as Partial<RetirePayload> | null;
+      const onto = p?.replaced_by ?? [];
+      const notAdmitted = onto.filter((r) => r.state !== "admitted");
+      if (notAdmitted.length) return `a replacement must be an admitted noun: ${notAdmitted.map((r) => `${r.noun} is ${r.state}`).join(", ")}`;
+      if (!onto.length && !p?.why) return "a noun retired with no replacement needs a reason";
+      return null;
+    },
   },
-  // What each admitted event keeps. Not built: the placeholder keeps nothing.
+  // What each admitted event keeps.
   reduce: (data, event): NounData => {
-    void event;
-    return data; // not built
+    switch (event.kind) {
+      case "propose":
+      case "amend": return { ...data, text: event.payload, text_hash: textHash(event.payload) };
+      case "check": return { ...data, verdict: event.payload };
+      case "admit": return { ...data, admitted_by: event.payload.admitted_by };
+      case "reject": return { ...data, rejected_by: event.payload.rejected_by };
+      case "reopen": return { ...data, admitted_by: null };
+      case "retire": return { ...data, retired_by: event.payload.retired_by, replaced_by: event.payload.replaced_by.map((r) => r.noun) };
+    }
   },
 };
 
 /** The machine's answer for one event on one noun: the registered kind's stepRaw, admitted at the door. */
 export type Answer = Outcome<NounState, NounData>;
 export function transition(state: NodeState<NounState, NounData>, event: NounEvent, payload: unknown, actor: Actor, at: Instant): Answer {
-  void event; void payload; void actor; void at;
-  return { to: state, moved: false, held: false, refused: null }; // not built
+  // No edge is read by a guard, no override is offered and no event names a party, so the step needs only who and when.
+  const answer = REGISTERED[0]!.stepRaw(state, event, payload, { actor, at, depends: () => [], override: null, party: () => false, admitted: false });
+  return answer as Answer;
 }
 
 /** A decision as the catalog sees it: its status, and whether a person agreed it. */
@@ -179,8 +211,38 @@ export interface Finding { readonly rule: Rule; readonly noun: string; readonly 
 
 /** Every break of the five rules, sorted by rule then noun. Empty when the catalog holds. Pure. */
 export function catalogFindings(catalog: Catalog): Finding[] {
-  void catalog;
-  return []; // not built
+  const files = new Map(catalog.nouns.map((n) => [n.noun, n]));
+  const stateOf = (name: string): NounState => nounState(files.get(name) ?? null);
+  const found: Finding[] = [];
+  for (const n of catalog.nouns) {
+    const state = nounState(n);
+    if (state === "admitted") {
+      const d = catalog.decisions.get(n.admitted_by ?? "");
+      if (!d) found.push({ rule: "OnlyPersonAdmits", noun: n.noun, why: `admitted_by ${n.admitted_by} names no decision` });
+      else if (d.status !== "decided") found.push({ rule: "OnlyPersonAdmits", noun: n.noun, why: `decision ${n.admitted_by} is ${d.status}, not decided` });
+      else if (!d.by_person) found.push({ rule: "OnlyPersonAdmits", noun: n.noun, why: `decision ${n.admitted_by} was not agreed by a person` });
+      const v = catalog.verdicts.get(n.noun);
+      if (!v) found.push({ rule: "AdmittedPassedEngine", noun: n.noun, why: "the term engine has given no verdict on it" });
+      else if (v.hash !== textHash(n)) found.push({ rule: "AdmittedPassedEngine", noun: n.noun, why: "the term engine's verdict is for another text than the file holds" });
+      else if (!v.pass) found.push({ rule: "AdmittedPassedEngine", noun: n.noun, why: `the term engine refuses it: ${v.failed.join("; ")}` });
+    }
+    if (state === "retired") {
+      for (const r of n.replaced_by ?? []) {
+        const rs = stateOf(r);
+        if (rs !== "admitted") found.push({ rule: "ReplacementLive", noun: n.noun, why: rs === "absent" ? `its replacement ${r} has no noun file` : `its replacement ${r} is ${rs}, not admitted` });
+      }
+    }
+  }
+  for (const c of catalog.code) {
+    const s = stateOf(c.noun);
+    if (s !== "admitted" && !catalog.allow.has(`${c.noun}@${c.where}`)) found.push({ rule: "CodeUsesAdmitted", noun: c.noun, why: `${c.where} cites it and it is ${s}, not admitted` });
+  }
+  for (const c of catalog.designs) {
+    const s = stateOf(c.noun);
+    if (s !== "admitted" && s !== "proposed") found.push({ rule: "DesignUsesLive", noun: c.noun, why: `${c.where} cites it and it is ${s}` });
+  }
+  const order = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+  return found.sort((a, b) => order(a.rule, b.rule) || order(a.noun, b.noun));
 }
 
 /**
@@ -188,8 +250,16 @@ export function catalogFindings(catalog: Catalog): Finding[] {
  * to the first replacement, and every noun already retired onto it is re-pointed to the replacements.
  */
 export function retireChange(catalog: Catalog, retiring: string, replaced_by: readonly string[], decision: string): Catalog {
-  void retiring; void replaced_by; void decision;
-  return catalog; // not built
+  const first = replaced_by[0];
+  const move = (cites: readonly Citation[]): Citation[] => cites.flatMap((c) => (c.noun !== retiring ? [c] : first === undefined ? [] : [{ ...c, noun: first }]));
+  const nouns = catalog.nouns.map((n): NounFile => {
+    if (n.noun === retiring) return { ...n, retired_by: decision, replaced_by: [...replaced_by] };
+    if (nounState(n) === "retired" && (n.replaced_by ?? []).includes(retiring)) {
+      return { ...n, replaced_by: [...new Set((n.replaced_by ?? []).flatMap((r) => (r === retiring ? replaced_by : [r])))] };
+    }
+    return n;
+  });
+  return { ...catalog, nouns, code: move(catalog.code), designs: move(catalog.designs) };
 }
 
 /** One noun of today's ontology.json, as written there. */
@@ -208,9 +278,13 @@ export interface Split {
 }
 /** Splits today's ontology.json nouns: status dropped, replaced_by a list. Pure. */
 export function splitOntology(nouns: readonly LegacyNoun[]): Split {
-  void nouns;
-  return { files: [], to_admit: [], to_retire: [] }; // not built
+  const sorted = [...nouns].sort((a, b) => (a.noun < b.noun ? -1 : a.noun > b.noun ? 1 : 0));
+  return {
+    files: sorted.map((n): NounFile => ({ noun: n.noun, meaning: n.meaning, broader: n.broader, standard: n.standard })),
+    to_admit: sorted.filter((n) => n.status === "new" || n.status === "kept").map((n) => n.noun),
+    to_retire: sorted.filter((n) => n.status === "retired").map((n) => ({ noun: n.noun, replaced_by: n.replaced_by === undefined ? [] : [n.replaced_by] })),
+  };
 }
 
-/** The kinds this module offers the registry. Not built: the builder registers `describe(noun)`. */
-export const REGISTERED: readonly RegisteredKind[] = [];
+/** The kind described: its table, its sha and its raw step. */
+export const REGISTERED: readonly RegisteredKind[] = [describe(noun)];
