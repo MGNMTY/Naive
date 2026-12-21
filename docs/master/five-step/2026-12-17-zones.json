@@ -39,9 +39,14 @@
       "why": "A data file inside a view folder that no code reads. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
     },
     {
-      "paths": "docs/master/C2-1-strategy-apqc-1-0/*.json",
+      "paths": "docs/master/C2-1-strategy-apqc-1-0/strategy.json",
       "verdict": "delete",
-      "why": "Data files inside a view folder that no code reads (strategy.json, check-result.json). Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+      "why": "A data file inside a view folder that no code reads. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z. The line named every JSON file of the folder until 2026-12-21; it now names the file the verdict meant, so the view can hold its interface.json as every other function view does."
+    },
+    {
+      "paths": "docs/master/C2-1-strategy-apqc-1-0/check-result.json",
+      "verdict": "delete",
+      "why": "A data file inside a view folder that no code reads. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z. Split from the line above on 2026-12-21 for the same reason."
     },
     {
       "paths": "docs/reference/naive-nextjs-status.json",
