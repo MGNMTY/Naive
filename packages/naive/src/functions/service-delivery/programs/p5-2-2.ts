@@ -5,6 +5,7 @@ import { e5_2_2 } from "../pcf/p5-2-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e5_2_2, {
+  title: "Create and manage resource plan",
   activities: {
     "5.2.2.1": activity({
       title: "Define and manage skills taxonomy",

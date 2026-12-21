@@ -10,13 +10,7 @@
   "uses": "System models of physical things as a graph of part definitions and usages, with a REST API to query and update a model. The planned backbone of the physical systems framework.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "daedalus/architecture-standard",
-      "daedalus/driving-ports",
-      "daedalus/interfaces",
-      "daedalus/physical-realization-ports"
-    ]
+    "record_types": []
   },
   "gaps": [
     "It models a system but not the venture that makes it, sells it or decides about it."

@@ -2,6 +2,9 @@
 // and each output-type rule has a case that passes and a case that fails.
 import assert from "node:assert/strict";
 import { contractRule, decodeElement, familyRule, hole, holes, personRule, stepRule, treeProblems, type Element, type Input, type Output } from "./element.ts";
+import { owed } from "../../records/record-type.ts";
+import { elementId } from "../../core/element-id.ts";
+const ref = (id: string) => owed(id, "record-type", "a name a test uses");
 
 const results: [string, boolean][] = [];
 const test = (name: string, fn: () => void) => {
@@ -9,8 +12,8 @@ const test = (name: string, fn: () => void) => {
 };
 
 const open = (id: string, level: Element["level"], parent: string | null, types: Element["output_types"]): Element => ({
-  id, level, parent, apqc: null,
-  verb: { generic: hole("not classified"), content: hole("not classified") },
+  id, level, parent: parent === null ? null : elementId(parent), pcf_id: null, name: hole("not written"), definition: hole("not written"),
+  verb: { generic: hole("not classified"), content: hole("not classified") }, object: hole("not derived"),
   outputs: hole("not declared"), output_types: types,
   inputs: hole("x"), controls: hole("x"), mechanism: hole("x"), trigger: hole("x"),
   conditions: hole("x"), purpose: hole("x"), arrows: hole("x"),
@@ -19,12 +22,13 @@ const open = (id: string, level: Element["level"], parent: string | null, types:
 test("a filled element decodes, and a hole is a value", () => {
   const e = decodeElement({
     id: "12.4.4", level: 3, parent: "12.4",
-    apqc: { pcf_id: 17040, name: "Ensure compliance", definition: "Ensuring the organization's compliance position." },
+    pcf_id: 17040, name: "Ensure compliance", definition: "Keep the business inside its rules.",
     verb: { generic: "manage", content: "comply" },
-    outputs: [{ record_type: "compliance-assessment", type: "computed", place: "inside" }],
-    output_types: ["computed"], inputs: [{ record_type: "regulation", place: "outside", origin: "original" }],
-    controls: [{ ref: "compliance-policy", source: "11.2.1" }],
-    mechanism: { role: "compliance officer", place: "inside" }, trigger: { kind: "schedule", ref: "quarterly" },
+    object: { head: "compliance", subject: "the business", parts: { rules: { record: ref("regulation") }, watching: { computed: "compliance-position", from: "12.4.4" }, remedy: { _tag: "Proposed", value: { request: "remedy", raised_by: "12.4.4" }, source: "a view", p: null, grades: [] }, amendment: { none: "the rules are outside the business" } } },
+    outputs: [{ record: ref("compliance-assessment"), type: "computed", place: "inside" }],
+    output_types: ["computed"], inputs: [{ record: ref("regulation"), place: "outside", origin: "original" }],
+    controls: [{ ref: ref("compliance-policy"), source: elementId("11.2.1") }],
+    mechanism: { role: owed("compliance-officer", "role", "a name a test uses"), place: "inside" }, trigger: { kind: "schedule", ref: owed("quarterly", "trigger", "a name a test uses") },
     conditions: [], purpose: { _tag: "Hole", reason: "not stated" }, arrows: [],
   });
   assert.deepEqual(holes(e), ["purpose"]);
@@ -33,7 +37,7 @@ test("a filled element decodes, and a hole is a value", () => {
 test("an output type outside the three is refused, decision included; an input without a place is refused", () => {
   assert.throws(() => decodeElement({ ...open("1", 1, "0", ["stored"]), output_types: ["guessed"] }));
   assert.throws(() => decodeElement({ ...open("1", 1, "0", ["stored"]), output_types: ["decision"] }));
-  assert.throws(() => decodeElement({ ...open("1", 1, "0", ["stored"]), inputs: [{ record_type: "goal" }] }));
+  assert.throws(() => decodeElement({ ...open("1", 1, "0", ["stored"]), inputs: [{ record: ref("goal") }] }));
 });
 
 test("a step with one output type passes, a step with two fails", () => {
@@ -42,7 +46,7 @@ test("a step with one output type passes, a step with two fails", () => {
 });
 
 test("a step's outputs must carry its type", () => {
-  const s = { ...open("s", 6, "t", ["computed"]), outputs: [{ record_type: "r", type: "stored" as const, place: "inside" as const }] };
+  const s = { ...open("s", 6, "t", ["computed"]), outputs: [{ record: ref("r"), type: "stored" as const, place: "inside" as const }] };
   assert.equal(stepRule(s)[0]?.rule, "step-type-matches-output");
 });
 
@@ -68,8 +72,8 @@ test("treeProblems walks a tree", () => {
   assert.deepEqual(treeProblems(tree).map((x) => x.rule).sort(), ["granted", "one-type-per-step", "undeclared"]);
 });
 
-const ins = (...r: string[]): Input[] => r.map((record_type) => ({ record_type, place: "inside" }));
-const outs = (...r: string[]): Output[] => r.map((record_type) => ({ record_type, type: "stored", place: "inside" }));
+const ins = (...r: string[]): Input[] => r.map((id) => ({ record: ref(id), place: "inside" }));
+const outs = (...r: string[]): Output[] => r.map((id) => ({ record: ref(id), type: "stored", place: "inside" }));
 const fn = (i: Element["inputs"], o: Element["outputs"]): Element => ({ ...open("9.0", 1, "0", ["stored"]), inputs: i, outputs: o });
 const proc = (id: string, i: Input[], o: Output[]): Element => ({ ...open(id, 3, "9.2", hole("x")), inputs: i, outputs: o });
 const g = open("9.2", 2, "9.0", hole("x"));

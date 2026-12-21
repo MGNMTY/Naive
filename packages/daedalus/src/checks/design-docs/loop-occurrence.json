@@ -1,0 +1,6 @@
+{
+  "subject": "loop-occurrence",
+  "gates": {
+    "contract-2": 3
+  }
+}

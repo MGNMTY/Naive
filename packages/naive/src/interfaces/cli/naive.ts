@@ -736,6 +736,12 @@ else if (cmd === "build" || cmd === "start") {
   }
   if (what !== "run" || !more.length) { console.error(usage); process.exit(2); }
   process.exit(run("packages/naive/src/engine/workflow-run.ts", [here(), ...more]));
+} else if (cmd === "box" && rest[0] === "pin" && rest[1] === "move") {
+  const { boxPinMove } = await import("../../platform/graph/timeline-versions.ts");
+  const { runPromise } = await import("../../core/effect/run.ts");
+  const moved = await runPromise(boxPinMove({ dir: here(), args: rest.slice(2) }));
+  if (moved.out) process.stdout.write(moved.out);
+  process.exit(moved.status);
 } else if (cmd === "position") {
   // Where the business is (packages/naive/src/engine/position.ts, P2 of the subphases build plan): the phase, the
   // subphases running inside it, each checkpoint met or unmet with what it still needs, and what the next one

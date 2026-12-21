@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "caaaf179517eaf8f",
+  "owner": "F-master",
+  "text": "An **entry kind** is a vendor-free kind of thing that fills a slot (TOGAF's architecture building block). A **vendor** is TOGAF's solution building block and an instance of an entry kind, never a building block itself (EE-268). All of these records are not built."
+}

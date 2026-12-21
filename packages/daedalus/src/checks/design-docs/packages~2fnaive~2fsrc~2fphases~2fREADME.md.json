@@ -1,0 +1,6 @@
+{
+  "subject": "packages/naive/src/phases/README.md",
+  "gates": {
+    "platform-word": 4
+  }
+}

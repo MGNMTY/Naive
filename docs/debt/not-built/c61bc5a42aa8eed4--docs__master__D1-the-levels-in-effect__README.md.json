@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D1-the-levels-in-effect/README.md",
-  "anchor": "c61bc5a42aa8eed4",
-  "owner": "F-master",
-  "text": "Runtime view of the failure: a founder approves a draft two days after the task began; the run's model session was opened before the wait and kept in `Workflow.scope`; the activation ended a minute into the wait and closed it; the resumed step uses a closed session and fails. Refused by the rule above: the check that builds a process body fails any resource acquired inside an `Activity` or below level 3 that is read after a wait (not built)."
-}

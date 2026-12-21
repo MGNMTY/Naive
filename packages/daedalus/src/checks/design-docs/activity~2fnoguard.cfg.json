@@ -1,0 +1,6 @@
+{
+  "subject": "activity/noguard.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

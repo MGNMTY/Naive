@@ -1,0 +1,47 @@
+{
+  "id": "record-type-modules",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "every record type with a schema of its own gets one module; a record type that shares another's schema, or has none, gets none",
+        "test": "packages/naive/importers/record-type-modules-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a module's text comes only from the data model: the id, function, data class, route, paths and schema, with null or an empty list for a fact the data model does not hold, and the same record always gives the same bytes",
+        "test": "packages/naive/importers/record-type-modules-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "the committed modules match a fresh render; a stale module, a missing module and a module left over with no record type each fail",
+        "test": "packages/naive/importers/record-type-modules-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a handle names its record type by a literal id, and its view passes a record that fits the type's JSON Schema and refuses one that does not",
+        "test": "packages/naive/importers/record-type-modules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/importers/record-type-modules-test.ts"
+    ],
+    "skeleton": "7e454becbaac3cdd657697d117422cceb1755750",
+    "frozen": [
+      "packages/naive/importers/record-type-modules-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SJ35tZpbcJ2d4nmq9ohgX2"
+  }
+}

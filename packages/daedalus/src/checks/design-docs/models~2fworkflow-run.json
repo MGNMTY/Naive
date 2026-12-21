@@ -1,0 +1,6 @@
+{
+  "subject": "models/workflow-run",
+  "gates": {
+    "model-pins": 1
+  }
+}

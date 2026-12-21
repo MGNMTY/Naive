@@ -5,6 +5,7 @@ import { e3_3_5 } from "../pcf/p3-3-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_3_5, {
+  title: "Track customer management measures",
   activities: {
     "3.3.5.1": activity({
       title: "Determine customer lifetime value",

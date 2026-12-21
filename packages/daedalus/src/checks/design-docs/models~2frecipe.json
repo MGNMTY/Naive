@@ -1,0 +1,6 @@
+{
+  "subject": "models/recipe",
+  "gates": {
+    "model-pins": 1
+  }
+}

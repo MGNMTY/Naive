@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "cabe229c2c7f8017",
+  "owner": "F-master",
+  "text": "1. **Vendor and pin pstack (`check-pstack-pin`).** Add the read-only vendored pstack tree with its MIT license notice, its pin file, and `packages/daedalus/src/checks/check-pstack-pin.ts` wired into CI and the canary corpus. Not built."
+}

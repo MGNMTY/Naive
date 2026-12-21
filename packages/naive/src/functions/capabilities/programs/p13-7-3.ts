@@ -5,6 +5,7 @@ import { e13_7_3 } from "../pcf/p13-7-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_7_3, {
+  title: "Evaluate performance",
   activities: {
     "13.7.3.1": activity({
       title: "Establish performance indicators (measures)",

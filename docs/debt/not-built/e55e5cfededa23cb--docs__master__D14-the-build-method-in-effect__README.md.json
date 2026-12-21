@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "e55e5cfededa23cb",
+  "owner": "F-master",
+  "text": "| Function | Register and gate extensions; walk a repository tree to derive `module`, `check`, `view` and `standard` states; enforce placement and complete-spec gates; run the canary corpus and nightly health run; inherit released kit rules through pinned upgrades and shrink-only baselines; serve check runs through CLI, MCP and HTTP driving ports (not built); manage rule-registry promotions and capability pull/prove lifecycles (not built). |"
+}

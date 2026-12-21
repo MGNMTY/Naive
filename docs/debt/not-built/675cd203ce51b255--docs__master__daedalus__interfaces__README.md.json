@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "675cd203ce51b255",
+  "owner": "F-master",
+  "text": "| 9 | answered | A black-box entry has no white-box realization: rule 7 (not built) requires every black-box entry to name the white-box entry that realizes it, complementing the EE-410 white-box binding check |"
+}

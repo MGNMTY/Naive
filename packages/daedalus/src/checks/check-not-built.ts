@@ -30,9 +30,9 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 
 /** The ledger: one file per line, under this directory. */
 export const LEDGER = "docs/debt/not-built";

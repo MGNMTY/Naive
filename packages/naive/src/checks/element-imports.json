@@ -1,0 +1,18 @@
+{
+  "says": "Names of another function's elements in element modules below level 1, per function (EE-483). Only level 1 crosses functions; these are the arrows a model proposed in 2026-12. The counts only shrink: packages/naive/src/checks/check-element-imports.ts --lower prints them lowered and never raised.",
+  "cross_function": {
+    "assets": 62,
+    "capabilities": 193,
+    "customer-service": 176,
+    "external-relationships": 69,
+    "finance": 168,
+    "human-capital": 108,
+    "it": 127,
+    "marketing-and-sales": 112,
+    "products": 66,
+    "risk-and-compliance": 111,
+    "service-delivery": 59,
+    "strategy": 87,
+    "supply-chain": 126
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "subject": "plan/plan-twoinforce.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

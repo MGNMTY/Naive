@@ -1,0 +1,73 @@
+{
+  "id": "b1-judge-only-slot-proposals",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-302",
+    "EE-336"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "element-slot",
+        "model": "docs/master/B1-levels-0-to-6/models/element-slot",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "agentlands.cfg",
+          "proveproposal.cfg",
+          "noguard.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/core/effect/errors.ts",
+      "packages/naive/src/core/effect/fs.ts",
+      "packages/naive/src/platform/graph/timeline.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B1 open work 3",
+        "case": "the judge proposes a sourced value over absent or proposed and moves the slot to proposed",
+        "test": "packages/naive/src/engine/kinds/element-slot-test.ts"
+      },
+      {
+        "source": "B1 open work 3",
+        "case": "non-judge actors (agent, person, evidence, worker, other systems) proposing a slot value are refused with authority",
+        "test": "packages/naive/src/engine/kinds/element-slot-test.ts"
+      },
+      {
+        "source": "B1 open work 3",
+        "case": "proposeSlot and emitSlotTransition fail with typed SlotTransitionRefused for non-judge actors and write nothing to the timeline",
+        "test": "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
+      },
+      {
+        "source": "B1 open work 3",
+        "case": "admitted slot transitions emit element-slot RawEvents to the hash-chained timeline and are idempotent on retry",
+        "test": "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
+      },
+      {
+        "source": "ElementSlot.tla agentlands.cfg",
+        "case": "an agent attempting to declare is held with typed SlotTransitionHeld and writes nothing to the timeline",
+        "test": "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
+      },
+      {
+        "source": "ElementSlot.tla noguard.cfg",
+        "case": "a structural proof on a level 1 slot is refused with below-contract guard and writes nothing to the timeline",
+        "test": "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/element-slot-test.ts",
+      "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
+    ],
+    "skeleton": "c73f7daf65bc0465ff1371a3bb1ef3d02b38ba47",
+    "frozen": [
+      "packages/naive/src/engine/kinds/element-slot-test.ts",
+      "packages/naive/src/engine/kinds/element-slot-timeline-test.ts"
+    ],
+    "agreed_by": "EE-302"
+  }
+}

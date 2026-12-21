@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "1e9706efdf001cbc",
+  "owner": "F-master",
+  "text": "- Our own product and daedalus slot decisions live as human-reviewed EE decision records under `docs/decisions/` (EE-362 to EE-367 built; `chooses` list schema not built). Binding: `docs/master/daedalus/models/recommendation/Recommendation.tla`, `docs/decisions/EE-362.json`, `docs/decisions/EE-367.json`."
+}

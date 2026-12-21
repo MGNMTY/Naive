@@ -5,6 +5,7 @@ import { e12_4_1 } from "../pcf/p12-4-1.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e12_4_1, {
+  title: "Create ethics policies",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["external-relationships/12.1.1"] },
