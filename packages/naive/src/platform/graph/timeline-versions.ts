@@ -207,10 +207,16 @@ export const boxPinMove = Effect.fnUntraced(function* (
   if (!keyText) {
     return refuse(`${by} holds no signing key on this laptop, so the move cannot be signed by a person`);
   }
-  const stored = JSON.parse(keyText) as {
-    readonly public_key: string;
-    readonly private_key: string;
-  };
+  let stored: { readonly public_key: string; readonly private_key: string };
+  try {
+    const parsed = JSON.parse(keyText) as unknown;
+    if (!isRecord(parsed) || typeof parsed["public_key"] !== "string" || typeof parsed["private_key"] !== "string") {
+      return refuse(`the signing key for ${by} is malformed`);
+    }
+    stored = { public_key: parsed["public_key"], private_key: parsed["private_key"] };
+  } catch {
+    return refuse(`the signing key for ${by} is not valid JSON`);
+  }
   const exit = yield* Effect.exit(
     moveBoxReleasePin(
       input.dir,
