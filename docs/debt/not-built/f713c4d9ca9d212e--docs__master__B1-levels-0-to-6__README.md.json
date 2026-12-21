@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B1-levels-0-to-6/README.md",
-  "anchor": "f713c4d9ca9d212e",
-  "owner": "F-master",
-  "text": "2. **Timeline event versions, upcasters and signed snapshots (EE-391, not built):** version each event type on write, register pure `v -> v + 1` upcasters, enforce chain checks on box pin moves, and cut a signed snapshot with a state image on each explicit release pin move (periodic snapshots later only if replay latency warrants it)."
-}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "6e40d03e6f39f8c3",
+  "owner": "F-master",
+  "text": "2. **Timeline event versions, upcasters and signed snapshots (EE-391, built as modules, PR #1150; wiring not built):** [upcasters](../../../packages/naive/src/platform/graph/upcasters.ts) versions events, upcasts old lines and cuts signed snapshots on explicit pin moves ([tests](../../../packages/naive/src/platform/graph/upcasters-test.ts)). Wiring them into `appendJournal`, the production reads and `naive box pin move` is not built (`b1-wire-timeline-versions`)."
+}
