@@ -161,6 +161,7 @@ Model: [`models/deadletter/DeadLetter.tla`](models/deadletter/DeadLetter.tla). T
 Settled decisions encoded in this view:
 
 - **Torian 2026-12-15 03:00Z, 03:10Z, 04:43Z:** Level-to-Effect mapping, scope rules, sibling wiring via `Graph`, and `Send` messages on the `Business` entity.
+- **Torian 2026-12-15 07:04Z:** One graph, two halves. Effect's `Graph` holds structure, the machine holds behaviour, one node id names both ([one-graph.md](one-graph.md)).
 - **EE-338 (Torian 2026-12-15 13:45Z):** In-run `Deferred` for sibling hand-off (`DurableDeferred` only for cross-run waits); declared-`inputs` typing on `importRecord`; mandatory deadline race on every worker `DurableQueue` task.
 - **2026-12-15 gap rules (R7, R8, R10):** Body-level re-acquisition across 10-second cluster idle suspension (`Scope.tla`); dead letters stay as evidence with no auto-requeue; budget-before-spend and acyclic graph bounds.
 
@@ -191,6 +192,7 @@ This view is currently `Implemented: no`; every runtime binding above is **not b
 2. **Typed `importRecord` Activity and door write-migration (not built):** return `(value, version)` from memoized `importRecord`, record `basedOn`, and migrate writes from older pinned schemas at the door.
 3. **Budget service and static graph/scope checks (not built):** enforce `BudgetExceeded` before every spending step, check `Graph.isAcyclic` over triggers/derived/wiring, and reject resources acquired inside an `Activity` or below level 3 that are read after a suspension.
 4. **Worker deadline-race combinator (not built):** ship the Effect helper racing `DurableQueue` against `DurableClock` with `OneOutcome` request escalation (EE-338).
+5. **One graph, two halves (not built):** give the structure `Graph` and the machine one set of node ids, drop the machine's need for its own topology, and make feeds a query ([one-graph.md](one-graph.md), conditions G-1 to G-4).
 
 ### B to D coverage: metamodel concepts with no Effect binding yet
 
