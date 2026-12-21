@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "427f37d1d82b448f",
+  "owner": "F-master",
+  "text": "| 1 | answered | A published member changes while consumers pin it: rule 2 (not built) fails any pull request whose member hash moved without re-pinning every consumer in the same pull request, verified by `NoSilentBreak` in [nocheck.cfg](./model/nocheck.cfg) |"
+}

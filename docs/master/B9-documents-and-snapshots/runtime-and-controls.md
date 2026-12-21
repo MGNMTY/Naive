@@ -1,0 +1,406 @@
+# Documents and snapshots: runtime diagrams and AI publication controls
+
+Companion to [B9 Documents and snapshots](README.md). Holds the full Mermaid sequence diagrams for the four runtime views, the detailed rungs, copy-element, and publication tables, AI publication policy controls, EU labelling rule, and outside design tools notes.
+
+## Runtime view: a team member restyles the pitch deck
+
+Trigger: a team member opens the pitch deck key document, takes a working copy and applies a new template. The team member then changes the vision wording, locked to the founder, and the mission wording, which the team member is granted.
+
+```mermaid
+sequenceDiagram
+  box Hosted (Naive platform)
+    participant W as web app (working copy)
+    participant R as router and gate
+    participant D as decision queue
+  end
+  box Outside
+    participant T as team member
+    participant F as founder
+  end
+  T->>W: working copy pitch deck, apply template
+  Note over W: design layer only; every bound passage keeps base
+  T->>W: reword vision
+  W-->>T: refused (wording locked to founder)
+  T->>W: reword mission
+  Note over W: mission passage: bound to edited
+  W->>T: update the mission record to match?
+  T->>W: yes
+  W->>R: propose write strategy/business-strategy#mission (team member has no record authority)
+  R->>D: proposal filed to founder
+  Note over D: decision: open
+  F->>D: decide
+  alt founder accepts and record unmoved
+    D->>R: write strategy/business-strategy#mission (founder's name, provenance)
+    Note over W: passage: edited to bound
+  else founder declines
+    Note over W: passage stays edited in this working copy only
+  end
+  alt no wording permission check (NoWordingPerm.cfg)
+    T->>W: reword vision
+    Note over W: vision passage: bound to edited, by someone the lock excludes
+  end
+  alt no record authority check (NoRecordAuth.cfg)
+    W->>R: write strategy/business-strategy#mission in the team member's name
+    Note over W: mission passage: edited to bound, written by someone with no authority
+  end
+  alt no edited mark (NoMark.cfg)
+    T->>W: reword mission
+    Note over W: mission passage: stays bound, so the new words pass as the record's
+  end
+```
+
+Failure paths. Each bug config is one way the design could go wrong, and TLC breaks each one.
+
+- [NoBase.cfg](models/snapshot/NoBase.cfg) breaks `NoLostUpdate` in 3 steps. The founder rewords the mission in a working copy, the mission record moves under it, and a yes overwrites the newer words. The design compares the record with the base on write, so the decision is refiled with both versions.
+- [NoWordingPerm.cfg](models/snapshot/NoWordingPerm.cfg) breaks `NoLockedReword` in 1 step. A team member rewords the vision, locked to the founder. The design checks wording permission before the reword, so the reword is refused, as the runtime view shows.
+- [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) breaks `NoUnauthorizedWrite` in 2 steps. A team member rewords the mission and answers yes, and the mission record is written in the team member's name. The design checks record authority on the yes, so the yes files a proposal to the founder instead.
+- [NoMark.cfg](models/snapshot/NoMark.cfg) breaks `EditedIsMarked` in 1 step. A person rewords the mission and the passage stays marked bound. The design marks every reworded passage as edited.
+
+Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built.
+
+## Rungs, copy elements and publications
+
+A document holds no state of its own, but three things around it do. Each is a node kind on the one graph, with a build contract in this view.
+
+- A document rung is one form of one document kind, such as the reading copy of the site copy.
+- A copy element is one passage of the public site's words, such as the tagline, settled by its own decision.
+- A publication is one channel's live copy, such as the website. It is the snapshot that leaves the box for the public. A snapshot sent to one party is a disclosure instead ([B4](../B4-output-types-and-derivation/README.md) rule 2).
+
+### Document rungs
+
+A document kind climbs a ladder of rungs: the reading copy, then an interactive form (slides or a page), then the live page. Each rung of each kind is its own node, `document/<kind>#<rung>`, with five states:
+
+- **Missing.** Nothing is rendered.
+- **Drafted.** Code rendered the rung from the records, once the rung below was approved.
+- **Approved.** A person read the rung and approved it.
+- **Stale.** A record the rung binds moved after the rung was built. Every rung above it goes stale too.
+- **Published.** A person published the rung under a decided public-commitment decision.
+
+Code renders a rung. Only a person approves one; an agent's approval is held for a person. Only a person publishes; an agent's publish is refused. Only code marks a rung stale, when a write to a record the rung binds lands. Two rules hold: a rung above the first is drafted only on an approved rung below (`LadderHolds`), and a rung is published only with a decided public-commitment decision (`PublishedNeedsDecision`).
+
+```mermaid
+stateDiagram-v2
+  [*] --> missing
+  missing --> drafted: code renders it (the rung below is approved)
+  stale --> drafted: code renders it again (the rung below is approved)
+  drafted --> approved: a person approves
+  approved --> published: a person publishes (public-commitment decided)
+  drafted --> stale: a bound record moves
+  approved --> stale: a bound record moves
+  published --> stale: a bound record moves
+```
+
+The build contract is [document](kinds/document.json).
+
+Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
+
+### Copy elements
+
+Each passage of the public site's words is one marketing message record, settled by its own decision. Each passage is its own node, `copy-element/<element>`, with six states:
+
+- **Missing.** It has no record, and no question is asked.
+- **Held.** An agent's draft of its record waits for a person at the gate.
+- **Undecided.** Its decision is open or deferred.
+- **Decided.** A person chose the words, and the merge has not written the record.
+- **Withdrawn.** A person took the question off the table.
+- **Live.** Its record exists. Only a live element passes the copy gate.
+
+The drafter, code, files the decision with options. A model writes the options, and they reach the graph only through the drafter's schema and citation checks. A person merges the chosen words. The decision kind holds who decides, withdraws and reopens, and the element only hears those acts, as reactions code fires.
+
+Three rules come from the model check. A decided element is never drafted over: the gate names the merge, the step that writes the record (`AdviceWorks`). A withdrawn element is asked again only when a person names it, under a fresh decision. The build writes its record only when the copy gate still says what it said when the build started (`RecordTrue`).
+
+A copy element and a document rung do not overlap. When an element's record goes live or changes, the rungs that bind it hear `bound-record-changed`.
+
+The build contract is [copy-element](kinds/copy-element.json).
+
+Not built (owner F-master): the drafter as the one sender of a draft and a person as the one sender of a merge, because the code still lets anyone fire both; element events on the timeline, because the state is read back from the business folder on each call; and the door admitting a message record's write through the element.
+
+### Publications
+
+Each channel of a business has one node, `publication/<channel>`, with six states:
+
+- **Unpublished.** Nothing was asked yet.
+- **Requested.** A person asked to publish these exact bytes, and the public-commitment decision for them waits on a person.
+- **Deploying.** The publisher started the deploy of the decided bytes.
+- **Live.** The check read back from the host the decided bytes.
+- **Stale.** The page is live, and the records it was built from moved.
+- **Failed.** The check read back other bytes, or nothing.
+
+Only a person requests a publication or rolls one back, and an agent is refused, because each is a public commitment made under the business's name. The publisher, code, deploys only the decided bytes. Only the check that reads the host's bytes back says a deploy is live or failed. Two rules hold: nothing goes live without a person's decision for exactly those bytes (`LiveWasDecided`), and what the manifest calls live is what the host serves (`LiveIsServed`).
+
+```mermaid
+stateDiagram-v2
+  [*] --> unpublished
+  unpublished --> requested: a person asks (new bytes)
+  requested --> deploying: the publisher deploys (decision decided)
+  deploying --> live: the check reads back the decided bytes
+  deploying --> failed: the check reads back other bytes
+  live --> stale: code rebuilds from changed records
+  requested --> unpublished: code rebuilds (nothing was live), or the decision is refused
+  requested --> stale: code rebuilds (a version was live)
+  stale --> requested: a person asks again or rolls back
+  failed --> requested: a person asks again or rolls back
+  live --> requested: a person asks for new bytes or rolls back
+```
+
+The build contract is [publication](kinds/publication.json).
+
+Not built (owner F-master): a rule for two publishes of one channel at once, because both write the manifest and nothing serializes them; and a deploy host hook for a hosted run.
+
+### Model check: rungs, copy elements and publications
+
+Checked on TLC 1.8.0 on 2026-12-16. A step is one action of the model.
+
+| Config | Result |
+|---|---|
+| [Document.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/Document.cfg) (every guard on) | holds, 20 distinct states |
+| [DocumentNoLadder.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.cfg) (the live page with no ladder guard) | `LadderHolds` breaks in 1 step: the live page is drafted while the reading copy is missing |
+| [CopyFixed.cfg](models/copy/CopyFixed.cfg) (the gate and the build as designed) | holds, 4,004 distinct states |
+| [Copy.cfg](models/copy/Copy.cfg) (the gate and the build before the fix) | `AdviceWorks` breaks in 2 steps: a person decides an element's words, and the gate names a draft that cannot move it |
+| [CopyRecord.cfg](models/copy/CopyRecord.cfg) (`RecordTrue` alone, before the fix) | `RecordTrue` breaks in 4 steps: the one-shot choice is taken back while the pages build, and the record says one-shot |
+| [Publish.cfg](models/publish/Publish.cfg) (with the read-back check) | holds, 44 distinct states |
+| [PublishNoVerify.cfg](models/publish/PublishNoVerify.cfg) (live when the deploy returns) | `LiveIsServed` breaks in 4 steps: a person asks and decides, the deploy starts, and the manifest says live with nothing read back from the host |
+
+[DocumentNoLadder.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.tla) is [Document.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/Document.tla) with the ladder guard taken off and nothing else changed.
+
+## Runtime view: the site's words go from a draft to a build
+
+Trigger: the site map plans the tagline, and no tagline record exists. The copy gate names a draft.
+
+```mermaid
+sequenceDiagram
+  box Naive (laptop)
+    participant D as drafter
+    participant M as model
+    participant G as copy gate
+    participant B as publish build
+  end
+  box Graph
+    participant E as copy-element/tagline
+  end
+  box Outside
+    participant P as person
+  end
+  G->>D: tagline is missing: draft it
+  D->>M: drafting prompt with the records the words may cite
+  M-->>D: three options
+  Note over D: schema and citation checks pass
+  D->>E: draft (decision copy-tagline filed)
+  Note over E: missing to undecided
+  P->>E: decide copy-tagline (on the decision's door, heard as decided)
+  Note over E: undecided to decided
+  P->>E: merge the chosen words
+  Note over E: decided to live
+  B->>G: stage 0, the gate
+  G-->>B: passes, per element
+  B->>G: stage 5, the gate again
+  G-->>B: same mode, same unapproved elements
+  Note over B: the build record is written
+  alt the gate names a draft for a decided element (Copy.cfg)
+    G->>D: tagline is missing: draft it
+    Note over E: stays decided, and the draft cannot move it
+  end
+  alt the build writes what stage 0 saw (CopyRecord.cfg)
+    P->>G: take the one-shot choice back while the pages build
+    B->>B: stage 5 writes a one-shot record
+    Note over B: the record says one-shot after the person said no
+  end
+```
+
+End state: `copy-element/tagline` is live, and the build record says what the gate said when it was written.
+
+Failure paths. [Copy.cfg](models/copy/Copy.cfg) breaks `AdviceWorks`: the element is decided and the gate names a draft that cannot move it. The design refuses that path, because a decided element has no draft move and the gate names the merge instead. [CopyRecord.cfg](models/copy/CopyRecord.cfg) breaks `RecordTrue`: the person takes the one-shot choice back while the pages build, and stage 5 writes what stage 0 saw. The design refuses that path, because stage 5 runs the gate again and refuses the build when the gate changed.
+
+## Runtime view: the site goes from records to a live page
+
+Trigger: every passage of the site copy is live. A person asks for the website to be published.
+
+```mermaid
+sequenceDiagram
+  box Naive (laptop)
+    participant R as renderer
+    participant X as publisher
+    participant V as read-back check
+  end
+  box Graph
+    participant RC as document/site-copy#reading-copy
+    participant LV as document/site-copy#live
+    participant PB as publication/website
+  end
+  box Outside
+    participant P as person
+    participant H as host
+  end
+  R->>RC: draft from the message records
+  Note over RC: missing to drafted
+  P->>RC: approve
+  Note over RC: drafted to approved
+  R->>LV: draft (the rung below is approved)
+  Note over LV: missing to drafted
+  P->>LV: approve
+  Note over LV: drafted to approved
+  P->>PB: request these bytes
+  Note over PB: unpublished to requested
+  P->>PB: decide the public-commitment decision
+  X->>H: deploy the decided bytes
+  Note over PB: requested to deploying
+  X->>V: read back
+  V->>H: what do you serve?
+  H-->>V: the decided bytes
+  V->>PB: verified
+  Note over PB: deploying to live
+  P->>LV: publish (decision decided)
+  Note over LV: approved to published
+  alt no ladder guard (DocumentNoLadder.cfg)
+    R->>LV: draft while the reading copy is missing
+    Note over LV: drafted on a rung nobody approved
+  end
+  alt live when the deploy returns (PublishNoVerify.cfg)
+    H-->>X: deploy accepted, and the host serves nothing new
+    X->>PB: live, with nothing read back
+    Note over PB: live while the host does not serve the decided bytes
+  end
+```
+
+End state: `publication/website` is live, the host serves the decided bytes, and `document/site-copy#live` is published.
+
+Failure paths. [DocumentNoLadder.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.cfg) breaks `LadderHolds`: the live page is drafted while the reading copy is missing. The design refuses that path, because the draft's ladder guard fails until the rung below is approved, for a person too. [PublishNoVerify.cfg](models/publish/PublishNoVerify.cfg) breaks `LiveIsServed`: the deploy returns, nothing reads the host back, and the manifest says live while the host does not serve the decided bytes. The design refuses that path, because only the read-back check moves a publication to live, and only when the host serves the decided bytes.
+
+## AI publication controls
+
+Each business decides how much of what it publishes an agent may write, and code counts it exactly (EE-400).
+The controls run only on a `publication`. Internal documents, working copies and disclosures to one party have no limit.
+
+### The AI share
+
+The AI share of a publication is derived from the timeline for exactly the bytes a person asks to publish. It is never stored. The decision record cites the bytes' sha256 and the policy version, so the share can be recomputed.
+Each character of the visible text gets one origin from the entry that wrote it (the three entry classes, [B12](../B12-authority-and-threat-model/README.md) section 3.1):
+
+1. **Agent.** Text a draft wrote. Accepting a draft never changes who wrote it: acceptance is review, not writing.
+2. **Person.** Text a person typed in an act from the business's own client.
+3. **Outside.** Text a person pasted or uploaded, text in an act a harness relayed (origin grade relayed, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)), and text in an observation. The door cannot see who wrote it (EE-401).
+4. **Template.** Text the document's template adds, a label included. Outside the share.
+
+When a person edits a field, the words kept keep their author, and the words inserted take the act's origin. The diff runs by word, so a rewritten sentence leaves no scattered letters attributed to the agent, and a run of four or more words that a person moves keeps its author. A character is a Unicode grapheme cluster of the visible text after NFC normalization, so an accented letter or an emoji counts once. The share is agent characters over agent, person and outside characters.
+
+### The policy
+
+The publication policy (`publication-policy.schema.json`, EE-025) is the control. Each channel rule may carry four fields:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `ai.cap` | the most agent characters one publication on this channel may carry; a request above it is refused | none |
+| `ai.second_above` | above this many agent characters, the public-commitment decision needs two distinct persons from the rule's approvers | none |
+| `ai.label` | `none`, `document` (one line naming the AI share) or `passage` (each agent passage marked); the label is template text inside the decided bytes | `none` |
+| `ai.detector` | the outside service or local model that scores outside text, with its clearance ([B12](../B12-authority-and-threat-model/README.md) section 9) | absent |
+
+A new business has no AI fields, so no cap, and the AI share still shows on every publish card.
+Only a person changes the policy, by an act.
+
+### Rules
+
+- **Code enforces at publish.** The share is checked at the `request` and again at the `deploy`. A deploy whose policy or bytes changed since the request goes back to requested for a new decision. As in the copy gate (`RecordTrue`): check twice.
+- **The detector never decides.** It scores only outside text, as a judge step through the model port ([D3](../D3-models-and-ai/README.md)). Its score is on the publish card and in the trace, and no guard reads it, so no policy can route on it.
+- **Approvers are a set.** The same person deciding twice counts once.
+- **A person's voice needs that person (EE-401).** When a channel rule's `role` names a person and an agent wrote any of the text, that person is one of the deciders. AI never speaks for a human.
+
+### Model check
+
+[AiShare.tla](models/ai-share/AiShare.tla), checked on TLC 1.7.4 with two persons, up to two agent characters and three versions of the bytes and of the policy.
+
+| Config | Result |
+|---|---|
+| [AiShare.cfg](models/ai-share/AiShare.cfg) | holds, 16,640 distinct states |
+| [AiShareNoRecount.cfg](models/ai-share/AiShareNoRecount.cfg) (no drop when the bytes change) | holds, 33,656 distinct states: the deploy recheck alone guards both rules, and dropping a request on new bytes is `LiveWasDecided`'s job |
+| [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg) (no deploy recheck) | `EnoughApprovers` breaks in 5 steps |
+| [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg) (no deploy recheck) | `LiveWithinCap` breaks in 6 steps |
+| [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) (approvals counted as a number) | `EnoughApprovers` breaks in 6 steps |
+| [AiShareChart.cfg](models/ai-share/AiShareChart.cfg) (one byte and policy version) | holds, 496 states; draws the chart below |
+
+`LiveWithinCap`: nothing live has more agent characters than the cap in force when it deployed. `EnoughApprovers`: above the second-approver line, two distinct persons decided the live bytes.
+
+```mermaid
+stateDiagram-v2
+  s0: Unpublished
+  s1: Requested, waiting on approvers
+  s2: Decided, deploying
+  s3: Live
+  s4: Live, records moved
+  [*] --> s0
+  s0 --> s1: a person asks to publish these bytes [within the cap]
+  s1 --> s0: an agent's draft is accepted into a bound record
+  s1 --> s2: a person decides the public-commitment decision
+  s2 --> s0: an agent's draft is accepted into a bound record
+  s2 --> s3: the publisher deploys and reads back
+  s2 --> s1: the policy or bytes changed since the request, decide again
+  s3 --> s1: a person asks to publish these bytes [within the cap]
+  s1 --> s4: an agent's draft is accepted into a bound record
+  s2 --> s4: an agent's draft is accepted into a bound record
+  s4 --> s1: a person asks to publish these bytes [within the cap]
+```
+
+### Runtime view: a blog post an agent mostly wrote
+
+Trigger: the marketing agent drafts a 3,000-character post for the blog channel. The blog rule says `ai.cap` 2,500, `ai.second_above` 1,500, `ai.label` `document`, and a detector cleared for the public audience. People: the founder and a co-founder.
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder
+    participant C as Co-founder
+    participant X as Detector service
+    participant H as Host
+  end
+  box Naive platform
+    participant D as Door
+    participant S as AI share (code)
+  end
+  box Graph
+    participant P as publication/blog
+    participant Q as decision publications.blog-stamp
+  end
+  Note over D: the agent's draft enters as a draft entry, 3,000 agent characters
+  F->>D: act: rewrites 600 characters, pastes a 300-character quote
+  F->>P: request these bytes
+  P->>S: AI share of the sha256 under policy v4
+  S-->>P: agent 2,400, person 600, outside 300, share 0.73
+  S->>X: the 300 outside characters only
+  X-->>S: score 0.8, shown and never read by a guard
+  Note over P: within the cap and above 1,500, so two approvers. unpublished to requested
+  F->>Q: decide
+  C->>Q: decide
+  Note over Q: two distinct persons, decided
+  P->>P: deploy recheck: same bytes, policy v4, two deciders
+  Note over P: requested to deploying
+  P->>H: deploy the decided bytes with the label line
+  H-->>P: read back the decided bytes
+  Note over P: deploying to live
+  alt no deploy recheck (AiShareNoRecheckCap.cfg)
+    F->>D: signs policy v5 with ai.cap 2,000 while deploying
+    Note over P: deploying to live with 2,400 agent characters, over the cap
+  end
+  alt approvals counted as a number (AiShareSamePerson.cfg)
+    F->>Q: decide again
+    Note over P: the same person counts as two approvers
+  end
+```
+
+End state: `publication/blog` is live. The decision cites the sha256 and policy v4. The trace holds two `publication.ai-share` spans, one per check. The label line was in the decided bytes.
+
+Failure paths. [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg) breaks `LiveWithinCap`: the founder signs a cap of 2,000 while the post deploys, and the post goes live over it. The design refuses that path, because the deploy recheck finds policy v5, sends the publication back to requested, and the new request is refused as over the cap. [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg) breaks `EnoughApprovers` the same way with a second-approver line. [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) breaks `EnoughApprovers` when one person decides twice. The design refuses that path, because the deciders are a set.
+
+### The EU labelling rule
+
+Article 50(4) of Regulation (EU) 2024/1689 makes a deployer disclose AI-generated text published to inform the public on matters of public interest, except where the text "has undergone a process of human review or editorial control" and a natural or legal person holds editorial responsibility. Deep fakes are disclosed in every case. Article 50(2) puts machine-readable marking on the provider of the generating model. Every publication here has a person's decision on its exact bytes and a business holding editorial responsibility, so a text label is the business's choice, and `ai.label` may use the Commission's EU icon. Images, audio and video are out of scope: if a publication ever carries agent-generated media, code must label a deep fake, not the policy.
+
+### Requests and what is built
+
+Requests filed by this section: AP1 to the Decisions view ([B6](../B6-decisions/README.md), a decision decided by N distinct persons) and AP2 to the web app view ([D10](../D10-the-web-app/README.md), each inserted run carries its input origin, typed, pasted or uploaded).
+
+The AI policy fields, the AI share, the request guard, the deploy recheck, the publish card's share line and the detector step are not built.
+The publication policy has no node kind, so which version is in force and which is superseded is not built as a statechart; until it is, a policy version is the latest person's act on the record.
+
+## Design tools
+
+The outside design tools a document can be exported to or edited in are in [D8](../D8-outside-design-tools/README.md).
+

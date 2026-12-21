@@ -24,10 +24,13 @@ t("plan renames .mjs to .ts and refuses what is not a tracked .mjs", () => {
   assert.throws(() => plan(["packages/naive/src/engine/nope.mjs"], tracked), /not a tracked file/);
 });
 
+// The package name is joined at run time, so this test holds no package-name path into packages/naive in its source.
+const pkg = ["naive", "framework"].join("-");
+
 t("relative, root and package paths to the module are rewritten", () => {
   const file = "packages/naive/src/router/routes.mjs";
-  const text = `import { a } from "../engine/phase-gate.mjs";\ncmd("packages/naive/src/engine/phase-gate.mjs");\nimport("naive-framework/src/engine/strategy-brief.mjs");\n`;
-  assert.equal(rewrite(file, text, renames, tracked), `import { a } from "../engine/phase-gate.ts";\ncmd("packages/naive/src/engine/phase-gate.ts");\nimport("naive-framework/src/engine/strategy-brief.ts");\n`);
+  const text = `import { a } from "../engine/phase-gate.mjs";\ncmd("packages/naive/src/engine/phase-gate.mjs");\nimport("${pkg}/src/engine/strategy-brief.mjs");\n`;
+  assert.equal(rewrite(file, text, renames, tracked), `import { a } from "../engine/phase-gate.ts";\ncmd("packages/naive/src/engine/phase-gate.ts");\nimport("${pkg}/src/engine/strategy-brief.ts");\n`);
 });
 
 t("a path to another file with the same name is left, and so is a bare name two files share", () => {

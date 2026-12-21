@@ -5,6 +5,7 @@ import { e1_4_2 } from "../pcf/p1-4-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e1_4_2, {
+  title: "Maintain business models",
   activities: {
     "1.4.2.1": activity({
       title: "Establish business model maintenance parameters",

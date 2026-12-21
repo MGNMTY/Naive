@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e11_4_2, {
+  title: "Perform continuous business operations planning",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "risk-and-compliance/11-4-2-perform-continuous-business-operations-planning", "plan-the-notices", "test")],
   triggers: [{ kind: "request" }],

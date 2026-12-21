@@ -1,0 +1,14 @@
+{
+  "view": "daedalus/architecture-standard",
+  "standards": [
+    "arc42",
+    "eia-649",
+    "iec-60300-1",
+    "iso-9001",
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "mda",
+    "sysml-v2"
+  ]
+}

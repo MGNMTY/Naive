@@ -1,0 +1,10 @@
+{
+  "view": "C5-channels-activities-conversations-identity-and-con",
+  "standards": [
+    "arc42",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "prov-o",
+    "tla-plus"
+  ]
+}

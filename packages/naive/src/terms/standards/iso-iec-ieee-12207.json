@@ -11,10 +11,7 @@
   "uses": "The software life cycle processes, parallel to 15288's system processes. The Operators view maps our operator onto its operation process, beside 15288.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "B14-operators"
-    ]
+    "record_types": []
   },
   "gaps": [
     "Its processes overlap 15288's; each overlapping element needs one home in Daedalus."

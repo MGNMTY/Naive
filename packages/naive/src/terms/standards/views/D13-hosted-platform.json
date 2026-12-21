@@ -1,0 +1,11 @@
+{
+  "view": "D13-hosted-platform",
+  "standards": [
+    "cloudevents",
+    "iso-iec-9075-2",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "prov-o",
+    "rfc-9162"
+  ]
+}

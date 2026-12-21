@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "eb8461b81c0238aa",
+  "owner": "F-master",
+  "text": "2. **`scaffold` CLI entry point (not built):** generate module folders, `module.json` manifests and README stubs directly from a view's partition declaration."
+}

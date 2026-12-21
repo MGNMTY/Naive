@@ -1,0 +1,6 @@
+{
+  "subject": "loop/LoopNoJournal.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

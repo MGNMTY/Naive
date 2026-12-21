@@ -5,6 +5,7 @@ import { e3_2_1 } from "../pcf/p3-2-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_2_1, {
+  title: "Define offering and customer value proposition",
   activities: {
     "3.2.1.1": activity({
       title: "Define offering and positioning",

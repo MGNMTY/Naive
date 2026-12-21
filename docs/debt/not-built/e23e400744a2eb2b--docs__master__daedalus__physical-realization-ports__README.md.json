@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "e23e400744a2eb2b",
+  "owner": "F-master",
+  "text": "| Encoded as schema | partial (seven standard catalog records exist in `packages/naive/src/terms/standards/` with `checked: null`; the eight driven-port contracts and vendor registry schema are not built) |"
+}

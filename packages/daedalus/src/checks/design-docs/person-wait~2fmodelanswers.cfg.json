@@ -1,0 +1,6 @@
+{
+  "subject": "person-wait/modelanswers.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

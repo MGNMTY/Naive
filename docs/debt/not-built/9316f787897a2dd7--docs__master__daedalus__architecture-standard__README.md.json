@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/architecture-standard/README.md",
+  "anchor": "9316f787897a2dd7",
+  "owner": "F-master",
+  "text": "| 4 | answered | Two places claim to be authoritative for one configuration item: forbidden by [EIA-649](ref:eia-649) and modeled in [ViewState.tla](./model/ViewState.tla); automated detection is open work (not built) |"
+}

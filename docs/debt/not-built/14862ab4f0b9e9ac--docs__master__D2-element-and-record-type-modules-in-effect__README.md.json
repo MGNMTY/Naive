@@ -1,6 +1,6 @@
 {
   "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
   "anchor": "14862ab4f0b9e9ac",
-  "owner": "V1",
+  "owner": "F-master",
   "text": "| 11 | open | retiring an element on the machine is not built: its running state (started, operating, retired) stays in `engine/element-state.ts`, listed as `graph:element` in graph-coverage.json |"
 }

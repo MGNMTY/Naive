@@ -1,0 +1,6 @@
+{
+  "subject": "meetings/SendStale.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

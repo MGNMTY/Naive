@@ -61,7 +61,7 @@ export const programProblems = (programs: readonly Program[], elements: readonly
     const e = byId.get(p.id);
     const outs = e ? settled(e.outputs) : undefined, ins = e ? settled(e.inputs) : undefined;
     if (outs && ins) {
-      const allowed = new Set([...outs, ...ins].map((x) => x.record_type));
+      const allowed = new Set([...outs, ...ins].map((x) => x.record.id));
       for (const t of typesOf(p)) if (!allowed.has(t)) problems.push(`${p.id}: reads or writes ${t}, which its element's inputs and outputs do not name (B2)`);
     }
   }

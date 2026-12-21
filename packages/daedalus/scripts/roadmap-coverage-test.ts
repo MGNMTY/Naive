@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 import { BASELINE, EMPTY, coverage, grown, lowered, readCoverage, type Coverage } from "./roadmap-coverage.ts";
 import { BASELINES } from "./preflight-baselines.ts";
 import type { Item } from "./roadmap-state.ts";
-import { runPromise } from "../../../packages/naive/src/core/effect/run.ts";
-import { NodeFs } from "../../../packages/naive/src/core/effect/fs.ts";
+import { runPromise } from "../../effect-core/src/run.ts";
+import { NodeFs } from "../../effect-core/src/fs.ts";
 import { Effect } from "effect";
 
 const root = new URL("../../..", import.meta.url).pathname;

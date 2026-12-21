@@ -5,6 +5,7 @@ import { e12_1_2 } from "../pcf/p12-1-2.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e12_1_2, {
+  title: "Plan, build, and manage analyst relations",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["external-relationships/12.1.1"] },
