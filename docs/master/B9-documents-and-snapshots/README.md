@@ -66,6 +66,10 @@ A working copy is an editable rendered document kept inside the box for design w
 2. A proposal outlives its working copy as its own decision until the owner answers or the proposer withdraws it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)). A discarded working copy is abandoned. A revoked wording permission keeps existing edits marked and refuses new ones.
 3. When a bound record changes under a passage the person edited, the working copy shows the drift and offers an update. It never rewrites an edited passage on its own.
 
+### 4.5 Renderings, document kinds, issuance and exports
+
+A rendering presents records and adds no facts; its three kinds are the document kind, the view kind and the message kind. A document kind has 19 parts and one of three issuances (living, periodic, event-triggered). Three exports leave the box (document, data, archive), each a snapshot. The definitions and their conditions table (DK-1 to DK-9) are in [document-kinds.md](document-kinds.md).
+
 ## 5. White box
 
 | Aspect | How it is met (platform-independent) |
@@ -155,6 +159,7 @@ Cross-view rung model: [Document.cfg](../C5-channels-activities-conversations-id
 - **Working copy versus snapshot (2026-12-15 13:45Z):** editable in-box design copy is a working copy; snapshot means only the frozen copy leaving the box ([B4](../B4-output-types-and-derivation/README.md) rule 2).
 - **Master documents compile master records (2026-12-15):** each master document renders its process group's master record; key documents are Compiled outputs and may be declared by a function or by the view owning a bound node kind (EE-380).
 - **AI publication controls (EE-400, EE-401, 2026-12-17):** AI share is computed from timeline entry classes, enforced at request and deploy recheck, with distinct-person approver sets.
+- **Renderings, document kind parts, issuance and exports (2026-12-15 07:07Z to 07:41Z, Torian):** defined in [document-kinds.md](document-kinds.md). The box lives only on the Naive platform, so every export is a snapshot (card, 07:33Z).
 - **Platform-independent separation:** React/Next.js rendering and outside design tools (Google Slides, PPTX, Canva, Gamma, Figma) belong in binding views ([D8](../D8-outside-design-tools/README.md)).
 - **Proposed EE: Promote the publication policy to a first-class node kind.** Give policy versions a statechart (`in-force` to `superseded`) so deploy rechecks pin policy version ids cleanly.
 - **Proposed EE: Serialize concurrent publishes per channel.** Add a channel publish lock so two publishes to one channel cannot race on the publications manifest.
@@ -190,6 +195,7 @@ All tracked unbuilt items belong to owner F-master:
 ## Folded out of this view
 
 - [working-copies-and-design.md](working-copies-and-design.md): full prose for two kinds of document, working copies and permissions, document rungs, copy elements, publications, design tools, waits and endings, interfaces, and design.
+- [document-kinds.md](document-kinds.md): renderings, the 19 parts of a document kind, issuance, exports and the conditions table, folded in on 2026-12-21 from the 2026-12-15 outputs draft (sections 4, 5 and 7).
 - [runtime-and-controls.md](runtime-and-controls.md): the four Mermaid sequence diagrams and walkthroughs, AI publication controls, AI-share model check, and EU labelling rules.
 
 - Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-400, EE-401): AI publication controls added as their own section.
