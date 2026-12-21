@@ -13,6 +13,7 @@ import Naive.Generated.GraphCases
 import Naive.Generated.GraphTables
 import Naive.Generated.SubphaseCases
 import Naive.Generated.Ontology
+import Naive.Generated.RecordPlacementCases
 import Naive.Graph.Cache
 import Naive.Graph.Causes
 import Naive.Graph.Machine

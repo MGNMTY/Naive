@@ -18,6 +18,6 @@ Not modelled: snapshots that let old upcasters retire, a version that splits one
 
 ## Where the code holds each action today
 
-- Each line names the version it was written under: [`version` on a `Stamp` in timeline.ts](../../../../../packages/naive/src/platform/graph/timeline.ts#L40-L51). It is a hash of the Naive platform code, not an event version per event type. The event version per event type is built (PR #1150): [`upcasters.ts`](../../../../../packages/naive/src/platform/graph/upcasters.ts) stamps `event_version` in the event payload on write, reads legacy lines without one as v1, and reads old lines through pure `v -> v + 1` upcasters without rewriting them. Wiring these into `appendJournal` and the production reads is not built (`b1-wire-timeline-versions`).
+- Each line names the version it was written under: [`version` on a `Stamp` in timeline.ts](../../../../../packages/naive/src/platform/graph/timeline.ts#L40-L51). Per-event-type versions, pure `v -> v + 1` upcasters and signed snapshots on explicit pin moves are built and wired (PRs #1150, #1180, EE-391, EE-482): [`upcasters.ts`](../../../../../packages/naive/src/platform/graph/upcasters.ts) and [`timeline-versions.ts`](../../../../../packages/naive/src/platform/graph/timeline-versions.ts) stamp `event_version` in `appendJournal`, route `timelineOf` through `readUpcastedTimeline`, and wire `naive box pin move`.
 
 Run with `node packages/daedalus/scripts/tla.ts docs/master/B1-levels-0-to-6/models/box-upcasters <cfg>`.

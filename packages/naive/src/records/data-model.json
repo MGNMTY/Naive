@@ -7761,6 +7761,10 @@
       "reason": "The files over their context budget (AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB) with their sizes in bytes, a list that may only shrink, read by packages/daedalus/src/checks/check-context-budgets.ts (EE-416); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/checks/gap-table-pages/*.json",
+      "reason": "The pages under master design views that have neither a gap table of their own nor a covering line yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-485); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/checks/gap-table/*.json",
       "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },
@@ -7939,6 +7943,10 @@
     {
       "path": "packages/naive/src/engine/generators/gaps.json",
       "reason": "EE-099: the record types still without a record generator, read by check-data-model.ts; a ratchet list, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/record-placement.json",
+      "reason": "T8: the record types whose declared owner is not yet proved from declared writers, read by check-record-placement.ts; a ratchet list, not a record"
     },
     {
       "path": "packages/naive/src/checks/programs.json",
