@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | partly: reasoning loop, model port, tools through the router, run events, person waits (measured 2026-12-14) |
 | Sources | 5 1. Goal; 5 2. Where the harness sits; 5 3. Built since 12-07; 5 4. Built from `effect/ai`, not by hand; 5 5. The session statechart (rechecked); 5 7. Runtime view: a founder in the web app asks for the quarterly investor pack |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; expanded to 13 sections 2026-12-19 |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
 **Binds:** [D3](../D3-models-and-ai/README.md) (models and AI), A1 (mechanisms outside the box), [B1](../B1-levels-0-to-6/README.md) (the router is the Naive platform's), [B11](../B11-outcomes-and-cost-metering/README.md) (cost metering), [B12](../B12-authority-and-threat-model/README.md) (audience clearance and holds), [B15](../B15-programs/README.md) (person waits and send holds), [C4](../C4-meetings-and-scheduling/README.md) (meeting pack approval flow).
 
@@ -259,6 +259,18 @@ All 7 on-disk [TLA+](ref:tla-plus) configs referenced by this view were verified
 - **Cost predictability:** Pre-call budget checks stop before overspending, every call is metered in [B11](../B11-outcomes-and-cost-metering/README.md), and stage 2 ships only when `cheaper-verified-outcomes` beats general harnesses.
 - **Least privilege:** Read-only `McpClient` tools and door clearance filtering guarantee that model providers and outside MCP servers never see C4 or above-clearance fields.
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D6-C1 | Compaction keeps unread steering messages pinned so no unread steering is lost. | model invariant | `headless-harness/model/Session.cfg` (`NoSteeringLost`) |
+| D6-C2 | Cancelling a session drains any in-flight router write answer before the session ends so every tool outcome is known. | model invariant | `headless-harness/model/Session.cfg` (`EveryToolOutcomeKnown`) |
+| D6-C3 | A session is started only by a person's act or a digital worker's task attempt, and a session never opens another session (chain depth 1). | code predicate | none: pending implementation (D1 Bounds) |
+| D6-C4 | Every model call checks the session's budget (from its run or calling role) before running and meters cost in B11. | code predicate | none: pending implementation (see Open work) |
+| D6-C5 | Outside `McpClient` tools are read-only; any outside tool that acts goes through the door's send hold, and door replies are filtered by the lower of person and harness clearance (EE-342). | code predicate | none: pending implementation (see Open work) |
+| D6-C6 | Every AG-UI input carries a client message id and every write tool call carries a request id used as the act id so retries return the stored reply. | code predicate | none: pending implementation (see Open work) |
+| D6-C7 | Stage 2 of our harness ships only when `cheaper-verified-outcomes` (EE-307) beats general harnesses by Torian's threshold. | person's act | none: open decision (stage 2 line) |
+
 ## Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): Architecture description viewpoint, stakeholders, and concerns.
@@ -301,3 +313,12 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 3. **Restore `Session.tla` under this view's models folder:** Re-add the verified `Session.tla` (`Session.cfg`, `SessionLose.cfg`, `SessionNoDrain.cfg`) removed in commit `df7e50fb` so TLC checks `NoSteeringLost` and `EveryToolOutcomeKnown` on every build.
 4. **Runway route for stage 1 investor pack flow:** Build the runway router route referenced in the stage 1 quarterly investor pack runtime view.
 5. **Stage 2 `cheaper-verified-outcomes` eval harness:** Implement the eval comparison harness once Torian sets the stage 2 threshold and business-workflow eval sets.
+
+## Folded out of this view
+- 2026-12-15 gap rules (R6, R8, R10) and local fix: `McpClient` calls bypass the door, so outside tools are read-only and an acting tool goes through the send hold (part 8). Added the session's start, budget and duplicate rules (part 8), and the hosted-session runtime view, moved from the 12-07 harness design with the sandbox and sub-agent sessions left out (part 9).
+- 2026-12-15 review: part 3 "Built since 12-07" was dropped, because it is a dated measurement, not design. Step 8 (EE-361) put the release stages in part 3.
+- 2026-12-15 review: part 6 (the object-first web app) moved to [D10](../D10-the-web-app/README.md) part 1 word for word, because D10 is the web app's view and the two copies would drift.
+- The diagrams split the router and graph machine (the Naive platform) from the venture's records and timeline (B1, confirmed 04:18Z).
+- 6.1 (the object-first web app) is a design decision, so it comes back from the plans file word for word, with the 12-14 04:32Z (new app in the monorepo) and 03:30Z (Next.js and shadcn, Atom underneath) decisions. The release stages are part 3.
+- "Built since 12-07" kept as implementation evidence (measured 12-14).
+- Section and amendment numbers replaced by view links.
