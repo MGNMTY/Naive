@@ -131,11 +131,20 @@ const writeCounter = Effect.fnUntraced(function* (dir: string, counter: CounterF
  * Stamps the version of each event an append writes, with the encoding `encodeVersionedEvent` in
  * platform/graph/upcasters.ts uses (`event_version` inside the payload), so every new timeline event carries the
  * version it was written at (EE-391). It lives in core because core does not import platform.
- * Not built: the events are returned as the caller gave them, with no version.
+ * An event that already names a positive integer `event_version` keeps it; otherwise it is stamped v1.
  */
 export function stampEventVersions(events: readonly TimelineEventIn[]): readonly TimelineEventIn[] {
-  // not built
-  return events;
+  return events.map((ev) => {
+    const p = ev.payload;
+    const rec = typeof p === "object" && p !== null && !Array.isArray(p) ? (p as Record<string, unknown>) : null;
+    const raw = rec?.["event_version"];
+    const version = typeof raw === "number" && Number.isInteger(raw) && raw >= 1 ? raw : 1;
+    return {
+      node: ev.node,
+      kind: ev.kind,
+      payload: rec ? { ...rec, event_version: version } : { value: p, event_version: version },
+    };
+  });
 }
 
 const refusal = (ref: JournalRef): Refused => {
