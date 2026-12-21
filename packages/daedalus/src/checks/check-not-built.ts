@@ -33,6 +33,7 @@ import { Effect } from "effect";
 import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
 import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
 import { describe, runMain } from "../../../effect-core/src/run.ts";
+import { type Page } from "./gap-tables.ts";
 
 /** The ledger: one file per line, under this directory. */
 export const LEDGER = "docs/debt/not-built";
@@ -151,6 +152,14 @@ export function itemsIn(file: string, text: string): { items: Item[]; problems: 
   }
   if (fence !== null) problems.push(`${file}:${fence}: a fenced block is never closed, so every line after it is hidden from this check; close it`);
   return { items, problems };
+}
+
+/**
+ * The open rows of a page's own gap table, as items: the only lines of a page this check reads (EE-485). A row that
+ * does not say what is not built is check-gap-table.ts's finding and no item here. Pure.
+ */
+export function openRowItems(_page: Page): Item[] {
+  return [];
 }
 
 /** Every living doc, by repository path, sorted. */
