@@ -554,6 +554,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const program = Effect.gen(function* () {
+    // --catch-up <number> [--repo <owner/name>] runs only the catch-up gate (EE-485, catch-up.ts): every open pull request
+    // whose topic overlaps this one's is answered under the body's heading Caught up. The workflow runs it on every
+    // push and body edit of a pull request, and not in a merge group, which has no body.
+    const catchUp = arg("--catch-up");
+    if (catchUp !== undefined) {
+      const pr = Number(catchUp);
+      if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `--catch-up is a pull request number: got "${catchUp}"` });
+      const { catchUpGate, linesOf, repoAt, verdictLines } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const r = yield* catchUpGate(root, yield* repoAt(root, arg("--repo")), pr);
+      for (const line of [...linesOf(r.list), ...verdictLines(r.verdict)]) console.log(line);
+      if (r.verdict.failing.length > 0) process.exitCode = 1;
+      return;
+    }
     const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
     if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r)) console.log(line);
