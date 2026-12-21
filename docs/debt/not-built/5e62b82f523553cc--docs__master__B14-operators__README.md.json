@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B14-operators/README.md",
-  "anchor": "5e62b82f523553cc",
-  "owner": "F-master",
-  "text": "7. [A worker's run while its mail connection fails](capability-need.md#7-runtime-view-a-workers-run-while-its-mail-connection-fails), decided in EE-487 and not built here (bug paths: `tl-snapshot.cfg`, `tl-narrow.cfg`, `tl-degraded-open.cfg`, `tl-degraded-locks.cfg`, `tl-nolock.cfg` and `tl-silent.cfg` each break)."
-}

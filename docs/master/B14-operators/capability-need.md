@@ -2,13 +2,13 @@
 
 Up: [B14 Operators](README.md)
 
-State: decided by [EE-487](../../decisions/EE-487.json), which carries the answers to the nine questions this page asked ([the answers](#11-the-nine-questions-answered)). Nothing on this page is built yet. It answers the roadmap item "An element's need for an outside capability is computed, and unmet shows as locked" (`element-capability-need`).
+State: decided by [EE-487](../../decisions/EE-487.json), which carries the answers to the nine questions this page asked ([the answers](#11-the-nine-questions-answered)). The three states and the lock are built in [`tool-lock.ts`](../../../packages/naive/src/engine/tool-lock.ts); what is left is in [open builds](#10-open-builds-in-order). It answers the roadmap item "An element's need for an outside capability is computed, and unmet shows as locked" (`element-capability-need`).
 
-This page adds no stored fact. It adds one computed answer: whether an element's mechanism role reaches a usable connection for every tool it requires, and if not, which tool and why.
+This page stores no fact. It computes one answer: whether an element's mechanism role reaches a usable connection for every tool it requires, and if not, which tool and why.
 
 ## 1. The defect it closes
 
-A role says which tools it cannot work without. A business says which of its connections the role may use. A connection says whether it is connected. All three are built. Nothing joins them to an element, so a program whose role has no usable tool is still due and is started, and it fails at the step that calls out. [`check-connections.ts`](../../../packages/naive/src/checks/check-connections.ts) reports the gap, and EE-311 says it does so "as a report and never a failure".
+A role says which tools it cannot work without. A business says which of its connections the role may use. A connection says whether it is connected. All three are built. Before this lock nothing joined them to an element, so a program whose role had no usable tool was started, and it failed at the step that calls out. [`check-connections.ts`](../../../packages/naive/src/checks/check-connections.ts) reports the gap, and EE-311 says it does so "as a report and never a failure".
 
 Measured on this base on 2026-12-21:
 
@@ -44,13 +44,13 @@ Built (each checked against this base; file and line):
 | Its readers | the agent brief ([brief.ts](../../../packages/naive/src/engine/agents/brief.ts), lines 151 to 156); `toolGapsIn` in check-connections.ts (line 209), a report; `policyFor` in [runtime-policy.ts](../../../packages/naive/src/engine/runtime-policy.ts), which names only connected, configured connections |
 | A lock every caller already reads | `prerequisitesOf` in [prerequisites.ts](../../../packages/naive/src/engine/prerequisites.ts) (EE-217), read by `due.ts`, the loop (line 162 of [loop.ts](../../../packages/naive/src/engine/loop.ts)), `naive agent run` and the router ([gate-hooks.ts](../../../packages/naive/src/router/gate-hooks.ts), line 51) |
 
-The head comment of kinds/connection.ts (lines 22 to 24) still lists it as not built, and that comment is stale.
+The head comment of kinds/connection.ts listed it as not built, and that is corrected.
 
-Missing (searched on this base, none found):
+Missing before the lock was built (items 1 to 3 are now built, and 4 to 7 are not):
 
-1. Three states. `toolFills` counts only `connected` as filled, and [anatomy/business.ts](../../../packages/naive/src/engine/anatomy/business.ts) line 154 folds `failing` into `declared`, so nothing tells bound from degraded.
-2. A function from an element to its tool state. Nothing reads an element's mechanism to find its role's tools.
-3. The lock. No caller refuses or blocks work on a tool gap.
+1. Three states (built: `toolStandings`). `toolFills` counts only `connected` as filled, and [anatomy/business.ts](../../../packages/naive/src/engine/anatomy/business.ts) line 154 folds `failing` into `declared`, so nothing tells bound from degraded.
+2. A function from an element to its tool state (built: `toolLocksOf`). Nothing read an element's mechanism to find its role's tools.
+3. The lock (built: `toolLock` and `workerRefusal`). No caller refused or blocked work on a tool gap.
 4. An element module that names a role by handle, as EE-483 asks of every reference.
 5. Anything that fires `fail` or `recover` on a connection: the kind has no timers (its own comment, line 22), and no caller was found.
 6. A widening that asks for tooling through its own block: the permission kind lists it as not built (line 47).
@@ -156,7 +156,8 @@ sequenceDiagram
   W->>A: is the tool bound
   A-->>W: bound
   W->>C: call
-  Note over L,C: not built
+  Note over L,A: built
+  Note over W,C: the read before each call and the park are not built
 ```
 
 1. Trigger: a loop tick finds the element due. Where: the box, in the loop.
@@ -172,20 +173,20 @@ sequenceDiagram
 
 ## 8. Conditions
 
-Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). No row is bound yet.
+Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). TN-6 and TN-7 are bound to the model only: the code that reads the answer again during a run and parks is not built.
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| TN-1 | If a required entry has a connected connection in the role's reach, then it is bound. | code predicate | `none: not built` |
-| TN-2 | If the only connections in reach are failing, then the entry is degraded, never bound, and the element is marked degraded and not locked. | code predicate | `none: not built` |
-| TN-3 | If an element's role has an unmet required entry, then the element is locked and the reason names the role, the cluster and the case. | code predicate | `none: not built` |
-| TN-4 | If only preferred entries are unfilled, then the element is not locked. | code predicate | `none: not built` |
-| TN-5 | If an element is locked, then no worker's run of its program starts, and a person is not held. | model invariant `NoStartWhileLocked` | `none: not built` |
-| TN-6 | If a worker calls out, then the connection is connected and in the role's tooling at that call. | model invariant `CallOnlyWhenUsable` | `none: not built` |
-| TN-7 | If a run parks on a tool gap, then a request to a person is open. | model invariant `ParkedIsAsked` | `none: not built` |
-| TN-8 | If the answer is asked twice on the same inputs, then it is the same and nothing is written. | code predicate | `none: not built` |
-| TN-9 | If an agent tries to connect a tool or widen a role's tooling, then the door refuses it. | code predicate | `none: not built` (the refusals exist in kinds/connection.ts and kinds/permission.ts; no test ties them to the lock) |
-| TN-10 | If an element's mechanism names no role, then it is not judged, and it is not locked. | code predicate | `none: not built` |
+| TN-1 | If a required entry has a connected connection in the role's reach, then it is bound. | code predicate | `toolStandings` in [`tool-lock.ts`](../../../packages/naive/src/engine/tool-lock.ts), tested in [`tool-lock-test.ts`](../../../packages/naive/src/interfaces/tool-lock-test.ts) |
+| TN-2 | If the only connections in reach are failing, then the entry is degraded, never bound, and the element is marked degraded and not locked. | code predicate | `toolStandings` and `toolLock` in tool-lock.ts, and the model invariant `DegradedRuns` in [`tl-design.cfg`](models/tool-lock/tl-design.cfg) |
+| TN-3 | If an element's role has an unmet required entry, then the element is locked and the reason names the role, the cluster and the case. | code predicate | `toolLock` in tool-lock.ts |
+| TN-4 | If only preferred entries are unfilled, then the element is not locked. | code predicate | `toolStandings` in tool-lock.ts |
+| TN-5 | If an element is locked, then no worker's run of its program starts, and a person is not held. | model invariant `NoStartWhileLocked` | [`tl-design.cfg`](models/tool-lock/tl-design.cfg), and in code `workerRefusal` in tool-lock.ts and `toolLockedWriteEffect` in [`prerequisites.ts`](../../../packages/naive/src/engine/prerequisites.ts) |
+| TN-6 | If a worker calls out, then the connection is connected and in the role's tooling at that call. | model invariant `CallOnlyWhenUsable` | [`tl-design.cfg`](models/tool-lock/tl-design.cfg); the code is not built |
+| TN-7 | If a run parks on a tool gap, then a request to a person is open. | model invariant `ParkedIsAsked` | [`tl-design.cfg`](models/tool-lock/tl-design.cfg); the code is not built |
+| TN-8 | If the answer is asked twice on the same inputs, then it is the same and nothing is written. | code predicate | `toolLocksOf` in tool-lock.ts |
+| TN-9 | If an agent tries to connect a tool or widen a role's tooling, then the door refuses it. | code predicate | `connectionRefusal` in [`kinds/connection.ts`](../../../packages/naive/src/engine/kinds/connection.ts) and `permissionAdmission` in [`kinds/permission.ts`](../../../packages/naive/src/engine/kinds/permission.ts) |
+| TN-10 | If an element's mechanism names no role, then it is not judged, and it is not locked. | code predicate | `mechanismRole` in [`generate-programs.ts`](../../../packages/naive/importers/generate-programs.ts) and `notJudged` in tool-lock.ts |
 
 ## 9. Gap table
 
@@ -206,11 +207,12 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 
 ## 10. Open builds, in order
 
-1. The three states per entry, with failing kept apart from not connected, and the stale comment in kinds/connection.ts corrected (TN-1, TN-2, TN-4, TN-8).
-2. A way for an element module to name a role by handle, or a resolver from the owed name (EE-483). Without it the lock has nothing to read.
-3. The element's lock and its reason, as a lock of its own beside the prerequisites lock (TN-3, TN-5, TN-10).
-4. The policy read again at each outside call and on every tooling change, and the parked run's request (TN-6, TN-7). ToolLock.tla is its model.
-5. Something that fires `fail` and `recover` on a connection. Without it degraded never shows.
+Built by `capability-lock`: the three states per entry, the element's answer and the lock beside the prerequisites lock (TN-1 to TN-5, TN-8 to TN-10).
+
+1. A way for an element module to name a role by handle (EE-483): not built. The build reads a declared mechanism's owed name against the role library until then. Every level 3 mechanism is a hole or a proposal, so today every program is not judged and nothing is locked.
+2. The policy read again at each outside call and on every tooling change, and the parked run's request (TN-6, TN-7): not built. The bridge reads the policy once, when it creates the sandbox, so a connection that fails in the middle of a run is not seen. ToolLock.tla is its model.
+3. Something that fires `fail` and `recover` on a connection: not built. Until then degraded shows only when that status is written on the record.
+4. A cause for a degraded tool in the element statechart ([element-state.ts](../../../packages/naive/src/engine/element-state.ts), with its Lean model), so `naive effects` shows it: not built. `naive blocked` and `naive due` show it.
 
 ## 11. The nine questions, answered
 

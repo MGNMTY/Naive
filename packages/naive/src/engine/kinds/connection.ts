@@ -19,9 +19,12 @@
 // observations: calls to the outside system failed or succeeded, so they already happened, and the system named in
 // `by` fires them. Naive has no connector system id, so that system is `evidence`, as a baseline reading is.
 //
-// Not built: a connection's own `timers`, so nothing marks a connection failing on its own; `stored.intents`, so a
-// write is decoded into one event by the status pair, as a worker's write is; and the tooling field on the
-// permission record, which would narrow a worker to some of its function's connections (K7's other half).
+// The tooling field on a role's permission record narrows a worker to some of its function's connections
+// (kinds/permission.ts, EE-311), and an element whose role requires a tool no connection answers is locked for
+// workers (tool-lock.ts, EE-487): failing degrades it, and any other state than connected locks it.
+//
+// Not built: a connection's own `timers`, so nothing marks a connection failing on its own; and `stored.intents`, so
+// a write is decoded into one event by the status pair, as a worker's write is.
 
 import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../platform/graph/machine.ts";
 import { describe, nodeId } from "../../platform/graph/machine.ts";

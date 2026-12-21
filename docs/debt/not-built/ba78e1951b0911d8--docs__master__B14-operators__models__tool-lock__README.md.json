@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B14-operators/models/tool-lock/README.md",
+  "anchor": "ba78e1951b0911d8",
+  "owner": "F-master",
+  "text": "The model of [what an element's role needs from outside](../../capability-need.md): one element whose role requires one tool, one connection, the role's tooling and one run with the policy it holds. The lock at the start of a run is built in [`tool-lock.ts`](../../../../../packages/naive/src/engine/tool-lock.ts). The read at each call, the narrowing of a running worker's policy and the parked run's request are not built."
+}

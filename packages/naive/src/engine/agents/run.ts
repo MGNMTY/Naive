@@ -33,7 +33,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../core/effect/errors.ts";
 import { runPromise, runSync } from "../../core/effect/run.ts";
 import { envCommand } from "../../core/runtime.ts";
-import { prerequisitesOf } from "../prerequisites.ts";
+import { mayStartWorker } from "../prerequisites.ts";
 import type { AgentBrief } from "./brief.ts";
 import { agentBrief, agentRoles } from "./brief.ts";
 import { functionOfAgent } from "./reach.ts";
@@ -142,7 +142,7 @@ export function main(argv: string[]): number {
 
 /**
  * naive agent run: one role on one task. Prerequisites (EE-217) hold: a blocked workflow is not run, by the loop or by
- * hand, and only a person opens the lock. Returns the exit code.
+ * hand, and only a person opens the lock. The tool lock (EE-487) holds too: this starts a worker. Returns the exit code.
  */
 export async function runCli(rest: string[]): Promise<number> {
   const positional = rest.filter((a, i) => !a.startsWith("--") && !(i > 0 && VALUED.includes(rest[i - 1])));
@@ -151,10 +151,7 @@ export async function runCli(rest: string[]): Promise<number> {
   const task = words.join(" ").trim();
   if (!task) throw new Error('give a task: naive agent run <role> "<task>"');
   const workflow = flag(rest, "--workflow");
-  if (workflow && dir) {
-    const p = prerequisitesOf(dir, workflow);
-    if (!p.met) throw new Error(`${workflow} is blocked, so it was not run: ${p.missing.map((m) => m.why).join("; ")}. Run naive blocked to see what unblocks it first.`);
-  }
+  if (workflow && dir) mayStartWorker(dir, workflow);
   return start(brief(role, dir), task, dir, rest);
 }
 

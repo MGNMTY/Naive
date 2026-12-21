@@ -51,6 +51,7 @@ import { routes } from "../../records/routes/routes.ts";
 import { LIBRARY, loadRoles, type Role } from "../../roles/roles.ts";
 import { functionWrites } from "./reach.ts";
 import type { ProgramFacts } from "../program/facts.ts";
+import { FACTS_FILE, kept } from "../program/read-facts.ts";
 // Paths inside this copy of Naive, as everything-ecosystem's naivePath gave them for the installed package.
 const naiveRoot = new URL("../../../../../", import.meta.url).pathname;
 export const naivePath = (rel: string): string => join(naiveRoot, rel);
@@ -123,14 +124,13 @@ interface Route { route: string, record?: string, actions?: string[], files?: st
 
 const MODULES = "packages/naive/src/functions";
 
-let facts: ProgramFacts | undefined;
 /**
  * Every program as the engine reads it, from functions/programs-facts.json (packages/naive/importers/generate-programs.ts writes it).
- * Read by path once per process, so the engine never imports the functions unit (B15 section 9).
+ * Read by path once per process, so the engine never imports the functions unit (B15 section 9). An Effect reads the same
+ * copy through readProgramFacts (../program/read-facts.ts).
  */
 export function programFacts(): ProgramFacts {
-  facts ??= JSON.parse(readFileSync(naivePath(`${MODULES}/programs-facts.json`), "utf8")) as ProgramFacts;
-  return facts;
+  return kept.facts ??= JSON.parse(readFileSync(naivePath(FACTS_FILE), "utf8")) as ProgramFacts;
 }
 /** Every function in departments.json, in order, with its label and its governance and operations sides. */
 export const departments = (): Department[] =>

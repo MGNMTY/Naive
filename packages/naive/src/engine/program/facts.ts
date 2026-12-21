@@ -71,16 +71,20 @@ const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind =
  * One program's facts, given the function it belongs to and how handles are named (the caller knows both, so nothing
  * here imports the runner or reads the route table). A program that names no trigger starts on request. Pure.
  */
-export const factOf = (p: Program, fn: string, names: Names): ProgramFact => ({
-  key: `${fn}/${p.id}`,
-  function: fn,
-  process: p.id,
-  title: p.title ?? p.id,
-  triggers: p.triggers?.length ? p.triggers.map((t) => triggerFactOf(t, names)) : [{ kind: "request" }],
-  requires: p.requires ? { ...(p.requires.meetings ? { meetings: p.requires.meetings.map(names.keyOf) } : {}), ...(p.requires.records ? { records: p.requires.records.map(names.placeOf) } : {}) } : {},
-  activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),
-  writes: writesOf(p, names),
-});
+export const factOf = (p: Program, fn: string, names: Names): ProgramFact => {
+  const mechanism = names.roleOf?.(p.id) ?? null;
+  return {
+    key: `${fn}/${p.id}`,
+    function: fn,
+    process: p.id,
+    title: p.title ?? p.id,
+    triggers: p.triggers?.length ? p.triggers.map((t) => triggerFactOf(t, names)) : [{ kind: "request" }],
+    requires: p.requires ? { ...(p.requires.meetings ? { meetings: p.requires.meetings.map(names.keyOf) } : {}), ...(p.requires.records ? { records: p.requires.records.map(names.placeOf) } : {}) } : {},
+    activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),
+    ...(mechanism === null ? {} : { mechanism }),
+    writes: writesOf(p, names),
+  };
+};
 
 /**
  * A key as a program key: an old workflow key the run log, a meeting, a time box or a config still names is read

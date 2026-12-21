@@ -145,7 +145,7 @@ Every step runs on the hosted Naive platform unless it says otherwise (2026-12-1
 4. The TLC bug path, refused: a worker outlives its sponsor.
 5. A solo founder approves a payment they also record.
 6. A lead agent tries to make a role durable (the AgentPromotes bug path).
-7. [A worker's run while its mail connection fails](capability-need.md#7-runtime-view-a-workers-run-while-its-mail-connection-fails), decided in EE-487 and not built here (bug paths: `tl-snapshot.cfg`, `tl-narrow.cfg`, `tl-degraded-open.cfg`, `tl-degraded-locks.cfg`, `tl-nolock.cfg` and `tl-silent.cfg` each break).
+7. [A worker's run while its mail connection fails](capability-need.md#7-runtime-view-a-workers-run-while-its-mail-connection-fails), decided in EE-487: the lock is built, and the park in the middle of a run is not built (bug paths: `tl-snapshot.cfg`, `tl-narrow.cfg`, `tl-degraded-open.cfg`, `tl-degraded-locks.cfg`, `tl-nolock.cfg` and `tl-silent.cfg` each break).
 
 Not built (owner F-master): `propose` sent only by code and `adopt` only by a person, for the role kind.
 
