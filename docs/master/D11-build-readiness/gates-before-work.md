@@ -133,7 +133,7 @@ A page whose covering line points at a view with no table is not covered.
 
 ### 2.3 Today's pages
 
-The 46 pages without a readable table are on a list of their own beside the one the check keeps for views and kinds, and it may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
+The 63 pages without a readable table (46 when measured, 17 more once the 21 remaining views landed) are on a list of their own beside the one the check keeps for views and kinds, and it may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
 
 ## 3. Conditions
 
@@ -175,7 +175,7 @@ The twelve questions, for the catch-up gate. The page gap table of part 2 is a c
 
 ## 5. Open builds, in order
 
-Built: the page gap table of part 2, with 46 pages listed (build `page-gap-table`).
+Built: the page gap table of part 2, with 63 pages listed (build `page-gap-table`).
 
 1. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7).
 2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8).
