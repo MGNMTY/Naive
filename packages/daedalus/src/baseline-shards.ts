@@ -1,7 +1,7 @@
 // Sharded shrink-only baselines: one file per subject under a directory, so two pull requests that lower different
 // subjects (two views' specs, say) write different files and never conflict. Before this, six monolithic lists
 // (design-docs, view-sections, view-links, context-budgets, gap-table, citations) were each edited by 40 or more open
-// spec pull requests, and landing them was serial.
+// spec pull requests, and landing them was serial. view-sections reached zero and is retired (view-sections-retired).
 //
 // A sharded baseline lives in a directory named like the old file without ".json":
 //   packages/daedalus/src/checks/design-docs/<subject>.json
@@ -20,7 +20,6 @@ import { describe } from "../../effect-core/src/run.ts";
 /** The baselines split into one file per subject: the old monolithic file, and the directory that replaces it. */
 export const SHARDED: readonly { readonly legacy: string; readonly dir: string }[] = [
   { legacy: "packages/daedalus/src/checks/design-docs.json", dir: "packages/daedalus/src/checks/design-docs" },
-  { legacy: "packages/daedalus/src/checks/view-sections.json", dir: "packages/daedalus/src/checks/view-sections" },
   { legacy: "packages/daedalus/src/checks/view-links.json", dir: "packages/daedalus/src/checks/view-links" },
   { legacy: "packages/daedalus/src/checks/context-budgets.json", dir: "packages/daedalus/src/checks/context-budgets" },
   { legacy: "packages/daedalus/src/checks/gap-table.json", dir: "packages/daedalus/src/checks/gap-table" },
@@ -66,7 +65,7 @@ export const writeShards = Effect.fn("baselineShards.writeShards")(function* (ro
 
 const strings = (u: unknown): string[] => (Array.isArray(u) ? u.filter((x): x is string => typeof x === "string") : []);
 
-/** A per-key list baseline ({ "<field>": { "<key>": [...] } }), such as view-sections, view-links and citations. */
+/** A per-key list baseline ({ "<field>": { "<key>": [...] } }), such as view-links and citations. */
 export const readKeyedLists = Effect.fn("baselineShards.readKeyedLists")(function* (root: string, dir: string, field: string, keyField: string) {
   const out: Record<string, string[]> = {};
   for (const { body } of yield* readShards(root, dir)) {
