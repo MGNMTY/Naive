@@ -7752,14 +7752,6 @@
       "reason": "Per view, the other views its README linked to with no uses edge or request when the view-interface check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-view-interfaces.ts (EE-379); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/view-sections/*.json",
-      "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
-    },
-    {
-      "path": "packages/daedalus/src/checks/view-sections-daedalus.json",
-      "reason": "The EE-406 sections each Daedalus partition view (docs/master/daedalus/<view>/) lacked when the view-sections check first read them on 2026-12-19, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts; repository tooling, not a record"
-    },
-    {
       "path": "packages/daedalus/src/checks/context-budgets/*.json",
       "reason": "The files over their context budget (AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB) with their sizes in bytes, a list that may only shrink, read by packages/daedalus/src/checks/check-context-budgets.ts (EE-416); repository tooling, not a record"
     },
