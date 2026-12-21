@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/naive/src/functions/metamodel/level-limits-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "2950d3da97261e3dcdacb38bd3e58d8982fe3f0b",
     "frozen": [
       "packages/naive/src/functions/metamodel/level-limits-test.ts"
     ],
