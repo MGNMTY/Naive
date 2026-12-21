@@ -130,5 +130,17 @@
         "packages/naive/src/checks/check-requirements.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:source-roles",
+    "file": "packages/naive/src/checks/check-source-roles.ts",
+    "about": "Every record type declares whether the box is of record for it or mirrors it, or sits on the list of types that declare none yet, and that list only shrinks (EE-390).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-source-roles.ts"
+      ]
+    }
   }
 ]
