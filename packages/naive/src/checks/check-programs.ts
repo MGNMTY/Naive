@@ -56,8 +56,18 @@ export const typeOfPlace = (routes: readonly RouteRow[], place: string): string 
   routes.find((r) => r.kind === "record" && r.record !== undefined && !r.view_of && (r.route === place || r.route === place.replace(/\/\[id\]$/, "")))?.record ?? null;
 
 /** The places a program reads and the places it writes, each once, in order. Pure. */
-export const placesOf = (_p: Program): { readonly reads: readonly string[], readonly writes: readonly string[], readonly carried: readonly unknown[] } =>
-  ({ reads: [], writes: [], carried: [] });
+export const placesOf = (p: Program): { readonly reads: readonly string[], readonly writes: readonly string[], readonly carried: readonly unknown[] } => {
+  const acts = Object.values(p.activities), tasks = acts.flatMap((a) => Object.values(a.tasks));
+  return {
+    reads: [...new Set([
+      ...(p.inputs ?? []).map((i) => i.type),
+      ...acts.flatMap((a) => [...a.entry.reads, ...a.exit.reads]),
+      ...tasks.flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" || t.kind === "send" ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : []),
+    ])],
+    writes: [...new Set(tasks.flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))],
+    carried: p.writes ?? [],
+  };
+};
 
 /**
  * A program and its element agree both ways (the element contract view's structural proof; EE-338). Read only where
@@ -66,7 +76,27 @@ export const placesOf = (_p: Program): { readonly reads: readonly string[], read
  * once the program has no hole left: every stored output kept in the box is written by a task or carried, and every
  * input is read. Pure.
  */
-export const contractProblems = (_p: Program, _e: Element | undefined, _typeOf: (place: string) => string | null): string[] => [];
+export const contractProblems = (p: Program, e: Element | undefined, typeOf: (place: string) => string | null): string[] => {
+  const outs = e ? settled(e.outputs) : undefined, ins = e ? settled(e.inputs) : undefined;
+  if (!outs || !ins) return [];
+  const problems: string[] = [];
+  const places = placesOf(p);
+  const typed = (list: readonly string[]): string[] => list.flatMap((place) => {
+    const type = typeOf(place);
+    if (type === null) problems.push(`${p.id}: names the place ${place}, where the route table lists no record type`);
+    return type === null ? [] : [type];
+  });
+  const read = new Set(typed(places.reads)), written = new Set(typed(places.writes));
+  // A carried write is a route written out, or the record type's handle once programs name types by import.
+  const carried = new Set(places.carried.flatMap((w) => typeof w === "string" ? typed([w]) : typeof w === "object" && w !== null && "id" in w && typeof w.id === "string" ? [w.id] : []));
+  const inIds = new Set(ins.map((i) => i.record.id)), outIds = new Set(outs.map((o) => o.record.id));
+  for (const t of read) if (!inIds.has(t) && !outIds.has(t)) problems.push(`${p.id}: reads ${t}, which its element's inputs and outputs do not name (B2)`);
+  for (const t of written) if (!outIds.has(t)) problems.push(`${p.id}: writes ${t}, which its element's outputs do not name (B2)`);
+  if (holesOf(p).length > 0) return problems;
+  for (const o of outs) if (o.type === "stored" && o.place === "inside" && !written.has(o.record.id) && !carried.has(o.record.id)) problems.push(`${p.id}: its element declares the stored output ${o.record.id}, and no task writes it`);
+  for (const i of ins) if (!read.has(i.record.id)) problems.push(`${p.id}: its element declares the input ${i.record.id}, and nothing in the program reads it (EE-338)`);
+  return problems;
+};
 
 /** Every rule, pure, so a test can break each one on a copy. `typeOf` names the record type at a place; left out, a place stands for itself. */
 export const programProblems = (programs: readonly Program[], elements: readonly Element[], steps: readonly CodeStep[], baseline: Baseline, typeOf: (place: string) => string | null = (place) => place): string[] => {
