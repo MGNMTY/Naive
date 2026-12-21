@@ -118,7 +118,7 @@ When the gate lands, the pull requests then open carry no lines. Their numbers g
 
 ### 2.1 The defect it closes
 
-[The gap table check](../README.md#gap-table) reads a view's README and nothing else. A design written as a page under a view is not read. Measured on main on 2026-12-21: 46 pages under views, and one of them has a table the check could read. The page on what one action sets off has the twelve rows, but under a heading the check does not look for and with no links in its answers.
+[The gap table check](../README.md#gap-table) reads a view's README and nothing else. A design written as a page under a view is not read. Measured on main on 2026-12-21: 46 pages under views, and none has a table of its own that the check could read. One holds a copy of a kind's table. The page on what one action sets off and the page on the noun kind each have the twelve rows, but under a heading the check does not look for.
 
 ### 2.2 The rule
 
@@ -133,7 +133,7 @@ A page whose covering line points at a view with no table is not covered.
 
 ### 2.3 Today's pages
 
-The 45 pages without a readable table go on a list of their own beside the one the check keeps for views and kinds, and it may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
+The 46 pages without a readable table go on a list of their own beside the one the check keeps for views and kinds, and it may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
 
 ## 3. Conditions
 
@@ -175,7 +175,7 @@ The twelve questions, for the catch-up gate. The page gap table of part 2 is a c
 
 ## 5. Open builds, in order
 
-1. The page gap table: the subjects, the covering line, the behavior test, and the 45 pages listed (PG-1 to PG-4).
+1. The page gap table: the subjects, the covering line, the behavior test, and the 46 pages listed (PG-1 to PG-4).
 2. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7).
 3. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8).
 4. The count of open pull requests and unmerged branches per view on the roadmap, beside the review budget that is decided and not built ([EE-333](../../decisions/EE-333.json)).
