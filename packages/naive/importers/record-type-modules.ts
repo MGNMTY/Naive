@@ -16,7 +16,7 @@ const root = new URL("../../..", import.meta.url).pathname;
 export const MODEL = "packages/naive/src/records/data-model.json";
 export const OUT = "packages/naive/src/records/types";
 
-export interface ModelRecord { id: string; function?: string | null; data?: string | null; route?: string | null; paths?: readonly string[]; schema?: string | null; note?: string }
+export interface ModelRecord { id: string; function?: string | null; data?: string | null; route?: string | null; paths?: readonly string[]; schema?: string | null; note?: string; source_role?: "of-record" | "mirrored" }
 
 const pascal = (s: string) => s.split(/[^a-zA-Z0-9]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join("");
 

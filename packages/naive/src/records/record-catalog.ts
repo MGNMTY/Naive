@@ -36,6 +36,8 @@ export type CatalogEntry = {
   refs?: { field: string; to: string }[];
   decision_class?: string;
   writer?: "function" | "person";
+  /** Of record or mirrored (EE-390); left out while the type does not declare one yet. */
+  source_role?: "of-record" | "mirrored";
   need_now: Record<"discovery" | "validation" | "beachhead" | "scale" | "platform", number>;
   why: string;
 };

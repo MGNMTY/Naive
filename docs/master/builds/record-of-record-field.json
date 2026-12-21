@@ -1,0 +1,47 @@
+{
+  "id": "record-of-record-field",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-390"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "every record type declares of record or mirrored as source_role in the data model, or is listed in source-roles.json under its function; a new type that declares none fails, a listed type that declares one fails until it leaves the list, and an unknown, doubled or misfiled list entry fails, so the list only shrinks",
+        "test": "packages/naive/src/checks/check-source-roles-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a role other than of-record or mirrored fails; a type a function's catalog generates carries its catalog entry's source_role into the data model, and one that declares none carries none",
+        "test": "packages/naive/src/checks/check-source-roles-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "only the types the ownership view names get a role (decisions and roles, of record); every other type is listed, never given a guessed role",
+        "test": "packages/naive/src/checks/check-source-roles-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a record type's handle carries sourceRole only when the data model declares it, and a handle with none reads null",
+        "test": "packages/naive/importers/record-type-modules-source-role-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-source-roles-test.ts",
+      "packages/naive/importers/record-type-modules-source-role-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-source-roles-test.ts",
+      "packages/naive/importers/record-type-modules-source-role-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
+  }
+}
