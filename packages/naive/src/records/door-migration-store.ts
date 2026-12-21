@@ -6,7 +6,7 @@
 
 import { join } from "node:path";
 import { Data, Effect } from "effect";
-import type { IoError, ParseError } from "../core/effect/errors.ts";
+import { ParseError, type IoError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import {
   resolveMigrationChain,
@@ -85,23 +85,43 @@ export function runOfSession(session: string | undefined): string | null {
 }
 
 /** Reads a venture's published record schema versions, defaulting to v1 loaded when the file is absent. */
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
 export const readRecordSchemaVersions = Effect.fnUntraced(function* (
   dir: string,
 ): Effect.fn.Return<RecordSchemaVersions, IoError | ParseError, "naive/VentureFs"> {
-  const raw = yield* readJson(recordSchemaVersionsFile(dir)).pipe(
+  const path = recordSchemaVersionsFile(dir);
+  const raw = yield* readJson(path).pipe(
     Effect.catchTag("NotFound", () => Effect.succeed(null)),
   );
-  return raw === null ? DEFAULT_VERSIONS : (raw as RecordSchemaVersions);
+  if (raw === null) return DEFAULT_VERSIONS;
+  if (
+    !isRecord(raw) ||
+    typeof raw.current !== "number" ||
+    !Array.isArray(raw.loaded) ||
+    !raw.loaded.every((v) => typeof v === "number") ||
+    !isRecord(raw.schemas) ||
+    !Array.isArray(raw.migrations)
+  ) {
+    return yield* new ParseError({ path, cause: "invalid record-schema-versions.json shape" });
+  }
+  return raw as unknown as RecordSchemaVersions;
 });
 
 /** Reads a venture's live run schema pins, defaulting to empty when the file is absent. */
 export const readRecordSchemaPins = Effect.fnUntraced(function* (
   dir: string,
 ): Effect.fn.Return<RecordSchemaPins, IoError | ParseError, "naive/VentureFs"> {
-  const raw = yield* readJson(recordSchemaPinsFile(dir)).pipe(
+  const path = recordSchemaPinsFile(dir);
+  const raw = yield* readJson(path).pipe(
     Effect.catchTag("NotFound", () => Effect.succeed(null)),
   );
-  return raw === null ? {} : (raw as RecordSchemaPins);
+  if (raw === null) return {};
+  if (!isRecord(raw) || !Object.values(raw).every((v) => typeof v === "number")) {
+    return yield* new ParseError({ path, cause: "invalid record-schema-pins.json shape" });
+  }
+  return raw as unknown as RecordSchemaPins;
 });
 
 /**
