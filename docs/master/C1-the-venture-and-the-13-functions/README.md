@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis: R3 by TLC (prerequisite-lock model); `phase` and `start` by TLC (Models section); R1, R5, R6, R7 and R10 by the cross-function check over the 13 function tables and the venture table |
 | Evidence | the cross-function check of review C (2026-12-15) over the 13 function tables and the level 0 table, run outside the repository, exit 0; that check in the repository is not built (owner F-master) |
 | Encoded as schema | no |
-| Implemented | partly: `phase` and `start` kinds exist; the cross-function table checker and founder-only `start` claim restriction wait on open builds |
+| Implemented | partly: `phase` and `start` kinds exist; the cross-function table checker and founder-only `start` claim restriction are listed under Open work |
 | Sources | 10 1. The whole venture; 10 2. The rules decided so far (sections 6 to 9), as one list; 11 10. Result across the nine; 11 11. Edge cases no rule settles |
 | Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
@@ -132,7 +132,7 @@ A record inside the box is state, not an output. The venture's outputs are only 
 
 Three kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json), [the start contract](kinds/start.json), and [the board-meeting contract](kinds/board-meeting.json) (D11, EE-348).
 
-- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
+- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
 - **start.** The claim a run of `naive new` takes on a folder before it scaffolds an empty business folder there ([B18](../B18-the-business-folder/README.md)): `unclaimed`, `writing`, `done`, `undone`, `stale` or `filled`. Only one run can take the lock, and the folder is read again once the lock is taken. The start makes a folder, not a box: a box exists only on the hosted Naive platform, from the founding act ([D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind)).
 - **board-meeting.** The governance meeting record at level 0, created by code and activated, paused, resumed, completed or archived by person acts.
 
@@ -156,12 +156,13 @@ Trigger: two founders each run a phase change while the business is in `discover
 1. Founder A advances to `validation`. The door takes the phase lock, confirms `discovery` matches what A read, and admits the move (`discovery` to `validation`).
 2. Founder B advances to `validation` from the same read. The door finds `validation`, not `discovery`, and refuses the move with the current phase.
 3. Failure path (`Phase.cfg`): with no lock, both compares pass and both moves land, so the business moves two phases on one read (`OneStepMoves` breaks).
+4. The start has the same shape: two runs of `naive new` on one folder. The lock lets one run write and refuses the other (`StartRace` without it), and the re-check refuses a folder that filled after the check (`StartClaimOnly` without it).
 
 ```mermaid
 sequenceDiagram
   box Outside
-    participant A as Founder A
-    participant B as Founder B
+    participant A as Founder A (person)
+    participant B as Founder B (person)
   end
   box Hosted
     participant D as Door
@@ -210,9 +211,9 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
 
-| Model and config | What it allows | Result (TLC) |
+| Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
-| [`Phase.tla`](models/phase/Phase.tla) `PhaseLock.cfg` | compare and write are one step under a lock | holds |
+| [`Phase.tla`](models/phase/Phase.tla) `PhaseLock.cfg` | compare and write are one step under a lock | holds, 1,604 distinct states |
 | `Phase.cfg` | two people change the phase from the same read | breaks (`OneStepMoves`) |
 | [`Start.tla`](models/start/Start.tla) `StartFixed.cfg`, `StartStale.cfg` | exclusive claim, re-check, and takeover only of an empty stale folder | hold |
 | `Start.cfg`, `StartRace.cfg` | no claim | break (`NoHalfBusiness`, `OneRunPerFolder`) |
@@ -298,7 +299,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Not built (owner F-master): port the cross-function table check (R1, R5, R6, R7, R10) into the repository so CI checks all 13 function tables and level 0 together.
 - Not built (owner F-master): restrict `start`'s `claim` sender to the founder or align the intake contract with offline local scaffolding.
 - Not built (owner F-master): define and model incomplete intake recovery (Gap row 5), duplicate intake rejection (Gap row 6), and mid-flight business close (Gap row 11).
-- Not built (owner F-master): implement the `board-meeting` node kind runtime alongside `phase` and `start`.
 
 ## Folded out of this view
 - Section 10 part 1's table (counts per function at `c45ceaf`) moves to assessments: it measures code from before the metamodel.

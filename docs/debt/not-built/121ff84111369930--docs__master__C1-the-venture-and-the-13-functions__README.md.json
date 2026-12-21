@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C1-the-venture-and-the-13-functions/README.md",
-  "anchor": "121ff84111369930",
-  "owner": "F-master",
-  "text": "- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now."
-}
