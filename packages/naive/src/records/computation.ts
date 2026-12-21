@@ -41,7 +41,11 @@ export type ComputationRef = Computation<string, Sources, unknown> | Owed<string
 export const isComputationRef = (u: unknown): u is ComputationRef => isComputation(u) || isOwed(u);
 
 /** A computation's sources in the order written: the name the function knows each by, the thing read, and whether it reads every record. Pure. */
-export const sourcesOf = (_c: Computation<string, Sources, unknown>): readonly { readonly name: string, readonly of: { readonly id: string }, readonly many: boolean }[] => [];
+export const sourcesOf = (c: Computation<string, Sources, unknown>): readonly { readonly name: string, readonly of: { readonly id: string }, readonly many: boolean }[] =>
+  Object.entries(c.from).map(([name, s]) => "many" in s ? { name, of: s.many, many: true } : { name, of: s, many: false });
 
 /** What is wrong with a computation's definition: it reads no source (so it is a constant, or reads something it does not declare), or it says nothing about its value. Pure. */
-export const definitionProblems = (_c: Computation<string, Sources, unknown>): string[] => [];
+export const definitionProblems = (c: Computation<string, Sources, unknown>): string[] => [
+  ...(Object.keys(c.from).length === 0 ? [`${c.id}: reads no source, so it is a constant or reads something it does not declare`] : []),
+  ...(c.states.trim() === "" ? [`${c.id}: does not state what its value is`] : []),
+];
