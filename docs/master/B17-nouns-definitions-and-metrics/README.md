@@ -13,9 +13,20 @@ Up: [the master design](../README.md)
 | Evidence | APQC's key metrics as data: [`metrics.json`](../../../packages/naive/src/functions/pcf-definitions/metrics.json) |
 | Implemented | no |
 | Fold pass | new 2026-12-16, verified by Torian 03:18Z (message cmsg_01TRojivaFzywKqAKrsycdv8NuSvKqGz5qCp8umEpnvHF8); section 6b added 2026-12-17 on his delegation at 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa), the derived state flagged for his review |
-| Sources | Fold thread, 2026-12-16 02:16Z to 03:10Z |
+| Sources | Fold thread, 2026-12-16 02:16Z to 03:10Z; 13-section pass and the parsing fold 2026-12-21 |
 
-## 1. What this view covers
+## Stakeholders and concerns
+
+| Stakeholder | Concern |
+|---|---|
+| Founder | One established word per thing; which numbers I am accountable for; that a breach asks me once and shows fresh figures. |
+| Function owners | Which nouns and metrics my function declares, and what a child element may narrow. |
+| Spec writers and builders | How a definition is written, which nouns code may cite, and what the noun and metric contracts require. |
+| Agents | A proposed noun may be cited in a design and never in code; a model drafts text and never admits a noun or computes a figure. |
+
+## Context
+
+### 1. What this view covers
 
 [B16](../B16-plans-verbs-and-requirements/README.md) declares the verbs. This view declares their counterpart, the nouns, and two things built on them:
 
@@ -25,7 +36,34 @@ Up: [the master design](../README.md)
 
 It is metamodel prose and two models. Nothing else here is encoded or built.
 
-## 2. The noun catalog
+How the nouns were found in APQC's text, and the stakeholder and capital trees, are in [parsing-and-genus-trees.md](parsing-and-genus-trees.md).
+
+## Black box
+
+The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contracts [metric](./kinds/metric.json) (version d308c51204c9) and [noun](./kinds/noun.json) (version 7e80abb37e2c, section 6b). Required faces are declared below. Each row is realized by the same aspect's row in [Design](#design).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | metrics each function is accountable for (KPIs) | not declared |
+| Function | how a definition is written: verb, object, restriction, trigger, purpose (prose) | verb frames (plans and verbs view, no kind, off graph) |
+| Authority | anyone creates a metric (an agent's draft is held); only a person activates or retires it. Anyone proposes or rewords a noun; only a person's decision admits, rejects, reopens or retires it | the Decisions view's `decision`: decide and reopen, `OnlyPersonDecides` |
+| Behavior | metric proposed, active, retired; noun absent, proposed, admitted, retired, rejected | the inputs view's `request`: a breach raises one, and a child that needs an undeclared noun asks its parent; the Decisions view's decision state |
+| Structure | `metric` and `metric-reading` records; one `noun` file per noun | the ownership view's `route` |
+| Derivation | metric state; reading; noun state, verdict and citations | readings from the timeline; the term engine's verdict per text hash (request R-N1) |
+| Effects | compute a reading (fails `NotFound`, `VersionConflict`, `SchemaInvalid`); raise a breach request; derive a noun's state (fails `SchemaInvalid`, `NotFound`); check a noun (fails `Refused`) | `VentureFs` |
+| Observation | spans `metric.reading`, `metric.breach-request`, `metric.state`, `noun.state`, `noun.check` | the timeline and the clock |
+| Rules | `OneRequest`, `BreachIsFresh`, `BreachNotLost`, `OnlyPersonAdmits`, `AdmittedPassedEngine`, `CodeUsesAdmitted`, `DesignUsesLive`, `ReplacementLive` | the Decisions view's `OnlyPersonDecides` |
+
+Noun admission is on the graph as the `noun` kind (section 6b, EE-382, EE-404), designed and not built. Until the build lands, `ontology.json`'s status field stays on the off-graph list.
+
+The uses and the off-graph rules are declared in [interface.json](interface.json). One off-graph rule has no view to name yet: the standards catalog's status, adopted or mapped, which the noun check reads.
+
+Requests raised by section 6b and still open:
+
+- R-N1, to [the Terms view](../A2-terms/README.md): publish the term engine's verdict per text hash as a derived member. Today the engine writes every term as proposed.
+- R-N2, to [the Decisions view](../B6-decisions/README.md): a kind bound to a decision may add a guard to `reopen`. In this repository the check refuses a bad reopen; through the door, the door needs the guard.
+
+### 2. The noun catalog
 
 The ontology (`packages/naive/src/terms/ontology.json`, canonical for nouns) grows into the noun catalog. A frame ([B16 section 4.2](../B16-plans-verbs-and-requirements/README.md#42-frames-a-verb-is-classified-with-its-object)) joins one verb class to one noun class. Today the ontology holds 159 nouns and covers 44 of APQC's 548 head nouns.
 
@@ -47,7 +85,7 @@ Standards: WordNet for broader nouns and parts, BFO and IAO (the ontology's cate
 
 Agreed 2026-12-16 02:20Z (message cmsg_01TRojivaFzywKqAKrsycdv8EgFnNdNw4oQhD26Tr3v7s4).
 
-## 3. Top down: who declares which nouns
+### 3. Top down: who declares which nouns
 
 The whole is declared first, and every child is a part of it:
 
@@ -62,7 +100,7 @@ The whole is declared first, and every child is a part of it:
 
 Agreed 2026-12-16 03:10Z (message cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ). The noun declarations per level are not built.
 
-## 4. How a definition is written
+### 4. How a definition is written
 
 Every authored definition fills one template:
 
@@ -78,41 +116,13 @@ Every state a definition names must be a declared state of its noun. APQC's text
 
 Agreed 2026-12-16 02:53Z (message cmsg_01TRojivaFzywKqAKrsycdv8XR8ApzxFVR6FtnAknQoHs7).
 
-## 5. Worked example: 6.0 Manage customer service
+### 5. Worked example: 6.0 Manage customer service
 
-APQC: "Managing interactions with current customers after the delivery of products and services."
-
-| Slot | Value |
-|---|---|
-| verb | manage (coordinate: the object is a process noun) |
-| object | customer interaction (one interaction on the timeline, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)) |
-| restriction | about a delivered product or service (a delivery record exists), in any relationship state |
-| trigger | the customer raises an inquiry, complaint or warranty claim, or a recall reaches them |
-| purpose | resolve it and keep the customer able to use what was delivered |
-
-Authored: "Manage customer interactions about delivered products and services."
-
-The restriction is on the delivery, not on the customer. A former customer still claims warranty and still receives recalls. Restricting 6.0 to current customers leaves those with no owner (section 7).
-
-Customer states are not a new statechart. A customer is a role on the [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) relationship (party x role):
-
-- C3's "lapsed" is a prospect gone quiet. A committed customer never lapses.
-- A customer who stopped buying stays committed, with an inactive cause.
-- A missed payment is a state of the receivable, owned by 9.2.4. The customer stays a customer.
-- Ended stays ended (C3 `EndedStays`), so a win-back opens a new relationship that cites the ended one.
-
-| Interaction | Owner |
-|---|---|
-| presale inquiry (prospect) | 3.5.1 Manage leads/opportunities |
-| support, warranty, recall (delivered) | 6.0 |
-| collection (overdue receivable) | 9.2.4 Manage and process collections |
-| win back (inactive or ended) | 3.5.2.N1 Re-engage inactive and former customers (new) |
+Authored: "Manage customer interactions about delivered products and services." The restriction is on the delivery, not on the customer, so a former customer still has an owner for warranty and recalls. The full example, the customer states and the owner table are in [worked-example.md](worked-example.md).
 
 APQC has no element that re-engages former customers. 3.5.2.N1 is added under 3.5.2 Manage customers and accounts, because winning a customer back is a sale. The authored 6.0 definition and 3.5.2.N1 are not built.
 
-Agreed 2026-12-16 03:10Z (message cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ).
-
-## 6. Business performance measurement
+### 6. Business performance measurement
 
 The subject is business performance measurement (Neely; Kaplan and Norton's Balanced Scorecard). KPIs, scorecards and benchmarking are topics within it.
 
@@ -154,11 +164,11 @@ APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 1
 
 Not built (owner F-master): the rename of the metric state "retired" to "superseded", and a person as the only sender of `create` and `retire-proposed`.
 
-The metric catalog, the derived state, the breach request, template metrics and roll-up are not built.
+The derived state is built as [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts). The metric catalog, the breach request, template metrics and roll-up are not built.
 
 Agreed 2026-12-16 03:05Z and 03:10Z (messages cmsg_01TRojivaFzywKqAKrsycdv8GXRdZsz2g64qUM3DZ9LuWh, cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ).
 
-## 6a. Rigidity and false friends (EE-346)
+### 6a. Rigidity and false friends (EE-346)
 
 1. Every noun declares `rigid`: whether an instance can stop being one and stay the same thing. A rigid noun is an identity or a function. A noun that is not rigid is a phase or a role, and is written as a state or a role of a rigid noun, never as its own record class.
 2. The catalog keeps a false-friends list: a word another standard or platform uses for a different thing, with what it means there and the canonical noun here. The first entries are the Effect platform's `Activity` (Naive's step, level 6, not Naive's activity, level 4) and `Worker` (a thread, not a digital worker).
@@ -166,7 +176,22 @@ Agreed 2026-12-16 03:05Z and 03:10Z (messages cmsg_01TRojivaFzywKqAKrsycdv8GXRdZ
 
 Not built (owner F-master): the `rigid` field, the false-friends list and its check over B and C views, and the RED template metrics.
 
-## 6b. The noun kind (EE-382, EE-404)
+## White box
+
+The white-box view: how each face above is met, taken from the same kind contract.
+
+| Aspect | How it is met |
+|---|---|
+| Purpose | a metric names the function accountable for it ([the metric contract](kinds/metric.json)) |
+| Function | [How a definition is written](#4-how-a-definition-is-written); the definition template has no code yet (none: no binding until the noun files exist) |
+| Authority | the door admits activate and retire only from a person. A noun's person moves are the Decisions view's decide and reopen, with the guards `engine-passes`, `uncited` and `replacement-admitted` (`B6:decision`, [the noun contract](kinds/noun.json)) |
+| Behavior | the metric record schema's transitions (the kind is generated from the schema); the noun kind's move table in [its contract](kinds/noun.json) |
+| Structure | `metric` and `metric-reading`, owned by Capabilities (13.0); `noun` files, owned and written by IT (8.0) through merged pull requests ([metric](kinds/metric.json), [noun](kinds/noun.json)) |
+| Derivation | state (5 worked examples) and reading (1); noun state (5 worked examples) and citations (1); [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) |
+| Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; a noun read fails closed; `VentureFs` readText, exists and listEntries ([the file service](../../../packages/effect-core/src/fs.ts)) |
+| Observation | ordering by the door's timeline position of the reading; a noun's by the git commit that changed its file ([the graph machine](../../../packages/naive/src/platform/graph/README.md)) |
+
+### 6b. The noun kind (EE-382, EE-404)
 
 Noun admission is on the graph as the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json). Not built.
 
@@ -184,49 +209,49 @@ Noun admission is on the graph as the `noun` node kind, owned by this view. Its 
 
 The state is derived: `rejected_by` gives rejected, `retired_by` gives retired, `admitted_by` gives admitted, a file with none of them gives proposed. Each field holds the id of a decided decision.
 
-**Who moves it.** Anyone proposes or rewords a proposed noun, and an agent's text is held in its pull request. Code runs the check: the term engine and the catalog checks over the noun's text hash. Admit, reject, reopen and retire are decisions of [the Decisions view](../B6-decisions/README.md), so only a person makes them, an agent's decide is held, and one decision may admit a list of nouns. In this repository a decision is an EE decision with its `agreed_by`. A business's own nouns (section 3) use the same kind through the door. That is not built.
+Who moves a noun, the three guards, the file structure, the effects, the migration and the state chart are in [noun-kind.md](noun-kind.md), with the twelve gap questions for the kind.
 
-**Guards.**
+## Relationships
 
-1. `engine-passes`: admit only when the checks pass on the noun's current text.
-2. `uncited`: reopen an admission only while no code cites the noun and no retired noun points to it.
-3. `replacement-admitted`: retire only onto admitted nouns. The retiring change moves every use to the replacement and re-points every noun already retired onto this one.
+- **[The Decisions view](../B6-decisions/README.md):** admit, reject, reopen and retire are its decided decisions, so only a person makes them.
+- **[B8](../B8-inputs-import-fail-request/README.md):** a breach raises one request, and a child that needs an undeclared noun asks its parent.
+- **[B16](../B16-plans-verbs-and-requirements/README.md):** declares the verbs and the frames that join a verb class to a noun class.
+- **[B7](../B7-ownership-and-master-records/README.md):** a noun's owner is the lowest common ancestor of its writers.
+- **[The Terms view](../A2-terms/README.md):** the term engine gives the verdict a noun's admission needs (request R-N1).
+- **[B4](../B4-output-types-and-derivation/README.md) and [B15](../B15-programs/README.md):** a reading is a Computed output, and the staleness rule applies to it.
+- **[D9](../D9-observability/README.md):** reads the three template metrics every program carries.
 
-A citation in code is a structured one: a kind contract's `terms`, a handoff type, or the gate's function nouns. Free text in a README is not.
+## Runtime view
 
-**Structure.** One file per noun, in a folder of noun files beside the ontology, so threads that propose nouns at once never edit one array. `ontology.json` keeps its version, note and the seven top categories. `status` is dropped, with new and kept: git history keeps a word's origin, and `standard: ours` already says it was coined. Added: `admitted_by`, `rejected_by`, `retired_by`, and `rigid` (section 6a). `replaced_by` becomes a list of nouns, or an empty list with a reason. Owner and writer: IT (8.0), changed only by a merged pull request.
+The three sequence diagrams are in [runtime-views.md](runtime-views.md).
 
-**Effects and observation.** Two reads, each a reusable Effect program over the venture file system: derive state (fails `SchemaInvalid`, `NotFound`) and check (fails `Refused`, idempotent on the text hash). Spans `noun.state` and `noun.check`. The verdict carries the text hash it was computed on, and the noun file carries the decision id.
+### 8. Runtime view: a metric breaches and the owner is asked
 
-**Purpose.** None declared: no signed goal reads noun admission. The kind serves EE-014, one established word per thing.
+Trigger: a source record of a KPI changes.
 
-**Migration**, when a person says build (`noun-kind-plan`): a script splits `ontology.json` into files; the new and kept nouns that pass the checks, the four function nouns and the 13 term nouns go on one admission decision for a person; the 14 retirements go on one decision with their replacements as lists; `check-nouns` gains the five rules with today's misses on a shrink-only list (215 words the 113 kind contracts cite and the ontology lacks, and 8 citations of proposed nouns); the callers move in the same change.
+End state: the owner has one request per breach. What they see is computed from fresh readings under the current definition.
 
-```mermaid
-stateDiagram-v2
-  s0: Absent
-  s1: Proposed, checks not run
-  s2: Proposed, checks pass
-  s3: Rejected
-  s4: Admitted
-  s5: Admitted, cited in code
-  s6: Retired
-  [*] --> s0
-  s0 --> s1: anyone proposes it
-  s1 --> s2: the term engine's checks pass
-  s1 --> s3: a person rejects it
-  s2 --> s1: anyone rewords it
-  s2 --> s4: a person admits it
-  s2 --> s3: a person rejects it
-  s4 --> s2: a person reopens the admission
-  s4 --> s5: a pull request cites it in code, or another noun is retired onto it with its uses
-  s4 --> s6: a person retires it for its replacement
-  s5 --> s6: a person retires it for its replacement
-```
+The failure paths walked there are the bug paths of MetricBreachStored.cfg (a stored state shows a breach on stale inputs) and MetricBreachEveryReading.cfg (a request per reading).
 
-The chart is drawn from noun a's side by TLC over two nouns ([chart.mmd](models/noun/chart.mmd)). It hides 418 steps that leave noun a's label unchanged.
+### 8a. Runtime view: a design needs a noun, and a person admits it
 
-## 7. What TLC checked
+Trigger: a design draft needs a word the catalog lacks. Everything runs in this repository and its CI. People: Torian.
+
+End state: the noun is admitted, and kind contracts may cite it. A person saw one card. On the failure path the pull request fails, so no code cites a word a person has not agreed. No loop: a proposal nobody answers waits (gap question 5).
+
+The failure path walked there is todaygate.cfg: code cites a proposed noun.
+
+### 8b. Runtime view: the failure paths the model found
+
+Each `alt` below is one TLC bug path from [models/noun](models/noun/README.md), walked in this repository, with how the design refuses it. Everything runs in pull requests and CI. Torian is the only person.
+
+End state on every path: the pull request fails, nothing merges, and every noun keeps the state it had.
+
+The paths walked there: agentadmits.cfg, noengine.cfg, retirekeepsuses.cfg, norepoint.cfg and reopencited.cfg.
+
+## Models
+
+### 7. What TLC checked
 
 | Model and config | Result |
 |---|---|
@@ -244,167 +269,47 @@ The chart is drawn from noun a's side by TLC over two nouns ([chart.mmd](models/
 | norepoint.cfg (retire without re-pointing) | `ReplacementLive` breaks in 11 steps: a retires onto b, b retires onto c, a points at a retired noun |
 | reopencited.cfg (reopen with no guard) | `CodeUsesAdmitted` breaks in 5 steps and `ReplacementLive` in 8. The model found the second path in the first draft, which guarded only citations in code |
 
-## 8. Runtime view: a metric breaches and the owner is asked
+## Quality
 
-Trigger: a source record of a KPI changes.
+- **One word per thing:** code cites only admitted nouns, and a retired noun's uses move to its replacement.
+- **Fresh figures:** a metric's state is derived on every read, never stored.
+- **Asked once:** one request per breach, however many readings.
+- **Every interaction owned:** each customer interaction has one owning element.
 
-```mermaid
-sequenceDiagram
-  box Hosted
-    participant D as Door
-    participant C as Compute (code)
-    participant M as Metric node
-    participant R as Request
-  end
-  box Outside
-    participant P as Owner (person)
-  end
-  D->>C: source record written (version 7)
-  Note over M: reading stale (derived)
-  C->>M: reading appended, inputs v7, value in breach band
-  Note over M: derived state: breach
-  M->>R: one request to the owning element
-  Note over R: open
-  C->>M: recompute on the next change, still breach
-  Note over R: still one request (OneRequest). A request per reading breaks it (MetricBreachEveryReading)
-  P->>D: acknowledge, decide the response (signed act)
-  Note over R: closed. No new request while the breach lasts
-  alt state stored instead of derived (MetricBreachStored)
-    D->>C: source changes after the breach
-    Note over M: stored state still says breach on stale inputs: refused by deriving the state
-  end
-  Note over C,M: not built
-```
+### Conditions
 
-End state: the owner has one request per breach. What they see is computed from fresh readings under the current definition.
+Each condition this view states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)).
 
-## 8a. Runtime view: a design needs a noun, and a person admits it
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| NM-1 | If code cites a noun, then the noun is admitted. | model invariant | [design.cfg](./models/noun/design.cfg) `CodeUsesAdmitted` |
+| NM-2 | If a noun is admitted, then a person's decided decision admits it, and the checks passed on this exact text. | model invariant | [design.cfg](./models/noun/design.cfg) `OnlyPersonAdmits`, `AdmittedPassedEngine` |
+| NM-3 | If a noun is retired, then every use moved to a replacement that is admitted. | model invariant | [design.cfg](./models/noun/design.cfg) `ReplacementLive`, `DesignUsesLive` |
+| NM-4 | If a definition names a state, then that state is a declared state of its noun. | code predicate | `none: not built` |
+| NM-5 | If a child element needs a noun its parent did not declare, then it raises a request to the parent. | code predicate | `none: not built` |
+| NM-6 | If a source of a metric changed after its last reading, then its state reads stale until recomputed. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
+| NM-7 | If a metric has fewer readings than its minimum count, then its state reads insufficient and never a figure of 0. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
+| NM-8 | If a metric is in breach, then exactly one request is open until it recovers or a person acknowledges it. | model invariant | [MetricBreach.cfg](./models/metric/MetricBreach.cfg) `OneRequest` |
+| NM-9 | If a customer interaction is raised, then exactly one element owns it. | model invariant | [CustomerInteractions.cfg](./models/customer-interactions/CustomerInteractions.cfg) `EveryInteractionOwned` |
+| NM-10 | If a metric becomes a KPI or its target is set, then a person did it. | person's act | `none: not built` |
 
-Trigger: a design draft needs a word the catalog lacks. Everything runs in this repository and its CI. People: Torian.
+## Standards
 
-```mermaid
-sequenceDiagram
-  box Repository and CI
-    participant T as design thread (agent)
-    participant F as noun file
-    participant K as check-nouns (CI)
-    participant E as EE decision
-  end
-  box Outside
-    participant P as Torian
-  end
-  T->>F: propose nouns/<slug>.json, no admitted_by
-  Note over F: noun: absent to proposed
-  T->>K: the pull request runs the checks
-  K->>F: term engine and catalog checks on text hash h1
-  Note over F: verdict pass for h1 (derived)
-  K-->>T: pass: a design may cite a proposed noun
-  T->>P: decision card: admit the noun?
-  P->>E: answers yes on the card
-  Note over E: decision: open to decided, agreed_by his card
-  T->>F: admitted_by names the decision, in the same pull request
-  K->>F: the decision is decided and the verdict hash equals h1
-  Note over F: noun: proposed to admitted
-  alt code cites a proposed noun (todaygate.cfg)
-    T->>K: a pull request adds the proposed noun to a kind contract's terms
-    K-->>T: fail: CodeUsesAdmitted. Today the gate passes it, because only retired is refused
-  end
-  Note over T,K: not built: the noun files, the derived state and the five check rules
-```
+- ISO/IEC/IEEE 42010 (the metamodel viewpoint) and ISO/IEC/IEEE 15288 (the concept stage), as the header says.
+- WordNet for broader nouns and parts; BFO and IAO for the ontology's top categories; Pustejovsky's Generative Lexicon for the four qualia.
+- Business performance measurement after Neely, and Kaplan and Norton's Balanced Scorecard; ISO/IEC 15939 for the fields kept from the old `measure` record.
+- APQC's Process Classification Framework for the key metrics and the element names.
 
-End state: the noun is admitted, and kind contracts may cite it. A person saw one card. On the failure path the pull request fails, so no code cites a word a person has not agreed. No loop: a proposal nobody answers waits (gap question 5).
+## Decisions
 
-## 8b. Runtime view: the failure paths the model found
-
-Each `alt` below is one TLC bug path from [models/noun](models/noun/README.md), walked in this repository, with how the design refuses it. Everything runs in pull requests and CI. Torian is the only person.
-
-```mermaid
-sequenceDiagram
-  box Repository and CI
-    participant A as agent (any thread)
-    participant F as noun files
-    participant K as check-nouns (CI)
-    participant E as EE decision
-  end
-  alt an agent admits (agentadmits.cfg, 3 steps)
-    A->>F: propose a noun, the checks pass
-    A->>F: write admitted_by with no decided decision
-    K-->>A: fail: OnlyPersonAdmits, admitted_by names no decision a person decided
-    Note over F: noun stays proposed
-  else admit without the checks (noengine.cfg, 2 steps)
-    A->>F: propose a noun
-    E->>F: a person's decision admits it before the checks ran on this text
-    K-->>A: fail: AdmittedPassedEngine, no passing verdict for this text hash
-    Note over F: noun stays proposed until the checks pass
-  else retire and keep the uses (retirekeepsuses.cfg, 8 steps)
-    E->>F: a person retires noun a onto noun b
-    A->>K: the same pull request leaves a in a kind contract's terms
-    K-->>A: fail: CodeUsesAdmitted and DesignUsesLive, a retired noun is still cited
-    Note over F: the retire lands only with every use moved to b
-  else retire a replacement without re-pointing (norepoint.cfg, 11 steps)
-    E->>F: a retired onto b, later b retired onto c
-    K-->>A: fail: ReplacementLive, a points at retired b
-    Note over F: the retiring change re-points a to c
-  else reopen while cited (reopencited.cfg, 5 and 8 steps)
-    E->>F: a person reopens b's admission while code cites b, or while a points to b
-    K-->>A: fail: the uncited guard refuses the reopen
-    Note over F: b stays admitted; a retire is the way out
-  end
-  Note over A,K: not built: the five check rules and the noun files
-```
-
-End state on every path: the pull request fails, nothing merges, and every noun keeps the state it had.
-
-## Interfaces
-
-The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contracts [metric](./kinds/metric.json) (version d308c51204c9) and [noun](./kinds/noun.json) (version 7e80abb37e2c, section 6b). Required faces are declared below. Each row is realized by the same aspect's row in [Design](#design).
-
-| Aspect | Provided | Required |
+| When (UTC) | Decision | By |
 |---|---|---|
-| Purpose | metrics each function is accountable for (KPIs) | not declared |
-| Function | how a definition is written: verb, object, restriction, trigger, purpose (prose) | verb frames (plans and verbs view, no kind, off graph) |
-| Authority | anyone creates a metric (an agent's draft is held); only a person activates or retires it. Anyone proposes or rewords a noun; only a person's decision admits, rejects, reopens or retires it | the Decisions view's `decision`: decide and reopen, `OnlyPersonDecides` |
-| Behavior | metric proposed, active, retired; noun absent, proposed, admitted, retired, rejected | the inputs view's `request`: a breach raises one, and a child that needs an undeclared noun asks its parent; the Decisions view's decision state |
-| Structure | `metric` and `metric-reading` records; one `noun` file per noun | the ownership view's `route` |
-| Derivation | metric state; reading; noun state, verdict and citations | readings from the timeline; the term engine's verdict per text hash (request R-N1) |
-| Effects | compute a reading (fails `NotFound`, `VersionConflict`, `SchemaInvalid`); raise a breach request; derive a noun's state (fails `SchemaInvalid`, `NotFound`); check a noun (fails `Refused`) | `VentureFs` |
-| Observation | spans `metric.reading`, `metric.breach-request`, `metric.state`, `noun.state`, `noun.check` | the timeline and the clock |
-| Rules | `OneRequest`, `BreachIsFresh`, `BreachNotLost`, `OnlyPersonAdmits`, `AdmittedPassedEngine`, `CodeUsesAdmitted`, `DesignUsesLive`, `ReplacementLive` | the Decisions view's `OnlyPersonDecides` |
-
-Noun admission is on the graph as the `noun` kind (section 6b, EE-382, EE-404), designed and not built. Until the build lands, `ontology.json`'s status field stays on the off-graph list.
-
-Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
-
-- `B8:request` pinned `32cd1e25c7ee` (behavior): a breach raises a request, and a child that needs an undeclared noun asks its parent.
-- `B6:decision` pinned `830101ff9479` (authority): admit, reject, reopen and retire are decided decisions, and `OnlyPersonDecides` makes them a person's (section 6b).
-
-Off the graph, on the shrink-only list:
-
-- B16, verb frames (function): plans and verbs view, no kind.
-- B7, the route (structure): ownership view prose.
-- B17, noun admission in ontology.json (behavior): the `noun` kind is designed (section 6b) and not built; the line goes when the build lands.
-- The standards catalog's status, adopted or mapped (derivation): the noun check reads it, and no view owns the catalog yet.
-- C1, the function ids in `departments.json` (structure): a noun names its function, and no kind holds the list.
-
-Requests raised by section 6b and still open:
-
-- R-N1, to [the Terms view](../A2-terms/README.md): publish the term engine's verdict per text hash as a derived member. Today the engine writes every term as proposed.
-- R-N2, to [the Decisions view](../B6-decisions/README.md): a kind bound to a decision may add a guard to `reopen`. In this repository the check refuses a bad reopen; through the door, the door needs the guard.
-
-## Design
-
-The white-box view: how each face above is met, taken from the same kind contract.
-
-| Aspect | How it is met |
-|---|---|
-| Purpose | a metric names the function accountable for it |
-| Function | [How a definition is written](#4-how-a-definition-is-written) |
-| Authority | the door admits activate and retire only from a person. A noun's person moves are the Decisions view's decide and reopen, with the guards `engine-passes`, `uncited` and `replacement-admitted` |
-| Behavior | the metric record schema's transitions (the kind is generated from the schema); the noun kind's move table in its contract |
-| Structure | `metric` and `metric-reading`, owned by Capabilities (13.0); `noun` files, owned and written by IT (8.0) through merged pull requests |
-| Derivation | state (5 worked examples) and reading (1); noun state (5 worked examples) and citations (1) |
-| Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; a noun read fails closed; `VentureFs` readText, exists and listEntries |
-| Observation | ordering by the door's timeline position of the reading; a noun's by the git commit that changed its file |
+| 2026-12-16 02:20Z | The noun catalog and what every noun declares. | Torian (cmsg_01TRojivaFzywKqAKrsycdv8EgFnNdNw4oQhD26Tr3v7s4) |
+| 2026-12-16 02:53Z | The definition template. | Torian (cmsg_01TRojivaFzywKqAKrsycdv8XR8ApzxFVR6FtnAknQoHs7) |
+| 2026-12-16 03:05Z, 03:10Z | Business performance measurement: measure, metric, KPI; state derived; one request per breach. | Torian (cmsg_01TRojivaFzywKqAKrsycdv8GXRdZsz2g64qUM3DZ9LuWh, cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ) |
+| 2026-12-16 03:10Z | Top down declaration by level, and the 6.0 worked example. | Torian (cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ) |
+| EE-346 | Rigidity, the false-friends list and the three template metrics. | in force |
+| EE-382, EE-404 | The noun kind: admission on the graph, state derived from decision ids. | in force; taken on Torian's delegation of 2026-12-17 10:26Z |
 
 ## 9. Gap table
 
@@ -442,21 +347,23 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 11 | answered | An end of the definition reads superseded whatever the readings, and it raises no new request (B17 [gap row 11](#9-gap-table)). |
 | 12 | answered | The state takes no act; a person defines the metric, code appends the reading, and the breach's response is the owning element's decision ([section 6](#6-business-performance-measurement)). |
 
-## 10. The twelve gap questions for the noun kind
+## Open work
 
-The rows answer the twelve gap questions (EE-341) for the planned `noun` kind. They become the kind's gap table when the kind is registered in the build.
+Open builds this view makes possible, all owned by F-master. The lines above that say what is missing each have an owner in the ledger.
 
-| # | State | Answer |
-|---|---|---|
-| 1 | answered | A noun file in an old shape fails to decode, and its state read fails closed ([section 6b](#6b-the-noun-kind-ee-382-ee-398)). |
-| 2 | answered | A reworded proposed noun makes its verdict stale until the check runs again on the new text hash; an admitted noun is not reworded, it is reopened (model `AdmittedPassedEngine`, noengine.cfg). |
-| 3 | answered | A proposal starts with a pull request; admission starts with a person's decision; nothing starts itself ([section 8a](#8a-runtime-view-a-design-needs-a-noun-and-a-person-admits-it)). |
-| 4 | answered | No noun file gives absent; an empty ontology folder gives no nouns, and every citation in code fails `CodeUsesAdmitted`. |
-| 5 | open | A proposal nobody answers waits with no limit. The escalation, a card after a wait limit like the interface requests', is not built. |
-| 6 | answered | One noun has one file, so a second proposal of the same word conflicts in git; one decision may admit many nouns. |
-| 7 | answered | Code runs the checks and a person decides; a model only drafts text (`OnlyPersonAdmits`, agentadmits.cfg). |
-| 8 | not applicable | The checks are pure reads over files in the repository, with no outside call and no cost per run beyond CI. |
-| 9 | not applicable | Nouns of the Naive platform are public in this repository; a business's own nouns stay in its box and leave only in a snapshot (B9). |
-| 10 | answered | Two pull requests on one noun file conflict in git, and the second rebases; nouns in different files never conflict. |
-| 11 | answered | Retired and rejected are absorbing; a retired noun keeps its file, its replacement and its pattern, and nothing may cite it (`ReplacementLive`, `DesignUsesLive`). |
-| 12 | answered | Only a person admits, rejects, reopens or retires, through a decision of the Decisions view. |
+1. **The noun kind:** already cut as an open build (`noun-kind`), then the migration of `ontology.json` into noun files and `check-nouns` with its five rules.
+2. **Noun declarations per level and the definition template:** the fields of the catalog, the template check (NM-4) and the request to the parent (NM-5).
+3. **The metric catalog, breach request, template metrics and roll-up,** with the person-only senders and the rename to superseded.
+4. **The parse and the genus trees as code in the repository** ([parsing-and-genus-trees.md](parsing-and-genus-trees.md)).
+
+Two gaps of the noun kind, stated in [noun-kind.md](noun-kind.md):
+
+A business's own nouns moving through the door with the same kind is not built.
+
+The escalation for a noun proposal nobody answers, a card after a wait limit, is not built.
+
+## Folded out of this view
+
+- 2026-12-21: brought to the 13 sections. The old Interfaces section is the black box and the old Design section is the white box, each white-box row now naming its binding. The uses and off-graph lists moved into [interface.json](interface.json). The worked example moved word for word to [worked-example.md](worked-example.md) and the three sequence diagrams to [runtime-views.md](runtime-views.md). Section numbers are kept so that links to them hold.
+- 2026-12-21: the sentence that said the metric's derived state has no code was corrected: the metric state kind holds it.
+- 2026-12-21: folded in the December 15 parsing and genus tree work as [parsing-and-genus-trees.md](parsing-and-genus-trees.md).

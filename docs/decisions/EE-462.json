@@ -1,0 +1,24 @@
+{
+  "id": "EE-462",
+  "date": "2026-12-19",
+  "decision": "View-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol from Claim.tla under refs/claims/view-<id> so two agents cannot edit the same view README at once. Support for refs/claims/view-<id> in claims.ts is not built.",
+  "why": "Docs-only pull requests are exempt from code build records, so without view-level leases two concurrent spec writers can collide on the same view README. Reusing the existing atomic create-only ref protocol (Claim.tla) keeps one claim mechanism across code builds and spec views. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-461"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view-claiming mechanism that bypasses atomic create-only Git refs under refs/claims/view-<id> or lets two spec writers hold the same view lease at once. The refs/claims/view-<id> support in claims.ts and its tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

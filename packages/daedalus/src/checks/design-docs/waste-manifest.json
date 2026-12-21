@@ -1,0 +1,6 @@
+{
+  "subject": "waste-manifest",
+  "gates": {
+    "contract-2": 3
+  }
+}

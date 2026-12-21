@@ -169,10 +169,29 @@ function fixtureCases(): void {
   expect("a top category with a BFO IRI outside the table exits 1 and names the category", unknownIri.status === 1 && unknownIri.out.includes(`FAIL  capacity: BFO IRI ${OBO}BFO_0000099 is not a class the upper ontology uses`), `${unknownIri.status} ${unknownIri.out}`);
 }
 
+function ventureBoxOntologyCases(): void {
+  const ontology = read<OntologyMetamodel>(repo, ONTOLOGY);
+  const admitted = read<Admitted>(repo, ADMITTED);
+  const { topOf } = checkUpper(ontology, admitted);
+
+  const box = ontology.nouns.find((n) => n.noun === "box");
+  expect("box is a live noun in ontology.json under information artifact", box !== undefined && box.status !== "retired" && JSON.stringify(box.broader) === JSON.stringify(["information artifact"]) && topOf.get("box") === "information artifact", JSON.stringify(box));
+
+  const venture = ontology.nouns.find((n) => n.noun === "venture");
+  expect("venture has broader [\"box\"] and reaches top category information artifact, not party", venture !== undefined && JSON.stringify(venture.broader) === JSON.stringify(["box"]) && topOf.get("venture") === "information artifact", JSON.stringify({ broader: venture?.broader, top: topOf.get("venture") }));
+
+  const sphere = ontology.nouns.find((n) => n.noun === "sphere");
+  expect("retired sphere (replaced_by venture) has broader [\"box\"] and reaches information artifact", sphere !== undefined && sphere.status === "retired" && sphere.replaced_by === "venture" && JSON.stringify(sphere.broader) === JSON.stringify(["box"]) && topOf.get("sphere") === "information artifact", JSON.stringify({ broader: sphere?.broader, top: topOf.get("sphere") }));
+
+  const party = ontology.top_categories.find((t) => t.name === "party");
+  expect("party top category names company and does not list venture among its members", party !== undefined && /\bcompany\b/i.test(party.meaning) && !/\bventure\b/i.test(party.meaning), party?.meaning ?? "missing");
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const at = process.argv.indexOf("--root");
   if (at > 0) process.exit(report(process.argv[at + 1]) ? 0 : 1);
   fixtureCases();
+  ventureBoxOntologyCases();
   if (!report(repo)) failed++;
   console.log(failed ? `${failed} failed` : "upper ontology: all pass");
   process.exit(failed ? 1 : 0);

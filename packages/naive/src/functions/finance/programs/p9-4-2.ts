@@ -5,6 +5,7 @@ import { e9_4_2 } from "../pcf/p9-4-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_4_2, {
+  title: "Perform capital project accounting",
   activities: {
     "9.4.2.1": activity({
       title: "Create project account codes",

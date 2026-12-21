@@ -1,0 +1,38 @@
+{
+  "id": "EE-478",
+  "date": "2026-12-19",
+  "decision": "The canonical Daedalus release pin of every Daedalus-managed repository is the daedalusVersion field of daedalus.manifest.json at the repository root, the canonical manifest of EE-471. company/daedalus.json is Naive's legacy alias of that pin: it stays where it is, and release.ts, kit.ts and CI keep reading it, until an upgrade pull request migrates Naive's pin into the root manifest. A view that names the consumer pin names daedalusVersion, not company/daedalus.json. The daedalusVersion field, the readers that prefer it, and the migration are not built.",
+  "why": "EE-471 puts the manifest at the repo root because company/ is Naive's own company folder and not every Daedalus-managed repository has it, yet seven Daedalus views and the CI workflows hardcoded the pin at company/daedalus.json, so a cold-start consumer repository had no canonical pin path (pre-build coda audit finding B3, a blocking contract mismatch under EE-477). One field in the manifest every managed repository already carries gives every repository one pin path. Torian approved this recommendation on 2026-12-19 (chat message t1091u, \"Yes\").",
+  "status": "in-force",
+  "related": [
+    "EE-368",
+    "EE-451",
+    "EE-471",
+    "EE-477"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/configuration-management/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/purpose-and-context/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/testing-and-releases/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A Daedalus view or a consumer setup instruction that names company/daedalus.json as the pin of every consumer repository, or a new reader that takes the pin only from company/daedalus.json after the daedalusVersion field is built. A pin reader that resolves daedalusVersion first and falls back to company/daedalus.json only in Naive, with its acceptance tests, replaces this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

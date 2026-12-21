@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "4ff9487ac9f3fe8b",
+  "owner": "F-master",
+  "text": "- Aspect slot, factor, question, fact kind, vendor, and append-only fact records will be decoded and validated by Effect `Schema` definitions over JSON files under `packages/naive/library/` (not built)."
+}

@@ -1,0 +1,6 @@
+{
+  "view": "D13-hosted-platform/models/box-history",
+  "standards": [
+    "rfc-9162"
+  ]
+}

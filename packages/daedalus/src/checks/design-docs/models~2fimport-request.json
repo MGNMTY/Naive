@@ -1,0 +1,6 @@
+{
+  "subject": "models/import-request",
+  "gates": {
+    "model-pins": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "5bbb8552c0673951",
+  "owner": "F-master",
+  "text": "- Standard catalog records in `packages/naive/src/terms/standards/*.json` will gain `aspects[]` and `archimate_layer` fields validated by `packages/naive/src/terms/standards/check-adopted.ts` (not built)."
+}

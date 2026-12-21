@@ -1,0 +1,25 @@
+{
+  "id": "EE-476",
+  "date": "2026-12-19",
+  "decision": "The consumer readiness ladder gains no whole-system rung and stays seven rungs per capability: unasked, asked, specified, built, canaried, released, proven. The whole-system verification verdict is tracked as a phase exit row of the master roadmap, which a phase reads before it counts as done.",
+  "why": "The ladder is per capability and ordered by the last gate passed; a whole-system verdict is a property of a phase, like the plan's dogfooded level, which consumer readiness already says is no rung of one capability. Phase exit rows already exist for whole-phase conditions. Torian approved the four recommendations of the gray-box metamodel design on 2026-12-19, answering \"Recommendations.\" (chat message t1090u) to the questions asked one at a time.",
+  "status": "in-force",
+  "related": [
+    "EE-438",
+    "EE-441",
+    "EE-475"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/whole-system-verification/record.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A rung such as verified-whole added to the per-capability readiness ladder, or the whole-system verdict tracked as a capability's rung instead of a phase exit row.",
+    "owner": "F-master"
+  }
+}

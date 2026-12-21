@@ -5,6 +5,7 @@ import { e6_5_4 } from "../pcf/p6-5-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_5_4, {
+  title: "Evaluate and manage warranty performance",
   activities: {
     "6.5.4.1": activity({
       title: "Measure customer satisfaction with warranty handling and resolution",

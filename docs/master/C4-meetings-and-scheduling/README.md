@@ -60,7 +60,7 @@ The entity of interest is the venture's meeting lifecycle, cadence obligations, 
 | Structure | `meeting-cadence` is owned by the relationship's function (External relationships for investors, Human capital for one-on-ones, venture for `C1:board-meeting` under E4); offers use `B9:document`; asks and deliveries use [C5](../C5-channels-activities-conversations-identity-and-con/README.md). |
 | Derivation | Occurrence derivation (`due`, `met`, `missed`) is defined in [models/meetings/Meeting.tla](models/meetings/Meeting.tla); slot ranking is pure arithmetic and date math in [D5](../D5-other-effect-modules/README.md) with zero model calls. |
 | Effects | Pre-meeting asks generate `B8:request` nodes; calendar free/busy, conferencing links, and email delivery execute through `C5:connection`; timed send durability and intent journaling bind in [D4](../D4-durability-cluster-and-workers/README.md). |
-| Observation | TLC model checks on [models/meetings/Meeting.cfg](models/meetings/Meeting.cfg), [models/meetings/MeetingSend.cfg](models/meetings/MeetingSend.cfg), and [models/meetings/MeetingWalk.cfg](models/meetings/MeetingWalk.cfg), plus tests in `packages/naive/src/interfaces/tests/record-door-test.ts` and `packages/naive/src/engine/generators/generators-test.ts`. |
+| Observation | TLC model checks on [models/meetings/Meeting.cfg](models/meetings/Meeting.cfg), [models/meetings/MeetingSend.cfg](models/meetings/MeetingSend.cfg), and [models/meetings/MeetingWalk.cfg](models/meetings/MeetingWalk.cfg), plus tests in the record-door tests and the generator tests. |
 
 ### 3. Prior art (references)
 
@@ -196,58 +196,7 @@ Declared graph dependencies live in [interface.json](interface.json):
 
 ### 7. Runtime view: the quarterly investor meeting
 
-Trigger: the clock passes the end of Q4; the obligation `investor-acme-quarterly` (4 per year, within 15 days after quarter end, cited from the side letter) generates its occurrence. Actors: founder and investor (outside), Finance function agent, the scheduling solver, the send program. Runs on the hosted Naive platform, reached through the founder's harness; calendar and mail are outside, through connections.
-
-1. The clock enters the window: occurrence acme-2027-q1 is due (derived). The relationship acme (investor) is engaged.
-2. The solver reads the founder's free/busy (calendar connection, free/busy only) and ranks slots in the window. Nothing is sent.
-3. An agent drafts the slot email; the founder approves and sends it (person): meeting m-2027-q1 none to proposed. An agent's send is refused.
-4. The investor picks a slot (iTIP reply or the booking link): meeting m-2027-q1 proposed to booked, location a video link from the conferencing connection.
-5. The investor's reply arrives through the door as an activity ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). The judge finds two asks, "updated cap table and runway"; they become ask nodes, due one day before. Finance gets a B8 request for each document. Our offers: the quarterly update (document kind `board-update`) and a product demo deck. The briefing is drafted for the founder only.
-6. Finance produces the cap table and runway documents from records (each section cites its records). The founder approves the send: message, three documents, investor's email via the mail connection, at 9:00 two days before. Send: drafted to approved, bound to meeting m-2027-q1.
-7. An agent revises the runway figure after a new expense: the runway document moves, the send goes approved to stale. The founder approves again.
-8. At 9:00 two days before, the timed delivery fires, logs the intent with an idempotency key, verifies bytes and that meeting m-2027-q1 is still booked, and delivers via the mail connection. Failure path (`MeetingBugCheckAnyBooking`): if m-2027-q1 is cancelled and rebooked as a new meeting, a naive "some meeting is booked" check would deliver stale bytes to the new meeting; because the send is bound to m-2027-q1, it transitions to withdrawn and nothing is delivered.
-9. After the meeting closes with evidence, m-2027-q1 becomes held and occurrence acme-2027-q1 becomes met, counting once.
-
-```mermaid
-sequenceDiagram
-  box Outside
-    participant F as Founder
-    participant I as Investor
-    participant Cal as Calendar
-    participant Mail as Mail
-  end
-  box Venture
-    participant O as Occurrence (derived)
-    participant S as Solver
-    participant M as Meeting
-    participant P as Send program
-    participant Fin as Finance
-  end
-  Note over O: clock passes quarter end, occurrence due (derived)
-  S->>Cal: free/busy (connection)
-  S-->>F: ranked slots
-  F->>I: send slots (person)
-  Note over M: none to proposed
-  I-->>M: accepts slot
-  Note over M: booked
-  I-->>F: asks: cap table, runway (an activity through the door)
-  F->>Fin: asks open; B8 requests for the documents
-  Fin->>Fin: build documents from records
-  F->>P: approve message, docs, channel, time
-  Note over P: drafted to approved, bound to meeting M
-  Fin->>P: runway changed
-  Note over P: approved to stale
-  F->>P: approve again
-  P->>P: wait until send time (timed delivery)
-  P->>P: log intent (idempotency key)
-  alt meeting M still booked and versions match
-    P->>Mail: deliver (connection)
-    Note over P: sending to sent
-  else M cancelled after intent (even if rebooked as a new meeting)
-    Note over P: sending to withdrawn, nothing delivered
-  end
-  M->>O: held, occurrence met, counts once
-```
+Moved word for word to [quarterly-investor-meeting.md](quarterly-investor-meeting.md) to keep this view README under 32 KB. Walks the quarterly investor meeting scenario including the rebooking bug path (`MeetingBugCheckAnyBooking.cfg`).
 
 ### 7.1 Runtime view: a meeting with a function's agent (design)
 
@@ -297,6 +246,15 @@ All three models live in [models/meetings/](models/meetings/):
 | Authority safety | Agents never propose slots, approve sends, or move meeting or agenda states | Door checks (`B12:permission`) verified by `OnlyPersonProposes`, `OnlyPersonApproves`, and `OnlyPersonMovesTheMeeting`. |
 | Zero silent misses | Every missed cadence window raises an overdue cause on the relationship | Derived occurrence rules verified by `NoSilentMiss`. |
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| C4-1 | Only a person may propose, book, reschedule, or cancel a meeting, or approve a pre-meeting send. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg`, `MeetingSend.cfg` |
+| C4-2 | If a pre-meeting send is scheduled, then delivery logs intent first, rechecks bytes and active booking at send time, and never sends twice or sends for a cancelled meeting. | model invariant | `MeetingSend.cfg` |
+| C4-3 | If a meeting is rebooked after a prior booking, then the derived occurrence reflects the current booking without silent misses or stale pending items at close. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg` |
+| C4-4 | Obligation owner is the relationship's function citing the agreement, and scheduling reads only the founder's calendar unless configured otherwise. | person's act | `B6:decision` (decided 2026-12-15 04:30Z, 05:08Z) |
+
 ## Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) (architecture description viewpoint and stakeholder concerns).
@@ -336,4 +294,21 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - **Owner build-contract tracker:** Narrow `call`, `start`, and the five `meeting-agenda-item` events from `anyone` to `person` under EE-348.
 - **Owner F-master:** Extend `meeting` with scheduling states (`proposed`, `booked`, `cancelled`), cadence occurrence link, and RFC 9073 location, plus add the meeting-status guard on agenda-item moves and optimistic base-version locking on meeting writes.
 - **Owner F-master:** Implement `meeting-cadence` (RFC 5545 RRULE evaluation), the pure-code scheduling solver ([D5](../D5-other-effect-modules/README.md)), the durable pre-meeting delivery program ([D4](../D4-durability-cluster-and-workers/README.md)), and close Gap 1 (cadence changed while meetings are booked).
-- **Owner F-master:** Rename `SendAgentApproves.cfg`, `SendCancelled.cfg`, `SendLogAfter.cfg`, and `SendStale.cfg` to `MeetingSendBug*.cfg` so `packages/daedalus/scripts/tla.ts` auto-resolves `MeetingSend.tla`.
+- **Owner F-master:** Rename `SendAgentApproves.cfg`, `SendCancelled.cfg`, `SendLogAfter.cfg`, and `SendStale.cfg` to `MeetingSendBug*.cfg` so the Daedalus TLC runner auto-resolves `MeetingSend.tla`.
+
+## Folded out of this view
+- Obligation owner: "Finance for investors, Governance for the board" is replaced by the decided rule, owner = the relationship's function citing the agreement (04:30Z); examples: investor to External relationships, board to the venture, one-on-ones to Human capital (confirmed by Torian 04:32Z). "Governance" is not one of the 13 functions.
+- Decided 04:30Z: times offered by invite by default, booking link per role; open tracking opt-in, disclosed, a source signal only. Decided 05:08Z: founder's calendar only.
+- The send program's binding changed: `DurableClock.sleep` plus `Activity` is superseded by D4's timed `Send` message on the business entity (03:21Z), which also rechecks at delivery. The rule (log intent, recheck bytes and booking, never send twice) is unchanged.
+- Effect names (`DateTime`, `Cron`, `LanguageModel.generateObject`, `TranscriptionModel`) now point to D3 and D5.
+- Section references now point to views; "hosted" is the Naive platform.
+
+## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
+- Booking state moved off the occurrence: the meeting holds proposed, booked, held and cancelled; the occurrence is derived (due, met, missed). Two statecharts had held the same booking.
+- `meeting-obligation` renamed `meeting-cadence`: "obligation" names the C5 kind (a promise open until delivered).
+- Asks are C5 ask nodes (C5's inbound "request" node, renamed so it does not share a name with the B8 request).
+- The send is a C5 delivery with a send time, bound to its meeting. New model `Meeting.tla` (replaces `Occurrence.tla`) finds the rebooking bug in 8 steps; the fix holds over 292 states.
+- Runtime step 5: the investor's asks enter through the door, not straight to Finance.
+- `rankSlots(...)`, `meeting-memory.ts` and "Nouls" moved out (binding: D5, D3).
+
+- [Runtime view: the quarterly investor meeting](quarterly-investor-meeting.md): subsection 7 moved word for word from Runtime views to keep this view README under 32 KB.

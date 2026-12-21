@@ -5,6 +5,7 @@ import { e5_3_3 } from "../pcf/p5-3-3.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e5_3_3, {
+  title: "Operate service delivery system",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["service-delivery/5.1.1"] },

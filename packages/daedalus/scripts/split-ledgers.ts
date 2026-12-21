@@ -21,10 +21,10 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type NaiveError } from "../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { NaiveProcess } from "../../naive/src/core/effect/process.ts";
-import { describe, runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../effect-core/src/errors.ts";
+import { readJson, VentureFs } from "../../effect-core/src/fs.ts";
+import { NaiveProcess } from "../../effect-core/src/process.ts";
+import { describe, runMain } from "../../effect-core/src/run.ts";
 import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../src/checks/check-not-built.ts";
 import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../naive/src/engine/decision-log.ts";
 

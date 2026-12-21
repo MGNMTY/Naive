@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { check, checkCycles, checkImportsOnly, checkLeaves, checkPrivate, checkVersions, cycles, graph } from "./dependency-rules.ts";
+import { check, checkCycles, checkForbidden, checkImportsOnly, checkLeaves, checkPrivate, checkVersions, cycles, graph } from "./dependency-rules.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 let passed = 0;
@@ -188,6 +188,31 @@ test("private: an import of the real render from outside the signal engine fails
   const r = repo({ "packages/naive/src/engine/signals/render.ts": "export {};", "packages/naive/src/checks/peek.ts": `import "../engine/signals/render.ts";` });
   assert.equal(checkPrivate(r.dir, rules.private, r.paths).length, 1);
   assert.equal(checkPrivate(root, rules.private).length, 0);
+});
+
+
+test("forbidden: blocks new imports across boundary, allows shrink-only baseline edges, fails when a listed edge is gone", () => {
+  const r = repo({
+    "packages/daedalus/a.ts": 'import { x } from "../naive/x.ts";\nexport const a = x;\n',
+    "packages/daedalus/b.ts": 'import type { Y } from "../naive/y.ts";\nexport type B = Y;\n',
+    "packages/naive/x.ts": "export const x = 1;\n",
+    "packages/naive/y.ts": "export type Y = number;\n",
+    "packages/daedalus/scripts/boundary.json": JSON.stringify({
+      edges: [
+        "packages/daedalus/a.ts -> packages/naive/x.ts",
+        "packages/daedalus/gone.ts -> packages/naive/x.ts",
+      ],
+    }),
+  });
+  const findings = checkForbidden(r.dir, {
+    "packages/daedalus -> packages/naive": {
+      baseline: "packages/daedalus/scripts/boundary.json",
+      why: "EE-479 test",
+    },
+  }, r.paths);
+  assert.equal(findings.length, 2);
+  assert.match(findings[0]!.detail, /packages\/daedalus\/b\.ts imports packages\/naive\/y\.ts, which is forbidden/);
+  assert.match(findings[1]!.detail, /packages\/daedalus\/gone\.ts -> packages\/naive\/x\.ts is gone; remove it/);
 });
 
 console.log(`${passed} tests passed`);

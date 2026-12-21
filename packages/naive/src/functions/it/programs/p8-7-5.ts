@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_7_5, {
+  title: "Define service support planning",
   activities: {
     "8.7.5.1": activity({
       title: "Understand IT support demand patterns",

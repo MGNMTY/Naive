@@ -1,0 +1,6 @@
+{
+  "subject": "models/activity",
+  "gates": {
+    "model-pins": 1
+  }
+}

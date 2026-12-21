@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "6269e4440da6aef1",
+  "owner": "F-master",
+  "text": "| Implemented | partly: `check-pcf-elements` runs the level 1 contract check, `element` and `element-slot` kinds are built; a run is pinned to its program version (`pinCheck` in [program run](../../../packages/naive/src/engine/program/run.ts)); the section 13 modules are built, and wiring them into the door, the timeline and the run is not built (open work 1 and 2); the level 1 contract is declared, awaiting the founder's confirm (open work 5) |"
+}

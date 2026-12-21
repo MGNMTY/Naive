@@ -14,21 +14,6 @@
     "record_types": [
       "role",
       "worker"
-    ],
-    "views": [
-      "A1-the-box-and-its-zones",
-      "A5-sdks-and-variation-points",
-      "B10-wiring-hand-off-and-resource-lifetime",
-      "B12-authority-and-threat-model",
-      "C4-meetings-and-scheduling",
-      "D12-roadmap-state",
-      "D13-hosted-platform",
-      "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry",
-      "daedalus/consumer-readiness",
-      "daedalus/driving-ports",
-      "daedalus/groundwork-and-who-runs-it",
-      "daedalus/rule-registry"
     ]
   },
   "gaps": [

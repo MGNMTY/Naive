@@ -1,0 +1,6 @@
+{
+  "subject": "fraud-case",
+  "gates": {
+    "contract-2": 4
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/testing-and-releases/README.md",
+  "anchor": "c1e67c769d4aae46",
+  "owner": "F-master",
+  "text": "| Publish package and release codemods | release tag, migration scripts | published package and codemod runner | not built (roadmap item `daedalus-release-migrations` and EE-368 point 3) |"
+}

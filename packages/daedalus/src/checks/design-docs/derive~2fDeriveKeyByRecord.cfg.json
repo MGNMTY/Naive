@@ -1,0 +1,6 @@
+{
+  "subject": "derive/DeriveKeyByRecord.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

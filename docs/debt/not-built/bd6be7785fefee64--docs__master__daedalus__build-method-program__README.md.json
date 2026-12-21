@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "bd6be7785fefee64",
+  "owner": "F-master",
+  "text": "4. **`method-run` node kind and Effect workflow (`packages/daedalus/src/method/run.ts`).** Statechart table, durable Effect `Workflow.make` / `Activity.make` runner, CLI entry and restart/authority acceptance tests. Not built."
+}

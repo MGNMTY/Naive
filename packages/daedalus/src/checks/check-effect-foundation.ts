@@ -35,20 +35,24 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import ts from "typescript";
-import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = "packages/daedalus/src/checks/effect-foundation.json";
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
+export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/effect-core/src", "packages/daedalus/src/ports", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",
   "packages/naive/src/interfaces/mcp": "the MCP server: one process serving tools",
   "packages/naive/src/interfaces/api": "the local HTTP API: one process serving requests",
   "packages/naive/src/core/effect/run.ts": "the runners themselves (EE-125)",
+  "packages/effect-core/src/run.ts": "neutral shared CLI Effect runner (EE-479)",
+  "packages/daedalus/src/ports/cli.ts": "Daedalus CLI driving port (EE-392, EE-477)",
+  "packages/daedalus/src/ports/mcp.ts": "Daedalus MCP stdio driving port (EE-392, EE-425)",
+  "packages/daedalus/src/ports/http.ts": "Daedalus local HTTP driving port (EE-392, EE-428)",
   "scripts": "this repository's own tooling, each script run as a command",
   "packages/daedalus/scripts": "the build kit's own command-line tools, each run as a command",
   "packages/naive/importers": "the product data importers and generators, each run as a command",

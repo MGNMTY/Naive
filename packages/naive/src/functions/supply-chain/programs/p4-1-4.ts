@@ -5,6 +5,7 @@ import { e4_1_4 } from "../pcf/p4-1-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e4_1_4, {
+  title: "Create and manage master production schedule",
   activities: {
     "4.1.4.1": activity({
       title: "Model production network to enable simulation and optimization",

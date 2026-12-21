@@ -5,6 +5,7 @@ import { e9_11_4 } from "../pcf/p9-11-4.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e9_11_4, {
+  title: "Perform currency conversion",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["finance/9.1.1"] },
