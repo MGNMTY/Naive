@@ -6,11 +6,12 @@ The model of [what an element's role needs from outside](../../capability-need.m
 
 | File | Holds |
 |---|---|
-| [`ToolLock.tla`](ToolLock.tla) | The model: every outside call is on a usable connection (`CallOnlyWhenUsable`), no run starts while the element is locked (`NoStartWhileLocked`), and a parked run has asked a person (`ParkedIsAsked`) |
-| `tl-design.cfg` | Holds in 35 distinct states, depth 8 |
+| [`ToolLock.tla`](ToolLock.tla) | The model: every outside call is on a usable connection (`CallOnlyWhenUsable`), no run starts while the element is locked (`NoStartWhileLocked`), a degraded tool never locks it (`DegradedRuns`), and a parked run has asked a person (`ParkedIsAsked`) |
+| `tl-design.cfg` | Holds in 35 distinct states, depth 7 |
 | `tl-snapshot.cfg` | Breaks `CallOnlyWhenUsable` in 5 steps: a call reads only the policy taken at start |
 | `tl-narrow.cfg` | Breaks `CallOnlyWhenUsable` in 5 steps: narrowing the tooling does not reach a running worker |
-| `tl-degraded-open.cfg` | Breaks `NoStartWhileLocked` in 4 steps: a failing connection counts as bound |
+| `tl-degraded-open.cfg` | Breaks `CallOnlyWhenUsable` in 5 steps: a failing connection counts as usable for a call |
+| `tl-degraded-locks.cfg` | Breaks `DegradedRuns` in 3 steps: a failing connection locks the element |
 | `tl-nolock.cfg` | Breaks `NoStartWhileLocked` in 1 step: a start does not read the lock |
 | `tl-silent.cfg` | Breaks `ParkedIsAsked` in 5 steps: a parked run raises no request |
 
@@ -20,4 +21,4 @@ Run one config:
 TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/B14-operators/models/tool-lock tl-design.cfg
 ```
 
-Not modelled: more than one required tool or connection, a preferred entry, a person as the performer, and a mechanism that is a hole.
+Not modelled: more than one required tool or connection, a preferred entry, a person as the performer (the lock binds workers only, EE-487), and a mechanism that is a hole.

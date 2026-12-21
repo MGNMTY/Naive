@@ -58,9 +58,25 @@
       "docs/master/B14-operators/models/tool-lock",
       "tl-degraded-open.cfg"
     ],
-    "about": "tool-lock/tl-degraded-open.cfg breaks NoStartWhileLocked, as its README says.",
+    "about": "tool-lock/tl-degraded-open.cfg breaks CallOnlyWhenUsable, as its README says.",
     "expect": "fail",
-    "says": "breaks NoStartWhileLocked"
+    "says": "breaks CallOnlyWhenUsable"
+  },
+  {
+    "id": "model-tool-lock-degraded-locks",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "tool-lock",
+      "cfg": "tl-degraded-locks.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/tool-lock",
+      "tl-degraded-locks.cfg"
+    ],
+    "about": "tool-lock/tl-degraded-locks.cfg breaks DegradedRuns, as its README says.",
+    "expect": "fail",
+    "says": "breaks DegradedRuns"
   },
   {
     "id": "model-tool-lock-nolock",

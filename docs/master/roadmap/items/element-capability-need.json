@@ -5,6 +5,6 @@
   "title": "An element's need for an outside capability is computed, and unmet shows as locked",
   "after": [],
   "builds": [],
-  "scope": "Tooling sits on the role, not the element (operators view): the mechanism names a role and the role's configuration holds its tools. The tooling field on the permission record is not built, and the connection requirement agreed on 2026-12-21 05:31Z (derived from the connection kind: unmet, bound, degraded) is not built. Build both, so an element whose role has no connected tool for a capability it needs is computed as locked with the reason.",
+  "scope": "The tooling field on the permission record is built (EE-311), and so are the role's tools and the connection's states (EE-310). Left to build is the join (EE-487): each tool a role requires is bound, degraded or unmet, computed on read from the role's tools, its tooling and the business's connections, and an element whose role has an unmet one is locked for workers, with the reason naming the role, the cluster and the case.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
 }
