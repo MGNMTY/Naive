@@ -2,6 +2,8 @@
   "view": "B4",
   "uses": [
     { "member": "B9:document", "why": "Outbound compiled views snapshot into the disclosure log and share the read-time derived staleness rule (effects, observation)." },
+    { "member": "B6:decision", "why": "A decision is a Stored output of record type decision, with its own node kind (structure)." },
+    { "member": "B8:request", "why": "A request is a Stored output of record type request, with its own node kind (structure)." },
     { "member": "B12:permission", "why": "The door enforces router-only writes, dangling-reference refusal, and projector-only authority for derived caches (authority)." }
   ],
   "off_graph": [

@@ -16,7 +16,9 @@
     "b1-judge-only-slot-proposals",
     "b1-strategy-level-1-contract",
     "b1-timeline-upcasters",
-    "b1-wire-timeline-versions"
+    "b1-wire-timeline-versions",
+    "b1-wire-door-migration",
+    "b1-wire-schema-check"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WnH5wb9K7g34qu7CgNjQZ6"
 }
