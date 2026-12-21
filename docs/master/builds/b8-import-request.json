@@ -75,7 +75,7 @@
       "packages/naive/src/engine/program/import-test.ts",
       "packages/naive/src/checks/check-requirements-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "8ebc2bdae863debb169411bdecdbe13bcb28319e",
     "frozen": [
       "packages/naive/src/engine/program/import-test.ts",
       "packages/naive/src/checks/check-requirements-test.ts"
