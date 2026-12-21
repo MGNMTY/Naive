@@ -2,6 +2,8 @@
 
 Up: [B14 Operators](README.md)
 
+This is section 8 (Runtime view) of the earlier view, moved word for word out of [B14 Operators](README.md#6-runtime-view) to keep the view README under the 32 KB budget.
+
 Every step runs on the hosted Naive platform unless it says otherwise (2026-12-15 07:33Z: no local boxes).
 
 ## Scenario 1. First run: a solo founder starts a business
@@ -30,7 +32,7 @@ sequenceDiagram
 
 Trigger: the decision load detector finds that Finance decisions reaching the CEO passed the line the business set. Actors: the detector (code), the founder, P.
 
-1. The detector raises an operator proposal decision addressed to the CEO with evidence.
+1. The detector's read raises a proposal: "you may need a CFO", with the evidence (the decisions it counted). Proposal decision: absent to recommended, addressed to the CEO.
 2. The founder signs the appointment: role CFO, holder P's pointer, limits within the CFO role configuration. CFO holding: absent to proposed to held, pinned to the current template version.
 3. A Finance decide step raises a decision addressed to the CFO role. Decision: absent to recommended, addressed to CFO. It shows in P's inbox.
 4. P signs the decide act. The door checks idempotence, P's signature, P's pointer joined, P's CFO holding held, and the act within its limits. Decision: recommended to decided.
@@ -70,7 +72,7 @@ Trigger: the schedule on a worker holding (a weekly cash report the CFO delegate
 
 1. Each turn, the runtime reads the worker holding and its sponsor's holding from the box. Worker holding: held, read only.
 2. At start, the run's budget is set no higher than what is left of the holding's budget (rule 10).
-3. A model step calls the model port with the holding's adapter (outside; the business's own key through the gateway, or ours by choice; spend is metered). The model's answer is a proposal and never picks the next step.
+3. A model step calls the model port with the holding's adapter (outside. The business's own key through the gateway, or ours by choice. The spend is metered). The model's answer is a proposal and never picks the next step.
 4. The worker's write goes to the door, which checks the worker's own holding: held, unexpired, within limits. A person-only act is held at the gate for a person.
 5. Failure: the sponsor's holding is suspended mid-run. Rule 8 suspends the worker holding in the same act, and the worker's outside credential is revoked in that act ([B12](../B12-authority-and-threat-model/README.md) section 6). The next write is refused and the run parks. Nothing it wrote before is undone.
 
@@ -96,13 +98,17 @@ sequenceDiagram
   end
 ```
 
-## Scenario 4. Bug path refused: a worker outlives its sponsor
+## Scenario 4. The TLC bug path, refused: a worker outlives its sponsor
 
 Bug path 1 without rule 8: P is appointed CFO, delegates payments to a worker, and is suspended. The worker pays and the door admits it, because the worker's own holding still reads held. With rule 8, the act that suspends P also moves the worker holding from held to suspended, so the payment is refused with a typed error.
 
-## Scenario 5. Bug path refused: an agent tries to promote a role (AgentPromotes)
+## Scenario 5. A solo founder approves a payment they also record
 
-Trigger: the IT lead adopted a bookkeeping role as temporary and now tries to make it durable. The role kind refuses the agent's promote, because only a person makes a role durable (`DurableNeedsPerson`). The lead proposes the promotion instead, and a person accepts the promote-role decision. Node: role, temporary to durable. Without the refusal (`AgentPromotes.cfg` of [Role.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role/Role.tla)), a role becomes durable with no person, in one step after adoption. The role's build contract is [the role contract](kinds/role.json) (D11, EE-348).
+Trigger: the founder, as CEO, approves a payment, and as the only person also records it. Separation of duties cannot hold. The door admits the act, records the conflict on the timeline and applies the business's compensating control: the act takes effect after the set delay, and a worker reviewer flags anything unusual for the founder. The worker never decides. When a second person joins, the separation conflict detector proposes splitting the duty.
+
+## Scenario 6. A lead agent tries to make a role durable (the AgentPromotes bug path)
+
+Trigger: the IT lead adopted a bookkeeping role as temporary and now tries to make it durable. The role kind refuses the agent's promote, because only a person makes a role durable (`DurableNeedsPerson`). The lead proposes the promotion instead, and a person accepts the promote-role decision. Node: role, temporary to durable. Without the refusal (`AgentPromotes.cfg` of [`Role.tla`](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role/Role.tla)), a role becomes durable with no person, in one step after adoption. The role's build contract is [the role contract](kinds/role.json) (D11, EE-348).
 
 The design gives `propose` to code (a detector or a lead's draft) and `adopt` to a person. The code opens both to anyone, so an agent's adopt is held for a person.
 

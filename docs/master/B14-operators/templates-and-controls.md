@@ -1,12 +1,12 @@
-# B14 Adding operators, compensating controls, and template derivation
+# B14 Operators: adding operators, and the templates behind them
 
 Up: [B14 Operators](README.md)
 
-This section moved word for word out of [B14 Operators](README.md#4-white-box) to keep the view README under the 32 KB budget.
+This is section 6 of the earlier view, moved word for word out of [B14 Operators](README.md#4-white-box) to keep the view README under the 32 KB budget.
 
-### Adding operators, compensating controls, and template derivation
+### Adding operators, and the templates behind them
 
-**Operators are added only when a need shows up or a projection calls for one** (Torian, 14:47Z). There is no upfront set of roles per business. Code proposes "you may need a CFO" from four detectors, and a person appoints:
+**Operators are added only when a need shows up or a projection calls for one** (Torian, 14:47Z). There is no upfront set of roles per business. Code proposes "you may need a CFO" from detectors, and a person appoints:
 
 | Detector | Fires when |
 |---|---|
@@ -27,17 +27,3 @@ Until then, everything in that role's scope goes to the CEO (rule 5).
 4. **Configuration.** A template's decision rights are the decision classes in its scope. Its default limits are the controls on those elements. What it may delegate to workers is everything in scope that is not person-only.
 
 Analogs (O*NET, ESCO, APQC's role mapping, real org charts) check the derivation and never source it. A disagreement becomes a question for a person. The derived templates wait until the 13 function passes are done (Torian, 12:08Z), because the decision classes are complete only then.
-
-### Holding statechart
-
-```mermaid
-stateDiagram-v2
-  [*] --> proposed: code proposes on a need, or Human capital proposes
-  proposed --> held: a person signs the appointment
-  held --> suspended: suspend act (carries to its delegates)
-  suspended --> held: resume act
-  held --> ended: end act or the expiry timer (carries to its delegates)
-  suspended --> ended: end act
-  proposed --> ended: dropped
-  ended --> [*]
-```

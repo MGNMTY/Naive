@@ -8,12 +8,12 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform; it says which parts the Naive platform holds and which the box holds |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) model [models/operators/Operators.tla](models/operators/Operators.tla) (design.cfg: holds, 3,336 distinct states; chart.cfg: holds; five bug configs each break) |
+| Verification method | analysis: [TLA+](ref:tla-plus) model [models/operators/Operators.tla](models/operators/Operators.tla) (design.cfg: no error, 3,336 distinct states; chart.cfg: no error, 356 distinct states; five bug configs each break, section 7) |
 | Evidence | [models/operators/Operators.tla](models/operators/Operators.tla), [kinds/role.json](kinds/role.json) |
 | Encoded as schema | partly ([role.schema.json](../../../packages/naive/src/records/role.schema.json)) |
 | Implemented | partly: the role, worker and permission node kinds and the role library exist; the rest is listed in Open work |
 | Sources | fold thread 2026-12-15 11:42Z to 12:08Z (Torian's definition of operators); 14:47Z and 14:49Z (yes to all five recommendations; founder-only start; operators added on need or projection; digital workers as early employees; separation of duties through compensating controls); the 12-15 roles and mechanisms draft (folded in here); [B12](../B12-authority-and-threat-model/README.md) section 2; [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) section 2; EE-235, EE-300, EE-308, EE-309, EE-342, EE-348 |
-| Fold pass | 2026-12-15 (verified by Torian 14:49Z); 13-section spec 2026-12-19 |
+| Fold pass | new 2026-12-15, verified by Torian 14:49Z; 13-section spec pass 2026-12-19 |
 | Serves | FD3 (signed acts, one door; only a person decides), FD6 (decisions), FD1 (one graph) in [A0](../A0-architecture-drivers/README.md) |
 
 ## 1. Stakeholders and concerns
@@ -62,7 +62,7 @@ A fact about this business goes in the box. A rule for every business goes on th
 | Layer | What | Where | Changed by |
 |---|---|---|---|
 | 1. Definition | role definitions (acts, decision classes, default limits), operator templates, stock worker kinds (steps, prompt texts, allowed tools), each versioned | the Naive platform, shared by every business | Naive pull requests |
-| 2. Configuration and holding | the business's own roles; each role's configuration (ceiling of limits, decision rights, tooling); holdings (who holds which role, with what limits, pinned to which template version, sponsored by whom); person pointers; a worker holding's instructions, tools, budget, schedule and model adapter | the box, through the door | a person's signed act, proposed by code or by Human capital |
+| 2. Configuration and holding | the business's own roles; each role's configuration (ceiling of limits, decision rights, tooling); holdings (who holds which role, with what limits, pinned to which template version, sponsored by whom); person pointers; a worker holding's instructions, tools, budget, schedule and model adapter | the box, through the door | a person's signed act, proposed by code ([adding operators](templates-and-controls.md)) or by Human capital |
 | 3. Execution | the person's own device; the model provider, harness and compute that run a worker | outside, through ports ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md): mechanism) | not by Naive |
 
 **The agent runtime** is Naive platform engine code, like the door and the step runner, because it is the same for every business. It reads the operator configuration in the box at each act, runs the worker's program durably and calls a model through the model port. Operators is what the runtime reads, not where it lives. Its binding belongs in [D3](../D3-models-and-ai/README.md) and [D4](../D4-durability-cluster-and-workers/README.md).
@@ -76,7 +76,7 @@ A fact about this business goes in the box. A rule for every business goes on th
 | Purpose | Define who performs a venture's work (people and digital workers acting through roles) and who may decide, separating shared Naive platform role definitions from per-business box holdings and outside execution. |
 | Function | Start every business with one operator (the founder holding CEO); address every element mechanism and decision to a role; detect operator needs and propose roles or holdings; appoint, narrow, delegate, suspend, resume and end holdings; derive role templates from decide steps across level 0 and the 13 functions. |
 | Authority | Only a live person holding the addressed role may sign a decide act; workers may draft and recommend but never decide; decisions with no live person holder climb to the CEO; role narrowing and holding suspend/end cascade atomically in the same act; step-up passkey assertion may be required per role config or holding limit (EE-342). |
-| Behavior | Role lifecycle: absent -> proposed -> temporary -> durable -> retired (plus absent -> temporary, absent -> durable, proposed -> retired). Holding lifecycle: proposed -> held <-> suspended -> ended (plus proposed -> ended and expiry timer). Person pointer lifecycle: invited -> joined <-> suspended -> removed. Role configuration lifecycle: drafted -> active <-> widening -> superseded. |
+| Behavior | Role lifecycle: absent -> proposed -> temporary -> durable -> retired (plus absent -> temporary, absent -> durable, proposed -> retired). Holding lifecycle: proposed -> held <-> suspended -> ended (plus proposed -> ended and expiry timer). Person pointer states: invited, joined, suspended, removed, moved only by acts through the door. Role configuration lifecycle: drafted -> active <-> widening, and active -> superseded. |
 | Structure | Four operator node kinds in the box (role, role configuration, holding, person pointer) plus role-addressed decisions from [B6](../B6-decisions/README.md). A digital worker is a holding whose holder is a worker and whose sponsor, deployer, expiry, budget, schedule, instructions and model adapter are fields of that holding. |
 | Derivation | Three derived reads, never stored: role decision inbox (open decisions addressed to a role), org chart (holdings tree with workers marked as agents), and operator proposals from the four need detectors. Role status reads missing status as durable (library default). Operator templates are derived on the Naive platform from decide steps, accountability points, separation/coupling/load rules and element controls. |
 | Effects | Signed acts through the door mutate roles, role configurations, holdings and person pointers; suspending or ending a holding revokes the holder's session keys and any worker outside credentials in the same act; template versions stay loaded on the Naive platform until no live holding pins them. |
@@ -88,7 +88,7 @@ A fact about this business goes in the box. A rule for every business goes on th
 |---|---|
 | Purpose | Realized as a cross-cutting metamodel partition whose built contract is B14:role ([kinds/role.json](kinds/role.json)) and whose remaining kinds (holding, person pointer) fold into the one graph via [D1](../D1-the-levels-in-effect/README.md) and [D2](../D2-element-and-record-type-modules-in-effect/README.md). |
 | Function | Built role state machine and loader in [role.ts](../../../packages/naive/src/engine/kinds/role.ts) and [roles.ts](../../../packages/naive/src/roles/roles.ts); need detectors (decision load, separation conflict, task kind, projection), compensating controls, and template derivation from decide steps are pending build (listed in Open work) and bind to [D1](../D1-the-levels-in-effect/README.md), [D3](../D3-models-and-ai/README.md) and [D4](../D4-durability-cluster-and-workers/README.md). |
-| Authority | Door enforcement of `DurableNeedsPerson` (`promote` refused for agents with `door-elsewhere`, `retire` and `drop` with `person-originates`) in [role.ts](../../../packages/naive/src/engine/kinds/role.ts), paired with B12:permission and B12:signing-key ([B12](../B12-authority-and-threat-model/README.md)); role-addressed decision resolution, CEO climb, narrowing cascade, delegate cascade and step-up checks are verified in [Operators.tla](models/operators/Operators.tla) and bind to [D4](../D4-durability-cluster-and-workers/README.md). |
+| Authority | Door enforcement of `DurableNeedsPerson` (`promote` refused for agents with `door-elsewhere`, `retire` and `drop` with `person-originates`) in [role.ts](../../../packages/naive/src/engine/kinds/role.ts), paired with B12:permission and B12:signing-key ([B12](../B12-authority-and-threat-model/README.md)); role-addressed decision resolution, CEO climb, narrowing cascade and delegate cascade are verified in [Operators.tla](models/operators/Operators.tla) and bind to [D4](../D4-durability-cluster-and-workers/README.md). |
 | Behavior | Role transitions are encoded in B14:role ([kinds/role.json](kinds/role.json)) and tested in [role-test.ts](../../../packages/naive/src/engine/kinds/role-test.ts) (matching `Role.tla` in [C5](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role/Role.tla)); holding, delegation, narrowing, template pinning and decision climb transitions are specified in [Operators.tla](models/operators/Operators.tla). |
 | Structure | Role records live at `governance/roles/<id>/role.json` validated by [role.schema.json](../../../packages/naive/src/records/role.schema.json). Today's separate D4:worker kind ([D4](../D4-durability-cluster-and-workers/README.md)) folds into the holding kind; today's B12:permission kind serves as role configuration; decisions remain B6:decision ([B6](../B6-decisions/README.md)). |
 | Derivation | Role status default (`statusOf`: missing status reads as `durable`) is bound in [role.ts](../../../packages/naive/src/engine/kinds/role.ts). Decision inbox, org chart, operator proposals and template derivation are pure derived reads (pending build, listed in Open work; bind to [D1](../D1-the-levels-in-effect/README.md) and [D2](../D2-element-and-record-type-modules-in-effect/README.md)). |
@@ -110,13 +110,13 @@ A fact about this business goes in the box. A rule for every business goes on th
 11. **The door reads only the box.** Account status on the Naive platform reaches the box only as an act, and the Naive platform's permission cache is never read by the door ([B12](../B12-authority-and-threat-model/README.md) section 3).
 12. **A role's configuration or a holding's limits may require step-up** for a kind of decision or above an amount, including a decision made through a connector such as a payment: the door then admits that act only with a fresh passkey assertion with user verification, not the holder's session key alone. Off unless a person sets it (EE-342, [B12](../B12-authority-and-threat-model/README.md#55-keys-enrolment-verification-and-recovery) section 8). Ending or suspending a holding revokes the holder's session keys in the same act. Not built: step-up in role configuration and holding limits.
 
-### Holding statechart
+### The objects
 
-Full holding lifecycle statechart word for word in [templates-and-controls.md](templates-and-controls.md#holding-statechart).
+Every operator object is a node kind with a statechart, or a read derived on demand. The node kinds with their layers and states, the digital worker as a holding (Torian's yes, 14:49Z), the derived reads and the holding statechart are in [objects.md](objects.md), word for word.
 
-### Adding operators, compensating controls, and template derivation
+### Adding operators, and the templates behind them
 
-Operators are added only on need or projection (four detectors: decision load, separation conflict, task kind, projection), solo-founder separation conflicts use COSO compensating controls, and role templates are derived from decide steps once the 13 function passes finish. Full text word for word in [templates-and-controls.md](templates-and-controls.md).
+How operators are added on need or projection, compensating controls for a solo founder, and how operator templates are derived are in [templates-and-controls.md](templates-and-controls.md), word for word.
 
 ## 5. Relationships
 
@@ -137,17 +137,14 @@ Operators are added only on need or projection (four detectors: decision load, s
 
 ## 6. Runtime view
 
-Every step runs on the hosted Naive platform unless it says otherwise (2026-12-15 07:33Z: no local boxes). Full step-by-step walkthroughs and Mermaid sequence diagrams live in [runtime-scenarios.md](runtime-scenarios.md).
+Every step runs on the hosted Naive platform unless it says otherwise (2026-12-15 07:33Z: no local boxes). The six scenarios, with their steps and sequence diagrams, are in [runtime-scenarios.md](runtime-scenarios.md), word for word:
 
-| Scenario | Trigger and actors | End state and refusal path |
-|---|---|---|
-| 1. Solo founder first run | Founder signs create act on local device; door admits | Venture created; founder holds CEO pinned to v1; all decisions without a person holder go to CEO inbox (rule 5) |
-| 2. Need detected and CFO added | Decision load detector proposes CFO; founder appoints P; Finance decide step raises decision to CFO | P signs decide act within limits; if P was suspended after raise (bug path 3), door refuses with typed error and decision climbs to CEO |
-| 3. Worker scheduled run loop | Worker holding schedule fires; agent runtime calls outside model port | Each turn reads worker and sponsor holdings, caps run budget at remaining holding budget (rule 10), and writes through door; if sponsor is suspended mid-run, rule 8 suspends worker and revokes outside credential in the same act and the run parks |
-| 4. Worker outlives sponsor (refused) | P delegates payments to worker W, then P is suspended (bug path 1) | Rule 8 moves W from held to suspended in P's suspend act, so W's payment is refused with a typed error |
-| 5. Agent promotes role (refused) | IT lead adopts temporary bookkeeping role and tries to promote it (`AgentPromotes.cfg` in [Role.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role/Role.tla)) | Door refuses agent promote (`DurableNeedsPerson`); lead proposes and a person accepts; contract is [kinds/role.json](kinds/role.json) (D11, EE-348) |
-
-The design gives `propose` to code (a detector or a lead's draft) and `adopt` to a person. The code opens both to anyone, so an agent's adopt is held for a person.
+1. First run: a solo founder starts a business.
+2. Main path: a need is found and a CFO is added.
+3. Loop: a digital worker's scheduled run.
+4. The TLC bug path, refused: a worker outlives its sponsor.
+5. A solo founder approves a payment they also record.
+6. A lead agent tries to make a role durable (the AgentPromotes bug path).
 
 Not built (owner F-master): `propose` sent only by code and `adopt` only by a person, for the role kind.
 
@@ -168,13 +165,14 @@ Invariants checked by [TLA+](ref:tla-plus) (TLC): `Authorized` (every admitted p
 | noPinGuard.cfg | a template version is retired while a holding is pinned to it | breaks: `PinnedLoaded` in 5 steps |
 
 Bug paths:
-1. `noCascade`: need found -> code proposes P -> founder appoints -> P delegates to W -> P suspended while W stays active -> W pays and door admits.
-2. `noNarrow`: P appointed -> CFO role limits narrow -> P pays above new ceiling and door admits.
-3. `cachedRoute`: P appointed -> decision raised to CFO and routed to P -> P suspended -> P decides.
-4. `roleOnly`: P appointed and delegates to W -> decision raised to CFO -> W decides.
-5. `noPinGuard`: P appointed under template v1 -> Naive platform publishes v2 -> retires v1 while P is still pinned.
 
-Design chart from `chart.cfg` (one amount, 356 states, so it fits the chart budget; `Design.cfg` checks two amounts) is rendered in [runtime-scenarios.md](runtime-scenarios.md#design-chart-chartcfg).
+1. noCascade: a need is found. Code proposes P. The founder appoints P; P delegates to a worker; P's holding is suspended but the worker keeps acting. A payment by the worker is admitted.
+2. noNarrow: P is appointed. The business narrows the CFO role's limits; P pays above the new ceiling and the door admits it.
+3. cachedRoute: P is appointed. A decision is raised to the CFO role and routed to P; P is suspended; P decides.
+4. roleOnly: P is appointed and delegates to a worker. A decision is raised to the CFO role. The worker decides.
+5. noPinGuard: P is appointed under template v1. The Naive platform publishes v2. It retires v1 while P's holding is still pinned to it.
+
+The design chart, drawn from chart.cfg (one amount, 356 states, so it fits the chart budget. Design.cfg checks two amounts), is in [runtime-scenarios.md](runtime-scenarios.md#design-chart-chartcfg).
 
 Left out of the model: more than one role per holder, teams, compensating controls, budgets (rule 10 is a plain bound), the account lifecycle on the Naive platform (the roles door model of [B12](../B12-authority-and-threat-model/README.md)) and worker expiry ([B12](../B12-authority-and-threat-model/README.md), WorkerReach). Hidden on the chart: payments, refusals, narrowing and template versions, which stay inside one chart state.
 
@@ -243,7 +241,7 @@ holding, person pointer, operator proposal (a decision of B6's kind, so it may n
 
 ### Binding and what is left
 
-The build needs, in D views: the holding kind and its door check ([D1](../D1-the-levels-in-effect/README.md), [D2](../D2-element-and-record-type-modules-in-effect/README.md)); the agent runtime reading holdings ([D3](../D3-models-and-ai/README.md), [D4](../D4-durability-cluster-and-workers/README.md)); decision addressing and the climb in the door ([D4](../D4-durability-cluster-and-workers/README.md)).
+No binding is written here. The build needs, in D views: the holding kind and its door check ([D1](../D1-the-levels-in-effect/README.md), [D2](../D2-element-and-record-type-modules-in-effect/README.md)); the agent runtime reading holdings ([D3](../D3-models-and-ai/README.md), [D4](../D4-durability-cluster-and-workers/README.md)); decision addressing and the climb in the door ([D4](../D4-durability-cluster-and-workers/README.md)).
 
 Not built: the holding kind and the worker kind's fold into it; the person pointer kind; decisions addressed to a role, resolved at decide time, and the climb to the CEO; the carry to delegates; template versions and pinning; run budgets bounded by holding budgets; the four need detectors and operator proposals; compensating controls; template derivation; "operator" as an ontology noun with a retired pattern for the other senses, and "operator console" renamed there.
 
@@ -252,5 +250,5 @@ Not built: the holding kind and the worker kind's fold into it; the person point
 - The 2026-12-15 roles and mechanisms draft (project files, never on main) is folded in: its five-things table is sections 3 and 4, mechanism binding is rule 2, and its CFO runtime view is scenario 2. Its roles model is superseded as evidence by this view's model and B12's roles door model.
 - The draft's "a solo founder holds every template at once" and its upfront configuration proposal are replaced by rule 1 and section 6 (Torian, 14:47Z: add operators only on need or projection).
 - The 12:02Z plan's step 1 ("elements whose output type is decision") became "decide steps", because decision is not an output type.
-- Moved the six worked runtime scenarios and the `chart.cfg` statechart to [runtime-scenarios.md](runtime-scenarios.md).
-- Moved `### Holding statechart` and `### Adding operators, compensating controls, and template derivation` word for word to [templates-and-controls.md](templates-and-controls.md) to keep this view README under the 32 KB budget.
+- Section 8 (Runtime view), its six scenarios word for word, and the `chart.cfg` statechart moved to [runtime-scenarios.md](runtime-scenarios.md).
+- Section 4 (The objects), with the holding statechart, moved word for word to [objects.md](objects.md), and section 6 (Adding operators, and the templates behind them) moved word for word to [templates-and-controls.md](templates-and-controls.md), to keep this view README under the 32 KB budget.

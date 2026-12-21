@@ -19,7 +19,7 @@
     },
     {
       "member": "C5:connection",
-      "why": "B14's README cites Role.tla, kept in C5's plugin-setup model folder, and aligns channel provider naming with connection records."
+      "why": "B14's README cites Role.tla, kept in C5's plugin-setup model folder. C5 publishes only the connection kind, so this edge names C5:connection; it does not say B14 depends on connections."
     },
     {
       "member": "D3:reasoning-loop",
