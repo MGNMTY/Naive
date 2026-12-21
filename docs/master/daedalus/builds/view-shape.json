@@ -4,7 +4,7 @@
   "five_step": "2026-12-15b",
   "decisions": ["EE-406"],
   "spec": {
-    "version": 1,
+    "version": 2,
     "kinds": [],
     "effect": [
       "repos/effect/packages/effect/src/Effect.ts"
@@ -14,15 +14,15 @@
       { "source": "EE-406", "case": "the black box and the white box each answer the eight aspects, and each unanswered aspect is its own miss named side:aspect", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" },
       { "source": "EE-406", "case": "an aspect row with nothing beside its name, an empty aspect heading, or a row outside the side does not answer it; not applicable with a reason does", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" },
       { "source": "EE-406", "case": "a missing side is one miss, not one per aspect", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" },
-      { "source": "EE-406", "case": "the baseline is reset once to today's misses, approved in advance by EE-406, and from then on may only shrink", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" }
+      { "source": "EE-406", "case": "version 2, amended by view-sections-retired: the baseline EE-406 reset reached zero and is retired, so every miss fails and no list excuses one (version 1 was agreed in cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4)", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" }
     ],
     "acceptance": [
       "packages/daedalus/src/checks/check-view-sections-test.ts"
     ],
-    "skeleton": "23ca11f9cc78a0431df15c09a8693928300d7eaa",
+    "skeleton": "0000000000000000000000000000000000000000",
     "frozen": [
       "packages/daedalus/src/checks/check-view-sections-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
   }
 }

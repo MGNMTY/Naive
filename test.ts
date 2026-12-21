@@ -427,6 +427,7 @@ export const steps: Step[] = [
   ["view sections: every master design view has EE-406's 13 sections with text under each and the eight aspects on its black box and white box, or is listed, and the list only shrinks (EE-406)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
   ["view bindings: every white-box aspect answer names a binding that resolves, or none with a reason (EE-410)", "node", ["packages/daedalus/src/checks/check-view-bindings-test.ts"]],
   ["view sections check: each rule breaks on a copy (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections-test.ts"]],
+  ["view sections, list retired: a view with one section removed fails and is named, and no list excuses it (EE-406, EE-409)", "node", ["packages/daedalus/src/checks/view-sections-retired-test.ts"]],
   ["view interfaces: every uses edge in a view's interface.json resolves, answered requests name a person, and README links between views with no edge are listed, a list that only shrinks (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces.ts"]],
   ["view interfaces check: each rule breaks on a copy (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces-test.ts"]],
   ["design docs: the D11 docs gates (platform word, binding terms, B concepts bound, runtime view, bug paths, model pins) hold, or their findings are listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-design-docs.ts"]],

@@ -9,13 +9,13 @@
     "EE-409"
   ],
   "spec": {
-    "version": 1,
+    "version": 2,
     "kinds": [],
     "effect": [],
     "edge_cases": [
       {
         "source": "EE-346",
-        "case": "the six docs baselines (design-docs, view-sections, view-links, context-budgets, gap-table, citations) are directories with one shard per subject, so two spec pull requests for different views write different files",
+        "case": "the five docs baselines (design-docs, view-links, context-budgets, gap-table, citations) are directories with one shard per subject, so two spec pull requests for different views write different files",
         "test": "packages/daedalus/src/checks/baseline-shards-test.ts"
       },
       {
@@ -27,15 +27,20 @@
         "source": "EE-409",
         "case": "an old monolithic baseline file that comes back fails check-ledger-shape.ts",
         "test": "packages/daedalus/src/checks/baseline-shards-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "version 2, amended by view-sections-retired: the sixth baseline, view-sections, reached zero and is retired, so its folder, its old file and its registration are gone (version 1 was agreed in EE-409)",
+        "test": "packages/daedalus/src/checks/baseline-shards-test.ts"
       }
     ],
     "acceptance": [
       "packages/daedalus/src/checks/baseline-shards-test.ts"
     ],
-    "skeleton": "893aaad4b3e213f7dec959d9d01078c9d93a65d3",
+    "skeleton": "0000000000000000000000000000000000000000",
     "frozen": [
       "packages/daedalus/src/checks/baseline-shards-test.ts"
     ],
-    "agreed_by": "EE-409"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
   }
 }

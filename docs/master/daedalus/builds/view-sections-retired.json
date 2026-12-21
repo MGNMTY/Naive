@@ -1,0 +1,48 @@
+{
+  "id": "view-sections-retired",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-406",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-406",
+        "case": "every view on main holds the 13 sections, and the check passes with no list",
+        "test": "packages/daedalus/src/checks/view-sections-retired-test.ts"
+      },
+      {
+        "source": "EE-406",
+        "case": "a view with one section removed fails the check, which names the view and the section, for a Naive view and for a Daedalus partition view",
+        "test": "packages/daedalus/src/checks/view-sections-retired-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a list that reached zero is retired: an old list file that names the miss excuses nothing",
+        "test": "packages/daedalus/src/checks/view-sections-retired-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "the check reads the views and nothing else, so no list file is read",
+        "test": "packages/daedalus/src/checks/view-sections-retired-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/view-sections-retired-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/src/checks/view-sections-retired-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}

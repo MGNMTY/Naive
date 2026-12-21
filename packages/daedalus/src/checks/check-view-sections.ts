@@ -203,6 +203,11 @@ export function sectionMisses(view: View, resolves?: (ref: string, kind: "link" 
   return out;
 }
 
+/** What the check says of each miss: the view, the section and what is wrong. Every miss is one, and nothing excuses it. Pure. */
+export function missErrors(_misses: readonly Miss[]): string[] {
+  return [];
+}
+
 const listedOf = (listed: Listed, view: string): readonly string[] => listed.missing[view] ?? [];
 
 /** The misses the list does not name, and the list's lines whose section is now present. Pure. */
