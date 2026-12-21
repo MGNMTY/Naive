@@ -4,20 +4,22 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 ## Naive, the venture in a box
 
-### 0. Clear the ground: done
+### 0. Clear the ground: built
 
 - `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (done)
+- `ecosystem-phase-rename`: Rename the fifth phase to Ecosystem (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (done)
 
 ### 1. The metamodel in code: waiting
 
 - exit: the metamodel (element, slot, contract, program) on the graph, level 5 (the phase's builds merged and its views read built), unmet
 
+- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (done)
 - `core-view-1-box-and-zones`: Core view 1: the box and its zones, and the hosted Naive platform (done)
 - `core-view-2-authority`: Core view 2: authority and the threat model (done)
 - `core-view-3-programs`: Core view 3: programs (done)
 - `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (done)
-- `b1-levels`: B1: each element owns its program (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `b1-levels`: B1: each element owns its program (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
@@ -25,7 +27,6 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `core-view-5-business-folder`: Core view 5: the business folder (done)
 - `core-view-6-decisions`: Core view 6: decisions (done)
 - `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (done)
-- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (done)
 
 ### 2. Finish and build the model, function by function: waiting
 
@@ -33,17 +34,17 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `level-0`: Level 0: the venture and the 13 functions (waiting, until every item it comes after is done)
 - `strategy`: Strategy (waiting, until every item it comes after is done)
-- `assets`: Assets (waiting, until every item it comes after is done)
-- `capabilities`: Capabilities (waiting, until every item it comes after is done)
-- `customer-service`: Customer service (waiting, until every item it comes after is done)
-- `external-relationships`: External relationships (waiting, until every item it comes after is done)
 - `finance`: Finance (waiting, until every item it comes after is done)
-- `human-capital`: Human capital (waiting, until every item it comes after is done)
-- `it`: IT (waiting, until every item it comes after is done)
+- `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
+- `external-relationships`: External relationships (waiting, until every item it comes after is done)
 - `marketing-and-sales`: Marketing and sales (waiting, until every item it comes after is done)
 - `relationships`: Relationships, meetings, channels and the stakeholder list (waiting, until every item it comes after is done)
 - `products`: Products (waiting, until every item it comes after is done)
-- `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
+- `customer-service`: Customer service (waiting, until every item it comes after is done)
+- `assets`: Assets (waiting, until every item it comes after is done)
+- `capabilities`: Capabilities (waiting, until every item it comes after is done)
+- `human-capital`: Human capital (waiting, until every item it comes after is done)
+- `it`: IT (waiting, until every item it comes after is done)
 - `service-delivery`: Service delivery (waiting, until every item it comes after is done)
 - `supply-chain`: Supply chain (waiting, until every item it comes after is done)
 
@@ -139,6 +140,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - owed read EE-418: the master roadmap design, agreed at 2026-12-18 02:10Z as a starting point without reading it
 - owed read EE-419: the six core views, accepted on Claude's recommendation (2026-12-18 02:34Z)
 - owed read EE-420: the core reaching bundled extensions through its Bundled port, taken on recommendation (2026-12-18 02:34Z)
+- `ecosystem-phase-rename` waits on Torian to accept the phase id reads ecosystem everywhere, a business already in the phase is migrated, and the old phase word has no lint exception left
 - `five-step-dogfood` waits on Torian to accept the five-step verdicts for Dogfood, one keep, move or delete line per artifact
 - `five-step-mentura` waits on Torian to accept the five-step verdicts for Mentura, one keep, move or delete line per artifact
 - `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact

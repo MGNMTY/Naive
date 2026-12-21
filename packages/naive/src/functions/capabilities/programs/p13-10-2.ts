@@ -5,6 +5,7 @@ import { e13_10_2 } from "../pcf/p13-10-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_10_2, {
+  title: "Manage sustainability capability",
   activities: {
     "13.10.2.1": activity({
       title: "Provide sustainability training",

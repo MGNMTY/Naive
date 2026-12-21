@@ -1,0 +1,10 @@
+{
+  "says": "Places that still name a thing by a string and not by an import, by kind (EE-483): what programs write and require, roles and control references in element modules, and record fields that point at another record with no check. The counts only shrink: `node packages/naive/src/checks/check-string-references.ts --lower` prints this file lowered to today's counts.",
+  "counts": {
+    "program-writes": 822,
+    "program-requires": 381,
+    "element-role": 0,
+    "element-ref": 0,
+    "record-field": 324
+  }
+}

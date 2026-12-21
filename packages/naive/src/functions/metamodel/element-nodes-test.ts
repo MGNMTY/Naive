@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { hole, open, proposed, type Element } from "./element.ts";
 import { elementNodes, SLOT_NAMES, slotNodeOf, stateCounts } from "./element-nodes.ts";
 import { pcfElements } from "./pcf-elements.ts";
+import { elementId } from "../../core/element-id.ts";
 
-const base = (level: 1 | 3): Element => open({ id: level === 1 ? "9" : "9.1.1", level, parent: level === 1 ? "0" : "9.1", apqc: null });
+const base = (level: 1 | 3): Element => open({ id: level === 1 ? "9" : "9.1.1", level, parent: elementId(level === 1 ? "0" : "9.1"), pcf_id: null });
 
 test("each tag reads back as its state", () => {
   const e: Element = {

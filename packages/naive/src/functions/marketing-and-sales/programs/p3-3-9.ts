@@ -5,6 +5,7 @@ import { e3_3_9 } from "../pcf/p3-3-9.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_3_9, {
+  title: "Manage product marketing material",
   activities: {
     "3.3.9.1": activity({
       title: "Manage product images",

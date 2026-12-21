@@ -5,6 +5,7 @@ import { e13_3_1 } from "../pcf/p13-3-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_3_1, {
+  title: "Establish quality requirements",
   activities: {
     "13.3.1.1": activity({
       title: "Define critical-to-quality characteristics",

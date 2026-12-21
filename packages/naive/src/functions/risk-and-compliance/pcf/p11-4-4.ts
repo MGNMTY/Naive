@@ -1,12 +1,19 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E1_3_7 } from "../../strategy/pcf/handles.ts";
+import { E11_4 } from "./handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 11224, name: "Maintain continuous business operations"
+// APQC PCF 8.0, element 11224, definition: "Evaluating business operations. Determine which activities generate revenues, perform best, and provide good returns."
 export const e11_4_4: Element = {
-  id: "11.4.4", level: 3, parent: "11.4",
-  apqc: { pcf_id: 11224, name: "Maintain continuous business operations", definition: "Evaluating business operations. Determine which activities generate revenues, perform best, and provide good returns." },
+  id: "11.4.4", level: 3, parent: E11_4,
+  pcf_id: 11224,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.61), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -15,5 +22,5 @@ export const e11_4_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  arrows: proposed([{"to":"1.3.7","kind":"input"}], PAIRWISE_ARROWS, 0.95),
+  arrows: proposed([{"to":E1_3_7,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

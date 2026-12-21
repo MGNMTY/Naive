@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_1_6, {
+  title: "Identify and define customer service strategy integrations",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "customer-service/6-1-6-identify-and-define-customer-service-strategy", "check-the-tools", "test")],
   triggers: [{ kind: "request" }],
