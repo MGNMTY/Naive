@@ -48,9 +48,13 @@ Produce(r, actor) ==
   /\ badReady' = (badReady \/ ~Ready(r))
   /\ UNCHANGED reqCount
 
+\* Every record is made: the run is over, and staying there is not a deadlock.
+Done == (\A r \in Records : exists[r]) /\ UNCHANGED vars
+
 Next == \/ \E r \in Records : Import(r)
         \/ \E r, d \in Records : Escalate(r, d)
         \/ \E r \in Records, a \in {"agent", "person"} : Produce(r, a)
+        \/ Done
 
 Spec == Init /\ [][Next]_vars
         /\ (\A r \in Records : WF_vars(\E a \in {"agent","person"} : Produce(r, a)))

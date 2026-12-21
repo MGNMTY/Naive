@@ -37,7 +37,8 @@
     "kit-coverage-from-tree",
     "action-effects-model-cases",
     "storage-need-model-cases",
-    "storage-needs"
+    "storage-needs",
+    "branch-sweep"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

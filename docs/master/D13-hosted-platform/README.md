@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis: TLA+ models [`models/box-lifecycle/BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla) and [`models/box-lifecycle/Box.tla`](models/box-lifecycle/Box.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. TLC finds no error on Box-design.cfg (77 distinct states), and Box-anysender.cfg, Box-nograce.cfg and Box-oldexport.cfg each break, with the bug paths in section 10.1. |
 | Evidence | [`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
 | Encoded as schema | no |
-| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind and provisioning from a business folder (section 10) are not built |
+| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind is built on the graph machine (build `box`), and the door that sends its events and provisioning from a business folder (section 10) are not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L); the sections of a complete view added 2026-12-17 (EE-406), not yet verified |
 | Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:37Z (the Naive platform on Cloudflare, Fly plus Neon the fallback, EE-344), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
 
@@ -289,7 +289,7 @@ stateDiagram-v2
   deleted --> [*]
 ```
 
-The kind's build contract is [`kinds/box.json`](kinds/box.json), for the planned build [`box`](../builds/box.json), whose spec, skeleton and frozen tests arrive in draft pull request #729.
+The kind's build contract is [`kinds/box.json`](kinds/box.json), and the build [`box`](../builds/box.json) built it against its frozen tests.
 
 #### What TLC checked for the kind
 
@@ -319,6 +319,23 @@ Failure path (`Box-anysender.cfg` breaks without the sender rule): an agent send
 Failure path (`Box-nograce.cfg` breaks without the grace guard): at step 6 the singleton asks on the day of the close, and the box would be deleted with its 30 days of cancel unspent. The design refuses it: `grace-over` reads the close's instant plus 30 days (`box/acme`: closing).
 
 Failure path (`Box-oldexport.cfg` breaks when an earlier export counts): the founder exported last week, acted since, then closed, and the delete on day 30 would shred an act the owner's copy lacks. The design clears the archive at each close, so step 7 waits for step 5's archive (`box/acme`: closing until it is written).
+
+#### Gap table for the `box` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | [row 1](beside-the-readme.md#row-1) |
+| 2 | answered | [row 2](beside-the-readme.md#row-2) |
+| 3 | answered | [row 3](beside-the-readme.md#row-3) |
+| 4 | answered | [row 4](beside-the-readme.md#row-4) |
+| 5 | answered | [row 5](beside-the-readme.md#row-5) |
+| 6 | answered | [row 6](beside-the-readme.md#row-6) |
+| 7 | answered | [row 7](beside-the-readme.md#row-7) |
+| 8 | answered | [row 8](beside-the-readme.md#row-8) |
+| 9 | answered | [row 9](beside-the-readme.md#row-9) |
+| 10 | answered | [row 10](beside-the-readme.md#row-10) |
+| 11 | answered | [row 11](beside-the-readme.md#row-11) |
+| 12 | answered | [row 12](beside-the-readme.md#row-12) |
 
 ### 10.2 The import
 
@@ -377,7 +394,7 @@ End state: the box is active, its log starts with the manifest act and one obser
 
 The manifest act, the dry run, the import receipt and the unconfirmed mark on a mirrored record are not built.
 
-Not built: the `box` kind, the `found` act with a folder, the import route (owner F-master).
+The `box` kind is built (build `box`). Not built: the `found` act with a folder at the door, the import route (owner F-master).
 
 ## 11. How a box keeps its history (EE-384)
 
@@ -481,7 +498,7 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 
 ## Open work
 
-- The `box` kind, the `found` act with a folder and the import route (build `box`, draft pull request #729). Not built; owner F-master.
+- The `found` act with a folder at the door and the import route; the `box` kind they drive is built (build `box`). Not built; owner F-master.
 - A sandbox copy of a whole box (EE-385), filed as request R1 in [`interface.json`](interface.json). Not built.
 - Where on Cloudflare the Naive platform's own timeline is kept (section 10.1). Not designed.
 - The encrypting Schema at the workflow activity boundary (section 4). Not built.
@@ -489,8 +506,4 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 
 ## Folded out of this view
 
-- Torian's yes 2026-12-17 09:02Z (EE-384): section 11, the standard for each part of the timeline.
-- A1 said a laptop was another deployment of the Naive platform, which contradicted the 07:33Z rule that boxes live only on the hosted platform. Torian chose to delete it (21:16Z). A1, A3, C2.3, C2.9, C3 and C4 no longer name a laptop deployment. A laptop runs clients (the CLI, a harness with the plugin).
-- The compute vendor: Torian chose Cloudflare (21:37Z, EE-344), superseding Fly.io (EE-343), which stays the fallback with one Neon Postgres per box. Encore was weighed and not chosen: it is a backend framework that would sit beside Effect.
-- The earlier Postgres-per-box tenancy, its shared cluster journal and the BoxLifecycle model (noshred, noexport) are replaced by sections 1 to 7 and BoxLifecycleDO; they survive only as the fallback named in EE-344.
-- 2026-12-17 (EE-406): the sections of a complete view added around the numbered sections, which are unchanged.
+The five notes on what was folded out are on [the page beside this README](beside-the-readme.md#folded-out-of-the-view).

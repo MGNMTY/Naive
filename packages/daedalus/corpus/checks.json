@@ -118,5 +118,17 @@
         "packages/naive/src/checks/check-string-references.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:requirement-cycle",
+    "file": "packages/naive/src/checks/check-requirements.ts",
+    "about": "No element waits on a record whose writer waits on that element's own output: a requirement cycle among settled inputs and outputs is refused before anything runs (EE-345).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-requirements.ts"
+      ]
+    }
   }
 ]
