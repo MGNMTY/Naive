@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-20-daedalus-roadmap-critical-path",
+  "date": "2026-12-20",
+  "about": "Five-step pass for registering the roadmap and critical-path work instructions in the Daedalus prompt registry, as Torian asked on 2026-12-20 (make the roadmap and critical path distinction a core part of Daedalus). Question: the two work instruction files, packages/daedalus/work-instructions/roadmap.md and critical-path.md, and the docs that route to them land as docs; listing them in WORK_INSTRUCTION_SPECS in packages/daedalus/src/method/prompts.ts and naming them in its test is a code change, so it is a build that cites this entry once it is on main. Delete: nothing is deleted. A line covers files at any depth only with a trailing **.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/method/prompts.ts",
+      "verdict": "keep",
+      "why": "The versioned work-instruction registry (EE-413, EE-447). The registration build adds roadmap and critical-path to WORK_INSTRUCTION_SPECS, each with its status, the pstack principle it extends and the method stages that declare it, so the loader gives each a sha256 version and counts it in the bundle hash."
+    },
+    {
+      "paths": "packages/daedalus/src/method/method-test.ts",
+      "verdict": "keep",
+      "why": "The prompt bundle test lists the shipped work instruction ids. The registration build adds roadmap and critical-path to that list."
+    }
+  ]
+}
