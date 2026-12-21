@@ -53,10 +53,10 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - exit: the hosted Naive platform runs a box, level 7 (our business's box runs on it (the business product's stage 0 uses it)), unmet
 
 - `durability`: Durability: effect/workflow and cluster (waiting, until every item it comes after is done)
+- `models`: Models behind the model port (waiting, until every item it comes after is done)
 - `hosted-platform`: The hosted Naive platform on Cloudflare (waiting, until every item it comes after is done)
 - `harness-tools`: The door's tools per harness (waiting, until every item it comes after is done)
 - `agent-packs`: Agent packs compiled per harness from the graph (waiting, until every item it comes after is done)
-- `models`: Models behind the model port (waiting, until every item it comes after is done)
 - `observability`: Observability (waiting, until every item it comes after is done)
 - `other-effect`: Other Effect modules (waiting, until every item it comes after is done)
 
