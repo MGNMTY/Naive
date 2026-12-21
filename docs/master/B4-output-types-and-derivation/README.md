@@ -84,11 +84,11 @@ Terms the parts use:
 | 4 | Consumers | the parent, below level 1; named functions, at level 1 |
 | 5 | Cardinality per run | one or many |
 | 6 | State when produced | drafted (held for a person) or accepted |
-| 7 | Done condition | checked by code, with evidence ([the outcomes view](../B11-outcomes-and-cost-metering/README.md)) |
+| 7 | Done condition | checked by code, with evidence (the outcomes view (B11)) |
 | 8 | Fixity point | the named state, for a transactional type |
 | 9 | Boundary | stays in the box or leaves it |
 
-A message sent outside is not an output. The output is the delivery record, fixed once sent, plus the snapshot of what was sent. Something needed that nothing produces is a need ([the needs view](../B5-needs-amendments-and-the-membership-test/README.md)), as "Missing" above says.
+A message sent outside is not an output. The output is the delivery record, fixed once sent, plus the snapshot of what was sent. Something needed that nothing produces is a need (the needs view (B5)), as "Missing" above says.
 
 The code encodes parts 1, 2 and 9 for Stored outputs (`Output` in [element.ts](../../../packages/naive/src/functions/metamodel/element.ts): record type, type, place). Parts 3 to 8 are not built as fields, so rows O-3 to O-6 of [the conditions table](#conditions) have no binding yet.
 
@@ -302,4 +302,4 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 - The E2 and E3 decision row moved with T8's applications to [the venture and the 13 functions view](../C1-the-venture-and-the-13-functions/README.md) ([the theorems view](../B3-theorems-t1-to-t8/README.md) notes it).
 - Old section 7 (build go plan) is a plan, not design: dropped.
 - Section 1's types sketch moved to [the element contract view](../B2-the-element-contract-icom/README.md).
-- The output definition and its terms were folded in on 2026-12-21 from the 2026-12-15 outputs draft (section 1 and 2). The draft's record type parts go to [the ownership view](../B7-ownership-and-master-records/README.md), and its document kinds, exports and renderings go to [the documents and snapshots view](../B9-documents-and-snapshots/README.md).
+- The output definition and its terms were folded in on 2026-12-21 from the 2026-12-15 outputs draft (section 1 and 2). The draft's record type parts go to the ownership view (B7), and its document kinds, exports and renderings go to [the documents and snapshots view](../B9-documents-and-snapshots/README.md).
