@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-tool-lock-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "tool-lock",
+      "cfg": "tl-design.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/tool-lock",
+      "tl-design.cfg"
+    ],
+    "about": "tool-lock/tl-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-tool-lock-snapshot",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "tool-lock",
+      "cfg": "tl-snapshot.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/tool-lock",
+      "tl-snapshot.cfg"
+    ],
+    "about": "tool-lock/tl-snapshot.cfg breaks CallOnlyWhenUsable, as its README says.",
+    "expect": "fail",
+    "says": "breaks CallOnlyWhenUsable"
+  },
+  {
+    "id": "model-tool-lock-narrow",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "tool-lock",
+      "cfg": "tl-narrow.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/tool-lock",
+      "tl-narrow.cfg"
+    ],
+    "about": "tool-lock/tl-narrow.cfg breaks CallOnlyWhenUsable, as its README says.",
+    "expect": "fail",
+    "says": "breaks CallOnlyWhenUsable"
+  },
+  {
+    "id": "model-tool-lock-degraded-open",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "tool-lock",
+      "cfg": "tl-degraded-open.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/tool-lock",
+      "tl-degraded-open.cfg"
+    ],
+    "about": "tool-lock/tl-degraded-open.cfg breaks NoStartWhileLocked, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoStartWhileLocked"
+  },
+  {
+    "id": "model-tool-lock-nolock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "tool-lock",
+      "cfg": "tl-nolock.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/tool-lock",
+      "tl-nolock.cfg"
+    ],
+    "about": "tool-lock/tl-nolock.cfg breaks NoStartWhileLocked, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoStartWhileLocked"
+  },
+  {
+    "id": "model-tool-lock-silent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "tool-lock",
+      "cfg": "tl-silent.cfg"
+    },
+    "args": [
+      "docs/master/B14-operators/models/tool-lock",
+      "tl-silent.cfg"
+    ],
+    "about": "tool-lock/tl-silent.cfg breaks ParkedIsAsked, as its README says.",
+    "expect": "fail",
+    "says": "breaks ParkedIsAsked"
+  }
+]

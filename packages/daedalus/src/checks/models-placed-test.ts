@@ -99,6 +99,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["system-of-record", "A3-the-outside-boundary-roles-system-of-record-capabi"],
   ["target-gap", "B11-outcomes-and-cost-metering"],
   ["team-seat", "D4-durability-cluster-and-workers"],
+  ["tool-lock", "B14-operators"],
   ["trigger-cycle", "B15-programs"],
   ["vendor-fact", "daedalus"],
   ["version-pin", "B1-levels-0-to-6"],
