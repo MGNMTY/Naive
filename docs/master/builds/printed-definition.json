@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/functions/metamodel/rewritten-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "5ba7385f014260592158032632152f0e27e291b8",
     "frozen": [
       "packages/naive/src/functions/metamodel/rewritten-test.ts"
     ],
