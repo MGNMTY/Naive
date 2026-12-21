@@ -2,7 +2,7 @@
 
 Up: [B15 Programs](README.md)
 
-State: design. Nothing on this page is built. Torian asked for it on 2026-12-21 and agreed the shape the same day ([EE-484](../../decisions/EE-484.json)).
+State: design, built in part: the query for a program starting or a record written ([`setsOff`](../../../packages/naive/src/engine/action-effects.ts)) and the loop check of part 4 rule 1 ([`unionCycles`](../../../packages/naive/src/checks/check-programs.ts)). Torian asked for it on 2026-12-21 and agreed the shape the same day ([EE-484](../../decisions/EE-484.json)).
 
 This page adds one query and four checks to the trigger rules of [the run lifecycle, 8.3](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). It adds no node kind, no record type and no stored fact.
 
@@ -84,7 +84,7 @@ The query is a read with no lifecycle of its own, so each row is answered by a q
 | Request: program B needs a record that does not exist, so the owner's program C is asked | B reads a record type, C writes it | [the inputs view](../B8-inputs-import-fail-request/README.md) |
 | Stale re-run: program A computed from a record that program C then rewrites | A reads a record type, C writes it, A has run | [run lifecycle 8.2](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from) |
 
-Each cause has its own loop rule today: the trigger cycle check of 8.3, the requirement cycle check of the inputs view, and the derived pass of the machine. No rule covers a loop that crosses two causes. Part 4 rule 1 closes that.
+Each cause has its own loop rule: the trigger cycle check of 8.3, the requirement cycle check of the inputs view, and the derived pass of the machine. None of them covers a loop that crosses two causes. Part 4 rule 1 closes that.
 
 ## 3. Shape
 
@@ -115,7 +115,11 @@ flowchart LR
 
 Each is a check on every pull request, over the programs as written.
 
-1. **One loop check over the three causes together.** The union of the three kinds of edge has no cycle. A person step or a schedule on the path counts as a break, as in 8.3.
+1. **One loop check over the three causes together.** The union of the three kinds of edge has no cycle. A person step or a schedule on the path counts as a break, as in 8.3. Built: `check-programs` fails on each loop and prints the programs around it with the kind and the record type of every edge (`unionProblems` in [`check-programs.ts`](../../../packages/naive/src/checks/check-programs.ts)). The edges are the table of part 2, from the same two rules the query uses (`causeEdges` in [`action-effects.ts`](../../../packages/naive/src/engine/action-effects.ts)). What counts:
+   - A program with a person step sends no edge, and a program that starts only on a schedule gets none.
+   - A program's own write starts nothing, as in 8.3.
+   - One read is a request or a stale re-run, never both: the record is missing and asked for, or there and rewritten. So a program that reads what another writes is no loop by itself, as in `ae-line.cfg`, where b asks c and no edge runs back. The build took this reading from the causes in part 2; without it every read between two programs would be refused.
+   - Whether a record exists and which programs have run is not in the programs as written, so every read counts as an edge both ways.
 2. **A cap on fan-out.** One action starts at most a fixed number of runs. An action over the cap fails unless it is on a list of agreed exceptions, and that list only shrinks. The cap is a number a person sets; 20 is proposed.
 3. **No unordered writers of one record.** Two programs that one action starts and that write the same record type fail, unless one is declared to run after the other or they write different keys of a keyed map ([the ownership view](../B7-ownership-and-master-records/README.md)).
 4. **A document's completion fires once.** When a write fills the last missing section of a document kind, the document's node gets one completion event, and that event starts assembly ([EE-314](../../decisions/EE-314.json)). A later write to a record the document already had does not fire it again; it makes the assembled version stale, which is the document rungs' own rule.
@@ -196,11 +200,11 @@ sequenceDiagram
 
 ## 8. Conditions
 
-Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). No row is bound yet.
+Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). AE-1 is bound.
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| AE-1 | If the union of record-state, request and stale edges over the programs has a cycle with no person step or schedule on it, then the pull request fails. | code predicate, model invariant `RunsBounded` | `none: not built` |
+| AE-1 | If the union of record-state, request and stale edges over the programs has a cycle with no person step or schedule on it, then the pull request fails. | code predicate, model invariant `RunsBounded` | `unionCycles` in [`check-programs.ts`](../../../packages/naive/src/checks/check-programs.ts), tested by [`check-programs-union-test.ts`](../../../packages/naive/src/checks/check-programs-union-test.ts); [`ae-design.cfg`](models/action-effects/ae-design.cfg) |
 | AE-2 | If one action starts more runs than the cap and is not on the exceptions list, then the pull request fails. | code predicate | `none: not built` |
 | AE-3 | If two programs one action starts write the same record type with no declared order and no distinct keys, then the pull request fails. | code predicate | `none: not built` |
 | AE-4 | If a write fills a document kind's last empty section, then its node gets exactly one completion event. | model invariant `AssembledOnce`, `AssembledMeansComplete` | `none: not built` |
@@ -214,11 +218,13 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 
 1. The query on today's edges: questions 1 to 5, 8, 13, 14 and 25, for a program starting or a record written.
 2. The answers main already computes, joined in: questions 10, 11, 12, 16 and 23.
-3. The union loop check (AE-1), which needs the typed triggers of 8.3 and the request edges of the inputs view's open build.
+3. The union loop check (AE-1). Built (`union-loop-check`), on the typed triggers of 8.3. A request edge runs to every program that writes the record type, as in the query, because the door does not resolve a request's owner yet.
 4. The fan-out cap and the unordered writers check (AE-2, AE-3).
 5. The document completion event on the document node (AE-4).
 6. Emphasis, the reverse question and the ranking's read of them (questions 22 and 24, AE-6).
 7. The remaining action kinds of 1.1, then the questions that wait on designed builds: 6, 7, 9, 15, 17, 18, 19, 20 and 21.
 8. Prediction against the timeline (question 26, AE-8).
 
-Two findings from main that these builds meet. Only one of 363 programs has written steps, so the query answers "nothing starts" for almost every action until programs are written. A document section names its source as a path pattern in a string, which the rule that every reference is an import ([EE-483](../../decisions/EE-483.json)) does not yet reach.
+Findings from main that these builds meet. Only one of 363 programs has written steps, so the query answers "nothing starts" for almost every action until programs are written. A document section names its source as a path pattern in a string, which the rule that every reference is an import ([EE-483](../../decisions/EE-483.json)) does not yet reach.
+
+The loop check met a third. It counts an edge whether or not the record exists, as the model does, so it refuses three programs with no person step or schedule when c feeds both a and b and a's write starts b. At run time that path ends, because the record b asked for exists the second time round. No shipped program is refused: the only one with written steps, 1.1.1, has a person step. Whether such a set stays refused is for a person to decide.

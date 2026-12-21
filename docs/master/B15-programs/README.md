@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis: [TLA+](ref:tla-plus) models across 10 folders (43 TLC configs verified: [Activity.tla](models/activity/Activity.tla), [Loop.tla](models/loop/Loop.tla), [PersonWait.tla](models/person-wait/PersonWait.tla), [Recipe.tla](models/recipe/Recipe.tla), [Retire.tla](models/retire/Retire.tla), [RunVersion.tla](models/run-lifecycle/RunVersion.tla), [Staleness.tla](models/staleness/Staleness.tla), [TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [WorkflowRun.tla](models/workflow-run/WorkflowRun.tla) and [WorkflowWait.tla](models/workflow-run/WorkflowWait.tla)) |
 | Evidence | [models/activity/Activity.tla](models/activity/Activity.tla), [models/run-lifecycle/RunVersion.tla](models/run-lifecycle/RunVersion.tla), [models/staleness/Staleness.tla](models/staleness/Staleness.tla), [models/trigger-cycle/TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [models/person-wait/PersonWait.tla](models/person-wait/PersonWait.tla), [models/retire/Retire.tla](models/retire/Retire.tla), [models/work-instruction/WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [models/workflow-run/WorkflowRun.tla](models/workflow-run/WorkflowRun.tla), [kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json) |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
-| Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3 |
+| Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3 and the loop check over the three causes ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
 | Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338; EE-406, EE-413, EE-414 |
 | Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with work instructions (EE-413) and agent packs (EE-414); context-budget split and 43-config TLC verification 2026-12-19 |
 | Serves | FD1 (one graph), FD3 (signed acts, one door), FD6 (decisions), FD8 (code decides, models answer) |
@@ -150,7 +150,7 @@ Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, design).
+Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the loop check built).
 
 ### 8.4 The other rules
 
@@ -298,6 +298,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 - The activity node kind and the exit-check, judge-answer and person-step checks of part 4. Not built; owner F-master.
 - The work instruction as its own node kind, its approval act, the `uses` edges per step and the orphan check (part 11). Not built; owner F-master.
 - The agent pack compiler, the agent per role and the toolkit served over MCP (part 12). Not built; owner F-master.
+- What one action sets off ([what-an-action-sets-off.md](what-an-action-sets-off.md#9-open-builds-in-order)): the fan-out cap, the unordered writers check, the completion event and emphasis. Not built; owner F-master.
 - The run lifecycle rules listed under part 8.10, and the lead-plan, research and routing-case work of part 10.
 - The Agent Skills specification and the Model Context Protocol are not in the standards catalog yet.
 
