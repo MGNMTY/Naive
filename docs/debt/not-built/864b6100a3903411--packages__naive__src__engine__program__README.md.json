@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "864b6100a3903411",
+  "owner": "F-master",
+  "text": "| [`import.ts`](./import.ts) | Importing a record (EE-345): `importRecord(dir, type, importer, { required, today })` reads every record of a record type named by its imported handle, each with the version a run names in `basedOn`. A missing required type fails with the tagged error `RecordMissing` and writes the one request `wants-<type>` through the door; a second importer joins it by adding itself to `basis`, and the same importer asking again writes nothing. A missing optional type is `Option.none`. `placesOf` gives where a type's records are kept in a business's folder. A run calling it for each task's reads is not built. Test: [`import-test.ts`](./import-test.ts). |"
+}

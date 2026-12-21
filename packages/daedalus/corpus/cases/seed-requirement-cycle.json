@@ -1,0 +1,53 @@
+[
+  {
+    "id": "requirement-cycle-hold",
+    "check": "daedalus:requirement-cycle",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "No shipped element waits on a record that waits on its own output.",
+    "expect": "pass"
+  },
+  {
+    "id": "requirement-cycle-two-elements",
+    "check": "daedalus:requirement-cycle",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Finance 9.2.1 reads the forecast and writes the budget, and 9.2.2 reads the budget and writes the forecast, so each waits on the other.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-1.ts",
+        "from": "import { hole, proposed, type Element } from \"../../metamodel/element.ts\";",
+        "to": "import { hole, proposed, type Element } from \"../../metamodel/element.ts\";\nimport { Budget } from \"../../../records/types/budget.record.ts\";\nimport { Forecast } from \"../../../records/types/forecast.record.ts\";"
+      },
+      {
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-1.ts",
+        "from": "outputs: hole(\"not derived yet\"),",
+        "to": "outputs: [{ record: Budget, type: \"stored\", place: \"inside\" }],"
+      },
+      {
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-1.ts",
+        "from": "inputs: hole(\"not derived yet\"),",
+        "to": "inputs: [{ record: Forecast, place: \"inside\" }],"
+      },
+      {
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-2.ts",
+        "from": "import { hole, proposed, type Element } from \"../../metamodel/element.ts\";",
+        "to": "import { hole, proposed, type Element } from \"../../metamodel/element.ts\";\nimport { Budget } from \"../../../records/types/budget.record.ts\";\nimport { Forecast } from \"../../../records/types/forecast.record.ts\";"
+      },
+      {
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-2.ts",
+        "from": "outputs: hole(\"not derived yet\"),",
+        "to": "outputs: [{ record: Forecast, type: \"stored\", place: \"inside\" }],"
+      },
+      {
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-2.ts",
+        "from": "inputs: hole(\"not derived yet\"),",
+        "to": "inputs: [{ record: Budget, place: \"inside\" }],"
+      }
+    ],
+    "expect": "fail",
+    "says": "9.2.1 feeds 9.2.2 feeds 9.2.1"
+  }
+]
