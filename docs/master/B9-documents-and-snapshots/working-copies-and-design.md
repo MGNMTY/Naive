@@ -202,7 +202,7 @@ The black-box view, under Daedalus's standard for a complete architecture ([Inte
 | Rules | `LadderHolds`, `PublishedNeedsDecision`, `LiveWasDecided`, `LiveIsServed`, `AdviceWorks`, `RecordTrue`, `LiveWithinCap`, `EnoughApprovers` | none |
 
 
-Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
+Uses, each pinned to the hash of the member it names (now declared in [interface.json](interface.json); this earlier list is kept as written):
 
 - `B6:decision.event.decide` pinned `830101ff9479` (behavior): a copy element moves on a decision's decide.
 - `B6:decision.event.withdraw` pinned `830101ff9479` (behavior): a copy element moves on a decision's withdraw.
