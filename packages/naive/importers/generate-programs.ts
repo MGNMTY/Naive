@@ -31,7 +31,8 @@ import { APQC_NAME } from "../src/functions/metamodel/apqc-names.ts";
 import { pcfElements } from "../src/functions/metamodel/pcf-elements.ts";
 import type { Program } from "../src/engine/program/program.ts";
 import { graphWorkflowOf } from "../src/engine/program/graph.ts";
-import { factOf, type ProgramFacts } from "../src/engine/program/facts.ts";
+import { factOf, placeRouteOf, writeRouteOf, type Names, type ProgramFacts } from "../src/engine/program/facts.ts";
+import { routes } from "../src/records/routes/routes.ts";
 import type { CodeStep } from "../src/engine/element-code/types.ts";
 import { ALL_CODE_STEPS } from "../src/engine/element-code/index.ts";
 
@@ -123,9 +124,12 @@ export const allSource = (): string => [
   "",
 ].join("\n");
 
+/** A record type handle as its route in the route table, and a process handle as its program key. A type with no route keeps its id, which check-programs refuses. */
+export const NAMES: Names = { routeOf: (type) => writeRouteOf(routes(), type.id) ?? type.id, placeOf: (type) => placeRouteOf(routes(), type.id) ?? type.id, keyOf: (process) => `${folderOf(process)}/${process}` };
+
 /** The text of functions/programs-graph.json: every program as the element graph reads it. Pure. */
 export const graphSource = (programs: readonly Program[]): string =>
-  `${JSON.stringify({ workflows: programs.map(graphWorkflowOf) }, null, 2)}\n`;
+  `${JSON.stringify({ workflows: programs.map((p) => graphWorkflowOf(p, NAMES.placeOf)) }, null, 2)}\n`;
 
 /**
  * The text of functions/programs-facts.json: every program as due, the loop, prerequisites, skipped, phase proof and
@@ -134,7 +138,7 @@ export const graphSource = (programs: readonly Program[]): string =>
  * and every key it maps to must be a program. Pure.
  */
 export const factsSource = (programs: readonly Program[], renamed: Readonly<Record<string, string>>): string | { readonly error: string } => {
-  const facts = programs.map((p) => factOf(p, folderOf(p.id)));
+  const facts = programs.map((p) => factOf(p, folderOf(p.id), NAMES));
   const keys = new Set(facts.map((f) => f.key));
   const lost = Object.entries(renamed).filter(([, to]) => !keys.has(to));
   if (lost.length) return { error: `programs-facts.json renames ${lost.map(([from, to]) => `${from} to ${to}`).slice(0, 5).join(", ")}, which ${lost.length === 1 ? "is" : "are"} no program` };

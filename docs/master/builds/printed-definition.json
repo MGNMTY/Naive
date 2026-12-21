@@ -1,0 +1,58 @@
+{
+  "id": "printed-definition",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483",
+    "EE-337",
+    "EE-014",
+    "EE-095"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "the element type has no field for a name or a definition: code prints both from the verb, the object and the slots with no model, and 5.1.1 prints the name and the definition of the rewritten element page word for word",
+        "test": "packages/naive/src/functions/metamodel/rewritten-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a slot or a part that is a hole adds no sentence; while the verb or the object is a hole there is no name, no definition and no comment",
+        "test": "packages/naive/src/functions/metamodel/rewritten-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "EL-3 and EL-5: a rewritten element whose verb is a hole, whose object leaves a template part a hole or out, or fills a part the template lacks, fails; an element whose object is a hole claims nothing",
+        "test": "packages/naive/src/functions/metamodel/rewritten-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "EL-4: every head noun template is keyed to a noun the ontology holds; a template whose noun is absent, retired or rejected, or two templates on one noun, fail",
+        "test": "packages/naive/src/functions/metamodel/rewritten-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "EL-7 and EL-8: the comment above each rewritten element and the one file of definitions equal what the slots print; a line edited by hand, a stale line after a slot changed, or a line above an element not rewritten fails and names the file; the file holds every rewritten element and no other",
+        "test": "packages/naive/src/functions/metamodel/rewritten-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "EL-9: in 5.1.1 every value of ours (each part of the object and the outputs, output types, inputs, controls, mechanism and trigger) is a suggestion until a person confirms it",
+        "test": "packages/naive/src/functions/metamodel/rewritten-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/metamodel/rewritten-test.ts"
+    ],
+    "skeleton": "5ba7385f014260592158032632152f0e27e291b8",
+    "frozen": [
+      "packages/naive/src/functions/metamodel/rewritten-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Ttz4qHNYD6qgr753HtBbVN"
+  }
+}

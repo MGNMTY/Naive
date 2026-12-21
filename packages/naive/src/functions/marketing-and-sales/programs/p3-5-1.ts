@@ -5,6 +5,12 @@ import { e3_5_1 } from "../pcf/p3-5-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/marketing-and-sales.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { Customer } from "../../../records/types/customer.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Icp } from "../../../records/types/icp.record.ts";
+import { Opportunity } from "../../../records/types/opportunity.record.ts";
 
 export const program = process(e3_5_1, {
   title: "Manage leads/opportunities",
@@ -66,6 +72,6 @@ export const program = process(e3_5_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"], records: ["strategy/icp"] },
-  writes: ["customers/[id]", "decisions/*", "operations/handoff/[id]", "sales/opportunities/[id]"],
+  requires: { meetings: [E3_1_1], records: [Icp] },
+  writes: [Customer, DecisionRecord, Handoff, Opportunity],
 });

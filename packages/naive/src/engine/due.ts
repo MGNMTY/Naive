@@ -55,8 +55,7 @@ import { freshKey } from "../core/timeline-port.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { programFacts } from "./agents/function-spec.ts";
-import { programKeyOf, type ProgramFact, type ProgramFacts } from "./program/facts.ts";
-import type { ProgramTrigger } from "./program/program.ts";
+import { programKeyOf, type ProgramFact, type ProgramFacts, type TriggerFact } from "./program/facts.ts";
 import { blockedForEffect } from "./prerequisites.ts";
 import type { Missing, Prerequisites } from "./prerequisites.ts";
 import { functionsOfEffect } from "./research-programs.ts";
@@ -117,7 +116,7 @@ export interface DueEntry {
   /** The role that runs it. */
   readonly role: string,
   /** The trigger its status comes from: the most pressing of the program's. */
-  readonly trigger: ProgramTrigger,
+  readonly trigger: TriggerFact,
   readonly status: DueStatus,
   /** One sentence a person can read. */
   readonly why: string,
@@ -205,7 +204,7 @@ export function due(programs: readonly DueProgram[], runs: readonly WorkflowRun[
 }
 
 /** One trigger's entry, before time boxes. With `from`, a record state counts only from then. */
-function dueOne(p: DueProgram, t: ProgramTrigger, runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string>, from: string | null): Omit<DueEntry, "time_box" | "missing"> {
+function dueOne(p: DueProgram, t: TriggerFact, runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string>, from: string | null): Omit<DueEntry, "time_box" | "missing"> {
   const key = p.key;
   const mine = runs.filter((r) => r.workflow === key && r.at <= now);
   const last = mine.reduce<string | null>((m, r) => (m === null || r.at > m ? r.at : m), null);

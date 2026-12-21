@@ -4,7 +4,10 @@
   "phase": 1,
   "title": "A record type declares what it needs from storage, and code says whether a box can hold it",
   "after": [],
-  "builds": [],
+  "builds": [
+    "storage-need-model-cases",
+    "storage-needs"
+  ],
   "scope": "A record type states its data category and path only. Nothing states expected volume, the queries it needs or whether several records change together, and no check compares that with what a box's store provides (one Durable Object with private SQLite when hosted, 10 GB, split by function not designed; a folder of files at rest). Design first in the ownership view: a small fixed list of storage needs, what each store provides, and a computed verdict per box so a type that cannot be represented shows its route locked with the reason.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
 }

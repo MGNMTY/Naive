@@ -5,10 +5,17 @@
 // (`programFacts` in ../agents/function-spec.ts), so the engine never imports the functions unit. Pure, and it imports
 // only types, so a reader that loads it loads nothing more.
 
-import type { Program, ProgramRequires, ProgramTrigger } from "./program.ts";
+import type { ElementId } from "../../core/element-id.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
+import type { Program, ProgramTrigger } from "./program.ts";
 
 /** One activity of a program, as the readers name it: its id, its title and its tasks' ids. */
 export type ActivityFact = { readonly id: string; readonly title: string; readonly tasks: readonly string[] };
+
+/** A trigger as the readers name it: a record state's type as the place its records are read from (`strategy/bets`). */
+export type TriggerFact =
+  | Exclude<ProgramTrigger, { readonly kind: "record-state" }>
+  | { readonly kind: "record-state"; readonly type: string; readonly state: string; readonly during?: "campaign" | "sprint" };
 
 /** One program as the engine reads it. `key` is `<function>/<process>`, the name due, the run log and phases use. */
 export type ProgramFact = {
@@ -17,8 +24,9 @@ export type ProgramFact = {
   readonly process: string;
   /** The element's APQC name. */
   readonly title: string;
-  readonly triggers: readonly ProgramTrigger[];
-  readonly requires: ProgramRequires;
+  readonly triggers: readonly TriggerFact[];
+  /** What must exist first: `meetings` as program keys, worked out from the element handles the program names. */
+  readonly requires: { readonly meetings?: readonly string[]; readonly records?: readonly string[] };
   readonly activities: readonly ActivityFact[];
   /** The record routes its tasks write and those it carries from the workflow it replaced, sorted. */
   readonly writes: readonly string[];
@@ -27,25 +35,49 @@ export type ProgramFact = {
 /** Every program, and each old workflow key (`<function>/<workflow file>`) under the program key it became. */
 export type ProgramFacts = { readonly programs: readonly ProgramFact[]; readonly renamed: Readonly<Record<string, string>> };
 
-/** The record types one program's tasks write, with the routes it carries, sorted. Pure. */
-const writesOf = (p: Program): string[] => [...new Set([
-  ...Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => (t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))),
-  ...(p.writes ?? []),
-])].toSorted();
+/** How the facts turn a handle into the name the readers use: the route a record type is written at, the place its records are read from, and a process's program key. */
+export type Names = { readonly routeOf: (type: RecordHandle) => string; readonly placeOf: (type: RecordHandle) => string; readonly keyOf: (process: ElementId) => string };
+
+/** One record route as the route table lists it; only these fields are read here. */
+export type RouteRow = { readonly kind: string; readonly route: string; readonly record?: string; readonly collection?: "list" | "item"; readonly view_of?: string };
 
 /**
- * One program's facts, given the function it belongs to (the caller knows it, so nothing here imports the runner). A
- * program that names no trigger starts on request. Pure.
+ * The route a program writes a record type at: its item route (`assets/leases/[id]`) when it is a collection, else
+ * its one route (`support/policy`). Null when the route table has none for the type. Pure.
  */
-export const factOf = (p: Program, fn: string): ProgramFact => ({
+export const writeRouteOf = (routes: readonly RouteRow[], type: string): string | null => {
+  const own = routes.filter((r) => r.kind === "record" && r.record === type && !r.view_of);
+  return (own.find((r) => r.collection === "item") ?? own.find((r) => !r.collection) ?? null)?.route ?? null;
+};
+
+/** The place a record type's records are read from: its list route (`strategy/goals`) when it is a collection, else its one route. Null when it has none. Pure. */
+export const placeRouteOf = (routes: readonly RouteRow[], type: string): string | null => {
+  const own = routes.filter((r) => r.kind === "record" && r.record === type && !r.view_of);
+  return (own.find((r) => r.collection === "list") ?? own.find((r) => !r.collection) ?? null)?.route ?? null;
+};
+
+/** The record types one program's tasks write, with the routes of the types it carries, sorted. Pure. */
+const writesOf = (p: Program, names: Names): string[] => [...new Set([
+  ...Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => (t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))),
+  ...(p.writes ?? []).map(names.routeOf),
+])].toSorted();
+
+/** One trigger as the readers name it: a record state's handle becomes the place its records are read from. Pure. */
+const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind === "record-state" ? { ...t, type: names.placeOf(t.type) } : t;
+
+/**
+ * One program's facts, given the function it belongs to and how handles are named (the caller knows both, so nothing
+ * here imports the runner or reads the route table). A program that names no trigger starts on request. Pure.
+ */
+export const factOf = (p: Program, fn: string, names: Names): ProgramFact => ({
   key: `${fn}/${p.id}`,
   function: fn,
   process: p.id,
   title: p.title ?? p.id,
-  triggers: p.triggers?.length ? p.triggers : [{ kind: "request" }],
-  requires: p.requires ?? {},
+  triggers: p.triggers?.length ? p.triggers.map((t) => triggerFactOf(t, names)) : [{ kind: "request" }],
+  requires: p.requires ? { ...(p.requires.meetings ? { meetings: p.requires.meetings.map(names.keyOf) } : {}), ...(p.requires.records ? { records: p.requires.records.map(names.placeOf) } : {}) } : {},
   activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),
-  writes: writesOf(p),
+  writes: writesOf(p, names),
 });
 
 /**

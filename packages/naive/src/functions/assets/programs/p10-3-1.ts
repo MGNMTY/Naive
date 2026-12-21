@@ -5,6 +5,9 @@ import { e10_3_1 } from "../pcf/p10-3-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/assets.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E10_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
 
 export const program = process(e10_3_1, {
   title: "Plan asset maintenance",
@@ -54,6 +57,6 @@ export const program = process(e10_3_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["assets/10.1.1"] },
-  writes: ["assets/register/[id]", "decisions/*"],
+  requires: { meetings: [E10_1_1] },
+  writes: [FixedAsset, DecisionRecord],
 });

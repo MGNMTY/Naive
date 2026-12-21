@@ -3,6 +3,10 @@
 
 import { e5_2_2 } from "../pcf/p5-2-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E5_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { ServiceEngagement } from "../../../records/types/service-engagement.record.ts";
 
 export const program = process(e5_2_2, {
   title: "Create and manage resource plan",
@@ -45,6 +49,6 @@ export const program = process(e5_2_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["service-delivery/5.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]", "service-delivery/engagements/[id]"],
+  requires: { meetings: [E5_1_1] },
+  writes: [DecisionRecord, Handoff, ServiceEngagement],
 });

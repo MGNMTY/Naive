@@ -16,24 +16,26 @@ const root = new URL("../../..", import.meta.url).pathname;
 export const MODEL = "packages/naive/src/records/data-model.json";
 export const OUT = "packages/naive/src/records/types";
 
-export interface ModelRecord { id: string; function?: string | null; data?: string | null; route?: string | null; paths?: readonly string[]; schema?: string | null; note?: string }
+export interface ModelRecord { id: string; function?: string | null; data?: string | null; route?: string | null; paths?: readonly string[]; schema?: string | null; note?: string; source_role?: "of-record" | "mirrored" }
 
 const pascal = (s: string) => s.split(/[^a-zA-Z0-9]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join("");
 
 /** The record types that get a module: the data model's records that have a schema of their own. Pure. */
 export function withSchema(records: readonly ModelRecord[]): readonly ModelRecord[] {
-  return records.filter((r) => typeof r.schema === "string" && r.schema.endsWith(`/${r.id}.schema.json`)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  return records.filter((r) => typeof r.schema === "string" && r.schema.endsWith(".schema.json")).sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
 /** One record type's module text. Pure. */
 export function renderModule(r: ModelRecord): string {
   const name = pascal(r.id);
-  const file = `${r.id}.schema.json`;
+  // A record type may be held to a schema it shares (a customer is held to data-master.schema.json): its module is its own, its type the schema's.
+  const file = (r.schema ?? `${r.id}.schema.json`).split("/").at(-1) ?? `${r.id}.schema.json`;
+  const shape = pascal(file.replace(/\.schema\.json$/, ""));
   const q = (v: string | null | undefined) => (v == null ? "null" : JSON.stringify(v));
   return [
     `// Written by packages/naive/importers/record-type-modules.ts from the data model and ${file}. Never edited by hand.`,
     `import { recordType } from "../record-type.ts";`,
-    `import type { ${name} as Record } from "./records.d.ts";`,
+    `import type { ${shape} as Record } from "./records.d.ts";`,
     "",
     ...(r.note ? [`/** ${r.note.replace(/\*\//g, "* /")} */`] : []),
     `export const ${name} = recordType<Record>()({`,
@@ -43,6 +45,7 @@ export function renderModule(r: ModelRecord): string {
     `  route: ${q(r.route)},`,
     `  paths: ${JSON.stringify((r.paths ?? []).filter((p) => !p.startsWith("packages/")))},`,
     `  schema: ${q(file)},`,
+    ...(r.source_role ? [`  sourceRole: ${q(r.source_role)},`] : []),
     `});`,
     `export type ${name} = Record;`,
     "",

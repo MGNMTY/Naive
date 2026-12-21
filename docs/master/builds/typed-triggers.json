@@ -1,0 +1,56 @@
+{
+  "id": "typed-triggers",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-340",
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "tc-design: three programs whose record-state triggers start each other in a ring are one cycle, named from the lowest id, and the check fails on it",
+        "test": "packages/naive/src/checks/check-programs-triggers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "tc-acyclic: a chain of record-state triggers is no cycle",
+        "test": "packages/naive/src/checks/check-programs-triggers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a ring that passes through a schedule trigger or a program with a person step is broken, as 8.3 rule 2 counts it",
+        "test": "packages/naive/src/checks/check-programs-triggers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program that listens for a record type it writes itself is no cycle, because its own writes do not start it again",
+        "test": "packages/naive/src/checks/check-programs-triggers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record-state trigger names its record type by the imported handle (EE-483), and the three shipped ones resolve to bet, handoff and support-case",
+        "test": "packages/naive/src/checks/check-programs-triggers-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the shipped programs have no trigger cycle",
+        "test": "packages/naive/src/checks/check-programs-triggers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-triggers-test.ts"
+    ],
+    "skeleton": "0813fbdf71c391caaddabe47d9fa787a1964c046",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-triggers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Ep8GuD4KXVBDEWqHa5yLkm"
+  }
+}

@@ -3,6 +3,10 @@
 
 import { e10_1_3 } from "../pcf/p10-1-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E10_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
+import { Lease } from "../../../records/types/lease.record.ts";
 
 export const program = process(e10_1_3, {
   title: "Provide workspace and facilities",
@@ -21,6 +25,6 @@ export const program = process(e10_1_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["assets/10.1.1"] },
-  writes: ["assets/leases/[id]", "assets/register/[id]", "decisions/*"],
+  requires: { meetings: [E10_1_1] },
+  writes: [Lease, FixedAsset, DecisionRecord],
 });

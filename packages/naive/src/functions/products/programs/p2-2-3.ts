@@ -5,6 +5,10 @@ import { e2_2_3 } from "../pcf/p2-2-3.ts";
 import { CODE_STEPS } from "../../../engine/element-code/products.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E2_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Product } from "../../../records/types/product.record.ts";
 
 export const program = process(e2_2_3, {
   title: "Define product/service development requirements",
@@ -39,6 +43,6 @@ export const program = process(e2_2_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["products/2.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]", "product/[id]"],
+  requires: { meetings: [E2_1_1] },
+  writes: [DecisionRecord, Handoff, Product],
 });

@@ -3,6 +3,12 @@
 
 import { e9_7_2 } from "../pcf/p9-7-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { Budget } from "../../../records/types/budget.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { MoneyAccount } from "../../../records/types/money-account.record.ts";
+import { MoneySummary } from "../../../records/types/money-summary.record.ts";
+import { SpendRegister } from "../../../records/types/spend-register.record.ts";
 
 export const program = process(e9_7_2, {
   title: "Manage cash",
@@ -57,6 +63,6 @@ export const program = process(e9_7_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*", "finance/budget/[id]", "finance/spend/[id]", "money/[id]", "purpose/money/summary"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord, Budget, SpendRegister, MoneyAccount, MoneySummary],
 });

@@ -3,6 +3,10 @@
 
 import { e3_2_2 } from "../pcf/p3-2-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { MarketingBrand } from "../../../records/types/marketing-brand.record.ts";
 
 export const program = process(e3_2_2, {
   title: "Develop and manage brands",
@@ -33,6 +37,6 @@ export const program = process(e3_2_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["decisions/*", "marketing/brand", "operations/handoff/[id]"],
+  requires: { meetings: [E3_1_1] },
+  writes: [DecisionRecord, MarketingBrand, Handoff],
 });

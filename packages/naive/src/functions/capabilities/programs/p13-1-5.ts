@@ -3,6 +3,10 @@
 
 import { e13_1_5 } from "../pcf/p13-1-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E13_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Process } from "../../../records/types/process.record.ts";
 
 export const program = process(e13_1_5, {
   title: "Improve processes",
@@ -33,6 +37,6 @@ export const program = process(e13_1_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["capabilities/13.1.1"] },
-  writes: ["capabilities/processes/[id]", "decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E13_1_1] },
+  writes: [Process, DecisionRecord, Handoff],
 });

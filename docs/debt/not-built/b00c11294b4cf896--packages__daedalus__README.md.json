@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "b00c11294b4cf896",
+  "owner": "F-master",
+  "text": "| [`scripts/catch-up.ts`](./scripts/catch-up.ts), [`scripts/catch-up-test.ts`](./scripts/catch-up-test.ts) | The overlap list of the catch-up gate (D11, EE-485, [gates before work](../../docs/master/D11-build-readiness/gates-before-work.md#1-the-catch-up-gate), conditions CU-1, CU-2 and CU-7): `node packages/daedalus/scripts/catch-up.ts --views <view>,<view>` before work starts, or `--pr <number>` for a pull request, reads the open pull requests through `gh api` (REST, read only) and prints each one whose topic shares a view with this one or which changes a kind contract a view of the topic uses, with its author, its date and what is shared, then the count of open pull requests per view. The rules `topicOf`, `overlaps` and `linesOf` are pure; a failed read exits 2. Reading unmerged branches that have no pull request, and the gate in the preflight that asks for `Caught up` lines, are not built |"
+}

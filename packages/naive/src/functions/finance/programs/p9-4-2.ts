@@ -3,6 +3,9 @@
 
 import { e9_4_2 } from "../pcf/p9-4-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { SpendRegister } from "../../../records/types/spend-register.record.ts";
 
 export const program = process(e9_4_2, {
   title: "Perform capital project accounting",
@@ -39,6 +42,6 @@ export const program = process(e9_4_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*", "finance/spend/[id]"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord, SpendRegister],
 });

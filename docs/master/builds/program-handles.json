@@ -1,0 +1,36 @@
+{
+  "id": "program-handles",
+  "realizes": [
+    "B15",
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a program names a record type it writes or requires by its imported handle and a required process by its element handle; the facts work out the write route (a collection's item route, else its one route) and the read place (a collection's list route) from the route table, and a view of a route or a route that is no record's never stands for the type",
+        "test": "packages/naive/src/engine/program/facts-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a string that stands for what a program writes or requires is counted, and the baseline for both is zero, so one such string fails",
+        "test": "packages/naive/src/checks/check-string-references-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/facts-test.ts"
+    ],
+    "skeleton": "71fd573363b5c80188cff32a5311c430ac7bb96b",
+    "frozen": [
+      "packages/naive/src/engine/program/facts-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv845ig9KGadtb41WGX1sQAiw"
+  }
+}

@@ -3,6 +3,8 @@
 
 import { e8_1_4 } from "../pcf/p8-1-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E8_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e8_1_4, {
   title: "Provide IT transformation guidance",
@@ -63,6 +65,6 @@ export const program = process(e8_1_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["it/8.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E8_1_1] },
+  writes: [DecisionRecord],
 });

@@ -51,6 +51,8 @@ Model [`TriggerCycle.tla`](models/trigger-cycle/TriggerCycle.tla). Invariant: ru
 | tc-acyclic (a to b to c) | holds, 10 distinct states |
 | tc-nocheck | breaks: a, b, c, a and so on past any bound |
 
+Built. A program's `triggers` are the three kinds ([`ProgramTrigger`](../../../packages/naive/src/engine/program/program.ts)), and a record state names its record type by the imported handle (EE-483). `check-programs` builds the graph of rule 2 over the program modules and fails on each cycle, named by the programs around it (`triggerCycles` in [`check-programs.ts`](../../../packages/naive/src/checks/check-programs.ts)). An edge runs from a program that writes a record type to each other program with a record-state trigger on that type. A program with a person step sends no edge, and a schedule trigger is no edge, so a loop through either is broken. A program that listens for a record type it writes itself is no cycle, because the loop records a run when it ends and a program's own writes do not make it due again. The shipped programs have three record-state triggers and no cycle.
+
 ### 8.4 The other rules
 
 4. **Required or optional inputs.** Each input slot says which. A missing required input keeps the activity's entry guard shut and raises a request. A missing optional input lets the run go on, and the output's grade drops one level with the missing input named.

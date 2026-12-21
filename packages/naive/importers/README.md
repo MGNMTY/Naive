@@ -18,11 +18,11 @@ The commands that bring outside reference data into the business model and write
 | [`import-scinet.ts`](./import-scinet.ts) | SciNet's task statements into `functions/activities.json` as activities (EE-167) |
 | [`import-spdx.ts`](./import-spdx.ts) | One SPDX License List release's identifiers into `functions/spdx-licenses.json` (EE-264) |
 | [`pcf-roles.ts`](./pcf-roles.ts) | `functions/pcf-roles.json` from the `pcf` field of every role, so roles and PCF elements link both ways (EE-232) |
-| [`generate-pcf-elements.ts`](./generate-pcf-elements.ts) | One element module per process group and process under each function's `pcf/` (EE-336, EE-337), with APQC's name and definition as two comment lines above each element (EE-483); each function's `pcf/handles.ts`, one handle per element; and `functions/metamodel/apqc-names.ts`, APQC's name by element id |
+| [`generate-pcf-elements.ts`](./generate-pcf-elements.ts) | One element module per process group and process under each function's `pcf/` (EE-336, EE-337), with APQC's name and definition as two comment lines above each element (EE-483); each function's `pcf/handles.ts`, one handle per element; `functions/metamodel/apqc-names.ts`, APQC's name by element id; and, printed from the slots with no model, our name and definition as two comment lines above each rewritten element and `functions/metamodel/our-definitions.ts`, every rewritten element's name and definition by id (EE-483) |
 | [`generate-programs.ts`](./generate-programs.ts) | One program module per level 3 process, the indexes, `programs-graph.json` and `programs-facts.json` (EE-340) |
 | [`record-catalog.ts`](./record-catalog.ts) | Every file a catalog record type needs: schema, generator, data-model entry, route, priors and package entry |
 | [`record-kinds.ts`](./record-kinds.ts) | `engine/kinds/blocks.ts` and `checks/graph-coverage.json` from the record schemas' `transitions` blocks (EE-300, EE-305) |
-| [`record-type-modules.ts`](./record-type-modules.ts) | One module per record type, `records/types/<id>.record.ts`, from the data model, each exporting the handle an element imports to name the record type (EE-483) |
+| [`record-type-modules.ts`](./record-type-modules.ts) | One module per record type, `records/types/<id>.record.ts`, from the data model, each exporting the handle an element imports to name the record type (EE-483), with `sourceRole` when the data model declares the type's `source_role` (EE-390) |
 | [`reference-methods.ts`](./reference-methods.ts) | The research method of every reference, from its id or its kind (EE-233) |
 | [`run-program.ts`](./run-program.ts) | Runs one level 3 process's program on a business and prints its trace (EE-340) |
 | [`placed-test.ts`](./placed-test.ts) | That this module holds them all and `scripts/` holds none of them |
@@ -34,14 +34,14 @@ The generated files themselves are source once written: an element module, a pro
 Each command's own header says what it reads and what it writes. A generator takes `--check`, which writes nothing and exits 1 when a committed file differs from a fresh run, and most importers take `--root <dir>` so a test can work on a copy of the repository.
 
 - `node packages/naive/importers/generate-programs.ts --check`: every level 3 process has its module and the indexes are as the generator writes them.
-- `node packages/naive/importers/generate-pcf-elements.ts --check`: every group and process module exists and the indexes match.
+- `node packages/naive/importers/generate-pcf-elements.ts --check`: every group and process module exists, the indexes match, and our printed names and definitions are what the slots print.
 - `node packages/naive/importers/pcf-roles.ts --check`: `functions/pcf-roles.json` is what the role library generates.
 - `node packages/naive/importers/record-kinds.ts --check`: the committed blocks and coverage keys match a fresh run.
 - `node packages/naive/importers/record-catalog.ts --check`: no generated catalog file is stale.
 - `node packages/naive/importers/record-type-modules.ts --check`: every record type has its module, none is stale and none is left over.
 - `node packages/naive/importers/run-program.ts <business dir> <process id>`: runs the program and prints its trace.
 
-`node test.ts` runs the six `--check` steps above, and one test per importer beside it: `import-pcf-test.ts`, `import-onet-test.ts`, `import-naics-test.ts`, `import-scinet-test.ts`, `import-spdx-test.ts`, `record-kinds-test.ts`, `record-type-modules-test.ts`, `reference-methods-test.ts`, `run-program-test.ts` and `placed-test.ts`. Each importer's test writes a small release of its own shape and never downloads anything.
+`node test.ts` runs the six `--check` steps above, and the tests beside the importers: `import-pcf-test.ts`, `import-onet-test.ts`, `import-naics-test.ts`, `import-scinet-test.ts`, `import-spdx-test.ts`, `record-kinds-test.ts`, `record-type-modules-test.ts`, `record-type-modules-source-role-test.ts`, `reference-methods-test.ts`, `run-program-test.ts` and `placed-test.ts`. Each importer's test writes a small release of its own shape and never downloads anything.
 
 ## How it connects
 

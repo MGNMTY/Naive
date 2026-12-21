@@ -3,6 +3,10 @@
 
 import { e9_2_3 } from "../pcf/p9-2-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { MoneyAccount } from "../../../records/types/money-account.record.ts";
+import { MoneySummary } from "../../../records/types/money-summary.record.ts";
 
 export const program = process(e9_2_3, {
   title: "Process accounts receivable (AR)",
@@ -39,6 +43,6 @@ export const program = process(e9_2_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*", "money/[id]", "purpose/money/summary"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord, MoneyAccount, MoneySummary],
 });

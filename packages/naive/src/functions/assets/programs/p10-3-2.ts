@@ -3,6 +3,9 @@
 
 import { e10_3_2 } from "../pcf/p10-3-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E10_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
 
 export const program = process(e10_3_2, {
   title: "Manage asset maintenance",
@@ -51,6 +54,6 @@ export const program = process(e10_3_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["assets/10.1.1"] },
-  writes: ["assets/register/[id]", "decisions/*"],
+  requires: { meetings: [E10_1_1] },
+  writes: [FixedAsset, DecisionRecord],
 });

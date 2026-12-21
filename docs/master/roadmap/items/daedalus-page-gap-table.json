@@ -6,7 +6,9 @@
   "after": [
     "daedalus-part"
   ],
-  "builds": [],
+  "builds": [
+    "page-gap-table"
+  ],
   "scope": "The gap table check reads view READMEs only, so a design written on a page beside a README passes with no gap pass. Extend the check to every design page under a view: a page that states a design carries the twelve lifecycle rows, each answered with a link, not applicable with a fixed reason class, or open with an owner. Today's pages without a table go on a shrink-only list. Cause: on 2026-12-21 a design page took a person's few example questions as the whole scope.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx"
 }

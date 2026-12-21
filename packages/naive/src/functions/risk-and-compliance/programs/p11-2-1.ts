@@ -3,6 +3,10 @@
 
 import { e11_2_1 } from "../pcf/p11-2-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E11_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Obligation } from "../../../records/types/obligation.record.ts";
 
 export const program = process(e11_2_1, {
   title: "Establish compliance framework and policies",
@@ -33,6 +37,6 @@ export const program = process(e11_2_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["risk-and-compliance/11.1.1"] },
-  writes: ["decisions/*", "legal/obligations/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E11_1_1] },
+  writes: [DecisionRecord, Obligation, Handoff],
 });

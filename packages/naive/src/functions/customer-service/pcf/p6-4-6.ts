@@ -11,8 +11,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../..
 export const e6_4_6: Element = {
   id: "6.4.6", level: 3, parent: E6_4,
   pcf_id: 20116,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("destroy", JEV_GENERIC_VERB, 0.87, ["stable"]), content: proposed("terminate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

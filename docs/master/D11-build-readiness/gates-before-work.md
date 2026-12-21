@@ -2,7 +2,7 @@
 
 Up: [D11 Build readiness](README.md)
 
-State: part 1 is built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), which the preflight runs, except reading unmerged branches that have no pull request, and the count per view on the roadmap (item 4 of part 5). Both of those and part 2 are not built. Torian asked for both gates on 2026-12-21 and said to build them ([EE-485](../../decisions/EE-485.json)).
+State: part 2 is built. Part 1 is built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), which the preflight runs, except reading unmerged branches that have no pull request, and the count per view on the roadmap (item 3 of part 5). Those two are not built. Torian asked for both gates on 2026-12-21 and said to build them ([EE-485](../../decisions/EE-485.json)).
 
 This page adds two rules to the preflight. The catch-up gate (part 1) makes every pull request answer the other open work on its topic. The page gap table (part 2) carries the twelve gap questions from a view's README to every page under the view. Neither adds a node kind, a record type or a stored fact.
 
@@ -117,7 +117,7 @@ When the gate lands, the pull requests then open carry no lines. Their numbers g
 
 ### 2.1 The defect it closes
 
-[The gap table check](../README.md#gap-table) reads a view's README and nothing else. A design written as a page under a view is not read. Measured on main on 2026-12-21: 46 pages under views, and none has a table of its own that the check could read. One holds a copy of a kind's table. The page on what one action sets off and the page on the noun kind each have the twelve rows, but under a heading the check does not look for.
+Until this part was built, [the gap table check](../README.md#gap-table) read a view's README and nothing else. A design written as a page under a view was not read. Measured on main on 2026-12-21: 46 pages under views, and none has a table of its own that the check could read. One holds a copy of a kind's table. The page on what one action sets off and the page on the noun kind each have the twelve rows, but under a heading the check does not look for.
 
 ### 2.2 The rule
 
@@ -132,11 +132,11 @@ A page whose covering line points at a view with no table is not covered.
 
 ### 2.3 Today's pages
 
-The 46 pages without a readable table go on a list of their own beside the one the check keeps for views and kinds, and it may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
+The 63 pages without a readable table (46 when measured, 17 more once the 21 remaining views landed) are on a list of their own beside the one the check keeps for views and kinds, and it may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
 
 ## 3. Conditions
 
-Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). The CU rows are bound; the PG rows are not built.
+Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). Every row is bound; the test of the four page rows is `packages/daedalus/src/checks/check-gap-table-pages-test.ts`.
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
@@ -148,10 +148,10 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 | CU-6 | If GitHub cannot be read, then the run stops with exit code 2 and the gate does not pass. | code predicate | `packages/daedalus/scripts/catch-up.ts` `catchUpGate` |
 | CU-7 | If the list is asked for a set of views before any pull request exists, then it gives the same overlaps the gate would. | code predicate | `packages/daedalus/scripts/catch-up.ts` `overlaps` |
 | CU-8 | If a pull request is on the list of today's open work, then it is not asked for lines, and the list never grows. | code predicate | `packages/daedalus/scripts/catch-up.ts` `gateOf` |
-| PG-1 | If a page under a view has neither its own gap table nor a covering line, and is not listed as missing, then the check fails. | code predicate | `none: not built` |
-| PG-2 | If a page holds a sequence diagram, a state diagram, a model link or a conditions table, then a covering line does not meet the rule. | code predicate | `none: not built` |
-| PG-3 | If a page's covering line points at a view with no table, then the page is not covered. | code predicate | `none: not built` |
-| PG-4 | If a page's own table breaks the shape, then the check reports it the way it reports a view's. | code predicate | `none: not built` |
+| PG-1 | If a page under a view has neither its own gap table nor a covering line, and is not listed as missing, then the check fails. | code predicate | `packages/daedalus/src/checks/check-gap-table.ts` `pageErrors` |
+| PG-2 | If a page holds a sequence diagram, a state diagram, a model link or a conditions table, then a covering line does not meet the rule. | code predicate | `packages/daedalus/src/checks/check-gap-table.ts` `pageErrors` |
+| PG-3 | If a page's covering line points at a view with no table, then the page is not covered. | code predicate | `packages/daedalus/src/checks/check-gap-table.ts` `pageErrors` |
+| PG-4 | If a page's own table breaks the shape, then the check reports it the way it reports a view's. | code predicate | `packages/daedalus/src/checks/check-gap-table.ts` `pageErrors` |
 
 ## 4. Gap table
 
@@ -174,7 +174,8 @@ The twelve questions, for the catch-up gate. The page gap table of part 2 is a c
 
 ## 5. Open builds, in order
 
-1. The page gap table: the subjects, the covering line, the behavior test, and the 46 pages listed (PG-1 to PG-4).
-2. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7). Built: build `catch-up-overlap-list`.
-3. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json).
-4. The count of open pull requests and unmerged branches per view on the roadmap, beside the review budget that is decided and not built ([EE-333](../../decisions/EE-333.json)).
+Built: the page gap table of part 2, with 63 pages listed (build `page-gap-table`).
+
+1. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7). Built: build `catch-up-overlap-list`.
+2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json).
+3. The count of open pull requests and unmerged branches per view on the roadmap, beside the review budget that is decided and not built ([EE-333](../../decisions/EE-333.json)).

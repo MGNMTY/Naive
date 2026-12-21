@@ -5,6 +5,9 @@ import { e8_2_1 } from "../pcf/p8-2-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/it.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E8_1_1 } from "../pcf/handles.ts";
+import { Connection } from "../../../records/types/connection.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e8_2_1, {
   title: "Define business technology and governance strategy",
@@ -48,6 +51,6 @@ export const program = process(e8_2_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["it/8.1.1"] },
-  writes: ["decisions/*", "it/connections/[id]"],
+  requires: { meetings: [E8_1_1] },
+  writes: [DecisionRecord, Connection],
 });

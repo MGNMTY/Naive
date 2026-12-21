@@ -3,6 +3,14 @@
 
 import { e2_1_1 } from "../pcf/p2-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E1_1_1 } from "../../strategy/pcf/handles.ts";
+import { Bug } from "../../../records/types/bug.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Goal } from "../../../records/types/goal.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Icp } from "../../../records/types/icp.record.ts";
+import { Product } from "../../../records/types/product.record.ts";
+import { ValidationProblem } from "../../../records/types/validation-problem.record.ts";
 
 export const program = process(e2_1_1, {
   title: "Manage product and service portfolio",
@@ -47,6 +55,6 @@ export const program = process(e2_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/goals", "strategy/icp", "strategy/problem"] },
-  writes: ["decisions/*", "operations/handoff/[id]", "product/[id]", "product/bugs/[id]"],
+  requires: { meetings: [E1_1_1], records: [Goal, Icp, ValidationProblem] },
+  writes: [DecisionRecord, Handoff, Product, Bug],
 });

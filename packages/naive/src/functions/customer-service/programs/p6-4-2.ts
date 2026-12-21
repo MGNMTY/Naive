@@ -3,11 +3,14 @@
 
 import { e6_4_2 } from "../pcf/p6-4-2.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E6_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e6_4_2, {
   title: "Assess the likelihood and consequences of occurrence of any hazards",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["customer-service/6.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E6_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

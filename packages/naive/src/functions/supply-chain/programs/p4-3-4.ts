@@ -3,6 +3,9 @@
 
 import { e4_3_4 } from "../pcf/p4-3-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E4_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { PurchaseOrder } from "../../../records/types/purchase-order.record.ts";
 
 export const program = process(e4_3_4, {
   title: "Maintain production records and manage lot traceability",
@@ -21,6 +24,6 @@ export const program = process(e4_3_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["supply-chain/4.1.1"] },
-  writes: ["decisions/*", "supply-chain/purchase-orders/[id]"],
+  requires: { meetings: [E4_1_1] },
+  writes: [DecisionRecord, PurchaseOrder],
 });

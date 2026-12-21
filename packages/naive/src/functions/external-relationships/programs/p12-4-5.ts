@@ -3,6 +3,9 @@
 
 import { e12_4_5 } from "../pcf/p12-4-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E12_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e12_4_5, {
   title: "Manage outside counsel",
@@ -45,6 +48,6 @@ export const program = process(e12_4_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["external-relationships/12.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E12_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

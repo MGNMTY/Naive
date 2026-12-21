@@ -3,6 +3,8 @@
 
 import { e6_2_1 } from "../pcf/p6-2-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E6_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e6_2_1, {
   title: "Plan and manage customer service work force",
@@ -33,6 +35,6 @@ export const program = process(e6_2_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["customer-service/6.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E6_1_1] },
+  writes: [DecisionRecord],
 });

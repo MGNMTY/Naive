@@ -3,11 +3,13 @@
 
 import { e7_4_2 } from "../pcf/p7-4-2.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E7_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_4_2, {
   title: "Manage collective bargaining process",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["human-capital/7.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E7_1_1] },
+  writes: [DecisionRecord],
 });

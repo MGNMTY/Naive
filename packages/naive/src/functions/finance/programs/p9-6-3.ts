@@ -3,6 +3,10 @@
 
 import { e9_6_3 } from "../pcf/p9-6-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { MoneyAccount } from "../../../records/types/money-account.record.ts";
+import { SpendRegister } from "../../../records/types/spend-register.record.ts";
 
 export const program = process(e9_6_3, {
   title: "Manage corporate credit cards",
@@ -45,6 +49,6 @@ export const program = process(e9_6_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*", "finance/spend/[id]", "money/[id]"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord, SpendRegister, MoneyAccount],
 });
