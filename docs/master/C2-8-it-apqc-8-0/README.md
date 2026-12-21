@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 8.0 Manage Information Technology (IT), Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; three points settled by rules already decided and one decision of Torian's applied, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | light fold 2026-12-15, verified by Torian 04:52Z; the build-method extension (section 10 of the earlier view, now its own page, word for word) verified by Torian 2026-12-17 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR); re-derived 2026-12-15, with three points settled by rules already decided and one decision of Torian's applied, 2026-12-21; the re-derivation awaits Torian's read |
 
 ## 1. What this view holds
 
