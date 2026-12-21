@@ -43,7 +43,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-folder-decider-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "0e2a667f2e3f70f1309ec129761af27eef84af59",
     "frozen": [
       "packages/naive/src/checks/check-folder-decider-test.ts"
     ],
