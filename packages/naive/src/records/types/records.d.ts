@@ -2196,6 +2196,8 @@ export type DataModel = {
     kind?: DataModelKind;
     /** What the records are to the business, in data management's terms (DAMA-DMBOK). master: a lasting fact about the business or a party or thing it deals with, kept as one current record that is edited, such as a customer, a product or the goals. reference: a list or setting other records are read against, such as the glossary or naive.config.json. transactional: one event or one piece of work at a time, which accumulates and is not rewritten into another, such as a support case, a handoff, an interview or a signal. derived: computed from other records and never a source of truth, such as a summary. packages/naive/src/checks/check-data-model.ts requires it on every workspace and venture record type Naive ships, and holds a log to transactional. An app's record types may leave it out. Nothing reads it yet but the check and dataOf in packages/naive/src/records/index.ts */
     data?: "master" | "reference" | "transactional" | "derived";
+    /** EE-390, the ownership view B7: of-record when the box is authoritative because the business makes these facts by its own acts, mirrored when an outside system is authoritative and only an observation admitted at the door changes it. A type that declares none yet is listed in packages/naive/src/checks/source-roles.json, which only shrinks (packages/naive/src/checks/check-source-roles.ts) */
+    source_role?: "of-record" | "mirrored";
     /** Who may write records of this type. any (the default): whoever the gate and decision rights allow. projection: only the signal projector (signal library design); the router refuses every other actor, a person included, before the schema (writerRule in packages/naive/src/engine/gate.ts). person: only a person (autoresearch design, a function's research program); the router refuses every agent, whatever its role, and the projector, before the schema, and a person's write lands live. function: only the agent of the record type's function, the team-plan role <function>-agent (EE-123), or a person; the router refuses an agent acting in any other role, or in none, and the projector, before the schema (lead agents design, the spend register). The record type must name a function */
     writer?: "any" | "projection" | "person" | "function";
     settles?: DataModelSettles;
@@ -10891,6 +10893,8 @@ export type RecordTypeCatalog = {
     }[];
     decision_class?: string;
     writer?: "function" | "person";
+    /** EE-390: whether the box is of record for this type or mirrors it from an outside system; left out while the type does not declare one yet (packages/naive/src/checks/source-roles.json) */
+    source_role?: "of-record" | "mirrored";
     need_now: {
       discovery: number;
       validation: number;
