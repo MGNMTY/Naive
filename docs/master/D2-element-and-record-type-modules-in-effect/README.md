@@ -341,7 +341,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 
 ## 13. Open work
 
-- Program modules for level 3 processes, `importRecord`, `store` and the step builders (part 3). Not built; owner F-master.
+- Program modules for level 3 processes, a run calling `importRecord` for each task's reads, `store` and the step builders (part 3). Not built; owner F-master. `importRecord` itself is built ([import.ts](../../../packages/naive/src/engine/program/import.ts)).
 - Record types taken from the record-type modules, their versions and migrations, and the `record:` import resolver. Not built; owner F-master.
 - The input's `required` flag and the typed `trigger` slot in the Element schema (part 1). Not built; owner F-master.
 
