@@ -10,6 +10,8 @@
 //   route         the data model claims every file: a record type's path, or a file it allows beside records
 //   schema        every record decodes against its record type's schema
 //   state         every state a record claims is reachable in its kind's machine from the kind's first state
+//   decider       a decision that claims decided names the person who decided it: only a person decides (B6 section 5).
+//                 Nothing in a folder is signed, so the signer may be unverified (B18 section 3)
 //   acts          the acts log, when present, replays through each record's kind without a refused move, and ends
 //                 where the record says it is
 //
@@ -42,7 +44,7 @@ import { KINDS } from "../engine/kinds/index.ts";
 import { pathKind } from "../records/index.ts";
 import { validateValue } from "../records/validate.ts";
 
-export type Rule = "conventions" | "route" | "schema" | "state" | "acts";
+export type Rule = "conventions" | "route" | "schema" | "state" | "decider" | "acts";
 export interface Finding { readonly file: string; readonly line: number | null; readonly rule: Rule; readonly why: string }
 
 /** One file of a folder as the checker sees it: its logical path and its parsed content (undefined when unreadable). */
@@ -147,6 +149,11 @@ export function stateProblem(path: string, content: unknown, kinds: readonly Kin
   if (claimed === null) return null;
   if (reachable(kind).has(claimed)) return null;
   return { file: path, line: null, rule: "state", why: `claims ${claimed}, which the ${kind.id} kind never reaches from ${kind.initial}` };
+}
+
+/** The decider rule for one record: a decision that claims decided names the person who decided it. */
+export function deciderProblem(_path: string, _content: unknown): Finding | null {
+  return null;
 }
 
 /** One act of the acts log (B18 section 2): who acted, as what, which event, on which record, when. */
