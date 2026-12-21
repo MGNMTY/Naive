@@ -12,11 +12,13 @@ Trigger: the clock passes the end of Q4; the obligation `investor-acme-quarterly
 2. The solver reads the founder's free/busy (calendar connection, free/busy only) and ranks slots in the window. Nothing is sent.
 3. An agent drafts the slot email; the founder approves and sends it (person): meeting m-2027-q1 none to proposed. An agent's send is refused.
 4. The investor picks a slot (iTIP reply or the booking link): meeting m-2027-q1 proposed to booked, location a video link from the conferencing connection.
-5. The investor's reply arrives through the door as an activity ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). The judge finds two asks, "updated cap table and runway"; they become ask nodes, due one day before. Finance gets a B8 request for each document. Our offers: the quarterly update (document kind `board-update`) and a product demo deck. The briefing is drafted for the founder only.
+5. The investor's reply arrives through the door as an activity ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). The judge finds two asks, "updated cap table and runway"; they become ask nodes, due one day before (open above the judge's line, C5). Finance gets a B8 request for each document. Our offers: the quarterly update (document kind `board-update`) and a product demo deck. The briefing is drafted for the founder only.
 6. Finance produces the cap table and runway documents from records (each section cites its records). The founder approves the send: message, three documents, investor's email via the mail connection, at 9:00 two days before. Send: drafted to approved, bound to meeting m-2027-q1.
 7. An agent revises the runway figure after a new expense: the runway document moves, the send goes approved to stale. The founder approves again.
-8. At 9:00 two days before, the timed delivery fires, logs the intent with an idempotency key, verifies bytes and that meeting m-2027-q1 is still booked, and delivers via the mail connection. Failure path (`MeetingBugCheckAnyBooking`): if m-2027-q1 is cancelled and rebooked as a new meeting, a naive "some meeting is booked" check would deliver stale bytes to the new meeting; because the send is bound to m-2027-q1, it transitions to withdrawn and nothing is delivered.
-9. After the meeting closes with evidence, m-2027-q1 becomes held and occurrence acme-2027-q1 becomes met, counting once.
+8. The timer fires: intent logged, versions and the bound meeting checked, delivered: sending to sent. The asks are fulfilled.
+9. The meeting is held; new asks from the transcript become proposed ask nodes; the occurrence is met and counts once.
+
+Failure path (the TLC bug path of `MeetingBugCheckAnyBooking`): at step 8 the investor cancels after the intent is logged, and books a new time before delivery runs. Delivery checks the meeting the send was approved for, finds it cancelled, and withdraws the send. Nothing goes out. The occurrence stays due, the new meeting needs its own approved send, and if the window passes with nothing held the occurrence is missed and the relationship gets an overdue cause.
 
 ```mermaid
 sequenceDiagram
@@ -26,8 +28,8 @@ sequenceDiagram
     participant Cal as Calendar
     participant Mail as Mail
   end
-  box Venture
-    participant O as Occurrence (derived)
+  box Inside the box
+    participant O as Occurrence
     participant S as Solver
     participant M as Meeting
     participant P as Send program
@@ -57,4 +59,5 @@ sequenceDiagram
     Note over P: sending to withdrawn, nothing delivered
   end
   M->>O: held, occurrence met, counts once
+  Note over O,P: not built: cadence, solver, meeting states, send program
 ```

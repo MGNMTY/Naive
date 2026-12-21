@@ -21,13 +21,13 @@ Up: [the master design](../README.md)
 | Stakeholder | Concern |
 |---|---|
 | Founders and relationship owners | Ensuring recurring investor, board, customer, and team meetings happen inside their obligated windows, offering ranked slots without handing calendar control to agents, and never sending stale or misbound pre-read packets. |
-| Function leads (Finance, Operations, Human capital, External relationships) | Producing requested pre-meeting documents via [B8](../B8-inputs-import-fail-request/README.md) requests, keeping asks, offers, and internal briefings strictly separated, and owning `meeting-cadence` records under T8. |
+| Function leads (Finance, Operations, Human capital, External relationships) | Producing requested pre-meeting documents via [B8](../B8-inputs-import-fail-request/README.md) requests, keeping asks, offers, and internal briefings strictly separated, and owning `meeting-cadence` records. |
 | Builders of Naive | Reconciling the built `meeting` and `meeting-agenda-item` kinds with the full scheduling statechart, implementing the pure-code slot solver, and binding pre-meeting sends to one specific meeting id. |
 | Auditors | Verifying via [TLA+](ref:tla-plus) that at most one held meeting counts per occurrence, missed occurrences never fail silently, and only a person proposes, approves, or moves a meeting. |
 
 ## Context
 
-The entity of interest is the venture's meeting lifecycle, cadence obligations, pure-code scheduling solver, and pre-meeting delivery protocol. A meeting is planned, timed, prepared for and followed up by code: when it must happen (an obligation), when it may happen (a window), when it does happen (a booking), what each side asked for and what we will show, and what is sent beforehand. Its neighbours:
+The entity of interest is the venture's meeting lifecycle, cadence obligations, pure-code scheduling solver, and pre-meeting delivery protocol. A meeting is planned, timed, prepared for and followed up by code: when it must happen (an obligation), when it may happen (a window), when it does happen (a booking), what each side asked for and what we will show, and what is sent beforehand. Torian, 2026-12-14 03:43Z: quarterly investor meetings as a record that a meeting must happen so many times a year; "sometime next month" becomes a search across both sides' availability; documents and messages delivered before the meeting at a time we set, by email or another channel. Its neighbours:
 
 | Neighbour | Where it sits | What passes |
 |---|---|---|
@@ -77,15 +77,15 @@ The entity of interest is the venture's meeting lifecycle, cadence obligations, 
 
 A meeting has three different times, which today's `meeting` record collapses into none:
 
-1. Cadence: a meeting must happen, with a cadence and a window ("4 per year, within 15 days after each quarter ends"). It usually comes from an authority (a signed investor rights agreement, a board charter, a team rhythm a person set). Record type `meeting-cadence` (the RFC 5545 recurrence it holds), owned by the relationship's function, citing the agreement it comes from (decided 2026-12-14 04:30Z): External relationships for investors, Human capital for one-on-ones, the venture for the board (board-meeting is the venture's, [C1](../C1-the-venture-and-the-13-functions/README.md) E4) (confirmed by Torian 04:32Z). Cadence as an iCalendar RRULE plus a window, evaluated in pure code with time zones ([D5](../D5-other-effect-modules/README.md)).
+1. Cadence: a meeting must happen, with a cadence and a window ("4 per year, within 15 days after each quarter ends"). It usually comes from an authority (a signed investor rights agreement, a board charter, a team rhythm a person set). Record type `meeting-cadence` (the RFC 5545 recurrence it holds), owned by the relationship's function, citing the agreement it comes from (decided 2026-12-14 04:30Z): External relationships for investors, Human capital for one-on-ones, the venture for the board (board-meeting is the venture's, [C1](../C1-the-venture-and-the-13-functions/README.md) E4) (confirmed by Torian 04:32Z). Cadence as an iCalendar RRULE plus a window, evaluated in pure code with time zones. A cron expression cannot say "within 15 days after the quarter", so the RRULE is the data and code evaluates it ([D5](../D5-other-effect-modules/README.md)).
 2. Window: when it may happen, for one occurrence. From an obligation, or read from words ("sometime next month") by a model generating a typed `{ from, to, duration, timezone }` ([D3](../D3-models-and-ai/README.md)), which a person confirms.
 3. Booking: the time agreed, with a location (RFC 9073 VLOCATION: a place, or a video link from a connection).
 
 And three lists, which must never mix:
 
-1. Asks (what they asked of us): each ask is an ask node ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)), open until answered or fulfilled, with a due time (before the meeting by default). "Send us your cap table" becomes an ask; Finance produces the cap table through a B8 request. What we promise in return is an obligation node (C5).
+1. Asks (what they asked of us): each ask is an ask node ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)): open until answered or fulfilled, with a due time (before the meeting by default). "Send us your cap table" becomes an ask; the cap table document kind is what fulfils it, and Finance produces it through a B8 request. What we promise in return is an obligation node (C5).
 2. Offers (what we will show): documents and presentations we choose, each a document kind on the ladder (reading copy before slides before live; [B9](../B9-documents-and-snapshots/README.md)).
-3. Briefing (for our side only): who they are, the relationship's history, the goals of this round ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md)), open asks both ways. Never sent.
+3. Briefing (for our side only): who they are, the relationship's history, the goals of this round ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) part 10), open asks both ways. Never sent.
 
 New asks made during the meeting are captured from the minutes or transcript (transcription, [D3](../D3-models-and-ai/README.md)) as proposed asks; a person accepts each.
 
@@ -124,7 +124,7 @@ A cancelled meeting leaves the occurrence due, so a new meeting can be proposed 
 
 ### 6.2 The pre-meeting send (a delivery)
 
-The pre-meeting send is a delivery node ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)) with a send time, bound to the one meeting it was approved for.
+The pre-meeting send is a delivery node ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)) with a send time. It is bound to the one meeting it was approved for.
 
 ```mermaid
 stateDiagram-v2
@@ -174,7 +174,7 @@ stateDiagram-v2
   done --> [*]
 ```
 
-By design, only a person fires any event of either kind. When an agent writes a meeting move or an agenda item move, the router holds the whole write as a draft. The record stays as stored until a person accepts the draft. The schema refuses a closed meeting that has a pending item or no outcome.
+By design, only a person fires any event of either kind. When an agent writes a meeting move or an agenda item move, the router holds the whole write as a draft. The record stays as stored until a person accepts the draft. This follows section 7 and B12: an agent drafts the agenda, the result of an item or the outcome, and a person acts. The schema refuses a closed meeting that has a pending item or no outcome.
 
 - **Not built:** the code still opens `call`, `start` and the five agenda item events to anyone, so an agent's write moves the record today; narrowing them to a person is one build for every kind, owned by the build-contract tracker.
 
@@ -183,6 +183,14 @@ The built kinds hold none of the scheduling of 6.1. `planned` covers both propos
 Not built: a guard that reads the meeting's status before an agenda item moves. Today an item can move while its meeting is planned, and a skipped item can still be done after the meeting closes or is abandoned.
 
 Not built: a base version on a meeting write, so two writers' edits of fields other than the status are last write wins.
+
+Model: [MeetingWalk](models/meetings/MeetingWalk.tla), one meeting with two agenda items, a person and an agent. Invariants: `OnlyPersonMovesTheMeeting` (every move of the meeting or an item was a person's) and `ClosedLeavesNoPendingItem`.
+
+| Config | Change | Result |
+|---|---|---|
+| `MeetingWalk.cfg` | the built kinds | no error, 276 distinct states |
+| `MeetingWalkBugAgentMoves.cfg` | an agent's write moves the record, as when the senders were anyone | `OnlyPersonMovesTheMeeting` breaks in 1 step: an agent calls a meeting |
+| `MeetingWalkBugPendingAtClose.cfg` | the schema does not refuse a pending item on a closed meeting | `ClosedLeavesNoPendingItem` breaks in 4 steps: call, start, close, then add a pending item |
 
 ## Relationships
 
@@ -214,34 +222,33 @@ Failure path (the TLC bug path of `MeetingWalkBugPendingAtClose`): after the clo
 
 ## Models
 
-All three models live in [models/meetings/](models/meetings/):
+### 6.3 Model check (TLC, pstack statechart)
 
-1. **[Meeting.tla](models/meetings/Meeting.tla)** (one cadence occurrence, up to two meetings for it, and one send; occurrence derived):
-
-| Config | Change | Result |
-|---|---|---|
-| `Meeting.cfg` | the design | Holds (292 states): `CountsOnce`, `SentToTheMeetingApproved`, `OnlyPersonProposes`, `NoSilentMiss`. |
-| `MeetingBugCheckAnyBooking.cfg` | delivery checks only that some meeting is booked | Breaks `SentToTheMeetingApproved` in 8 steps (cancel m2, rebook m1, old approved packet delivers to m1). |
-| `MeetingBugSilentMiss.cfg` | a miss raises nothing | Breaks `NoSilentMiss`. |
-| `MeetingBugAgentProposes.cfg` | an agent sends slots | Breaks `OnlyPersonProposes`. |
-
-2. **[MeetingSend.tla](models/meetings/MeetingSend.tla)** (pre-meeting send rules):
-   - `MeetingSend.cfg` holds via `tla.ts` (`SentOnce`, `SentWhatWasApproved`, `OnlyPersonApproves`).
-   - Its four bug configs (`SendAgentApproves.cfg` breaks `OnlyPersonApproves` in 5 states; `SendCancelled.cfg` breaks `SentWhatWasApproved` in 23 states; `SendLogAfter.cfg` breaks `SentOnce` in 31 states; `SendStale.cfg` breaks `SentWhatWasApproved` in 25 states) pass direct TLC against `MeetingSend.tla`; note that `tla.ts` cannot auto-match their `Send*` prefix to `MeetingSend.tla` until renamed to `MeetingSendBug*.cfg`.
-
-3. **[MeetingWalk.tla](models/meetings/MeetingWalk.tla)** (built meeting and two agenda items):
+Model: `models/meetings/Meeting.tla`. One cadence occurrence, up to two meetings for it, and one send. The occurrence is derived. Invariants: `CountsOnce` (at most one held meeting counts), `SentToTheMeetingApproved` (a send is delivered only to the meeting it was approved for), `OnlyPersonProposes`, `NoSilentMiss`.
 
 | Config | Change | Result |
 |---|---|---|
-| `MeetingWalk.cfg` | the built kinds | Holds (276 distinct states): `OnlyPersonMovesTheMeeting`, `ClosedLeavesNoPendingItem`. |
-| `MeetingWalkBugAgentMoves.cfg` | an agent's write moves the record | Breaks `OnlyPersonMovesTheMeeting` in 1 step. |
-| `MeetingWalkBugPendingAtClose.cfg` | schema allows a pending item on a closed meeting | Breaks `ClosedLeavesNoPendingItem` in 4 steps. |
+| `Meeting.cfg` | the design | no error, 292 states |
+| `MeetingBugCheckAnyBooking.cfg` | delivery checks only that some meeting is booked | `SentToTheMeetingApproved` breaks in 8 steps: propose, book m2, approve, send time, cancel, propose m1, book m1, deliver |
+| `MeetingBugSilentMiss.cfg` | a miss raises nothing | `NoSilentMiss` breaks |
+| `MeetingBugAgentProposes.cfg` | an agent sends slots | `OnlyPersonProposes` breaks |
+
+The send's own rules keep their model, `MeetingSend.tla`: `SentOnce`, `SentWhatWasApproved`, `OnlyPersonApproves`, each with its bug config (`SendStale`, `SendLogAfter`, `SendCancelled`, `SendAgentApproves`).
+
+The first bug path above is a design bug the earlier models could not see, because `Occurrence.tla` had no cancel step. The earlier rule rechecked that "the meeting is still booked". After a cancel and a new booking, that check passes, and bytes approved for the old time go to the new meeting. The fix binds the send to its meeting. That path is the runtime view's failure scenario.
+
+TLC runs of [MeetingSend.tla](models/meetings/MeetingSend.tla):
+
+- `MeetingSend.cfg` holds via `tla.ts` (`SentOnce`, `SentWhatWasApproved`, `OnlyPersonApproves`).
+- Its four bug configs (`SendAgentApproves.cfg` breaks `OnlyPersonApproves` in 5 states; `SendCancelled.cfg` breaks `SentWhatWasApproved` in 23 states; `SendLogAfter.cfg` breaks `SentOnce` in 31 states; `SendStale.cfg` breaks `SentWhatWasApproved` in 25 states) pass direct TLC against `MeetingSend.tla`; note that `tla.ts` cannot auto-match their `Send*` prefix to `MeetingSend.tla` until renamed to `MeetingSendBug*.cfg`.
+
+The built kinds' model, MeetingWalk, is in [6.4](#64-the-meeting-as-built-and-its-agenda-items).
 
 ## Quality
 
 | Property | Target | How enforced |
 |---|---|---|
-| Send integrity | Pre-meeting packet delivered at most once, with exact approved bytes, to the exact booked meeting | Intent journal with idempotency key, hash check, and meeting-id binding (`Meeting.tla` and `MeetingSend.tla`). |
+| Send integrity | Pre-meeting packet delivered at most once, with exact approved bytes, to the exact booked meeting | Intent journal with idempotency key, recheck of the approved bytes, and meeting-id binding (`Meeting.tla` and `MeetingSend.tla`). |
 | Deterministic scheduling | Slot ranking uses arithmetic and time-zone rules only, never an LLM | Pure solver function in [D5](../D5-other-effect-modules/README.md). |
 | Authority safety | Agents never propose slots, approve sends, or move meeting or agenda states | Door checks (`B12:permission`) verified by `OnlyPersonProposes`, `OnlyPersonApproves`, and `OnlyPersonMovesTheMeeting`. |
 | Zero silent misses | Every missed cadence window raises an overdue cause on the relationship | Derived occurrence rules verified by `NoSilentMiss`. |
@@ -250,10 +257,10 @@ All three models live in [models/meetings/](models/meetings/):
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| C4-1 | Only a person may propose, book, reschedule, or cancel a meeting, or approve a pre-meeting send. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg`, `MeetingSend.cfg` |
+| C4-1 | Only a person proposes or books a meeting, approves a pre-meeting send, or moves the built meeting or an agenda item. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg`, `MeetingSend.cfg` |
 | C4-2 | If a pre-meeting send is scheduled, then delivery logs intent first, rechecks bytes and active booking at send time, and never sends twice or sends for a cancelled meeting. | model invariant | `MeetingSend.cfg` |
 | C4-3 | If a meeting is rebooked after a prior booking, then the derived occurrence reflects the current booking without silent misses or stale pending items at close. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg` |
-| C4-4 | Obligation owner is the relationship's function citing the agreement, and scheduling reads only the founder's calendar unless configured otherwise. | person's act | `B6:decision` (decided 2026-12-15 04:30Z, 05:08Z) |
+| C4-4 | Obligation owner is the relationship's function citing the agreement, and scheduling reads only the founder's calendar. | person's act | `B6:decision` (decided 2026-12-14 04:30Z, 05:08Z) |
 
 ## Standards
 
@@ -268,7 +275,8 @@ All three models live in [models/meetings/](models/meetings/):
 - **2026-12-14 03:43Z (Torian):** Quarterly investor meetings are cadence obligations with windows; natural-language windows become availability searches; pre-meeting documents deliver on a set schedule.
 - **2026-12-14 04:30Z (Torian):** `meeting-cadence` is owned by the relationship's function citing its authority agreement; default slot offer is an invite (booking link per role); document view tracking is opt-in, disclosed, and source-signal only.
 - **2026-12-14 05:08Z (Torian):** Free/busy reads the founder's external calendar only; Naive keeps no calendar of its own.
-- **2026-12-15 04:32Z & 14:51Z (Torian):** Booking state lives on the meeting only (occurrence is derived); pre-meeting send is a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery bound to one meeting; board meetings are venture-owned under E4.
+- **04:32Z (confirmed by Torian):** the board meeting is the venture's ([C1](../C1-the-venture-and-the-13-functions/README.md) E4).
+- **2026-12-15, group C review fixes verified by Torian 14:51Z:** booking state lives on the meeting only (the occurrence is derived); the pre-meeting send is a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery bound to one meeting.
 
 ## Gap table
 
@@ -282,12 +290,12 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): documents come from their owners through B8 requests |
 | 5 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): a missed occurrence raises (`NoSilentMiss`) |
 | 6 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): at most one held meeting counts (`CountsOnce`) |
-| 7 | answered | [Models](#models): model Meeting and its three bug paths; [6.4](#64-the-meeting-as-built-and-its-agenda-items): the built kinds, checked by a second model |
+| 7 | answered | [6.3](#63-model-check-tlc-pstack-statechart): model Meeting and its three bug paths; [6.4](#64-the-meeting-as-built-and-its-agenda-items): the built kinds, checked by a second model |
 | 8 | answered | [section 5](#5-the-solver-code): the solver is code and calls no model |
-| 9 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): a person approves exact bytes, recipient, channel and time |
-| 10 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): a rescheduled meeting stays the same meeting |
-| 11 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): a cancelled meeting leaves the occurrence due, and the bound send goes withdrawn ([6.2](#62-the-pre-meeting-send-a-delivery)) |
-| 12 | answered | [6.4](#64-the-meeting-as-built-and-its-agenda-items): only a person proposes, approves a send, or moves a meeting or agenda item |
+| 9 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): the send is held until a person approves, and is bound to its meeting (`SentToTheMeetingApproved`) |
+| 10 | answered | [6.3](#63-model-check-tlc-pstack-statechart): two meetings for one occurrence, and only one counts |
+| 11 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): the cancelled state; 6.2: a send for a cancelled meeting is withdrawn |
+| 12 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it) and section 7: only a person proposes, books or approves; [6.4](#64-the-meeting-as-built-and-its-agenda-items): only a person moves the built meeting or an agenda item, and an agent's write is a held draft |
 
 ## Open work
 
