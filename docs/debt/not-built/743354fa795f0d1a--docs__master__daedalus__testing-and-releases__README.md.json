@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/testing-and-releases/README.md",
+  "anchor": "743354fa795f0d1a",
+  "owner": "F-master",
+  "text": "| 9 | open | Publishing a package version to an external npm registry is irreversible; publishing safeguards and dry-run release verification are not built |"
+}

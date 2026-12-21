@@ -1,0 +1,6 @@
+{
+  "subject": "models/webapp",
+  "gates": {
+    "model-pins": 1
+  }
+}

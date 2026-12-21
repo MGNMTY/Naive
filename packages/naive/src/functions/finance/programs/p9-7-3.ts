@@ -5,6 +5,7 @@ import { e9_7_3 } from "../pcf/p9-7-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_7_3, {
+  title: "Manage in-house bank accounts",
   activities: {
     "9.7.3.1": activity({
       title: "Manage in-house bank accounts for subsidiaries",

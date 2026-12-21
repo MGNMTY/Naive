@@ -11,10 +11,7 @@
   "uses": "The Asset Administration Shell, a standard digital twin of an industrial asset. The digital twin and asset port of the physical realization ports view.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "daedalus/physical-realization-ports"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. The IDTA site did not answer an automated check that day, so nobody has confirmed this record. IDTA publishes its specifications openly; the IEC edition is restricted."

@@ -70,5 +70,53 @@
         "packages/daedalus/src/checks/check-contact-details.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:config-manifest",
+    "file": "packages/daedalus/src/checks/check-config-manifest.ts",
+    "about": "The canonical repository manifest daedalus.manifest.json, the allowed top-level folders, and package.json and plugin.json metadata agree with it and with disk (EE-471).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-config-manifest.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:generated-blocks",
+    "file": "packages/daedalus/src/checks/check-generated-blocks.ts",
+    "about": "Every marker-delimited generated inventory block in Markdown matches what daedalus.manifest.json and disk derive, and the markers are well formed (EE-472).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-generated-blocks.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:element-imports",
+    "file": "packages/naive/src/checks/check-element-imports.ts",
+    "about": "An element module imports its own function's handles, another function's only at level 1, and the full module of its parent alone; names across functions below level 1 never pass a shrink-only baseline (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-element-imports.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:string-references",
+    "file": "packages/naive/src/checks/check-string-references.ts",
+    "about": "The places that still name a thing by a string and not an import, by kind, never pass a shrink-only baseline (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-string-references.ts"
+      ]
+    }
   }
 ]

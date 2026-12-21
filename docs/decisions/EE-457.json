@@ -1,0 +1,24 @@
+{
+  "id": "EE-457",
+  "date": "2026-12-19",
+  "decision": "When an indexed standard publishes a new edition, changing the coverage index's standard edition resets every element's text status to not-held and clears signed_off, so coverage stays unproven until a person checks each element against the new edition and signs it off again. The edition-bump invalidation is not built.",
+  "why": "An element counts as covered only when a person has checked it against the text and signed it off (EE-403). A sign-off given against an earlier edition says nothing about the new text, so carrying it forward would claim conformance nobody checked (gap table row 7). Resetting automatically keeps the zero-false-conformance rule without relying on manual cleanup. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-337",
+    "EE-403"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/standards-coverage/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A coverage index whose standard edition changed while an element still reads text checked or signed_off from the earlier edition. The edition-bump invalidation and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "subject": "activity/noreturn.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

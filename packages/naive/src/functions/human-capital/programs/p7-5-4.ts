@@ -5,6 +5,7 @@ import { e7_5_4 } from "../pcf/p7-5-4.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e7_5_4, {
+  title: "Administer payroll",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["human-capital/7.1.1"] },

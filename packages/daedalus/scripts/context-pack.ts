@@ -9,10 +9,10 @@
 // It cannot judge whether the pack is enough to build from; the frozen tests and the spec-complete gate do that.
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { NaiveProcess } from "../../naive/src/core/effect/process.ts";
-import { runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { NaiveProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 
 /** The most a pack may hold, in tokens, to start (EE-415). */
 export const BUDGET = 40_000;

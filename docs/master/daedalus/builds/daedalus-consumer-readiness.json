@@ -1,0 +1,49 @@
+{
+  "id": "daedalus-consumer-readiness",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-379",
+    "EE-437",
+    "EE-438",
+    "EE-439",
+    "EE-440",
+    "EE-444"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-379",
+        "case": "EdgeKind uses propagates stale on pin drift and orphaned on absent/gone targets, and memberHash produces deterministic 12-char hex SHA-256 hashes",
+        "test": "packages/naive/src/platform/graph/uses-test.ts"
+      },
+      {
+        "source": "EE-437",
+        "case": "invertUsesEdges derives capability consumers from check-view-interfaces Edge records without producer-declared consumers and excludes daedalus self-uses",
+        "test": "packages/daedalus/src/consumer-readiness/consumer-readiness-test.ts"
+      },
+      {
+        "source": "EE-438",
+        "case": "rung enforces LadderOrdered across all seven rungs and counts enforces all four real-use facts (pinned release provenance, repository subject, required merged run, declared non-kit consumer)",
+        "test": "packages/daedalus/src/consumer-readiness/consumer-readiness-test.ts"
+      },
+      {
+        "source": "EE-440",
+        "case": "proven requires a well-formed person acceptance message id (cmsg_...) and unused flags only unconsumed released capabilities after N releases with shrink-only --fix",
+        "test": "packages/daedalus/src/consumer-readiness/consumer-readiness-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/consumer-readiness/consumer-readiness-test.ts",
+      "packages/naive/src/platform/graph/uses-test.ts"
+    ],
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp",
+    "skeleton": "adc1e0a73ee9948708708dbb8d4d6ee29249e4b0"
+  }
+}

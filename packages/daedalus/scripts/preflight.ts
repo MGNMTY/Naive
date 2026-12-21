@@ -23,10 +23,10 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
-import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
-import { NodeFs, VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
-import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
+import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
 import type { EdgeKind, Effective, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
@@ -344,12 +344,60 @@ export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (roo
   return builderEdited(sinceSkeleton, own, frozen);
 });
 
-/** Every file the proof changes since it left the head's history reads the same at the head: the squash landed it whole. */
+/**
+ * Every change the proof makes since it left the head's history lands in the head whole and unaltered.
+ * A three-way merge of head and proof against their merge-base reproduces head's exact tree when proof's hunks landed
+ * cleanly (even if a concurrent merge-queue pull request edited a different hunk of a shared file), and conflicts or
+ * differs when proof's hunks were altered or dropped.
+ */
 export const lands = Effect.fn("preflight.lands")(function* (root: string, proof: string, head: string) {
-  const files = lines(yield* git(root, ["diff", "--name-only", `${head}...${proof}`]));
-  if (files.length === 0) return true;
-  const same = yield* runProcess({ feature: "preflight", command: "git", args: ["diff", "--quiet", proof, head, "--", ...files], cwd: root });
-  return same.status === 0;
+  const mb = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-base", head, proof], cwd: root });
+  if (mb.status !== 0) return false;
+  const mergeBase = mb.stdout.trim();
+  if (!mergeBase) return false;
+  const merged = yield* runProcess({
+    feature: "preflight",
+    command: "git",
+    args: ["merge-tree", "--write-tree", "--merge-base", mergeBase, head, proof],
+    cwd: root,
+  });
+  if (merged.status !== 0) return false;
+  const mergedTree = merged.stdout.split("\n")[0]?.trim() ?? "";
+  const headTree = (yield* git(root, ["rev-parse", `${head}^{tree}`])).trim();
+  return mergedTree !== "" && mergedTree === headTree;
+});
+
+const SHA_RE = /^[0-9a-f]{7,40}$/;
+
+/**
+ * Resolves the build's skeleton commit in `target`'s ancestry. When `spec.skeleton` is a direct ancestor of `target`,
+ * it is returned as-is. When a rebase rewrote `spec.skeleton` onto a newer `base`, finds the earliest non-head commit
+ * in `base..target` whose build record carries the same `specHash`. If `spec.skeleton` still exists as a git commit,
+ * it must itself carry that `specHash` so an unrelated commit cannot be substituted.
+ */
+export const resolveSkeleton = Effect.fn("preflight.resolveSkeleton")(function* (root: string, base: string, target: string, id: string, spec: BuildSpec) {
+  if (spec.skeleton === "") return null;
+  const ancestor = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-base", "--is-ancestor", spec.skeleton, target], cwd: root });
+  if (ancestor.status === 0) return spec.skeleton;
+  if (!SHA_RE.test(spec.skeleton)) return null;
+  const want = specHash(spec);
+  const exists = yield* runProcess({ feature: "preflight", command: "git", args: ["cat-file", "-e", `${spec.skeleton}^{commit}`], cwd: root });
+  if (exists.status === 0) {
+    const orig = yield* recordAt(root, spec.skeleton, id);
+    if (orig === undefined) return null;
+    const origSpec = (yield* decode(BuildRecord, `${orig.path} at ${spec.skeleton}`, orig.text).pipe(Effect.option));
+    if (origSpec._tag === "None" || origSpec.value.spec === undefined || specHash(origSpec.value.spec) !== want) return null;
+  }
+  const targetSha = (yield* git(root, ["rev-parse", target])).trim();
+  const commits = lines(yield* git(root, ["rev-list", "--reverse", `${base}..${target}`]));
+  for (const commit of commits) {
+    if (commit === targetSha) continue;
+    const rec = yield* recordAt(root, commit, id);
+    if (rec === undefined) continue;
+    const decoded = yield* decode(BuildRecord, `${rec.path} at ${commit}`, rec.text).pipe(Effect.option);
+    if (decoded._tag === "Some" && decoded.value.spec !== undefined && specHash(decoded.value.spec) === want) return commit;
+  }
+  return null;
 });
 
 /**
@@ -368,23 +416,23 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
     }
   }
   // The merge queue squashes, so on a merge group the skeleton is an ancestor of the pull request's head (the proof),
-  // never of the group's commit: the proof counts only when every file it changes lands in the group unchanged.
-  const ancestor = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-base", "--is-ancestor", spec.skeleton, proof ?? head], cwd: root });
-  const skeletonAncestor = spec.skeleton !== "" && ancestor.status === 0 && (proof === undefined || (yield* lands(root, proof, head)));
-  if (!skeletonAncestor) return { models, skeletonAncestor, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen] } satisfies SpecEvidence;
-  const then = yield* recordAt(root, spec.skeleton, id);
-  const thenSpec = then === undefined ? undefined : (yield* decode(BuildRecord, `${then.path} at ${spec.skeleton}`, then.text)).spec;
+  // never of the group's commit: the proof counts only when its changes land in the group whole and unaltered.
+  const resolvedSkeleton = yield* resolveSkeleton(root, base, proof ?? head, id, spec);
+  const skeletonAncestor = resolvedSkeleton !== null && (proof === undefined || (yield* lands(root, proof, head)));
+  if (!skeletonAncestor || resolvedSkeleton === null) return { models, skeletonAncestor: false, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen] } satisfies SpecEvidence;
+  const then = yield* recordAt(root, resolvedSkeleton, id);
+  const thenSpec = then === undefined ? undefined : (yield* decode(BuildRecord, `${then.path} at ${resolvedSkeleton}`, then.text)).spec;
   const tests = new Map<string, { failedAtSkeleton: boolean; passesAtHead: boolean }>();
   for (const file of spec.acceptance) {
-    const before = yield* testAt(root, spec.skeleton, file).pipe(Effect.catch(unread(`${file} at the skeleton`)));
+    const before = yield* testAt(root, resolvedSkeleton, file).pipe(Effect.catch(unread(`${file} at the skeleton`)));
     const after = yield* testAt(root, head, file).pipe(Effect.catch(unread(`${file} at the head`)));
     if (before !== undefined && after !== undefined) tests.set(file, { failedAtSkeleton: !before, passesAtHead: after });
   }
   const files = lines(yield* git(root, ["ls-tree", "-r", "--name-only", base, "docs/master/"]));
   return {
     models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
-    frozenChanged: yield* frozenChanged(root, spec.skeleton, base, head, spec.frozen),
-    drifted: yield* drifted(root, spec.skeleton, base, specInputs(spec, files)),
+    frozenChanged: yield* frozenChanged(root, resolvedSkeleton, base, head, spec.frozen),
+    drifted: yield* drifted(root, resolvedSkeleton, base, specInputs(spec, files)),
   } satisfies SpecEvidence;
 });
 
@@ -398,12 +446,17 @@ const noSpecAt = Effect.fn("preflight.noSpecAt")(function* (root: string, ref: s
 /** The shrink-only lists this change shrinks and does not grow: present at both ends, valid JSON, and `shrinks`. */
 const shrunkLists = Effect.fn("preflight.shrunkLists")(function* (root: string, base: string, head: string, changed: readonly string[]) {
   const out = new Set<string>();
-  for (const f of changed.filter((p) => SHRINK_ONLY.has(p))) {
+  // A sharded baseline is registered as its directory (ending in "/"): a changed shard counts as that baseline.
+  const baselineOf = (p: string): string | undefined => SHRINK_ONLY.has(p) ? p : [...SHRINK_ONLY].find((b) => b.endsWith("/") && p.startsWith(b));
+  for (const f of changed.filter((p) => baselineOf(p) !== undefined)) {
     const before = yield* show(root, base, f).pipe(Effect.option);
     const after = yield* show(root, head, f).pipe(Effect.option);
+    const owner = baselineOf(f)!;
+    // A shard that is deleted whole is its subject leaving the list, a shrink.
+    if (owner !== f && before._tag === "Some" && after._tag === "None") { out.add(owner); continue; }
     if (before._tag === "None" || after._tag === "None") continue;
     const parsed = yield* Effect.try({ try: () => [JSON.parse(before.value), JSON.parse(after.value)] as const, catch: () => undefined }).pipe(Effect.option);
-    if (parsed._tag === "Some" && shrinks(parsed.value[0], parsed.value[1])) out.add(f);
+    if (parsed._tag === "Some" && shrinks(parsed.value[0], parsed.value[1])) out.add(owner);
   }
   return out;
 });

@@ -5,6 +5,7 @@ import { e13_1_4 } from "../pcf/p13-1-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_1_4, {
+  title: "Manage process performance",
   activities: {
     "13.1.4.1": activity({
       title: "Provide process training",

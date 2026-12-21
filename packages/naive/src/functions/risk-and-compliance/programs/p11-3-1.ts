@@ -5,6 +5,7 @@ import { e11_3_1 } from "../pcf/p11-3-1.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e11_3_1, {
+  title: "Create remediation plans",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["risk-and-compliance/11.1.1"] },

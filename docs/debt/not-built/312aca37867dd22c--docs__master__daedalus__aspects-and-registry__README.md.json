@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "312aca37867dd22c",
+  "owner": "F-master",
+  "text": "- Reads pull from the shared registry (`packages/naive/library/`, not built), the standards catalog, and the business's box."
+}

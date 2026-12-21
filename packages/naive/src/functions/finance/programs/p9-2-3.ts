@@ -5,6 +5,7 @@ import { e9_2_3 } from "../pcf/p9-2-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_2_3, {
+  title: "Process accounts receivable (AR)",
   activities: {
     "9.2.3.1": activity({
       title: "Establish AR policies",

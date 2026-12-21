@@ -1,0 +1,24 @@
+{
+  "id": "EE-464",
+  "date": "2026-12-19",
+  "decision": "Repository and issue reads in packages/daedalus (including packages/daedalus/src/testing/github.ts and readRepository) route through a typed Effect GitHubPort service wrapping the GitHub REST/GraphQL API rather than shelling out to the gh CLI, with local CLI auth reusing the developer's gh token when no app token is configured. The GitHubPort service and migration are not built.",
+  "why": "Replacing direct gh CLI shell-outs with a typed Effect GitHubPort service removes shell-out fragility, supports clean dependency injection in tests, and satisfies FD7 while keeping local developer authentication zero-config via gh token fallback. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-463"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D14-the-build-method-in-effect/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "New or migrated packages/daedalus repository or issue reads that shell out directly to the gh CLI instead of calling the typed Effect GitHubPort service. The GitHubPort service and its tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

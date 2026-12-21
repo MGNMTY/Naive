@@ -11,11 +11,7 @@
   "uses": "The nine technology readiness levels. A candidate scale for how ready a Daedalus or Naive capability is, counted only from real use.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "D12-roadmap-state",
-      "daedalus/consumer-readiness"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17 from the dogfooding readiness discussion. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase. Cited by the consumer readiness view from 2026-12-18 for the rule that a level has conditions to be met, not a score (EE-438)."

@@ -1,0 +1,25 @@
+{
+  "id": "EE-483",
+  "date": "2026-12-21",
+  "decision": "Every element of Naive's process framework is rewritten in one shape. (1) The module keeps APQC's own id (pcf_id) as its only APQC data, the anchor back to the original. (2) APQC's name and definition are a comment above the element, printed from the committed APQC source file by that id and checked against it; the element type has no field for them. (3) The element has our own name and our own definition, and neither is stored in the element: we write only the slots. Code prints both from the slots, with no model, into a comment above the element beside APQC's and into one generated file of every definition by element id. The generator writes both and a check prints them again on every pull request. The definition is prose as clear as APQC's; its wording lives in the head noun template's sentences. (4) A new object slot holds the head noun, its subject and the head noun's parts. The head noun is the last noun of the parsed name and says what kind of thing the object is; the modifiers say which one. (5) Each head noun has a template in the noun catalog, derived from what the thing is for; real examples test a template and are never its source. (6) The name is the verb and the object read out. (7) A value APQC's text or a decided rule gives is a declared fact when its pull request merges; a value of ours is a suggestion until a person confirms it.",
+  "why": "Torian, 2026-12-21, fold thread: \"we're also developing our own version of the PCF. So how we're describing it now is actually how our definitions for each element need to be written\" (cmsg_01TRojivaFzywKqAKrsycdv8Gc7d4i6UKjigSnUNiqeppU); the prose \"needs to be in the code snippet\" (cmsg_01TRojivaFzywKqAKrsycdv8SGFobmN1KcevLngbjbp824); APQC's definition \"should just be a note\" and he recommended keeping the PCF ids (cmsg_01TRojivaFzywKqAKrsycdv8W2L9dtLr8f5uxGpPydTSt5, cmsg_01TRojivaFzywKqAKrsycdv8SA9WoZQBeTcnDMwwA82bcr); \"this is how every element needs to be written\" (cmsg_01TRojivaFzywKqAKrsycdv8QoGCBwTrWtSVajmkYftqLt); the fact and suggestion split (cmsg_01TRojivaFzywKqAKrsycdv8UsyZDP1bkVvzsJdUNJKaZ1). Evidence on main: 2,018 element modules hold APQC's name and definition as a data field, have no field for a definition of ours and no slot for the object noun, and every outputs slot is a hole. The December parse of APQC's 2,017 names finds 483 distinct head nouns. Later the same day he agreed that a stored definition would repeat the slots, and that code prints the name and the definition instead: \"Let's go with your recommendation.\" (cmsg_01TRojivaFzywKqAKrsycdv8Ttz4qHNYD6qgr753HtBbVN), after \"No, I like this better\" and asking that a definition be fetched and cost no model tokens (cmsg_01TRojivaFzywKqAKrsycdv8RSXuhnwniADgZtATGJC4Ua).",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An element module that keeps APQC's name or definition as a data field, that stores a name or a definition of ours as data, that has no object of ours, or whose printed comment or entry in the file of definitions differs from what its slots print. The checks for conditions EL-1 to EL-8 on the rewritten element page replace this judgment as each is built.",
+    "owner": "F-master"
+  },
+  "related": [
+    "EE-337",
+    "EE-336",
+    "EE-302"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B2-the-element-contract-icom/the-rewritten-element.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

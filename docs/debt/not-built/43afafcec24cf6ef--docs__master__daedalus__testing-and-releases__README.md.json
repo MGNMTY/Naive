@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/testing-and-releases/README.md",
+  "anchor": "43afafcec24cf6ef",
+  "owner": "F-master",
+  "text": "| Implemented | mostly built (`packages/daedalus/src/testing/`, `daedalus-health.yml`, `daedalus-release.yml`, `test.yml`, `company/daedalus.json`). Published package and release codemods/migrations are not built |"
+}

@@ -1,8 +1,8 @@
-// Holds every D11 docs gate to the shrink-only exceptions list in design-docs.json (EE-346).
+// Holds every D11 docs gate to the shrink-only exceptions list in design-docs/ (EE-346).
 // check-view-header.ts and check-design-docs.ts each count findings per gate and subject; this module compares the
 // counts with the list, so a gate fails only on what is new, and the list may only go down.
 //
-// design-docs.json: { "says": "...", "<gate>": { "<subject>": <count> } }. A subject is a view id ("B6") or a
+// design-docs/: { "says": "...", "<gate>": { "<subject>": <count> } }. A subject is a view id ("B6") or a
 // repository path; the count is how many findings the gate had for it when the list was written.
 //
 //   found > listed   fails: new findings; fix them (the list is never raised by hand or by --fix)
@@ -13,12 +13,14 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { describe } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { readGatedCounts, writeGatedCounts } from "../baseline-shards.ts";
+import { describe } from "../../../effect-core/src/run.ts";
 
 export const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
-export const EXCEPTIONS = "packages/daedalus/src/checks/design-docs.json";
+/** The shrink-only exceptions list, one shard per subject under this directory (baseline-shards.ts). */
+export const EXCEPTIONS = "packages/daedalus/src/checks/design-docs";
 export const MASTER = "docs/master";
 
 /** One finding: the gate, the subject it is counted against, and what a person reads. */
@@ -76,11 +78,11 @@ export function lowered(gates: readonly string[], findings: readonly Finding[], 
 const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
 
 export const readListed = Effect.fn("readListed")(function* () {
-  return (yield* readJson(join(root, EXCEPTIONS)).pipe(Effect.mapError(cannot(EXCEPTIONS)))) as Listed;
+  return (yield* readGatedCounts(root, EXCEPTIONS)) as Listed;
 });
 
 export const writeListed = Effect.fn("writeListed")(function* (listed: Listed) {
-  yield* writeJson(join(root, EXCEPTIONS), listed).pipe(Effect.mapError(cannot(EXCEPTIONS)));
+  yield* writeGatedCounts(root, EXCEPTIONS, listed);
 });
 
 /** A view folder of docs/master and its README text. */

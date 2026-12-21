@@ -5,6 +5,7 @@ import { e3_5_3 } from "../pcf/p3-5-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_5_3, {
+  title: "Develop and manage sales proposals, bids, and quotes",
   activities: {
     "3.5.3.1": activity({
       title: "Receive Request For Proposal (RFP)/Request For Quote (RFQ)",

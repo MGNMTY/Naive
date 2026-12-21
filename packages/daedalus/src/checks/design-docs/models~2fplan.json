@@ -1,0 +1,6 @@
+{
+  "subject": "models/plan",
+  "gates": {
+    "model-pins": 1
+  }
+}

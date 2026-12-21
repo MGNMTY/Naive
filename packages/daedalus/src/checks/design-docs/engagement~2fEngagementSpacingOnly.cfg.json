@@ -1,0 +1,6 @@
+{
+  "subject": "engagement/EngagementSpacingOnly.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}
