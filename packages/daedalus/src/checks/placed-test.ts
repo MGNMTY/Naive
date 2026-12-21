@@ -50,7 +50,6 @@ export const MOVED: readonly string[] = [
   "kind-contract.ts",
   "kind-contract-test.ts",
   "view-links/",
-  "view-sections/",
 ];
 
 /** Every check the product runs, which stays in the product zone because the product never imports the build kit. */

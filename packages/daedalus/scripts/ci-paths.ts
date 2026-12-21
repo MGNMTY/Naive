@@ -49,12 +49,10 @@ const STANDARDS_CATALOG = /^packages\/naive\/src\/terms\/standards\/[^/]+\.json$
  *  (standards-view-shards). Catalog data like the records, not code. */
 const STANDARDS_VIEW_SHARDS = /^packages\/naive\/src\/terms\/standards\/views\/[^/]+\.json$/;
 
-/** The shrink-only lists the docs checks keep: the views missing sections, the citations, the docs context budgets,
+/** The shrink-only lists the docs checks keep: the citations, the docs context budgets,
  *  the design docs and the links between views. A spec lowers them as it completes a view. An entry ending in "/" is a
  *  sharded list: one file per subject under that directory (baseline-shards.ts). */
 export const DOCS_BASELINES: readonly string[] = [
-  "packages/daedalus/src/checks/view-sections/",
-  "packages/daedalus/src/checks/view-sections-daedalus.json",
   "packages/daedalus/src/citations/",
   "packages/daedalus/src/checks/context-budgets/",
   "packages/daedalus/src/checks/design-docs/",
