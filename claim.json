@@ -1,0 +1,7 @@
+{
+  "build": "b1-wire-door-migration",
+  "agent": "cursor:2026-12-21-1",
+  "harness": "cursor",
+  "branch": "spec/b1-wire-door-migration",
+  "claimed_at": "2026-12-21T03:20:51.999Z"
+}
