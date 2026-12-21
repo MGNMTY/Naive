@@ -47,7 +47,7 @@
     "acceptance": [
       "packages/naive/src/engine/program/door-migration-test.ts"
     ],
-    "skeleton": "6ade7c09683c57aabced0ab531a89b5aeebea750",
+    "skeleton": "da19d37fdb4de4f609002680cc2ca0453214a949",
     "frozen": [
       "packages/naive/src/engine/program/door-migration-test.ts"
     ],
