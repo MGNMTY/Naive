@@ -100,7 +100,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (done)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (done)
 
-### 1. Releases, ports and consumers: unplanned
+### 1. Releases, ports and consumers: exit-unmet
 
 - exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
 
