@@ -1,5 +1,6 @@
 // The PR watchdog's rules (EE-347): which open pull request has a required check that never started, stopped, or
-// hangs or went red, which is green and verified with nobody's auto-merge on, and what each pull request waits on.
+// hangs or went red, which one GitHub blocks on a cancelled duplicate of a check that passed, which is green and
+// verified with nobody's auto-merge on, and what each pull request waits on.
 // Pure, so a test can break each rule on a copy. .github/workflows/pr-watchdog.yml reads GitHub, calls `diagnose`,
 // re-runs what `rerun` names, comments the rest once per head on the pull request, where the agent that owns it is
 // woken, and keeps one `waiting: <who>` label per pull request from `waitingOn`.
@@ -107,8 +108,36 @@ function required(pr: PullFacts): [string, Result, number | null, Run | undefine
 
 /** The merge queue runs that tested this pull request since the time given. */
 export function queueRunsOf(pull: number, since: number, runs: readonly QueueRun[]): QueueRun[] {
-  void pull; void since; void runs;
-  return [];
+  return runs.filter((r) => r.head_branch?.includes(`/pr-${pull}-`) && Date.parse(r.created_at) >= since);
+}
+
+/**
+ * Each required check whose newest run on the head was cancelled after an older run passed. GitHub reads the check from
+ * the run with the higher id and keeps the pull request blocked, while the results `required` reads are green.
+ */
+function cancelledDuplicates(pr: PullFacts): Extract<Finding, { kind: "cancelled-duplicate" }>[] {
+  if (pr.mergeable !== "blocked") return [];
+  return RULESET_CHECKS.flatMap((check) => {
+    const [last, ...older] = pr.runs.filter((r) => r.name === (WORKFLOW_OF[check] ?? check)).sort((a, b) => b.id - a.id);
+    if (last?.status !== "completed" || last.conclusion !== "cancelled" || !older.some((r) => r.conclusion === "success")) return [];
+    return [{ kind: "cancelled-duplicate", check, run: last.id, rerun: (last.run_attempt ?? 1) < DUPLICATE_ATTEMPTS ? last.id : null }];
+  });
+}
+
+/** When the last required result on the head came in, or the push when GitHub gives no time. */
+const settledAt = (pr: PullFacts): number => Math.max(pr.pushedAt, ...[
+  ...RULESET_CHECKS.map((name) => newest(pr.checks, (c) => c.name, name)?.completed_at),
+  newest(pr.statuses, (x) => x.context, REQUIRED_STATUS)?.updated_at,
+].flatMap((t) => (t ? [Date.parse(t)] : [])));
+
+/**
+ * A green pull request with auto-merge off. While the queue is testing it, its owner owes nothing. Clean and never
+ * run by the queue past the grace, it waits for nobody.
+ */
+function autoMergeOff(pr: PullFacts, now: number): Finding[] {
+  if (pr.queueRuns.some((r) => r.status !== "completed")) return [];
+  const cleared = pr.mergeable === "clean" && pr.queueRuns.length === 0 && now - settledAt(pr) > GRACE_MS;
+  return [cleared ? { kind: "auto-merge-cleared", pull: pr.number } : { kind: "no-auto-merge" }];
 }
 
 /** What is wrong with one pull request now. A red check or a FAIL is the owner's to fix; the watchdog only tells them. */
@@ -129,8 +158,10 @@ export function diagnose(pr: PullFacts, now: number): Finding[] {
       out.push({ kind: "stopped", check, rerun: again ? run.id : null });
     }
   }
+  // A check read as stopped is re-run above, so a cancelled duplicate of it is not reported twice.
+  out.push(...cancelledDuplicates(pr).filter((d) => !out.some((f) => f.kind === "stopped" && f.check === d.check)));
   const green = results.every(([, r]) => r === "green");
-  if (green && !pr.autoMerge) out.push({ kind: "no-auto-merge" });
+  if (green && !pr.autoMerge) out.push(...autoMergeOff(pr, now));
   // Auto-merge on, every rule met, and still open past the grace: GitHub missed the event. The watchdog merges it,
   // pinned to this head, which is what auto-merge would have done.
   if (green && pr.autoMerge && pr.mergeable === "clean" && now - pr.pushedAt > GRACE_MS) out.push({ kind: "stuck-auto-merge" });
@@ -169,6 +200,10 @@ export function message(head: string, f: Finding): string {
       : `The required check \`${f.check}\` is red on head \`${short}\`${f.failing.length ? `: ${f.failing.map((x) => `\`${x}\``).join(", ")} failed` : ""}. Read the failing job's log, fix it and push.`
     : f.kind === "never-started"
     ? `The required check \`${f.check}\` never started on head \`${short}\`. Push the head again or re-trigger it; auto-merge waits for it.`
+    : f.kind === "cancelled-duplicate"
+      ? `Run ${f.run} of the required check \`${f.check}\` on head \`${short}\` was cancelled again after its one re-run. An older run passed, but GitHub reads the newest one, so the pull request stays blocked. Find what cancels it, then re-run it: \`gh run rerun ${f.run}\`.`
+    : f.kind === "auto-merge-cleared"
+      ? `#${f.pull} has every required result green on head \`${short}\` and GitHub calls it clean, but auto-merge is off and no merge queue run was found ${GRACE_MS / 60000} minutes after the last result. Set auto-merge again: \`gh pr merge ${f.pull} --auto --squash\`.`
     : f.kind === "hung"
       ? `The required check \`${f.check}\` has run on head \`${short}\` for over ${HUNG_MS / 60000} minutes. Cancel and re-run it.`
       : f.kind === "stopped"
