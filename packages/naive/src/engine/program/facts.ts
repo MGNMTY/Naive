@@ -40,10 +40,16 @@ export type RouteRow = { readonly kind: string; readonly route: string; readonly
  * The route a program writes a record type at: its item route (`assets/leases/[id]`) when it is a collection, else
  * its one route (`support/policy`). Null when the route table has none for the type. Pure.
  */
-export const writeRouteOf = (_routes: readonly RouteRow[], _type: string): string | null => null;
+export const writeRouteOf = (routes: readonly RouteRow[], type: string): string | null => {
+  const own = routes.filter((r) => r.kind === "record" && r.record === type && !r.view_of);
+  return (own.find((r) => r.collection === "item") ?? own.find((r) => !r.collection) ?? null)?.route ?? null;
+};
 
 /** The place a record type's records are read from: its list route (`strategy/goals`) when it is a collection, else its one route. Null when it has none. Pure. */
-export const placeRouteOf = (_routes: readonly RouteRow[], _type: string): string | null => null;
+export const placeRouteOf = (routes: readonly RouteRow[], type: string): string | null => {
+  const own = routes.filter((r) => r.kind === "record" && r.record === type && !r.view_of);
+  return (own.find((r) => r.collection === "list") ?? own.find((r) => !r.collection) ?? null)?.route ?? null;
+};
 
 /** The record types one program's tasks write, with the routes of the types it carries, sorted. Pure. */
 const writesOf = (p: Program, names: Names): string[] => [...new Set([
