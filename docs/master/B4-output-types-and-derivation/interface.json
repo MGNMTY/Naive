@@ -1,0 +1,15 @@
+{
+  "view": "B4",
+  "uses": [
+    { "member": "B9:document", "why": "Outbound compiled views snapshot into the disclosure log and share the read-time derived staleness rule (effects, observation)." },
+    { "member": "B12:permission", "why": "The door enforces router-only writes, dangling-reference refusal, and projector-only authority for derived caches (authority)." }
+  ],
+  "off_graph": [
+    { "view": "B1", "rule": "the six step operations (store, compute, compile, judge, decide, communicate)", "why": "Function: levels view prose, no kind." },
+    { "view": "B2", "rule": "the element ICOM contract", "why": "Function: element contract view prose, no kind." },
+    { "view": "B3", "rule": "Theorem T8 record placement", "why": "Structure: theorems view proof, reads never count toward placement." },
+    { "view": "C1", "rule": "venture functions owning record type modules and saved views", "why": "Purpose: venture functions view, no kind." },
+    { "view": "D2", "rule": "Effect platform binding for record type modules, schema generation and source imports", "why": "Derivation: platform binding lives in D2, keeping B4 platform-independent." }
+  ],
+  "requests": []
+}
