@@ -1,0 +1,66 @@
+{
+  "view": "B9",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Level 1 boundary rules for key documents and level 6 communicate approval for sending snapshots."
+    },
+    {
+      "member": "B6:decision",
+      "pin": "830101ff9479",
+      "why": "Public-commitment decisions gate publications and decide/withdraw/reopen move copy elements."
+    },
+    {
+      "member": "B7:route",
+      "why": "Master documents read process-group master records and write through routes."
+    },
+    {
+      "member": "B8:request",
+      "why": "Missing sections render missing-record chains and refused or failed publishes raise requests."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Door admission checks, visibility ladder, and entry classes (EE-387) for AI-share computation."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Person waits for proposals and publication decisions, and retire acts for withdrawn proposals."
+    },
+    {
+      "member": "C2.11:disclosure",
+      "why": "Phase A disclosure lifecycle logging snapshots leaving the box."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Publish channels and the document-rung model (LadderHolds)."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B4",
+      "rule": "Compiled output type and snapshot disclosure rule",
+      "why": "Key documents are Compiled outputs and exported copies are Stored in the disclosure log."
+    },
+    {
+      "view": "D8",
+      "rule": "outside design tools binding",
+      "why": "Bindings to outside design tools (Slides, PPTX, Canva, Gamma, Figma) live in D8."
+    }
+  ],
+  "requests": [
+    {
+      "id": "R1",
+      "raised_by": "B6",
+      "asks": "A disputed-question article and an FAQ entry per decision.",
+      "status": "approved",
+      "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8D1DxYKk3Jfth6fetho3b6U"
+    },
+    {
+      "id": "R4",
+      "raised_by": "B6",
+      "asks": "May a published FAQ show a model-drafted argument.",
+      "status": "approved",
+      "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8QA13MwTkQ1CmNPDEzAJH6t"
+    }
+  ]
+}

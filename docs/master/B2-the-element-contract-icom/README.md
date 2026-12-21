@@ -91,13 +91,36 @@ How the contract meets each face, one row per aspect. Each row names its binding
 | Aspect | How |
 |---|---|
 | Purpose | The purpose slot, a hole until filled. Binding: [element.ts](../../../packages/naive/src/functions/metamodel/element.ts). |
-| Function | Four slots and the arrows between siblings, each a hole, a proposal, a declared or a verified value. Binding: [the element contract](../B1-levels-0-to-6/kinds/element.json). |
+| Function | The verb and nine slots ([The explicit element](#the-explicit-element)), each a hole, a proposal, a declared or a verified value. Binding: [the element contract](../B1-levels-0-to-6/kinds/element.json). |
 | Authority | The mechanism slot holds a role; a task resolves its performer from the role's held holdings, and the door checks the holding again at the act. Binding: [the role contract](../B14-operators/kinds/role.json). |
 | Behavior | A slot moves hole, proposed, declared, verified; a person verifies a level 1 slot. Binding: [the element-slot contract](../B1-levels-0-to-6/kinds/element-slot.json). |
-| Structure | Box, Arrow, Endpoint and ParsedDefinition (sketch), and the Element schema that encodes part of them. Binding: [element.ts](../../../packages/naive/src/functions/metamodel/element.ts). |
+| Structure | The Element schema, which encodes the slots of [the explicit element](#the-explicit-element), and the endpoint and parsed definition of the [types sketch](#types-sketch). Binding: [element.ts](../../../packages/naive/src/functions/metamodel/element.ts). |
 | Derivation | The level 2 fit check computes each process group's contract from its processes. Binding: [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts). |
 | Effects | Binding: none: a contract is data and has no effect of its own. |
 | Observation | Binding: none: confirmations are acts the store's timeline already keeps; this view adds no trace. |
+
+### The explicit element
+
+Of APQC's 2,017 elements, the text clearly states a trigger for 9, a control for 49, a mechanism for 53, an input for 211 and a concrete output for 286. 1,032 state no slot clearly. Our element states every slot. APQC's name and definition stay verbatim beside it as a note, and are never parsed to decide anything.
+
+| Slot | Holds | Rule |
+|---|---|---|
+| verb | a generic verb (one of the eight MIT Process Handbook verbs) and a content verb | the content verb resolves a light verb: "conduct testing" is test |
+| outputs | record type, output type, place | one output type and one place per output |
+| output types | the set of stored, computed, compiled | exactly one at a step; a set above it |
+| inputs | record type, place, and for an outside input its origin grade | never names a connector |
+| controls | a record type or rule, and its source | tighten only, going down |
+| mechanism | a role and a place | never a person |
+| trigger | an event, a schedule or a request | starts the work |
+| conditions | rules | code predicates |
+| purpose | the parent output this serves | one parent output |
+| arrows | input, control or mechanism arrows to siblings | carried through the parent |
+
+Output types are granted downward. A parent's set is a control on its children. A child type the parent lacks is refused (`granted`). A type the children produce that the parent does not list is `undeclared` and fails. A type the parent lists that no child produces is `phantom`, and is reported for a person to keep or remove. A step has exactly one output type, and each of its outputs has that type. Built: `stepRule` and `familyRule` in [element.ts](../../../packages/naive/src/functions/metamodel/element.ts).
+
+Place says where an output is kept or worked out. Inside means the box. Outside means an outside system of record or computation, where the box holds a mirror or a pointer and reaches it through a connection. Place follows the record type's system of record answer in [the outside boundary view](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md).
+
+An input, an output or a mechanism at place outside is a connection requirement: a record type, an operation (read, write or compute) and, for an input, its origin grade. Which level declares, defines and executes it is in [the programs view](../B15-programs/grammar-and-packs.md). A connection requirement has no stored state. Its state is derived from the `connection` kind: unmet when no connected connection covers it, bound when one does, degraded when that connection is failing. The connectors that could cover an unmet requirement are a computed list on the decision card, and choosing one is a person's decision, kept as a decision record. No code derives this state yet ([Open work](#13-open-work)).
 
 ### Where an element's ICOM comes from
 
@@ -134,7 +157,7 @@ Not built: holdings as records the door reads, so resolving a performer from a r
 
 ### Types (sketch)
 
-Platform-independent shape of a box, its arrows, endpoints and parsed definition (bound to Effect Schema in [the Effect binding of element modules](../D2-element-and-record-type-modules-in-effect/README.md)):
+The encoded shape of an element is the slot table in [The explicit element](#the-explicit-element). This sketch adds what the schema does not hold yet: the endpoint of an arrow and the parsed definition (Open work). Platform-independent shape of a box, its arrows, endpoints and parsed definition (bound to Effect Schema in [the Effect binding of element modules](../D2-element-and-record-type-modules-in-effect/README.md)):
 
 | Shape | Fields | Rule |
 |---|---|---|
@@ -142,8 +165,6 @@ Platform-independent shape of a box, its arrows, endpoints and parsed definition
 | Origin | `apqc` number and verbatim `text`, or `naive` decision id | Records whether the element came from APQC or a Naive extension. |
 | ParsedDefinition | `verb` (fixed verb list), `head` (ontology noun), `modifiers` (adjectives and noun adjuncts), `objects` (ontology nouns), `origin`, `confirmedBy` (person id) | Only `head` counts for membership; modifiers never count; a model drafts and a person confirms. |
 | Endpoint | `box` (child element in same diagram), `boundary` (edge of parent box), or `outside` (level 0 only) | Enforces local wiring; siblings never reach across parents. |
-| Arrow | `kind` (input, control, output, mechanism), `noun`, optional `recordType`, optional `state`, `from` Endpoint, `to` Endpoint | `recordType` is the membership key; a noun alone only proposes candidates; `state` is the node state an output reaches. |
-| Box | `id`, `level`, `parent` (or none at level 0), `definition` (ParsedDefinition), `icom` (inputs, controls, outputs, mechanisms), `children` | One box per element of the tree. |
 
 ### Example: Finance 9.2 (shape only)
 
@@ -265,6 +286,7 @@ Person decisions: Human capital's suspension, and later a person accepts or reje
 | EE-337 | Every PCF element is an Element in code, one module per process. | `check-pcf-elements` |
 | EE-302 | Each slot is a hole, a proposal, a declared or a verified value. | the element tests |
 | EE-338 | Imports are typed by the declared inputs. | not built |
+| Torian, 2026-12-21 05:31Z (message cmsg_01TRojivaFzywKqAKrsycdv8CRXHhHFHXcD5wNKhJqZSyK) | A connection requirement's state is derived from the `connection` kind, never stored; the vendor choice is a decision record. | none yet ([Open work](#13-open-work)) |
 | EE-411 | A mechanism names a role; an actor holds it. | bug paths MechanismBinding-nodoorcheck and MechanismBinding-anyholder |
 
 ## 12. Gap table
@@ -291,8 +313,11 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 - Holdings as records the door reads, the performer resolved from them at a task's start, and the door's holding check at the act (Mechanism). Not built; owner F-master.
 - Contract versions in the program hash and the recheck on a record-type change (Contract versions). Not built; owner F-master.
 - The parsed definition, encoded as a schema. Not built; owner F-master.
+- The derived state of a connection requirement (The explicit element). Not built; owner F-master.
 
 ## Folded out of this view
+
+- The explicit element draft of 2026-12-15 is folded into "The explicit element". Its connection requirement node kind with stored states (unmet, candidates, bound, degraded) is replaced by a derived state, on Torian's yes of 2026-12-21 05:31Z. The Arrow and Box rows of the types sketch are replaced by the encoded slot table.
 
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 1): "levels 1 and 2 are computed" now reads level 1 authored, level 2 computed and checked; "a gap at the parent" is now a gap at the level 1 contract.
 - Section 17 section 3 said the ICOM is read off the parsed APQC definition. Under section 22 section 5 and Torian's 01:46Z ruling (definitions are authored, not inferred) the parse is a drafting aid that a person confirms; the ICOM is authored, first at level 3 (section 24). Wording kept, framing changed (confirmed by Torian 04:18Z).

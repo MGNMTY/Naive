@@ -33,6 +33,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `level-0`: Level 0: the venture and the 13 functions (waiting, until every item it comes after is done)
 - `strategy`: Strategy (waiting, until every item it comes after is done)
+- `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
 - `assets`: Assets (waiting, until every item it comes after is done)
 - `capabilities`: Capabilities (waiting, until every item it comes after is done)
 - `customer-service`: Customer service (waiting, until every item it comes after is done)
@@ -43,7 +44,6 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `marketing-and-sales`: Marketing and sales (waiting, until every item it comes after is done)
 - `relationships`: Relationships, meetings, channels and the stakeholder list (waiting, until every item it comes after is done)
 - `products`: Products (waiting, until every item it comes after is done)
-- `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
 - `service-delivery`: Service delivery (waiting, until every item it comes after is done)
 - `supply-chain`: Supply chain (waiting, until every item it comes after is done)
 
