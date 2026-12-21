@@ -48,6 +48,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/engine/spec-gates.ts": plain("SAD's 0A to 1B gate questions (EE-236): checks that named record fields are filled, listed values are present, counts meet a minimum and open decisions touch no listed path; it compares fields and decides no term"),
   "packages/naive/src/engine/gate-calibration.ts": plain("gate calibration (EE-157): compares market and industry cell values with listed values and numeric thresholds, clamps a share of reachable buyers into interview counts and raises gate levels by rule; it decides no term"),
   "packages/naive/src/engine/gate-calibration-test.ts": plain("tests gate calibration's counts, rules, validity windows, proposed decision, CLI and route on temp ventures"),
+  "packages/naive/src/records/check-storage-needs.ts": plain("storage needs (EE-486): checks that a record type named under together names it back and that the types with no stated storage need are the listed ones; it compares handles and ids and decides no term"),
   "packages/naive/src/engine/check-artifacts.ts": plain("artifacts name records that exist, and a changed source hash marks one stale"),
   "packages/naive/src/checks/check-goals.ts": plain("the goal ledger across records (EE-210): parents exist without a cycle, a superseded goal names its successor, a settled goal has a note or a result, an active goal has an owner and a measure; it compares ids and statuses, not a term"),
   "packages/naive/src/checks/check-goals-test.ts": plain("breaks each rule of check-goals.ts on temp ventures"),
