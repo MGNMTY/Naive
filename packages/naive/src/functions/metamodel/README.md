@@ -6,7 +6,9 @@ Up: [functions](../README.md)
 
 The explicit element: what every element of levels 0 to 6 states, written as Effect Schema (EE-336).
 Level 0 is the business, levels 1 to 5 are APQC's function, process group, process, activity and task, and level 6 is the step, one act by one engine.
-APQC's name and definition stay verbatim in `apqc` as notes and never decide anything.
+An element holds one piece of APQC data, its `pcf_id` (EE-483). APQC's name and definition are two comment lines above the element in its module, printed from APQC's source by that id, and `check-pcf-elements.ts` fails a comment that is reworded, moved or invented.
+Our own `name`, `definition` and `object` (the head noun, its subject and its parts) are slots of the element, and all three start as holes.
+An element names a thing only by importing it: a record type by its module's handle, another element by its handle from the function's generated `pcf/handles.ts`, and a name with no module yet as `owed(id, kind, why, words)`, which compiles and is counted. A plain string in one of those places does not decode.
 Each slot is in one of the element anatomy's cell states (EE-302): absent (a hole, `{ _tag: "Hole", reason }`), proposed (the evidence suggests a value), declared (a value written by pull request, a choice its author makes and answers for), or verified (a declared value a structural proof holds).
 A proposal names its source and the model's probability, and carries grades code works out: `grounded` when every phrase is verbatim in APQC's words (for a verb, when it is in APQC's name), `stable` when the model gave the same answer with its options in both orders at p 0.7 or more. A grade is never verification: it says the evidence holds, not that the element needs the value. The check reruns every grade.
 Two things verify. A structural proof does for levels 2 to 6: an output's record type exists, every input has a producer, the children's outputs cover the parent's, the output is part of the parent's. None of these proofs is built (not built). A person does for level 1: the function's contract is authored, so its ICOM slots are verified only by the method `person`. No slot is verified yet.
@@ -15,7 +17,8 @@ Two things verify. A structural proof does for levels 2 to 6: an output's record
 
 | Path | Holds |
 |---|---|
-| [`element.ts`](./element.ts) | The `Element` schema, its parts (`Output`, `Input`, `Mechanism`, `Control`, `Trigger`, `Arrow`), `holes`, the output-type rules `stepRule` and `familyRule`, the level 1 contract rules `personRule` and `contractRule`, and `treeProblems`, which runs them all |
+| [`element.ts`](./element.ts) | The `Element` schema, its parts (`Output`, `Input`, `Mechanism`, `Control`, `Trigger`, `Arrow`, `ElementObject`, `PartRef`), `RecordRef` (a record type handle or an owed name), `holes`, the output-type rules `stepRule` and `familyRule`, the level 1 contract rules `personRule` and `contractRule`, and `treeProblems`, which runs them all |
+| [`apqc-names.ts`](./apqc-names.ts) | `APQC_NAME`, APQC's name of every element by id, written by `generate-pcf-elements.ts` from `pcf.json`; the program generator reads titles from it, since an element no longer holds APQC's name |
 | [`element-test.ts`](./element-test.ts) | A passing and a failing case for each rule |
 | [`pcf-elements.ts`](./pcf-elements.ts) | Every element of levels 0 to 5: the business (`0`), then each function's list from its `pcf/` folder (EE-337) |
 | [`element-nodes.ts`](./element-nodes.ts) | Every element and each of its slots as nodes on the one machine (`element/<id>`, `element-slot/<id>/<slot>`), each slot's state read back from its tag through the slot kind's table ([`../../engine/kinds/element-slot.ts`](../../engine/kinds/element-slot.ts)) and the element's derived from its slots ([`../../engine/kinds/element.ts`](../../engine/kinds/element.ts)) |

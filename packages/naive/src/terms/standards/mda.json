@@ -11,11 +11,7 @@
   "uses": "Platform as a relative term: each view's header says which platform it is independent of or specific to, and a platform is always named (the Naive platform, the Effect platform, a harness platform; A2).",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "B18-the-business-folder",
-      "A4-how-people-reach-the-box-channels-and-harnesses"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added on 2026-12-17 because the master design uses it in every view's header and in A2's platform term, and EE-356 and EE-357 record every adopted standard here. Nobody has yet read the standard at its url and confirmed this record against it. The url's issuer refused an automated check that day. No noun or record type rests on it yet: the master design's views do, and used_by cannot name a view."

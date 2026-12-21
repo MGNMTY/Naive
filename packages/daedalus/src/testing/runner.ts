@@ -1,14 +1,16 @@
 // Runs the corpus (EE-359): the canary on the branch under test, the health run on main. A case with edits runs in its
-// own git worktree under .git/daedalus/<case>, so the checkout under test is never written; node finds the checkout's
-// node_modules from there, and does not strip types under node_modules, so the worktrees cannot live in it. The base
-// edits are committed first and the change on top, so a check that reads a pull request (preflight) sees one. Files
-// through VentureFs, processes through NaiveProcess (EE-125).
+// own git worktree under .git/daedalus/<case>, so the checkout under test is never written; node does not strip types
+// under node_modules, so the worktrees cannot live inside node_modules. Instead, each worktree receives a verified
+// symlink to the checkout's node_modules right before observe() and removes only the symlink before git worktree remove,
+// so isolated execution works even when root is itself a git worktree or a pinned release checkout (EE-371).
+// Files through VentureFs, processes through NaiveProcess (EE-125).
 import { Effect, Schema } from "effect";
-import { dirname, join } from "node:path";
+import { lstat, stat, symlink, unlink } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../../naive/src/core/effect/process.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { runProcess } from "../../../effect-core/src/process.ts";
 import { argvOf, Case, CheckEntry, judge, readExit, readTlc, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 
@@ -21,6 +23,85 @@ export type Corpus = { readonly entries: readonly CheckEntry[]; readonly cases: 
 export type Result = { readonly case: Case; readonly observed: Observed; readonly outcome: Outcome };
 
 const cannot = (what: string) => (e: { readonly message: string }) => new CannotRun({ message: `${what}: ${e.message}` });
+
+const isExistingDir = (dir: string): Effect.Effect<boolean> =>
+  Effect.tryPromise({
+    try: () => stat(dir).then((s) => s.isDirectory()),
+    catch: () => false,
+  }).pipe(Effect.catch(() => Effect.succeed(false)));
+
+/** Finds the nearest node_modules directory starting at root and walking up parent directories. */
+export const resolveNodeModulesSource = Effect.fn("daedalus.resolveNodeModulesSource")(function* (
+  root: string,
+): Effect.fn.Return<string | null> {
+  let current = resolve(root);
+  while (true) {
+    const candidate = join(current, "node_modules");
+    if (yield* isExistingDir(candidate)) return candidate;
+    const parent = dirname(current);
+    if (parent === current) return null;
+    current = parent;
+  }
+});
+
+/** Verifies that worktreeDir/node_modules exists and resolves to an existing directory (not a dangling symlink). */
+export const verifyNodeModulesLink = Effect.fn("daedalus.verifyNodeModulesLink")(function* (
+  worktreeDir: string,
+): Effect.fn.Return<void, CannotRun> {
+  const target = join(worktreeDir, "node_modules");
+  const valid = yield* isExistingDir(target);
+  if (!valid) {
+    return yield* new CannotRun({
+      message: `worktree node_modules link at ${target} is missing or broken`,
+    });
+  }
+});
+
+/**
+ * Ensures worktreeDir/node_modules points to sourceNodeModules via a verified symlink.
+ * Returns true when this call created the symlink, false when a valid node_modules already existed.
+ */
+export const linkWorktreeNodeModules = Effect.fn("daedalus.linkWorktreeNodeModules")(function* (
+  worktreeDir: string,
+  sourceNodeModules: string,
+): Effect.fn.Return<boolean, CannotRun> {
+  if (!(yield* isExistingDir(sourceNodeModules))) {
+    return yield* new CannotRun({
+      message: `node_modules source does not exist or is not a directory: ${sourceNodeModules}`,
+    });
+  }
+  const target = join(worktreeDir, "node_modules");
+  const existing = yield* Effect.tryPromise({
+    try: () => lstat(target).then((s) => ({ isSymlink: s.isSymbolicLink(), isDir: s.isDirectory() })),
+    catch: () => null,
+  }).pipe(Effect.catch(() => Effect.succeed(null)));
+
+  if (existing !== null) {
+    yield* verifyNodeModulesLink(worktreeDir);
+    return false;
+  }
+
+  yield* Effect.tryPromise({
+    try: () => symlink(sourceNodeModules, target, "dir"),
+    catch: (e) => new CannotRun({ message: `cannot symlink node_modules into ${worktreeDir}: ${String(e)}` }),
+  });
+  yield* verifyNodeModulesLink(worktreeDir);
+  return true;
+});
+
+/** Removes worktreeDir/node_modules only when it is a symlink, never touching the real node_modules directory. */
+export const unlinkWorktreeNodeModules = Effect.fn("daedalus.unlinkWorktreeNodeModules")(function* (
+  worktreeDir: string,
+): Effect.fn.Return<void> {
+  const target = join(worktreeDir, "node_modules");
+  yield* Effect.tryPromise({
+    try: async () => {
+      const info = await lstat(target);
+      if (info.isSymbolicLink()) await unlink(target);
+    },
+    catch: () => undefined,
+  }).pipe(Effect.catch(() => Effect.void));
+});
 
 const readJson = Effect.fnUntraced(function* <A>(path: string, schema: Schema.Codec<A, unknown>): Effect.fn.Return<A, CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
@@ -39,6 +120,18 @@ export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: strin
   for (const f of files) cases.push(...(yield* readJson(join(dir, "cases", f), Schema.Array(Case))));
   const baseline = yield* readJson(join(dir, "baseline.json"), Baseline);
   return { entries, cases, baseline };
+});
+
+/**
+ * The corpus that coverage is held to: the one of the checkout under test when it has one, else the kit's own. A
+ * released kit runs its own cases, but which checks and models exist is a fact about the tree, and the lines that
+ * cover them (a check entry, a baseline line) arrive in the same change as the check: read from the kit, a change
+ * that adds or removes a check could never pass, since the release knows neither the check nor its entry. A consumer
+ * with no corpus of its own is held to the kit's.
+ */
+export const coverageCorpus = Effect.fn("daedalus.coverageCorpus")(function* (root: string, kit: Corpus): Effect.fn.Return<Corpus, CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  return (yield* fs.exists(join(root, CORPUS, "checks.json"))) ? yield* loadCorpus(root) : kit;
 });
 
 /** The check files (`check-*.ts` under the build kit's checks/, the product's checks/ and platform/) and each model's
@@ -149,14 +242,25 @@ export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, en
     : Effect.gen(function* () {
       const common = yield* git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
       const dir = join(common, "daedalus", c.id);
-      if (yield* fs.exists(dir)) yield* git(root, ["worktree", "remove", "--force", dir]);
+      if (yield* fs.exists(dir)) {
+        yield* unlinkWorktreeNodeModules(dir);
+        yield* git(root, ["worktree", "remove", "--force", dir]);
+      }
       yield* git(root, ["worktree", "prune"]);
       yield* git(root, ["worktree", "add", "--quiet", "--detach", dir, "HEAD"]);
       return yield* Effect.gen(function* () {
         const base = yield* commitAll(dir, c.base ?? [], `canary ${c.id}: base`);
         const head = yield* commitAll(dir, c.edits ?? [], `canary ${c.id}: change`);
+        const nmSource = yield* resolveNodeModulesSource(root);
+        if (nmSource !== null) yield* linkWorktreeNodeModules(dir, nmSource);
         return yield* observe(dir, entry, c, { base, head });
-      }).pipe(Effect.ensuring(Effect.ignore(git(root, ["worktree", "remove", "--force", dir]))));
+      }).pipe(
+        Effect.ensuring(
+          unlinkWorktreeNodeModules(dir).pipe(
+            Effect.andThen(Effect.ignore(git(root, ["worktree", "remove", "--force", dir]))),
+          ),
+        ),
+      );
     });
   const observed = yield* run.pipe(Effect.catch((e: CannotRun) => Effect.succeed<Observed>({ verdict: "cannot-run", text: e.message })));
   return { case: c, observed, outcome: judge(c, observed) };

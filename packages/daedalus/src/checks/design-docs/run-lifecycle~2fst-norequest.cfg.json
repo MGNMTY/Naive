@@ -1,0 +1,6 @@
+{
+  "subject": "run-lifecycle/st-norequest.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

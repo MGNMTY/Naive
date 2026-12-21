@@ -5,6 +5,7 @@ import { e9_8_1 } from "../pcf/p9-8-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_8_1, {
+  title: "Establish internal controls, policies, and procedures",
   activities: {
     "9.8.1.1": activity({
       title: "Establish board of directors and audit committee",

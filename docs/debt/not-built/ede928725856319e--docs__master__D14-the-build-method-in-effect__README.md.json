@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "ede928725856319e",
+  "owner": "F-master",
+  "text": "| Implemented | partly: the extension SDK definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and `packages/daedalus` with its extension, architecture graph, four derived kinds, `module.json`, tree walk, `plan`, `placement`, canary corpus and health run (EE-359); driving ports, rule registry, capability pull/prove and GitHub connection port are not built |"
+}

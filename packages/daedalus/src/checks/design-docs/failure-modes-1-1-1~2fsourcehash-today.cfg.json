@@ -1,0 +1,6 @@
+{
+  "subject": "failure-modes-1-1-1/sourcehash-today.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

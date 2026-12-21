@@ -1,0 +1,24 @@
+{
+  "id": "EE-446",
+  "date": "2026-12-19",
+  "decision": "pstack is vendored read-only under tools/repos/pstack/, beside tools/repos/effect/, keeping its MIT license notice, and its pin file is company/pstack.json, in the same form as company/daedalus.json. packages/daedalus/src/checks/check-pstack-pin.ts verifies that the vendored tree matches the pin and carries the notice, and an upgrade is gated on the Daedalus canary corpus (EE-359). The vendored copy, the pin file and the check are not built.",
+  "why": "EE-369 already says pstack is vendored read-only as repos/effect is; this settles where the copy and its pin live, so the pin check has one path to read. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-369"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/build-method-program/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A vendored pstack copy outside tools/repos/pstack/, a pin file other than company/pstack.json, or a pstack upgrade merged without a canary corpus pass. check-pstack-pin.ts replaces this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

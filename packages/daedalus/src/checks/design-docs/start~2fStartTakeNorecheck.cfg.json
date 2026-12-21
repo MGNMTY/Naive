@@ -1,0 +1,6 @@
+{
+  "subject": "start/StartTakeNorecheck.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

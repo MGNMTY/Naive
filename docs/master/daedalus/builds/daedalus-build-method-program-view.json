@@ -1,0 +1,20 @@
+{
+  "id": "daedalus-build-method-program-view",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-392"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "a266da705e42a595160ea68a06e055f23841588d",
+    "frozen": [],
+    "agreed_by": "EE-445"
+  }
+}

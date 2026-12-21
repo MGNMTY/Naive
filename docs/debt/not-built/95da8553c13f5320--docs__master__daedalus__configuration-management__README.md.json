@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/configuration-management/README.md",
+  "anchor": "95da8553c13f5320",
+  "owner": "F-master",
+  "text": "Under [EE-465](../../../decisions/EE-465.json), [EIA-649](ref:eia-649), and [ISO 10007](ref:iso-10007), every registered configuration item has exactly one authoritative source. Derived copies (generated inventory blocks, compiled `dist/`) declare their derivation. The registry starts with explicitly registered items (canonical manifest, standard tables, baselines, kind contracts) and widens gradually. The single-source check is not built."
+}

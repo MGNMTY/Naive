@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "bb77f886125df875",
+  "owner": "F-master",
+  "text": "4. **Rule registry and capability pull/prove services (not built):** implement `draft -> candidate -> active -> retired` rule promotion and derived `built -> released -> proven` capability readiness (checked by `RuleLife.tla`, `Consumer.tla` and `Readiness.tla`)."
+}

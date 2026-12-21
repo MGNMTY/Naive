@@ -1,0 +1,24 @@
+{
+  "id": "EE-459",
+  "date": "2026-12-19",
+  "decision": "At most one open decision node may exist for a given (system_id, slot_id) pair. The box router enforces this: a second request to open a slot decision while one is open returns the existing open decision instead of creating a duplicate, until the first is decided or withdrawn. The router rule and its model in Recommendation.tla are not built.",
+  "why": "Two decisions open on one slot at once are not modeled, so two people or agents could decide the same slot differently and leave the profile row ambiguous (gap table row 10). One open decision per system and slot keeps each slot's choice single and traceable, and modeling it in Recommendation.tla before the scorer integration is built proves the rule first. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-394",
+    "EE-397"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/aspects-and-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A (system_id, slot_id) pair with two open slot decisions at once, or a second open request that created a new decision instead of returning the existing open one. The router rule, its model in Recommendation.tla and their acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

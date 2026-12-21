@@ -122,8 +122,8 @@ Three things are not channels:
 
 Go-to-market is a plugin inside harnesses people already use, not Naive's own harness first (decided 2026-12-14 04:10Z). The six-part distribution pattern (following Stripe, Cloudflare, Context7, and Supabase):
 
-1. **One remote MCP server**, hosted by the Naive platform, authenticated via OAuth or scoped token, exposing only the current node's allowed moves.
-2. **One shared skills package**, shipping prompt text and workflow guidance that shrink as work moves into Effect programs (`FD2`).
+1. **One remote MCP server** over Streamable HTTP, with OAuth 2.1 (CIMD and DCR) and a bearer token for CI. This is the one thing every harness below accepts. Read-only tools carry `readOnlyHint`, because ChatGPT treats any other tool as a write and asks first. Fixed API keys and custom headers are avoided, because ChatGPT public listings and Perplexity reject them.
+2. **Skills in the Agent Skills format** (SKILL.md), published at `/.well-known/agent-skills/index.json` with a sha256 digest per entry (Cloudflare's draft RFC). The older `/.well-known/skills/` path, which Stripe uses, is served too. `.agents/skills/` is the most portable install path: Codex, Grok Build, Gemini, OpenCode, Devin and VS Code all read it.
 3. **One plugin per marketplace**, bundling the MCP server, skills, agents, and hooks so they update together. Claude's `.claude-plugin` format is a de facto common format: Codex, Devin, and VS Code read it. Agent Plugins 1.0 (`agent-plugins.org`) is accepted by Grok Build, VS Code, and Devin.
 4. **One setup command**, `naive agent setup` (like `stripe agent setup` and `ollama launch`). It detects installed harnesses, installs the plugin where one exists, and otherwise falls back to MCP plus skills.
 5. **Docs for agents.** Each docs page has a `.md` copy, and there is an `llms.txt`.
@@ -183,6 +183,15 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 | Compatibility: interoperability | Uncontrolled harnesses and models receive only typed allowed moves and cannot bypass server-side invariants. | Remote MCP server gating (Models and AI) and per-harness probes (What ships per harness). |
 | Security: confidentiality | Raw email addresses, phone numbers, and provider OAuth credentials never enter the box. | Door address stripping, keyed handle hashes, and Nango connection pointers (section 5.1, [Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md)). |
 | Portability: installability | One setup command and common plugin bundles (`.claude-plugin`, Agent Plugins 1.0) install cleanly across harnesses with MCP+skills fallback. | `Setup.tla` (`Setup.cfg` holds) and `claude plugin validate`. |
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| A4-1 | The channel of an act is the last hop that delivered it to the door; only operated channels carry policy, consent, and threading rules. | person's act | `B6:decision` (decided rule in section 5.2) |
+| A4-2 | If an inbound message enters through a channel bridge or harness relay, then the door resolves handles to keyed hashes and strips raw addresses before writing to the box. | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
+| A4-3 | If `naive agent setup` detects installed harnesses, then it installs the marketplace plugin where one exists and falls back to remote MCP plus skills without losing setup invariants. | model invariant | `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.cfg` |
+| A4-4 | If a tool on the remote MCP server is read-only, then it carries `readOnlyHint` and uses OAuth 2.1 (CIMD/DCR) or CI bearer auth rather than fixed API keys or custom headers. | code predicate | `packages/naive/src/interfaces/mcp/server.ts` |
 
 ## 10. Standards
 

@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_3_4, {
+  title: "Implement and maintain the enterprise quality management system (EQMS)",
   activities: {
     "13.3.4.1": activity({
       title: "Define the quality strategy",
