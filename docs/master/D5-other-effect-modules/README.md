@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | partly (core `Schema`, `Config`, `Clock`, and `sql` bindings exist; WebAuthn verifier, record variant schemas, and Effect pin-bump replay gate remain open builds) |
 | Sources | 25 3d. Remaining module families (03:27Z); vendored `tools/repos/effect` at `effect@4.2.1` |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; expanded to 13 sections 2026-12-19 |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
 **Binds:** [B1](../B1-levels-0-to-6/README.md) (version pinning), [B4](../B4-output-types-and-derivation/README.md) (`Schema`, `reactivity`), [B9](../B9-documents-and-snapshots/README.md) (`JsonPatch`, `TextDiff`, rendering), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (`Graph`), [B12](../B12-authority-and-threat-model/README.md) (`crypto`, WebAuthn verification), [B15](../B15-programs/README.md) (deadlines, replay fixtures), [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) and [C5](../C5-channels-activities-conversations-identity-and-con/README.md) (`chat` adapters, founder connections).
 
@@ -141,17 +141,7 @@ Trigger: a request reaches the door for business `b1`, or a settings write updat
 3. When a person writes updated settings or connections for `b1`, a timeline subscriber over `Stream`/`PubSub` calls `LayerMap.invalidate("b1")`. The next request builds a fresh layer from the new settings.
 4. Any `Cache` entry derived from a record carries the record's timeline sequence number in its key, so the write naturally produces a new key and stale entries are never read.
 
-### 2. WebAuthn passkey act verification and inbound chat webhook deduplication
-
-1. **Passkey verification:** A browser submits a WebAuthn assertion (DER-encoded ECDSA P-256 signature + COSE public key). The Naive WebAuthn verifier checks client data (`type`, `challenge` equal to the act digest, `origin`), `rpIdHash`, and user-present/user-verified flags, converts the DER signature to raw `r||s` and the COSE key to an uncompressed SEC1 key, and calls `effect/crypto` `Signature` over `authenticatorData || SHA-256(clientDataJSON)`.
-2. **Inbound chat interaction or webhook:** A channel adapter (`tools/repos/effect/packages/chat`) receives a button click or webhook carrying the external platform's event id. The adapter submits an act whose id is that event id, which is the `Business` entity's `PrimaryKey` ([D4](../D4-durability-cluster-and-workers/README.md)). A timed-out redelivery hits the same `PrimaryKey` and receives the stored reply without executing twice.
-
-### 3. Effect pin bump rollout (R5)
-
-1. A dedicated pull request updates `effect` in `package.json` and moves `tools/repos/effect` via `packages/daedalus/scripts/vendored.ts`.
-2. CI replays recorded workflow journals and model fixtures under the new Effect version; any divergence blocks the pull request.
-3. Before any runner on the new version acquires a cluster shard, `sql` `Migrator` applies cluster and queue schema migrations.
-4. `PersistedCache` and derived caches embed the Effect version in their keys, forcing recomputation rather than decoding old-version entries.
+Additional runtime views moved word for word to [runtime-views.md](runtime-views.md) to keep this view README under 32 KB.
 
 ## Models
 
@@ -172,6 +162,18 @@ This view binds the [TLA+](ref:tla-plus) version-pinning model [VersionPin.tla](
 - **Bounded work:** Outgoing `http` calls race deadlines feeding `CircuitBreaker`; `RateLimiter` and `Semaphore` bound external and local concurrency; queue depth is checked in code before calling `PersistedQueue.offer`.
 - **Security:** `Redacted` prevents secret logging; `Signature` and `Digest` reject forged acts and broken hash chains; `Aead` protects stored blobs.
 - **Upgradability:** Every unstable Effect module sits behind a Naive port, so an upstream API change in `effect@4.2.1` touches only the port adapter.
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D5-C1 | Every unstable Effect module is used only behind a Naive port with `effect@4.2.1` pinned. | code predicate | none: pending implementation (see Open work) |
+| D5-C2 | A missing business setting or secret fails only that business's `LayerMap` entry with `ConfigMissing` -> `Refused` and never falls back to a default secret. | code predicate | none: pending implementation (see Open work) |
+| D5-C3 | A write to a business's settings or connections invalidates its `LayerMap` entry from a timeline subscriber, and `Cache` entries include the record's timeline seq in their key. | code predicate | none: pending implementation (see Open work) |
+| D5-C4 | Every `record:` import chain used by `reactivity` is acyclic, enforced by `Graph.isAcyclic`. | code predicate | none: pending implementation (D1 Bounds) |
+| D5-C5 | Every passkey WebAuthn assertion is verified (clientData, `rpIdHash`, UP/UV flags, DER-to-raw, COSE-to-SEC1) before calling `effect/crypto` `Signature` (EE-342). | code predicate | none: pending implementation (see Open work) |
+| D5-C6 | Every outgoing `http` call races a deadline feeding `CircuitBreaker`, and every `PersistedQueue.offer` checks queue depth in code first. | code predicate | none: pending implementation (see Open work) |
+| D5-C7 | Moving the Effect pin requires the R5 version-pinning protocol (replay over recorded workflow journals and `sql` `Migrator` before shard acquisition). | model invariant | [VersionPin.tla](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) |
 
 ## Standards
 
@@ -216,3 +218,14 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 3. **Replace remaining raw environment reads with `Config` and `Redacted`:** Wire per-business `LayerMap` construction so missing settings return `ConfigMissing` -> `Refused` without affecting other businesses, plus timeline-driven `LayerMap.invalidate`.
 4. **Record variant schemas:** Adopt `Model` and `VariantSchema` from `tools/repos/effect/packages/effect/src/schema` behind the Naive schema port where record variants need them.
 5. **Queue depth guard and `clock.ts` folder rename:** Add the pre-`offer` depth check for `PersistedQueue`-backed queues and move `packages/naive/src/platform/clock.ts` once Torian approves the folder name.
+
+## Folded out of this view
+- 2026-12-15 gap rules (R6, R7, R10) and local fixes: the `crypto` row named Ed25519 only; it now names ES256 for passkeys and the DER and COSE conversion the vendored `Signature` needs. `PersistedQueue` has no requeue and no size limit. Added cache and `LayerMap` invalidation on a write, the `ConfigMissing` failure, dedupe of redelivered interactions and webhooks by event id, and the cycle check for `reactivity`.
+- 2026-12-15 review: the `sql` row said records may live on the user's disk, and the `eventlog` row kept it for syncing a box between the user's machine and hosted. Both contradicted the 07:33Z rule (the box lives only on the Naive platform) and are corrected. `eventlog` is not used.
+- 2026-12-15 review: the `persistence` row said `PersistedQueue` is not used. `DurableQueue` runs on it (`workflow/DurableQueue.ts`), so the row says "not used directly".
+- 2026-12-15 review: the count of raw environment reads moved to the assessments.
+- The http-api and crypto rows' pushbacks are replaced by the 03:30Z decisions they led to; ExecutionPlan and LayerMap rows marked decided.
+- Added the 03:30Z rule: every module behind a Naive port, version pinned.
+- `platform/clock.ts` written as the code folder's full path, since "platform" there is a folder name, not the Naive platform.
+- "Section 24" and "section on documents" replaced by view links.
+- Sibling page in this folder: [runtime-views.md](runtime-views.md) (additional runtime view moved word for word to stay under 32 KB).
