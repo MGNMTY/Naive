@@ -48,7 +48,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/render-sections-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "0e1f0f73cfb52f9e200fb08f4e853b5dfe83e943",
     "frozen": [
       "packages/naive/src/interfaces/render-sections-test.ts"
     ],
