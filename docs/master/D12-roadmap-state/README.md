@@ -125,6 +125,7 @@ A phase is done when all its items are done, and otherwise it takes the earliest
 - `--plan-chart` prints the plan as a chart without states. Nothing is committed: states are printed on read, and a committed chart would go stale on every merge and conflict between pull requests (EE-361). `test.ts` runs `--plan-chart --check`, which renders the page to a temporary file, so a chart that stops rendering from the plan fails the suite.
 - `--critical-path` and `--init-roadmap` group each Release by `lifecycle_phase` and V-Model `verification_level` ([lifecycle.md](lifecycle.md)).
 - The Claude Doc roadmap stays the prose plan; its top note points to `roadmap-state.ts` as live state.
+- Roadmap vs critical path: [lifecycle.md](lifecycle.md).
 
 ## The master roadmap
 
