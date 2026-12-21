@@ -18,7 +18,7 @@ The commands that bring outside reference data into the business model and write
 | [`import-scinet.ts`](./import-scinet.ts) | SciNet's task statements into `functions/activities.json` as activities (EE-167) |
 | [`import-spdx.ts`](./import-spdx.ts) | One SPDX License List release's identifiers into `functions/spdx-licenses.json` (EE-264) |
 | [`pcf-roles.ts`](./pcf-roles.ts) | `functions/pcf-roles.json` from the `pcf` field of every role, so roles and PCF elements link both ways (EE-232) |
-| [`generate-pcf-elements.ts`](./generate-pcf-elements.ts) | One element module per process group and process under each function's `pcf/` (EE-336, EE-337) |
+| [`generate-pcf-elements.ts`](./generate-pcf-elements.ts) | One element module per process group and process under each function's `pcf/` (EE-336, EE-337), with APQC's name and definition as two comment lines above each element (EE-483); each function's `pcf/handles.ts`, one handle per element; and `functions/metamodel/apqc-names.ts`, APQC's name by element id |
 | [`generate-programs.ts`](./generate-programs.ts) | One program module per level 3 process, the indexes, `programs-graph.json` and `programs-facts.json` (EE-340) |
 | [`record-catalog.ts`](./record-catalog.ts) | Every file a catalog record type needs: schema, generator, data-model entry, route, priors and package entry |
 | [`record-kinds.ts`](./record-kinds.ts) | `engine/kinds/blocks.ts` and `checks/graph-coverage.json` from the record schemas' `transitions` blocks (EE-300, EE-305) |
