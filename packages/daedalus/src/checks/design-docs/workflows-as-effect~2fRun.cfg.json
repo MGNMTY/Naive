@@ -1,6 +1,0 @@
-{
-  "subject": "workflows-as-effect/Run.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}

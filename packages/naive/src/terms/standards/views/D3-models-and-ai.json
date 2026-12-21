@@ -1,0 +1,9 @@
+{
+  "view": "D3-models-and-ai",
+  "standards": [
+    "arc42",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}
