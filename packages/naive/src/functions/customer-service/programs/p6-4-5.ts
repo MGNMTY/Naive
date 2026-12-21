@@ -5,6 +5,7 @@ import { e6_4_5 } from "../pcf/p6-4-5.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_4_5, {
+  title: "Monitor and audit recall effectiveness",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["customer-service/6.1.1"] },

@@ -1,0 +1,92 @@
+{
+  "id": "2026-12-21-b1-wiring",
+  "date": "2026-12-21",
+  "about": "Five-step pass for wiring the B1 Levels view into the door, the timeline and the run (EE-391, EE-482, B1 R5), as Torian agreed on 2026-12-20 (cmsg_01TRojivaFzywKqAKrsycdv8WnH5wb9K7g34qu7CgNjQZ6): the three open builds b1-wire-timeline-versions, b1-wire-door-migration and b1-wire-schema-check. Question: every changed file wires a B1 rule that already exists as a tested library into the production path that must call it. Delete: nothing is deleted; the tested libraries (version-pin.ts, upcasters.ts) stay and gain their production callers. Simplify: each rule is called from the one production place that owns it (appendJournal for timeline writes, timelineOf for timeline reads, writeRecordEffect for door writes, the run start in run.ts for pins, one CLI command for an explicit release pin move, and one schema catalog check registered in test.ts and preflight-baselines.ts). A build cites an entry that names its work; this entry exists so the three wiring builds need not borrow an unrelated entry for path cover.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/core/timeline-port.ts",
+      "verdict": "keep",
+      "why": "b1-wire-timeline-versions (EE-391): appendJournal stamps every event a production write appends with the version it is written at, encoded as encodeVersionedEvent encodes it."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/checkpoints.ts",
+      "verdict": "keep",
+      "why": "b1-wire-timeline-versions (EE-391): timelineOf, which readAll, ownViews, graphOf and checkState read through, returns the timeline upcast to the release pin's target versions and refuses a read whose events have no unbroken upcaster chain."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/timeline-versions.ts",
+      "verdict": "add",
+      "why": "b1-wire-timeline-versions (EE-391, EE-482): the shipped upcaster registry production reads share, the upcasted read, and boxPinMove, which calls moveBoxReleasePin for an explicit naive box pin move and cuts exactly one signed snapshot per move."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/wire-timeline-versions-test.ts",
+      "verdict": "add",
+      "why": "b1-wire-timeline-versions: the frozen acceptance test, run on a venture on disk through provenance, the timeline reads and the real CLI."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "b1-wire-timeline-versions (EE-482): dispatches naive box pin move to boxPinMove before the router fallback; only a person's act moves the pin."
+    },
+    {
+      "paths": "packages/naive/src/router/router.ts",
+      "verdict": "keep",
+      "why": "b1-wire-door-migration (B1 R5): writeRecordEffect migrates a write from a run pinned to an old record schema version before the schema check and stores it at the current version, with basedOn kept."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run.ts",
+      "verdict": "keep",
+      "why": "b1-wire-door-migration (B1 R5): the run start in runProgram pins a real program run to the venture's current record schema version through version-pin.ts, and drops the pin when the run closes."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/door-migration.ts",
+      "verdict": "add",
+      "why": "b1-wire-door-migration (B1 R5): the durable record schema versions and run pins of one venture, migrateDoorWrite, and retireRecordSchemaVersion, which refuses a retire while a live run pins the old version."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/door-migration-test.ts",
+      "verdict": "add",
+      "why": "b1-wire-door-migration: the frozen acceptance test, run through the real router and real program runs, not in-memory state."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/version-pin.ts",
+      "verdict": "keep",
+      "why": "b1-wire-door-migration (B1 R5): the tested R5 rules (startPinnedRun, writeThroughDoor, retireVersion) that the run start, the door and the retire guard call; changed only if wiring needs it."
+    },
+    {
+      "paths": "packages/naive/src/records/schema-catalog-check.ts",
+      "verdict": "add",
+      "why": "b1-wire-schema-check (B1 R5): runs checkSchemaCatalog over the real record schemas in packages/naive/src/records against main's copies at origin/main, and compares the findings with the shrink-only baseline."
+    },
+    {
+      "paths": "packages/naive/src/records/schema-catalog-check-test.ts",
+      "verdict": "add",
+      "why": "b1-wire-schema-check: the frozen acceptance test for the schema catalog check, its baseline and its test.ts and quick-check wiring."
+    },
+    {
+      "paths": "packages/naive/src/records/schema-catalog-baseline.json",
+      "verdict": "add",
+      "why": "b1-wire-schema-check: the shrink-only baseline of known schema catalog findings, which says it may only shrink."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "b1-wire-schema-check: registers schema-catalog-baseline.json in BASELINES with schema-catalog-check.ts as its check, so preflight holds it shrink-only."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "b1-wire-schema-check: lists schema-catalog-baseline.json as repository tooling, not a record, so the data model check covers it."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Registers the three frozen acceptance tests, and adds the step that runs schema-catalog-check.ts and names packages/naive/src/records so quick-check runs it when a record schema changes."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Registers schema-catalog-check.ts or any new plain check the wiring adds in the EE-095 bypass guard, if the guard asks for it."
+    }
+  ]
+}

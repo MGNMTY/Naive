@@ -1,0 +1,44 @@
+{
+  "view": "B11",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Level 3 process outcomes and level 6 step attempts that anchor cost attribution and verification."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Accepted outcomes tracked for calibration, and person-only gap decisions filed for open blocking gaps."
+    },
+    {
+      "member": "B9:publication",
+      "why": "Outside snapshot export rules whenever a cost-per-verified-outcome measure is shown outside the box."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Pinned program done conditions, run lifecycle states, and person waits when a run hits its budget."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A0",
+      "rule": "architecture driver cheaper-verified-outcomes (performance efficiency and resource utilization)",
+      "why": "Architecture drivers in A0 are not encoded as a node kind."
+    },
+    {
+      "view": "B2",
+      "rule": "ICOM control on a process carrying a run budget",
+      "why": "ICOM control contracts in B2 are not encoded as a standalone node kind."
+    },
+    {
+      "view": "B4",
+      "rule": "Stored cost entries, Computed cost-per-verified-outcome measure, and snapshot export rule",
+      "why": "Output derivation categories in B4 are metamodel rules rather than a node kind."
+    },
+    {
+      "view": "D1",
+      "rule": "Effect Bounds budget service and platform metering bindings",
+      "why": "Effect platform bindings for budget enforcement and metering live in D1."
+    }
+  ],
+  "requests": []
+}

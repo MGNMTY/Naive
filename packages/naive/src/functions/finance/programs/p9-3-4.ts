@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_3_4, {
+  title: "Perform financial reporting",
   activities: {
     "9.3.4.1": activity({
       title: "Prepare business unit financial statements",

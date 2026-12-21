@@ -5,6 +5,7 @@ import { e13_8_8 } from "../pcf/p13-8-8.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e13_8_8, {
+  title: "Review data models with stakeholders",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["capabilities/13.1.1"] },

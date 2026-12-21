@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e11_2_2, {
+  title: "Manage regulatory compliance",
   activities: {
     "11.2.2.1": activity({
       title: "Develop regulatory compliance procedures",

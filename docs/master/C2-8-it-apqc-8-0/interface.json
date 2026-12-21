@@ -1,0 +1,58 @@
+{
+  "view": "C2.8",
+  "uses": [
+    {
+      "member": "B8:request",
+      "why": "Every handoff of IT is a request raised through the door (function)."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Approving a change, connecting a system and moving a system of record are decisions or signed acts (authority)."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Each process run is pinned to its program's version and bounded by its budget (behavior)."
+    },
+    {
+      "member": "C5:connection",
+      "why": "IT writes the connection record behind the connection port (structure)."
+    },
+    {
+      "member": "C2.1:goal",
+      "why": "The IT strategy and its projects serve goals that Strategy owns (purpose)."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "C1",
+      "rule": "rules R1 to R10",
+      "why": "Function: the venture view's rules are prose, no kind."
+    },
+    {
+      "view": "C2.11",
+      "rule": "risk, obligation, continuity plan, audit, control test",
+      "why": "Structure: named as a neighbour, its kinds are not read here."
+    },
+    {
+      "view": "C2.13",
+      "rule": "project writer 13.2.3, proposals from 13.6.3",
+      "why": "Structure: named as a neighbour, its kinds are not read here."
+    },
+    {
+      "view": "C2.10",
+      "rule": "register and access grant",
+      "why": "Structure: named as a neighbour, its kinds are not read here."
+    },
+    {
+      "view": "A3",
+      "rule": "system-of-record lifecycle",
+      "why": "Authority: only a person moves it."
+    },
+    {
+      "view": "B7",
+      "rule": "master records and folders",
+      "why": "Structure: ownership view prose."
+    }
+  ],
+  "requests": []
+}

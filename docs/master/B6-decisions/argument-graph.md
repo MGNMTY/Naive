@@ -2,7 +2,7 @@
 
 Up: [the Decisions view](README.md#6-rationale-the-argument-graph)
 
-This file holds sections 6.1 to 6.4 and 6.8 of [the Decisions view](README.md), split out of its README by section to keep that README within its size budget (EE-416). Its first paragraphs, what the argument graph is and why, stay in the README's part 6.
+This file holds sections 6.1 to 6.4, 6.6, and 6.8 of [the Decisions view](README.md), split out of its README by section to keep that README within its size budget (EE-416). Its first paragraphs, what the argument graph is and why, stay in the README's part 6.
 
 ## 6.1 The eight aspects
 
@@ -100,4 +100,90 @@ None of these nouns is in the ontology today (searched by exact name on main at 
 - rationale
 
 `issue` and `position` are not added. In Decisions they are the decision and the option.
+
+### 6.6 Runtime view: a decision card becomes a disputed question and an FAQ entry
+
+Trigger: the decision step of 3.2 opens "What monthly price?" with the options $15, $20 and the status quo. The founder is Torian. Everything runs in the hosted Naive platform except Torian's own acts.
+
+```mermaid
+sequenceDiagram
+  box Naive (hosted)
+    participant S as 3.2 decision step (code)
+    participant G as strategy agent
+    participant R as router (the one door)
+    participant C as document compiler (code)
+  end
+  box Outside
+    participant P as Torian (founder)
+  end
+  box Graph
+    participant D as decision/price
+    participant A as argument/a1, a2, a3
+  end
+  S->>R: propose, options $15, $20, status quo
+  R->>D: propose
+  Note over D: Absent to Open
+  G->>R: draft a1 "$20 is above the competitors' median", grounds market-survey v3
+  R-->>G: held as a draft until a person admits it
+  P->>R: admit a1 (signed)
+  R->>A: a1 Absent to Standing, link objects-to $20
+  Note over D: Open, an objection unanswered
+  P->>R: write a2 "interviews show willingness to pay $25", grounds wtp-interviews v2, supports $20
+  R->>A: a2 Standing
+  P->>R: write a3 "competitors ship fewer features", replies-to a1
+  R->>A: a3 Standing
+  Note over D: Open, every objection answered
+  Note over A: market-survey moves to v4, a1 is stale (derived)
+  P->>R: decide $20
+  R-->>P: refused, a1 is stale, reread market-survey v4
+  P->>R: reaffirm a1 at v4 (signed)
+  Note over A: a1 pin v3 to v4, not stale
+  P->>R: decide $20, determination text (signed)
+  R->>D: decide
+  Note over D: Decided, by Torian
+  C->>C: compile the article and the FAQ entry from D and A
+  Note over C: document/faq-entry#reading: Missing to Drafted (kind declared in Decisions, R1)
+  P->>R: approve the FAQ rung
+  Note over C: Drafted to Approved. Publishing still needs a decided public-commitment decision
+  alt decide ignores staleness (cited.cfg)
+    P->>R: decide $20 while a1 is stale
+    R->>D: decide
+    Note over D: Decided on an objection whose source changed
+  end
+```
+
+Steps, with the node and its state at each one:
+
+1. The 3.2 decision step proposes the decision (decision/price: Absent to Open).
+2. The strategy agent drafts objection a1, grounded on market-survey v3. The router holds it as a draft (argument/a1: Absent, a draft waits).
+3. Torian admits a1, and it links as objects-to on the $20 option (argument/a1: Standing; decision/price: Open, one objection unanswered).
+4. Torian writes the support a2, grounded on the willingness-to-pay interviews at v2. This is the sed contra (argument/a2: Standing).
+5. Torian writes the reply a3 to a1 (argument/a3: Standing; decision/price: Open, every objection answered).
+6. Finance updates market-survey to v4. The `grounds` edge moved past its pin (argument/a1: Standing, stale, derived).
+7. Torian decides. The router refuses because a1 is stale (decision/price: Open).
+8. Torian rereads the survey and reaffirms a1. The pin moves to v4 (argument/a1: Standing, not stale).
+9. Torian decides $20 with his determination text (decision/price: Decided, by Torian).
+10. Code compiles the disputed-question article and the FAQ entry. Nothing is stored (document/faq-entry#reading: Missing to Drafted; the kind is declared in Decisions, R1).
+11. Torian approves the FAQ rung (document/faq-entry#reading: Drafted to Approved). The public site gets it only through a publication under a decided public-commitment decision.
+
+Failure scenario: the cited.cfg bug path, where `DecidedOnCurrentRationale` breaks in 6 steps.
+
+1. An author writes two arguments (argument/a1 and a2: Standing).
+2. a1 objects to an option of decision d1 (d1: Open, an objection unanswered).
+3. a2 replies to a1 (d1: Open, every objection answered).
+4. The source a1 cites changes (argument/a1: Standing, stale).
+5. A person decides d1 (d1: Decided, on an objection whose source no longer says what it said).
+
+The design refuses this at step 5: Decide is guarded on no stale argument read, so the person reaffirms or retracts a1 first (step 8 of the main path). The autolink.cfg path is the same failure reached another way: the pin follows the source on its own, so nothing ever reads as stale. That is why a citation's pin is declared (decided 2026-12-17 07:55Z).
+
+The other bug paths, each the shortest TLC found, and the rule that refuses it:
+
+- version.cfg, 6 steps: two arguments are written (argument/a1, a2: Standing), a1 objects to an option of d1 and a2 replies (d1: Open, every objection answered), the argument schema changes, and a person decides d1 (d1: Decided under a schema its arguments were never migrated to). Refused by the guard that every argument read is at the current schema version (rule 5).
+- depth.cfg, 3 steps: an argument is written (argument/a1: Standing), then raises a question of its own, and that question raises another (no limit, so the map never ends). Refused by the depth limit (rule 6).
+- never.cfg, 2 steps: the person does not answer for one wait period, then another (decision/d1: Open, the wait never escalates). Refused by escalating the wait to the person after the wait budget (part 6.7, row 5).
+- withdrawn.cfg, 4 steps: argument a1 is written and objects to options of both d1 and d2 (d1 and d2: Open, an objection unanswered), then a person withdraws d1 and the withdrawal takes a1 with it (d1: Withdrawn; d2: Open, every objection answered, because its objection silently vanished). Refused by keeping a shared argument standing when one decision that links it is withdrawn (rule 7).
+- unanswered.cfg, 3 steps: an argument is written and objects to an option of d1 (d1: Open, an objection unanswered), and a person decides d1 anyway (d1: Decided with the objection unanswered). Refused by the guard that every standing objection to the chosen option has a reply (rule 3).
+- frame.cfg, 3 steps: an argument is written and objects to the question of d1 itself (d1: Open, a frame objection unanswered), and a person decides d1 while the guard counts only objections to options (d1: Decided over an unanswered "this is a false choice"). Refused because rule 3 counts frame objections too.
+
+End state: decision/price is decided, its three arguments stand, and the FAQ entry's reading copy is approved and not yet published.
 

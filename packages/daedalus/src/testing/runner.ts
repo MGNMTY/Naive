@@ -122,6 +122,18 @@ export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: strin
   return { entries, cases, baseline };
 });
 
+/**
+ * The corpus that coverage is held to: the one of the checkout under test when it has one, else the kit's own. A
+ * released kit runs its own cases, but which checks and models exist is a fact about the tree, and the lines that
+ * cover them (a check entry, a baseline line) arrive in the same change as the check: read from the kit, a change
+ * that adds or removes a check could never pass, since the release knows neither the check nor its entry. A consumer
+ * with no corpus of its own is held to the kit's.
+ */
+export const coverageCorpus = Effect.fn("daedalus.coverageCorpus")(function* (root: string, kit: Corpus): Effect.fn.Return<Corpus, CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  return (yield* fs.exists(join(root, CORPUS, "checks.json"))) ? yield* loadCorpus(root) : kit;
+});
+
 /** The check files (`check-*.ts` under the build kit's checks/, the product's checks/ and platform/) and each model's
  *  configs in the checkout at `root`. */
 export const readTree = Effect.fn("daedalus.readTree")(function* (root: string): Effect.fn.Return<Tree, CannotRun, "naive/VentureFs"> {

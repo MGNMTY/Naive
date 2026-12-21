@@ -24,6 +24,33 @@ import {
   type OutputType,
   type Problem,
 } from "../metamodel/element.ts";
+import { BUSINESS } from "../../core/element-id.ts";
+import { DecisionRights } from "../../records/types/decision-rights.record.ts";
+import { Delegation } from "../../records/types/delegation.record.ts";
+import { ExitCriteria } from "../../records/types/exit-criteria.record.ts";
+import { FounderAgreement } from "../../records/types/founder-agreement.record.ts";
+import { PublicationPolicy } from "../../records/types/publication-policy.record.ts";
+import { Budget } from "../../records/types/budget.record.ts";
+import { Bug } from "../../records/types/bug.record.ts";
+import { BusinessModel } from "../../records/types/business-model.record.ts";
+import { Connection } from "../../records/types/connection.record.ts";
+import { Goal } from "../../records/types/goal.record.ts";
+import { MarketingBrand } from "../../records/types/marketing-brand.record.ts";
+import { MarketingMessage } from "../../records/types/marketing-message.record.ts";
+import { Mission } from "../../records/types/mission.record.ts";
+import { MoneySummary } from "../../records/types/money-summary.record.ts";
+import { Ownership } from "../../records/types/ownership.record.ts";
+import { People } from "../../records/types/people.record.ts";
+import { Product } from "../../records/types/product.record.ts";
+import { ProductCapability } from "../../records/types/product-capability.record.ts";
+import { StrategicInitiative } from "../../records/types/strategic-initiative.record.ts";
+import { Swot } from "../../records/types/swot.record.ts";
+import { TeamPlan } from "../../records/types/team-plan.record.ts";
+import { ValidationTeam } from "../../records/types/validation-team.record.ts";
+import { ValueProposition } from "../../records/types/value-proposition.record.ts";
+import { Values } from "../../records/types/values.record.ts";
+import { Vision } from "../../records/types/vision.record.ts";
+import { owed } from "../../records/record-type.ts";
 import { elementNodes, slotNodeOf } from "../metamodel/element-nodes.ts";
 import { transition, type By } from "../../engine/kinds/element-slot.ts";
 import type { ElementState } from "../../engine/kinds/element.ts";
@@ -49,39 +76,39 @@ export type StrategyContractSlot = typeof STRATEGY_CONTRACT_SLOTS[number];
 
 /** Boundary inputs crossing into Strategy (1.0), verbatim from docs/master/C2-1-strategy-apqc-1-0/README.md section 5. */
 export const STRATEGY_INPUTS: readonly Input[] = [
-  { record_type: "stakeholder-list", place: "inside" },
-  { record_type: "money-summary", place: "inside" },
-  { record_type: "product", place: "inside" },
-  { record_type: "product-capability", place: "inside" },
-  { record_type: "marketing-brand", place: "inside" },
-  { record_type: "marketing-message", place: "inside" },
-  { record_type: "budget", place: "inside" },
-  { record_type: "ownership", place: "inside" },
-  { record_type: "team-plan", place: "inside" },
-  { record_type: "validation-team", place: "inside" },
-  { record_type: "bug", place: "inside" },
-  { record_type: "connection", place: "inside" },
-  { record_type: "venture-goal", place: "inside" },
-  { record_type: "people", place: "inside" },
+  { record: owed("stakeholder-list", "computation", "the computed union of the stakeholder classes (decided 2026-12-15); its computation module is not built"), place: "inside" },
+  { record: MoneySummary, place: "inside" },
+  { record: Product, place: "inside" },
+  { record: ProductCapability, place: "inside" },
+  { record: MarketingBrand, place: "inside" },
+  { record: MarketingMessage, place: "inside" },
+  { record: Budget, place: "inside" },
+  { record: Ownership, place: "inside" },
+  { record: TeamPlan, place: "inside" },
+  { record: ValidationTeam, place: "inside" },
+  { record: Bug, place: "inside" },
+  { record: Connection, place: "inside" },
+  { record: owed("venture-goal", "record-type", "the Strategy view names it as an input beside its own goal output; no record type of that name exists"), place: "inside" },
+  { record: People, place: "inside" },
 ];
 
 /** Boundary outputs produced by Strategy (1.0), verbatim from docs/master/C2-1-strategy-apqc-1-0/README.md section 5. */
 export const STRATEGY_OUTPUTS: readonly Output[] = [
-  { record_type: "mission", type: "stored", place: "inside" },
-  { record_type: "values", type: "stored", place: "inside" },
-  { record_type: "vision", type: "stored", place: "inside" },
-  { record_type: "value-proposition", type: "stored", place: "inside" },
-  { record_type: "goal", type: "stored", place: "inside" },
-  { record_type: "strategic-initiative", type: "stored", place: "inside" },
-  { record_type: "stakeholder-profile", type: "stored", place: "inside" },
-  { record_type: "business-model", type: "stored", place: "inside" },
-  { record_type: "customer-experience-strategy", type: "stored", place: "inside" },
-  { record_type: "long-term-strategy", type: "stored", place: "inside" },
-  { record_type: "one-pager", type: "compiled", place: "inside" },
-  { record_type: "business-plan", type: "compiled", place: "inside" },
-  { record_type: "pitch-deck", type: "compiled", place: "inside" },
-  { record_type: "swot", type: "compiled", place: "inside" },
-  { record_type: "strategic-plan", type: "compiled", place: "inside" },
+  { record: Mission, type: "stored", place: "inside" },
+  { record: Values, type: "stored", place: "inside" },
+  { record: Vision, type: "stored", place: "inside" },
+  { record: ValueProposition, type: "stored", place: "inside" },
+  { record: Goal, type: "stored", place: "inside" },
+  { record: StrategicInitiative, type: "stored", place: "inside" },
+  { record: owed("stakeholder-profile", "record-type", "the Strategy view names it; no record type exists"), type: "stored", place: "inside" },
+  { record: BusinessModel, type: "stored", place: "inside" },
+  { record: owed("customer-experience-strategy", "record-type", "the Strategy view names it; no record type exists"), type: "stored", place: "inside" },
+  { record: owed("long-term-strategy", "record-type", "the Strategy view names it; no record type exists"), type: "stored", place: "inside" },
+  { record: owed("one-pager", "document-kind", "a document compiled from records, not a record type; its document kind module is not built"), type: "compiled", place: "inside" },
+  { record: owed("business-plan", "document-kind", "a document compiled from records, not a record type; its document kind module is not built"), type: "compiled", place: "inside" },
+  { record: owed("pitch-deck", "document-kind", "a document compiled from records, not a record type; its document kind module is not built"), type: "compiled", place: "inside" },
+  { record: Swot, type: "compiled", place: "inside" },
+  { record: owed("strategic-plan", "record-type", "the Strategy view names it; no record type exists"), type: "compiled", place: "inside" },
 ];
 
 /** Output types present in STRATEGY_OUTPUTS (stored master records and compiled key documents at 1.0). */
@@ -89,16 +116,16 @@ export const STRATEGY_OUTPUT_TYPES: readonly OutputType[] = ["stored", "compiled
 
 /** Venture-level controls governing Strategy (1.0), verbatim from docs/master/C2-1-strategy-apqc-1-0/README.md section 5. */
 export const STRATEGY_CONTROLS: readonly (typeof Control.Type)[] = [
-  { ref: "decision-rights", source: "0" },
-  { ref: "delegation", source: "0" },
-  { ref: "founder-agreement", source: "0" },
-  { ref: "publication-policy", source: "0" },
-  { ref: "venture-phase", source: "0" },
-  { ref: "exit-criteria", source: "0" },
+  { ref: DecisionRights, source: BUSINESS },
+  { ref: Delegation, source: BUSINESS },
+  { ref: FounderAgreement, source: BUSINESS },
+  { ref: PublicationPolicy, source: BUSINESS },
+  { ref: owed("venture-phase", "control", "the phase is a field of the venture record, not a record type of its own"), source: BUSINESS },
+  { ref: ExitCriteria, source: BUSINESS },
 ];
 
 /** Accountable mechanism for Strategy (1.0) from packages/naive/src/roles/strategy-lead/role.json (raci: accountable on 1.0). */
-export const STRATEGY_MECHANISM: Mechanism = { role: "strategy-lead", place: "inside" };
+export const STRATEGY_MECHANISM: Mechanism = { role: owed("strategy-lead", "role", "the role library sits above the functions, so no role module can be imported here yet"), place: "inside" };
 
 /** Standing purpose of Strategy (1.0), verbatim from packages/naive/src/functions/strategy/function.json. */
 export const STRATEGY_PURPOSE =
