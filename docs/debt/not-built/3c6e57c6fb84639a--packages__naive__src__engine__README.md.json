@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "3c6e57c6fb84639a",
+  "owner": "F-master",
+  "text": "| Operations | What one action sets off (EE-484) | [`action-effects.ts`](./action-effects.ts): one pure query, `setsOff`, over the element graph and the document kinds' sections. For a program starting or a record type written it gives the programs started by cause (record state, request, stale), the runs, depth and width, the chains behind a person step, loops, record types two started programs write, the record types written and the document kinds moved. Tested by [`action-effects-test.ts`](./action-effects-test.ts). The loop check as a gate, the fan-out cap, the completion event and emphasis are not built |"
+}

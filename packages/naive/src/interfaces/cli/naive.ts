@@ -227,6 +227,10 @@
 //                                                   3) and the harm and caps it takes from what feeds it; for one
 //                                                   element, what happens downstream if it were absent, weak or
 //                                                   strong (EE-190)
+//   naive sets-off <function>/<process> | --write <record type> [--json]
+//                                                   what one action sets off over the shipped programs and an empty
+//                                                   store: the programs it starts and why, loops, record types two
+//                                                   of them write, and the documents moved (EE-484)
 //   naive loop [plan] [--at <iso>] [--json]         what the loop would do with each due workflow under the venture's
 //                                                   loop modes; writes nothing (EE-183)
 //   naive loop tick [--max <n>] [--json]            ask, skip and start once: an ask files a decision, a start runs the
@@ -800,6 +804,9 @@ else if (cmd === "build" || cmd === "start") {
   // EE-190), or for one element what happens downstream if it were absent, weak or strong. --at and --json pass through.
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
   process.exit(run("packages/naive/src/engine/element-effects.ts", [here(), ...args]));
+} else if (cmd === "sets-off") {
+  // What one action sets off (packages/naive/src/engine/action-effects.ts, EE-484). It reads the shipped programs only.
+  process.exit(run("packages/naive/src/engine/action-effects.ts", rest));
 } else if (cmd === "loop") {
   // The loop that starts due workflows as far as the venture's mode allows (packages/naive/src/engine/loop.ts, EE-183).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
