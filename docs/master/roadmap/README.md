@@ -14,6 +14,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - exit: the metamodel (element, slot, contract, program) on the graph, level 5 (the phase's builds merged and its views read built), unmet
 
+- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (done)
 - `core-view-1-box-and-zones`: Core view 1: the box and its zones, and the hosted Naive platform (done)
 - `core-view-2-authority`: Core view 2: authority and the threat model (done)
 - `core-view-3-programs`: Core view 3: programs (done)
@@ -26,7 +27,6 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `core-view-5-business-folder`: Core view 5: the business folder (done)
 - `core-view-6-decisions`: Core view 6: decisions (done)
 - `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (done)
-- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (done)
 
 ### 2. Finish and build the model, function by function: waiting
 
@@ -36,15 +36,15 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `strategy`: Strategy (waiting, until every item it comes after is done)
 - `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
 - `finance`: Finance (waiting, until every item it comes after is done)
-- `assets`: Assets (waiting, until every item it comes after is done)
-- `capabilities`: Capabilities (waiting, until every item it comes after is done)
-- `customer-service`: Customer service (waiting, until every item it comes after is done)
 - `external-relationships`: External relationships (waiting, until every item it comes after is done)
-- `human-capital`: Human capital (waiting, until every item it comes after is done)
-- `it`: IT (waiting, until every item it comes after is done)
 - `marketing-and-sales`: Marketing and sales (waiting, until every item it comes after is done)
 - `relationships`: Relationships, meetings, channels and the stakeholder list (waiting, until every item it comes after is done)
 - `products`: Products (waiting, until every item it comes after is done)
+- `assets`: Assets (waiting, until every item it comes after is done)
+- `capabilities`: Capabilities (waiting, until every item it comes after is done)
+- `customer-service`: Customer service (waiting, until every item it comes after is done)
+- `human-capital`: Human capital (waiting, until every item it comes after is done)
+- `it`: IT (waiting, until every item it comes after is done)
 - `service-delivery`: Service delivery (waiting, until every item it comes after is done)
 - `supply-chain`: Supply chain (waiting, until every item it comes after is done)
 
