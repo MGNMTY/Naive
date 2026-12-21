@@ -7,8 +7,6 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { BASELINES } from "../../../daedalus/scripts/preflight-baselines.ts";
-import { steps } from "../../../../test.ts";
 import {
   BASE_REF,
   BASELINE,
@@ -115,15 +113,24 @@ test("the shrink-only baseline exists, says it may only shrink, and is registere
   const listed = JSON.parse(readFileSync(join(root, BASELINE), "utf8")) as { says?: string; findings?: unknown };
   assert.match(listed.says ?? "", /may only shrink/);
   assert.ok(Array.isArray(listed.findings));
-  const entry = BASELINES.find((b) => b.file === BASELINE);
+  // Read as text, not imported: a product file may not import the build kit (core-kit-port-test.ts).
+  const registry = readFileSync(join(root, "packages/daedalus/scripts/preflight-baselines.ts"), "utf8");
+  const registryText = registry.slice(registry.indexOf("export const BASELINES"));
+  const entries = [...registryText.slice(0, registryText.indexOf("\n];")).matchAll(/\bb\(\s*"([^"]+)"\s*,\s*"([^"]+)"/g)];
+  const entry = entries.find(([, file]) => file === BASELINE);
   assert.ok(entry, `${BASELINE} is registered in preflight-baselines.ts`);
-  assert.equal(entry.check, CHECK);
+  assert.equal(entry[2], CHECK);
 });
 
 test("test.ts runs the check over the real record schemas, and quick-check selects it when a record schema changes", () => {
-  const step = steps.find(([, , args]) => args[0] === CHECK);
+  // Read as text, not imported: importing the root test.ts from a product test makes a new dependency cycle.
+  const runner = readFileSync(join(root, "test.ts"), "utf8");
+  const table = runner.slice(runner.indexOf("export const steps"));
+  const steps = [...table.slice(0, table.indexOf("\n];")).matchAll(/^\s*\["(?:[^"\\]|\\.)*",\s*"[^"]*",\s*\[([^\]]*)\]/gm)]
+    .map((m) => [...m[1]!.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((a) => a[1]));
+  const step = steps.find((args) => args[0] === CHECK);
   assert.ok(step, "test.ts has a step that runs schema-catalog-check.ts");
-  assert.ok(step[2].includes(SCHEMA_DIR), "the step names packages/naive/src/records so quick-check runs it on a schema change");
+  assert.ok(step.includes(SCHEMA_DIR), "the step names packages/naive/src/records so quick-check runs it on a schema change");
   const probe = join(root, SCHEMA_DIR, "wire-schema-check-probe.schema.json");
   writeFileSync(probe, JSON.stringify({ type: "object" }));
   try {
