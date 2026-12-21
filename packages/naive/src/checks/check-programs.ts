@@ -139,9 +139,14 @@ export const triggerCycles = (programs: readonly Program[], typeOf: TypeOf = (pl
 
 /**
  * Whether two edges are one read seen both ways: a program asks for a record type, and the writer it asked starts it
- * with a write of the same type. The record is either missing and asked for, or there and rewritten, never both.
+ * with a write of the same type. The record is either missing and asked for, or there and rewritten, never both. A stale
+ * re-run is one read with the request for any record type of the same writer: the writer has run, so it is not asked.
  */
-const oneRead = (e: CauseEdge, f: CauseEdge): boolean => e.from === f.to && e.to === f.from && e.record === f.record && (e.cause === "request") !== (f.cause === "request");
+const oneRead = (e: CauseEdge, f: CauseEdge): boolean => e.from === f.to && e.to === f.from && (e.cause === "request") !== (f.cause === "request")
+  && (e.record === f.record || e.cause === "stale" || f.cause === "stale");
+
+/** Whether a stale edge carries the record a request asked for (EE-490): that record was missing, so nothing had computed from it. */
+const wasMissing = (e: CauseEdge, f: CauseEdge): boolean => e.cause === "request" && f.cause === "stale" && e.record === f.record;
 
 /** The first way round of a closed walk that passes no program twice, from its lowest program id. */
 const simpleOf = (walk: readonly CauseEdge[]): CauseEdge[] => {
@@ -155,15 +160,16 @@ const simpleOf = (walk: readonly CauseEdge[]): CauseEdge[] => {
  * The loops over the three causes together (condition AE-1, model ActionEffects.tla): the union of the record-state,
  * request and stale edges (`causeEdges`) has no way back to a program already on the path. A program with a person step
  * sends no edge, and a program that starts only on a schedule gets none, so a loop through either is broken. One read
- * seen both ways (`oneRead`) is no loop. `cyclesOf` runs over the edges, an edge followed by each edge that leaves where
- * it arrives, so a loop keeps the kind of every edge on it: one per group of edges that lead back to each other, from its
- * lowest program id. Pure.
+ * seen both ways (`oneRead`) is no loop, and the write that answers a request makes no program stale on the record that
+ * was missing (`wasMissing`). `cyclesOf` runs over the edges, an edge followed by each edge that leaves where it arrives,
+ * so a loop keeps the kind of every edge on it: one per group of edges that lead back to each other, from its lowest
+ * program id. Pure.
  */
 export const unionCycles = (programs: readonly Program[], typeOf: TypeOf = (place) => place): CauseEdge[][] => {
   const person = withPerson(programs);
   const clocked = new Set(programs.filter((p) => p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")).map((p) => p.id));
   const edges = new Map(causeEdges(recordsOfPrograms(programs, typeOf)).filter((e) => !person.has(e.from) && !clocked.has(e.to)).map((e) => [`${e.from} ${e.cause} ${e.to} ${e.record}`, e]));
-  const next = new Map([...edges].map(([key, e]) => [key, new Set([...edges].flatMap(([k, f]) => f.from === e.to && !oneRead(e, f) ? [k] : []))]));
+  const next = new Map([...edges].map(([key, e]) => [key, new Set([...edges].flatMap(([k, f]) => f.from === e.to && !oneRead(e, f) && !wasMissing(e, f) ? [k] : []))]));
   return cyclesOf([...edges.keys()], next).map((keys) => simpleOf(keys.map((k) => edges.get(k)!)));
 };
 
