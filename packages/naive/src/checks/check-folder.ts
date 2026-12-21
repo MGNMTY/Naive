@@ -40,9 +40,12 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { ACTS_FILE, CONVENTIONS_FILE, CONVENTIONS_VERSIONS, inFolder, readRecord, recordTypeForPath, schemaForPath } from "../engine/folder-files.ts";
+import { decision } from "../engine/kinds/decision.ts";
 import { KINDS } from "../engine/kinds/index.ts";
 import { pathKind } from "../records/index.ts";
+import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { validateValue } from "../records/validate.ts";
+import { namedApprover } from "./lint-money.ts";
 
 export type Rule = "conventions" | "route" | "schema" | "state" | "decider" | "acts";
 export interface Finding { readonly file: string; readonly line: number | null; readonly rule: Rule; readonly why: string }
@@ -152,8 +155,14 @@ export function stateProblem(path: string, content: unknown, kinds: readonly Kin
 }
 
 /** The decider rule for one record: a decision that claims decided names the person who decided it. */
-export function deciderProblem(_path: string, _content: unknown): Finding | null {
-  return null;
+export function deciderProblem(path: string, content: unknown): Finding | null {
+  if (recordTypeForPath(path) !== DecisionRecord.id || decision.stored?.read(content)?.s !== "decided") return null;
+  const claimed = content as Pick<DecisionRecord, "decided_by" | "provenance">;
+  const name = namedApprover(claimed);
+  const drafter = claimed.provenance?.drafted_by;
+  if (name !== null && !(drafter?.kind === "agent" && drafter.id?.trim() === name)) return null;
+  const why = name === null ? "names no person who decided it" : `names ${name}, the agent that drafted it`;
+  return { file: path, line: null, rule: "decider", why: `claims decided and ${why}: only a person decides, so name them in provenance.approved_by; signer may be unverified` };
 }
 
 /** One act of the acts log (B18 section 2): who acted, as what, which event, on which record, when. */
@@ -217,6 +226,8 @@ export function folderProblems(folder: Folder, kinds: readonly KindView[] = kind
     if (schema.length) continue;
     const state = stateProblem(f.path, f.content, kinds);
     if (state) out.push(state);
+    const decider = deciderProblem(f.path, f.content);
+    if (decider) out.push(decider);
   }
   if (folder.acts) out.push(...actsProblems(folder.acts, records, kinds));
   return out;
