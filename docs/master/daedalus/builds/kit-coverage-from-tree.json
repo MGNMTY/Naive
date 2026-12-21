@@ -1,0 +1,38 @@
+{
+  "id": "kit-coverage-from-tree",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a checkout that adds a check together with its corpus entry is covered, although the kit that runs the canary does not know the check",
+        "test": "packages/daedalus/src/testing/testing-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a checkout with no corpus of its own is held to the kit's corpus and baseline",
+        "test": "packages/daedalus/src/testing/testing-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/testing-test.ts"
+    ],
+    "skeleton": "PENDING",
+    "frozen": [
+      "packages/daedalus/src/testing/testing-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
