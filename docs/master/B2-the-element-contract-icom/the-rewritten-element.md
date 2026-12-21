@@ -90,6 +90,35 @@ Tested against examples: the international standard for governance names three v
 
 A part is never a sentence where one of these can be named.
 
+## 3a. Records are imported
+
+An element names a record type by importing its module, never by a string. This holds for inputs, outputs, and every part of the object that points at a record. A head noun's template is a module in the noun catalog and is imported the same way.
+
+```ts
+import { ServiceLevel } from "<the service level record type module>";
+import { ServiceOffer } from "<the service offer record type module>";
+import { Governance }   from "<the governance template in the noun catalog>";
+import { fromParent }   from "./p5-1.ts";
+
+// in the element
+outputs: [{ record: ServiceLevel, type: "stored", place: "inside" }],
+inputs: [
+  { record: ServiceOffer,      place: "inside" },
+  { record: fromParent.Goal,   place: "inside" },
+  { record: fromParent.Survey, place: "inside" },
+],
+```
+
+What the import gives:
+
+- A record type that does not exist does not compile, so condition EL-6 is held by the type checker for records.
+- Only the function's own element, at level 1, imports from another function. Each parent hands down what its children need, and a child imports from its parent. A process that imports from another function's folder is a wrong-way import.
+- Which elements read or write a record type is the set of modules that import it.
+
+Record types are not importable modules on main: each is a JSON entry and a JSON schema file. Torian agreed on 2026-12-14 that record type modules become the source and the JSON is generated from them; that is not landed. Open build 0 generates one module per record type from the JSON that exists, exporting a typed handle. The later switch of source does not change an element, which imports only the handle.
+
+The worked element in section 6 is shown with strings for the record types, as the element type on main accepts today. Under this section each of those strings is an import.
+
 ## 4. The name and the definition
 
 The name is the verb and the object read out. Code prints it. When our parse agrees with APQC's, the name is the same as theirs. When it differs, the name differs, and APQC's stays in the comment.
@@ -227,7 +256,8 @@ An element is properly rewritten when EL-1 to EL-8 hold. It is proved when EL-9 
 
 In order. Each is cut as an open build with a frozen spec.
 
-1. The element type: `pcf_id`, `name`, `definition` and `object` added; the APQC note field removed; the four readers of APQC's name moved to ours.
+0. A module per record type, generated from the record JSON that exists, each exporting a typed handle an element imports.
+1. The element type: `pcf_id`, `name`, `definition` and `object` added; the APQC note field removed; inputs, outputs and parts hold imported record types; the check that reads APQC's name from the element moved to the source file.
 2. The generator prints the APQC comment from the source file, and a check compares them (EL-1, EL-2).
 3. The noun catalog holds a template per head noun; the governance template is the first entry (EL-4).
 4. The checks for EL-3 and EL-5 to EL-8, with a list of elements not yet rewritten that only shrinks.
