@@ -1,0 +1,14 @@
+{
+  "view": "A3",
+  "uses": [
+    { "member": "C5:connection", "why": "A mechanism is reached, frozen at cutover and pulled only through a connection (structure, effects)." },
+    { "member": "B12:permission", "why": "The door admits each stage move as a person's act (authority)." },
+    { "member": "B12:signing-key", "why": "A person's act through a third-party harness counts only when signed with that person's own key (authority)." },
+    { "member": "B14:role", "why": "A mechanism that acts for the business is held as a role, and a platform account maps to a person pointer that holds roles (structure)." },
+    { "member": "B6:decision", "why": "A recommendation to move a record type is a proposal on a decision, and a synced conflict is filed as one (function)." }
+  ],
+  "off_graph": [
+    { "view": "B3", "rule": "theorem T7: every boundary crossing goes through the door", "why": "Authority: theorems view proof, no kind." }
+  ],
+  "requests": []
+}
