@@ -48,7 +48,7 @@ export const program = process(e6_2_2, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "record-state", type: "support/cases", state: "created" }, { kind: "request" }],
+  triggers: [{ kind: "record-state", type: SupportCase, state: "created" }, { kind: "request" }],
   requires: { meetings: [E6_1_1] },
   writes: [DecisionRecord, Handoff, SupportCase],
 });

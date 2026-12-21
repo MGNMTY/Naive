@@ -24,12 +24,22 @@ export function requirementCycles(elements: readonly Element[]): string[][] {
   // An edge runs from the element that writes a record type to each other element that reads it.
   const feeds = new Map<string, Set<string>>(elements.map((e) => [e.id, new Set<string>()]));
   for (const e of elements) for (const i of settled(e.inputs) ?? []) for (const w of writers.get(i.record.id) ?? []) if (w !== e.id) feeds.get(w)!.add(e.id);
-  const needs = new Map([...feeds].map(([id, to]) => [id, [...to].sort(byString)]));
+  return cyclesOf(elements.map((e) => e.id), feeds);
+}
+
+/**
+ * The cycles of a directed graph over ids, given each id's edges: none when the Effect `Graph` is acyclic, else one per
+ * strongly connected group of two or more, as the ids around it in order, starting from the lowest id, taking the
+ * lowest id first, sorted. The trigger cycle check of the programs uses it too. Pure.
+ */
+export function cyclesOf(ids: readonly string[], edges: ReadonlyMap<string, ReadonlySet<string>>): string[][] {
+  const needs = new Map([...edges].map(([id, to]) => [id, [...to].sort(byString)]));
   const index = new Map<string, Graph.NodeIndex>();
   const graph = Graph.directed<string, null>((m) => {
-    for (const e of elements) if (!index.has(e.id)) index.set(e.id, Graph.addNode(m, e.id));
+    for (const id of ids) if (!index.has(id)) index.set(id, Graph.addNode(m, id));
     for (const [from, tos] of needs) for (const to of tos) Graph.addEdge(m, index.get(from)!, index.get(to)!, null);
   });
+  if (Graph.isAcyclic(graph)) return [];
   const idAt = new Map([...index].map(([id, i]) => [i, id]));
   const out: string[][] = [];
   for (const component of Graph.stronglyConnectedComponents(graph)) {

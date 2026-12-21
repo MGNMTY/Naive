@@ -25,7 +25,7 @@ export const program = process(e1_3_2, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "record-state", type: "strategy/bets", state: "registered" }, { kind: "request" }],
+  triggers: [{ kind: "record-state", type: Bet, state: "registered" }, { kind: "request" }],
   requires: { meetings: [E1_1_1], records: [PreRegistration] },
   writes: [DecisionRecord, Bet, Goal],
 });

@@ -12,6 +12,11 @@ import type { Program, ProgramTrigger } from "./program.ts";
 /** One activity of a program, as the readers name it: its id, its title and its tasks' ids. */
 export type ActivityFact = { readonly id: string; readonly title: string; readonly tasks: readonly string[] };
 
+/** A trigger as the readers name it: a record state's type as the place its records are read from (`strategy/bets`). */
+export type TriggerFact =
+  | Exclude<ProgramTrigger, { readonly kind: "record-state" }>
+  | { readonly kind: "record-state"; readonly type: string; readonly state: string; readonly during?: "campaign" | "sprint" };
+
 /** One program as the engine reads it. `key` is `<function>/<process>`, the name due, the run log and phases use. */
 export type ProgramFact = {
   readonly key: string;
@@ -19,7 +24,7 @@ export type ProgramFact = {
   readonly process: string;
   /** The element's APQC name. */
   readonly title: string;
-  readonly triggers: readonly ProgramTrigger[];
+  readonly triggers: readonly TriggerFact[];
   /** What must exist first: `meetings` as program keys, worked out from the element handles the program names. */
   readonly requires: { readonly meetings?: readonly string[]; readonly records?: readonly string[] };
   readonly activities: readonly ActivityFact[];
@@ -57,6 +62,9 @@ const writesOf = (p: Program, names: Names): string[] => [...new Set([
   ...(p.writes ?? []).map(names.routeOf),
 ])].toSorted();
 
+/** One trigger as the readers name it: a record state's handle becomes the place its records are read from. Pure. */
+const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind === "record-state" ? { ...t, type: names.placeOf(t.type) } : t;
+
 /**
  * One program's facts, given the function it belongs to and how handles are named (the caller knows both, so nothing
  * here imports the runner or reads the route table). A program that names no trigger starts on request. Pure.
@@ -66,7 +74,7 @@ export const factOf = (p: Program, fn: string, names: Names): ProgramFact => ({
   function: fn,
   process: p.id,
   title: p.title ?? p.id,
-  triggers: p.triggers?.length ? p.triggers : [{ kind: "request" }],
+  triggers: p.triggers?.length ? p.triggers.map((t) => triggerFactOf(t, names)) : [{ kind: "request" }],
   requires: p.requires ? { ...(p.requires.meetings ? { meetings: p.requires.meetings.map(names.keyOf) } : {}), ...(p.requires.records ? { records: p.requires.records.map(names.placeOf) } : {}) } : {},
   activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),
   writes: writesOf(p, names),
