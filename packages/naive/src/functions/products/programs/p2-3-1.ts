@@ -3,6 +3,10 @@
 
 import { e2_3_1 } from "../pcf/p2-3-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E2_1_1 } from "../pcf/handles.ts";
+import { Bug } from "../../../records/types/bug.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e2_3_1, {
   title: "Design and prototype products and services",
@@ -102,6 +106,6 @@ export const program = process(e2_3_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["products/2.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]", "product/bugs/[id]"],
+  requires: { meetings: [E2_1_1] },
+  writes: [DecisionRecord, Handoff, Bug],
 });

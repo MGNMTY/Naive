@@ -5,6 +5,10 @@ import { e5_1_2 } from "../pcf/p5-1-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/service-delivery.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E5_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { ServiceOffer } from "../../../records/types/service-offer.record.ts";
 
 export const program = process(e5_1_2, {
   title: "Develop service delivery strategies",
@@ -54,6 +58,6 @@ export const program = process(e5_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["service-delivery/5.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]", "service-delivery/offers/[id]"],
+  requires: { meetings: [E5_1_1] },
+  writes: [DecisionRecord, Handoff, ServiceOffer],
 });

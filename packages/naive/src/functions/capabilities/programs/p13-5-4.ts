@@ -3,6 +3,10 @@
 
 import { e13_5_4 } from "../pcf/p13-5-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E13_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Process } from "../../../records/types/process.record.ts";
 
 export const program = process(e13_5_4, {
   title: "Evolve and sustain KM capabilities",
@@ -27,6 +31,6 @@ export const program = process(e13_5_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["capabilities/13.1.1"] },
-  writes: ["capabilities/processes/[id]", "decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E13_1_1] },
+  writes: [Process, DecisionRecord, Handoff],
 });

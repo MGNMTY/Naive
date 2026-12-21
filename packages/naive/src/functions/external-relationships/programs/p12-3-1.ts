@@ -3,11 +3,15 @@
 
 import { e12_3_1 } from "../pcf/p12-3-1.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E12_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { StakeholderUpdate } from "../../../records/types/stakeholder-update.record.ts";
 
 export const program = process(e12_3_1, {
   title: "Report financial results",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["external-relationships/12.1.1"] },
-  writes: ["decisions/*", "investor-relations/updates/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E12_1_1] },
+  writes: [DecisionRecord, StakeholderUpdate, Handoff],
 });

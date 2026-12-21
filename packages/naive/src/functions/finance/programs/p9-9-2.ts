@@ -5,6 +5,9 @@ import { e9_9_2 } from "../pcf/p9-9-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/finance.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { Budget } from "../../../records/types/budget.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e9_9_2, {
   title: "Process taxes",
@@ -55,6 +58,6 @@ export const program = process(e9_9_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*", "finance/budget/[id]"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord, Budget],
 });

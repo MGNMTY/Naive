@@ -3,6 +3,8 @@
 
 import { e8_1_1 } from "../pcf/p8-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { Connection } from "../../../records/types/connection.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e8_1_1, {
   title: "Understand IT customer needs",
@@ -23,5 +25,5 @@ export const program = process(e8_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: ["decisions/*", "it/connections/[id]"],
+  writes: [DecisionRecord, Connection],
 });

@@ -3,6 +3,8 @@
 
 import { e7_5_1 } from "../pcf/p7-5-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E7_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_5_1, {
   title: "Develop and manage reward, recognition, and motivation programs",
@@ -63,6 +65,6 @@ export const program = process(e7_5_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["human-capital/7.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E7_1_1] },
+  writes: [DecisionRecord],
 });

@@ -30,6 +30,7 @@
           },
           "decision_class": { "type": "string" },
           "writer": { "enum": ["function", "person"] },
+          "source_role": { "enum": ["of-record", "mirrored"], "description": "EE-390: whether the box is of record for this type or mirrors it from an outside system; left out while the type does not declare one yet (packages/naive/src/checks/source-roles.json)" },
           "need_now": {
             "type": "object",
             "required": ["discovery", "validation", "beachhead", "scale", "platform"],

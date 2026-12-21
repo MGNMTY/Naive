@@ -5,6 +5,10 @@ import { e8_7_5 } from "../pcf/p8-7-5.ts";
 import { CODE_STEPS } from "../../../engine/element-code/it.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E8_1_1 } from "../pcf/handles.ts";
+import { Connection } from "../../../records/types/connection.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e8_7_5, {
   title: "Define service support planning",
@@ -73,6 +77,6 @@ export const program = process(e8_7_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["it/8.1.1"] },
-  writes: ["decisions/*", "it/connections/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E8_1_1] },
+  writes: [DecisionRecord, Connection, Handoff],
 });

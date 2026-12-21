@@ -10,5 +10,6 @@ export const DecisionRecord = recordType<Record>()({
   route: null,
   paths: ["instance/**/decisions/*.decision.json"],
   schema: "decision-record.schema.json",
+  sourceRole: "of-record",
 });
 export type DecisionRecord = Record;

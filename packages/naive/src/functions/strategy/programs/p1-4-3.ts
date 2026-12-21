@@ -3,11 +3,14 @@
 
 import { e1_4_3 } from "../pcf/p1-4-3.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E1_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e1_4_3, {
   title: "Establish business model governance",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E1_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

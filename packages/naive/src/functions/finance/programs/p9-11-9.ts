@@ -3,11 +3,14 @@
 
 import { e9_11_9 } from "../pcf/p9-11-9.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { MoneyAccount } from "../../../records/types/money-account.record.ts";
 
 export const program = process(e9_11_9, {
   title: "Handle restitution",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*", "money/[id]"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord, MoneyAccount],
 });

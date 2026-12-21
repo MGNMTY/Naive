@@ -19,7 +19,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `core-view-2-authority`: Core view 2: authority and the threat model (done)
 - `core-view-3-programs`: Core view 3: programs (done)
 - `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (done)
-- `b1-levels`: B1: each element owns its program (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `b1-levels`: B1: each element owns its program (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
 - `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
@@ -28,9 +28,9 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `core-view-6-decisions`: Core view 6: decisions (done)
 - `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (done)
 - `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
-- `level-limits-in-code`: Each level's limits are checks on the element (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
-- `record-of-record-or-mirrored`: Every record type declares of record or mirrored (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
-- `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
+- `level-limits-in-code`: Each level's limits are checks on the element (done)
+- `record-of-record-or-mirrored`: Every record type declares of record or mirrored (done)
+- `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (done)
 
 ### 2. Finish and build the model, function by function: waiting
 
@@ -107,7 +107,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (done)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (done)
 - `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (done)
-- `daedalus-page-gap-table`: A design page fails without its gap table (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
+- `daedalus-page-gap-table`: A design page fails without its gap table (done)
 - `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (done)
 - `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (done)
 - `daedalus-consumer-readiness`: Daedalus consumer readiness: a consumer checks it can take the next release (done)

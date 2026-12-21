@@ -5,6 +5,10 @@ import { e9_7_4 } from "../pcf/p9-7-4.ts";
 import { CODE_STEPS } from "../../../engine/element-code/finance.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { MoneyAccount } from "../../../records/types/money-account.record.ts";
+import { MoneySummary } from "../../../records/types/money-summary.record.ts";
 
 export const program = process(e9_7_4, {
   title: "Manage debt and investment",
@@ -60,8 +64,8 @@ export const program = process(e9_7_4, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
+  requires: { meetings: [E9_1_1] },
   // external-relationships/weekly-raise-review moved here (MAPPING_37), but its raises are external-relationships'
   // records, outside finance's write reach, so they stay with that function's programs and are not carried.
-  writes: ["decisions/*", "money/[id]", "purpose/money/summary"],
+  writes: [DecisionRecord, MoneyAccount, MoneySummary],
 });

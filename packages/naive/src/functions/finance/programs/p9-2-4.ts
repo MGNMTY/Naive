@@ -3,6 +3,8 @@
 
 import { e9_2_4 } from "../pcf/p9-2-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E9_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e9_2_4, {
   title: "Manage and process collections",
@@ -51,6 +53,6 @@ export const program = process(e9_2_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["finance/9.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E9_1_1] },
+  writes: [DecisionRecord],
 });

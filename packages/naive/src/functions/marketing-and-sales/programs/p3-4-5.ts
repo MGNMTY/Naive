@@ -5,12 +5,14 @@ import { e3_4_5 } from "../pcf/p3-4-5.ts";
 import { CODE_STEPS } from "../../../engine/element-code/marketing-and-sales.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e3_4_5, {
   title: "Establish customer management measures",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "marketing-and-sales/3-4-5-establish-customer-management-measures", "list-what-the-records-can-count", "body")],
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E3_1_1] },
+  writes: [DecisionRecord],
 });

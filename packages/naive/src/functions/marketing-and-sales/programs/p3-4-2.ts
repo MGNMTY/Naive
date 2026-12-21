@@ -3,6 +3,9 @@
 
 import { e3_4_2 } from "../pcf/p3-4-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Opportunity } from "../../../records/types/opportunity.record.ts";
 
 export const program = process(e3_4_2, {
   title: "Develop sales partner/alliance relationships",
@@ -81,6 +84,6 @@ export const program = process(e3_4_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["decisions/*", "sales/opportunities/[id]"],
+  requires: { meetings: [E3_1_1] },
+  writes: [DecisionRecord, Opportunity],
 });

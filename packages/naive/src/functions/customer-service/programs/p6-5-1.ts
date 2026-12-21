@@ -3,6 +3,10 @@
 
 import { e6_5_1 } from "../pcf/p6-5-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E6_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { SupportCase } from "../../../records/types/support-case.record.ts";
 
 export const program = process(e6_5_1, {
   title: "Measure customer satisfaction with customer problems, requests, and inquiries handling",
@@ -27,6 +31,6 @@ export const program = process(e6_5_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: ["customer-service/6.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]", "support/cases/[id]"],
+  requires: { meetings: [E6_1_1] },
+  writes: [DecisionRecord, Handoff, SupportCase],
 });

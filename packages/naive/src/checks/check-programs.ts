@@ -5,6 +5,7 @@
 // of the programs do not grow past that file's baseline, which only shrinks. Where a process's inputs and outputs are
 // settled, the program and the element must agree both ways (`contractProblems`): what a task reads or writes is among
 // the element's inputs and outputs, and a program with no hole left writes every stored output and reads every input.
+// Every step a task expands to keeps the levels view's operation-to-engine table (B1, functions/metamodel/level-limits.ts).
 //
 //   node packages/naive/src/checks/check-programs.ts         check
 //   node packages/naive/src/checks/check-programs.ts --fix   lower the baseline to today's counts, never raise it
@@ -18,6 +19,7 @@ import { runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import type { CodeStep } from "../engine/element-code/types.ts";
 import { holesOf, type Program } from "../engine/program/program.ts";
+import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/checks/programs.json";
@@ -153,14 +155,14 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   }
   const { routes } = yield* load("routes", () => import("../records/routes/routes.ts"));
   const table: readonly RouteRow[] = routes();
-  const problems = programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, (place) => typeOfPlace(table, place));
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, (place) => typeOfPlace(table, place)), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });
   }
   const holes = Object.values(holeCounts(allPrograms)).reduce((a, b) => a + b, 0);
   const attached = ALL_CODE_STEPS.length - baseline.waiting.length;
-  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
+  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process, every step's engine allowed for its operation; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

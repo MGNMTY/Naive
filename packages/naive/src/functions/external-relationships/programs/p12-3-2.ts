@@ -5,12 +5,16 @@ import { e12_3_2 } from "../pcf/p12-3-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/external-relationships.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E12_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { StakeholderUpdate } from "../../../records/types/stakeholder-update.record.ts";
 
 export const program = process(e12_3_2, {
   title: "Report audit findings",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "external-relationships/12-3-2-report-audit-findings", "draft-the-report", "test")],
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["external-relationships/12.1.1"] },
-  writes: ["decisions/*", "investor-relations/updates/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E12_1_1] },
+  writes: [DecisionRecord, StakeholderUpdate, Handoff],
 });

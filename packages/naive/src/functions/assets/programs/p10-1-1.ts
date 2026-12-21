@@ -3,6 +3,9 @@
 
 import { e10_1_1 } from "../pcf/p10-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
+import { Lease } from "../../../records/types/lease.record.ts";
 
 export const program = process(e10_1_1, {
   title: "Develop property strategy and long term vision",
@@ -29,5 +32,5 @@ export const program = process(e10_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: ["assets/leases/[id]", "assets/register/[id]", "decisions/*"],
+  writes: [Lease, FixedAsset, DecisionRecord],
 });

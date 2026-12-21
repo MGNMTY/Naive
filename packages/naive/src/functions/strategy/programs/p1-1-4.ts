@@ -3,6 +3,10 @@
 
 import { e1_1_4 } from "../pcf/p1-1-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E1_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { PreRegistration } from "../../../records/types/pre-registration.record.ts";
 
 export const program = process(e1_1_4, {
   title: "Establish strategic vision",
@@ -27,6 +31,6 @@ export const program = process(e1_1_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/pre-registration"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E1_1_1], records: [PreRegistration] },
+  writes: [DecisionRecord, Handoff],
 });

@@ -32,6 +32,8 @@
 import type { CodeBody, Test } from "../workflow-module.ts";
 import type { CodeStep } from "../element-code/types.ts";
 import { Refused } from "../../core/effect/errors.ts";
+import type { ElementId } from "../../core/element-id.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
 
 /** One record as a program reads it: its id and its value. */
 export type Rec = { readonly id: string; readonly value: Readonly<Record<string, unknown>> };
@@ -327,15 +329,16 @@ export type ProgramDef = {
   readonly triggers?: readonly ProgramTrigger[];
   /**
    * What must exist before the program may run (EE-217's prerequisites, moved from the workflow file into the
-   * program, B15 section 9): `meetings`, program keys (`<function>/<process>`) a meeting must have walked with its
-   * goal reached, and `records`, record refs that must be live.
+   * program, B15 section 9): `meetings`, the processes whose program a meeting must have walked with its goal
+   * reached, and `records`, record refs that must be live.
    */
   readonly requires?: ProgramRequires;
   /**
-   * Record routes the process writes that no task of it writes yet, carried from the workflow it replaced until its
-   * tasks are written (row B6), so the prerequisites lock still knows who writes a route.
+   * The record types the process writes that no task of it writes yet, carried from the workflow it replaced until
+   * its tasks are written (row B6), so the prerequisites lock still knows who writes a route. Each is the imported
+   * record type module's handle, never a route written out (EE-483); the facts work out the route.
    */
-  readonly writes?: readonly string[];
+  readonly writes?: readonly RecordHandle[];
   /** The record types the process reads, each required or optional (run lifecycle, seam 4). */
   readonly inputs?: readonly ProgramInput[];
   /** The most model calls one run may make (run lifecycle, seam 7). Unset is no limit yet. */
@@ -354,7 +357,8 @@ export type ProgramTrigger =
  */
 export type Every = "once" | "daily" | "weekly" | "monthly" | "quarterly";
 /** The program's prerequisites (EE-217): program keys a meeting walked, and record refs that are live. */
-export type ProgramRequires = { readonly meetings?: readonly string[]; readonly records?: readonly string[] };
+/** `meetings` names each program by the handle of its process element and `records` each record type by its module's handle, never by a key or a route written out (EE-483). */
+export type ProgramRequires = { readonly meetings?: readonly ElementId[]; readonly records?: readonly RecordHandle[] };
 /** One input of a process: a missing required input keeps its activities shut, a missing optional one lowers the grade. */
 export type ProgramInput = { readonly type: string; readonly required: boolean };
 /**

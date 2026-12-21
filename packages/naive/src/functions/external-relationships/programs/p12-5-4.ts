@@ -3,11 +3,14 @@
 
 import { e12_5_4 } from "../pcf/p12-5-4.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E12_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e12_5_4, {
   title: "Create press releases",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["external-relationships/12.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E12_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

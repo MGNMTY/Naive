@@ -4,7 +4,9 @@
   "phase": 1,
   "title": "Each level's limits are checks on the element",
   "after": [],
-  "builds": [],
+  "builds": [
+    "level-limits"
+  ],
   "scope": "The levels view states what each level is and may do: a process group is the lowest level that owns records, an activity performs nothing itself, a step is one act on one node by one engine, and each step operation has its allowed engines (compute and compile are code only, decide is person only). The element type enforces five level rules; the owns-records, performs-nothing and operation-to-engine rules are not found in the element code. Encode each as a rule on the element with a test, and print the limits of an element's level from the same table.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
 }

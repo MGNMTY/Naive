@@ -3,6 +3,10 @@
 
 import { e13_1_1 } from "../pcf/p13-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Postmortem } from "../../../records/types/postmortem.record.ts";
+import { Process } from "../../../records/types/process.record.ts";
 
 export const program = process(e13_1_1, {
   title: "Establish and maintain process management governance",
@@ -35,5 +39,5 @@ export const program = process(e13_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: ["capabilities/postmortems/[id]", "capabilities/processes/[id]", "decisions/*", "operations/handoff/[id]"],
+  writes: [Postmortem, Process, DecisionRecord, Handoff],
 });

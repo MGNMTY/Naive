@@ -1,0 +1,28 @@
+[
+  {
+    "id": "source-roles-hold",
+    "check": "daedalus:source-roles",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every shipped record type declares a role or is on the list.",
+    "expect": "pass"
+  },
+  {
+    "id": "source-roles-unlisted-type",
+    "check": "daedalus:source-roles",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The competitor type leaves the list without declaring a role, which is what a new record type with no role looks like.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/source-roles.json",
+        "from": "      \"competitor\",\n",
+        "to": ""
+      }
+    ],
+    "expect": "fail",
+    "says": "competitor declares no source_role and is not in"
+  }
+]

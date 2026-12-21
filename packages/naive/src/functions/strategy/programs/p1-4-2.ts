@@ -3,6 +3,9 @@
 
 import { e1_4_2 } from "../pcf/p1-4-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E1_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { ValidationProblem } from "../../../records/types/validation-problem.record.ts";
 
 export const program = process(e1_4_2, {
   title: "Maintain business models",
@@ -33,6 +36,6 @@ export const program = process(e1_4_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/problem"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E1_1_1], records: [ValidationProblem] },
+  writes: [DecisionRecord],
 });
