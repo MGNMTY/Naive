@@ -114,7 +114,7 @@ sequenceDiagram
 
 When the gate lands, the pull requests then open carry no lines. Their numbers go on a list that may only shrink, and a listed pull request is not asked for lines of its own. Every other pull request still answers a listed one. A number leaves the list when its pull request merges or closes.
 
-## 2. The gap table on every page
+## 2. The twelve questions on every page
 
 ### 2.1 The defect it closes
 
@@ -122,7 +122,7 @@ When the gate lands, the pull requests then open carry no lines. Their numbers g
 
 ### 2.2 The rule
 
-Every page under a view (a Markdown file beside the README) is a subject of the check, named by its view and file. A page meets the rule in one of two ways.
+Every page under a view (a Markdown file beside the README) is a subject of the check, named by its view and file. A kind's table stays in the view's README, where the check reads it today, and a heading on a page that names a kind is not the page's table. A page meets the rule in one of two ways.
 
 1. It has its own table, in the shape the check already holds views to: a heading that holds "Gap table", the three columns, rows 1 to 12, and each row answered with a link, not applicable with a reason, or open with an owner in the not-built ledger.
 2. It carries one line that says the view's table covers it, with a link to that table.
@@ -133,7 +133,7 @@ A page whose covering line points at a view with no table is not covered.
 
 ### 2.3 Today's pages
 
-The 45 pages without a readable table go on the same list of missing subjects the check already keeps for views and kinds, which may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
+The 45 pages without a readable table go on a list of their own beside the one the check keeps for views and kinds, and it may only shrink. A new page is not on the list, so it meets the rule in the pull request that adds it. This page has its table in part 4.
 
 ## 3. Conditions
 
