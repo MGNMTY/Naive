@@ -1,5 +1,5 @@
-// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { open, type Element } from "./element.ts";
 import { elements as strategy } from "../strategy/pcf/index.ts";
 import { elements as products } from "../products/pcf/index.ts";
@@ -16,7 +16,7 @@ import { elements as external_relationships } from "../external-relationships/pc
 import { elements as capabilities } from "../capabilities/pcf/index.ts";
 
 /** Level 0: the business itself, the root every function sits under. */
-export const business: Element = open({ id: "0", level: 0, parent: null, apqc: null });
+export const business: Element = open({ id: "0", level: 0, parent: null, pcf_id: null });
 
 /** Every element of levels 0 to 5, the business first, then the 13 functions in APQC's order. */
 export const pcfElements: readonly Element[] = [

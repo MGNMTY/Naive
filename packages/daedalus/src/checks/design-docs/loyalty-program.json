@@ -1,0 +1,6 @@
+{
+  "subject": "loyalty-program",
+  "gates": {
+    "contract-2": 3
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "a764d5c33580a020",
+  "owner": "F-master",
+  "text": "3. **`rule-registry-coverage`.** `coverage()` reads the registry in place of the check-file glob, and the corpus baseline becomes the registry's own debt list. Frozen test: a rule outside the old glob is counted, and an uncovered rule fails unless listed. Not built."
+}

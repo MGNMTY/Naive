@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/README.md",
+  "anchor": "ff7a51571d3c1d70",
+  "owner": "F-master",
+  "text": "**Every condition names its test**, agreed by Torian on 2026-12-21 at 05:43Z (cmsg_01TRojivaFzywKqAKrsycdv81AZBcAuF6gTMWPpRH2YcLi), is designed in [every condition names its test](architecture-standard/conditions.md): each view holds a conditions table whose rows bind each if-then sentence to a code predicate, a model invariant or a person's act. Its check, `check-conditions`, is not built."
+}

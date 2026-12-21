@@ -30,7 +30,7 @@ import Naive.Graph.Machine
   `machine.ts` from every state the fold passes, including the states between two lines; and a checkpoint
   written from a cached read takes the earlier of what each half of the fold declined. Nor is the order in
   which a timer and a line at the same moment are stepped proved to agree between a cached read and a full
-  one. `docs/master/models/graph-propagation/Cache.tla` checks the whole of it in TLC over every interleaving
+  one. `docs/master/A1-the-box-and-its-zones/models/graph-propagation/Cache.tla` checks the whole of it in TLC over every interleaving
   of writes, syncs, rebuilds and ticks, at every clock a read may name; `NoHead.cfg`, `NoMachine.cfg` and
   `NoClock.cfg` each give the bug path that dropping one key costs, and those three paths are regression tests
   in `packages/naive/src/platform/graph/checkpoints-test.ts`.

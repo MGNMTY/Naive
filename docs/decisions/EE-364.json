@@ -1,0 +1,22 @@
+{
+  "id": "EE-364",
+  "date": "2026-12-17",
+  "decision": "Every lifecycle and loop in the master design is modeled in TLA+ and checked with TLC from the tla2tools jar that scripts/tla.ts pins (1.7.4), with a design config that holds and a bug config that breaks for each guard; the bug path is the runtime view's failure scenario. Slot: lifecycle models (aspect behavior, ArchiMate layer technology) in the product profile; the stack register row tla+ cites it once the register is generated from the profiles (not built).",
+  "why": "The project rule that every spec model-checks each lifecycle with pstack's statechart skill (TLA+ or Lean, TLC bug path), in force since 2026-12-06, and EE-354, which makes the architecture a stateful graph checked the same way. Backfilled, not re-decided: Torian asked on 2026-12-17 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh) that every vendor we already rely on with no EE record get one before the aspects registry is written, because a reference profile is compiled from decisions.",
+  "status": "in-force",
+  "related": [
+    "EE-354"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/tla.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-design-docs.ts"
+  }
+}

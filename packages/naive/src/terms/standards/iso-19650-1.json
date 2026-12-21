@@ -1,0 +1,18 @@
+{
+  "id": "iso-19650-1",
+  "name": "Organization and digitization of information about buildings and civil engineering works, Part 1: Concepts and principles",
+  "issuer": "ISO/TC 59/SC 13",
+  "identifier": "ISO 19650-1:2018",
+  "version": "2018",
+  "url": "https://www.iso.org/standard/68078.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The common data environment: one place where a built asset's information is held, with states for work in progress, shared, published and archived. A parallel to the box for buildings.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17 from the box definition discussion. No view on main cites it yet. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "dbb792dacf310baa",
+  "owner": "F-master",
+  "text": "| Function | A **verdict** per check (`pass`, `fail` with each finding, or `cannot-run`), a **plan** of every module short of built, a **graph answer** for the nodes a query names, a **contract** as an OpenAPI document and as a tool list, and a **coverage report** of the corpus gaps | A checkout and a commit id; the module manifests and the three check lists; the corpus and its baseline; the build records a deletions check reads | the capability table and the kit service, both not built |"
+}

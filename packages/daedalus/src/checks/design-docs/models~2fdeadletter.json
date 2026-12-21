@@ -1,0 +1,6 @@
+{
+  "subject": "models/deadletter",
+  "gates": {
+    "model-pins": 1
+  }
+}

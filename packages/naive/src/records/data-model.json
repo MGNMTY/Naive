@@ -429,7 +429,7 @@
           "checked_by": "packages/naive/src/records/validate.ts"
         }
       ],
-      "note": "The end the venture exists to reach: statement, end state, measures, owner outcome, exit criteria per phase (EE-023). Since strategy 0.5.0 a framework for thinking (frameworks/telos): the telos-to-goals migration splits it into canonical goals and exit criteria and archives it; the route still reads, rendered from them",
+      "note": "The end the venture exists to reach: statement, end state, measures, owner outcome, exit criteria per phase (EE-023). Since strategy 0.5.0 a framework for thinking (packages/naive/frameworks/telos): the telos-to-goals migration splits it into canonical goals and exit criteria and archives it; the route still reads, rendered from them",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -805,7 +805,7 @@
       "level": "method",
       "schema": "packages/naive/src/records/framework.schema.json",
       "paths": [
-        "frameworks/*/framework.json"
+        "packages/naive/frameworks/*/framework.json"
       ],
       "note": "A framework for thinking (telos, ambition tiers, OKRs): vocabulary, frames, a template and maps_to into canonical records; it never changes the schema (packages/naive/src/engine/check-frameworks.ts)"
     },
@@ -904,7 +904,7 @@
         {
           "field": "icp",
           "to": "icp",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         },
         {
           "field": "problems.problem",
@@ -914,12 +914,12 @@
         {
           "field": "transcript.source",
           "to": "raw-source",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         },
         {
           "field": "follow_up.evidence",
           "to": "evidence",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         }
       ],
       "note": "One problem interview in the validation study: an anonymised person, consent, the transcript's raw source, bottlenecks, current solutions, the chosen problem, a prediction with Naive and without, and the follow-up that checks it. Names stay in _private."
@@ -935,14 +935,7 @@
         "instance/**/validation/feedback/*.json",
         "packages/naive/src/records/examples/**/validation/feedback/*.json"
       ],
-      "refs": [
-        {
-          "field": "capability",
-          "to": "beta-capabilities",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
-        }
-      ],
-      "note": "A beta tester's answers at one checkpoint, with where the feedback was routed and how (Jev or the fallback). The beta gate unlocks the next capability once it exists (packages/naive/src/interfaces/beta-gate.ts)."
+      "note": "A tester's answers at one checkpoint, with where the feedback was routed and how (Jev or the fallback, packages/naive/src/engine/feedback-route.ts)."
     },
     {
       "id": "validation-solution",
@@ -1222,17 +1215,6 @@
       "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
     },
     {
-      "id": "nextjs-status",
-      "layer": "knowledge",
-      "function": null,
-      "level": "method",
-      "schema": "packages/naive/src/records/nextjs-status.schema.json",
-      "paths": [
-        "docs/reference/naive-nextjs-status.json"
-      ],
-      "note": "Whether each concept of the Next.js translation ledger is built, with evidence and the docs page that explains it; checked by packages/naive/src/checks/check-nextjs-status.ts, which writes the What's built page"
-    },
-    {
       "id": "design-document",
       "layer": "knowledge",
       "function": null,
@@ -1377,7 +1359,7 @@
           "checked_by": "packages/naive/src/checks/check-pcf.ts"
         }
       ],
-      "note": "APQC's Process Classification Framework 8.0, cross-industry, levels 1 to 5 (EE-165): each element's hierarchy id, name verbatim from APQC and element id, with the attribution APQC's licence requires. Written by scripts/import-pcf.ts"
+      "note": "APQC's Process Classification Framework 8.0, cross-industry, levels 1 to 5 (EE-165): each element's hierarchy id, name verbatim from APQC and element id, with the attribution APQC's licence requires. Written by packages/naive/importers/import-pcf.ts"
     },
     {
       "id": "onet",
@@ -1396,7 +1378,7 @@
           "checked_by": "packages/naive/src/checks/check-roles.ts"
         }
       ],
-      "note": "A compact O*NET reference (EE-232): one release's occupations by code and title, its detailed work activities and each occupation's activity links, with the attribution O*NET's CC BY 4.0 licence asks for. Written by scripts/import-onet.ts; check-roles.ts --complete reads it to suggest occupations for a PCF element no role answers for"
+      "note": "A compact O*NET reference (EE-232): one release's occupations by code and title, its detailed work activities and each occupation's activity links, with the attribution O*NET's CC BY 4.0 licence asks for. Written by packages/naive/importers/import-onet.ts; check-roles.ts --complete reads it to suggest occupations for a PCF element no role answers for"
     },
     {
       "id": "naics",
@@ -1415,7 +1397,7 @@
           "checked_by": "packages/naive/src/checks/check-naics.ts"
         }
       ],
-      "note": "NAICS 2022 as the US Census Bureau publishes it, levels 2 to 6 (EE-278): each code and its title verbatim from Census, with the three ranged sectors (31-33, 44-45, 48-49) as one code each. Written by scripts/import-naics.ts from the Census file as published and checked by check-naics.ts"
+      "note": "NAICS 2022 as the US Census Bureau publishes it, levels 2 to 6 (EE-278): each code and its title verbatim from Census, with the three ranged sectors (31-33, 44-45, 48-49) as one code each. Written by packages/naive/importers/import-naics.ts from the Census file as published and checked by check-naics.ts"
     },
     {
       "id": "spdx-licenses",
@@ -1434,7 +1416,7 @@
           "checked_by": "packages/naive/src/checks/check-authorship.ts"
         }
       ],
-      "note": "The identifiers of one SPDX License List release (EE-264): the license identifiers, the deprecated ones and the license exception identifiers, and no license text. Written by scripts/import-spdx.ts; packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it"
+      "note": "The identifiers of one SPDX License List release (EE-264): the license identifiers, the deprecated ones and the license exception identifiers, and no license text. Written by packages/naive/importers/import-spdx.ts; packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it"
     },
     {
       "id": "pcf-roles",
@@ -1908,7 +1890,7 @@
       "paths": [
         "packages/naive/src/functions/*/record-types.json"
       ],
-      "note": "The record types one function module owns as data (F-record-types); scripts/record-catalog.ts generates each type's schema, data-model entry, route, need-now priors, package entry and generator from it",
+      "note": "The record types one function module owns as data (F-record-types); packages/naive/importers/record-catalog.ts generates each type's schema, data-model entry, route, need-now priors, package entry and generator from it",
       "generator": "packages/naive/src/engine/generators/record-type-catalog.ts"
     },
     {
@@ -2359,7 +2341,7 @@
       "schema": "packages/naive/src/records/role.schema.json",
       "paths": [
         "packages/naive/src/roles/*/role.json",
-        "agents/*/role.json"
+        "company/agents/*/role.json"
       ],
       "refs": [
         {
@@ -2388,7 +2370,7 @@
           "checked_by": "packages/naive/src/checks/check-roles.ts"
         }
       ],
-      "note": "One role module in the role library (EE-229), its instructions rendered from it (EE-346): a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
+      "note": "One role module in the role library (EE-229), its instructions rendered from it (EE-346): a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at company/agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
     },
     {
       "id": "pillar",
@@ -4183,7 +4165,7 @@
         {
           "field": "fixed_in",
           "to": "(release)",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         },
         {
           "field": "capability",
@@ -4204,7 +4186,7 @@
       "paths": [
         "instance/**/.naive/telemetry.jsonl"
       ],
-      "note": "Opt-in usage events shared by the plugin beta and Mentura: which capability ran, when, how long, how it ended; no record contents, no _private paths, the venture id hashed with a per-venture salt (packages/naive/src/engine/telemetry.ts). Not routed: the router never routes .naive/, so events stay off MCP and the API."
+      "note": "Opt-in usage events shared by the plugin and Mentura: which capability ran, when, how long, how it ended; no record contents, no _private paths, the venture id hashed with a per-venture salt (packages/naive/src/engine/telemetry.ts). Not routed: the router never routes .naive/, so events stay off MCP and the API."
     },
     {
       "id": "lint-finding",
@@ -4254,17 +4236,6 @@
         }
       ],
       "note": "The questions one judge site asks, beside the code that asks them or named by workflow steps (EE-253): the site, its detector, the line in force with a reason when it is not Typesafe's default, whether the state may leave the machine and what is kept out of it, the placeholders the code fills, and the questions in the judge protocol (judge-question.schema.json). Loaded by packages/naive/src/core/judge-questions.ts and checked by packages/naive/src/checks/check-judges.ts"
-    },
-    {
-      "id": "beta-capabilities",
-      "layer": "interface",
-      "function": null,
-      "level": "method",
-      "schema": "packages/naive/src/records/beta-capabilities.schema.json",
-      "paths": [
-        "beta/capabilities.json"
-      ],
-      "note": "The plugin beta's capabilities in unlock order, each with its checkpoint feedback form (packages/naive/src/interfaces/beta-gate.ts)."
     },
     {
       "id": "decision-roadmap",
@@ -7671,31 +7642,35 @@
     },
     {
       "path": "docs/master/builds/*.json",
-      "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+      "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. packages/daedalus/scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+    },
+    {
+      "path": "docs/master/daedalus/builds/*.json",
+      "reason": "A build record of this repository whose realizes names only the build method's views (EE-361), so it sits beside the Daedalus part of the master design. The same record type as docs/master/builds/*.json; packages/daedalus/src/builds.ts holds the two folders"
     },
     {
       "path": "docs/master/*/kinds/*.json",
-      "reason": "A node kind's build contract (EE-348, D11). packages/naive/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
+      "reason": "A node kind's build contract (EE-348, D11). packages/daedalus/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
+    },
+    {
+      "path": "docs/master/*/interface.json",
+      "reason": "A view's required face: its uses edges, the prose rules it relies on off the graph, and the requests filed against it (EE-379). packages/daedalus/src/checks/check-view-interfaces.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
     },
     {
       "path": "docs/master/five-step/*.json",
-      "reason": "A five-step entry of this repository (EE-339, D11). scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+      "reason": "A five-step entry of this repository (EE-339, D11). packages/daedalus/scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
       "path": "docs/master/no-spec-builds.json",
-      "reason": "The builds of this repository that predate build specs (D11 gates 4 to 6), a list scripts/preflight.ts reads from main that may only shrink. A file of this repository, not a venture's record"
+      "reason": "The builds of this repository that predate build specs (D11 gates 4 to 6), a list packages/daedalus/scripts/preflight.ts reads from main that may only shrink. A file of this repository, not a venture's record"
     },
     {
-      "path": "docs/master/roadmap.json",
-      "reason": "The roadmap of Naive's own repository (D12): phases and items that scripts/roadmap-state.ts decodes with its Effect Schema and derives roadmap-item states from. A file of this repository, not a venture's record"
+      "path": "docs/master/roadmap/plan.json",
+      "reason": "The roadmap plan of Naive's own repository (D12, EE-360): the phases and the agreement behind the set of items, decoded by packages/daedalus/scripts/roadmap-state.ts with its Effect Schema. A file of this repository, not a venture's record"
     },
     {
-      "path": "docs/master/C1-the-venture-and-the-13-functions/*.json",
-      "reason": "The level 0 derivation table of master design view C1 (venture.json): design data of Naive's own repository that the view's README explains, not a venture's record"
-    },
-    {
-      "path": "docs/master/C2-1-strategy-apqc-1-0/*.json",
-      "reason": "The Strategy derivation table of master design view C2.1 (strategy.json) and its check result (check-result.json): design data of Naive's own repository, not a venture's record"
+      "path": "docs/master/roadmap/items/*.json",
+      "reason": "One roadmap item of Naive's own repository (D12, EE-360): what it comes after and what shows it is finished, decoded by packages/daedalus/scripts/roadmap-state.ts with its Effect Schema; its state is derived, never stored. A file of this repository, not a venture's record"
     },
     {
       "path": "docs/decisions/log.json",
@@ -7731,7 +7706,7 @@
     },
     {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
-      "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by scripts/generate-pcf-elements.ts (EE-337); evidence, not a record"
+      "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by packages/naive/importers/generate-pcf-elements.ts (EE-337); evidence, not a record"
     },
     {
       "path": "packages/naive/src/functions/metamodel/holes.json",
@@ -7739,62 +7714,102 @@
     },
     {
       "path": "packages/naive/src/functions/pcf-definitions/definitions.json",
-      "reason": "APQC's PCF 8.0 definitions verbatim under each hierarchy id, taken from the PDFs beside it, read by scripts/generate-pcf-elements.ts and packages/naive/src/checks/check-pcf-elements.ts (EE-337); reference text, not a record"
+      "reason": "APQC's PCF 8.0 definitions verbatim under each hierarchy id, taken from the PDFs beside it, read by packages/naive/importers/generate-pcf-elements.ts and packages/naive/src/checks/check-pcf-elements.ts (EE-337); reference text, not a record"
     },
     {
       "path": "packages/naive/src/functions/pcf-definitions/metrics.json",
       "reason": "APQC's PCF 8.0 key metrics verbatim (metric id, name) under the element APQC lists each with, taken from the PDFs beside it (B17); reference data, not a record"
     },
     {
-      "path": "packages/naive/src/checks/effect-foundation.json",
-      "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/naive/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/effect-foundation.json",
+      "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
     },
     {
       "path": "docs/debt/not-built/*.json",
-      "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/naive/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
+      "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
     {
-      "path": "packages/naive/src/checks/design-docs.json",
-      "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/naive/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
+      "path": "packages/naive/src/records/schema-catalog-baseline.json",
+      "reason": "The findings of checkSchemaCatalog over the real record schemas against main's copies, a list that may only shrink (B1 R5); repository tooling, not a record"
     },
     {
-      "path": "packages/naive/src/checks/view-sections.json",
-      "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/naive/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/contact-details.json",
+      "reason": "The record schemas that could hold a contact detail when the check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-contact-details.ts (EE-412); repository tooling, not a record"
     },
     {
-      "path": "packages/naive/src/checks/gap-table.json",
-      "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/naive/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/decision-enforcers.json",
+      "reason": "The in-force decisions that name no enforcer yet, a list that may only shrink, read by packages/daedalus/src/checks/check-decisions.ts (EE-357); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/checks/design-docs/*.json",
+      "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/daedalus/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/checks/view-links/*.json",
+      "reason": "Per view, the other views its README linked to with no uses edge or request when the view-interface check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-view-interfaces.ts (EE-379); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/checks/view-sections/*.json",
+      "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/checks/view-sections-daedalus.json",
+      "reason": "The EE-406 sections each Daedalus partition view (docs/master/daedalus/<view>/) lacked when the view-sections check first read them on 2026-12-19, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/checks/context-budgets/*.json",
+      "reason": "The files over their context budget (AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB) with their sizes in bytes, a list that may only shrink, read by packages/daedalus/src/checks/check-context-budgets.ts (EE-416); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/checks/gap-table/*.json",
+      "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/string-references.json",
+      "reason": "EE-483: by kind, the places that still name a thing by a string and not an import, read by check-string-references.ts; a ratchet count, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/element-imports.json",
+      "reason": "EE-483: per function, the names of another function's elements that element modules below level 1 import, read by check-element-imports.ts; a ratchet count, not a record"
     },
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
     },
     {
-      "path": "scripts/dependency-rules.json",
-      "reason": "The monorepo's known import cycles, read by scripts/dependency-rules.ts; repository tooling, not a record"
+      "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",
+      "reason": "Remaining non-effect imports from packages/daedalus into packages/naive (EE-479), a list that may only shrink, read by packages/daedalus/scripts/dependency-rules.ts; repository tooling, not a record"
     },
     {
-      "path": "scripts/layers.json",
-      "reason": "The layer of every source file (A record store, B framework, C harnesses, D agents), read by scripts/layer-rules.ts; repository tooling, not a record"
+      "path": "packages/daedalus/scripts/dependency-rules.json",
+      "reason": "The monorepo's known import cycles, read by packages/daedalus/scripts/dependency-rules.ts; repository tooling, not a record"
     },
     {
-      "path": "scripts/layer-rules.json",
-      "reason": "The wrong-way imports between layers that the layer check accepts, a list that may only shrink, read by scripts/layer-rules.ts; repository tooling, not a record"
+      "path": "packages/daedalus/scripts/layers.json",
+      "reason": "The layer of every source file (A record store, B framework, C harnesses, D agents), read by packages/daedalus/scripts/layer-rules.ts; repository tooling, not a record"
     },
     {
-      "path": "scripts/registries.json",
-      "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by scripts/check-registries.ts and scripts/quick-check.ts; repository tooling, not a record"
+      "path": "packages/daedalus/scripts/layer-rules.json",
+      "reason": "The wrong-way imports between layers that the layer check accepts, a list that may only shrink, read by packages/daedalus/scripts/layer-rules.ts; repository tooling, not a record"
     },
     {
-      "path": "scripts/stack-layers.json",
-      "reason": "The stack layer of every source file (business, model, harness, runtime, knowledge, tools), read by scripts/stack-rules.ts; repository tooling, not a record"
+      "path": "packages/daedalus/scripts/registries.json",
+      "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by packages/daedalus/scripts/check-registries.ts and packages/daedalus/scripts/quick-check.ts; repository tooling, not a record"
     },
     {
-      "path": "scripts/stack-rules.json",
-      "reason": "The files tagged model, harness or runtime that sit outside packages/naive/src/interfaces/, each with its reason, a list that may only shrink, read by scripts/stack-rules.ts; repository tooling, not a record"
+      "path": "packages/daedalus/scripts/stack-register.json",
+      "reason": "Every language, runtime, library and tool Naive uses, with its version, purpose, view, standard, status and decision (EE-355, C2.8 section 10.2), read by packages/daedalus/scripts/check-stack-register.ts; repository tooling, not a record"
     },
     {
-      "path": "site/package.json",
+      "path": "packages/daedalus/scripts/stack-layers.json",
+      "reason": "The stack layer of every source file (business, model, harness, runtime, knowledge, tools), read by packages/daedalus/scripts/stack-rules.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/scripts/stack-rules.json",
+      "reason": "The files tagged model, harness or runtime that sit outside packages/naive/src/interfaces/, each with its reason, a list that may only shrink, read by packages/daedalus/scripts/stack-rules.ts; repository tooling, not a record"
+    },
+    {
+      "path": "company/site/package.json",
       "reason": "The site's npm manifest (EE-034); not a record"
     },
     {
@@ -7815,18 +7830,18 @@
     },
     {
       "path": "doc-claims.lock.json",
-      "reason": "the hash of the lines each pinned doc claim cites, written and read by packages/naive/src/checks/check-docs-claims.ts (doc-pins.ts); repository tooling, not a record"
+      "reason": "the hash of the lines each pinned doc claim cites, written and read by packages/daedalus/src/checks/check-docs-claims.ts (doc-pins.ts); repository tooling, not a record"
     },
     {
-      "path": "site/tsconfig.json",
+      "path": "company/site/tsconfig.json",
       "reason": "TypeScript config for the Nextra site (EE-088); not a record"
     },
     {
-      "path": "site/brand/tokens.json",
+      "path": "company/site/brand/tokens.json",
       "reason": "W3C design tokens for the site theme (EE-080); not a venture record"
     },
     {
-      "path": "site/content/marketing/meta.json",
+      "path": "company/site/content/marketing/meta.json",
       "reason": "Sidebar order for marketing pages (EE-088); not a record"
     },
     {
@@ -7836,6 +7851,70 @@
     {
       "path": "packages/create-venture/package.json",
       "reason": "The create-venture generator's npm manifest (I-1); not a record"
+    },
+    {
+      "path": "packages/daedalus/package.json",
+      "reason": "The build kit's npm manifest (EE-359); not a record"
+    },
+    {
+      "path": "packages/effect-core/package.json",
+      "reason": "The neutral shared Effect primitives package npm manifest (EE-479); not a record"
+    },
+    {
+      "path": "packages/daedalus/corpus/**",
+      "reason": "The build kit's canary corpus: the check registry, the cases (past pull requests and the models' bug configs) and the coverage baseline that may only shrink, read by packages/daedalus/src/testing/runner.ts (EE-359); repository tooling, not a record"
+    },
+    {
+      "path": "daedalus.manifest.json",
+      "reason": "The canonical repository manifest at the root (EE-471): owner, repo, packages, plugin paths and allowed top-level folders, decoded and compared with package.json, plugin.json and disk by packages/daedalus/src/checks/check-config-manifest.ts; repository tooling, not a record"
+    },
+    {
+      "path": "company/daedalus.json",
+      "reason": "The release of the build kit our CI runs (EE-359), read by .github/workflows/daedalus-health.yml and decoded by packages/daedalus/src/testing/release.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/consumer-readiness/unused.json",
+      "reason": "The capabilities released with no consumer uses edge after N releases, a list that may only shrink, decoded by packages/daedalus/src/consumer-readiness/check.ts (EE-437 to EE-444); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/placement.json",
+      "reason": "The modules that failed the placement check when it was built, a list that may only shrink, read by packages/daedalus/src/placement.ts (EE-354); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/deletions.json",
+      "reason": "The five-step delete lines still to be carried out, a list that may only shrink, decoded by packages/daedalus/src/deletions.ts (D11, EE-361); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/scripts/roadmap-coverage.json",
+      "reason": "What the master roadmap misses, a baseline that may only shrink, decided by packages/daedalus/scripts/roadmap-coverage.ts (EE-418, EE-409); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/scripts/decisions-unsettled.json",
+      "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/terms/standards/views/*.json",
+      "reason": "Per view, the standards of packages/naive/src/terms/standards/ that the view cites, one shard per view so two view specs write different files (standards-view-shards, EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/citations/*.json",
+      "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/standard/coverage.json",
+      "reason": "The elements of a standard index with no home yet, a list that may only shrink, read by packages/daedalus/src/standard/coverage.ts (EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/standard/coverage/*.json",
+      "reason": "One index per standard Daedalus covers: its elements with our own definitions, homes, free sources and whether the text was checked, read by packages/daedalus/src/standard/coverage.ts (EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/root.json",
+      "reason": "The root's fixed list of folders and files outside the three zones, which may only shrink, decoded by packages/daedalus/src/root.ts and read by the placement check and preflight (EE-354, EE-361); repository tooling, not a record"
+    },
+    {
+      "path": "**/module.json",
+      "reason": "A module folder's manifest: the views it realizes and its zone (EE-354). packages/daedalus/src/manifest.ts decodes it with its Effect Schema; a file of this repository's architecture, not a venture's record"
     },
     {
       "path": "package-lock.json",
@@ -7867,15 +7946,15 @@
     },
     {
       "path": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json",
-      "reason": "EE-340: saved model answers for the 1.1.1 program, read by scripts/run-program.ts --fixtures; a fixture, not a record"
+      "reason": "EE-340: saved model answers for the 1.1.1 program, read by packages/naive/importers/run-program.ts --fixtures; a fixture, not a record"
     },
     {
       "path": "packages/naive/src/functions/programs-graph.json",
-      "reason": "EE-340: every program as the element graph reads it, written by scripts/generate-programs.ts and read by packages/naive/src/engine/element-graph.ts; generated data, not a record"
+      "reason": "EE-340: every program as the element graph reads it, written by packages/naive/importers/generate-programs.ts and read by packages/naive/src/engine/element-graph.ts; generated data, not a record"
     },
     {
       "path": "packages/naive/src/functions/programs-facts.json",
-      "reason": "EE-340: every program's key, triggers, prerequisites, activities and writes, and the old workflow keys under the program each became, written by scripts/generate-programs.ts and read by due, the loop, prerequisites, skipped, phase proof and the function agents' briefs (B15 section 9); generated data, not a record"
+      "reason": "EE-340: every program's key, triggers, prerequisites, activities and writes, and the old workflow keys under the program each became, written by packages/naive/importers/generate-programs.ts and read by due, the loop, prerequisites, skipped, phase proof and the function agents' briefs (B15 section 9); generated data, not a record"
     },
     {
       "path": "packages/naive/src/engine/fixtures/effects-workflows.json",
@@ -7922,24 +8001,12 @@
       "reason": "A handoff package whose founder facts fail a term-engine check, read by packages/naive/src/terms/ontology-gate-test.ts; a fixture, not a record"
     },
     {
-      "path": "site/**/*.json",
-      "reason": "The site's own configuration, lockfile, frozen facts and gate lists (site/AGENTS.md); the site is an app in this repository, not records"
+      "path": "company/site/**/*.json",
+      "reason": "The site's own configuration, lockfile, frozen facts and gate lists (company/site/AGENTS.md); the site is an app in this repository, not records"
     },
     {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
-    },
-    {
-      "path": "packages/naive/founder-templates/**/*.json",
-      "reason": "A founder template (EE-198): placeholders, ranges and labelled examples, never a real company's values. Not a venture record"
-    },
-    {
-      "path": "packages/naive/exemplars/**/*.json",
-      "reason": "A public synthetic exemplar (EE-198), generated from public inputs and labelled synthetic. Gold exemplars are not in this repository. Not a venture record"
-    },
-    {
-      "path": "packages/naive/evals/**/*.json",
-      "reason": "An eval file (EE-198): a canary and items, some held out. Not a venture record"
     }
   ],
   "files": [
@@ -8052,11 +8119,6 @@
       "path": "instance/**/.naive/triggers.json",
       "kind": "record",
       "reason": "The trigger cursor and every run's state; not rebuildable, so kept whole"
-    },
-    {
-      "path": "instance/**/.naive/beta.json",
-      "kind": "record",
-      "reason": "The plugin beta's unlock state per tester (packages/naive/src/interfaces/beta-gate.ts)"
     },
     {
       "path": "instance/**/.naive/adapters.json",

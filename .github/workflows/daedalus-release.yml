@@ -1,0 +1,36 @@
+name: daedalus-release
+
+# Cuts a release of the build kit (EE-359): on a push to main whose packages/daedalus/package.json carries a version
+# with no tag yet, it tags that commit daedalus-v<version>. Our CI runs the release company/daedalus.json pins, never
+# the branch under test; upgrading the pin is its own pull request.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daedalus-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag the kit's version when it has no tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version packages/daedalus/package.json)
+          tag="daedalus-v${version}"
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" >/dev/null 2>&1; then
+            echo "${tag} exists"
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${tag}" -f sha="${GITHUB_SHA}" >/dev/null
+            echo "tagged ${GITHUB_SHA} ${tag}"
+          fi

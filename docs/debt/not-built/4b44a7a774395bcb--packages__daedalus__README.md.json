@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "4b44a7a774395bcb",
+  "owner": "F-master",
+  "text": "- Two views declaring one module are not refused (D14 gap 10). Each module's manifest may name several views."
+}

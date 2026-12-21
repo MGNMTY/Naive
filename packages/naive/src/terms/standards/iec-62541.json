@@ -1,0 +1,18 @@
+{
+  "id": "iec-62541",
+  "name": "OPC Unified Architecture",
+  "issuer": "OPC Foundation and IEC",
+  "identifier": "IEC 62541",
+  "version": "multi-part, 2010 onward",
+  "url": "https://opcfoundation.org/about/opc-technologies/opc-ua/",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "OPC UA, the protocol and information model for machine and plant data. The machine data port of the physical realization ports view.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. The IEC edition is restricted; the OPC Foundation publishes its own edition to members."
+}

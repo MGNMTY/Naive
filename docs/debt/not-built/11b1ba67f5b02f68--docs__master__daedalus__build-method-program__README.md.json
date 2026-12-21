@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "11b1ba67f5b02f68",
+  "owner": "F-master",
+  "text": "| 2 | open | If a view or decision the run read changes on `main` mid-run, the run must detect the stale base hash before `agree` or `ship`; stale-input invalidation is not built |"
+}

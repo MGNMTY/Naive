@@ -1,0 +1,15 @@
+{
+  "id": "roadmap-state",
+  "product": "daedalus",
+  "phase": 0,
+  "title": "The roadmap's state is derived",
+  "after": [],
+  "views": [
+    "D12"
+  ],
+  "builds": [
+    "roadmap-plan",
+    "roadmap-acceptance"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+}

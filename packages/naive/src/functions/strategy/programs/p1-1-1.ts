@@ -1,5 +1,5 @@
 // Strategy 1.1.1 "Assess the external environment": the template every other program follows (B15, EE-340).
-// scripts/generate-programs.ts wrote its skeleton from the element tree; its guards, checks, tasks and prompts are
+// packages/naive/importers/generate-programs.ts wrote its skeleton from the element tree; its guards, checks, tasks and prompts are
 // written here by pull request. Once written this file is source, and the generator never writes it again.
 //
 // Six activities run. Four cannot open yet, and each says why: 1.1.1.6, 1.1.1.7 and 1.1.1.9 write something no record
@@ -179,6 +179,7 @@ const computeGuesses = (records: ReadonlyMap<string, readonly Rec[]>): readonly 
 };
 
 export const program = process(e1_1_1, {
+  title: "Assess the external environment",
   // A test from the competitor review: whether new competitor signals arrived. It guards predicting a competitor's next
   // move, which is a task 1.1.1.2 does not hold yet, so it stays with the process until that task is written.
   unplaced: [codeStep(CODE_STEPS, "strategy/competitor-review", "predict-next-move", "test")],

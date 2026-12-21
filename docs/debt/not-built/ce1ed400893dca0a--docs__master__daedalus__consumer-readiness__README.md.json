@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "ce1ed400893dca0a",
+  "owner": "F-master",
+  "text": "| Implemented | not built. What it reads that is built: the placement check, the four derived kinds, the corpus, the health run, the pin, `kitRun` and the view interface check |"
+}

@@ -24,6 +24,11 @@
       "why": "The EE-095 bypass guard registry lists every check; a new check joins it."
     },
     {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The registry of shrink-only baselines (EE-409) lists every baseline with the check that decides it; a new check's baseline joins it."
+    },
+    {
       "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
       "verdict": "keep",
       "why": "naive check's not-a-venture list; a check of Naive's own repository joins it."
@@ -304,6 +309,16 @@
       "why": "The router port's provenance gains derived_from, so a program's write names the input versions it was based on (B15 run lifecycle, staleness). The port stays; one field widens."
     },
     {
+      "paths": "packages/naive/src/core/effect/durable.ts",
+      "verdict": "merge",
+      "why": "The durable-run record gains the version the run was opened under, which a resume builds its payload and its wait tokens from, and the runner refuses a replay under another version before anything replays (B15 8.1, build b1-run-pin). The record file and its claim stay; one field and one reader join."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/**",
+      "verdict": "keep",
+      "why": "The checks that read the master design moved here in the daedalus restructure, and with them the shrink-only design-docs baseline that build b1-run-pin's lowered model-pins line rides (B15 8.1's model folders each have their README)."
+    },
+    {
       "paths": "packages/naive/src/functions/programs.ts",
       "verdict": "add",
       "why": "The generated list of every function's programs (B4), written by scripts/generate-programs.ts and read by check-programs."
@@ -422,6 +437,56 @@
       "paths": "package-lock.json",
       "verdict": "keep",
       "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
+    },
+    {
+      "paths": "packages/naive/importers/record-type-modules*.ts",
+      "verdict": "add",
+      "why": "The generator of one module per record type, packages/naive/src/records/types/<id>.record.ts, each exporting the handle an element imports to name a record type (EE-483). Nothing on main gives a record type an importable name: a search of packages/naive/src/records/ and packages/naive/importers/ found one generated types file, records.d.ts, and no module per type."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/**",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): the element type keeps only APQC's id as data and gains our name, our definition and the object; a record type and another element are named by an imported handle, never a string. element-id.ts and the generated apqc-names.ts join the folder; ApqcNote goes."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/pcf/**",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): every element module carries APQC's name and definition as a checked comment and pcf_id as data, names its parent and its arrows' targets by handle, and each function gains a generated handles.ts. No element is deleted."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/level-1-contract*.ts",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): the Strategy level 1 contract names its record types by import; the nine names with no record type become owed names a check counts."
+    },
+    {
+      "paths": "packages/naive/importers/generate-pcf-elements*.ts",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): the generator writes the comment, the handles modules and the APQC names table, so a newly generated module has the same shape as the rewritten ones."
+    },
+    {
+      "paths": "packages/naive/importers/generate-programs*.ts",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): a program's title is written into its module from APQC's names table, because an element no longer carries APQC's name."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-element-imports*.ts",
+      "verdict": "add",
+      "why": "The element rewrite (EE-483): what an element module may import: its own function's handles, another function's only at level 1, the full module of its parent alone. Nothing on main reads the import lines of element modules: a search of packages/naive/src/checks/ and packages/daedalus/ for pcf imports found none."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "The kit's rule registry (EE-429). Its corpus parity test requires every check with a corpus entry to be a registered rule, and the corpus coverage check (EE-359) requires every new check to have a corpus entry, so a build that adds a check adds its rule here: the record placement check, the element import check and the string reference check (EE-483) each add one entry. The file's shape and its other entries are unchanged."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "The kit's corpus of known-good and known-bad cases (EE-359). A build that adds a check adds its entry to checks.json and a seed case file beside the others: the record placement check, the element import check and the string reference check (EE-483). No existing entry or case changes."
+    },
+    {
+      "paths": "packages/naive/src/core/element-id.ts",
+      "verdict": "add",
+      "why": "The element rewrite (EE-483): an element's id as a branded string, so one element names another only through a generated handle and a plain string in that place does not compile. It sits in core because the engine's programs name elements too and the engine cannot import the functions unit. Nothing on main types an element id: a search of packages/naive/src for a branded element id finds none."
     }
   ]
 }

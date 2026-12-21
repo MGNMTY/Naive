@@ -12,7 +12,7 @@ The human capital (HR) function (APQC 7.0, Develop and Manage Human Resources, e
 
 This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
 Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
-`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+`node packages/naive/importers/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
 The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/human-capital.ts`](../../engine/element-code/human-capital.ts), and [`engine/element-code/human-capital-test.ts`](../../engine/element-code/human-capital-test.ts) tests them.
@@ -21,7 +21,7 @@ A program attaches each one to its element ([the element code README](../../engi
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
-| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `org-unit` (`people/org-units/[id]`), `skill` (`people/skills/[id]`), `training-plan` (`people/training-plans/[id]`), `training-record` (`people/training-records/[id]`), `shift-schedule` (`people/schedules/[id]`), `timesheet` (`people/timesheets/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
+| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `org-unit` (`people/org-units/[id]`), `skill` (`people/skills/[id]`), `training-plan` (`people/training-plans/[id]`), `training-record` (`people/training-records/[id]`), `shift-schedule` (`people/schedules/[id]`), `timesheet` (`people/timesheets/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [FOUNDER_OPERATING_MODEL_CAMPAIGN_2026-10-14.md](./FOUNDER_OPERATING_MODEL_CAMPAIGN_2026-10-14.md) | Operating model campaign (stub) |
 | [capabilities/agent-capabilities.json](./capabilities/agent-capabilities.json) | A record |

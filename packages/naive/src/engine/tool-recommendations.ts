@@ -196,7 +196,7 @@ export function ventureOptionProblems(rubric: VisibilityRubric, opts: Options = 
     Object.keys(opts[field] ?? {}).filter((id) => !known.has(id)).map((id) => `visibility.${field}.${id}: ${RUBRIC} has no criterion ${id} (one of ${[...known].join(", ")})`));
 }
 
-/** The programs of the functions the venture lists, with their steps as the program graph `node scripts/generate-programs.ts` writes them. */
+/** The programs of the functions the venture lists, with their steps as the program graph `node packages/naive/importers/generate-programs.ts` writes them. */
 export const stepsOf = Effect.fn("stepsOf")(function* (dir: string, only?: string) {
   const listed = new Set(functionsOf(dir).filter((x) => only === undefined || x === only));
   const graph = (yield* read("packages/naive/src/functions/programs-graph.json")) as { workflows: readonly GraphWorkflow[] };

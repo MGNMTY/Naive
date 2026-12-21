@@ -1,0 +1,22 @@
+{
+  "id": "tla-plus",
+  "name": "TLA+",
+  "issuer": "Leslie Lamport",
+  "url": "https://lamport.azurewebsites.net/tla/tla.html",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "open",
+  "uses": "The language of the models in the models folder of each view of docs/master, checked with its model checker TLC: each lifecycle's invariants, and the bug configurations a design must refuse (D11). The lifecycle shapes and the rules of several record types come from those models.",
+  "used_by": {
+    "nouns": [],
+    "record_types": [
+      "lifecycle-shapes",
+      "payment",
+      "permission",
+      "publication-policy",
+      "signing-key"
+    ]
+  },
+  "gaps": [],
+  "note": "Added on 2026-12-17 because every view's verification row names its TLA+ model, and EE-356 and EE-357 record every adopted standard here. Nobody has yet read the standard at its url and confirmed this record against it."
+}

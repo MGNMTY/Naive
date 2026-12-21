@@ -1,0 +1,32 @@
+{
+  "id": "EE-444",
+  "date": "2026-12-18",
+  "decision": "The order of work. The readiness rule comes after this repository's own checks run from a pinned Daedalus release, because fact 1 of a real use reads false for every run until then, and the rule reads honestly in the meantime rather than counting branch runs with a deadline attached. The pin cannot move to the tagged 0.2.0 release today: the released 0.2.0 canary loads scripts/tla.ts and scripts/preflight.ts from the tree under test, and both moved to packages/daedalus/scripts; it reads its own corpus baseline instead of the tree's; and its placement check reads tools/repos/effect as orphans. So a kit fix and a 0.3.0 release come first, then the pin upgrade, then the readiness rule. The consumer rule takes its uses edges from check-view-interfaces.ts, which already resolves them, and adds no second reader. The first consumer of both rules is roadmap item daedalus-rule-registry, which owns them, with its uses edges declared in the same pull request as the build record.",
+  "why": "A ladder that says nothing is proven yet is correct today, and it is the clearest argument for finishing the pin work; counting branch runs until the pin lands is the readiness model's branchrun bug path with a deadline on it, and deadlines on exceptions do not hold. The rules are capabilities, so the named first consumer rule applies to them, and the item that owns them is the consumer that asked. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-368",
+    "EE-371",
+    "EE-437",
+    "EE-439"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "company/daedalus.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A readiness rule that counts a run from the branch under test, a pin moved to a release whose canary cannot judge this tree, or a second reader of the uses edges beside check-view-interfaces.ts. The pin upgrade's own checks replace the first two when they are built.",
+    "owner": "F-master"
+  }
+}

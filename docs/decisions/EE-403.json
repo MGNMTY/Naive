@@ -1,0 +1,26 @@
+{
+  "id": "EE-403",
+  "date": "2026-12-17",
+  "decision": "Daedalus holds the standards it rests on the way Naive holds APQC's framework (EE-337). (1) ISO/IEC/IEEE 15288:2023 is the backbone: every process is indexed and has one home or a reason from a fixed list. ISO/IEC/IEEE 42010:2022 is the metamodel, indexed by concept. 12207, 42020, 42030, 15289, 24748-1, 29148, 25010, ArchiMate, SysML v2 and KerML are cited and mapped where they overlap the backbone, and get an index only when a view first needs one of their elements. (2) The index lives in Daedalus at packages/daedalus/src/standard/coverage/<standard>.json and holds ids, titles, counts and our own definitions from free sources, never a standard's text. (3) Daedalus claims tailored conformance to 15288. (4) An element counts as covered only when a person has checked it against the text and signed it off; until then the standard's catalog record says coverage unproven. (5) Views cite catalog records by a ref:<id> link, and a check holds every link to a record that names the view, with a shrink-only baseline of citations not yet linked. (6) Buying the texts waits until the company has capital.",
+  "why": "Torian asked on 2026-12-17 at 10:07Z and 10:08Z for Daedalus's standards to get the treatment Naive's standards got and for every reference to sit in its proper home, encoded in structure (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA, cmsg_01TRojivaFzywKqAKrsycdv87saXUFXkeeVoQcHz6C32M2). He declined to buy the texts for now at 10:17Z (cmsg_01TRojivaFzywKqAKrsycdv8ToZ1mYeZVc1C3PyRAkCgG5), and at 10:26Z told open threads to take their recommendations and continue (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa). Points 1, 3 and 5 are those recommendations, flagged for his review.",
+  "status": "in-force",
+  "related": [
+    "EE-150",
+    "EE-337",
+    "EE-356",
+    "EE-357",
+    "EE-392"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/standards-coverage/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/citations.ts"
+  }
+}

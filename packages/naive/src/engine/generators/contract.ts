@@ -1,4 +1,4 @@
-// Record generator for contract (UBL 2.3 Contract; OASIS LegalRuleML deontic statements), generated from packages/naive/src/functions/external-relationships/record-types.json by scripts/record-catalog.ts.
+// Record generator for contract (UBL 2.3 Contract; OASIS LegalRuleML deontic statements), generated from packages/naive/src/functions/external-relationships/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

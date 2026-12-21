@@ -1,5 +1,5 @@
 // The reasoning loop as a node kind (EE-300, the venture graph; modelled in
-// docs/master/models/workflows-as-effect/Reason.tla). One run of Naive's
+// docs/master/D3-models-and-ai/models/workflows-as-effect/Reason.tla). One run of Naive's
 // own agent loop over one step: the model is asked, a tool call goes to the router, the router's answer goes back to
 // the model, and the loop ends done, out of budget or stopped by a person. The program that fires these events is
 // packages/naive/src/engine/agents/loop.ts; this file is the table and nothing else.
@@ -19,7 +19,7 @@
 //   2. Whatever the router says, written, held, read, refused or failed, goes back to the model. `router-answers`
 //      records what happened and `feed` must carry that same answer (`carries-the-answer`), so a loop that dropped a
 //      refusal could not leave `feeding`. The TLC model's ReasonDrop.cfg breaks `EveryRefusalIsSeen` in three moves
-//      without that rule (docs/master/models/workflows-as-effect/Reason.tla), which is why it is a guard.
+//      without that rule (docs/master/D3-models-and-ai/models/workflows-as-effect/Reason.tla), which is why it is a guard.
 //   3. A final output counts only if it passes the step's output schema: `answer` reaches `done` only with
 //      `output-valid`, and an invalid one stays in `asking` and costs a call, so the model is told why and asked again.
 //   4. The call budget is never passed: every model reply costs one call (`call-tool` and `answer` both reduce it),

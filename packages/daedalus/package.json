@@ -1,0 +1,16 @@
+{
+  "name": "daedalus",
+  "version": "0.3.2",
+  "private": true,
+  "description": "Daedalus, the build kit: the build-method extension, the architecture graph and the placement check.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MGNMTY/Naive.git",
+    "directory": "packages/daedalus"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

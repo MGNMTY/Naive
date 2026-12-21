@@ -1,0 +1,27 @@
+{
+  "says": "Import cycles between units that the dependency rules check accepts. The monorepo rebuild's router inversion removed the last one on 2026-11-05, so the list is empty and any cycle between units fails the check. `leaves` names folders that import nothing in the repository outside themselves, each with its reason. `imports_only` names folders that import nothing outside themselves but the units listed, each with its reason. `private` names folders only their own files and their front door (the module of the same name beside the folder) may import, each with its reason. Read by packages/daedalus/scripts/dependency-rules.ts.",
+  "known_cycles": [],
+  "leaves": {
+    "packages/naive/src/records/index.ts": "the record types' resolver, read by every unit (monorepo rebuild step 5a, design in pull request #243)",
+    "packages/effect-core": "neutral shared Effect primitives (EE-479); imports neither packages/naive nor packages/daedalus"
+  },
+  "imports_only": {
+    "packages/naive/src/platform": {
+      "units": [
+        "packages/naive/src/core",
+        "packages/naive/src/records",
+        "packages/naive/src/store"
+      ],
+      "why": "the record store, layer A, sits on core, records and store and never on the framework, the harnesses or the agents"
+    }
+  },
+  "private": {
+    "packages/naive/src/engine/signals": "the pure signal render; only the signal engine calls it"
+  },
+  "forbidden": {
+    "packages/daedalus -> packages/naive": {
+      "baseline": "packages/daedalus/scripts/daedalus-naive-boundary.json",
+      "why": "Daedalus is self-contained and must not import Naive surfaces; shared low-level Effect primitives live in packages/effect-core (EE-479)"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "view": "D11-build-readiness",
+  "standards": [
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010"
+  ]
+}

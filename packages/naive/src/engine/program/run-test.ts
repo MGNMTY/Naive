@@ -1,5 +1,5 @@
 // The program runner (B15, EE-340) on an in-memory business with a stand-in model and a stand-in door. It checks the
-// two TLC properties of docs/master/models/activity/Activity.tla on the real runner: an activity never opens before
+// two TLC properties of docs/master/B15-programs/models/activity/Activity.tla on the real runner: an activity never opens before
 // the records it reads exist (NeverOpenWithoutInputs), and an unmet activity goes back to its tasks with the reason
 // while tries are left (UnmetCanRetry); and the bug path's end: once tries are used up the run waits on a person,
 // whose "end" ends it. It also checks that every write goes through the door with what it was worked out from, and
@@ -14,7 +14,7 @@ import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { ModelFake } from "../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
 import { activity, every, has, judged, met, process, task } from "./program.ts";
-import { programLayer, runProgram, type RunTrace } from "./run.ts";
+import { programLayer, runProgram, versionOf, type RunTrace } from "./run.ts";
 
 // The elements as the engine reads them (the engine imports nothing from the functions unit).
 const e1_1_1 = { id: "1.1.1", level: 3, apqc: { name: "Assess the external environment" } };
@@ -111,7 +111,7 @@ test("once tries are used up the run waits on a person, and a person's end ends 
   assert.equal(calls.length, 2, "the replay answers the finished writes from the journal and writes nothing twice");
 });
 
-// docs/master/models/durable-run/DurableRun.tla. On the durable engine, each process that picks the run up is a new
+// docs/master/D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla. On the durable engine, each process that picks the run up is a new
 // runtime over the same SQLite journal, as a new process is.
 test("a run waits on a person across processes, asks no model twice, and each wait is answered once (DurableRun)", async () => {
   const dir = mkdtempSync(`${tmpdir()}/naive-durable-run-`);
@@ -156,4 +156,48 @@ test("a run waits on a person across processes, asks no model twice, and each wa
   const next = await inProcess();
   assert.equal(next.waitsOn, "end-or-retry/1.1.1.1/1", "an ended run is closed, so the next request starts a new run");
   assert.equal(asks, 6);
+});
+
+// A run is pinned to its program version (B1 R5, B15 8.1, RunVersion.tla rv-nopin). Build spec b1-run-pin, tests 6 to 8.
+const v1 = process(e1_1_1, { maxTries: 1, activities: { "1.1.1.1": program.activities["1.1.1.1"]! } });
+const v2 = process(e1_1_1, { maxTries: 1, activities: { "1.1.1.1": activity({ ...program.activities["1.1.1.1"]!, tasks: {
+  ...program.activities["1.1.1.1"]!.tasks,
+  "1.1.1.1.N2": task.worker.judge({ title: "judge", judges: "purpose/competitor", question: { id: "cited", text: "CITED, WITH A SOURCE?" }, answers: ["cited", "uncited"] }),
+} }) } });
+const pinnedDir = () => {
+  const dir = mkdtempSync(`${tmpdir()}/naive-run-pin-`);
+  mkdirSync(`${dir}/strategy`, { recursive: true });
+  writeFileSync(`${dir}/strategy/problem.json`, problem);
+  useRouter((args) => Effect.sync(() => {
+    mkdirSync(`${dir}/competitors`, { recursive: true });
+    writeFileSync(`${dir}/competitors/${args.route.split("/").at(-1)}.json`, JSON.stringify(args.input));
+    return { ok: true };
+  }));
+  return dir;
+};
+const uncited = ModelFake((ask) => ({ text: (ask.messages[0]?.content ?? "").startsWith("DRAFT") ? good : "uncited", calls: [], usage: null, model: "fake" }));
+const runOn = async (p: typeof v1, dir: string, opts: Parameters<typeof runProgram>[2] = {}) => {
+  const rt = ManagedRuntime.make(programLayer(p, dir, { model: uncited }));
+  try { return await rt.runPromise(runProgram(p, dir, opts)); } finally { await rt.dispose(); }
+};
+
+test("pin 6: a run on v1 waits; after v2 ships its resume is refused, and it stays waiting on v1 (rv-nopin)", async () => {
+  const dir = pinnedDir();
+  const first = await runOn(v1, dir);
+  assert.equal(first.outcome, "waiting");
+  assert.equal(first.version, versionOf(v1));
+  const resumed = await runOn(v2, dir, { answer: { wait: "end-or-retry/1.1.1.1/1", answer: "retry" } });
+  assert.equal(resumed.outcome, "waiting");
+  assert.equal(resumed.version, versionOf(v1), "the run keeps the version it started on");
+  assert.match(resumed.why, /pinned to/);
+});
+test("pin 7: a run started on v2 runs under v2", async () => {
+  const dir = pinnedDir();
+  const r = await runOn(v2, dir);
+  assert.equal(r.version, versionOf(v2));
+  assert.equal(r.waitsOn, "end-or-retry/1.1.1.1/1");
+});
+test("pin 8: the version changes with a prompt and with nothing else", () => {
+  assert.notEqual(versionOf(v1), versionOf(v2));
+  assert.equal(versionOf(v1), versionOf(process(e1_1_1, { maxTries: 1, activities: { "1.1.1.1": program.activities["1.1.1.1"]! } })));
 });

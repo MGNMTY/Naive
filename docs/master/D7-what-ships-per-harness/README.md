@@ -51,7 +51,7 @@ Each harness gets one docs page in Ollama's shape:
 2. **What works:** read records, write through the router, run workflows, decide (signed), with a ✓ or "not here" for each.
 3. **What we install:** the config path, the MCP server entry, skills, subagents, rules file and hook. Setup writes each entry under one fixed Naive key and replaces it, so running `naive agent setup` twice leaves one of each; the probe after setup checks that exactly one Naive MCP entry exists.
 4. **Signing:** how a person's act is signed there. Our CLI key store on the person's device signs. A harness never signs (12:12Z decision). Where no local key exists (hosted chat apps), the act is drafted and confirmed in our surface.
-5. **What its model may see:** the harness's model provider is an audience on the visibility ladder with a clearance a person sets; every MCP reply is filtered at the door by the lower of the person's clearance and the harness's, and C4 never reaches a harness (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences)).
+5. **What its model may see:** the harness's model provider is an audience on the visibility ladder with a clearance a person sets; every MCP reply is filtered at the door by the lower of the person's clearance and the harness's, and C4 never reaches a harness (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences)).
 6. **Permissions:** the deny rules we write (as `naive sandbox` does today for Claude Code), and where the harness has no deny (Grok Build allowlists, OpenCode with no sandbox) we say so plainly.
 7. **Headless:** the flags our hosted runtime uses.
 8. **Limits and troubleshooting.**
@@ -102,14 +102,14 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 6 | answered | setup writes each entry under one fixed key and replaces it ([part 2](#2-what-naive-ships-per-harness-one-entry-template) item 3) |
 | 7 | answered | the probe lists tools, loads a skill, makes a read and a held write, and checks a direct edit is denied ([part 3](#3-verification)); [D3](../D3-models-and-ai/README.md) 2c checks the model |
 | 8 | answered | only the 13 function skills are installed; process guidance is served on demand ([part 4](#4-skill-level-decided-1245z-function-level)) |
-| 9 | answered | a harness's model provider is an audience with a clearance a person sets; every MCP reply is filtered by the lower of the person's and the harness's clearance, and C4 never reaches a harness ([part 2](#2-what-naive-ships-per-harness-one-entry-template) item 5; [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
+| 9 | answered | a harness's model provider is an audience with a clearance a person sets; every MCP reply is filtered by the lower of the person's and the harness's clearance, and C4 never reaches a harness ([part 2](#2-what-naive-ships-per-harness-one-entry-template) item 5; [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | two harnesses of one person meet the same router and door ([D3](../D3-models-and-ai/README.md) 2a, [D4](../D4-durability-cluster-and-workers/README.md)) |
-| 11 | answered | a broken entry or a dropped harness ends through the one retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
+| 11 | answered | a broken entry or a dropped harness ends through the one retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | our CLI key store signs and a harness never signs; the deny rules we write ([part 2](#2-what-naive-ships-per-harness-one-entry-template) items 4 and 5) |
 
 ## Folded out of this view
 - 2026-12-15 gap rules (R6) and local fix: what starts a probe run (release and nightly), and setup that replaces its own entries.
 - 2026-12-15 review: parts renumbered 1 to 5 (they were 1, 5, 6, 7, 9). Part 4 said "Proposal" though the level was decided at 12:45Z. The two renames are marked "to verify", because the sources say unconfirmed items are marked and none was.
 - Added the "Binds" line and the go-to-market decision (plugin now, 12-14 04:10Z).
-- Probes linked to D3's conformance suite; the renames found (section 15 s8) are in the assessments.
+- Probes linked to D3's conformance suite; the renames found (section 15 s8) were a dated assessment and are not kept.
 - No superseded text found.

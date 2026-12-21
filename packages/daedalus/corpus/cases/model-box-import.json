@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-box-import-importledger-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-import",
+      "cfg": "ImportLedger-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-import",
+      "ImportLedger-design.cfg"
+    ],
+    "about": "box-import/ImportLedger-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-box-import-importledger-appendfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-import",
+      "cfg": "ImportLedger-appendfirst.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-import",
+      "ImportLedger-appendfirst.cfg"
+    ],
+    "about": "box-import/ImportLedger-appendfirst.cfg breaks ReceiptsHold, as its README says.",
+    "expect": "fail",
+    "says": "breaks ReceiptsHold"
+  },
+  {
+    "id": "model-box-import-importledger-nomanifest",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-import",
+      "cfg": "ImportLedger-nomanifest.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-import",
+      "ImportLedger-nomanifest.cfg"
+    ],
+    "about": "box-import/ImportLedger-nomanifest.cfg breaks EveryLineCitesTheAct, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryLineCitesTheAct"
+  },
+  {
+    "id": "model-box-import-importledger-boxkey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-import",
+      "cfg": "ImportLedger-boxkey.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-import",
+      "ImportLedger-boxkey.cfg"
+    ],
+    "about": "box-import/ImportLedger-boxkey.cfg breaks ErasedUnreadable, as its README says.",
+    "expect": "fail",
+    "says": "breaks ErasedUnreadable"
+  }
+]

@@ -1,12 +1,19 @@
-// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E7_3, E7_3_3, E7_3_3_4 } from "./handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
+import { owed } from "../../../records/record-type.ts";
 
+// APQC PCF 8.0, element 10472, name: "Manage employee career development"
+// APQC PCF 8.0, element 10472, definition: "Establishing employee development guidelines. Lay out career paths and plans for individual employees. Manage the development of their skills to enhance their skills, ability, and knowledge."
 export const e7_3_3: Element = {
-  id: "7.3.3", level: 3, parent: "7.3",
-  apqc: { pcf_id: 10472, name: "Manage employee career development", definition: "Establishing employee development guidelines. Lay out career paths and plans for individual employees. Manage the development of their skills to enhance their skills, ability, and knowledge." },
+  id: "7.3.3", level: 3, parent: E7_3,
+  pcf_id: 10472,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.6), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -18,10 +25,15 @@ export const e7_3_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10487, name: "Define employee development guidelines"
+// APQC PCF 8.0, element 10487, definition: "Outlining the guidelines for development of employees. Design development policies and procedures to identify areas of growth for employees, either in their current position or in preparation for future roles. Include topics related to knowledge and skill development."
 export const e7_3_3_1: Element = {
-  id: "7.3.3.1", level: 4, parent: "7.3.3",
-  apqc: { pcf_id: 10487, name: "Define employee development guidelines", definition: "Outlining the guidelines for development of employees. Design development policies and procedures to identify areas of growth for employees, either in their current position or in preparation for future roles. Include topics related to knowledge and skill development." },
+  id: "7.3.3.1", level: 4, parent: E7_3_3,
+  pcf_id: 10487,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +45,15 @@ export const e7_3_3_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10488, name: "Develop employee career plans and career paths"
+// APQC PCF 8.0, element 10488, definition: "Designing a future career path for the employees that encourages them to explore and gather information."
 export const e7_3_3_2: Element = {
-  id: "7.3.3.2", level: 4, parent: "7.3.3",
-  apqc: { pcf_id: 10488, name: "Develop employee career plans and career paths", definition: "Designing a future career path for the employees that encourages them to explore and gather information." },
+  id: "7.3.3.2", level: 4, parent: E7_3_3,
+  pcf_id: 10488,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -48,10 +65,15 @@ export const e7_3_3_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 17051, name: "Manage employee skill and competency development"
+// APQC PCF 8.0, element 17051, definition: "Administering the development of employee skills. Conduct training, coaching and mentoring, job-rotation and cross training, lateral moves, etc. Maintain records of employee skills and competencies."
 export const e7_3_3_3: Element = {
-  id: "7.3.3.3", level: 4, parent: "7.3.3",
-  apqc: { pcf_id: 17051, name: "Manage employee skill and competency development", definition: "Administering the development of employee skills. Conduct training, coaching and mentoring, job-rotation and cross training, lateral moves, etc. Maintain records of employee skills and competencies." },
+  id: "7.3.3.3", level: 4, parent: E7_3_3,
+  pcf_id: 17051,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.74, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -63,10 +85,15 @@ export const e7_3_3_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21701, name: "Establish succession plans"
+// APQC PCF 8.0, element 21701, definition: "Establishing plans to ensure continuity in critical roles by identifying potential successors and preparing them for future leadership or specialist positions."
 export const e7_3_3_4: Element = {
-  id: "7.3.3.4", level: 4, parent: "7.3.3",
-  apqc: { pcf_id: 21701, name: "Establish succession plans", definition: "Establishing plans to ensure continuity in critical roles by identifying potential successors and preparing them for future leadership or specialist positions." },
+  id: "7.3.3.4", level: 4, parent: E7_3_3,
+  pcf_id: 21701,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("establish", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -78,10 +105,15 @@ export const e7_3_3_4: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21702, name: "Identify critical roles"
+// APQC PCF 8.0, element 21702, definition: "Determining roles that are essential to organizational performance or continuity and that require succession planning."
 export const e7_3_3_4_1: Element = {
-  id: "7.3.3.4.1", level: 5, parent: "7.3.3.4",
-  apqc: { pcf_id: 21702, name: "Identify critical roles", definition: "Determining roles that are essential to organizational performance or continuity and that require succession planning." },
+  id: "7.3.3.4.1", level: 5, parent: E7_3_3_4,
+  pcf_id: 21702,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.59), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -93,14 +125,19 @@ export const e7_3_3_4_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21703, name: "Select potential successors"
+// APQC PCF 8.0, element 21703, definition: "Identifying and selecting employees with the potential to assume critical roles based on defined criteria and future capability requirements."
 export const e7_3_3_4_2: Element = {
-  id: "7.3.3.4.2", level: 5, parent: "7.3.3.4",
-  apqc: { pcf_id: 21703, name: "Select potential successors", definition: "Identifying and selecting employees with the potential to assume critical roles based on defined criteria and future capability requirements." },
+  id: "7.3.3.4.2", level: 5, parent: E7_3_3_4,
+  pcf_id: 21703,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("select", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
-  controls: proposed([{"ref":"defined criteria","source":"APQC definition"}], DEFINITION_CUE, 0.99, ["grounded"]),
+  controls: proposed([{"ref":owed("defined-criteria", "control", "a phrase of APQC's definition, not a control", "defined criteria"),"source":"APQC definition"}], DEFINITION_CUE, 0.99, ["grounded"]),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
@@ -108,10 +145,15 @@ export const e7_3_3_4_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21704, name: "Develop and implement individual succession plans"
+// APQC PCF 8.0, element 21704, definition: "Creating and executing development plans for identified successors to prepare them for future roles through targeted learning and experience opportunities."
 export const e7_3_3_4_3: Element = {
-  id: "7.3.3.4.3", level: 5, parent: "7.3.3.4",
-  apqc: { pcf_id: 21704, name: "Develop and implement individual succession plans", definition: "Creating and executing development plans for identified successors to prepare them for future roles through targeted learning and experience opportunities." },
+  id: "7.3.3.4.3", level: 5, parent: E7_3_3_4,
+  pcf_id: 21704,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -123,10 +165,15 @@ export const e7_3_3_4_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21705, name: "Review and update succession plans"
+// APQC PCF 8.0, element 21705, definition: "Reviewing succession plans on a regular basis and updating them to reflect changes in roles, talent, organizational priorities, and performance outcomes."
 export const e7_3_3_4_4: Element = {
-  id: "7.3.3.4.4", level: 5, parent: "7.3.3.4",
-  apqc: { pcf_id: 21705, name: "Review and update succession plans", definition: "Reviewing succession plans on a regular basis and updating them to reflect changes in roles, talent, organizational priorities, and performance outcomes." },
+  id: "7.3.3.4.4", level: 5, parent: E7_3_3_4,
+  pcf_id: 21705,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("review", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),

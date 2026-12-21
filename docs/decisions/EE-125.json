@@ -14,5 +14,9 @@
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-effect-foundation.ts"
+  }
 }

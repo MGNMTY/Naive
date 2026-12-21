@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-17-standards",
+  "date": "2026-12-17",
+  "about": "Five-step pass for Daedalus's standards coverage and the citation check (EE-403). Question: each check answers a rule Torian set on 2026-12-17 (every reference placed, every standard element homed). Delete: nothing; the free-text Sources lines in views stay until their citations are linked. Simplify: the citation check reuses check-adopted's standard-shaped patterns instead of a second list, and the coverage check follows check-pcf-elements' shape and shrink-only baseline. Automate: both run in node test.ts and quick-check. Each line holds one glob.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/citations*.ts",
+      "verdict": "add",
+      "why": "The citation check and its test: every ref link resolves to a record that names the citing view, and unlinked citations are held to a shrink-only baseline (EE-403)."
+    },
+    {
+      "paths": "packages/daedalus/src/citations.json",
+      "verdict": "add",
+      "why": "The shrink-only baseline of citations the detector finds with no ref link yet (EE-403)."
+    },
+    {
+      "paths": "packages/daedalus/src/standard/**",
+      "verdict": "add",
+      "why": "The encoded standard: the coverage index per standard and the coverage check (EE-403, EE-392)."
+    },
+    {
+      "paths": "packages/daedalus/src/*.ts",
+      "verdict": "keep",
+      "why": "The kit's existing checks; the new checks sit beside them until the rule registry (roadmap item daedalus-rule-registry)."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "Views gain ref links for the citations they already make (EE-403)."
+    },
+    {
+      "paths": "packages/naive/src/terms/standards/**",
+      "verdict": "keep",
+      "why": "Records gain the views that link them, and new records for citations found unplaced (EE-403)."
+    },
+    {
+      "paths": "packages/naive/src/records/layers/**",
+      "verdict": "keep",
+      "why": "Reference records gain the views that link them (EE-403)."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the two new checks and their tests."
+    },
+    {
+      "paths": "scripts/quick-check.ts",
+      "verdict": "keep",
+      "why": "Runs the citation check when a Markdown file under docs/master or packages/daedalus changes."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names the two checks' shrink-only lists and the standard indexes as repository tooling, not records, so the data model check passes (EE-403)."
+    }
+  ]
+}

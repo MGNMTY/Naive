@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-vendor-fact-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "vendor-fact",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/vendor-fact",
+      "design.cfg"
+    ],
+    "about": "vendor-fact/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-vendor-fact-storedflag",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "vendor-fact",
+      "cfg": "storedflag.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/vendor-fact",
+      "storedflag.cfg"
+    ],
+    "about": "vendor-fact/storedflag.cfg breaks FreshMeansRecent, as its README says.",
+    "expect": "fail",
+    "says": "FreshMeansRecent"
+  }
+]

@@ -12,9 +12,9 @@
 // statement site-publish and outreach need is judged by the lock's own code and not by a rule of its own.
 //
 // How it holds. refusal() is a route lock a harness registers with the router's lockRoutes
-// (packages/naive/src/router/router.ts), beside the plugin beta's gate, and the router asks every registered lock
-// before each action. The router imports nothing from here, so a process that loads no harness locks no route, as
-// with the beta gate. The lock holds a person and an agent alike, as the prerequisites lock does, and an outside
+// (packages/naive/src/router/router.ts), and the router asks every registered lock before each action. The router
+// imports nothing from here, so a process that loads no harness locks no route. The lock holds a person and an agent
+// alike, as the prerequisites lock does, and an outside
 // effect keeps its own decision class on top: a capability says whether the work may start, never who approves it.
 //
 // What it refuses. A capability is the doing, so only a write, an append, a claim or a run on a covered route is

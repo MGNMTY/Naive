@@ -1,10 +1,11 @@
-// risk-and-compliance 11.3.5 "Investigate damage cause". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// risk-and-compliance 11.3.5 "Investigate damage cause". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e11_3_5 } from "../pcf/p11-3-5.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e11_3_5, {
+  title: "Investigate damage cause",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["risk-and-compliance/11.1.1"] },

@@ -1,0 +1,23 @@
+{
+  "id": "EE-381",
+  "date": "2026-12-17",
+  "decision": "A published FAQ needs no approval per argument. The person's public-commitment decision covers exactly the published bytes (LiveWasDecided in the Documents view), including any model-drafted argument in them, so request R4 of the argument graph design closes with no new interface.",
+  "why": "Torian chose this on a card on 2026-12-17 08:33Z (cmsg_01TRojivaFzywKqAKrsycdv8QA13MwTkQ1CmNPDEzAJH6t).",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A per-argument approval step added to publication, or a publication that goes live without a decision covering its bytes.",
+    "owner": "F-master"
+  }
+}

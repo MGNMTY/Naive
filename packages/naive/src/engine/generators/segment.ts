@@ -1,4 +1,4 @@
-// Record generator for segment (ISO 20252:2019 market, opinion and social research (universe, sampling frame, population definition)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for segment (ISO 20252:2019 market, opinion and social research (universe, sampling frame, population definition)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

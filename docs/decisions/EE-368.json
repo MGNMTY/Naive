@@ -1,0 +1,29 @@
+{
+  "id": "EE-368",
+  "date": "2026-12-17",
+  "decision": "Daedalus's source stays in the Naive repository and ships as releases. This narrows EE-359 (where the build kit lives and how it is consumed); the rest of EE-359 stands. (1) The source of packages/daedalus stays in Naive, beside the product it is tested against. (2) Every consumer pins a released Daedalus and never main: Naive's own CI runs the last released kit (daedalus-v tags, order of work step 6c), and an upgrade is its own pull request. (3) Other repositories pin a published Daedalus package, not the Naive repository (not built). (4) Any one of these reopens the split into a repository of its own: an outside repository cannot consume the published package; Daedalus needs a license or visibility different from Naive's; Daedalus needs a different owner or a release cadence the Naive repository cannot give it. Prior art: Google keeps Blaze in its monorepo and publishes Bazel with Copybara; Meta keeps Buck2 in its monorepo and exports it with ShipIt; Rust builds each compiler with the last released one (stage0).",
+  "why": "Torian chose this on a card on 2026-12-17 05:12Z (cmsg_01TRojivaFzywKqAKrsycdv8PnvRFBmJdP8kzrdqHVWSxx), over moving Daedalus to its own repository now or after step 8. CI already runs the last released kit, so a split buys little now, and cross-cutting changes would become two ordered pull requests. The triggers name when that trade turns.",
+  "status": "in-force",
+  "related": [
+    "EE-358",
+    "EE-359"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-359",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A consumer that pins Daedalus to main or to the Naive repository instead of a release, or a split of Daedalus into its own repository when none of the four triggers has fired.",
+    "owner": "F-master"
+  }
+}

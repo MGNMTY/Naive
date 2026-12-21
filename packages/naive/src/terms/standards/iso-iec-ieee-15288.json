@@ -1,0 +1,23 @@
+{
+  "id": "iso-iec-ieee-15288",
+  "name": "Systems and software engineering: System life cycle processes",
+  "issuer": "ISO/IEC JTC 1/SC 7 and IEEE",
+  "identifier": "ISO/IEC/IEEE 15288:2023",
+  "version": "2023",
+  "url": "https://www.iso.org/standard/81702.html",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The life cycle stage every view's header names (its Stage row), and the operator: whoever performs the operations of a system, widened to include a digital worker (B14). Operators are held as roles and workers.",
+  "used_by": {
+    "nouns": [],
+    "record_types": [
+      "role",
+      "worker"
+    ]
+  },
+  "gaps": [
+    "It names who performs a system's operations but not the business that decides about them; B14 widens the operator to a digital worker acting through a role."
+  ],
+  "note": "Added on 2026-12-17 because the master design uses it in every view's header and for operators (B14), and EE-356 and EE-357 record every adopted standard here. Nobody has yet read the standard at its url and confirmed this record against it. The url's issuer refused an automated check that day. ISO text is restricted: cite clause numbers and paraphrase. Coverage unproven: source text not held; buying it waits until the company has capital (Torian, 2026-12-17)."
+}

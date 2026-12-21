@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-extension-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "extension",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/extension",
+      "design.cfg"
+    ],
+    "about": "extension/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-extension-nogate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "extension",
+      "cfg": "nogate.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/extension",
+      "nogate.cfg"
+    ],
+    "about": "extension/nogate.cfg is a bug config: TLC must find Safe broken.",
+    "expect": "fail",
+    "says": "breaks Safe"
+  },
+  {
+    "id": "model-extension-nomigrate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "extension",
+      "cfg": "nomigrate.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/extension",
+      "nomigrate.cfg"
+    ],
+    "about": "extension/nomigrate.cfg is a bug config: TLC must find Safe broken.",
+    "expect": "fail",
+    "says": "breaks Safe"
+  }
+]

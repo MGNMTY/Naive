@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-box-branches-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-branches",
+      "cfg": "Branches-design.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/box-branches",
+      "Branches-design.cfg"
+    ],
+    "about": "box-branches/Branches-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-box-branches-merge",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-branches",
+      "cfg": "Branches-merge.cfg"
+    },
+    "args": [
+      "docs/master/A1-the-box-and-its-zones/models/box-branches",
+      "Branches-merge.cfg"
+    ],
+    "about": "box-branches/Branches-merge.cfg breaks EveryActPassedTheBoxDoor, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryActPassedTheBoxDoor"
+  }
+]

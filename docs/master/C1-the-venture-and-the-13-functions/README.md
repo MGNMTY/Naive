@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel |
 | Verification method | analysis: R3 by TLC (`models/prereq-lock`); R1, R5, R6, R7 and R10 by the cross-function check over the 13 function tables and the venture table |
-| Evidence | the cross-function check of review C (2026-12-15) over the 13 function tables and [venture.json](venture.json), run outside the repository, exit 0; that check in the repository is not built (owner F-master) |
+| Evidence | the cross-function check of review C (2026-12-15) over the 13 function tables and the level 0 table, run outside the repository, exit 0; that check in the repository is not built (owner F-master) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 10 1. The whole venture; 10 2. The rules decided so far (sections 6 to 9), as one list; 11 10. Result across the nine; 11 11. Edge cases no rule settles |
@@ -18,7 +18,7 @@ Up: [the master design](../README.md)
 
 ## 1. What this view holds
 
-What spans functions: the rules every function's contract follows, the target across functions, and the edge cases between functions. Each function's own contract is its C2 view. The per-function measurement of 2026-12-14 (naive main `c45ceaf`: 150 of 363 processes with no own output, 673 of 2,531 inputs with no producer) is an assessment, not design, and moves to [assessments](../outside-the-design/assessments.md).
+What spans functions: the rules every function's contract follows, the target across functions, and the edge cases between functions. Each function's own contract is its C2 view. The per-function measurement of 2026-12-14 (naive main `c45ceaf`: 150 of 363 processes with no own output, 673 of 2,531 inputs with no producer) is an assessment, not design, and is not kept.
 
 ## 2. Rules for every function's contract
 
@@ -34,7 +34,7 @@ What spans functions: the rules every function's contract follows, the target ac
 
 ## 3. Level 0: the venture
 
-The venture is level 0, the box itself. It has no APQC element. Only person acts and the door write at level 0. The derived records are computed there on read. Its table is [venture.json](venture.json).
+The venture is level 0, the box itself. It has no APQC element. Only person acts and the door write at level 0. The derived records are computed there on read. Its table follows.
 
 | Act at level 0 | Trigger | By | Writes |
 |---|---|---|---|
@@ -57,9 +57,9 @@ Two kinds carry level 0 on the graph today. Their build contracts are [the phase
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
-| [`Phase.tla`](../models/phase/Phase.tla) `PhaseLock` | the compare and the write are one step under a lock | holds, 1,604 distinct states |
+| [`Phase.tla`](models/phase/Phase.tla) `PhaseLock` | the compare and the write are one step under a lock | holds, 1,604 distinct states |
 | `Phase` | two people change the phase from the same read | `OneStepMoves` breaks |
-| [`Start.tla`](../models/start/Start.tla) `StartFixed`, `StartStale` | a claim, a re-check, and a takeover only of an empty stale folder | hold |
+| [`Start.tla`](models/start/Start.tla) `StartFixed`, `StartStale` | a claim, a re-check, and a takeover only of an empty stale folder | hold |
 | `Start`, `StartRace` | no claim | `NoHalfBusiness` and `OneRunPerFolder` break |
 | `StartClaimOnly` | a claim with no re-check | `OnlyOneWriterEver` breaks |
 | `StartStuck` | every lock counts as live, so a dead run blocks the folder | `NeverStuck` breaks |

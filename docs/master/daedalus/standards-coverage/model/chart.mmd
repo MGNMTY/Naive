@@ -1,0 +1,15 @@
+---
+title: "One standard element in Daedalus's coverage index"
+---
+stateDiagram-v2
+  s0: Not indexed
+  s1: Indexed, no home
+  s2: Homed, coverage unproven
+  s3: Homed, text read
+  s4: Signed off
+  [*] --> s0
+  s0 --> s1: a free source lists it
+  s1 --> s2: we give it a home or we record a tailoring reason
+  s2 --> s3: a person reads the text
+  s1 --> s3: we give it a home or we record a tailoring reason
+  s3 --> s4: a person signs off

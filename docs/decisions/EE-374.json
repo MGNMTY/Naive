@@ -1,0 +1,23 @@
+{
+  "id": "EE-374",
+  "date": "2026-12-17",
+  "decision": "An interface is the outward face of every aspect, not a ninth aspect. Every element's contract has one provided face and one required face per aspect (UML provided and required interfaces), in the purpose-first order of EE-375, plus the invariants it publishes. Provided faces are derived from kind contracts where a kind holds them; required faces are declared.",
+  "why": "Torian chose this on a card on 2026-12-17 07:54Z (cmsg_01TRojivaFzywKqAKrsycdv8EQLW2QuPGdYKmi41zuf8XK), over a separate interface aspect. The gap it closes: the function aspect was never applied to the master design's own parts, so no view said what others may rely on.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view's Interfaces section with no row for an aspect and no 'not declared' or 'none'; or a ninth 'interface' aspect added beside the eight.",
+    "owner": "F-master"
+  }
+}

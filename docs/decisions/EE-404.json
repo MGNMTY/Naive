@@ -1,0 +1,31 @@
+{
+  "id": "EE-404",
+  "date": "2026-12-17",
+  "decision": "The noun node kind of the Nouns view has five states, each with one meaning: absent, proposed, admitted, retired and rejected. No status is stored: the state is derived from the decision ids on the noun (admitted_by, rejected_by, retired_by). Admitting, rejecting, reopening and retiring a noun are decisions of the Decisions view, so only a person makes them and one decision may admit a list of nouns. Admit needs the term engine and catalog checks to pass on the noun's current text; reopen is refused while code cites the noun or a retired noun points to it; retire names admitted replacements and moves every use in the same change. A design may cite a proposed noun; code may cite only an admitted one. Each noun is one file under packages/naive/src/terms/nouns/. The status values new and kept are dropped. Not built.",
+  "why": "Torian delegated the open questions of the noun kind design to its recommendations on 2026-12-17 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa), after choosing a noun kind on the card at 08:34Z (EE-382). Today only retired changes what code does: the four function nouns the gate types handoffs with and all 13 nouns that name a term are proposed, and 6 of 11 replaced_by values name no noun. TLC checked the design (docs/master/models/noun): it holds, and each of six variants breaks a rule. A stored status can disagree with its evidence; a derived one cannot. The derived-state choice is flagged for Torian's review.",
+  "status": "in-force",
+  "related": [
+    "EE-382",
+    "EE-014",
+    "EE-095"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B17-nouns-definitions-and-metrics/kinds/noun.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/noun/Noun.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A noun whose state is stored instead of derived, an admission made by anything but a person's decision, or code that cites a noun that is not admitted, once the noun kind is built (noun-kind-plan).",
+    "owner": "F-master"
+  }
+}

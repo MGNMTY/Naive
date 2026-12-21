@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/architecture-standard/README.md",
+  "anchor": "b5f3332c518e8ae7",
+  "owner": "F-master",
+  "text": "- Build the derived view-index generator so the columns view, viewpoint, context, black box, white box, and built come directly from `check-view-sections.ts --json` (not built)."
+}

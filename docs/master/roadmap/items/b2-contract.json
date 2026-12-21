@@ -1,0 +1,18 @@
+{
+  "id": "b2-contract",
+  "product": "naive",
+  "phase": 1,
+  "title": "B2: the element contract and the structural proof",
+  "after": [
+    "b1-levels",
+    "core-view-4-element-contract"
+  ],
+  "views": [
+    "B2"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1",
+  "builds": [
+    "record-type-modules",
+    "element-shape"
+  ]
+}

@@ -1,4 +1,4 @@
-// finance 9.7.4 "Manage debt and investment". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// finance 9.7.4 "Manage debt and investment". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_7_4 } from "../pcf/p9-7-4.ts";
@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_7_4, {
+  title: "Manage debt and investment",
   activities: {
     "9.7.4.1": activity({
       title: "Establish investment policy",

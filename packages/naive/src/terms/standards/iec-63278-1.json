@@ -1,0 +1,18 @@
+{
+  "id": "iec-63278-1",
+  "name": "Asset Administration Shell for industrial applications, Part 1: Administration shell structure",
+  "issuer": "IEC and the Industrial Digital Twin Association",
+  "identifier": "IEC 63278-1:2023",
+  "version": "2023",
+  "url": "https://industrialdigitaltwin.org/en/content-hub/aasspecifications",
+  "status": "considered",
+  "checked": null,
+  "copyright": "open",
+  "uses": "The Asset Administration Shell, a standard digital twin of an industrial asset. The digital twin and asset port of the physical realization ports view.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. The IDTA site did not answer an automated check that day, so nobody has confirmed this record. IDTA publishes its specifications openly; the IEC edition is restricted."
+}

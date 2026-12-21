@@ -1,4 +1,4 @@
-// Record generator for fraud case (ACFE fraud tree (asset misappropriation, corruption, financial statement fraud) and its detection methods), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for fraud case (ACFE fraud tree (asset misappropriation, corruption, financial statement fraud) and its detection methods), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

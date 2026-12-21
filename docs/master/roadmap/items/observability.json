@@ -1,0 +1,13 @@
+{
+  "id": "observability",
+  "product": "naive",
+  "phase": 3,
+  "title": "Observability",
+  "after": [
+    "durability"
+  ],
+  "views": [
+    "D9"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

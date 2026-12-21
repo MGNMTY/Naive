@@ -1,4 +1,4 @@
-// Telemetry for the plugin beta and Mentura, one schema for both (packages/naive/src/records/telemetry.schema.json).
+// Telemetry for the plugin and Mentura, one schema for both (packages/naive/src/records/telemetry.schema.json).
 //
 //   import { record, flush } from "./telemetry.ts"
 //   record(dir, { name, capability, session, duration_ms, outcome })   appends one event to .naive/telemetry.jsonl
@@ -56,7 +56,7 @@ export function refuse(event: Unchecked): string | null {
     if (typeof v === "object" && v !== null) return `telemetry field ${k} must be a plain value`;
     if (typeof v === "string" && /(^|\/)_private(\/|$)/.test(v)) return `telemetry never names a _private path (${k})`;
   }
-  if (!/^[a-z][a-z0-9_.-]{0,31}$/.test(asText(event.name))) return "telemetry needs a name (route.write, beta.unlock)";
+  if (!/^[a-z][a-z0-9_.-]{0,31}$/.test(asText(event.name))) return "telemetry needs a name (route.write, route.read)";
   if (!/^[a-z][a-z0-9-]{0,31}$/.test(asText(event.capability))) return "telemetry needs a capability id";
   if (!ISO.test(asText(event.at)) || Number.isNaN(Date.parse(asText(event.at)))) return "at is an ISO date-time";
   if (event.source !== undefined && !oneOf(SOURCES, event.source)) return `source must be one of ${SOURCES.join(", ")}`;

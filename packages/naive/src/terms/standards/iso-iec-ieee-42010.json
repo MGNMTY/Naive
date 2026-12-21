@@ -5,10 +5,10 @@
   "identifier": "ISO/IEC/IEEE 42010:2022",
   "version": "2022",
   "url": "https://www.iso.org/standard/74393.html",
-  "status": "mapped",
+  "status": "adopted",
   "checked": null,
   "copyright": "restricted",
-  "uses": "What an architecture description is: views, viewpoints and the stakeholders' concerns. The Venture Anatomy Matrix and the target architecture are held to it under Naive's own names.",
+  "uses": "What an architecture description is: views, viewpoints and the stakeholders' concerns. The master design is one, each view naming its viewpoint, and the Venture Anatomy Matrix and the target architecture are held to it.",
   "used_by": {
     "nouns": [
       "target architecture"
@@ -18,5 +18,5 @@
     ]
   },
   "gaps": [],
-  "note": "Added on 2026-12-08 when nouns' standards became catalog ids, from the citation in ontology.json and the url of reference iso-42010-2022-architecture-description. Nobody has yet read the standard at its url and confirmed this record against it. ISO text is restricted: cite clause numbers and paraphrase."
+  "note": "Added on 2026-12-08 when nouns' standards became catalog ids, from the citation in ontology.json and the url of reference iso-42010-2022-architecture-description. Nobody has yet read the standard at its url and confirmed this record against it. Adopted on 2026-12-17: the master design takes its views and viewpoints as its own (docs/master/README.md, EE-356). ISO text is restricted: cite clause numbers and paraphrase. Coverage unproven: source text not held; buying it waits until the company has capital (Torian, 2026-12-17)."
 }

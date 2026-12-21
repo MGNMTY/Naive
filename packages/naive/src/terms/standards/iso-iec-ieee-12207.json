@@ -1,0 +1,20 @@
+{
+  "id": "iso-iec-ieee-12207",
+  "name": "Systems and software engineering: Software life cycle processes",
+  "issuer": "ISO/IEC JTC 1/SC 7 and IEEE",
+  "identifier": "ISO/IEC/IEEE 12207:2017",
+  "version": "2017",
+  "url": "https://www.iso.org/standard/63712.html",
+  "status": "mapped",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The software life cycle processes, parallel to 15288's system processes. The Operators view maps our operator onto its operation process, beside 15288.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [
+    "Its processes overlap 15288's; each overlapping element needs one home in Daedalus."
+  ],
+  "note": "Added 2026-12-17; the Operators view already named it, and the standards README listed it as missing. Coverage unproven: source text not held. Torian decided on 2026-12-17 not to buy the text until the company has capital; until then Daedalus works from free sources (SEVOCAB, SEBoK, the ISO Online Browsing Platform previews and clause titles). The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

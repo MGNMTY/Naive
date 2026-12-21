@@ -1,0 +1,6 @@
+{
+  "subject": "decision-merge/DecisionRace.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

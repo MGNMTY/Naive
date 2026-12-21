@@ -63,12 +63,12 @@ t("with no element-anatomy record, practice has no members and the source is no 
 
 const governed: GraphInput = {
   ...withSkill,
-  practices: [{ id: "frameworks/telos/framework.json", elements: ["2.1"] }],
+  practices: [{ id: "packages/naive/frameworks/telos/framework.json", elements: ["2.1"] }],
   controls: [{ id: "router", elements: ["2.0", "2.1"], built: true }, { id: "harness", elements: ["2.0", "2.1"], built: false }],
 };
 const followed = reportOf(governed, "2.1");
 const practices = followed && cell(followed.cells, "practices");
-t("a follows edge from the element-anatomy record makes the practices cell built", practices?.state === "built" && practices.members.map((m) => m.id).join() === "frameworks/telos/framework.json", practices);
+t("a follows edge from the element-anatomy record makes the practices cell built", practices?.state === "built" && practices.members.map((m) => m.id).join() === "packages/naive/frameworks/telos/framework.json", practices);
 const category = reportOf(governed, "2.0");
 const controls = category && cell(category.cells, "controls");
 t("a control the catalog has not built is a declared member, so the controls cell is declared", controls?.state === "declared" && controls.members.map((m) => `${m.id}:${m.state}`).join() === "harness:declared,router:built", controls);

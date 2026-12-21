@@ -1,0 +1,30 @@
+{
+  "id": "EE-360",
+  "date": "2026-12-17",
+  "decision": "The roadmap is a plan a person agrees and a state code derives, and it stays true while the plan changes. One file per item in docs/master/roadmap/items/<id>.json, plus docs/master/roadmap/plan.json for the phases, replaces docs/master/roadmap.json. An item names what it comes after and what shows it is finished: views it finishes, views it needs verified, decisions it needs in force, and the build records (D11) it needs merged. Its state is never stored: it is the first unmet gate (standing, waiting, waiting on a person, unplanned, undesigned, undecided, gapped, building, built, done), derived at a commit. An item with nothing to show is unplanned and never done, whatever it follows; an item marked milestone shows nothing of its own and is done when every item before it is. One standing item, maintenance, never ends, takes bug fixes and the builds other items drop, and nothing may follow it. An item may wait on a named person until a person's message id answers it. The person gate is a precondition and never finishes an item; an output that is not code (an audit's verdicts) is named in accepts, counts as something to show, and finishes the item once a person's message id answers it (Torian accepted the codebase audit's verdicts that way, 2026-12-17 03:19Z). Changing the plan's intent (adding or removing an item, its phase, title, what it follows or what it needs) carries a new agreed_by naming a person's message or an EE id: on the item for an item change, on plan.json for an item added or removed. Removing an item rewires its followers onto what it came after; a listed build is never unlisted, only moved to another item; a build record added in a pull request must be listed by an item. Enforced by: node scripts/roadmap-state.ts --check-plan --base <base> --head <head>, run in the preflight workflow on every pull request, with the model docs/master/models/roadmap-plan (design.cfg holds, each bug config breaks).",
+  "why": "Torian, 2026-12-17 02:47Z (cmsg_01TRojivaFzywKqAKrsycdv8RH83Zm44tN8rriQWHMhu7R) asked that the roadmap record never drift and stay up to date, and at 02:49Z (cmsg_01TRojivaFzywKqAKrsycdv8QuaQVSaU1Mh4S79gR2dgaN) agreed and asked about plans that change midway, items added or taken out, and other blind spots. TLC on docs/master/models/roadmap-plan found that each guard left out breaks a rule, and found that dropping a merged build from an item loses it when the build is later reverted, so dropped builds move to the standing item. A committed state chart would go stale on every merge and conflict between pull requests, so the committed chart (docs/reference/ROADMAP.md) shows the plan, and the coloured state chart is printed on read and in the preflight job summary.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-357",
+    "EE-359"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D12-roadmap-state/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/roadmap-plan/RoadmapPlan.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/roadmap-state-plan-test.ts"
+  }
+}

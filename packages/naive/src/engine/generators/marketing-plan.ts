@@ -1,4 +1,4 @@
-// Record generator for marketing plan (American Marketing Association marketing plan (situation analysis, objectives, target market, marketing mix, budget, controls)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for marketing plan (American Marketing Association marketing plan (situation analysis, objectives, target market, marketing mix, budget, controls)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

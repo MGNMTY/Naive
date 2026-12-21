@@ -2,56 +2,111 @@
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
-| Verification method | analysis: the lifecycle models (Document, Program, Register and Request) in [`models/`](../models/record-types/Acts.tla). TLC finds no error on each design config, and each anyone config breaks AgentNeverMoves (Build contracts) |
-| Evidence | [`kinds/`](kinds/), one build contract per kind |
+| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Program, Register and Request lifecycle shapes |
+| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
-| Sources | 11 9. Capabilities (category 13) |
-| Fold pass | light fold 2026-12-15, verified by Torian 04:52Z; re-derivation pending |
+| Sources | APQC PCF 8.0, 13.0 Develop and Manage Business Capabilities, Definitions and Key Measures; the record schemas on main |
+| Fold pass | re-derived 2026-12-15; one point decided by Torian and two settled by rules already decided, 2026-12-21; the whole view awaits Torian's read |
 
-## 9. Capabilities (category 13)
+## 1. What this view holds
 
-Today's catch-all is measured in the [assessments](../outside-the-design/assessments.md). The old `stakeholder` is renamed `project-stakeholder-register` (decided 12-14 05:09Z, wave 0).
+Capabilities is function 13.0 of the 13. It holds how the business runs and improves its own work: which processes it adopts and who owns each, its one-off work as projects, its quality plan, its changes, what it knows, how it measures itself, its analytics, and its duties to the environment and to people's safety.
 
-| Process | Target outputs |
+This view is the function's contract. The detail sits on two pages:
+
+- [The element tree, definitions and processes](processes.md): 10 process groups and 46 processes, each with our definition and APQC's text word for word.
+- [Owners, boundary, requests and needs](contract.md): where each record type is owned, the inputs, the inbound and outbound requests, the 8 needs, the reads deleted, and one contract row per process.
+
+No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, four process groups (13.2, 13.5, 13.8 and 13.10) own no stored record: their results are decisions, computed and compiled outputs, and requests.
+
+Not built; owner F-master: the re-derived contract of Capabilities. The code today holds the four kinds listed under Build contracts, and no workflow writes or reads a project.
+
+## Stakeholders and concerns
+
+| Stakeholder | Concern |
 |---|---|
-| 13.1.1 to 13.1.3, 13.1.5 Process governance, frameworks, definitions, improvement | process |
-| 13.1.2 also | element-retirement (13.1.2 and 13.1.5 run the amendment procedure, [B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
-| 13.1.4 Process performance | metric-reading |
-| 13.2.1 to 13.2.3 Portfolio, programs, projects | project, project-stakeholder-register |
-| 13.3.1 Quality requirements | metric; boundary: Products `requirement` |
-| 13.3.2 Evaluate to requirements | metric-reading |
-| 13.3.3 Non-conformance | postmortem; boundary: `corrective-action` |
-| 13.3.4 Quality management system | process |
-| 13.4.1 to 13.4.3 Plan, design, implement change | project |
-| 13.4.4 Sustain improvement | postmortem, metric-reading |
-| 13.5.1, 13.5.3, 13.5.4 Knowledge management | knowledge-article |
-| 13.5.2 Assess KM capabilities | derived |
-| 13.6.1, 13.6.2, 13.6.4 to 13.6.7 Content management | knowledge-article |
-| 13.6.3 Content systems of record | boundary: IT `connection`; the system-of-record choice is a person's ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)) |
-| 13.7.1 Organizational performance strategy | metric |
-| 13.7.2 Benchmark | benchmark-comparison |
-| 13.7.3 Evaluate performance | metric-reading |
-| 13.8.1, 13.8.2 Analytics needs and scope | project |
-| 13.8.3 Hypotheses | boundary: Strategy `bet` (R7 in [C1](../C1-the-venture-and-the-13-functions/README.md): a hypothesis is a bet) |
-| 13.8.4 to 13.8.9 Data, models | boundary: IT `venture-data-model`; derived |
-| 13.8.10 Report | derived |
-| 13.8.11 Remedial actions | boundary: `corrective-action` |
-| 13.9.1 to 13.9.3 Environment, health and safety | metric; boundary: `risk`, `obligation`, `hazardous-substance` |
-| 13.10.1, 13.10.2 Sustainability | metric, metric-reading |
+| The founder | Choosing which processes the business runs, signing each project's start and each change, setting each target, and never having an agent commit the business to either. |
+| Process owners | One record per adopted process that says who owns it, how this business runs it and what it is measured by. |
+| Every other function | Declaring its own measures once and reading figures that are computed the same way every time. |
+| Regulators and outside stakeholders | Environment, health and safety events are on record, and a sustainability statement is compiled from records. |
+| The Capabilities agent and its workers | Knowing which record each process writes and what to ask another function for. |
+| Authors of the other function views | A fixed list of what Capabilities owns and what it asks of them. |
+| Builders of Naive | One contract row per process and one build contract per kind. |
 
-### 9.1 Improvement (EE-346)
+## Context
 
-How the business improves its own processes (13.4.4 Sustain improvement) is a `project` of subtype `improvement` with a statechart: proposed, applied, measured, kept or reverted. It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once. The self-improve and ship-loop ledgers become these records. Not built (owner F-master): the subtype, its kind and the migration of the two ledgers.
+The entity of interest is function 13.0 and every element below it. It sits inside the box at level 1 and speaks to the other functions only through the venture.
 
-## Build contracts
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| The founder, or a person the delegation names | Outside the box | Signed acts: adopt or retire a process, activate a project, accept a quality plan, approve a change, set a target, approve a published article. |
+| Strategy (1.0) | Inside the box | In: goals, strategic initiatives, the long-term strategy, bets. Out: requests to add or revise a bet and to set sustainability goals. Strategy's request to start an initiative becomes a project here. |
+| Products (2.0) | Inside the box | In: requirements, products, bugs. Out: a request to change a requirement a quality characteristic depends on. |
+| Customer service (6.0) | Inside the box | In: support cases, read by quality and by content. |
+| Human capital (7.0) | Inside the box | In: people and the team plan. Out: requests for training, resources and role changes. |
+| IT (8.0) | Inside the box | In: connections and the data model. Out: requests for IT requirements and system changes. IT's 8.2.2 also writes the project. |
+| Finance (9.0) | Inside the box | In: budget and the computed money summary. Out: requests for funding. |
+| Assets (10.0) | Inside the box | In: fixed assets, leases and hazardous substances, read by 13.9. |
+| Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests to register risks and obligations and to open corrective actions. |
+| External relationships (12.0) | Inside the box | Out: requests to send the sustainability statement and replies outside. |
+| Every function | Inside the box | Out, as controls: the process record, the quality plan, the glossary, content and knowledge decisions, and the safety and sustainability policies. In: each function's own measure definitions. |
+| The venture (0) | Inside the box | Decision rights, delegation, the publication policy, needs, and the owner of project and measure. |
+
+```mermaid
+flowchart LR
+  F[Founder] -- signed acts --> C[13.0 Capabilities]
+  S[1.0 Strategy] -- goals, initiatives, bets --> C
+  C -- requests: bet, sustainability goals --> S
+  HC[7.0 Human capital] -- people, team plan --> C
+  C -- requests: training, roles --> HC
+  IT[8.0 IT] -- connections, data model --> C
+  C -- requests: IT requirements --> IT
+  C -- requests: risks, obligations, corrective action --> RC[11.0 Risk and compliance]
+  ALL[Every function] -- its own measure definitions --> V[(venture: measure, project)]
+  C -- measure definitions, project --> V
+  V -- computed figures --> ALL
+  C -- controls: process, quality plan, glossary --> ALL
+```
+
+## Black box
+
+What the function provides and requires, one row per aspect. Required graph members are declared in [interface.json](interface.json).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | The business knows how it works, measures itself the same way every time, and improves on purpose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
+| Function | 46 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
+| Authority | A person adopts and retires processes, activates projects, accepts the quality plan, approves changes, sets targets and approves what is published. | Decisions and their states: `B6:decision`. |
+| Behavior | Lifecycles of the four kinds under Build contracts, in four shapes; the improvement project's statechart of decision EE-346. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | Record types owned at a process group, at 13.0 or at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Content systems: `C5:connection`. |
+| Derivation | Computed: every measure's figure, performance trends, the portfolio view, change adoption, quality evaluations. Compiled: the status report, the performance report, the safety report, the sustainability statement. | The computed state of a measure: `B17:metric-state`. Budget and the money summary, both Finance's. |
+| Effects | None of its own. A statement leaves through External relationships. | None. |
+| Observation | Every write and decision lands on the timeline through the door; a figure is computed from that timeline and the records. | None. |
+
+## White box
+
+How the function meets each aspect, with its binding.
+
+| Aspect | How |
+|---|---|
+| Purpose | Process 13.7.1 ties each measure of the whole business to a goal, and a person sets each target. Binding: `none: not built`. |
+| Function | Each process is an element whose contract row names its trigger, outputs and inputs. Binding: [the element contract](../../../packages/naive/src/functions/metamodel/element.ts). |
+| Authority | Each activation and approval is a person's event on the kind's machine; an agent's draft is held. Binding: [the project contract](kinds/project.json). |
+| Behavior | Each kind's machine is its schema's transitions table. Binding: [the element-retirement contract](kinds/element-retirement.json). |
+| Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
+| Derivation | A figure is computed on read from the records its measure's definition names, and stored nowhere; compiled documents store no fact of their own. Binding: `none: not built`. |
+| Effects | Capabilities performs none. Binding: `none: not applicable`. |
+| Observation | Writes go through the door and append to the timeline. Binding: [the knowledge-article contract](kinds/knowledge-article.json). |
+
+### Build contracts
 
 Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
 
@@ -70,18 +125,26 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
-| [Document](../models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
-| [Program](../models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
-| [Register](../models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
-| [Request](../models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
+| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+| [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-## Runtime view: a model drafts a project, a person moves it
+The table's owner column for two kinds is older than this re-derivation. The placement rule gives the venture for `project`, because 13.2.3 and IT's 8.2.2 both write it, and 13.6 for `knowledge-article`, whose writers all sit in 13.6. The two contracts change with the build that declares those writers (Open work).
+
+### Improvement (EE-346)
+
+How the business improves its own processes (13.4.4 Sustain improvement) is a `project` of subtype `improvement` with a statechart: proposed, applied, measured, kept or reverted. It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once. The self-improve and ship-loop ledgers become these records. Not built (owner F-master): the subtype, its kind and the migration of the two ledgers.
+
+## Runtime view
+
+### Scenario 1: a model drafts a project, a person moves it
 
 Trigger: element 13.0 needs a `project`. Where: the hosted working copy. Node: `project:<id>` (route capabilities/projects).
 
@@ -106,17 +169,152 @@ sequenceDiagram
 4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
 5. End: the node is active.
 
+### Scenario 2: a function declares a measure and reads its figure (13.7.3)
+
+Trigger: activity 13.1.4.3.1 names a new measure for a process, or any function's measuring activity does the same for its own work. Where: the hosted working copy. Nodes: `measure:<id>` (route venture/measures), the goal it serves, and the computed measure state, which has no stored node.
+
+```mermaid
+sequenceDiagram
+  participant A as Activity that names the measure
+  participant D as Door
+  participant P as Person
+  participant M as 13.7.3.4 (code)
+  participant R as Reader (any process)
+  A->>D: create measure definition (code, after the schema check)
+  D-->>A: measure proposed
+  P->>D: accept, and set the target (signed acts)
+  D-->>P: measure active
+  R->>M: read the figure for a window
+  M->>M: compute from the records the definition names
+  M-->>R: figure, with the records it was computed from
+  alt an agent writes a figure
+    A->>D: write a figure as a record
+    D-->>A: refused: a figure has no stored type
+  end
+  alt a definition changes while figures are read
+    R->>M: read a past window
+    M-->>R: figure computed under the definition in force on that date
+  end
+```
+
+1. The activity drafts the definition: what is counted, over which record types, in which window, and the goal it serves. Code checks it against the schema. Node `measure`: absent to proposed (`create`, code). Route venture/measures: open.
+2. A person accepts the definition and sets the target. The target is a commitment, so only a person sets it. Node `measure`: proposed to active (person).
+3. A reader asks for the figure. 13.7.3.4 is code: it reads the named records and the timeline and computes the figure. Nothing is appended and no node changes state. (drafted, person confirms)
+4. Failure, an agent writes a figure: there is no stored type for a figure, so the door refuses the write and nothing is appended. This is the bug path of the anyone configs carried to this case: a state only code may produce, produced by an agent.
+5. Failure, a definition is revised: the old definition is superseded by date and never edited. A figure for a past window is computed under the definition in force then, so two readers never see two answers for one window. (drafted, person confirms)
+6. A figure that crosses its measure's decision line opens a run of 13.1.5 or raises a request to the owner of the work measured. The request is a node of the inputs and requests view.
+7. End: the measure is active, its figures are reproducible from records, and no figure is stored.
+
+## Relationships
+
+Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
+
+| View | Relationship |
+|---|---|
+| The inputs and requests view | Every handoff of Capabilities is a request (`B8:request`). |
+| The decisions view | Adopting a process, activating a project, accepting a plan and amending an element are decisions or signed acts (`B6:decision`). |
+| The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
+| The connections view | A content system of record is a connection (`C5:connection`). |
+| The nouns, definitions and metrics view | The computed state of a measure (`B17:metric-state`). |
+| The Strategy view | Owner of goals, initiatives and bets (`C2.1:goal`); a hypothesis is a bet. |
+| The IT view | Owner of connections and the data model; its 8.2.2 writes the project. |
+| The needs view | 13.1.2 and 13.1.5 run the amendment procedure and write no need. |
+| The outside boundary view | Which outside system is the system of record is a person's decision. |
+| The venture view | Rules R1 to R10; owner of project and measure. |
+| The ownership view | Master records and folders for the record types. |
+| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
+
+## Models
+
+| Model and config | What it allows | Result (TLC) |
+|---|---|---|
+| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), Program-design.cfg | only a person activates a project; code drafts it | holds |
+| Program-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for knowledge articles | holds |
+| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for the project stakeholder register | holds |
+| [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | the same rule for element retirements | holds |
+
+The measure, the process record, the postmortem, the improvement project and the four new types have no model (Open work).
+
+## Quality
+
+| Quality | Target | Measured by |
+|---|---|---|
+| One owner per record type | every record type of Capabilities has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists them as having no declared writer in code yet |
+| No orphan read | every input has a writer, a computing element, a request or a need | the same script |
+| A person commits | no agent adopts a process, activates a project or sets a target | the design configs of the four shapes |
+| One fact, one place | a figure is computed from records and stored nowhere | not measured yet |
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| CP-1 | If an event activates a project, then a person sent it. | model invariant | [Program-design.cfg](../D2-element-and-record-type-modules-in-effect/models/record-types/Program-design.cfg) |
+| CP-2 | If a record type of Capabilities has writers, then its owner is their lowest common ancestor, lifted to level 2. | theorem | [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean), `lifted_contains` and `lifted_level` |
+| CP-3 | If a write carries a measure's figure, then the door refuses it. | code predicate | `none: not built` |
+| CP-4 | If a figure is read for a window, then it is computed under the definition in force in that window. | code predicate | `none: not built` |
+| CP-5 | If a measure has a target, then a person signed the target. | person's act | `none: not built` |
+| CP-6 | If a step outside a measure's own function revises its definition, then the door refuses it. | code predicate | `none: not built` |
+| CP-7 | If a safety event is recorded, then a postmortem is opened by 13.3.3 and by no other process. | code predicate | `none: not built` |
+| CP-8 | If an improvement is measured twice with no move in its metric, or makes any metric worse, then it is reverted. | code predicate | `none: not built` |
+| CP-9 | If a content system of record is set, then a person's decision record chose it. | person's act | `none: not built` |
+
+## Standards
+
+- APQC Process Classification Framework 8.0, function 13.0: the elements, their ids and their text, kept word for word on the processes page.
+- IDEF0: each process contract is stated as inputs, controls, outputs and mechanisms.
+
+## Decisions
+
+One point the December draft left as a choice was decided by Torian, and two are settled by rules already decided.
+
+| Point | Result | What gives it |
+|---|---|---|
+| Who writes a measure | each function declares its own measure definitions, so the placement rule gives the venture as owner; 13.7 declares the measures of the whole business | Torian, 2026-12-21 08:35Z, decision card cmsg_01TRojivaFzywKqAKrsycdv8C9z1ewQ7ERWbtyVAq1tRBX |
+| Whether a figure is stored | the rule gives: no. A figure is computed on read by 13.7.3.4 and has no record type; a target is a person's signed commitment | no fact is stored twice, and code decides what a rule can settle; Torian asked for exactly this on 2026-12-21 08:31Z |
+| Who owns the project | the rule gives the venture | the decided writes at 13.2.3 and IT's 8.2.2, then the placement rule; the draft's proposal to reopen this is dropped |
+| Who sets a content system of record | the rule gives: a person's decision record; 13.6.3 only proposes | only a person makes a commitment, and a vendor choice is a decision record |
+
+| Id | Decision | Agreed |
+|---|---|---|
+| | Needs N1 to N8 are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
+| EE-346 | An improvement is a project of subtype improvement with its own statechart. | decision EE-346 |
+| EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a measure's definition is superseded by date and a past window is computed under the definition then in force ([Scenario 2](#scenario-2-a-function-declares-a-measure-and-reads-its-figure-1373), step 5); a run is pinned to its program's version |
+| 2 | answered | a figure is computed on read, so a changed source record changes the next read and nothing stale is stored ([Scenario 2](#scenario-2-a-function-declares-a-measure-and-reads-its-figure-1373), step 3) |
+| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
+| 4 | answered | a missing input raises a request to its owner or is a need ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
+| 5 | open | not built (owner F-master): a proposed measure or project that no person accepts, and what reads of its figure return meanwhile |
+| 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-project-a-person-moves-it), step 4) |
+| 7 | open | not built (owner F-master): a definition that counts the wrong thing, how it is caught, and who may supersede it |
+| 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
+| 9 | answered | nothing leaves the box here; the statement leaves through External relationships on request ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
+| 10 | open | not built (owner F-master): two functions declaring the same measure under two definitions |
+| 11 | open | not built (owner F-master): a project or a change stopped part way, and what state its change plan and its measures are left in |
+| 12 | answered | a person adopts, activates, accepts and sets targets; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+## Open work
+
+- Not built; owner F-master: record schemas for the new types of the needs, the measure definition with no stored reading, and the improvement subtype.
+- One build contract each for the measure, the process record, the postmortem, the benchmark comparison and the new types, with lifecycle models; the project and knowledge-article contracts brought to the owners the placement rule gives.
+- The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
+- The words: main's code says metric where this view and APQC say measure. One noun is chosen through the term engine before the schemas are written.
+- The checker script and its rule tests brought into the repository.
+- The refusals and checks of conditions CP-3 to CP-9.
+- Gap rows 5, 7, 10 and 11.
+
 ## Folded out of this view
 
-- The measurement line moved to the assessments. Section 6's rename is cited by its decision time.
-- Old section 3 links A3. R7 links C1. 13.1.2 links B5.
-
-## To re-derive
-
-1. ICOM is not authored: these tables list target outputs only. Under [B2](../B2-the-element-contract-icom/README.md) each level 3 process authors its ICOM first. Levels 1 and 2 are computed from it.
-2. Every `boundary:` row was a handoff under the old R4. Under [C1](../C1-the-venture-and-the-13-functions/README.md) R4 (confirmed 04:32Z) it is a [B8](../B8-inputs-import-fail-request/README.md) request that rises to the lowest common ancestor. Each row must name the record type requested and its owner under T5 and T8 ([B7](../B7-ownership-and-master-records/README.md)).
-3. The `process` record type: elements are Naive platform code ([D2](../D2-element-and-record-type-modules-in-effect/README.md), no runtime agent-written modules). Restate what a business's `process` record holds (a business's choices, measures and amendments over shipped elements), or drop it.
-4. Needs (B5) and decision records (B6) are owned at the venture (12-14 00:53Z). Confirm 13.1.2 and 13.1.5 write only element-retirement and process records, not needs.
-- 13.2.3 Manage projects writes `project` (the schema exists. No workflow writes or reads it today) (added 05:45Z, Torian. Found checking which elements GitHub Projects serves).
-- Status reports are compiled from `project` and the timeline (B4), never stored. Nobody writes them (added 05:45Z, Torian. Found checking which elements GitHub Projects serves).
-- A work item has no record type: raise it as a need through B5 (new type, or part of `project` or `requirement`). T8 places its owner, the venture if 13.2.3, 2.3.1 and 8.x all write it (added 05:45Z, Torian. Found checking which elements GitHub Projects serves).
+- The light fold's target-output table is replaced by the processes page and the contract page. Its rows naming a stored metric reading are corrected: a figure is computed, never stored.
+- The "To re-derive" list is closed. Its items are resolved on the contract page, section 10.
+- The draft's two person choices are replaced by the table under Decisions. The request to define a new measure (RO13) is retired.
+- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
+- Earlier folds: the measurement line moved to the assessments; rule R7 links the venture view; 13.1.2 links the needs view.

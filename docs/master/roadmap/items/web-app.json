@@ -1,0 +1,13 @@
+{
+  "id": "web-app",
+  "product": "naive",
+  "phase": 5,
+  "title": "The web app",
+  "after": [
+    "stage-0"
+  ],
+  "views": [
+    "D10"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

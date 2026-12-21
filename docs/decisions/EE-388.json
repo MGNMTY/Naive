@@ -1,0 +1,23 @@
+{
+  "id": "EE-388",
+  "date": "2026-12-17",
+  "decision": "An argument may object to a decision's frame, the question itself or its option set (a false choice, a missing option), by an `argues` link that targets the decision with no option key. Deciding needs a standing reply to every standing frame objection, as it does for objections to the chosen option (extends EE-370 part 5; model Argument.tla, frame.cfg). The Attack premises step of Decisions writes its findings as held frame objections, or as a child decision when a finding opens a new question, not as a separate output. Not built.",
+  "why": "Torian chose this on a card at 2026-12-17 08:45Z (cmsg_01TRojivaFzywKqAKrsycdv8Kcxuq4yg96FccDFq4QXsax) over allowing frame objections without requiring a reply and over keeping framing findings outside the graph. The five-step pass of 2026-12-17 found that the Attack premises step had its own output while a premise attack is an objection. With the guard counting only objections to options, TLC finds a decision taken over an unanswered frame objection in 3 steps (frame.cfg).",
+  "status": "in-force",
+  "related": [
+    "EE-370"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/argument/frame.cfg",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An `argues` edge that cannot target the decision itself, a decide that passes with an unanswered frame objection, or an Attack premises step whose findings are not arguments.",
+    "owner": "F-master"
+  }
+}

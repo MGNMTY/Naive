@@ -15,7 +15,7 @@
 //   naive start                                     serve the latest release read-only (I-17)
 //   naive check                                     run every check that reads a venture, less the ones its config turns off (I-9)
 //   naive info                                      versions, the venture, and which agents are connected (I-6)
-//   naive api [--port 4330]                         serve the router over HTTP on 127.0.0.1, with the beta gate
+//   naive api [--port 4330]                         serve the router over HTTP on 127.0.0.1, with the capability lock
 //   naive mcp                                       serve the venture to an agent over MCP (stdio)
 //   naive types                                     the venture types, each with its roles, packages and first decisions (EE-082)
 //   naive setup [state|artifact|answer|point|confirm]  set the venture up: the state, an artifact of it, and
@@ -257,8 +257,6 @@
 //   naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
 //                                                   a workspace with its clock and its first venture
 //   naive workspace rename <name>                   rename the workspace this runs in (logged in its meta/provenance.jsonl)
-//   naive beta status|feedback <capability>|unlock  the plugin beta: which capabilities are open, the checkpoint feedback
-//                                                   that unlocks the next, and unlocking it (beta.enabled in naive.config.json)
 //   naive bugs [--all]                              open P0 and P1 bugs; stable means none
 //   naive handoff run <id> [--runner <id>]           a handoff's done-criteria, durable when naive.config.json sets durable.engine (EE-161)
 //   naive run <file> [--json]                       a venture program on the venture runtime: an Effect or a function (EE-161)
@@ -455,7 +453,7 @@ async function dev(dir: string): Promise<void> {
 const CHECKS = ["check-ventures", "check-venture-mode", "check-config", "check-people", "check-owners", "check-departments", "check-team", "check-roles", "check-delegation", "check-governance",
   "check-provenance", "check-traces", "check-sources", "check-records", "check-data-packages", "check-where-used", "check-private", "check-connections", "check-signals",
   "check-telos", "check-goals", "check-derivation", "check-runs", "check-timeline", "check-signatures", "check-problems", "check-validation", "check-pre-registration", "check-execution", "check-detectors", "check-documents", "check-audience",
-  "check-bets", "check-target", "check-reasons", "check-validation-study", "check-recipes", "check-research-programs", "check-assets", "check-brand", "check-publication", "check-citations", "check-anatomy", "check-graph-coverage", "check-authorship", "check-observed",
+  "check-bets", "check-target", "check-reasons", "check-recipes", "check-research-programs", "check-assets", "check-brand", "check-publication", "check-citations", "check-anatomy", "check-graph-coverage", "check-authorship", "check-observed",
   "lint-investors", "lint-product", "lint-money", "lint-customers", "lint-validation", "lint-finance", "lint-legal", "lint-people", "lint-strategy"];
 function check(dir: string): number {
   let failed = 0;
@@ -540,7 +538,7 @@ else if (cmd === "types") {
   console.log(JSON.stringify((types() as VentureTypes["types"]).map((t) => ({ id: t.id, label: t.label, description: t.description, examples: t.examples, roles: t.roles.map((r) => ({ id: r, name: R.get(r) })), default_role: t.default_role, first_decisions: t.decisions })), null, 2));
 }
 else if (cmd === "api") {
-  // The local HTTP API with the beta gate's route lock registered (packages/naive/src/interfaces/cli/api.ts).
+  // The local HTTP API with the capability registry's route lock registered (packages/naive/src/interfaces/cli/api.ts).
   process.exit(run("packages/naive/src/interfaces/cli/api.ts", rest));
 } else if (cmd === "mcp") {
   // The MCP server, on the venture this runs in: `claude mcp add naive -- npx naive mcp`. Outside a
@@ -677,10 +675,10 @@ else if (cmd === "build" || cmd === "start") {
   }
   console.error("naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
   process.exit(2);
-} else if (cmd === "beta" || cmd === "bugs") {
-  // The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts) and the bug summary (packages/naive/src/engine/bugs.ts).
+} else if (cmd === "bugs") {
+  // The bug summary (packages/naive/src/engine/bugs.ts).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
-  process.exit(run(cmd === "beta" ? "packages/naive/src/interfaces/beta-gate.ts" : "packages/naive/src/engine/bugs.ts", [here(), ...(cmd === "beta" && !args.length ? ["status"] : args)]));
+  process.exit(run("packages/naive/src/engine/bugs.ts", [here(), ...args]));
 } else if (cmd === "handoff") {
   // A handoff's done-criteria: a durable workflow when durable.engine is sqlite or postgres, else run-handoff.ts (EE-161).
   const [what, id, ...args] = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
@@ -738,6 +736,12 @@ else if (cmd === "build" || cmd === "start") {
   }
   if (what !== "run" || !more.length) { console.error(usage); process.exit(2); }
   process.exit(run("packages/naive/src/engine/workflow-run.ts", [here(), ...more]));
+} else if (cmd === "box" && rest[0] === "pin" && rest[1] === "move") {
+  const { boxPinMove } = await import("../../platform/graph/timeline-versions.ts");
+  const { runPromise } = await import("../../core/effect/run.ts");
+  const moved = await runPromise(boxPinMove({ dir: here(), args: rest.slice(2) }));
+  if (moved.out) process.stdout.write(moved.out);
+  process.exit(moved.status);
 } else if (cmd === "position") {
   // Where the business is (packages/naive/src/engine/position.ts, P2 of the subphases build plan): the phase, the
   // subphases running inside it, each checkpoint met or unmet with what it still needs, and what the next one
@@ -751,9 +755,9 @@ else if (cmd === "build" || cmd === "start") {
   process.exit(run("packages/naive/src/engine/need-now.ts", [here(), ...args]));
 } else if (cmd === "authority") {
   // Who may fire each event of the shipped kinds (packages/naive/src/engine/authority.ts, EE-300). --json prints
-  // the rows. --check fails when docs/reference/AUTHORITY.md is stale. It reads no venture.
+  // the rows. --md renders the page, on demand and never committed; --check renders it to a temporary file. It reads no venture.
   // --map widens it to every rule Naive states, coloured by how it is checked (packages/naive/src/checks/rule-map.ts):
-  // proved, model-checked, tested, enforced, checked or not on the machine. --check fails when docs/reference/RULE_MAP.md is stale.
+  // proved, model-checked, tested, enforced, checked or not on the machine. --md renders that page the same way.
   if (rest.includes("--map")) process.exit(run("packages/naive/src/checks/rule-map.ts", rest.filter((a) => a !== "--map")));
   process.exit(run("packages/naive/src/engine/authority.ts", rest));
 } else if (cmd === "capabilities") {

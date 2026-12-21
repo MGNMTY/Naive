@@ -1,0 +1,28 @@
+{
+  "id": "EE-391",
+  "date": "2026-12-17",
+  "decision": "A migration never rewrites a timeline line. Each event type is versioned and each line keeps the version it was written at; the Naive platform reads an old version through upcasters, pure functions from version v to v + 1 shipped in the pull request that changes the event type. A person's move of a box's pin is refused while any version in the box has no upcaster chain to the new version. Snapshots (a signed checkpoint with a state image) let old upcasters retire. A record-schema migration appends the migrated records as new lines. None of this is built (B1, versions).",
+  "why": "Torian chose \"Versioned events, upcasters\" on a card on 2026-12-17 09:17Z (cmsg_01TRojivaFzywKqAKrsycdv8BRenwrihj5TvYkmanKx7et), in the disputation on whether a box should be a git repository. Lines are hashed into a chain, so a rewrite breaks every later hash and any checkpoint already taken, and in event sourcing events are immutable and old shapes are upcast on read (Greg Young, Versioning in an Event Sourced System, 2017). TLC on docs/master/models/box-upcasters: a pin move without the chain check leaves a line unreadable (Upcast-nocheck.cfg), and a move that rewrites lines breaks ChainVerifies (Upcast-rewrite.cfg).",
+  "status": "in-force",
+  "related": [
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/box-upcasters/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/B1-levels-0-to-6/models/box-upcasters/Upcast-rewrite.cfg"
+  }
+}

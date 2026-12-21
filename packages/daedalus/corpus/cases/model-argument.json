@@ -1,0 +1,145 @@
+[
+  {
+    "id": "model-argument-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "design.cfg"
+    ],
+    "about": "argument/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-argument-version",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "version.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "version.cfg"
+    ],
+    "about": "argument/version.cfg breaks DecidedUnderCurrentSchema, as its README says.",
+    "expect": "fail",
+    "says": "breaks DecidedUnderCurrentSchema"
+  },
+  {
+    "id": "model-argument-cited",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "cited.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "cited.cfg"
+    ],
+    "about": "argument/cited.cfg breaks DecidedOnCurrentRationale, as its README says.",
+    "expect": "fail",
+    "says": "breaks DecidedOnCurrentRationale"
+  },
+  {
+    "id": "model-argument-autolink",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "autolink.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "autolink.cfg"
+    ],
+    "about": "argument/autolink.cfg breaks DecidedOnCurrentRationale, as its README says.",
+    "expect": "fail",
+    "says": "breaks DecidedOnCurrentRationale"
+  },
+  {
+    "id": "model-argument-depth",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "depth.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "depth.cfg"
+    ],
+    "about": "argument/depth.cfg breaks DepthBounded, as its README says.",
+    "expect": "fail",
+    "says": "breaks DepthBounded"
+  },
+  {
+    "id": "model-argument-never",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "never.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "never.cfg"
+    ],
+    "about": "argument/never.cfg breaks WaitBounded, as its README says.",
+    "expect": "fail",
+    "says": "breaks WaitBounded"
+  },
+  {
+    "id": "model-argument-withdrawn",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "withdrawn.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "withdrawn.cfg"
+    ],
+    "about": "argument/withdrawn.cfg breaks NoDeadLink, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoDeadLink"
+  },
+  {
+    "id": "model-argument-unanswered",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "unanswered.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "unanswered.cfg"
+    ],
+    "about": "argument/unanswered.cfg breaks ObjectionsAnswered, as its README says.",
+    "expect": "fail",
+    "says": "breaks ObjectionsAnswered"
+  },
+  {
+    "id": "model-argument-frame",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "frame.cfg"
+    },
+    "args": [
+      "docs/master/B6-decisions/models/argument",
+      "frame.cfg"
+    ],
+    "about": "argument/frame.cfg breaks ObjectionsAnswered, as its README says.",
+    "expect": "fail",
+    "says": "breaks ObjectionsAnswered"
+  }
+]

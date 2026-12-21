@@ -47,7 +47,7 @@ Compiled ==
 \* check-public.mjs. On main it reads variant_of as a file path, so every record#field variant fails to resolve.
 GateBlocks == IF CODE = "main" THEN variant # "none" ELSE variant = "copying"
 
-\* main: no build command. site/scripts/brief.mjs prints every filled statement from
+\* main: no build command. company/site/scripts/brief.mjs prints every filled statement from
 \* mentura strategy/brief run, whatever its visibility, and nothing runs the gate first.
 \* branch: operations/marketing/publish-build.mjs <channel> runs gate, compile, build, verify (operations/marketing/publish-build.mjs);
 \* verify refuses output that carries a field's own wording unless that field is public and pinned.

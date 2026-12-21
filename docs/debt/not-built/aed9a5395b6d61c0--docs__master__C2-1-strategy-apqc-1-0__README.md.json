@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
-  "anchor": "aed9a5395b6d61c0",
-  "owner": "F-master",
-  "text": "| Evidence | [strategy.json](strategy.json), [check-result.json](check-result.json); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master); [`kinds/`](kinds/), one build contract per kind |"
-}

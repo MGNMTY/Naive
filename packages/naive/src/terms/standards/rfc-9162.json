@@ -1,0 +1,18 @@
+{
+  "id": "rfc-9162",
+  "name": "Certificate Transparency Version 2.0",
+  "issuer": "IETF",
+  "identifier": "RFC 9162",
+  "version": "2021",
+  "url": "https://www.rfc-editor.org/rfc/rfc9162",
+  "status": "considered",
+  "checked": null,
+  "copyright": "open",
+  "uses": "The Merkle log, signed tree heads and inclusion proofs that the hosted platform view and the box history model take as the shape for tamper evidence.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it."
+}

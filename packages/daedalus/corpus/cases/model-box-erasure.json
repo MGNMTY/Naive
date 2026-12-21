@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-box-erasure-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-erasure",
+      "cfg": "Erasure-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-erasure",
+      "Erasure-design.cfg"
+    ],
+    "about": "box-erasure/Erasure-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-box-erasure-plain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-erasure",
+      "cfg": "Erasure-plain.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-erasure",
+      "Erasure-plain.cfg"
+    ],
+    "about": "box-erasure/Erasure-plain.cfg breaks ErasedUnreadable, as its README says.",
+    "expect": "fail",
+    "says": "breaks ErasedUnreadable"
+  },
+  {
+    "id": "model-box-erasure-rewrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-erasure",
+      "cfg": "Erasure-rewrite.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-erasure",
+      "Erasure-rewrite.cfg"
+    ],
+    "about": "box-erasure/Erasure-rewrite.cfg breaks ChainVerifies, as its README says.",
+    "expect": "fail",
+    "says": "breaks ChainVerifies"
+  },
+  {
+    "id": "model-box-erasure-archkeys",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-erasure",
+      "cfg": "Erasure-archkeys.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-erasure",
+      "Erasure-archkeys.cfg"
+    ],
+    "about": "box-erasure/Erasure-archkeys.cfg breaks ErasedUnreadable, as its README says.",
+    "expect": "fail",
+    "says": "breaks ErasedUnreadable"
+  }
+]

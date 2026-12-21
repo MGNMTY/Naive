@@ -104,7 +104,7 @@ expect("only a person writes a view of the venture record", !byAgent.ok && busin
 
 // Every checker and lint finds a business on this layout, because they ask isVentureDir rather than looking for a
 // venture.json by that name. A checker that cannot see it passes vacuously, which is worse than failing.
-for (const c of ["check-ventures", "check-people", "check-goals", "check-departments", "check-observed", "check-authorship", "check-derivation", "check-validation-study"]) {
+for (const c of ["check-ventures", "check-people", "check-goals", "check-departments", "check-observed", "check-authorship", "check-derivation"]) {
   const r = spawnSync(process.execPath, [join(repo, `packages/naive/src/checks/${c}.ts`), fresh], { encoding: "utf8" });
   expect(`${c} sees the business on the hidden layout`, /\b1 venture/.test(r.stdout + r.stderr), (r.stdout + r.stderr).trim().split("\n")[0]);
 }

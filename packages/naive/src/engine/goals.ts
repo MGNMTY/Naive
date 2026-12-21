@@ -67,7 +67,7 @@ export const STATUSES: readonly GoalStatus[] = ["proposed", "active", "met", "mi
 export const SETTLED: readonly GoalStatus[] = ["met", "missed", "dropped", "superseded"];
 /**
  * The goal's own transitions block, from goal.schema.json. The one table; nothing here restates it. A build with no
- * block leaves every list empty, so every move is refused rather than quietly allowed; `node scripts/record-kinds.ts
+ * block leaves every list empty, so every move is refused rather than quietly allowed; `node packages/naive/importers/record-kinds.ts
  * --check` is what catches that, in CI, before a venture ever reads this.
  */
 const BLOCK = BLOCKS.find((b) => b.kind === "goal") ?? null;

@@ -1,0 +1,50 @@
+{
+  "id": "b17-metric-state",
+  "realizes": [
+    "B17"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "metric-state",
+        "model": "docs/master/models/metric",
+        "design_cfg": "MetricBreach.cfg",
+        "bug_cfgs": [
+          "MetricBreachStored.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Data.ts",
+      "repos/effect/packages/effect/src/Option.ts",
+      "packages/naive/src/core/effect/fs.ts",
+      "packages/naive/src/core/effect/router-port.ts",
+      "packages/naive/src/platform/clock.ts"
+    ],
+    "edge_cases": [
+      { "source": "MetricBreachStored.cfg", "case": "two readings, breach, a source moves: the state reads stale, never a stored breach", "test": "packages/naive/src/engine/kinds/metric-state-test.ts" },
+      { "source": "B17 gap 1", "case": "the definition changes: older readings are not compared", "test": "packages/naive/src/engine/kinds/metric-state-test.ts" },
+      { "source": "B17 gap 4", "case": "too few readings: insufficient, never a band", "test": "packages/naive/src/engine/kinds/metric-state-test.ts" },
+      { "source": "B17 gap 7, gap 11", "case": "a superseded definition reads superseded whatever its readings", "test": "packages/naive/src/engine/kinds/metric-state-test.ts" },
+      { "source": "B16 T6", "case": "a source record is missing: SourceMissing, nothing written", "test": "packages/naive/src/engine/metric-reading-test.ts" },
+      { "source": "B16 T7", "case": "the door refuses the reading: Refused, no state change", "test": "none" },
+      { "source": "B17 gap 10", "case": "two computes at once: the door serializes, readings append in order", "test": "none" },
+      { "source": "MetricBreachEveryReading.cfg", "case": "one request per breach: out of scope, needs B8's request kind", "test": "none" }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/metric-state-test.ts",
+      "packages/naive/src/engine/metric-reading-test.ts"
+    ],
+    "skeleton": "657f59aa337ebe06a7c919e76e1de65334463de9",
+    "frozen": [
+      "packages/naive/src/engine/kinds/metric-state-test.ts",
+      "packages/naive/src/engine/metric-reading-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86QMzxykHmbVywsfoJmbGrc"
+  }
+}

@@ -9,5 +9,6 @@
     { "kind": "path", "target": "packages/naive/src/engine/kinds/index.ts", "root": "repo", "expect": "exists" },
     { "kind": "path", "target": "packages/naive/src/checks/check-graph-coverage.ts", "root": "repo", "expect": "exists" },
     { "kind": "path", "target": "packages/naive/src/checks/graph-coverage.json", "root": "repo", "expect": "exists" }
-  ]
+  ],
+  "enforcer": { "kind": "check", "target": "packages/naive/src/checks/check-graph-coverage.ts" }
 }

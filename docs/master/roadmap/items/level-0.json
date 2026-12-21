@@ -1,0 +1,16 @@
+{
+  "id": "level-0",
+  "product": "naive",
+  "phase": 2,
+  "title": "Level 0: the venture and the 13 functions",
+  "after": [
+    "b2-contract",
+    "b3-theorems",
+    "b4-programs",
+    "core-view-6-decisions"
+  ],
+  "views": [
+    "C1"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "human-capital",
+  "product": "naive",
+  "phase": 2,
+  "title": "Human capital",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.7"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

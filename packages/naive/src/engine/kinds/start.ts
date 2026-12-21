@@ -21,7 +21,7 @@
 // on this host, any other entry is filled, and nothing is unclaimed. Done and undone are what the run that finished or failed knows; observed later, a done
 // business reads as filled and an undone folder as unclaimed.
 //
-// The table follows docs/master/models/start/Start.tla with StartFixed.cfg (Fix and Recheck TRUE), checked by TLC.
+// The table follows docs/master/C1-the-venture-and-the-13-functions/models/start/Start.tla with StartFixed.cfg (Fix and Recheck TRUE), checked by TLC.
 // The model's Check is the observation before the lock. Its Claim is `claim`, whose guard `empty` is the re-check: the
 // folder is read again once the lock is taken, and a folder that holds anything but the lock is refused, which is
 // what StartClaimOnly.cfg shows is needed (OnlyOneWriterEver). Finish and Fail are `finish` and `fail`, the party's

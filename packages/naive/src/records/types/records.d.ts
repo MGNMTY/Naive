@@ -928,32 +928,6 @@ export type Bet = {
   conversation?: ConversationRef[];
 };
 
-/** The plugin beta's capabilities in the order they unlock, at beta/capabilities.json. Core capabilities start unlocked. Every other capability unlocks once the tester has given the checkpoint feedback of the one before it (packages/naive/src/interfaces/beta-gate.ts). */
-export type BetaCapabilities = {
-  $schema?: string;
-  version: string;
-  note?: string;
-  capabilities: {
-    id: string;
-    title: string;
-    /** Unlocked from the start */
-    core?: boolean;
-    /** Router path patterns (gate syntax) this capability opens */
-    routes: string[];
-    checkpoint: {
-      id: string;
-      questions: {
-        id: string;
-        ask: string;
-        kind: "text" | "scale-1-5" | "yes-no";
-        required?: boolean;
-      }[];
-    };
-  }[];
-  /** Routes no capability locks: where testers give feedback and file bugs */
-  always_open?: string[];
-};
-
 /** One revision of what goes into one product: the items and the quantity of each, what a unit costs in materials, and who approved it. A bill is superseded rather than edited, so a unit made last month can still be read against the bill it was made from. At <business>/supply-chain/bills-of-materials/<id>.json (ISO 10303-242 (STEP AP242) product structure; ISA-95 material definition). */
 export type BillOfMaterials = {
   /** The business this record belongs to */
@@ -2213,7 +2187,7 @@ export type DataModel = {
     schema: string | null;
     /** The route its records are served at, when it is not the layer and id: a catalog record type's folder (packages/naive/src/records/record-catalog.ts) */
     route?: string;
-    /** The function catalog this entry is generated from by scripts/record-catalog.ts; such an entry is never edited by hand */
+    /** The function catalog this entry is generated from by packages/naive/importers/record-catalog.ts; such an entry is never edited by hand */
     catalog?: string;
     /** EE-099: the record generator beside the schema; it describes what to ask and drafts one record that passes the schema, and stores nothing itself */
     generator?: string;
@@ -2789,6 +2763,17 @@ export type Decision = {
       /** path: exists or absent; term: defined or retired; record: exists or absent; decision: superseded or narrowed. Each names an end state, so an entry fails until the decision is built */
       expect: "exists" | "absent" | "defined" | "retired" | "superseded" | "narrowed";
     }[];
+    /** What fails when the repository disagrees with this decision (EE-357). check or test: a repository path that test.ts or a workflow runs. gate: a workflow file under .github/workflows/. bug-path: a TLC config in the models folder of a view of docs/master whose bug path the decision forbids. needs-judgment: no rule can settle it, so it gives one change that would break it and the owner (a workstream in docs/debt/README.md) who watches for it. check-decisions.ts requires one on every in-force decision of Naive's own log, except those listed in decision-enforcers.json, a list that only shrinks. */
+    enforcer?: {
+      kind: "check" | "test" | "gate" | "bug-path";
+      target: string;
+    } | {
+      kind: "needs-judgment";
+      /** One change that would break the decision and that no check catches */
+      breaks: string;
+      /** An owner id from docs/debt/README.md */
+      owner: string;
+    };
   }[];
 };
 
@@ -4361,7 +4346,7 @@ export type Frame = {
   }[];
 };
 
-/** A framework for thinking, at frameworks/<id>/framework.json: its vocabulary, its questions (frames), a template and how each of its answers lands in canonical records (maps_to). A framework reads and writes the canonical schema and never changes it (Torian, 2026-10-30). packages/naive/src/engine/check-frameworks.ts checks that every maps_to targets a canonical route. A founder's own frameworks sit in the workspace's frameworks/ folder with the same shape, plus template.md and playbook.md (packages/naive/src/engine/user-frameworks.ts). */
+/** A framework for thinking, at packages/naive/frameworks/<id>/framework.json for a built-in one: its vocabulary, its questions (frames), a template and how each of its answers lands in canonical records (maps_to). A framework reads and writes the canonical schema and never changes it (Torian, 2026-10-30). packages/naive/src/engine/check-frameworks.ts checks that every maps_to targets a canonical route. A founder's own frameworks sit in the workspace's frameworks/ folder with the same shape, plus template.md and playbook.md (packages/naive/src/engine/user-frameworks.ts). */
 export type Framework = {
   id: string;
   title: string;
@@ -4389,7 +4374,7 @@ export type Framework = {
     canonical_field: string;
     note?: string;
   }[];
-  /** The playbook: the steps for running the framework, a path relative to the root that holds frameworks/ */
+  /** The playbook: the steps for running the framework, a path relative to the root the framework's other declared paths are read from (the repository root for a built-in one, the workspace for a founder's own) */
   playbook?: string | null;
   /** Who owns the framework: a person for a founder's own, Naive for a built-in one */
   owner?: string;
@@ -7482,6 +7467,16 @@ export type MetricReading = {
   /** What the figure cannot tell, and anything that changed in the business before it moved */
   note?: string;
   /**
+   * The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code
+   * @format date
+   */
+  definition_version?: string;
+  /** Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale */
+  inputs?: {
+    route: string;
+    version: string;
+  }[];
+  /**
    * When it last changed
    * @format date
    */
@@ -7524,10 +7519,17 @@ export type Metric = {
   /** The person or role who answers for the definition and the reading */
   owner?: string;
   /**
-   * The day this definition took force; readings before it belong to the metric it replaced
+   * The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names
    * @format date
    */
   defined_on?: string;
+  /** How many readings under this definition the state needs before it reads a band; fewer reads insufficient. One when absent */
+  min_count?: number;
+  /** Where a reading turns warning and breach, read with target.direction (up: below is worse, down: above is worse). Only a person sets them */
+  bands?: {
+    warning?: number;
+    breach?: number;
+  };
   /**
    * When it last changed
    * @format date
@@ -7605,7 +7607,7 @@ export type MoneySummary = {
   note?: string;
 };
 
-/** The North American Industry Classification System as the US Census Bureau publishes it, at packages/naive/src/functions/naics.json (EE-278): every code of one NAICS version, levels 2 to 6, with its title verbatim from Census, and nothing more (no descriptions, examples or cross-references). A code's level is its number of digits: 2 sector, 3 subsector, 4 industry group, 5 NAICS industry, 6 national industry. Three sectors are published as a range of two-digit codes, 31-33 (Manufacturing), 44-45 (Retail Trade) and 48-49 (Transportation and Warehousing): each is one level 2 entry whose code is the range, the two-digit codes inside it are not codes of their own, and a three-digit code whose first two digits fall inside a range (311, 325, 336) has the range as its parent. Every other code's parent is its code less the last digit. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by scripts/import-naics.ts and checked across codes by packages/naive/src/checks/check-naics.ts. */
+/** The North American Industry Classification System as the US Census Bureau publishes it, at packages/naive/src/functions/naics.json (EE-278): every code of one NAICS version, levels 2 to 6, with its title verbatim from Census, and nothing more (no descriptions, examples or cross-references). A code's level is its number of digits: 2 sector, 3 subsector, 4 industry group, 5 NAICS industry, 6 national industry. Three sectors are published as a range of two-digit codes, 31-33 (Manufacturing), 44-45 (Retail Trade) and 48-49 (Transportation and Warehousing): each is one level 2 entry whose code is the range, the two-digit codes inside it are not codes of their own, and a three-digit code whose first two digits fall inside a range (311, 325, 336) has the range as its parent. Every other code's parent is its code less the last digit. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by packages/naive/importers/import-naics.ts and checked across codes by packages/naive/src/checks/check-naics.ts. */
 export type Naics = {
   /** The NAICS version, the year Census names it by, such as 2022. */
   version: string;
@@ -7732,21 +7734,6 @@ export type NaiveConfig = {
     spans?: boolean;
     content?: boolean;
   };
-  /** The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts): capabilities in beta/capabilities.json unlock in order, each after checkpoint feedback. Off by default. */
-  beta?: {
-    enabled?: boolean;
-    /** Opt-in for routing feedback through the judge (packages/naive/src/engine/feedback-route.ts): send lets feedback text leave the machine, and requires set_by naming the person who turned it on. A judge alone sends nothing; judge.send also lets feedback through. */
-    jev?: {
-      send?: boolean;
-      set_by?: {
-        person: string;
-        /**
-         * @format date-time
-         */
-        at: string;
-      };
-    };
-  };
   /** Where Naive's own reasoning loop asks a model (packages/naive/src/core/effect/model.ts, the design's section "A reasoning loop of our own"): an OpenAI-compatible chat completions endpoint, which covers Ollama and most gateways. The key is named and never written: key_env is the environment variable that holds it, as the cascade names its models, so no config, record, log or error carries a key. The environment sets the same three (NAIVE_MODEL_BASE_URL, NAIVE_MODEL, NAIVE_MODEL_KEY_ENV) and the config wins. With no model named here and none in the environment the loop does not run, and a laptop run keeps NAIVE_AGENT_CMD. */
   model?: {
     /** The endpoint's base URL, without /chat/completions: http://localhost:11434/v1 for Ollama. */
@@ -7756,7 +7743,7 @@ export type NaiveConfig = {
     /** The environment variable that holds the key, never the key itself. Default NAIVE_MODEL_KEY. A variable that is not set means no Authorization header, which is how a local Ollama is reached. */
     key_env?: string;
   };
-  /** Opt-in for System 1 judgments (EE-252, packages/naive/src/engine/caching.ts): send lets a judgment's state leave the machine for the judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted), and requires set_by naming the person who turned it on. Without it every judge site keeps its offline rule and says so. A cached answer is reused either way, since reusing one sends nothing. beta.jev still lets feedback routing alone send. */
+  /** Opt-in for System 1 judgments (EE-252, packages/naive/src/engine/caching.ts): send lets a judgment's state leave the machine for the judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted), and requires set_by naming the person who turned it on. Without it every judge site keeps its offline rule and says so. A cached answer is reused either way, since reusing one sends nothing. */
   judge?: {
     send?: boolean;
     set_by?: {
@@ -8079,26 +8066,6 @@ export type NaiveConfigRule = {
   note?: string;
 };
 
-/** Whether each concept of the Next.js translation ledger is built, and the docs page that explains it. Checked by packages/naive/src/checks/check-nextjs-status.ts. */
-export type NextjsStatus = {
-  about: string;
-  /**
-   * @format date
-   */
-  checked: string;
-  rows: {
-    id: string;
-    chapter: string;
-    status: "built" | "partial" | "not built" | "n/a";
-    /** Files in this repository that show the concept working */
-    evidence?: string[];
-    /** Files in everything-ecosystem (the Mentura platform, the docs site) that show the concept working; not checked here */
-    evidence_elsewhere?: string[];
-    page?: string;
-    note?: string;
-  }[];
-};
-
 /** One entry of the venture's obligations register, its compliance calendar (ISO 37301:2021 clause 4.5, compliance obligations; APQC 11.2.2.2, identify applicable requirements), at legal/obligations/<id>.json (route legal/obligations/[id]): one duty the venture must meet by a date, such as a franchise tax, an annual report, a Form D, an 83(b) election, a licence renewal or a contract's notice date, with who imposes it, who owns it and what proves it was met. The agent prepares; a person files, signs and pays. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
 export type Obligation = {
   /** The obligation's id, the file name without .json */
@@ -8135,7 +8102,7 @@ export type Obligation = {
   note?: string;
 };
 
-/** A compact O*NET reference at packages/naive/src/functions/onet.json (EE-232): every occupation of one O*NET database release by its O*NET-SOC code and title, the detailed work activities (DWAs) of that release, and for each occupation the DWAs its task statements link to. It is what Naive needs to suggest occupations for a PCF element no role answers for, and nothing more: no descriptions, task statements, ratings or other O*NET content. O*NET is licensed under CC BY 4.0, so the file carries the attribution O*NET asks for. Written by scripts/import-onet.ts; an empty reference (no occupations and no DWAs) is valid and means no release was imported. */
+/** A compact O*NET reference at packages/naive/src/functions/onet.json (EE-232): every occupation of one O*NET database release by its O*NET-SOC code and title, the detailed work activities (DWAs) of that release, and for each occupation the DWAs its task statements link to. It is what Naive needs to suggest occupations for a PCF element no role answers for, and nothing more: no descriptions, task statements, ratings or other O*NET content. O*NET is licensed under CC BY 4.0, so the file carries the attribution O*NET asks for. Written by packages/naive/importers/import-onet.ts; an empty reference (no occupations and no DWAs) is valid and means no release was imported. */
 export type Onet = {
   /** The O*NET database release, such as 31.0. */
   release: string;
@@ -9022,7 +8989,7 @@ export type PcfRoles = {
   }[];
 };
 
-/** APQC's Process Classification Framework at packages/naive/src/functions/pcf.json (EE-165): one version and edition of the PCF, levels 1 to 5, as APQC publishes it, with the attribution APQC's licence requires. Each element has a hierarchy id (1.0 for a category, 1.1 for a process group, 1.1.1 for a process, then activities and tasks), its name verbatim from APQC and its five-digit element id. Hierarchy ids can change between PCF versions and element ids do not. Element ids are not unique within a version: APQC files a few elements at two hierarchy ids, so nothing here requires them to be. The elements are written by scripts/import-pcf.ts and checked across elements by packages/naive/src/checks/check-pcf.ts. */
+/** APQC's Process Classification Framework at packages/naive/src/functions/pcf.json (EE-165): one version and edition of the PCF, levels 1 to 5, as APQC publishes it, with the attribution APQC's licence requires. Each element has a hierarchy id (1.0 for a category, 1.1 for a process group, 1.1.1 for a process, then activities and tasks), its name verbatim from APQC and its five-digit element id. Hierarchy ids can change between PCF versions and element ids do not. Element ids are not unique within a version: APQC files a few elements at two hierarchy ids, so nothing here requires them to be. The elements are written by packages/naive/importers/import-pcf.ts and checked across elements by packages/naive/src/checks/check-pcf.ts. */
 export type Pcf = {
   /** The PCF version, such as 8.0. */
   version: string;
@@ -10433,7 +10400,7 @@ export type PublicationPolicy = {
       delegates?: string[];
       note?: string;
     };
-    /** Where naive publish puts this channel's built bytes, and reads them back from before it calls them live (EE-025; the TLC-checked model docs/master/models/publish/Publish.tla). A folder a server, bucket mount or pages checkout serves, or a URL that takes a PUT and serves a GET. Names an environment variable by name, never a secret. A channel with no deploy target cannot be published. */
+    /** Where naive publish puts this channel's built bytes, and reads them back from before it calls them live (EE-025; the TLC-checked model docs/master/B9-documents-and-snapshots/models/publish/Publish.tla). A folder a server, bucket mount or pages checkout serves, or a URL that takes a PUT and serves a GET. Names an environment variable by name, never a secret. A channel with no deploy target cannot be published. */
     deploy?: {
       adapter: "folder";
       /** The folder, relative to the business folder or absolute */
@@ -10897,7 +10864,7 @@ export type Recipe = {
 /** A number, a short string (a rating floor such as B2), a boolean, or a short list of them */
 export type RecipeKnob = number | boolean | string | (number | boolean | string)[];
 
-/** The record types one function module owns as data, at packages/naive/src/functions/<function>/record-types.json (F-record-types). scripts/record-catalog.ts writes every file a listed type needs from it: its schema with its lifecycle, its data-model entry and route, its need-now priors, its place in the owning package and a record generator. */
+/** The record types one function module owns as data, at packages/naive/src/functions/<function>/record-types.json (F-record-types). packages/naive/importers/record-catalog.ts writes every file a listed type needs from it: its schema with its lifecycle, its data-model entry and route, its need-now priors, its place in the owning package and a record generator. */
 export type RecordTypeCatalog = {
   /** The owning function (a departments.json id), or shared for a type no function owns */
   function: string;
@@ -11238,7 +11205,7 @@ export type Role = {
   name: string;
   /** Other names for this role (such as cto for architect); the id is canonical. No alias is another role's id or alias */
   aliases?: string[];
-  /** Optional, in Naive's own roles (agents/<id>/role.json) and a venture's overlay: the library role this one specializes, by id. Every field this file leaves out is read from that role, except aliases, which stay with the library role; packages/naive/src/roles/roles.ts merges them and packages/naive/src/checks/check-roles.ts validates the merged role (EE-238) */
+  /** Optional, in Naive's own roles (company/agents/<id>/role.json) and a venture's overlay: the library role this one specializes, by id. Every field this file leaves out is read from that role, except aliases, which stay with the library role; packages/naive/src/roles/roles.ts merges them and packages/naive/src/checks/check-roles.ts validates the merged role (EE-238) */
   extends?: string;
   /** Who holds the role: a person, an agent or either. A person role is never deployed as an agent, and its default_tier, when it has one, is person */
   kind: "person" | "agent" | "either";
@@ -12056,7 +12023,7 @@ export type SignedAct = {
   sig: string;
 };
 
-/** One public key a person of the business, or a digital worker, signs its acts with (EE-313), at governance/keys/<id>.json (route governance/keys/[id]). The private key never enters the business: its holder keeps it in a key store outside the business folder (packages/naive/src/platform/key-store.ts) or with a host that registers the signer hook. Once a business has an active person key, every act as a person must be signed by an active key the person it names holds, and a worker with an active key must sign its own. Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, model-checked in docs/master/models/identity/SigningKey.tla: proposed, then active once a person activates it signing with an active person key (or, for the first person key, once the delegation root activates their own key signing with it), and revoked for good. The last active person key is never revoked. */
+/** One public key a person of the business, or a digital worker, signs its acts with (EE-313), at governance/keys/<id>.json (route governance/keys/[id]). The private key never enters the business: its holder keeps it in a key store outside the business folder (packages/naive/src/platform/key-store.ts) or with a host that registers the signer hook. Once a business has an active person key, every act as a person must be signed by an active key the person it names holds, and a worker with an active key must sign its own. Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, model-checked in docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla: proposed, then active once a person activates it signing with an active person key (or, for the first person key, once the delegation root activates their own key signing with it), and revoked for good. The last active person key is never revoked. */
 export type SigningKey = {
   /** key- and the first 16 hex characters of the sha256 of the public key's DER bytes, so a record's id is its key's */
   id: string;
@@ -12286,7 +12253,7 @@ export type SoftwareRelease = {
   updated?: string;
 };
 
-/** The identifiers of one release of the SPDX License List, at packages/naive/src/functions/spdx-licenses.json (EE-264): every license identifier, every license exception identifier (the right side of WITH), and the ones SPDX marks deprecated. It is what Naive needs to tell a licence a work is offered under from a typo, and nothing more: no license text, no license name, no URL and no other SPDX metadata. Written by scripts/import-spdx.ts from the JSON files SPDX publishes; an empty release (no licenses and no exceptions) is valid and means none was imported. */
+/** The identifiers of one release of the SPDX License List, at packages/naive/src/functions/spdx-licenses.json (EE-264): every license identifier, every license exception identifier (the right side of WITH), and the ones SPDX marks deprecated. It is what Naive needs to tell a licence a work is offered under from a typo, and nothing more: no license text, no license name, no URL and no other SPDX metadata. Written by packages/naive/importers/import-spdx.ts from the JSON files SPDX publishes; an empty release (no licenses and no exceptions) is valid and means none was imported. */
 export type SpdxLicenses = {
   /** The SPDX License List release the identifiers come from, such as 3.27.0. */
   license_list_version: string;
@@ -12461,7 +12428,7 @@ export type StakeholderUpdate = {
   note?: string;
 };
 
-/** One outside standard the Everything Ecosystem uses, maps to, has considered or has rejected, one file per standard at packages/naive/src/terms/standards/<id>.json (EE-150). It says what we take from the standard, which of our nouns and record types use it, and the gaps we found in it. That the id matches the file name, that every noun and record type it names exists, and that an adopted or mapped standard names at least one user are checked by node packages/naive/src/terms/standards-test.ts, not here. A citation of a specific source (a book, paper or page) stays a reference record (reference.schema.json); a standard is the thing many references and nouns rest on. */
+/** One outside standard the Everything Ecosystem uses, maps to, has considered or has rejected, one file per standard at packages/naive/src/terms/standards/<id>.json (EE-150). It says what we take from the standard, which of our nouns and record types use it, and the gaps we found in it. The views of the master design that cite it are not in the record: each view has its own shard, packages/naive/src/terms/standards/views/<view>.json, listing the standards it cites, so two view specs never write one file. That the id matches the file name, that every noun and record type it names exists, and that an adopted or mapped standard names at least one user are checked by node packages/naive/src/terms/standards-test.ts, not here. A citation of a specific source (a book, paper or page) stays a reference record (reference.schema.json); a standard is the thing many references and nouns rest on. */
 export type Standard = {
   /** The file name without .json. */
   id: string;
@@ -13058,11 +13025,11 @@ export type Team = {
   note?: string;
 };
 
-/** One usage event, one line of <venture>/.naive/telemetry.jsonl; the one schema the plugin beta and Mentura share. Opt-in only (telemetry.enabled in naive.config.json). An event carries no record contents and no _private path: only which capability ran, when, for how long and how it ended. It leaves the machine only when telemetry.send is true and a person set it (packages/naive/src/engine/telemetry.ts). */
+/** One usage event, one line of <venture>/.naive/telemetry.jsonl; the one schema the plugin and Mentura share. Opt-in only (telemetry.enabled in naive.config.json). An event carries no record contents and no _private path: only which capability ran, when, for how long and how it ended. It leaves the machine only when telemetry.send is true and a person set it (packages/naive/src/engine/telemetry.ts). */
 export type Telemetry = {
-  /** The event, e.g. route.write, beta.unlock */
+  /** The event, e.g. route.write, route.read */
   name: string;
-  /** A capability id from beta/capabilities.json, or core */
+  /** The capability that ran, as a slug, or core */
   capability: string;
   /**
    * @format date-time
@@ -13582,7 +13549,7 @@ export type Trigger = {
   note?: string;
 };
 
-/** Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in docs/upgrades/. */
+/** Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in packages/naive/upgrades/. */
 export type UpgradeRegistry = {
   /** The installed framework version */
   framework: string;
@@ -13679,7 +13646,7 @@ export type ValidationEvidence = {
   form?: string;
 };
 
-/** One tester's answers at one beta checkpoint, at <venture>/validation/feedback/<id>.json. The beta gate (packages/naive/src/interfaces/beta-gate.ts) unlocks the next capability only once this record exists for the previous one. routed_to is where the feedback went and routing how that was decided. */
+/** One tester's answers at one checkpoint, at <venture>/validation/feedback/<id>.json. routed_to is where the feedback went and routing how that was decided (packages/naive/src/engine/feedback-route.ts). */
 export type ValidationFeedback = {
   id: string;
   venture?: string;
@@ -13687,9 +13654,9 @@ export type ValidationFeedback = {
    * @format date-time
    */
   at: string;
-  /** An anonymous id (NAIVE_BETA_TESTER), never a name or email: it is part of the record's file name */
+  /** An anonymous id, never a name or email: it is part of the record's file name */
   tester: string;
-  /** A capability id from beta/capabilities.json */
+  /** The capability the feedback is about */
   capability: string;
   /** The checkpoint whose form these answer */
   checkpoint: string;

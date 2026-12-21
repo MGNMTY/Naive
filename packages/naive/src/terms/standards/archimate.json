@@ -1,0 +1,19 @@
+{
+  "id": "archimate",
+  "name": "The ArchiMate Specification",
+  "issuer": "The Open Group",
+  "version": "3.2 (2022)",
+  "url": "https://pubs.opengroup.org/architecture/archimate32-doc/",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "Its aspects (active structure, behavior, passive structure) and its assignment relationship. Torian decided on 2026-12-17 to adopt ArchiMate's aspects, with effects, derivation, authority and observation as our extension. The Terms view uses its assignment for holding, and the Operators view uses its active structure.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [
+    "It has no aspect for effects, derivation, authority or observation."
+  ],
+  "note": "Added 2026-12-17. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it. The Open Group licenses the text; cite section names and paraphrase."
+}

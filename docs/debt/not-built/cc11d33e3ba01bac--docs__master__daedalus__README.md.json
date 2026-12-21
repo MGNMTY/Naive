@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/README.md",
+  "anchor": "cc11d33e3ba01bac",
+  "owner": "F-master",
+  "text": "The prose of each Daedalus view lives in a folder here. The encoded standard (the section list, the header schema, the relationship kinds) will live as data in `packages/daedalus/src/standard/`, so every release carries it (not built). Three views still sit among Naive's views and move here in roadmap item `daedalus-part`."
+}

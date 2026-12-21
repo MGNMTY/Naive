@@ -1,0 +1,18 @@
+{
+  "id": "physical-realization-ports",
+  "product": "naive",
+  "phase": 0,
+  "title": "Physical realization ports: one port per role, each from an open standard",
+  "after": [
+    "daedalus-ports"
+  ],
+  "builds": [
+    "cited-references",
+    "daedalus-physical-realization-ports-view"
+  ],
+  "decisions": [
+    "EE-373"
+  ],
+  "scope": "Catalog records for the eight standards (STEP, ReqIF, SysML v2 API, FMI, ISA-95, OPC UA, AAS, PLM change orders), then the port contracts as black-box views. No adapter until a real user needs one.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Nn4UBcQ7Nzo24gTgsTXPBE"
+}

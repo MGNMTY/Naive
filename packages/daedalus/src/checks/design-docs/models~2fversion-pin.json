@@ -1,0 +1,6 @@
+{
+  "subject": "models/version-pin",
+  "gates": {
+    "model-pins": 1
+  }
+}

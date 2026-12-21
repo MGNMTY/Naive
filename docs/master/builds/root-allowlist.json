@@ -1,0 +1,51 @@
+{
+  "id": "root-allowlist",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "a folder the root list names, and every folder below it, is outside the graph, so the walk finds no module there",
+        "test": "packages/daedalus/src/root-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a root file the list does not name fails, and a listed folder or file that is gone fails until it comes off",
+        "test": "packages/daedalus/src/root-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the root list may only shrink: a change that adds a folder or file to it is named, and a removal adds nothing",
+        "test": "packages/daedalus/src/root-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the placement check at a repository reports a stray root file beside its module errors",
+        "test": "packages/daedalus/src/root-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/root-test.ts"
+    ],
+    "skeleton": "c4dc57fd7df23ef1122a4a4ce79b9ca3358076a9",
+    "frozen": [
+      "packages/daedalus/src/root-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "EE-371",
+  "date": "2026-12-17",
+  "decision": "Naive inherits the architecture standard from a pinned Daedalus release. (1) Daedalus's prose views live in docs/master/daedalus/, one folder and README per view; the encoded standard (the section list, the header schema, the interface.json schema and the relationship kinds) lives as data in packages/daedalus/src/standard/ so every release carries it (not built). (2) A repository's CI checks its main against its pinned release, never against Daedalus's newest code. (3) The upgrade pull request runs the new release and adds each failure of a new rule to the shrink-only list in that same pull request; no other pull request may add to such a list. (4) The build method in Effect, Build readiness and Roadmap state views, and section 10 of the IT view, move into Daedalus's part (roadmap item daedalus-part). Checked by docs/master/models/inherit: design.cfg holds, latest.cfg, nogate.cfg and grow.cfg break.",
+  "why": "Torian verified the Daedalus master design draft on 2026-12-17 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg), with prose in docs/master/daedalus/ and the encoded standard in the package (architect: one place per fact, and a published package needs the data, not the prose). Replaying latest.cfg against the code found that per-pull-request CI still runs the Daedalus checks from the branch under test; roadmap item daedalus-ci-pin owns the fix.",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-368",
+    "EE-392"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/inherit/Inherit.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/testing-and-releases/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/inherit/latest.cfg"
+  }
+}

@@ -27,5 +27,9 @@
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/arch-graph/registry.cfg"
+  }
 }

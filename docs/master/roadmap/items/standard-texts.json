@@ -1,0 +1,15 @@
+{
+  "id": "standard-texts",
+  "product": "business",
+  "phase": 0,
+  "title": "Buy the core standard texts and check the coverage index against them",
+  "after": [
+    "daedalus-standards-coverage"
+  ],
+  "waits_on": {
+    "person": "Torian",
+    "for": "capital to buy ISO/IEC/IEEE 15288, 42010, 15289, 12207, 29148 and 42020"
+  },
+  "scope": "Read each indexed element against the purchased text, mark it checked, and have a person sign off each standard. The texts stay private and never enter the repository.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+}

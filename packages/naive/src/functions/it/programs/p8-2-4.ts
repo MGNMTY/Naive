@@ -1,10 +1,11 @@
-// it 8.2.4 "Define IT service management strategy". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// it 8.2.4 "Define IT service management strategy". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_2_4 } from "../pcf/p8-2-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_2_4, {
+  title: "Define IT service management strategy",
   activities: {
     "8.2.4.1": activity({
       title: "Establish IT service management strategy and goals",

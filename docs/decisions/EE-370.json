@@ -1,0 +1,32 @@
+{
+  "id": "EE-370",
+  "date": "2026-12-17",
+  "decision": "Decisions keeps its rationale as an argument graph (B6 part 6). (1) The stored form is IBIS (Kunz and Rittel, 1970): the issue is the decision and a position is one of its options, so only the argument is a new node kind. Objection, reply, support and sed contra are roles on an `argues` link, not kinds. The written form, the scholastic disputed question, and the FAQ entry are document kinds that Decisions declares and that are rendered, never stored. (2) An argument cites its sources through a new `grounds` edge whose pin only a person moves; the existing `cites` edge is unchanged. (3) An argument an agent drafts is held until a person admits it. (4) \"faq\" is not an authored kind of code-base writing; an FAQ is always rendered from decided questions. (5) Deciding needs a reply to every standing objection to the chosen option, no stale argument read, and every argument read under the current schema version (model Argument.tla). Not built: the argument kind, both edges, the three decide guards and the two document kinds.",
+  "why": "Torian asked at 07:04Z for disputation to join the master design and chose at 07:11Z (card cmsg_01TRojivaFzywKqAKrsycdv8WjLnWhvSXDH61LZNKs821d) to extend Decisions rather than add a view. He chose (2), (3) and (4) on cards at 07:55Z, over making `cites` declared everywhere, letting agent drafts stand at once, and keeping authored FAQs. He approved the draft at 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg). A view may declare a document kind bound to its own node kind (his card 08:33Z, cmsg_01TRojivaFzywKqAKrsycdv8D1DxYKk3Jfth6fetho3b6U). The model shows a self-moving pin lets a decision rest on a changed source (autolink.cfg), and that withdrawing a decision must keep shared arguments (withdrawn.cfg).",
+  "status": "in-force",
+  "related": [
+    "EE-341",
+    "EE-346",
+    "EE-348",
+    "EE-354"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B6-decisions/kinds/argument.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/argument/Argument.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An argument stored inside a decision record, an `issue` or `position` kind, an argument citation that re-pins itself, an agent's argument that counts before a person admits it, an authored FAQ page, or a decide that passes with an unanswered objection or a stale argument read.",
+    "owner": "F-master"
+  }
+}

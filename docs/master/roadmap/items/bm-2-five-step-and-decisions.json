@@ -1,0 +1,18 @@
+{
+  "id": "bm-2-five-step-and-decisions",
+  "product": "daedalus",
+  "phase": 0,
+  "title": "Build method 2: five-step lines and decisions EE-353 to EE-358",
+  "after": [
+    "bm-1-design-on-main"
+  ],
+  "decisions": [
+    "EE-353",
+    "EE-354",
+    "EE-355",
+    "EE-356",
+    "EE-357",
+    "EE-358"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+}

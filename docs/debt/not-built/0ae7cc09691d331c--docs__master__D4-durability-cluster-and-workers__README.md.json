@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "0ae7cc09691d331c",
+  "owner": "F-sandbox-mcp",
+  "text": "- **Not built:** the bridge runs only on a manual sync, so suspend does not stop the sandbox or revoke the worker token in the same act ([B12 section 6](../B12-authority-and-threat-model/README.md#81-a-workers-reach-inside-and-outside))."
+}

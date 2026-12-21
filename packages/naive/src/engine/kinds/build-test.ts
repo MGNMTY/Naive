@@ -35,11 +35,11 @@ test("a build has no events: every event is refused", () => {
   assert.equal(k!.stepRaw({ s: "ready", data: null, causes: [] }, "merge", {}, { actor: { kind: "person", id: "p", verified: true }, at: "2026-01-01T00:00:00Z" as never, depends: () => [], override: null, party: () => false, admitted: false }).refused?.rule, "no-event");
 });
 
-// Gates 4 to 6 (D11 build specs, docs/master/models/build-spec/). Written before the bodies: the acceptance tests of
-// docs/master/builds/d11-gates-4-6.json.
+// Gates 4 to 6 (D11 build specs, docs/master/daedalus/models/build-spec/). Written before the bodies: the acceptance tests of
+// docs/master/daedalus/builds/d11-gates-4-6.json.
 const spec = {
   requires: [node("build-record", true), node("view/D11", true), node("spec/b", true), node("model/build-spec/BuildSpec.cfg", true),
-    node("skeleton/abc", true), node("agreed/b", true), node("spec-hash/b", true), node("test/scripts/preflight-test.ts", true), node("frozen/b", true)],
+    node("skeleton/abc", true), node("agreed/b", true), node("spec-hash/b", true), node("test/packages/daedalus/scripts/preflight-test.ts", true), node("frozen/b", true)],
   contains: [node("path/a.ts", true)], cites: [node("decision/EE-1", true)],
 };
 const without = (id: string) => ({ ...spec, requires: spec.requires.map((n) => n.id === id ? node(id, false) : n) });
@@ -53,7 +53,7 @@ test("spec 2: each new gate fails as its own state and names its node", () => {
   assert.equal(decided.s, "decided");
   assert.deepEqual(decided.data.failing, ["model/build-spec/BuildSpec.cfg"]);
   assert.equal(buildState(edges(without("agreed/b"))).s, "modeled");
-  assert.equal(buildState(edges(without("test/scripts/preflight-test.ts"))).s, "encoded");
+  assert.equal(buildState(edges(without("test/packages/daedalus/scripts/preflight-test.ts"))).s, "encoded");
 });
 test("spec 3: the first unmet gate wins across all six; a later gate's node never fails an earlier gate", () => {
   const r = buildState(edges({ ...without("frozen/b"), requires: without("frozen/b").requires.map((n) => n.id === "spec/b" ? node("spec/b", false) : n) }));

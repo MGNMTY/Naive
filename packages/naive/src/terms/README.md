@@ -37,7 +37,7 @@ The ontology has seven top categories, each mapped to a BFO class: information a
 | [`makers.ts`](./makers.ts) | Open maker, named maker and org link (EE-193). `judgeMaker`, `judgeOrg`, `makerFacts`, `orgFacts` and `reportingCycle` read facts, not labels. The theorems are in [`../../lean/Naive/Org.lean`](../../lean/Naive/Org.lean). |
 | [`ontology-catalog.json`](./ontology-catalog.json) | The catalog of ontologies, one scope per function (N-050). |
 | [`standards/`](./standards/README.md) | The catalog of outside standards, one record per standard: status, users and gaps (EE-150). |
-| [`standards-test.ts`](./standards-test.ts) | Checks the catalog of standards: ids, the nouns and record types named, and status (EE-150). |
+| [`standards-test.ts`](./standards-test.ts) | Checks the catalog of standards: ids, the nouns, record types and views named, and status (EE-150). A standard a view's shard in [`standards/views/`](./standards/views/) lists has a user, and no record holds `used_by.views` (S6). |
 | [`ontology-gate-test.ts`](./ontology-gate-test.ts) | Behavior of the membership gate. |
 | [`ontology-gate.ts`](./ontology-gate.ts) | The membership gate (the first gate of the handoff pipeline). |
 | [`ontology-metamodel-test.ts`](./ontology-metamodel-test.ts) | Behavior of the ontology metamodel (N-048). |
@@ -94,9 +94,9 @@ The operating-rules loader and the ontology gate check a module or a handoff aga
 
 ## Effect
 
-This unit is written with Effect (EE-125), and `packages/naive/src/checks/effect-foundation.json` holds no count for any file in it. A function that reads a file (`readOperatingRules` and `operatingRulesFor`, `arrangementFixtures`, `readLean`, the gate's `loadNouns` and `decidePackage`) is an `Effect.fn` that reaches files through `VentureFs` ([`../core/effect/fs.ts`](../core/effect/README.md)) and fails with a tagged error from [`../core/effect/errors.ts`](../core/effect/README.md), never a thrown `Error`. Each module's `if (import.meta.url === ...)` block is its one entry point: it runs the Effect with `runMain` and prints with `out` and `err` from [`../core/effect/print.ts`](../core/effect/README.md). The tests are edges, so they call in with `runSync` and stay plain.
+This unit is written with Effect (EE-125), and `packages/daedalus/src/checks/effect-foundation.json` holds no count for any file in it. A function that reads a file (`readOperatingRules` and `operatingRulesFor`, `arrangementFixtures`, `readLean`, the gate's `loadNouns` and `decidePackage`) is an `Effect.fn` that reaches files through `VentureFs` ([`../core/effect/fs.ts`](../core/effect/README.md)) and fails with a tagged error from [`../core/effect/errors.ts`](../core/effect/README.md), never a thrown `Error`. Each module's `if (import.meta.url === ...)` block is its one entry point: it runs the Effect with `runMain` and prints with `out` and `err` from [`../core/effect/print.ts`](../core/effect/README.md). The tests are edges, so they call in with `runSync` and stay plain.
 
-The conversion was made by the codemods in [`scripts/effect-codemods/`](../../../../scripts/effect-codemods/README.md), with this unit and `packages/naive/src/checks/check-nouns.ts`, the one caller of the gate outside it, as the pilot. The engine itself (`engine.ts`, `terms.ts`, `levels.ts`, `labels.ts`, `makers.ts`, `conduct.ts`, `sources.ts`, `evals.ts`) is pure and stays plain: it reads no file and fails with no error. So are the operating-rules checks over a module already in memory (`moduleProblems`, `applyOverlay`), which read no file either.
+The conversion was made by the codemods in [`packages/daedalus/scripts/effect-codemods/`](../../../daedalus/scripts/effect-codemods/README.md), with this unit and `packages/naive/src/checks/check-nouns.ts`, the one caller of the gate outside it, as the pilot. The engine itself (`engine.ts`, `terms.ts`, `levels.ts`, `labels.ts`, `makers.ts`, `conduct.ts`, `sources.ts`, `evals.ts`) is pure and stays plain: it reads no file and fails with no error. So are the operating-rules checks over a module already in memory (`moduleProblems`, `applyOverlay`), which read no file either.
 
 ## The bypass guard
 
@@ -104,7 +104,7 @@ A symbolic check decides membership (does this thing fall under a term), relatio
 
 Each registry entry is one of three kinds, and the entry carries the reason, so the file is the list:
 
-- `symbolic`: it decides a term and must reach the engine. `check-citations.ts` and `check-evals.ts` are two.
+- `symbolic`: it decides a term and must reach the engine. `check-citations.ts` and `check-nouns.ts` are two.
 - `not-symbolic`: it decides shape, references, hashes, arithmetic, graph structure or access, so no term is decided. Most checks are here, the gates and rubrics included. `check-authorship.ts` is one: it parses a licence against the identifier sets of the committed SPDX release and matches each contributor against fixed sets, the CRediT enum, the venture's people and the known roles, which is grammar and set membership (EE-264).
 - `unwired`: it decides a term and does not reach the engine yet. This is reviewed debt, printed on every run, and the list only shrinks. `check-governance.ts` and `check-people.ts` are the two left, both deciding who is a founder from a label.
 

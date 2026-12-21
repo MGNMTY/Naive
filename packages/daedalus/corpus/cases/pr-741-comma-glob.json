@@ -1,0 +1,35 @@
+[
+  {
+    "id": "pr-741-comma-joined-globs-are-refused",
+    "check": "daedalus:preflight",
+    "source": {
+      "_tag": "pr",
+      "number": 741
+    },
+    "about": "A five-step line whose paths join globs with commas matched no file and was accepted silently; preflight must refuse the entry and say why.",
+    "base": [
+      {
+        "replace": "docs/master/five-step/2026-12-17-build-method.json",
+        "from": "\"paths\": \"docs/reference/**\"",
+        "to": "\"paths\": \"docs/reference/**, doc-claims.lock.json\""
+      }
+    ],
+    "edits": [
+      {
+        "write": "docs/master/daedalus/models/canary-case/README.md",
+        "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
+      },
+      {
+        "replace": "doc-claims.lock.json",
+        "from": "{",
+        "to": "{ "
+      },
+      {
+        "write": "docs/master/builds/canary-case.json",
+        "text": "{\n  \"id\": \"canary-case\",\n  \"realizes\": [\n    \"D14\"\n  ],\n  \"five_step\": \"2026-12-17-build-method\",\n  \"decisions\": [\n    \"EE-359\"\n  ]\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "one glob per line"
+  }
+]

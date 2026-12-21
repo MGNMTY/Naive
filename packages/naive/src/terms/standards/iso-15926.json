@@ -1,0 +1,18 @@
+{
+  "id": "iso-15926",
+  "name": "Industrial automation systems and integration: Integration of life-cycle data for process plants including oil and gas production facilities",
+  "issuer": "ISO/TC 184/SC 4",
+  "identifier": "ISO 15926",
+  "version": "multi-part, 2003 onward",
+  "url": "https://www.iso.org/standard/29557.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "A data model for a plant's life cycle data over time, a candidate port for process plants.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17 from the box definition discussion. No view on main cites it yet. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

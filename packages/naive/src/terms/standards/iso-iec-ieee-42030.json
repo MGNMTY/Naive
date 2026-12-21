@@ -1,0 +1,20 @@
+{
+  "id": "iso-iec-ieee-42030",
+  "name": "Software, systems and enterprise: Architecture evaluation framework",
+  "issuer": "ISO/IEC JTC 1/SC 7 and IEEE",
+  "identifier": "ISO/IEC/IEEE 42030:2019",
+  "version": "2019",
+  "url": "https://www.iso.org/standard/73436.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "How to evaluate an architecture against its stakeholders' concerns: the candidate standard for what Daedalus's checks and reviews prove about a design.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [
+    "It frames an evaluation but does not say which evaluations a machine can run."
+  ],
+  "note": "Added 2026-12-17 for the Daedalus standards draft. No view on main cites it yet. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

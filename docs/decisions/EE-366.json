@@ -1,0 +1,25 @@
+{
+  "id": "EE-366",
+  "date": "2026-12-17",
+  "decision": "Naive's source control, continuous integration and merge gate are GitHub: the repository, pull requests, GitHub Actions (test shards, docs-required, verifier, preflight), the merge queue and auto-merge. Slot: source control and CI (aspect effects, ArchiMate layer technology) in the daedalus profile. The repository lives in the company's GitHub organization.",
+  "why": "In use since the repository began; the gates on it are EE-339 (preflight) and EE-347 (no person-merge paths), and EE-349 keeps the repository public on GitHub for free CI. The repository moved to the company organization in build-method step 8. Backfilled, not re-decided: Torian asked on 2026-12-17 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh) that every vendor we already rely on with no EE record get one before the aspects registry is written, because a reference profile is compiled from decisions.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-347",
+    "EE-349"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": ".github/workflows/test.yml",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Source control, continuous integration or the merge gate moved off GitHub (another forge, another CI or a merge path around the ruleset) without a decision that supersedes this one.",
+    "owner": "F-master"
+  }
+}

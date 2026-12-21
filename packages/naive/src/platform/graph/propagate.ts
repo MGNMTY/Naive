@@ -13,7 +13,7 @@
 // round is monotone and inflationary on a finite lattice: a set of cause keys per node out of a finite universe,
 // and a level that only falls. Each round reads only the round before, so visiting order cannot change the
 // result, and the bound is the height of the lattice. A rule that is not of this shape cannot be written,
-// because `Raise` has no field for it. docs/master/models/graph-propagation/Propagate.tla checks exactly that in
+// because `Raise` has no field for it. docs/master/A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla checks exactly that in
 // TLC: over four graphs, one of them a cycle through every node, any order of recomputation settles on the
 // synchronous answer and settles at all. Two of its bug paths are regression tests in propagate-test.ts: a
 // recomputed node that drops the roots that reached it, and a level cap that reads the dependency's own level
@@ -91,7 +91,7 @@ const rule = (
   kind, raises, level_slack: rest.level_slack ?? null, link: rest.link ?? "declared-only", acyclic: rest.acyclic ?? true,
 });
 
-/** The rules of EE-300 section 6, as data. One line per row of that table. */
+/** The rules of EE-300 section 6, as data, one line per row of that table, and the `realizes` row of EE-354. */
 export const EDGE_RULES: Readonly<Record<EdgeKind, EdgeRule>> = {
   feeds: rule("feeds", [
     { when: { stage: ["absent", "gone"] }, cause: "upstream", weight: "impaired" },
@@ -115,6 +115,19 @@ export const EDGE_RULES: Readonly<Record<EdgeKind, EdgeRule>> = {
   accountable: rule("accountable", [{ when: { stage: ["absent", "gone"] }, cause: "unowned", weight: "note" }]),
   on: rule("on", [{ when: { stage: ["gone"] }, cause: "deprecated", weight: "note" }], { link: "person" }),
   relates: rule("relates", [], { link: "auto" }),
+  // A module realizes the view that declares it (EE-354, D14). A view deleted from main is not read, so the edge's
+  // `on` is `unknownNode`, stage absent: absent orphans as gone does (models/realizes, goneonly.cfg). Declared only,
+  // so its pin moves when a build lands and never on its own (autolink.cfg).
+  realizes: rule("realizes", [
+    { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
+    { when: { stage: ["absent", "gone"] }, cause: "orphaned", weight: "impaired" },
+  ]),
+  // A consumer uses a published interface member or Daedalus capability pinned to its deterministic member hash
+  // (EE-379, EE-437). A deleted or retired target orphans the consumer; moving past the pin makes it stale.
+  uses: rule("uses", [
+    { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
+    { when: { stage: ["absent", "gone"] }, cause: "orphaned", weight: "impaired" },
+  ]),
 };
 
 const WEIGHTS: readonly Weight[] = ["note", "impaired", "down"];

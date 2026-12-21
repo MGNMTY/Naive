@@ -1,0 +1,27 @@
+{
+  "id": "metamodel-rest",
+  "product": "naive",
+  "phase": 1,
+  "title": "The rest of the metamodel",
+  "after": [
+    "b1-levels"
+  ],
+  "views": [
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B9",
+    "B10",
+    "B11",
+    "B12",
+    "B14"
+  ],
+  "builds": [
+    "b8-import-request",
+    "b17-metric-state",
+    "ai-publication-design"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

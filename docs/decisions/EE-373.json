@@ -1,0 +1,24 @@
+{
+  "id": "EE-373",
+  "date": "2026-12-17",
+  "decision": "Daedalus designs physical systems through realization ports. (1) The kit designs, simulates, plans and tracks physical systems as well as software. (2) One port per role we do not own, each defined by an open standard: design and CAD (ISO 10303 STEP), requirements exchange (ReqIF), system model (SysML v2 API and Services), simulation (FMI), plan and realize (ISA-95, IEC 62264), machine and plant data (OPC UA), digital twin and asset (Asset Administration Shell), tracking and change control (PLM change orders). (3) Vendors are adapters, kept as data in the vendor registry and never named in code. (4) Ports are designed first; no adapter is built until a real user needs one. (5) Building a tool ourselves is a registry decision that starts from a recorded gap, which makes us a vendor to the ecosystem. Nothing is built.",
+  "why": "Torian at 2026-12-17 08:27Z (cmsg_01TRojivaFzywKqAKrsycdv8F7Nuukp1PkcsGtHe8A5P2J): design for physical systems and build ports rather than every tool; agreed the plan and its timing at 08:28Z (cmsg_01TRojivaFzywKqAKrsycdv8Nn4UBcQ7Nzo24gTgsTXPBE).",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-372"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/physical-realization-ports/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Code that names a CAD, PLM, MES or simulation vendor, or an adapter built before a user needs it.",
+    "owner": "F-master"
+  }
+}

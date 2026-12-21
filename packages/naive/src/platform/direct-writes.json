@@ -5,11 +5,11 @@
       "writes": 1,
       "why": "A copy of the config in a temporary folder, validated and then deleted"
     },
-    "packages/naive/src/checks/check-docs-claims.ts": {
+    "packages/daedalus/src/checks/check-docs-claims.ts": {
       "writes": 2,
       "why": "With --fix-pins or --confirm, this repository's docs (repinned line numbers) and doc-claims.lock.json; no record"
     },
-    "packages/naive/src/checks/check-effect-foundation.ts": {
+    "packages/daedalus/src/checks/check-effect-foundation.ts": {
       "writes": 1,
       "why": "With --fix, this repository's effect-foundation.json baseline, lowered to what the code holds; no record"
     },
@@ -20,10 +20,6 @@
     "packages/naive/src/checks/check-pcf-elements.ts": {
       "writes": 1,
       "why": "With --fix, this repository's functions/metamodel/holes.json baseline, lowered to what the modules hold; no record"
-    },
-    "packages/naive/src/checks/check-nextjs-status.ts": {
-      "writes": 1,
-      "why": "A generated docs page in this repository"
     },
     "packages/naive/src/engine/adapters.ts": {
       "writes": 2,
@@ -40,10 +36,6 @@
     "packages/naive/src/interfaces/rules.ts": {
       "writes": 2,
       "why": "The rules files a harness reads in the business folder (AGENTS.md at the top and in each function folder, .claude/, .mcp.json and .cursor/rules/) and the marker that lists them under .naive/; a rules file must stay where the harness looks for it, which the hidden layout would not do with a record of that logical path, so it has no route and no provenance line of its own"
-    },
-    "packages/naive/src/interfaces/beta-gate.ts": {
-      "writes": 1,
-      "why": "The beta unlock state under .naive/"
     },
     "packages/naive/src/engine/caching.ts": {
       "writes": 2,

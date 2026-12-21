@@ -1,4 +1,4 @@
-// Record generator for maintenance and capital plan (ISO 55001:2024 6.2.2 asset management plans and 6.2.1 objectives; EN 13306 maintenance policies), generated from packages/naive/src/functions/assets/record-types.json by scripts/record-catalog.ts.
+// Record generator for maintenance and capital plan (ISO 55001:2024 6.2.2 asset management plans and 6.2.1 objectives; EN 13306 maintenance policies), generated from packages/naive/src/functions/assets/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

@@ -1,0 +1,13 @@
+{
+  "view": "D2",
+  "uses": [
+    { "member": "B1:element", "why": "Each declaration is one element of the tree, encoded as an Element." },
+    { "member": "B1:element-slot", "why": "A slot's state is read back from its tag in the declaration." },
+    { "member": "B12:permission", "why": "Every store and every request a miss raises is an act the door admits." },
+    { "member": "B15:workflow-run", "why": "A level 3 program module runs as a workflow run, and importRecord is one of its Activities." },
+    { "member": "B8:request", "why": "RecordMissing raises one request per record type and owning element." },
+    { "member": "B7:route", "why": "A store lands on the route of the record it writes." }
+  ],
+  "off_graph": [],
+  "requests": []
+}

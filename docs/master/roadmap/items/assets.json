@@ -1,0 +1,13 @@
+{
+  "id": "assets",
+  "product": "naive",
+  "phase": 2,
+  "title": "Assets",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.10"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

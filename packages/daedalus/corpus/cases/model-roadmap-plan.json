@@ -1,0 +1,161 @@
+[
+  {
+    "id": "model-roadmap-plan-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "design.cfg"
+    ],
+    "about": "roadmap-plan/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-roadmap-plan-no-rewire",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "no-rewire.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "no-rewire.cfg"
+    ],
+    "about": "roadmap-plan/no-rewire.cfg leaves a guard out, and OrderKept breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks OrderKept"
+  },
+  {
+    "id": "model-roadmap-plan-drop-builds",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "drop-builds.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "drop-builds.cfg"
+    ],
+    "about": "roadmap-plan/drop-builds.cfg leaves a guard out, and NoOrphanBuild breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoOrphanBuild"
+  },
+  {
+    "id": "model-roadmap-plan-no-list-check",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "no-list-check.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "no-list-check.cfg"
+    ],
+    "about": "roadmap-plan/no-list-check.cfg leaves a guard out, and NoOrphanBuild breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoOrphanBuild"
+  },
+  {
+    "id": "model-roadmap-plan-cycle-allowed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "cycle-allowed.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "cycle-allowed.cfg"
+    ],
+    "about": "roadmap-plan/cycle-allowed.cfg leaves a guard out, and NoCycle breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoCycle"
+  },
+  {
+    "id": "model-roadmap-plan-follow-standing",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "follow-standing.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "follow-standing.cfg"
+    ],
+    "about": "roadmap-plan/follow-standing.cfg leaves a guard out, and NothingFollowsStanding breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingFollowsStanding"
+  },
+  {
+    "id": "model-roadmap-plan-gate-ignored",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "gate-ignored.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "gate-ignored.cfg"
+    ],
+    "about": "roadmap-plan/gate-ignored.cfg leaves a guard out, and PersonGateHolds breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PersonGateHolds"
+  },
+  {
+    "id": "model-roadmap-plan-vacuous-done",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "vacuous-done.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "vacuous-done.cfg"
+    ],
+    "about": "roadmap-plan/vacuous-done.cfg leaves a guard out, and DoneMeansShown breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks DoneMeansShown"
+  },
+  {
+    "id": "model-roadmap-plan-uncited",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "uncited.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "uncited.cfg"
+    ],
+    "about": "roadmap-plan/uncited.cfg leaves a guard out, and AllCited breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks AllCited"
+  },
+  {
+    "id": "model-roadmap-plan-accept-unanswered",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "accept-unanswered.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "accept-unanswered.cfg"
+    ],
+    "about": "roadmap-plan/accept-unanswered.cfg counts an acceptance still asked as given, and DoneMeansShown breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks DoneMeansShown"
+  }
+]

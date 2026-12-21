@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "301ac1b741457b43",
+  "owner": "F-master",
+  "text": "| Observation | Check verdicts and exit statuses map through `tools/repos/effect/packages/effect/src/Exit.ts` and `tools/repos/effect/packages/effect/src/Cause.ts` in `packages/daedalus/src/testing/runner.ts` and `packages/daedalus/src/testing/coverage.ts`; streaming check logs bind to `tools/repos/effect/packages/effect/src/Stream.ts` (not built). |"
+}

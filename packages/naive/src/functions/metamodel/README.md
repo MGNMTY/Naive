@@ -6,7 +6,9 @@ Up: [functions](../README.md)
 
 The explicit element: what every element of levels 0 to 6 states, written as Effect Schema (EE-336).
 Level 0 is the business, levels 1 to 5 are APQC's function, process group, process, activity and task, and level 6 is the step, one act by one engine.
-APQC's name and definition stay verbatim in `apqc` as notes and never decide anything.
+An element holds one piece of APQC data, its `pcf_id` (EE-483). APQC's name and definition are two comment lines above the element in its module, printed from APQC's source by that id, and `check-pcf-elements.ts` fails a comment that is reworded, moved or invented.
+Our own `name`, `definition` and `object` (the head noun, its subject and its parts) are slots of the element, and all three start as holes.
+An element names a thing only by importing it: a record type by its module's handle, another element by its handle from the function's generated `pcf/handles.ts`, and a name with no module yet as `owed(id, kind, why, words)`, which compiles and is counted. A plain string in one of those places does not decode.
 Each slot is in one of the element anatomy's cell states (EE-302): absent (a hole, `{ _tag: "Hole", reason }`), proposed (the evidence suggests a value), declared (a value written by pull request, a choice its author makes and answers for), or verified (a declared value a structural proof holds).
 A proposal names its source and the model's probability, and carries grades code works out: `grounded` when every phrase is verbatim in APQC's words (for a verb, when it is in APQC's name), `stable` when the model gave the same answer with its options in both orders at p 0.7 or more. A grade is never verification: it says the evidence holds, not that the element needs the value. The check reruns every grade.
 Two things verify. A structural proof does for levels 2 to 6: an output's record type exists, every input has a producer, the children's outputs cover the parent's, the output is part of the parent's. None of these proofs is built (not built). A person does for level 1: the function's contract is authored, so its ICOM slots are verified only by the method `person`. No slot is verified yet.
@@ -15,7 +17,8 @@ Two things verify. A structural proof does for levels 2 to 6: an output's record
 
 | Path | Holds |
 |---|---|
-| [`element.ts`](./element.ts) | The `Element` schema, its parts (`Output`, `Input`, `Mechanism`, `Control`, `Trigger`, `Arrow`), `holes`, the output-type rules `stepRule` and `familyRule`, the level 1 contract rules `personRule` and `contractRule`, and `treeProblems`, which runs them all |
+| [`element.ts`](./element.ts) | The `Element` schema, its parts (`Output`, `Input`, `Mechanism`, `Control`, `Trigger`, `Arrow`, `ElementObject`, `PartRef`), `RecordRef` (a record type handle or an owed name), `holes`, the output-type rules `stepRule` and `familyRule`, the level 1 contract rules `personRule` and `contractRule`, and `treeProblems`, which runs them all |
+| [`apqc-names.ts`](./apqc-names.ts) | `APQC_NAME`, APQC's name of every element by id, written by `generate-pcf-elements.ts` from `pcf.json`; the program generator reads titles from it, since an element no longer holds APQC's name |
 | [`element-test.ts`](./element-test.ts) | A passing and a failing case for each rule |
 | [`pcf-elements.ts`](./pcf-elements.ts) | Every element of levels 0 to 5: the business (`0`), then each function's list from its `pcf/` folder (EE-337) |
 | [`element-nodes.ts`](./element-nodes.ts) | Every element and each of its slots as nodes on the one machine (`element/<id>`, `element-slot/<id>/<slot>`), each slot's state read back from its tag through the slot kind's table ([`../../engine/kinds/element-slot.ts`](../../engine/kinds/element-slot.ts)) and the element's derived from its slots ([`../../engine/kinds/element.ts`](../../engine/kinds/element.ts)) |
@@ -45,7 +48,7 @@ flowchart TD
 ## Naive's version of APQC's framework
 
 Each function folder holds `pcf/`: one module for the function element, the level 1 contract (`p1-0.ts`), one per process group (`p1-1.ts`) and one per process with its activities and tasks (`p1-1-1.ts`), each element a named export (`e1_1_1`), and `index.ts` with the list of them all. The index is rewritten on every run; the element modules are source.
-`node scripts/generate-pcf-elements.ts` wrote them from `pcf.json`, [`pcf-definitions/definitions.json`](../pcf-definitions/definitions.json) and `proposals.json`, each slot verified when its method holds, else proposed, else a hole; it writes only a module that is missing, so a module once written is source, and a function pass fills its holes by pull request.
+`node packages/naive/importers/generate-pcf-elements.ts` wrote them from `pcf.json`, [`pcf-definitions/definitions.json`](../pcf-definitions/definitions.json) and `proposals.json`, each slot verified when its method holds, else proposed, else a hole; it writes only a module that is missing, so a module once written is source, and a function pass fills its holes by pull request.
 `node packages/naive/src/checks/check-pcf-elements.ts` prints how many element and element-slot nodes stand in each state, and holds one element per element of `pcf.json` and the business, APQC's words verbatim, the output-type rules, the level 1 contract rules, and the holes and unverified slots per function to `holes.json`; `--fix` lowers the baseline after a pass and never raises it.
 
 ## Run and test
@@ -53,7 +56,7 @@ Each function folder holds `pcf/`: one module for the function element, the leve
 - `node packages/naive/src/functions/metamodel/element-test.ts` runs the cases; `node test.ts` runs it as a step.
 - `node packages/naive/src/functions/metamodel/element-nodes-test.ts` reads every element back as nodes.
 - `node packages/naive/src/checks/check-pcf-elements-test.ts` breaks each rule of the check on a copy.
-- `node scripts/generate-pcf-elements.ts --check` fails when a module is missing or an index differs.
+- `node packages/naive/importers/generate-pcf-elements.ts --check` fails when a module is missing or an index differs.
 
 ## Not built
 

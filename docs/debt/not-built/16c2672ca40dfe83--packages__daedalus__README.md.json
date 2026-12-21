@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "16c2672ca40dfe83",
+  "owner": "F-master",
+  "text": "- The GitHub connector is not used: the walk reads a local checkout through git."
+}

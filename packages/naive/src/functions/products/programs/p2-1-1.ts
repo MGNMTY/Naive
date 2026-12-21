@@ -1,10 +1,11 @@
-// products 2.1.1 "Manage product and service portfolio". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// products 2.1.1 "Manage product and service portfolio". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e2_1_1 } from "../pcf/p2-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e2_1_1, {
+  title: "Manage product and service portfolio",
   activities: {
     "2.1.1.1": activity({
       title: "Evaluate performance of existing products/services against market opportunities",

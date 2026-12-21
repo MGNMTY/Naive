@@ -41,6 +41,30 @@
                 { "if": { "properties": { "kind": { "const": "decision" } } }, "then": { "properties": { "target": { "pattern": "^[A-Z]+-[0-9]{3}$" }, "expect": { "enum": ["superseded", "narrowed"] } } } }
               ]
             }
+          },
+          "enforcer": {
+            "description": "What fails when the repository disagrees with this decision (EE-357). check or test: a repository path that test.ts or a workflow runs. gate: a workflow file under .github/workflows/. bug-path: a TLC config in the models folder of a view of docs/master whose bug path the decision forbids. needs-judgment: no rule can settle it, so it gives one change that would break it and the owner (a workstream in docs/debt/README.md) who watches for it. check-decisions.ts requires one on every in-force decision of Naive's own log, except those listed in decision-enforcers.json, a list that only shrinks.",
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["kind", "target"],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": { "enum": ["check", "test", "gate", "bug-path"] },
+                  "target": { "type": "string", "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$)).+$" }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["kind", "breaks", "owner"],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": { "const": "needs-judgment" },
+                  "breaks": { "type": "string", "minLength": 1, "description": "One change that would break the decision and that no check catches" },
+                  "owner": { "type": "string", "pattern": "^[A-Za-z0-9-]+$", "description": "An owner id from docs/debt/README.md" }
+                }
+              }
+            ]
           }
         },
         "additionalProperties": false

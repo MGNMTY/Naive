@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D12-roadmap-state/README.md",
-  "anchor": "97cc780eb6e78af3",
-  "owner": "F-master",
-  "text": "4. **The builds**: the `build` records (D11) that realize a covered view, and whether their pull requests are open or merged. Reading them is not built: the script does not list builds in flight yet."
-}

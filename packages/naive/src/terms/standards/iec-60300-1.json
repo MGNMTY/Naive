@@ -1,0 +1,18 @@
+{
+  "id": "iec-60300-1",
+  "name": "Dependability management, Part 1: Guidance for management and application",
+  "issuer": "IEC TC 56",
+  "identifier": "IEC 60300-1:2014",
+  "version": "2014",
+  "url": "https://webstore.iec.ch/en/publication/1294",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "Dependability (reliability, availability, maintainability) for a physical system's quality slot (the architecture standard view).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. Nobody has yet opened the url and confirmed this record. IEC text is restricted: cite clause numbers and paraphrase."
+}

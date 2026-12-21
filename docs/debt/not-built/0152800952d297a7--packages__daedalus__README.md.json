@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "0152800952d297a7",
+  "owner": "F-master",
+  "text": "- Other repositories cannot pin Daedalus yet: no Daedalus package is published, so only Naive's own CI consumes a release (EE-368)."
+}

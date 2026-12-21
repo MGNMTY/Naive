@@ -1,0 +1,29 @@
+{
+  "id": "EE-376",
+  "date": "2026-12-17",
+  "decision": "Every element declares a black-box view (its interfaces, contracts and connectors; services and ports only when it needs them) and a white-box view (how it meets each face, aspect by aspect), joined by realization. In a view's README the Interfaces section holds the black-box table and the Design section holds the white-box table, one row per aspect, and every black-box entry names the white-box entry that realizes it. Both are part of Daedalus's standard for a complete architecture.",
+  "why": "Torian agreed the name black-box view and asked for the white-box view to be declared too, on 2026-12-17 07:58Z (cmsg_01TRojivaFzywKqAKrsycdv8TjLuLYr7eJdkmgZ8tTMruV). The terms are SysML and INCOSE's; ArchiMate's external and internal views are the same split.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B6-decisions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view whose Interfaces section has a row with no matching row in its Design section, once the view has both sections.",
+    "owner": "F-master"
+  }
+}

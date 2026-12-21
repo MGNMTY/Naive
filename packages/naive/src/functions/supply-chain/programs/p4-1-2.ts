@@ -1,10 +1,11 @@
-// supply-chain 4.1.2 "Manage demand for products". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// supply-chain 4.1.2 "Manage demand for products". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_1_2 } from "../pcf/p4-1-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e4_1_2, {
+  title: "Manage demand for products",
   activities: {
     "4.1.2.1": activity({
       title: "Develop baseline demand forecasts",

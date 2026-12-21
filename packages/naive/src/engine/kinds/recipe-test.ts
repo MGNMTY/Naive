@@ -1,5 +1,5 @@
 // Tests the recipe kind (EE-300, recipe.ts) against the rules its TLA+ model checks
-// (docs/master/models/recipe/Recipe.tla): the table breaks none of the machine's rules, only a person makes a recipe
+// (docs/master/B15-programs/models/recipe/Recipe.tla): the table breaks none of the machine's rules, only a person makes a recipe
 // live, an agent's keep is held for a person, an agent never accepts, a failed holdout goes live only over it, the
 // monitor changes neither the live recipe nor the tip and files one question per live recipe, and the experiment log
 // folds to the state the route reads.

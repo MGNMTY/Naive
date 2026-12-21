@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "89b20a0bffea46b6",
+  "owner": "F-master",
+  "text": "| rule | `daedalus:capability/rule/placement` | the rule registry, one id per rule, which roadmap item `daedalus-rule-registry` builds (not built) |"
+}

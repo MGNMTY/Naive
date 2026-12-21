@@ -1,19 +1,19 @@
 // Tests `naive api` (packages/naive/src/interfaces/cli/api.ts): the HTTP API started as a harness registers the
-// beta gate's route lock, so a beta-locked route is refused over HTTP and an open route answers, as through the CLI.
+// capability registry's route lock, so a write to a locked capability's route is refused over HTTP and an open route
+// answers, as through the CLI.
 //
 //   node packages/naive/src/interfaces/tests/naive-api-test.ts
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT } from "../../records/index.ts";
 
 const ws = mkdtempSync(join(tmpdir(), "naive-api-"));
 cpSync(join(ROOT, "packages/naive/src/records/examples/software"), ws, { recursive: true });
-writeFileSync(join(ws, "ventures/relay/naive.config.json"), JSON.stringify({ beta: { enabled: true } }, null, 2) + "\n");
-const env: NodeJS.ProcessEnv = { ...process.env, MENTURA_WORKSPACE: ws, NAIVE_BETA_TESTER: "t1" };
+const env: NodeJS.ProcessEnv = { ...process.env, MENTURA_WORKSPACE: ws };
 delete env.MENTURA_ACTOR_ID;
 
 const port = 43000 + Math.floor(Math.random() * 2000);
@@ -25,13 +25,15 @@ try {
     child.stdout!.on("data", (b: Buffer) => { if (String(b).includes(`127.0.0.1:${port}`)) { clearTimeout(t); resolve(); } });
     child.on("exit", (c) => reject(new Error(`naive api exited ${c}`)));
   });
-  const get = async (p: string) => { const r = await fetch(`http://127.0.0.1:${port}${p}`); return { status: r.status, body: (await r.json()) as { ok: boolean; beta_locked?: unknown } }; };
-  const locked = await get("/ventures/relay/ideas/map");
-  assert.equal(locked.body.ok, false, "a beta-locked route is refused");
-  assert.ok(locked.body.beta_locked, "the refusal says it is beta-locked");
-  const open = await get("/ventures/relay/strategy/problem");
+  type Body = { ok: boolean; capability_locked?: unknown };
+  const ask = async (p: string, init?: RequestInit) => { const r = await fetch(`http://127.0.0.1:${port}${p}`, init); return { status: r.status, body: (await r.json()) as Body }; };
+  // Relay is in discovery before d3-talk exits, so site-build, which covers the offer message, is not open yet.
+  const locked = await ask("/ventures/relay/marketing/message/offer", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "offer", statement: "x" }) });
+  assert.equal(locked.body.ok, false, "a write to a locked capability's route is refused");
+  assert.equal(locked.body.capability_locked, "site-build", "the refusal names the capability");
+  const open = await ask("/ventures/relay/strategy/problem");
   assert.equal(open.body.ok, true, "an open route answers");
-  console.log("ok   naive api refuses a beta-locked route and answers an open one");
+  console.log("ok   naive api refuses a write to a locked capability's route and answers an open one");
 } catch (e) {
   failed = true;
   console.log(`FAIL naive api\n     ${(e as Error).message}`);

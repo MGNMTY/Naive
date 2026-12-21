@@ -1,4 +1,4 @@
-// Record generator for audit (ISO 19011:2018 clauses 5 and 6, managing and performing an audit programme), generated from packages/naive/src/functions/risk-and-compliance/record-types.json by scripts/record-catalog.ts.
+// Record generator for audit (ISO 19011:2018 clauses 5 and 6, managing and performing an audit programme), generated from packages/naive/src/functions/risk-and-compliance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

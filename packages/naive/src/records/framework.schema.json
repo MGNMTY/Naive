@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "framework.schema.json",
   "title": "Framework for thinking",
-  "description": "A framework for thinking, at frameworks/<id>/framework.json: its vocabulary, its questions (frames), a template and how each of its answers lands in canonical records (maps_to). A framework reads and writes the canonical schema and never changes it (Torian, 2026-10-30). packages/naive/src/engine/check-frameworks.ts checks that every maps_to targets a canonical route. A founder's own frameworks sit in the workspace's frameworks/ folder with the same shape, plus template.md and playbook.md (packages/naive/src/engine/user-frameworks.ts).",
+  "description": "A framework for thinking, at packages/naive/frameworks/<id>/framework.json for a built-in one: its vocabulary, its questions (frames), a template and how each of its answers lands in canonical records (maps_to). A framework reads and writes the canonical schema and never changes it (Torian, 2026-10-30). packages/naive/src/engine/check-frameworks.ts checks that every maps_to targets a canonical route. A founder's own frameworks sit in the workspace's frameworks/ folder with the same shape, plus template.md and playbook.md (packages/naive/src/engine/user-frameworks.ts).",
   "type": "object",
   "required": [
     "id",
@@ -112,7 +112,7 @@
         "string",
         "null"
       ],
-      "description": "The playbook: the steps for running the framework, a path relative to the root that holds frameworks/"
+      "description": "The playbook: the steps for running the framework, a path relative to the root the framework's other declared paths are read from (the repository root for a built-in one, the workspace for a founder's own)"
     },
     "owner": {
       "type": "string",

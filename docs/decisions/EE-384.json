@@ -1,0 +1,29 @@
+{
+  "id": "EE-384",
+  "date": "2026-12-17",
+  "decision": "A box's history is its own timeline, not a git repository, and each part of the timeline follows an outside standard. Git keeps the history of the Naive platform's code, which a box pins. (1) Envelope: each line is a CloudEvents 1.0 event, with our extension attributes for sequence, chain, actor and signature. (2) Provenance: W3C PROV; a record is an Entity, an act or run an Activity, a person or worker an Agent, and an export maps each line to PROV-JSON. (3) Tamper evidence: a Merkle log in the style of RFC 9162, with signed checkpoints held outside the box and a signed receipt returned to the actor at admission. (4) Time: bitemporal after SQL:2011; the door sets record time, the actor states valid time, a correction is a new line, and an as-of read takes both times. (5) Store: one Durable Object per box with SQLite as the system of record (EE-344); XTDB, Datomic and KurrentDB stay alternatives. (6) Export: the signed archive and the business folder. None of the six is built (D13 section 11).",
+  "why": "Torian, 2026-12-17 09:02Z (cmsg_01TRojivaFzywKqAKrsycdv8QUCr9TjGDcConV6Djhq72J): \"Let's go with all of these options.\" He had asked whether git could keep a box's history and which standard we use instead. TLC on docs/master/models/box-history broke the first design: with checkpoints on a schedule only, a line rewritten before the first checkpoint is never caught (Checkpoints-noreceipt.cfg), so the door returns a signed receipt at admission, as Certificate Transparency returns a signed certificate timestamp. A correction that overwrites its line (Bitemporal-inplace.cfg) or a record time the caller sets (Bitemporal-callertime.cfg) changes an answer already read.",
+  "status": "in-force",
+  "related": [
+    "EE-344",
+    "EE-383"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/box-history/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/D13-hosted-platform/models/box-history/Checkpoints-noreceipt.cfg"
+  }
+}

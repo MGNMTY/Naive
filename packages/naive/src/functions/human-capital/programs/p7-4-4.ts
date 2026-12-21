@@ -1,10 +1,11 @@
-// human-capital 7.4.4 "Manage employee grievances". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// human-capital 7.4.4 "Manage employee grievances". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e7_4_4 } from "../pcf/p7-4-4.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e7_4_4, {
+  title: "Manage employee grievances",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["human-capital/7.1.1"] },

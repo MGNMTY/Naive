@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D12-roadmap-state/README.md",
-  "anchor": "6f2f2178eabfa366",
-  "owner": "F-master",
-  "text": "| Implemented | partly: the `roadmap-item` kind, `docs/master/roadmap.json` and `scripts/roadmap-state.ts`; the builds read and the plan-change citation check are not built |"
-}

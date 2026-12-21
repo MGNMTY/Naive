@@ -1,0 +1,467 @@
+{
+  "id": "2026-12-17-zones",
+  "date": "2026-12-17",
+  "about": "Five-step pass for build-method step 8 (EE-361): the codebase audit's deletions and moves into the three zones of EE-354 (packages/, company/, tools/), with the build kit in packages/daedalus (EE-359). Question and delete come from the audit Torian accepted at 03:19Z; simplify: one wave per zone, each a codemod that moves files and rewrites every caller, registry and pin; the waves end when packages/daedalus/src/placement.json is empty. Each line holds one glob. A move is two merge lines: where it leaves and where it lands.",
+  "lines": [
+    {
+      "paths": "beta/**",
+      "verdict": "delete",
+      "why": "The plugin beta gate's manifest: deleted by Torian's card 03:19Z (it assumes a local box, which 12-15 ruled out)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/beta-gate*.ts",
+      "verdict": "delete",
+      "why": "The beta gate itself, with its test (card 03:19Z)."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-validation-study*.ts",
+      "verdict": "delete",
+      "why": "Reads beta/capabilities.json; goes with the gate, or keeps only the parts a view still names."
+    },
+    {
+      "paths": "schema/**",
+      "verdict": "delete",
+      "why": "A three-line re-export shim for an old import path; its package.json export goes too. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/master/MASTER_ARCHITECTURE.md",
+      "verdict": "delete",
+      "why": "A second map beside the master design index that still describes the old A to D layers. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z; live lines fold into docs/master/README.md."
+    },
+    {
+      "paths": "docs/master/outside-the-design/**",
+      "verdict": "delete",
+      "why": "Self-described as not part of the design. Each still-open item becomes a decision or a not-built entry first. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/master/C1-the-venture-and-the-13-functions/venture.json",
+      "verdict": "delete",
+      "why": "A data file inside a view folder that no code reads. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/master/C2-1-strategy-apqc-1-0/*.json",
+      "verdict": "delete",
+      "why": "Data files inside a view folder that no code reads (strategy.json, check-result.json). Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/reference/naive-nextjs-status.json",
+      "verdict": "delete",
+      "why": "A Next.js docs translation status no view cites. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-nextjs-status*.ts",
+      "verdict": "delete",
+      "why": "The check of the file above; goes with it."
+    },
+    {
+      "paths": "packages/naive/evals/**",
+      "verdict": "delete",
+      "why": "One example file, cited by no view (EE-198). Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "packages/naive/exemplars/**",
+      "verdict": "delete",
+      "why": "One example file, cited by no view. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "packages/naive/founder-templates/**",
+      "verdict": "delete",
+      "why": "One example file, cited by no view. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/master/no-spec-builds.json",
+      "verdict": "keep",
+      "why": "Stays until empty; it may only shrink, and step 8 gives it no new entries."
+    },
+    {
+      "paths": "frameworks/**",
+      "verdict": "merge",
+      "why": "Live product code (telos and ambition-tier adapters, read by engine/canonical.ts and check-telos). Moves into packages/naive. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/upgrades/**",
+      "verdict": "merge",
+      "why": "Product data read by engine/upgrades.ts. Moves into packages/naive. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "scripts/import-*.ts",
+      "verdict": "merge",
+      "why": "Product data importers (PCF, NAICS, O*NET, SciNet, SPDX). Move into packages/naive. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "scripts/generate-*.ts",
+      "verdict": "merge",
+      "why": "Product generators (PCF elements, programs). Move into packages/naive."
+    },
+    {
+      "paths": "scripts/pcf-roles.ts",
+      "verdict": "merge",
+      "why": "Product generator. Moves into packages/naive."
+    },
+    {
+      "paths": "scripts/record-*.ts",
+      "verdict": "merge",
+      "why": "Product generators (record catalog, record kinds). Move into packages/naive."
+    },
+    {
+      "paths": "scripts/reference-methods*.ts",
+      "verdict": "merge",
+      "why": "Product data. Moves into packages/naive."
+    },
+    {
+      "paths": "scripts/run-program*.ts",
+      "verdict": "merge",
+      "why": "Runs a product program. Moves into packages/naive."
+    },
+    {
+      "paths": "packages/naive/**",
+      "verdict": "merge",
+      "why": "Receives the product moves above; every caller follows by codemod."
+    },
+    {
+      "paths": "agents/**",
+      "verdict": "merge",
+      "why": "Our own roles that work on this repository. Move to company/ (decided 12-16, EE-354)."
+    },
+    {
+      "paths": "site/**",
+      "verdict": "merge",
+      "why": "Our marketing site. Moves to company/ (EE-354)."
+    },
+    {
+      "paths": "company/**",
+      "verdict": "merge",
+      "why": "Receives agents/ and site/; already holds our settings for Daedalus (company/daedalus.json)."
+    },
+    {
+      "paths": "repos/**",
+      "verdict": "merge",
+      "why": "Vendored Effect source, read-only. Moves to tools/ (EE-354), pinned by Daedalus."
+    },
+    {
+      "paths": "tools/**",
+      "verdict": "merge",
+      "why": "Receives repos/."
+    },
+    {
+      "paths": "scripts/preflight*.ts",
+      "verdict": "merge",
+      "why": "Build tooling. Moves into packages/daedalus (EE-359)."
+    },
+    {
+      "paths": "scripts/claims*.ts",
+      "verdict": "merge",
+      "why": "Build tooling (claims). Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/decisions*.ts",
+      "verdict": "merge",
+      "why": "Build tooling (the decision ledger). Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/*-rules*",
+      "verdict": "merge",
+      "why": "Build tooling: layer, stack and dependency rules and their lists. Move into packages/daedalus."
+    },
+    {
+      "paths": "scripts/*layers.json",
+      "verdict": "merge",
+      "why": "The layer and stack-layer maps. Move into packages/daedalus."
+    },
+    {
+      "paths": "scripts/quick-check*.ts",
+      "verdict": "merge",
+      "why": "Build tooling. Moves into packages/daedalus; the root keeps a one-line entry."
+    },
+    {
+      "paths": "scripts/ship/**",
+      "verdict": "merge",
+      "why": "The ship tooling. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/tla*.ts",
+      "verdict": "merge",
+      "why": "The TLC runner. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/vendored*.ts",
+      "verdict": "merge",
+      "why": "The vendored-pin check. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/ci-paths.ts",
+      "verdict": "merge",
+      "why": "CI tooling. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/*registr*",
+      "verdict": "merge",
+      "why": "The registry manifest, the stack register and their checks. Move into packages/daedalus."
+    },
+    {
+      "paths": "scripts/*stack-register*",
+      "verdict": "merge",
+      "why": "The stack register and its check, which the line above misses by one letter (register has no \"registr\"). Move into packages/daedalus with the registry manifest; until then each wave updates the paths it names."
+    },
+    {
+      "paths": "scripts/roadmap-state*.ts",
+      "verdict": "merge",
+      "why": "The roadmap's derived state (EE-360). Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/docs-suite*.ts",
+      "verdict": "merge",
+      "why": "Docs tooling. Moves into packages/daedalus; its dead docs/design branches are deleted on the way."
+    },
+    {
+      "paths": "scripts/doc-inventory.ts",
+      "verdict": "merge",
+      "why": "Docs tooling with dead docs/design branches: deleted unless a check still calls it."
+    },
+    {
+      "paths": "scripts/md-reflow*.ts",
+      "verdict": "merge",
+      "why": "Docs tooling. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/split-ledgers*.ts",
+      "verdict": "merge",
+      "why": "Ledger tooling. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/to-ts*.ts",
+      "verdict": "merge",
+      "why": "Conversion tooling. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/effect-codemods/**",
+      "verdict": "merge",
+      "why": "Codemods for moving code onto Effect. Move into packages/daedalus."
+    },
+    {
+      "paths": "scripts/diagnose-transcripts*.ts",
+      "verdict": "merge",
+      "why": "Session tooling. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/graph-lean.ts",
+      "verdict": "merge",
+      "why": "Generates the Lean mirror of the graph. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/build*.ts",
+      "verdict": "merge",
+      "why": "The repository build. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/shard-balance-test.ts",
+      "verdict": "merge",
+      "why": "CI shard tooling. Moves into packages/daedalus."
+    },
+    {
+      "paths": "scripts/fixtures/**",
+      "verdict": "merge",
+      "why": "Fixtures of the moved scripts; move with them."
+    },
+    {
+      "paths": "shard-seconds.ts",
+      "verdict": "merge",
+      "why": "CI shard timing table. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-decisions*.ts",
+      "verdict": "merge",
+      "why": "Checks our decision ledger, not a business. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-design-docs*.ts",
+      "verdict": "merge",
+      "why": "Checks our master design. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-docs-claims.ts",
+      "verdict": "merge",
+      "why": "Checks our docs. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/doc-pins*.ts",
+      "verdict": "merge",
+      "why": "Docs pins. Move into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-effect-foundation*.ts",
+      "verdict": "merge",
+      "why": "Checks our code. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-gap-table*.ts",
+      "verdict": "merge",
+      "why": "Checks our views. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-not-built*.ts",
+      "verdict": "merge",
+      "why": "Checks our ledger. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-ledger-shape*.ts",
+      "verdict": "merge",
+      "why": "Checks our ledger. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-view-*.ts",
+      "verdict": "merge",
+      "why": "Check our views (header, sections). Move into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-ready.ts",
+      "verdict": "merge",
+      "why": "Checks our builds. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-language-rubric*.ts",
+      "verdict": "merge",
+      "why": "Checks our rubric data. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-visibility-rubric*.ts",
+      "verdict": "merge",
+      "why": "Checks our rubric data. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/kind-contract*.ts",
+      "verdict": "merge",
+      "why": "Checks our kind contracts. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/rule-map.ts",
+      "verdict": "merge",
+      "why": "Generates our rule map. Moves into packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/checks/*.json",
+      "verdict": "merge",
+      "why": "The shrink-only baselines of the checks above move with them; the business checks' lists stay."
+    },
+    {
+      "paths": "docs/readme-template.md",
+      "verdict": "merge",
+      "why": "The README shape our checks hold docs to. Moves into packages/daedalus. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/master/models/**",
+      "verdict": "merge",
+      "why": "Split: product models move into their view folders; build-method models (arch-graph, build, build-spec, claim, spec-life, extension, roadmap-plan, placement, realizes) move to the Daedalus partition. rule-map.ts then reads models where they live. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "docs/master/builds/**",
+      "verdict": "merge",
+      "why": "Split the same way: build-tooling records go to the Daedalus partition. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "merge",
+      "why": "Receives every build-kit move above (EE-359); placement.json shrinks with each wave."
+    },
+    {
+      "paths": "docs/reference/**",
+      "verdict": "merge",
+      "why": "Generated pages (RULE_MAP, ROUTES, AUTHORITY, ROADMAP) stop being committed and are generated on demand and in CI. Codebase audit verdict accepted by Torian 2026-12-17 03:19Z; roadmap item bm-8 scope."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "tsconfig*.json",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "eslint.config.mjs",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "AGENTS.md",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "README.md",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": ".github/workflows/**",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": ".claude/**",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "docs/master/*/README.md",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "docs/master/README.md",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "docs/master/D11-build-readiness/**",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "docs/decisions/*.json",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "docs/master/five-step/*.json",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "LICENSE",
+      "verdict": "keep",
+      "why": "The root license names the vendored folder; it follows the move of repos/ into tools/repos."
+    },
+    {
+      "paths": "packages/create-venture/LICENSE",
+      "verdict": "keep",
+      "why": "The generator license names the vendored folder; it follows the move of repos/ into tools/repos."
+    }
+  ]
+}

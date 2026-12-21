@@ -1,0 +1,6 @@
+{
+  "subject": "run-lifecycle/rv-nopin.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

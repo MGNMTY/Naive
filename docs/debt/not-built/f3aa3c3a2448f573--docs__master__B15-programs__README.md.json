@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "f3aa3c3a2448f573",
+  "owner": "F-master",
+  "text": "Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending."
+}

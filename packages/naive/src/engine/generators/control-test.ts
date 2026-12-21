@@ -1,4 +1,4 @@
-// Record generator for control test (COSO 2013 monitoring activities; ISO 19011:2018 clause 6.4), generated from packages/naive/src/functions/risk-and-compliance/record-types.json by scripts/record-catalog.ts.
+// Record generator for control test (COSO 2013 monitoring activities; ISO 19011:2018 clause 6.4), generated from packages/naive/src/functions/risk-and-compliance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

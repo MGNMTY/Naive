@@ -339,8 +339,8 @@ export type JudgeOptions = {
   site?: string;
   /**
    * Whether a question the cache cannot answer may leave the machine. Left out, a venture's naive.config.json decides
-   * (judge.send with judge.set_by naming a person). A caller passes true only when it read a person's consent itself:
-   * beta.jev for feedback routing, or a person's own command (anatomy score --send).
+   * (judge.send with judge.set_by naming a person). A caller passes true only when it read a person's consent itself,
+   * such as a person's own command (anatomy score --send).
    */
   send?: boolean;
 };

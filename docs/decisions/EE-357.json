@@ -11,9 +11,13 @@
   "affects": [
     {
       "kind": "path",
-      "target": "packages/naive/src/checks/check-decisions.ts",
+      "target": "packages/daedalus/src/checks/check-decisions.ts",
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-decisions.ts"
+  }
 }

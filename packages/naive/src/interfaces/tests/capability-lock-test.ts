@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Tests the capability registry and the lock on it (packages/naive/src/engine/capabilities.ts):
 // what each capability covers, whether it is open in a
-// venture, the refusal the router gives while it is locked, and that it composes with the plugin beta's gate.
+// venture, the refusal the router gives while it is locked, and that locks compose.
 //
 //   node packages/naive/src/interfaces/tests/capability-lock-test.ts
 //
@@ -12,7 +12,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { call, lockRoutes, unlockRoutes } from "../../router/router.ts";
 import type { Answer, LockContext, RouteLock } from "../../router/router.ts";
-import { refusal as betaRefusal } from "../beta-gate.ts";
 import {
   capabilitiesText, capabilityState, capabilityStates, covering, coveringWorkflow, patternRoutes, refusal, registry, unlockedBy,
 } from "../../engine/capabilities.ts";
@@ -84,7 +83,7 @@ expect("every effecting action is held, and every reading one is not",
   ["write", "append", "claim", "run"].every((action) => refusal(dir, "marketing/content/home/what", "marketing/content/[id]", { ...WRITE, action }) !== null)
   && ["read", "view", "layout", "check", "template"].every((action) => refusal(dir, "marketing/content/home/what", "marketing/content/[id]", { ...WRITE, action }) === null));
 
-lockRoutes(betaRefusal, refusal);
+lockRoutes(refusal);
 const refused = await put("marketing/message/offer", message);
 expect("the router refuses the write, naming the capability", !refused.ok && refused.capability_locked === "site-build", refused);
 const asAgent = await put("marketing/message/offer", message, { actor: "agent", actor_id: "marketing-and-sales-agent" });
@@ -95,7 +94,7 @@ const openRoute = await put("strategy/problem", problem);
 expect("a route no capability covers is written as before", openRoute.ok, openRoute);
 
 // ---------------------------------------------------------------------------------------------------------------
-// Two locks compose, and the plugin beta's gate works beside this one.
+// Locks compose.
 
 // These cases are about the capability lock, not the order of work: a person opens the prerequisites lock on the five
 // marketing programs that write the offer, which wait on the marketing intake (3.1.1).
@@ -116,16 +115,9 @@ expect("every lock is asked in order until one refuses, and that refusal is the 
   !composed.ok && composed.second === true && asked.join() === "first strategy/problem,second strategy/problem", { composed, asked });
 unlockRoutes();
 
-openConfig({ beta: { enabled: true } });
-process.env.NAIVE_BETA_TESTER = "t1";
-lockRoutes(betaRefusal, refusal);
-const betaLocked = await call({ venture: "acme", route: "ideas/map", action: "read", workspace: ws });
-expect("the beta gate still refuses its own locked route beside the capability lock", !betaLocked.ok && betaLocked.beta_locked === "ideas", betaLocked);
-const bothLocked = await put("marketing/message/offer", message);
-expect("a route both locks hold is refused by the first of them, the beta gate", !bothLocked.ok && bothLocked.beta_locked === "marketing" && bothLocked.capability_locked === undefined, bothLocked);
-openConfig();
+lockRoutes(refusal);
 const onlyCapability = await put("marketing/message/offer", message);
-expect("with the beta gate off, the capability lock is the one that answers", !onlyCapability.ok && onlyCapability.capability_locked === "site-build" && onlyCapability.beta_locked === undefined, onlyCapability);
+expect("registered again, the capability lock is the one that answers", !onlyCapability.ok && onlyCapability.capability_locked === "site-build", onlyCapability);
 
 // ---------------------------------------------------------------------------------------------------------------
 // The records the checkpoints ask for, one subphase at a time, and the capabilities open in turn.

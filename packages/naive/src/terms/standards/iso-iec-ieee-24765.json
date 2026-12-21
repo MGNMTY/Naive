@@ -1,0 +1,18 @@
+{
+  "id": "iso-iec-ieee-24765",
+  "name": "Systems and software engineering: Vocabulary",
+  "issuer": "ISO/IEC JTC 1/SC 7 and IEEE",
+  "identifier": "ISO/IEC/IEEE 24765:2017",
+  "version": "2017",
+  "url": "https://www.iso.org/standard/71952.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The systems and software engineering vocabulary, published free online as SEVOCAB. The candidate source our term checks read before a term is coined (EE-014).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17 from the fold thread's gap hunt. No view on main cites it yet. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

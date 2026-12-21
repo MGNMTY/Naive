@@ -22,7 +22,7 @@
 // A score's levels are zero-based in Naive and labelled in a Decision, so a level's label here is its index ("0", "1")
 // and its description is the level's own entry; a Rate a site writes with words for labels keeps them, and its answer's
 // probabilities are keyed by index on the wire and by label in the answer, as Effect's own Typesafe provider does
-// (repos/effect/packages/ai/typesafe/src/TypeSafeDecisionModel.ts).
+// (tools/repos/effect/packages/ai/typesafe/src/TypeSafeDecisionModel.ts).
 //
 // What Naive's schema allows and a Decision does not is refused rather than invented: a choice with one option (a
 // Decision classifies between two or more), and instructions or a described level that is null. Every constructor

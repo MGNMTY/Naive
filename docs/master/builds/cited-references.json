@@ -1,0 +1,42 @@
+{
+  "id": "cited-references",
+  "realizes": [
+    "C2.8"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-150",
+    "EE-356",
+    "EE-357"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.8",
+        "case": "every standard and source the master design cited on 2026-12-17 has a record: a standard in the standards catalog, a single source as a reference record",
+        "test": "packages/naive/src/terms/standards/cited-references-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "each record names every view on main that cites it, a standard in used_by.views and a reference as view:<folder> in informs",
+        "test": "packages/naive/src/terms/standards/cited-references-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a view a record names is a folder of docs/master with a README.md",
+        "test": "packages/naive/src/terms/standards/cited-references-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/terms/standards/cited-references-test.ts"
+    ],
+    "skeleton": "1f0a949513e04a4994afab55ec5130cb4d86d90b",
+    "frozen": [
+      "packages/naive/src/terms/standards/cited-references-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87saXUFXkeeVoQcHz6C32M2"
+  }
+}

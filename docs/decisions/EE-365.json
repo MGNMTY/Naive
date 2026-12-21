@@ -1,0 +1,23 @@
+{
+  "id": "EE-365",
+  "date": "2026-12-17",
+  "decision": "Naive's proofs are written in Lean 4, at the toolchain pinned in packages/naive/lean, and built by lake. Symbolic work never bypasses them (the EE-095 term engine names the theorems it needs). Naive is TypeScript with Effect plus Lean 4 for proofs. Slot: proofs (aspect behavior, ArchiMate layer technology) in the product profile; the stack register row lean4 cites it once the register is generated from the profiles (not built).",
+  "why": "The project rule that Naive is TypeScript with Effect throughout plus Lean 4 for proofs, and EE-095, which requires the Lean theorems an admitted term names. Backfilled, not re-decided: Torian asked on 2026-12-17 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh) that every vendor we already rely on with no EE record get one before the aspects registry is written, because a reference profile is compiled from decisions.",
+  "status": "in-force",
+  "related": [
+    "EE-095",
+    "EE-189"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/lean",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/scripts/check-stack-register.ts"
+  }
+}

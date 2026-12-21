@@ -1,5 +1,5 @@
 // Tests the copy element kind (EE-216, EE-300, copy-element.ts) over every state, event and actor, then the two
-// rules of the TLC-checked model (docs/master/models/copy/Copy.tla): AdviceWorks, so the step the gate names for an
+// rules of the TLC-checked model (docs/master/B9-documents-and-snapshots/models/copy/Copy.tla): AdviceWorks, so the step the gate names for an
 // element with no record moves it, and the gate itself, so only a live element passes. Then the model's bug paths,
 // which the table now refuses or routes: a decided element is merged and never drafted over, and a withdrawn one is
 // asked again only when it is named.

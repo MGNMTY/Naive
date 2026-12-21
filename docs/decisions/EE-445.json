@@ -1,0 +1,23 @@
+{
+  "id": "EE-445",
+  "date": "2026-12-19",
+  "decision": "Each live and finished method-run is stored as one append-only event record per run, one JSON file per run in a dedicated git-tracked folder (or in git refs under the claims protocol), rather than in an SQLite table or one shared ledger file. Concurrent runs on different targets therefore never write the same file, and CI and local agents read the same state without a shared daemon. The store itself is not built.",
+  "why": "One file per run keeps writers apart by construction, which is the rule that a shared ledger serializes parallel work. An append-only record keeps every stage transition readable after the run ends. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-369"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/build-method-program/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Two method-run records written to one shared ledger or table file, or a run's state kept only in a database that CI and local agents cannot both read. The method-run store's acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

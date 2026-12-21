@@ -1,0 +1,23 @@
+{
+  "id": "EE-390",
+  "date": "2026-12-17",
+  "decision": "Every record type declares whether the box is of record for it or mirrors it. Of record: the box is authoritative because the business makes these facts by its own acts (decisions, roles, plans, commitments, the records it writes). Mirrored: an outside system is authoritative (the bank, the state's filing office, payroll); the record carries its source, the time it was fetched and its origin grade, and changes only by an observation. A person's act never overwrites a mirrored record, and a disagreement between the box and the outside source raises a reconciliation item for a person. The role field and the reconciliation item are not built (B7 section 7).",
+  "why": "Torian chose \"Of record or mirrored\" on a card on 2026-12-17 09:17Z (cmsg_01TRojivaFzywKqAKrsycdv8PHFucLfVxwEUXu3XpKbr5U), answering the disputation's more basic question of whether a box can be both a digital twin and a system of record (EE-383). A system of record is defined per fact, not per system: a box that called itself authoritative for a bank balance would claim a truth it does not hold, and a box that only mirrored would decide nothing.",
+  "status": "in-force",
+  "related": [
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record type with no of-record or mirrored role, a mirrored record changed by an act, or a mismatch with an outside source settled without a reconciliation item.",
+    "owner": "F-master"
+  }
+}

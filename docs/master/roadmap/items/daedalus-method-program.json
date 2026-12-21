@@ -1,0 +1,20 @@
+{
+  "id": "daedalus-method-program",
+  "product": "daedalus",
+  "phase": 1,
+  "title": "The build method as an Effect program, with our skills shipped in each release as prompt text",
+  "after": [
+    "daedalus-part"
+  ],
+  "decisions": [
+    "EE-369",
+    "EE-392"
+  ],
+  "scope": "Pin and vendor pstack; ship gap-hunt, runtime-view, master-design, master-build and decision-record versioned in Daedalus as prompt text; design the purpose-first method program and its run kind (architect pass and model first), then build it.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM",
+  "builds": [
+    "daedalus-build-method-program-view",
+    "daedalus-groundwork-and-who-runs-it-view",
+    "daedalus-method-program"
+  ]
+}

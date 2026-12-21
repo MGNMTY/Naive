@@ -1,0 +1,44 @@
+{
+  "id": "bm-8-migration",
+  "product": "naive",
+  "phase": 0,
+  "title": "Build method 8: the three zones (the audit's deletions and moves)",
+  "after": [
+    "bm-6-build-method-extension",
+    "bm-7-codebase-audit"
+  ],
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "builds": [
+    "root-allowlist",
+    "five-step-deletions",
+    "zones-delete-schema",
+    "zones-delete-beta-gate",
+    "zones-delete-outside-the-design",
+    "zones-delete-master-architecture",
+    "zones-delete-view-data",
+    "zones-delete-nextjs-status",
+    "zones-delete-evals",
+    "zones-move-frameworks",
+    "zones-move-upgrades",
+    "zones-move-importers",
+    "zones-move-agents",
+    "zones-move-site",
+    "zones-move-repos",
+    "zones-evals-decision",
+    "zones-daedalus-checks",
+    "zones-daedalus-template",
+    "zones-daedalus-tools",
+    "zones-daedalus-rules",
+    "zones-daedalus-gates",
+    "zones-daedalus-gates-2",
+    "zones-daedalus-tools-2",
+    "zones-split-models",
+    "zones-split-builds",
+    "zones-reference-on-demand"
+  ],
+  "scope": "Deletions first, then one wave per zone (packages/, company/, tools/), each lowering packages/daedalus/src/placement.json; finished when it is empty. Moves every generated page in docs/reference, docs/reference/ROADMAP.md included, from committed files to generation on demand.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
+}

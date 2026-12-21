@@ -701,7 +701,7 @@ export const shippedInput = Effect.fn("shippedInput")(function* (): Effect.fn.Re
       skillFacts.push({ id: skill.name, function: f, processGroup: skillProcessGroup(yield* fs.readText(join(spec.module, rel, "SKILL.md"))) });
     }
   }
-  // The work comes from the programs (B4), one per level 3 process, as scripts/generate-programs.ts writes them for the graph.
+  // The work comes from the programs (B4), one per level 3 process, as packages/naive/importers/generate-programs.ts writes them for the graph.
   const programsJson = yield* readJson(naivePath(`${FUNCTIONS}/programs-graph.json`));
   if (isObject(programsJson) && Array.isArray(programsJson.workflows)) for (const w of programsJson.workflows) workflows.push(w as GraphWorkflow);
   const toolsJson = yield* readJson(naivePath(`${FUNCTIONS}/tools.json`));

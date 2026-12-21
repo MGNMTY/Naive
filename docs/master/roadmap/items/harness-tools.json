@@ -1,0 +1,15 @@
+{
+  "id": "harness-tools",
+  "product": "naive",
+  "phase": 3,
+  "title": "The door's tools per harness",
+  "after": [
+    "b4-programs"
+  ],
+  "views": [
+    "D6",
+    "D7",
+    "D8"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

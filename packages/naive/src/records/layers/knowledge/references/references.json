@@ -1,0 +1,547 @@
+{
+  "layer": "knowledge",
+  "references": [
+    {
+      "id": "gero-1990-design-prototypes",
+      "title": "Design prototypes: a knowledge representation schema for design",
+      "authors": [
+        "John S. Gero"
+      ],
+      "year": 1990,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "The function-behaviour-structure (FBS) ontology of design: a designed thing's function, expected and actual behaviour, and structure.",
+      "url": "https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/854",
+      "informs": [],
+      "stance": {
+        "is": "alternative",
+        "why": "Background for the eight aspects only. ArchiMate is the maintained standard we adopted instead (2026-12-17 04:13Z)."
+      }
+    },
+    {
+      "id": "gallai-1967-transitiv-orientierbare-graphen",
+      "title": "Transitiv orientierbare Graphen",
+      "authors": [
+        "Tibor Gallai"
+      ],
+      "year": 1967,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Modular decomposition: the unique tree of modules of a graph, where a module is a set of vertices every outside vertex treats alike.",
+      "url": "https://doi.org/10.1007/BF02020961",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The subsystem detection candidate check computes the modules of the import graph with it."
+      }
+    },
+    {
+      "id": "simon-1962-architecture-of-complexity",
+      "title": "The Architecture of Complexity",
+      "authors": [
+        "Herbert A. Simon"
+      ],
+      "year": 1962,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Near-decomposability: complex systems are hierarchies whose parts interact more strongly inside than between them.",
+      "url": "https://www.jstor.org/stable/985254",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The subsystem detection candidate check scores groups by edges inside against edges leaving."
+      }
+    },
+    {
+      "id": "newman-girvan-2004-community-structure",
+      "title": "Finding and evaluating community structure in networks",
+      "authors": [
+        "M. E. J. Newman",
+        "M. Girvan"
+      ],
+      "year": 2004,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Modularity Q: the share of edges inside communities minus the share expected at random, used to score a split of a graph.",
+      "url": "https://doi.org/10.1103/PhysRevE.69.026113",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The subsystem detection candidate check scores near-decomposability with Newman modularity."
+      }
+    },
+    {
+      "id": "lengauer-tarjan-1979-dominators",
+      "title": "A fast algorithm for finding dominators in a flowgraph",
+      "authors": [
+        "Thomas Lengauer",
+        "Robert Endre Tarjan"
+      ],
+      "year": 1979,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Computes the dominator tree: a node dominates another when every path from the entry passes through it.",
+      "url": "https://doi.org/10.1145/357062.357071",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The subsystem detection candidate check finds a subsystem's entry points from dominators."
+      }
+    },
+    {
+      "id": "hopcroft-tarjan-1973-graph-manipulation",
+      "title": "Algorithm 447: efficient algorithms for graph manipulation",
+      "authors": [
+        "John Hopcroft",
+        "Robert Tarjan"
+      ],
+      "year": 1973,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Linear-time depth-first algorithms for connected and biconnected components, which find articulation points.",
+      "url": "https://doi.org/10.1145/362248.362272",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The subsystem detection candidate check finds articulation points with it."
+      }
+    },
+    {
+      "id": "steward-1981-design-structure-system",
+      "title": "The design structure system: a method for managing the design of complex systems",
+      "authors": [
+        "Donald V. Steward"
+      ],
+      "year": 1981,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "The design structure matrix (DSM): a square matrix of dependencies between elements, partitioned and torn to order work and find modules.",
+      "url": "https://doi.org/10.1109/TEM.1981.6448589",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The subsystem detection candidate check clusters a DSM of the graph; a process DSM orders tasks."
+      }
+    },
+    {
+      "id": "eppinger-browning-2012-dsm",
+      "title": "Design Structure Matrix Methods and Applications",
+      "authors": [
+        "Steven D. Eppinger",
+        "Tyson R. Browning"
+      ],
+      "year": 2012,
+      "kind": "book",
+      "method": "scientific",
+      "summary": "DSM methods for products, organizations and processes: component, team and activity DSMs and their clustering and sequencing.",
+      "url": "https://mitpress.mit.edu/9780262017527/design-structure-matrix-methods-and-applications/",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "Shows the DSM works for physical products as well as software, so the check is general."
+      }
+    },
+    {
+      "id": "stevens-myers-constantine-1974-structured-design",
+      "title": "Structured design",
+      "authors": [
+        "W. P. Stevens",
+        "G. J. Myers",
+        "L. L. Constantine"
+      ],
+      "year": 1974,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Coupling between modules and cohesion inside them as the measures of a good split.",
+      "url": "https://doi.org/10.1147/sj.132.0115",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The subsystem detection candidate check reports coupling and cohesion per module."
+      }
+    },
+    {
+      "id": "martin-2002-agile-software-development",
+      "title": "Agile Software Development: Principles, Patterns, and Practices",
+      "authors": [
+        "Robert C. Martin"
+      ],
+      "year": 2002,
+      "kind": "book",
+      "method": "practitioner",
+      "summary": "Package metrics: afferent and efferent coupling, instability, abstractness and distance from the main sequence.",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The software binding of the subsystem detection candidate check uses these metrics."
+      }
+    },
+    {
+      "id": "pearl-1988-probabilistic-reasoning",
+      "title": "Probabilistic Reasoning in Intelligent Systems: Networks of Plausible Inference",
+      "authors": [
+        "Judea Pearl"
+      ],
+      "year": 1988,
+      "kind": "book",
+      "method": "scientific",
+      "summary": "The Markov blanket: the set of nodes that makes a node independent of every other node in a network.",
+      "informs": [],
+      "stance": {
+        "is": "alternative",
+        "why": "Named in the subsystem detection discussion as the boundary of a part. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "friston-2013-life-as-we-know-it",
+      "title": "Life as we know it",
+      "authors": [
+        "Karl Friston"
+      ],
+      "year": 2013,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Markov blankets as the boundary that separates a self-organizing system's internal states from its environment.",
+      "url": "https://doi.org/10.1098/rsif.2013.0475",
+      "informs": [],
+      "stance": {
+        "is": "alternative",
+        "why": "Named beside Pearl in the subsystem detection discussion. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "kunz-rittel-1970-ibis",
+      "title": "Issues as elements of information systems",
+      "authors": [
+        "Werner Kunz",
+        "Horst W. J. Rittel"
+      ],
+      "year": 1970,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "IBIS: a map of issues, the positions that answer them, and the arguments for and against each position.",
+      "informs": [
+        "view:B6-decisions"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The stored form of the argument graph in the Decisions view."
+      }
+    },
+    {
+      "id": "toulmin-1958-uses-of-argument",
+      "title": "The Uses of Argument",
+      "authors": [
+        "Stephen Toulmin"
+      ],
+      "year": 1958,
+      "kind": "book",
+      "method": "scientific",
+      "summary": "An argument's parts: claim, grounds, warrant, backing, qualifier and rebuttal.",
+      "informs": [
+        "view:B6-decisions"
+      ],
+      "stance": {
+        "is": "adapted",
+        "why": "The Decisions view uses it as the near standard for one argument's parts."
+      }
+    },
+    {
+      "id": "chesnevar-2006-argument-interchange-format",
+      "title": "Towards an argument interchange format",
+      "authors": [
+        "Carlos Chesñevar",
+        "Jarred McGinnis",
+        "Sanjay Modgil",
+        "Iyad Rahwan",
+        "Chris Reed",
+        "Guillermo Simari",
+        "Matthew South",
+        "Gerard Vreeswijk",
+        "Steven Willmott"
+      ],
+      "year": 2006,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "The Argument Interchange Format (AIF): an ontology of information nodes and scheme nodes for exchanging arguments.",
+      "url": "https://doi.org/10.1017/S0269888906001044",
+      "informs": [
+        "view:B6-decisions"
+      ],
+      "stance": {
+        "is": "alternative",
+        "why": "The exchange format if arguments leave the box as data; not used yet."
+      }
+    },
+    {
+      "id": "aquinas-summa-theologiae",
+      "title": "Summa Theologiae",
+      "authors": [
+        "Thomas Aquinas"
+      ],
+      "year": 1265,
+      "kind": "book",
+      "method": "practitioner",
+      "summary": "Each article is a disputed question: objections, sed contra, respondeo and a reply to each objection.",
+      "informs": [
+        "view:B6-decisions"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The written form of a disputed decision in the Decisions view. Written 1265 to 1274; the year is when it was begun."
+      }
+    },
+    {
+      "id": "fellegi-sunter-1969-record-linkage",
+      "title": "A theory for record linkage",
+      "authors": [
+        "Ivan P. Fellegi",
+        "Alan B. Sunter"
+      ],
+      "year": 1969,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Probabilistic record linkage: score candidate pairs and split them into matches, non-matches and pairs a person reviews.",
+      "url": "https://doi.org/10.1080/01621459.1969.10501049",
+      "informs": [
+        "view:B6-decisions"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "Merging duplicate decisions: code scores candidates and a person confirms."
+      }
+    },
+    {
+      "id": "rissanen-1978-mdl",
+      "title": "Modeling by shortest data description",
+      "authors": [
+        "Jorma Rissanen"
+      ],
+      "year": 1978,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Minimum description length: the best model is the one that gives the shortest description of the data and the model together.",
+      "url": "https://doi.org/10.1016/0005-1098(78)90005-5",
+      "informs": [
+        "view:B6-decisions"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The test for promoting an often-cited argument to a principle (not built)."
+      }
+    },
+    {
+      "id": "gall-1975-systemantics",
+      "title": "General Systemantics: How Systems Work and Especially How They Fail",
+      "authors": [
+        "John Gall"
+      ],
+      "year": 1975,
+      "kind": "book",
+      "method": "practitioner",
+      "summary": "Gall's law: a complex system that works evolved from a simple system that worked.",
+      "informs": [],
+      "stance": {
+        "is": "adopted",
+        "why": "The pushback on building Daedalus's groundwork before an idea needs it. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "cockburn-2004-crystal-clear",
+      "title": "Crystal Clear: A Human-Powered Methodology for Small Teams",
+      "authors": [
+        "Alistair Cockburn"
+      ],
+      "year": 2004,
+      "kind": "book",
+      "method": "practitioner",
+      "summary": "The walking skeleton: a tiny end-to-end build of the system that links its main parts, grown from there.",
+      "informs": [],
+      "stance": {
+        "is": "adopted",
+        "why": "Groundwork only as much as the first idea needs. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "robinson-2006-consumer-driven-contracts",
+      "title": "Consumer-Driven Contracts: A Service Evolution Pattern",
+      "authors": [
+        "Ian Robinson"
+      ],
+      "year": 2006,
+      "kind": "article",
+      "method": "practitioner",
+      "summary": "A provider's contract is the union of what its consumers test it for; Pact is a tool that runs such tests.",
+      "url": "https://martinfowler.com/articles/consumerDrivenContracts.html",
+      "informs": [],
+      "stance": {
+        "is": "alternative",
+        "why": "Named in the interfaces draft for the view interface contract. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "fowler-2005-event-sourcing",
+      "title": "Event Sourcing",
+      "authors": [
+        "Martin Fowler"
+      ],
+      "year": 2005,
+      "kind": "article",
+      "method": "practitioner",
+      "summary": "Store every change to state as an event in an append-only log and derive current state by replaying it.",
+      "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+      "informs": [
+        "view:A1-the-box-and-its-zones",
+        "view:A2-terms",
+        "view:D13-hosted-platform"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The box's one timeline is event sourced; the Terms view cites this article for the term."
+      }
+    },
+    {
+      "id": "young-2017-versioning-event-sourced",
+      "title": "Versioning in an Event Sourced System",
+      "authors": [
+        "Greg Young"
+      ],
+      "year": 2017,
+      "kind": "book",
+      "method": "practitioner",
+      "summary": "How events change shape over time, including upcasters that turn an old event into its new shape on read.",
+      "url": "https://leanpub.com/esversioning",
+      "informs": [],
+      "stance": {
+        "is": "alternative",
+        "why": "Named in the box history discussion for upcasting old timeline lines. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "dod-2018-digital-engineering-strategy",
+      "title": "Digital Engineering Strategy",
+      "authors": [
+        "Office of the Deputy Assistant Secretary of Defense for Systems Engineering"
+      ],
+      "year": 2018,
+      "kind": "article",
+      "method": "standards",
+      "summary": "The digital thread and the authoritative source of truth: one governed set of models and data that every stage of a system's life reads.",
+      "informs": [],
+      "stance": {
+        "is": "alternative",
+        "why": "Named in the box definition discussion as the defense world's name for a system of record. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "martin-1989-information-engineering",
+      "title": "Information Engineering",
+      "authors": [
+        "James Martin"
+      ],
+      "year": 1989,
+      "kind": "book",
+      "method": "practitioner",
+      "summary": "A data-centred method for planning, analysing and building information systems.",
+      "informs": [
+        "view:daedalus/purpose-and-context"
+      ],
+      "stance": {
+        "is": "rejected",
+        "why": "Daedalus is not called information engineering, because the term already names this method (EE-392)."
+      }
+    },
+    {
+      "id": "eu-2024-ai-act",
+      "title": "Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)",
+      "authors": [
+        "European Parliament",
+        "Council of the European Union"
+      ],
+      "year": 2024,
+      "kind": "law",
+      "method": "standards",
+      "summary": "Article 50 sets transparency duties: people are told when they deal with an AI system, and AI-generated content is marked as such.",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "informs": [],
+      "stance": {
+        "is": "adopted",
+        "why": "The AI publication controls design reads Article 50. No view on main cites it yet; a Daedalus draft does."
+      }
+    },
+    {
+      "id": "nasa-2017-technology-readiness-levels",
+      "title": "Technology Readiness Level Definitions",
+      "authors": [
+        "NASA"
+      ],
+      "year": 2017,
+      "kind": "article",
+      "method": "standards",
+      "summary": "Nine technology readiness levels, each with a hardware and a software description, from basic principles reported at level 1 to a system proven through mission operations with documented operational results at level 9. Levels 5 and 7 separate validation in a relevant environment from a prototype demonstrated in the operational environment.",
+      "url": "https://www.nasa.gov/wp-content/uploads/2017/12/458490main_trl_definitions.pdf",
+      "informs": [
+        "view:daedalus/consumer-readiness"
+      ],
+      "stance": {
+        "is": "adapted",
+        "why": "Daedalus's readiness ladder takes the ordering, the relevant against operational environment distinction and the documented result at the top, and publishes six rungs above unasked rather than nine levels (EE-438). The year and the document are the spec's citation of 2026-12-17 and nobody has confirmed them at the url."
+      }
+    },
+    {
+      "id": "beck-1999-extreme-programming-explained",
+      "title": "Extreme Programming Explained: Embrace Change",
+      "authors": [
+        "Kent Beck"
+      ],
+      "year": 1999,
+      "kind": "book",
+      "method": "practitioner",
+      "summary": "Extreme Programming, whose simplicity practice is you aren't gonna need it: build a thing when it is needed and not when somebody foresees the need.",
+      "informs": [
+        "view:daedalus/consumer-readiness"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The named first consumer rule is that practice with a check behind it: foreseeing is allowed, and it has to be written down as somebody else's request (EE-437)."
+      }
+    },
+    {
+      "id": "pact-provider-verification-results",
+      "title": "Provider verification results and can-i-deploy (Pact Broker documentation)",
+      "authors": [
+        "Pact Foundation"
+      ],
+      "year": 2026,
+      "kind": "article",
+      "method": "practitioner",
+      "summary": "Consumer-driven contracts: the broker publishes each verification result against the pair of consumer and provider, and can-i-deploy refuses a deploy whose contracts are not all verified.",
+      "url": "https://docs.pact.io/pact_broker/advanced_topics/provider_verification_results",
+      "informs": [
+        "view:daedalus/consumer-readiness"
+      ],
+      "stance": {
+        "is": "adapted",
+        "why": "The use record is the pair's record, as a verification result is. The verification matrix is not taken, because the readiness rule counts real runs and not replayed recordings (EE-439)."
+      }
+    }
+  ]
+}

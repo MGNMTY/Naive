@@ -1,4 +1,4 @@
-// finance 9.10.1 "Monitor international rates". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// finance 9.10.1 "Monitor international rates". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_10_1 } from "../pcf/p9-10-1.ts";
@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e9_10_1, {
+  title: "Monitor international rates",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "finance/9-10-1-monitor-international-rates", "record-the-rates", "test")],
   triggers: [{ kind: "request" }],

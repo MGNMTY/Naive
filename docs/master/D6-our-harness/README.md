@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis (Session.tla) |
 | Evidence | Session.tla (headless-harness/model) |
 | Encoded as schema | no |
-| Implemented | partly: reasoning loop, model port, tools through the router, run events, person waits (measured 2026-12-14, [assessments](../outside-the-design/assessments.md)) |
+| Implemented | partly: reasoning loop, model port, tools through the router, run events, person waits (measured 2026-12-14) |
 | Sources | 5 1. Goal; 5 2. Where the harness sits; 5 3. Built since 12-07; 5 4. Built from `effect/ai`, not by hand; 5 5. The session statechart (rechecked); 5 7. Runtime view: a founder in the web app asks for the quart |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
@@ -53,6 +53,29 @@ flowchart LR
 
 What follows: one door for every harness, so the plugin and our harness are judged by the same gate, run proof and evals; and the box never depends on our harness existing.
 
+## 3. Release stages
+
+The harness is designed whole now. What is released, and when, is a person's decision, written as a bet with lines Torian sets: Naive ships no line, date or probability. All three stages share one measure, the bet `cheaper-verified-outcomes` (EE-307): cost per verified outcome against a general harness.
+
+| Stage | What ships | Who sees it | Condition to release |
+|---|---|---|---|
+| 0. Internal runtime | the reasoning loop runs workflow steps when no `NAIVE_AGENT_CMD` is set, and hosted | nobody directly; workflows just run | none: it is how hosted workflows run at all |
+| 1. Web app ([D10](../D10-the-web-app/README.md)) | the object-first app: the graph's nodes as objects with their states and actions, AI attached to each object, the loop streamed with AG-UI | founders using the web app | Torian's judgment, not a measure (12-14 04:35Z): released when he judges that prompt-driven engagement through a harness holds founders back |
+| 2. Our harness as a product | a session-based harness on the CLI and the web | everyone | `cheaper-verified-outcomes` supported: our cost per verified outcome below a general harness's on the same workflows, on eval sets, by his line |
+
+```mermaid
+flowchart LR
+  S0["0 internal runtime"] -->|"Torian's judgment"| S1["1 web app"]
+  S1 -->|"cheaper-verified-outcomes supported, by his line"| S2["2 our harness as a product"]
+```
+
+Our harness runs on API keys or a gateway paid per token. That is fine hosted and in the web app, and it is a cost a founder sees on a laptop.
+
+Open questions for Torian:
+
+- The stage 2 line: how far below a general harness's cost per verified outcome ours must be, and on which eval sets.
+- Whether stage 2 claims business workflows only. Recommended: yes. Matching the labs' harnesses at general work is a race Naive loses, and ours wins on business workflows because it knows the graph (pushback kept from 12-07).
+
 ## 4. Built from `effect/ai`, not by hand
 
 Each hand-built part moves onto the vendored module; the Effect audit thread checks each case.
@@ -78,7 +101,7 @@ What stays ours: the session and reasoning-loop node kinds and their statecharts
 
 ### What leaves through our harness
 
-Our harness's model provider and every outside MCP server it reaches with `McpClient` are audiences on the visibility ladder (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences)). What the router hands the harness is already filtered at the door by the lower of the person's clearance and the harness's (R9), so context assembly cannot put into a prompt a field the provider may not see. A call to an outside MCP tool that acts goes through the door like a send step, and its arguments carry only fields up to that tool's clearance. Not built: the harness and its outside tools as audiences, and the filtering of the reads it assembles context from.
+Our harness's model provider and every outside MCP server it reaches with `McpClient` are audiences on the visibility ladder (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences)). What the router hands the harness is already filtered at the door by the lower of the person's clearance and the harness's (R9), so context assembly cannot put into a prompt a field the provider may not see. A call to an outside MCP tool that acts goes through the door like a send step, and its arguments carry only fields up to that tool's clearance. Not built: the harness and its outside tools as audiences, and the filtering of the reads it assembles context from.
 
 ## 5. The session statechart (rechecked)
 
@@ -181,7 +204,7 @@ sequenceDiagram
 | steer | session: working | none | the founder |
 | end | session: working to ended | none | the program, guarded by the output schema |
 
-- **Failure paths:** the provider is down (the step's retries, then the task fails and the run raises a request); a write is refused (fed back to the model); the founder cancels during a write (drains, then ends, `SessionNoDrain`); the budget runs out (the loop stops before the call and asks); the worker never answers (the deadline wins, [DeadLetter.tla](../models/deadletter/DeadLetter.tla)).
+- **Failure paths:** the provider is down (the step's retries, then the task fails and the run raises a request); a write is refused (fed back to the model); the founder cancels during a write (drains, then ends, `SessionNoDrain`); the budget runs out (the loop stops before the call and asks); the worker never answers (the deadline wins, [DeadLetter.tla](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla)).
 - **End state:** the competitor drafts are held for the founder, the session ended with every tool outcome known, and the run goes on with the result.
 
 ## Gap table
@@ -194,20 +217,20 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 2 | answered | context is assembled from the graph ([part 4](#4-built-from-effectai-not-by-hand)); a stale call is `Refused` ([D3](../D3-models-and-ai/README.md) 2a) |
 | 3 | answered | a person's act or a worker's task starts a session, and a session never opens another ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools), [part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)) |
 | 4 | answered | a missing record comes back to the loop as `RecordMissing` ([D3](../D3-models-and-ai/README.md) 2a) |
-| 5 | answered | a worker's silence is bounded by its deadline ([part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)); a person who stops answering is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
+| 5 | answered | a worker's silence is bounded by its deadline ([part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)); a person who stops answering is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla)) |
 | 6 | answered | AG-UI inputs carry a client message id, and write tool calls a request id used as the act id ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)) |
 | 7 | answered | the gate, reach, run proof and evals stay ours ([part 4](#4-built-from-effectai-not-by-hand)); agent writes are held drafts ([part 7](#7-runtime-view-a-founder-in-the-web-app-asks-for-the-quarterly-investor-pack-stage-1)) |
 | 8 | answered | a session's budget comes from its run or from the role its person holds, checked before every model call ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)) |
-| 9 | answered | our harness's model provider and every outside MCP server are audiences on the visibility ladder; what the router hands the harness is filtered at the door, and an outside tool that acts goes through the door's hold ([what leaves through our harness](#what-leaves-through-our-harness), [part 8](#8-session-rules-start-budget-duplicates-and-outside-tools); [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
+| 9 | answered | our harness's model provider and every outside MCP server are audiences on the visibility ladder; what the router hands the harness is filtered at the door, and an outside tool that acts goes through the door's hold ([what leaves through our harness](#what-leaves-through-our-harness), [part 8](#8-session-rules-start-budget-duplicates-and-outside-tools); [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | every harness, ours included, reaches the box through the one router ([part 2](#2-where-the-harness-sits)), and the door serializes per business ([D4](../D4-durability-cluster-and-workers/README.md)) |
 | 11 | answered | a cancel waits for the router's answer, then ends; compaction keeps unread steering pinned ([part 5](#5-the-session-statechart-rechecked)) |
 | 12 | answered | our harness gets no authority the gate would not give Claude Code ([part 2](#2-where-the-harness-sits)); agent writes are held and a person approves ([part 7](#7-runtime-view-a-founder-in-the-web-app-asks-for-the-quarterly-investor-pack-stage-1)) |
 
 ## Folded out of this view
 - 2026-12-15 gap rules (R6, R8, R10) and local fix: `McpClient` calls bypass the door, so outside tools are read-only and an acting tool goes through the send hold (part 8). Added the session's start, budget and duplicate rules (part 8), and the hosted-session runtime view, moved from the 12-07 harness design with the sandbox and sub-agent sessions left out (part 9).
-- 2026-12-15 review: part 3 "Built since 12-07" moved to the [assessments](../outside-the-design/assessments.md), because it is a dated measurement, not design.
+- 2026-12-15 review: part 3 "Built since 12-07" was dropped, because it is a dated measurement, not design. Step 8 (EE-361) put the release stages in part 3.
 - 2026-12-15 review: part 6 (the object-first web app) moved to [D10](../D10-the-web-app/README.md) part 1 word for word, because D10 is the web app's view and the two copies would drift.
 - The diagrams split the router and graph machine (the Naive platform) from the venture's records and timeline (B1, confirmed 04:18Z).
-- 6.1 (the object-first web app) is a design decision, so it comes back from the plans file word for word, with the 12-14 04:32Z (new app in the monorepo) and 03:30Z (Next.js and shadcn, Atom underneath) decisions. The release stages stay in the plans.
+- 6.1 (the object-first web app) is a design decision, so it comes back from the plans file word for word, with the 12-14 04:32Z (new app in the monorepo) and 03:30Z (Next.js and shadcn, Atom underneath) decisions. The release stages are part 3.
 - "Built since 12-07" kept as implementation evidence (measured 12-14).
 - Section and amendment numbers replaced by view links.

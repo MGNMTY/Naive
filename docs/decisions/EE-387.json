@@ -1,0 +1,23 @@
+{
+  "id": "EE-387",
+  "date": "2026-12-17",
+  "decision": "Everything enters a box through the door in one of three entry classes. An act is signed by a person with an active key and is the only class that can decide. A draft is written by a worker or agent under its worker id and is held by the gate until a person or a rule accepts it. An observation carries bytes a connector fetched, is signed by the Naive platform's connector key with origin grade original, and never decides anything. An import is one act, a person signing the folder's manifest, plus one observation per record with origin grade stated that cites that act. Derived records never enter. Acts and drafts are built; the observation class, its connector key and the signed import manifest are not built (B12 section 3.1).",
+  "why": "Torian chose \"Act, draft, observation\" on a card on 2026-12-17 09:17Z (cmsg_01TRojivaFzywKqAKrsycdv8PSV12mhRnXSdoJoE5dTacM), in the disputation on whether a box should be a git repository. A bank feed has no person to sign each line and an import of thousands of records cannot take thousands of signatures, yet a box changes only through its door; three classes keep the one door while saying who signs and what weight each entry carries.",
+  "status": "in-force",
+  "related": [
+    "EE-342"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design or code path that admits an entry to a box other than as an act, a draft or an observation, that lets a draft or an observation decide, or that stores a derived record.",
+    "owner": "F-master"
+  }
+}

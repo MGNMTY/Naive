@@ -1,0 +1,35 @@
+{
+  "id": "argument-graph-plan",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-360"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "argument",
+        "model": "docs/master/models/argument",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "version.cfg",
+          "cited.cfg",
+          "autolink.cfg",
+          "depth.cfg",
+          "never.cfg",
+          "withdrawn.cfg",
+          "unanswered.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "19be87d6b0d491127d895c91c7ce1d7752b4e8bf",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
+  }
+}

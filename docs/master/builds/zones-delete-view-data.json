@@ -1,0 +1,35 @@
+{
+  "id": "zones-delete-view-data",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's delete lines for the stray data files in the C1 and C2.1 view folders are carried out: no file matches either line, and deletions.json no longer lists them",
+        "test": "packages/daedalus/src/deletions.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the data model no longer ignores the two view folders, because the files it ignored them for are gone",
+        "test": "packages/naive/src/checks/check-data-model.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/deletions.ts"
+    ],
+    "skeleton": "bf2014a947b62154d59caba49441c0129fc5ca7f",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

@@ -1,12 +1,18 @@
-// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E8_1, E8_1_3 } from "./handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 20617, name: "Plan and communicate IT services"
+// APQC PCF 8.0, element 20617, definition: "Create and design an organized and curated collection of all IT-related services that can be performed by, for, or within the organization. Maintain and convey information about deliverables, prices, contact points, and processes for requesting an information technology service."
 export const e8_1_3: Element = {
-  id: "8.1.3", level: 3, parent: "8.1",
-  apqc: { pcf_id: 20617, name: "Plan and communicate IT services", definition: "Create and design an organized and curated collection of all IT-related services that can be performed by, for, or within the organization. Maintain and convey information about deliverables, prices, contact points, and processes for requesting an information technology service." },
+  id: "8.1.3", level: 3, parent: E8_1,
+  pcf_id: 20617,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.85, ["stable"]), content: proposed("plan", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -18,10 +24,15 @@ export const e8_1_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20618, name: "Manage IT customer expectations"
+// APQC PCF 8.0, element 20618, definition: "Managing customer expectations of the existing IT environment while considering how it will affect the business."
 export const e8_1_3_1: Element = {
-  id: "8.1.3.1", level: 4, parent: "8.1.3",
-  apqc: { pcf_id: 20618, name: "Manage IT customer expectations", definition: "Managing customer expectations of the existing IT environment while considering how it will affect the business." },
+  id: "8.1.3.1", level: 4, parent: E8_1_3,
+  pcf_id: 20618,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("expectate", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +44,15 @@ export const e8_1_3_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20619, name: "Define future IT services"
+// APQC PCF 8.0, element 20619, definition: "Defining the expected demand and usage of information technology services to meet organization's future business goals. Gather necessary information about the processes, resource requirements, and structures pertaining to planned business growth."
 export const e8_1_3_2: Element = {
-  id: "8.1.3.2", level: 4, parent: "8.1.3",
-  apqc: { pcf_id: 20619, name: "Define future IT services", definition: "Defining the expected demand and usage of information technology services to meet organization's future business goals. Gather necessary information about the processes, resource requirements, and structures pertaining to planned business growth." },
+  id: "8.1.3.2", level: 4, parent: E8_1_3,
+  pcf_id: 20619,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.93, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -48,10 +64,15 @@ export const e8_1_3_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20620, name: "Determine IT performance indicators"
+// APQC PCF 8.0, element 20620, definition: "Determining IT KPIs crucial to the organization's success. Measure indicators such as IT costs as percentage of revenue, IT maintenance ratio, and system downtime in an effort to evaluate the performance of IT across the organization."
 export const e8_1_3_3: Element = {
-  id: "8.1.3.3", level: 4, parent: "8.1.3",
-  apqc: { pcf_id: 20620, name: "Determine IT performance indicators", definition: "Determining IT KPIs crucial to the organization's success. Measure indicators such as IT costs as percentage of revenue, IT maintenance ratio, and system downtime in an effort to evaluate the performance of IT across the organization." },
+  id: "8.1.3.3", level: 4, parent: E8_1_3,
+  pcf_id: 20620,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.86, ["stable"]), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -63,10 +84,15 @@ export const e8_1_3_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20621, name: "Create IT marketing messages"
+// APQC PCF 8.0, element 20621, definition: "Developing concise statements that position the value proposition around the pressing concerns of the internal IT user base, thereby showing how the IT offerings are the right fit for a segment of IT customers."
 export const e8_1_3_4: Element = {
-  id: "8.1.3.4", level: 4, parent: "8.1.3",
-  apqc: { pcf_id: 20621, name: "Create IT marketing messages", definition: "Developing concise statements that position the value proposition around the pressing concerns of the internal IT user base, thereby showing how the IT offerings are the right fit for a segment of IT customers." },
+  id: "8.1.3.4", level: 4, parent: E8_1_3,
+  pcf_id: 20621,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -78,10 +104,15 @@ export const e8_1_3_4: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20622, name: "Create IT service marketing plan"
+// APQC PCF 8.0, element 20622, definition: "Creating a marketing strategy for IT offerings to customers. Plan processes for making budgets; identifying and developing media; and managing marketing content and promotional activities."
 export const e8_1_3_5: Element = {
-  id: "8.1.3.5", level: 4, parent: "8.1.3",
-  apqc: { pcf_id: 20622, name: "Create IT service marketing plan", definition: "Creating a marketing strategy for IT offerings to customers. Plan processes for making budgets; identifying and developing media; and managing marketing content and promotional activities." },
+  id: "8.1.3.5", level: 4, parent: E8_1_3,
+  pcf_id: 20622,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),

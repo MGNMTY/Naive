@@ -2,7 +2,7 @@
 // in the framework. Its elements are APQC's, so the generator never adds one by hand: draft takes the whole hierarchy
 // (every element's hierarchy id, name, element id and level, as extracted from APQC's own files), keeps the header the
 // file holds now (version, edition, published, source, attribution, note), and sorts the elements by hierarchy id.
-// format writes it with one element per line, so the same hierarchy always gives the same bytes. scripts/import-pcf.ts
+// format writes it with one element per line, so the same hierarchy always gives the same bytes. packages/naive/importers/import-pcf.ts
 // runs both and writes the file, a change to the framework made in a pull request.
 // packages/naive/src/checks/check-pcf.ts checks the result across elements (parents, numbering, levels, categories).
 import { join } from "node:path";

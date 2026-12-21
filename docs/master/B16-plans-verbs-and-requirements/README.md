@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | independent of the Naive platform's realization |
 | Stage (ISO/IEC/IEEE 15288) | concept, being considered: Torian asked for it as part of the architecture "we're actually considering" (2026-12-16 01:39Z, message cmsg_01TRojivaFzywKqAKrsycdv8LsUWs4ExZt4xLnfFAcM8Xh). Each section below names the message that agreed it. |
-| Verification method | analysis: TLA+ models [`models/plan/Plan.tla`](../models/plan/Plan.tla) and [`models/plan/Funds.tla`](../models/plan/Funds.tla), section 7 |
+| Verification method | analysis: TLA+ models [`models/plan/Plan.tla`](models/plan/Plan.tla) and [`models/plan/Funds.tla`](models/plan/Funds.tla), section 7 |
 | Encoded as schema | no |
 | Evidence | - |
 | Implemented | no |
@@ -234,11 +234,11 @@ Agreed 2026-12-16 01:52Z (message cmsg_01TRojivaFzywKqAKrsycdv8JYwnzbBNvXJQFdNTd
 
 How each fix is built (EE-345):
 
-- **E1.** Built ([PR 645](https://github.com/tchjhnsn/Naive/pull/645)). The finding is a research synthesis with the id `competitors-none-found`, written by task 1.1.1.1.N4 with its searches. Task 1.1.1.1.N5 is a person task: the person approves or rejects it. The exit check passes on cited competitors, or on none found and approved, and the second branch grades the run lower. A person task in a program run is a durable wait, `confirm/<task>/<n>`.
+- **E1.** Built ([PR 645](https://github.com/MGNMTY/Naive/pull/645)). The finding is a research synthesis with the id `competitors-none-found`, written by task 1.1.1.1.N4 with its searches. Task 1.1.1.1.N5 is a person task: the person approves or rejects it. The exit check passes on cited competitors, or on none found and approved, and the second branch grades the run lower. A person task in a program run is a durable wait, `confirm/<task>/<n>`.
 - **E5 and E7.** Task 1.1.1.5.N2 drafts one `request` record for each obligation. Task 1.1.1.5.N3 is a judge: does the regulation cell name an unmet obligation? The exit check refuses met while the judge says yes and no request from 1.1.1.5 exists. 1.1.1.10 does the same for possible infringement, with a request for `risk`; both record types belong to Risk and compliance. Built in [`p1-1-1.ts`](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts), with the request record type [`request.schema.json`](../../../packages/naive/src/records/request.schema.json) and its node kind from the shared request lifecycle. The owner's side of a request, which picks it up and answers it ([B8](../B8-inputs-import-fail-request/README.md)), is `not built`.
 - **E8.** A code task of kind `sources` fetches every cited URL and keeps `sha256` and `fetched` on the citation. A later read that differs or fails writes `changed`, and the activity's exit check refuses that claim. Built in [`sources.ts`](../../../packages/naive/src/engine/program/sources.ts) and [`p1-1-1.ts`](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts): 1.1.1.1 reads the pages its competitors cite, and 1.1.1.4, 1.1.1.5, 1.1.1.8 and 1.1.1.10 the pages their industry cells cite.
 
-TLC on [`models/failure-modes-1-1-1`](../models/failure-modes-1-1-1/NoneFound.tla), one model per fix:
+TLC on [`models/failure-modes-1-1-1`](models/failure-modes-1-1-1/NoneFound.tla), one model per fix:
 
 | Model | Config | Turns off | Result |
 |---|---|---|---|
@@ -300,7 +300,7 @@ Agreed 2026-12-16 01:35Z (message cmsg_01TRojivaFzywKqAKrsycdv87DJtn6qk3CfgM8TSj
 
 ## 7. What TLC checked
 
-[`Plan.tla`](../models/plan/Plan.tla) models the versions of one committed plan: draft, proposed, committed, superseded and withdrawn. It checks three invariants:
+[`Plan.tla`](models/plan/Plan.tla) models the versions of one committed plan: draft, proposed, committed, superseded and withdrawn. It checks three invariants:
 
 - OneInForce: at most one version is in force.
 - PersonCommits: only a person commits.
@@ -313,7 +313,7 @@ Agreed 2026-12-16 01:35Z (message cmsg_01TRojivaFzywKqAKrsycdv87DJtn6qk3CfgM8TSj
 | plan-agentcommits.cfg | person-only commit | PersonCommits breaks |
 | plan-dangling.cfg | the item check at commit | NoDanglingItems breaks |
 
-[`Funds.tla`](../models/plan/Funds.tla) models two items on one budget line, with cash that can drop and a balance that can go stale or be stated by a person. It checks NoUncoveredStart: no project starts building unless a fresh balance Naive fetched covered every encumbrance at that moment.
+[`Funds.tla`](models/plan/Funds.tla) models two items on one budget line, with cash that can drop and a balance that can go stale or be stated by a person. It checks NoUncoveredStart: no project starts building unless a fresh balance Naive fetched covered every encumbrance at that moment.
 
 | Config | Turns off | Result |
 |---|---|---|

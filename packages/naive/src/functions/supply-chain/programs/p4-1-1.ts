@@ -1,10 +1,11 @@
-// supply-chain 4.1.1 "Develop production and materials strategies". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// supply-chain 4.1.1 "Develop production and materials strategies". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_1_1 } from "../pcf/p4-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e4_1_1, {
+  title: "Develop production and materials strategies",
   activities: {
     "4.1.1.1": activity({
       title: "Define manufacturing goals",

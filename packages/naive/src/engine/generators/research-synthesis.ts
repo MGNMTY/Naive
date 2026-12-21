@@ -1,4 +1,4 @@
-// Record generator for research synthesis (ISO 20252:2019 market, opinion and social research, 4.7 and its reporting requirements), generated from packages/naive/src/functions/strategy/record-types.json by scripts/record-catalog.ts.
+// Record generator for research synthesis (ISO 20252:2019 market, opinion and social research, 4.7 and its reporting requirements), generated from packages/naive/src/functions/strategy/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

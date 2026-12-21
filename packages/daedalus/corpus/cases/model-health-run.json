@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-health-run-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "health-run",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/health-run",
+      "design.cfg"
+    ],
+    "about": "health-run/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-health-run-nobaseline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "health-run",
+      "cfg": "nobaseline.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/health-run",
+      "nobaseline.cfg"
+    ],
+    "about": "health-run/nobaseline.cfg is a bug config: TLC must find NoFalseHealth broken.",
+    "expect": "fail",
+    "says": "breaks NoFalseHealth"
+  },
+  {
+    "id": "model-health-run-crashcounts",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "health-run",
+      "cfg": "crashcounts.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/health-run",
+      "crashcounts.cfg"
+    ],
+    "about": "health-run/crashcounts.cfg is a bug config: TLC must find NoFalseHealth broken.",
+    "expect": "fail",
+    "says": "breaks NoFalseHealth"
+  },
+  {
+    "id": "model-health-run-nodedupe",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "health-run",
+      "cfg": "nodedupe.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/health-run",
+      "nodedupe.cfg"
+    ],
+    "about": "health-run/nodedupe.cfg is a bug config: TLC must find OneIssue broken.",
+    "expect": "fail",
+    "says": "breaks OneIssue"
+  }
+]

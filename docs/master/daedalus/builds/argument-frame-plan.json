@@ -1,0 +1,36 @@
+{
+  "id": "argument-frame-plan",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-370"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "argument",
+        "model": "docs/master/models/argument",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "version.cfg",
+          "cited.cfg",
+          "autolink.cfg",
+          "depth.cfg",
+          "never.cfg",
+          "withdrawn.cfg",
+          "unanswered.cfg",
+          "frame.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "879b9df39ca6853523fa29053a5d99c5dde5b514",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Kcxuq4yg96FccDFq4QXsax"
+  }
+}

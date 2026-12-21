@@ -12,7 +12,7 @@ The finance and accounting function (APQC 9.0, Manage Financial Resources). Its 
 
 This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
 Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
-`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+`node packages/naive/importers/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
 The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/finance.ts`](../../engine/element-code/finance.ts), and [`engine/element-code/finance-test.ts`](../../engine/element-code/finance-test.ts) tests them.
@@ -21,7 +21,7 @@ A program attaches each one to its element ([the element code README](../../engi
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
-| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `ledger-account` (`finance/accounts/[id]`), `journal-entry` (`finance/journal/[id]`), `financial-statement` (`finance/statements/[id]`), `invoice` (`finance/invoices/[id]`), `payment` (`finance/payments/[id]`), `expense-claim` (`finance/expenses/[id]`), `exchange-rate` (`finance/exchange-rates/[id]`), `forecast` (`finance/forecasts/[id]`), `financial-instrument` (`finance/instruments/[id]`), `tax-registration` (`finance/tax-registrations/[id]`), `fraud-case` (`finance/fraud-cases/[id]`), `pay-run` (`finance/pay-runs/[id]`), `trade-screening` (`finance/trade-screenings/[id]`), `customs-declaration` (`finance/customs-declarations/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
+| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `ledger-account` (`finance/accounts/[id]`), `journal-entry` (`finance/journal/[id]`), `financial-statement` (`finance/statements/[id]`), `invoice` (`finance/invoices/[id]`), `payment` (`finance/payments/[id]`), `expense-claim` (`finance/expenses/[id]`), `exchange-rate` (`finance/exchange-rates/[id]`), `forecast` (`finance/forecasts/[id]`), `financial-instrument` (`finance/instruments/[id]`), `tax-registration` (`finance/tax-registrations/[id]`), `fraud-case` (`finance/fraud-cases/[id]`), `pay-run` (`finance/pay-runs/[id]`), `trade-screening` (`finance/trade-screenings/[id]`), `customs-declaration` (`finance/customs-declarations/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
 
 ## Its APQC elements as code

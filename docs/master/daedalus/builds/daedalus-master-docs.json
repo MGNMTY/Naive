@@ -1,0 +1,30 @@
+{
+  "id": "daedalus-master-docs",
+  "realizes": ["D14"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-359", "EE-368"],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "daedalus:inherit",
+        "model": "docs/master/models/inherit",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": ["latest.cfg", "nogate.cfg", "grow.cfg"]
+      }
+    ],
+    "effect": [
+      "repos/effect/LLMS.md",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {"source": "EE-368", "case": "a per-PR check run from the branch under test, not the pinned release, turns main red when a release adds a rule Naive breaks (latest.cfg)", "test": "packages/daedalus/src/testing/inherit-corpus-test.ts"},
+      {"source": "EE-368", "case": "an upgrade with no gate merges a pin whose new failures are in no baseline (nogate.cfg)", "test": "packages/daedalus/src/testing/inherit-corpus-test.ts"},
+      {"source": "EE-368", "case": "a pull request other than the upgrade grows the shrink-only baseline (grow.cfg)", "test": "packages/daedalus/src/testing/inherit-corpus-test.ts"}
+    ],
+    "acceptance": ["packages/daedalus/src/testing/inherit-corpus-test.ts"],
+    "skeleton": "fb24dec590c4dfd70e38c956904536a92a261a67",
+    "frozen": ["packages/daedalus/src/testing/inherit-corpus-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
+  }
+}

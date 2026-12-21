@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "e7720dcf8268a245",
+  "owner": "F-master",
+  "text": "- **Not built:** Maya's answer completes the wait directly; it is not first appended to the timeline as a signed act by the Business entity (section 1), and the CLI, MCP and HTTP doors do not take an answer yet (`packages/naive/importers/run-program.ts --answer` does)."
+}

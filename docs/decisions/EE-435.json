@@ -1,0 +1,24 @@
+{
+  "id": "EE-435",
+  "date": "2026-12-18",
+  "decision": "One claim rule covers both a rule id and a decision id, and it reads every open pull request. The rule daedalus:decision-id-collision refuses an id that main holds or that another open pull request claims, reading main through git and the other branches through the forge port that packages/daedalus/scripts/claims.ts already uses. It runs on every pull request, so the collision is caught while the second branch is being written, and again in the merge group, which is the run that must pass, because only there is the set of merging branches final; .github/workflows/preflight.yml already runs on both events. A forge that cannot be reached is CannotRun, never a pass, so a silent network failure cannot let a collision through. The registry and the decision log share this one mechanism rather than each growing its own.",
+  "why": "node packages/daedalus/scripts/decisions.ts --check sees one tree, which is why two open pull requests can each add the same EE id; that is item 8 of the Daedalus view's found-on-main list and it is running now. The same blindness is the registry's own risk, so the model carries it as the constant SeeOpenPRs: blindtoprs.cfg breaks OneIdPerRule in five steps, two agents each claiming id 1 while nothing is on main and both merging. Early is the useful signal and the merge group is the gate that cannot be skipped, so both runs are kept. Torian verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-339",
+    "EE-347"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/rule-life/blindtoprs.cfg",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/rule-life/blindtoprs.cfg"
+  }
+}

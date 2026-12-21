@@ -1,0 +1,56 @@
+{
+  "id": "preflight-shrink",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/models/build",
+        "design_cfg": "derived.cfg",
+        "bug_cfgs": [
+          "cached.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a change whose only non-docs files shrink shrink-only lists needs no spec",
+        "test": "scripts/preflight-shrink-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a list grown, or reworded, is code and needs a spec",
+        "test": "scripts/preflight-shrink-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a shrink beside other code still needs a spec",
+        "test": "scripts/preflight-shrink-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a shrink alone still needs a build record",
+        "test": "scripts/preflight-shrink-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/preflight-shrink-test.ts"
+    ],
+    "skeleton": "7613ca1e20bf0883d6e5c3bb2ca2ecd1074b4bd8",
+    "frozen": [
+      "scripts/preflight-shrink-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ"
+  }
+}

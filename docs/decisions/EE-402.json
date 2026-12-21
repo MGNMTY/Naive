@@ -1,0 +1,18 @@
+{
+  "id": "EE-402",
+  "date": "2026-12-17",
+  "decision": "Gold exemplars, and anything seeded from gold or from a run venture, live in Dogfood, which is private, never in Naive, which is public. Naive keeps no eval, exemplar or founder-template files: roadmap step 8 deleted packages/naive/evals, packages/naive/exemplars and packages/naive/founder-templates with their checks. The two eval terms stay: a held-out item passes held-out-item (the split is held-out, and the id is in no exemplar file and no prompt fixture), and a label is non-null only when labelled_by names a person, judged by person-label. packages/naive/lean/Naive/Evals.lean stays as their proof.",
+  "why": "Torian accepted the step-7 audit verdict to delete those folders on 2026-12-17 03:19Z (card, cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi), carried out by MGNMTY/Naive#779, which left EE-198 naming deleted files. On 2026-12-17 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa) he handed open questions to the thread's recommendations while away; this narrowed restatement is that recommendation, flagged for his review. The public/private split and its reason stand from EE-198 (gold can hold private data; synthetic data keeps the statistical traits of its seed, NIST SP 800-188). Supersedes EE-198, deleted here as of commit 7e92efa6.",
+  "status": "in-force",
+  "supersedes": ["EE-198"],
+  "related": ["EE-095", "EE-191", "EE-192", "EE-361"],
+  "enforcer": { "kind": "test", "target": "packages/naive/src/terms/evals-test.ts" },
+  "affects": [
+    { "kind": "path", "target": "packages/naive/lean/Naive/Evals.lean", "root": "repo", "expect": "exists" },
+    { "kind": "path", "target": "packages/naive/evals/**", "root": "repo", "expect": "absent" },
+    { "kind": "path", "target": "packages/naive/exemplars/**", "root": "repo", "expect": "absent" },
+    { "kind": "path", "target": "packages/naive/founder-templates/**", "root": "repo", "expect": "absent" },
+    { "kind": "term", "target": "held-out-item", "expect": "defined" },
+    { "kind": "term", "target": "person-label", "expect": "defined" }
+  ]
+}

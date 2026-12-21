@@ -1,0 +1,24 @@
+{
+  "id": "EE-400",
+  "date": "2026-12-17",
+  "decision": "A business controls how much of what it publishes an agent may write. The AI share of a publication is derived from the timeline's entry classes for exactly the bytes asked for, counted in Unicode grapheme clusters, and never stored: text a draft wrote is agent text until a person rewrites it, and accepting a draft is not writing. The publication policy's channel rules may carry ai.cap (a refusal above it), ai.second_above (two distinct persons decide above it), ai.label and ai.detector. Code checks the share at the request and again at the deploy. A detector scores only outside text and never moves state. The controls run only on a publication; internal documents, working copies and disclosures have no limit. With no AI fields there is no cap and the share still shows on every publish card.",
+  "why": "Torian asked for per-organization controls on AI-written public content with a size budget per document on 2026-12-17 09:22Z (cmsg_01TRojivaFzywKqAKrsycdv8Jz4Jo8fFh73RP4T9HW7WKs), agreed the shape at 09:25Z (cmsg_01TRojivaFzywKqAKrsycdv84AkLmjjrWR4KbheRTebTJr), and at 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa) told open threads to take their recommendations. The model ai-share shows that checking only at the request lets a policy signed during the deploy be skipped, and that approvals counted as a number let one person count twice.",
+  "status": "in-force",
+  "related": [
+    "EE-025",
+    "EE-381",
+    "EE-387"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/B9-documents-and-snapshots/models/ai-share/AiShareNoRecheckCap.cfg"
+  }
+}

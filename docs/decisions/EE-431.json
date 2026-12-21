@@ -1,0 +1,25 @@
+{
+  "id": "EE-431",
+  "date": "2026-12-18",
+  "decision": "How a new rule lands is a field of the rule, not one policy for all. Each entry carries lands, one of advisory, registered or required, and before_required, the list of what a person must settle before the rule may be promoted. Advisory reports its findings and never fails a build; required refuses one. The two devices stay distinct and are both kept: a rule with a crisp verdict and a countable set of existing breaches lands required with a shrink-only list, because the list is the work queue (EE-371, EE-409); a fitness function whose threshold nobody has set lands advisory, because there is nothing to list until the threshold exists. A rule with a non-empty before_required cannot be promoted, and clearing an entry is a change a person signs. The five candidate checks of the Daedalus view all land advisory, and two of them, daedalus:subsystem.split-candidate and daedalus:readiness-real-use, stay advisory for ever, which the registry records rather than leaving to memory.",
+  "why": "Advisory and the shrink-only list answer different questions, so making either the default would misfile half the rules. AdvisoryNeverBlocks and AdvisoryOrRequired in docs/master/daedalus/models/rule-life keep them from blurring: advisoryblocks.cfg shows what an advisory rule wired as a gate would do. before_required turns 'a person sets the thresholds, and only then does it become a failing check' from a sentence in a README into a gate the promotion reads. Torian verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-371",
+    "EE-409",
+    "EE-359"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/rule-life/RuleLife.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/rule-life/advisoryblocks.cfg"
+  }
+}

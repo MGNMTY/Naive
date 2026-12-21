@@ -1,4 +1,4 @@
-// Feedback routing: where a beta tester's feedback goes.
+// Feedback routing: where a tester's feedback goes.
 //
 //   import { route } from "./feedback-route.ts"
 //   await route(feedback, { send, fallback, dir, accept, cmd })  ->  { destination, confidence, model, fallback }
@@ -9,8 +9,8 @@
 // governance/detectors/feedback-accept.json, else Naive's shipped default, else ACCEPT, 0.95, from the question file), stricter than Typesafe's
 // 0.7 default because a wrong route hides a tester's words from the person who should read them. Below it, with no
 // judge, or with nothing allowed to send, the injected fallback decides; the default fallback is keyword rules that call
-// no model, and the result says it fell back. Feedback text leaves the machine only with consent: send is beta.jev in
-// naive.config.json (read by packages/naive/src/interfaces/beta-gate.ts), else the venture's judge.send. Naive holds no
+// no model, and the result says it fell back. Feedback text leaves the machine only with consent: the venture's
+// judge.send, or send from a caller that read a person's consent itself. Naive holds no
 // Typesafe key and calls no Typesafe endpoint: the app's judge client does (EE-041).
 
 import type { ChoiceQuestion } from "../core/judge-protocol.ts";
@@ -53,7 +53,7 @@ export async function route(feedback: Feedback, { send = false, fallback = keywo
   send?: boolean; fallback?: (fb: Feedback) => Routed | Promise<Routed>; accept?: number; dir?: string; cmd?: string | string[];
 } = {}) {
   try {
-    // send true is beta.jev's consent; otherwise the venture's judge.send decides inside the seam.
+    // send true is a caller's reading of a person's consent; otherwise the venture's judge.send decides inside the seam.
     const j = await judge(dir ?? null, request(feedback), { site: "feedback-route", ...(send ? { send } : {}), ...(cmd ? { cmd } : {}) });
     const a = j.answers.destination;
     if (a?.type === "choice" && a.confidence >= accept) return { destination: a.choice, confidence: a.confidence, model: j.model ?? "judge", fallback: false };

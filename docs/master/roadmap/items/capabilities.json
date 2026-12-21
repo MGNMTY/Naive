@@ -1,0 +1,13 @@
+{
+  "id": "capabilities",
+  "product": "naive",
+  "phase": 2,
+  "title": "Capabilities",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.13"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

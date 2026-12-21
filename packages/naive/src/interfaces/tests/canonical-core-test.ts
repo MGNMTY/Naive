@@ -11,7 +11,7 @@ import { lifecycle as lifecycleEffect, meet } from "../../engine/lifecycle.ts";
 import { runSync } from "../../core/effect/run.ts";
 import { exitCriteria, scale } from "../../engine/canonical.ts";
 import { check } from "../../engine/check-frameworks.ts";
-import { telosView } from "../../../../../frameworks/telos/adapter.ts";
+import { telosView } from "../../../frameworks/telos/adapter.ts";
 import { call } from "../../router/router.ts";
 import { read } from "./answer.ts";
 // lifecycle is an Effect; the test is its entry point and runs it.
@@ -77,17 +77,19 @@ const g = read<{ kind: string }>(await call({ venture: "tandem", route: "strateg
 expect("canonical goals are routes", g.ok && g.result?.kind === "venture", JSON.stringify(g).slice(0, 300));
 
 // check-frameworks.
-expect("check-frameworks passes on the repo", check(repo).errors.length === 0, check(repo).errors.join("\n"));
+const builtIn = join(repo, "packages/naive");
+expect("check-frameworks passes on the repo", check(repo, builtIn).errors.length === 0, check(repo, builtIn).errors.join("\n"));
 const bad = join(tmp, "repo");
 mkdirSync(join(bad, "packages/naive/src/engine"), { recursive: true });
-cpSync(join(repo, "frameworks"), join(bad, "frameworks"), { recursive: true });
+cpSync(join(repo, "packages/naive/frameworks"), join(bad, "packages/naive/frameworks"), { recursive: true });
 for (const p of ["packages/naive/src/checks/check-telos.ts"]) { mkdirSync(join(bad, p, ".."), { recursive: true }); cpSync(join(repo, p), join(bad, p)); }
-const fw = load(join(bad, "frameworks/telos/framework.json"));
+const fw = load(join(bad, "packages/naive/frameworks/telos/framework.json"));
 fw.maps_to.push({ framework_field: "statement", canonical_route: "strategy/telos", canonical_field: "statement" });
-writeFileSync(join(bad, "frameworks/telos/framework.json"), JSON.stringify(fw));
-expect("check-frameworks catches a maps_to onto a non-canonical route", check(bad).errors.some((e) => /strategy\/telos, which is not a canonical route/.test(e)), check(bad).errors.join("\n"));
+writeFileSync(join(bad, "packages/naive/frameworks/telos/framework.json"), JSON.stringify(fw));
+const badBuiltIn = join(bad, "packages/naive");
+expect("check-frameworks catches a maps_to onto a non-canonical route", check(bad, badBuiltIn).errors.some((e) => /strategy\/telos, which is not a canonical route/.test(e)), check(bad, badBuiltIn).errors.join("\n"));
 writeFileSync(join(bad, "packages/naive/src/engine/core.mjs"), 'const a = v.ambition;\nconst t = "strategy/telos.json";\n');
-expect("check-frameworks catches core code reading framework-only fields", check(bad).errors.filter((e) => e.startsWith("packages/naive/src/engine/core.mjs")).length === 2, check(bad).errors.join("\n"));
+expect("check-frameworks catches core code reading framework-only fields", check(bad, badBuiltIn).errors.filter((e) => e.startsWith("packages/naive/src/engine/core.mjs")).length === 2, check(bad, badBuiltIn).errors.join("\n"));
 
 rmSync(tmp, { recursive: true, force: true });
 console.log(failed ? `\n${failed} failing` : "\nall passing");

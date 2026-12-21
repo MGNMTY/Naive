@@ -2,46 +2,97 @@
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
-| Verification method | analysis: the Bug model in [`models/bug/`](../models/bug/Bug.tla) and the Register model in [`models/record-types/`](../models/record-types/Register.tla). TLC finds no error on Bug-design.cfg and Register-design.cfg, and each anyone config breaks AgentNeverMoves (Build contracts) |
-| Evidence | contracts/products-contracts.md; [`kinds/`](kinds/), one build contract per kind |
+| Serves | FD1 (one live model of the business), FD3 (only a person decides what the business offers) |
+| Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; the Bug model in [`models/bug/`](models/bug/Bug.tla) and the Register model in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) by TLC |
+| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
-| Sources | 8 2. Products |
-| Fold pass | light fold 2026-12-15, verified by Torian 04:52Z; re-derivation pending |
+| Sources | APQC PCF 8.0, 2.0 Develop and Manage Products and Services, Definitions and Key Measures; the record schemas on main |
+| Fold pass | re-derived 2026-12-15; three choices settled by Torian 2026-12-21; the whole view awaits his read |
 
-<!-- from section 8: 2. Products (MASTER_DESIGN_8_FINANCE_AND_PRODUCTS_CONTRACTS_2026-12-14.md) -->
-## 2. Products
+## 1. What this view holds
 
-### 2.1 Findings
+Products is function 2.0 of the 13: it decides what the business offers, defines and builds it, and keeps the truth about each offering. This view is the function's contract. The detail sits on two pages:
 
-Measured at naive main `c45ceaf`; moved to [assessments](../outside-the-design/assessments.md) (section 8, 2.1 Findings).
+- [The element tree, definitions and processes](processes.md): 3 process groups, 12 processes and 65 activities, each with our definition and APQC's text word for word.
+- [Owners, boundary, requests and needs](contract.md): where each record type is owned, the 37 inputs, the 19 outbound requests, the 5 needs, the reads deleted, and one contract row per process.
 
-### 2.2 The contract each process should have
+Not built; owner F-master: the re-derived contract of Products. The code today writes `product` and `bug` only.
 
-| Process | Output today | Output it should declare |
+## Stakeholders and concerns
+
+| Stakeholder | Concern |
+|---|---|
+| The founder | Deciding what the business offers, what each version ships, and when a product launches, continues or stops, with the evidence in front of them. |
+| The Products agent and its workers | Knowing which record each process writes, which it may only read, and what to ask another function for. |
+| Authors of the other function views | A fixed list of what Products owns and what it asks of them, so no two views claim one record type. |
+| Builders of Naive | One contract row per process and one build contract per kind. |
+| Customers of the business | A capability that reaches them has requirements, a warranty policy and a recall strategy behind it. |
+
+## Context
+
+The entity of interest is function 2.0 and every element below it. It sits inside the box at level 1. It speaks to the other functions only through the venture.
+
+| Neighbour | Where it sits | What passes |
 |---|---|---|
-| 2.1.1 Manage portfolio | product | product (the card), version-scope (what each version ships) |
-| 2.1.2 Manage life cycle | product | product status |
-| 2.1.3 Patents, copyrights, regulatory | none | boundary output to risk and compliance and legal (record-less in Products) |
-| 2.1.4 Master data | product | product |
-| 2.2.1 Discovery research | product | research findings as evidence on validation records (Strategy owns them): boundary output |
-| 2.2.2 Generate concepts | product | product-capability (proposed) |
-| 2.2.3 Define development requirements | product | requirement (moved to Products, decided); product-capability acceptance criteria |
-| 2.3.1 Design and prototype | bug | product-capability (building), anatomy-answers |
-| 2.3.2 Test market | product | validation feedback to Strategy, which owns validation (re-derive: "handoff" is no longer a concept, [C1](../C1-the-venture-and-the-13-functions/README.md) R4) |
-| 2.3.3 Prepare for production | none | version-scope committed (a person's act) |
-| 2.3.4 Warranty claims | product | product warranty terms |
-| 2.3.5 Recall strategy | none | boundary output to risk and compliance |
+| The founder | Outside the box | Signed acts: concept selection, the commit of a version scope, continue, change or stop, launch readiness, the warranty promise, the recall strategy. |
+| Strategy (1.0) | Inside the box | In: goals, initiatives, the value proposition, market analysis, competitors, stakeholder profiles, validation records. Out: the request to record a market test (PD-1). |
+| IT (8.0) | Inside the box | In: software releases, configuration items, connections. Out: requests to deploy and to change. |
+| Customer service (6.0) | Inside the box | In: support cases and policies. Out: warranty policy to read, requests at launch and at retirement. |
+| Supply chain (4.0) | Inside the box | In: suppliers and purchase orders. Out: the bill of materials to read (PD-3). |
+| Finance, Marketing and sales, Risk and compliance, Human capital, Assets, Capabilities, External relationships | Inside the box | The inputs and requests listed on the contract page. |
 
+```mermaid
+flowchart LR
+  F[Founder] -- signed decisions --> P[2.0 Products]
+  S[1.0 Strategy] -- goals, market, validation --> P
+  P -- request: record the market test --> S
+  IT[8.0 IT] -- releases, configuration items --> P
+  P -- requests: deploy, change --> IT
+  CS[6.0 Customer service] -- support cases --> P
+  P -- warranty policy, launch and retire requests --> CS
+  P -- bill of materials --> SC[4.0 Supply chain]
+  SC -- suppliers, purchase orders --> P
+```
 
-## Build contracts
+## Black box
+
+What the function provides and requires, one row per aspect. Required graph members are declared in [interface.json](interface.json).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | The business's offerings match its goals and what customers were shown to need. | Goals and weights from Strategy, read as records. |
+| Function | Twelve processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. A need for a missing record type: the needs view. |
+| Authority | Six decisions only a person makes: concept selection, version commit, continue or stop, launch readiness, the warranty promise, the recall strategy. | Decisions and their states: `B6:decision`. |
+| Behavior | Lifecycles of `bug` and `ip-asset` today. The capability's states proposed, building, live, retired (PD-2). | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | Twelve record types owned at 2.0, 2.1, 2.2 and 2.3 (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
+| Derivation | Three compiled documents: the product roadmap, the product specification, the market study. | Computed inputs: product-market fit, competitor signals, the money summary. |
+| Effects | None of its own. What leaves the box leaves as a delivery of the function that sends it. | None. |
+| Observation | Every write and decision lands on the timeline through the door. | None. |
+
+## White box
+
+How the function meets each aspect, with its binding.
+
+| Aspect | How |
+|---|---|
+| Purpose | Process 2.1.1 scores the portfolio against goals and initiatives, and a person selects concepts. Binding: `none: not built`. |
+| Function | Each process is an element whose contract row names its trigger, outputs and inputs. Binding: [the element contract](../../../packages/naive/src/functions/metamodel/element.ts). |
+| Authority | Each decision is a decision node a person decides. An agent drafts and is held. Binding: `B6:decision`. |
+| Behavior | Each kind's machine is its schema's transitions table. Binding: [the bug contract](kinds/bug.json) and [the ip-asset contract](kinds/ip-asset.json). |
+| Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
+| Derivation | Compiled documents are rendered from records and store no fact of their own. Binding: `none: not built`. |
+| Effects | Products performs none. Binding: `none: not applicable`. |
+| Observation | Writes go through the door and append to the timeline. Binding: [the bug contract](kinds/bug.json). |
+
+### Build contracts
+
 
 Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
 
@@ -58,18 +109,22 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
-| [Bug](../models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
-| [Register](../models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+| [Bug](models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
+| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-`ip-asset` moved here from C2.12, because C1 E4 gives it to Products. Its writer is 2.1.3 (patents, copyrights and regulatory), which the process table above still lists as record-less. That row is to re-derive under E4.
+`ip-asset` moved here from the external relationships view, because the venture view's edge case E4 gives it to Products. Its writers are 2.1.3.1 and 2.1.3.3, and its owner is 2.1.
 
-## Runtime view: a person writes a bug
+Kinds the re-derivation owes and no contract holds yet: `product`, `product-capability`, `version-scope`, `requirement`, `bill-of-materials`, `anatomy-input`, `anatomy-answers`, and the three new record types of the needs, `work-item`, `warranty-policy` and `technology-assessment`. Four of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
+
+## Runtime view
+
+### Scenario 1: a person writes a bug
 
 Trigger: element 2.3.1 needs a `bug`. Where: the hosted working copy. Node: `bug:<id>` (route product/bugs).
 
@@ -89,9 +144,135 @@ sequenceDiagram
 4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
 5. End: the node is in-progress.
 
-## Folded out of this view
-- The findings table (a measurement, already in the assessments file) is replaced by a link.
+### Scenario 2: a capability is tested in the market
 
-## To re-derive
-1. 2.3.2 Test market sends validation feedback "via handoff". Under [C1](../C1-the-venture-and-the-13-functions/README.md) R4 it is a boundary output, or a [B8](../B8-inputs-import-fail-request/README.md) request from Strategy.
-- 2.3.1 Design and prototype writes only bugs today; it should write the work items of product development once the work item need is settled (see C2.13) (added 05:45Z, Torian; found checking which elements GitHub Projects serves).
+Trigger: capability `C` has a working prototype, so process 2.3.2 starts. Where: the hosted working copy. Nodes: `product-capability:C`, `request:RO13`, `decision:continue-C`.
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder
+  end
+  box Hosted
+    participant P as Products 2.3.2
+    participant D as Door
+    participant S as Strategy 1.1.2.1
+  end
+  P->>D: raise request RO13 (record the market test)
+  Note over D: request RO13: absent to open
+  D->>S: route RO13 to the owner of validation-interview
+  S->>D: write validation-interview and validation-feedback
+  Note over D: request RO13: open to answered
+  P->>D: draft decision continue, change or stop
+  Note over D: decision continue-C: drafted, held
+  F->>D: decide (a signed act)
+  Note over D: decision continue-C: decided
+  alt Products writes the interview itself
+    P->>D: write validation-interview
+    D-->>P: refused: Products is not a writer of this record type
+  end
+```
+
+1. 2.3.2.2 raises request RO13 through the door. Node `request:RO13`: absent to open. Products does not write the interview (PD-1).
+2. The door routes it to Strategy 1.1, the owner. 1.1.2.1 writes `validation-interview` and `validation-feedback`. Node `request:RO13`: open to answered.
+3. 2.3.2.3 and 2.3.2.4 write the results on `product-capability:C` and the agent drafts the decision. Node `decision:continue-C`: drafted, held.
+4. The founder decides. Node `decision:continue-C`: decided. Only then may 2.3.3 start.
+5. Failure: a Products step writes `validation-interview` directly. The door refuses it, because the record type's only writers are in Strategy. Were it allowed, the owner would move to the venture. Today the write is a handoff and nothing checks the writer, so this refusal waits on condition PR-1.
+6. Strategy never answers: the request stays open, the decision cannot be drafted, and the request's own wait rule applies (the inputs and requests view).
+7. End: the capability carries its market results, and a person's decision says continue, change or stop.
+
+## Relationships
+
+Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
+
+| View | Relationship |
+|---|---|
+| The inputs and requests view | Every handoff of Products is a request (`B8:request`). |
+| The decisions view | The six person decisions are decision nodes (`B6:decision`). |
+| The venture view | Rules R1 to R10 for every function's contract, and edge case E4, which places `ip-asset` here. |
+| The Strategy view | Owner of the validation records and of 14 inputs. |
+| The needs view | Needs N1 to N5 went through its procedure. |
+| The ownership view | Master records and folders for the twelve record types. |
+| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
+
+## Models
+
+| Model and config | What it allows | Result (TLC) |
+|---|---|---|
+| [Bug](models/bug/Bug.tla), Bug-design.cfg | only a person files, starts, resolves or reopens a bug | holds |
+| Bug-anyone.cfg | the code today: anyone, an agent included, may fire those events | breaks AgentNeverMoves |
+| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for `ip-asset` | holds |
+| Register-anyone.cfg | the code today | breaks AgentNeverMoves |
+
+The capability's lifecycle (proposed, building, live, retired) has no model (Open work).
+
+## Quality
+
+| Quality | Target | Measured by |
+|---|---|---|
+| One owner per record type | every record type of Products has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository |
+| No orphan read | every input has a writer, a computing element or a request | the same script: 17 inputs had no producer before, 0 after |
+| A person decides | no agent moves a bug or an ip-asset | Bug-design.cfg and Register-design.cfg |
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| PR-1 | If a step of Products needs a customer test recorded, then it raises a request to Strategy and never writes `validation-interview` or `validation-feedback`. | code predicate | `none: not built` |
+| PR-2 | If an element outside 2.0 writes `product-capability`, then the write is refused. | code predicate | `none: not built` |
+| PR-3 | If a Supply chain element writes `bill-of-materials`, then the write is refused. | code predicate | `none: not built` |
+| PR-4 | If 2.3.3 starts for a capability, then a person has decided to continue after its market test and a version scope is committed. | person's act | `none: not built` |
+| PR-5 | If an event moves a bug, then a person sent it or it is a program's draft. | model invariant | [Bug-design.cfg](models/bug/Bug-design.cfg) |
+| PR-6 | If a record type of Products has writers, then its owner is their lowest common ancestor, lifted to level 2. | code predicate | `none: not built` |
+
+## Standards
+
+- APQC Process Classification Framework 8.0, function 2.0: the elements, their ids and their text, kept word for word on the processes page.
+- IDEF0: each process contract is stated as inputs, controls, outputs and mechanisms.
+
+## Decisions
+
+| Id | Decision | Agreed |
+|---|---|---|
+| PD-1 | Products asks Strategy to record the customer tests of 2.3.2.2. Strategy keeps owning the interview and feedback records. | Torian, 2026-12-21 06:56Z, message cmsg_01TRojivaFzywKqAKrsycdv8EKjxbRPpzN4C2cxvCtLrFs |
+| PD-2 | `product-capability` is one record through its life, owned by 2.0, with a proposed state added. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8WPGbwGfcpwocHNxWxhyrAm |
+| PD-3 | Products writes and owns `bill-of-materials`. Supply chain reads it and never writes it. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8W9xdSgqXYcs2WWSM2UEmDz |
+| | Needs N1 to N5 (work item, warranty policy, technology assessment, the capability's writers, the version scope's writers) are accepted as design. | Torian, 2026-12-15 08:40Z |
+| EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
+
+No decision record is written for PD-1 to PD-3 here. Each lands with the build that enforces it.
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
+| 2 | answered | inputs from other functions are read at the start of a step; computed inputs are computed on read ([the boundary](contract.md#5-the-level-1-boundary)) |
+| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
+| 4 | answered | a missing input raises a request to its owner ([requests RQ1 to RQ8](contract.md#6-requests-b8-replacing-every-handoff)) |
+| 5 | open | not built (owner F-master): a founder who never decides continue, change or stop on a tested capability |
+| 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-person-writes-a-bug), step 4) |
+| 7 | open | not built (owner F-master): a wrong market test result recorded on a capability, and how it is caught |
+| 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
+| 9 | not applicable | Products sends nothing out of the box itself; launch and recall leave through other functions' deliveries |
+| 10 | answered | one owner per record type ([owners](contract.md#4-owners-placed-by-t5-and-t8)); two writers on one capability meet at the version check |
+| 11 | open | not built (owner F-master): a capability retired while a build or a market test is part way |
+| 12 | answered | the six decisions are a person's; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+## Open work
+
+- Not built; owner F-master: record schemas for `work-item`, `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product`, `product-capability`, `version-scope` and `requirement`.
+- Then one build contract and one lifecycle model per kind listed under Build contracts.
+- The checker script and its rule tests brought into the repository, so the function's table is checked in CI with the other twelve.
+- The refusals of conditions PR-1 to PR-3 at the door.
+- Gap rows 5, 7 and 11.
+
+## Folded out of this view
+
+- The findings table (a measurement, already in the assessments file) is replaced by a link.
+- The light fold's table "The contract each process should have" is replaced by the processes page and the contract page. Its row for 2.1.3 said the process was record-less; it writes `ip-asset`.
+- The "To re-derive" list is closed: 2.3.2's handoff is request RO13 (PD-1), and 2.3.1 writes work items (need N1).
+- The draft's list of three person choices is replaced by decisions PD-1 to PD-3.
+- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.

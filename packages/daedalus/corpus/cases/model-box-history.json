@@ -1,0 +1,96 @@
+[
+  {
+    "id": "model-box-history-checkpoints-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-history",
+      "cfg": "Checkpoints-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-history",
+      "Checkpoints-design.cfg"
+    ],
+    "about": "box-history/Checkpoints-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-box-history-checkpoints-noreceipt",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-history",
+      "cfg": "Checkpoints-noreceipt.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-history",
+      "Checkpoints-noreceipt.cfg"
+    ],
+    "about": "box-history/Checkpoints-noreceipt.cfg breaks PassMeansUntampered, as its README says.",
+    "expect": "fail",
+    "says": "breaks PassMeansUntampered"
+  },
+  {
+    "id": "model-box-history-checkpoints-inside",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-history",
+      "cfg": "Checkpoints-inside.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-history",
+      "Checkpoints-inside.cfg"
+    ],
+    "about": "box-history/Checkpoints-inside.cfg breaks PassMeansUntampered, as its README says.",
+    "expect": "fail",
+    "says": "breaks PassMeansUntampered"
+  },
+  {
+    "id": "model-box-history-bitemporal-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-history",
+      "cfg": "Bitemporal-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-history",
+      "Bitemporal-design.cfg"
+    ],
+    "about": "box-history/Bitemporal-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-box-history-bitemporal-inplace",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-history",
+      "cfg": "Bitemporal-inplace.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-history",
+      "Bitemporal-inplace.cfg"
+    ],
+    "about": "box-history/Bitemporal-inplace.cfg breaks PastAnswersStable, as its README says.",
+    "expect": "fail",
+    "says": "breaks PastAnswersStable"
+  },
+  {
+    "id": "model-box-history-bitemporal-callertime",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-history",
+      "cfg": "Bitemporal-callertime.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/box-history",
+      "Bitemporal-callertime.cfg"
+    ],
+    "about": "box-history/Bitemporal-callertime.cfg breaks PastAnswersStable, as its README says.",
+    "expect": "fail",
+    "says": "breaks PastAnswersStable"
+  }
+]

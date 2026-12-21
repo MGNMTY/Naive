@@ -1,0 +1,28 @@
+{
+  "id": "decision-enforcers",
+  "realizes": ["C2.8"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-355", "EE-356", "EE-357"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      { "source": "C2.8", "case": "an in-force decision with no enforcer that the shrink-only list does not hold fails", "test": "packages/naive/src/checks/check-decisions-enforcer-test.ts" },
+      { "source": "C2.8", "case": "a listed id that now names an enforcer or is no longer in force is stale, and --fix only lowers the list", "test": "packages/naive/src/checks/check-decisions-enforcer-test.ts" },
+      { "source": "C2.8", "case": "a check or test that neither test.ts nor a workflow runs enforces nothing and fails", "test": "packages/naive/src/checks/check-decisions-enforcer-test.ts" },
+      { "source": "C2.8", "case": "a gate is a workflow file and a bug path is a TLC config under docs/master/models", "test": "packages/naive/src/checks/check-decisions-enforcer-test.ts" },
+      { "source": "C2.8", "case": "a decision that needs judgment gives a breaking change and an owner the debt README lists", "test": "packages/naive/src/checks/check-decisions-enforcer-test.ts" }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-decisions-enforcer-test.ts"
+    ],
+    "skeleton": "1e610d672c21077f8a1da216a9b31fb120bc424a",
+    "frozen": [
+      "packages/naive/src/checks/check-decisions-enforcer-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  }
+}

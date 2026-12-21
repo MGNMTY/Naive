@@ -1,0 +1,24 @@
+{
+  "id": "EE-401",
+  "date": "2026-12-17",
+  "decision": "Two attribution and authority rules for AI publication controls (EE-400). Text that a harness relays in a person's act counts as outside text, not as the person's, because the door cannot see who typed it; only text typed in the business's own client counts as the person's. When a channel rule's voice names a person and an agent wrote any of a publication's text, that person is one of the deciders of its public-commitment decision, because AI never speaks for a human.",
+  "why": "Recommendations of the AI publication design thread, taken under Torian's instruction of 2026-12-17 10:26Z to go with recommendations while he is away (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa). Both are flagged for his review in the next status check. The second rule carries his must-never of 2026-10-31 that AI never speaks for a human.",
+  "status": "in-force",
+  "related": [
+    "EE-400",
+    "EE-387"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An attribution that counts harness-relayed text as the person's, or a publication in a named person's voice with agent text that goes live without that person among its deciders.",
+    "owner": "F-master"
+  }
+}

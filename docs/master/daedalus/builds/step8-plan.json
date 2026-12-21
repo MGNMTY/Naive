@@ -1,0 +1,28 @@
+{
+  "id": "step8-plan",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-17-roadmap",
+  "decisions": [
+    "EE-360"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D12",
+        "case": "today's plan names the person's message that agreed each item: bm-8 is now agreed by Torian's split at 04:49Z (EE-361), so the test that reads today's plan reads that message",
+        "test": "scripts/roadmap-state-accept-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/roadmap-state-accept-test.ts"
+    ],
+    "skeleton": "1f18517eec727c9fd525a57cf25ee7040d3a41da",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
+  }
+}

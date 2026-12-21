@@ -1,10 +1,11 @@
-// it 8.6.4 "Implement technology solutions". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// it 8.6.4 "Implement technology solutions". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_6_4 } from "../pcf/p8-6-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_6_4, {
+  title: "Implement technology solutions",
   activities: {
     "8.6.4.1": activity({
       title: "Confirm hardware/software operational status",

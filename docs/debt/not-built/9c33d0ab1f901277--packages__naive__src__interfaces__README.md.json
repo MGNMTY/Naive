@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/interfaces/README.md",
-  "anchor": "9c33d0ab1f901277",
-  "owner": "L5",
-  "text": "Two files tagged `model`, `harness` or `runtime` still sit outside this folder, each with its reason in [`scripts/stack-rules.json`](../../../../scripts/stack-rules.json): the frozen model cascade, and the recipe sandbox. Moving the frozen files under `interfaces/` is not built, and confining files tagged `tools` the same way is not built."
-}

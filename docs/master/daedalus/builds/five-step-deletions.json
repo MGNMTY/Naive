@@ -1,0 +1,51 @@
+{
+  "id": "five-step-deletions",
+  "realizes": [
+    "D11",
+    "D14"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-339",
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a five-step delete line that still matches a file is undone and fails unless deletions.json lists it as pending; a done line or a keep, merge or add line never fails",
+        "test": "packages/daedalus/src/deletions-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a pending line that is done is stale and fails, so the list only shrinks; --fix removes it and never adds",
+        "test": "packages/daedalus/src/deletions-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "an entry no build record cites is a plan, not started, so a docs-only pull request that adds a five-step entry never turns main red; the build that first cites it lists its undone deletions",
+        "test": "packages/daedalus/src/deletions-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the check walks the entries on disk and git's file list at the root it is given, never a hand-kept list of files",
+        "test": "packages/daedalus/src/deletions-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/deletions-test.ts"
+    ],
+    "skeleton": "ee3625a4b26c23883ff077fc2725433f301e617b",
+    "frozen": [
+      "packages/daedalus/src/deletions-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

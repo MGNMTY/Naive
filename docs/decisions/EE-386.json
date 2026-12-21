@@ -1,0 +1,28 @@
+{
+  "id": "EE-386",
+  "date": "2026-12-17",
+  "decision": "A person's data is erased from a box by deleting that person's own data key and appending a tombstone, never by removing or rewriting a timeline line. Every payload that carries a person's data is encrypted under that person's key, wrapped by the box key. Erasure is a signed act a person makes; the tombstone names the person and the act and holds none of the data. The owner's signed archive never holds a live person key. Each record type declares how long it must be kept, so a request that meets a legal duty to keep a record is answered with that duty. None of this is built (the hosted platform view, section 4.1).",
+  "why": "Torian chose \"Per-person key, tombstone\" on a card on 2026-12-17 09:17Z (cmsg_01TRojivaFzywKqAKrsycdv8Lru3cn66pHg798t3oVwkrU), in the disputation on whether a box should be a git repository. The timeline is append-only and each line is hashed into the one before, so a rewrite breaks every later hash and any checkpoint already taken. TLC on docs/master/models/box-erasure: plain-text personal data stays readable after erasure (Erasure-plain.cfg), dropping lines breaks ChainVerifies (Erasure-rewrite.cfg), and an archive holding live keys still reads erased data (Erasure-archkeys.cfg).",
+  "status": "in-force",
+  "related": [
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/box-erasure/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/D13-hosted-platform/models/box-erasure/Erasure-rewrite.cfg"
+  }
+}

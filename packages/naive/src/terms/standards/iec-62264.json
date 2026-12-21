@@ -1,0 +1,18 @@
+{
+  "id": "iec-62264",
+  "name": "Enterprise-control system integration (ISA-95)",
+  "issuer": "IEC and ISA",
+  "identifier": "IEC 62264-1:2013",
+  "version": "2013",
+  "url": "https://webstore.iec.ch/en/publication/6675",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "ISA-95's model of how a business's systems meet the factory floor (levels, activities, objects). The plan and realize port of the physical realization ports view.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. Nobody has yet opened the url and confirmed this record. IEC text is restricted: cite clause numbers and paraphrase."
+}

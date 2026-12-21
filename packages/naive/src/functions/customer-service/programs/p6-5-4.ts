@@ -1,10 +1,11 @@
-// customer-service 6.5.4 "Evaluate and manage warranty performance". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// customer-service 6.5.4 "Evaluate and manage warranty performance". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e6_5_4 } from "../pcf/p6-5-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_5_4, {
+  title: "Evaluate and manage warranty performance",
   activities: {
     "6.5.4.1": activity({
       title: "Measure customer satisfaction with warranty handling and resolution",

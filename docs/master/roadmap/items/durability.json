@@ -1,0 +1,13 @@
+{
+  "id": "durability",
+  "product": "naive",
+  "phase": 3,
+  "title": "Durability: effect/workflow and cluster",
+  "after": [
+    "b4-programs"
+  ],
+  "views": [
+    "D4"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

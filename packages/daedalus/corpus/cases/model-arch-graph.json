@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-arch-graph-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "arch-graph",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/arch-graph",
+      "design.cfg"
+    ],
+    "about": "arch-graph/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-arch-graph-registry",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "arch-graph",
+      "cfg": "registry.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/arch-graph",
+      "registry.cfg"
+    ],
+    "about": "arch-graph/registry.cfg is a bug config: TLC must find Truthful broken.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  }
+]

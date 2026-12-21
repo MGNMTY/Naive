@@ -1,10 +1,11 @@
-// marketing-and-sales 3.5.4 "Manage sales orders". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// marketing-and-sales 3.5.4 "Manage sales orders". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_5_4 } from "../pcf/p3-5-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_5_4, {
+  title: "Manage sales orders",
   activities: {
     "3.5.4.1": activity({
       title: "Accept and validate sales orders",

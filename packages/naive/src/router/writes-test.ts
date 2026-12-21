@@ -378,7 +378,7 @@ expect("E-8: recover refuses without --confirm recover", spawnSync("node", [join
 expect("E-8: the framework is sound in this repository", frameworkHealth() === null, frameworkHealth());
 // A broken data model, in a copy of the framework so the repository is never touched.
 const copy = mkdtempSync(join(tmpdir(), "writes-framework-"));
-for (const d of ["schema", "interface", "knowledge", "purpose", "operations", "evidence", "governance", "library", "packages", "platform", "frameworks"]) if (existsSync(join(repo, d))) cpSync(join(repo, d), join(copy, d), { recursive: true });
+for (const d of ["schema", "interface", "knowledge", "purpose", "operations", "evidence", "governance", "library", "packages", "platform"]) if (existsSync(join(repo, d))) cpSync(join(repo, d), join(copy, d), { recursive: true });
 // The copy resolves its packages (effect, EE-125) from the repository's node_modules.
 symlinkSync(join(repo, "node_modules"), join(copy, "node_modules"), "dir");
 writeFileSync(recordsIn(copy).dataModelFile(), readFileSync(dataModelFile(), "utf8").slice(0, 500));

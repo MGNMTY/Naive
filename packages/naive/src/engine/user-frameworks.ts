@@ -26,6 +26,8 @@ import { now } from "../platform/clock.ts";
 export type FrameworkEntry = { id: string, title: string, source: "built-in" | "workspace", root: string, dir: string, framework: Framework, playbook: string | null, shadows?: boolean };
 
 const repo = new URL("../../../..", import.meta.url).pathname;
+// The built-in frameworks sit at packages/naive/frameworks (the product zone), a workspace's own at <workspace>/frameworks.
+const builtInRoot = new URL("../..", import.meta.url).pathname;
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const ID = /^[a-z0-9-]+$/;
 
@@ -45,7 +47,7 @@ const inRoot = (root: string, source: FrameworkEntry["source"]): FrameworkEntry[
 // A workspace framework with a built-in's id is listed as shadowing it and does not replace it.
 export function listFrameworks(from = process.cwd()): { workspace: string | null, frameworks: FrameworkEntry[] } {
   const ws = findWorkspace(resolve(from));
-  const builtin = inRoot(repo, "built-in");
+  const builtin = inRoot(builtInRoot, "built-in");
   const own = ws && resolve(ws) !== resolve(repo) ? inRoot(ws, "workspace") : [];
   const ids = new Set(builtin.map((f) => f.id));
   return { workspace: ws, frameworks: [...builtin, ...own.map((f) => (ids.has(f.id) ? { ...f, shadows: true } : f))] };

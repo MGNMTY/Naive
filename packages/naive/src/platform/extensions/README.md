@@ -16,8 +16,7 @@ Everything an extension adds is named `<extension>:<id>`. A node id is `<kind>/<
 |---|---|
 | [`extension.ts`](./extension.ts) | `Extension.make`, the Effect Schema of a definition (id, version, Naive platform range, realizes, kinds, record types, checks, programs, connectors, variation points, migrations), `qualify`, `extensionOf`, `idsOf` and `load`, which puts an extension's kinds in the machine's one registry |
 | [`rules.ts`](./rules.ts) | Rules E1 to E4 as pure functions, and `migrateState`, where a node lands after an upgrade |
-| [`bundled.ts`](./bundled.ts) | The bundled extensions and their last released versions. Both lists are empty: no extension is bundled yet |
-| [`extension-test.ts`](./extension-test.ts) | The acceptance test: each rule broken on a copy, and the nomigrate bug path of [models/extension](../../../../../docs/master/models/extension/README.md) replayed |
+| [`extension-test.ts`](./extension-test.ts) | The acceptance test: each rule broken on a copy, and the nomigrate bug path of [models/extension](../../../../../docs/master/daedalus/models/extension/README.md) replayed |
 
 The rules:
 - **E1.** No id collides with the core or another extension, and each is the extension's own `<extension>:<id>`. A kind and the record type it stores may share a name, as the core's do.
@@ -27,8 +26,10 @@ The rules:
 
 ## Run and test
 
-- `node packages/naive/src/engine/kinds/extension-install-check.ts`: runs E1 to E4 over every bundled extension against the core's kinds, record types, PCF elements (read from `packages/naive/src/functions/pcf.json`, since the functions unit sits after the engine's) and person-only acts, and prints `extensions: <n> bundled, <m> broken rules`. It lives beside the install kind because it reads the kinds, which sit above this layer.
+- `node packages/daedalus/scripts/check-extensions.ts` (the build kit's entry, which provides Daedalus through the `Bundled` port, EE-420; `node packages/naive/src/engine/kinds/extension-install-check.ts` runs the same check over the bundle in scope, empty with no layer): runs E1 to E4 over every bundled extension against the core's kinds, record types, PCF elements (read from `packages/naive/src/functions/pcf.json`, since the functions unit sits after the engine's) and person-only acts, and prints `extensions: <n> bundled, <m> broken rules`. It lives beside the install kind because it reads the kinds, which sit above this layer.
 - `node packages/naive/src/platform/extensions/extension-test.ts`. `node test.ts` runs both.
+
+The bundled extensions and their last released versions are listed in [`packages/daedalus/scripts/check-extensions.ts`](../../../../daedalus/scripts/check-extensions.ts), not here: an extension imports this SDK, and this layer imports only core, records and store. Daedalus, the build-method extension ([`packages/daedalus`](../../../../daedalus/README.md)), is the one bundled extension; none is released yet.
 
 ## How it connects
 

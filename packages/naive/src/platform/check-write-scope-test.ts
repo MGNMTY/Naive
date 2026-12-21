@@ -17,7 +17,7 @@ const LINE = "yield* fs.append(path, `${written}\\n`);";
 
 function copy(): string {
   const dir = mkdtempSync(join(tmpdir(), "write-scope-test-"));
-  for (const d of ["packages", "schema", "frameworks", "agents", "beta", "package.json", "tsconfig.json"]) cpSync(join(repo, d), join(dir, d), { recursive: true });
+  for (const d of ["packages", "company", "package.json", "tsconfig.json"]) cpSync(join(repo, d), join(dir, d), { recursive: true });
   symlinkSync(join(repo, "node_modules"), join(dir, "node_modules"));
   return dir;
 }

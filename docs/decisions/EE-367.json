@@ -1,0 +1,25 @@
+{
+  "id": "EE-367",
+  "date": "2026-12-17",
+  "decision": "Every agent that works on this repository follows pstack (plugin pstack@cursor-plugins), whatever harness runs it: poteto-mode first, then architect before a design, statechart for a lifecycle, tdd for a build and swarm for parallel work; interrogate is never used. Daedalus, the build kit, pins and vendors its release. Slot: build method (aspect function, ArchiMate layer application) in the daedalus profile.",
+  "why": "The project instruction that every thread loads and follows pstack, EE-111 (Claude Code runs pstack), EE-347 (pstack's Autopilot-full playbook for merging) and EE-359 (the build kit pins its tools). Backfilled, not re-decided: Torian asked on 2026-12-17 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh) that every vendor we already rely on with no EE record get one before the aspects registry is written, because a reference profile is compiled from decisions.",
+  "status": "in-force",
+  "related": [
+    "EE-111",
+    "EE-347",
+    "EE-359"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": ".claude/settings.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An agent's pull request or first message that names no pstack skill it loaded, or a harness set up for this repository without pstack.",
+    "owner": "F-master"
+  }
+}

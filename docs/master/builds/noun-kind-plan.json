@@ -1,0 +1,34 @@
+{
+  "id": "noun-kind-plan",
+  "realizes": [
+    "B17"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-382"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "noun",
+        "model": "docs/master/models/noun",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "todaygate.cfg",
+          "agentadmits.cfg",
+          "noengine.cfg",
+          "retirekeepsuses.cfg",
+          "norepoint.cfg",
+          "reopencited.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "1a63249bc72c28610446acae9281adf934626bcb",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "zones-delete-master-architecture",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's delete line docs/master/MASTER_ARCHITECTURE.md is carried out: no file matches it, and deletions.json no longer lists it",
+        "test": "packages/daedalus/src/deletions.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the lowered list only shrinks, so a line whose files are gone is stale and fails until it is removed",
+        "test": "packages/daedalus/src/deletions.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/deletions.ts"
+    ],
+    "skeleton": "7c843da9e989e1aa01b1c1f7054d5d5c817aa565",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

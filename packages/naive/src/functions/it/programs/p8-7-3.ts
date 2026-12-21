@@ -1,10 +1,11 @@
-// it 8.7.3 "Plan and manage service delivery control". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// it 8.7.3 "Plan and manage service delivery control". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_7_3 } from "../pcf/p8-7-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_7_3, {
+  title: "Plan and manage service delivery control",
   activities: {
     "8.7.3.1": activity({
       title: "Plan operational activities for IT service delivery",

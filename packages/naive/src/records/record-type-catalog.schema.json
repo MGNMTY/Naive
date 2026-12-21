@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "record-type-catalog.schema.json",
   "title": "Record type catalog",
-  "description": "The record types one function module owns as data, at packages/naive/src/functions/<function>/record-types.json (F-record-types). scripts/record-catalog.ts writes every file a listed type needs from it: its schema with its lifecycle, its data-model entry and route, its need-now priors, its place in the owning package and a record generator.",
+  "description": "The record types one function module owns as data, at packages/naive/src/functions/<function>/record-types.json (F-record-types). packages/naive/importers/record-catalog.ts writes every file a listed type needs from it: its schema with its lifecycle, its data-model entry and route, its need-now priors, its place in the owning package and a record generator.",
   "type": "object",
   "required": ["function", "types"],
   "additionalProperties": false,

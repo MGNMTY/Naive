@@ -1,0 +1,28 @@
+{
+  "id": "EE-385",
+  "date": "2026-12-17",
+  "decision": "A box keeps one line of history and nothing merges into it. Drafts and what-if scenarios run in a sandbox copy of the box that nothing in the box reads. A result from a sandbox reaches the box only as a new act a person signs at the box's door, under the box's keys and rules as they are then. A sandbox branch is never merged. A sandbox copy of a whole box is not built (A1 section 4).",
+  "why": "Torian chose \"One line, sandboxes never merge\" on a card on 2026-12-17 09:17Z (cmsg_01TRojivaFzywKqAKrsycdv8RwEBc3LWsCWMWTBPzsBv4j), in the disputation on whether a box should be a git repository. TLC on docs/master/models/box-branches breaks EveryActPassedTheBoxDoor in 2 steps when a sandbox branch may merge (Branches-merge.cfg): an act signed in the sandbox lands in the box without the box's door seeing it, so a revoked key or a changed rule is never checked.",
+  "status": "in-force",
+  "related": [
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/box-branches/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/A1-the-box-and-its-zones/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/A1-the-box-and-its-zones/models/box-branches/Branches-merge.cfg"
+  }
+}

@@ -1,4 +1,4 @@
-// products 2.2.3 "Define product/service development requirements". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// products 2.2.3 "Define product/service development requirements". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e2_2_3 } from "../pcf/p2-2-3.ts";
@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e2_2_3, {
+  title: "Define product/service development requirements",
   activities: {
     "2.2.3.1": activity({
       title: "Define product/service requirements",

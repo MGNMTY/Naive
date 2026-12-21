@@ -14,21 +14,21 @@ The code is in [`src/`](./src/README.md), in units that import in one direction.
 
 | Path | Holds |
 |---|---|
-| [`evals/`](./evals/README.md) | Public eval files: a canary and items, with held-out items kept out of the exemplars (EE-198). |
-| [`exemplars/`](./exemplars/README.md) | Public synthetic exemplars made from public inputs (EE-198). Gold exemplars are not here. |
-| [`founder-templates/`](./founder-templates/README.md) | Public founder templates: placeholders, ranges and labelled examples (EE-198). |
+| [`frameworks/`](./frameworks/README.md) | The built-in frameworks for thinking: the telos and the ambition tiers over the canonical records. |
+| [`importers/`](./importers/README.md) | The commands that bring outside reference data in and write what is derived from it (EE-354, EE-361). |
 | [`lean/`](./lean/README.md) | The Lean proofs the term engine cites (EE-095). |
 | [`library/`](./library/README.md) | The venture packages a venture can adopt (EE-070, EE-071). |
 | [`src/`](./src/README.md) | The code, in units ordered by the dependency rules. |
 | [`template/`](./template/README.md) | The files a new venture starts from: governance defaults, `src/<function>/` and `public/`. |
 | [`test/`](./test/README.md) | Verification fixtures, benchmarks and evals the tests read. |
+| [`upgrades/`](./upgrades/) | One upgrade guide per framework version, named by [`src/engine/upgrades.json`](./src/engine/upgrades.json) and printed by `naive upgrade --guide` (EE-076). |
 
 ## Run and test
 
 - `node test.ts` at the repository root runs every test and check here.
-- `node scripts/dependency-rules.ts` checks that the units in `src/` import in one direction.
+- `node packages/daedalus/scripts/dependency-rules.ts` checks that the units in `src/` import in one direction.
 - `node packages/naive/src/checks/check-types.ts` (`npm run typecheck`) type-checks every file with `tsc`.
-- `node scripts/build.ts` (`npm run build`) writes `dist/`, the compiled copy an installed Naive runs (EE-159).
+- `node packages/daedalus/scripts/build.ts` (`npm run build`) writes `dist/`, the compiled copy an installed Naive runs (EE-159).
 - `cd packages/naive/lean && lake build` builds the proofs. See [`lean/`](./lean/README.md).
 
 ## How it connects

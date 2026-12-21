@@ -1,4 +1,4 @@
-// customer-service 6.2.3 "Manage customer complaints". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// customer-service 6.2.3 "Manage customer complaints". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e6_2_3 } from "../pcf/p6-2-3.ts";
@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_2_3, {
+  title: "Manage customer complaints",
   activities: {
     "6.2.3.1": activity({
       title: "Receive customer complaints",

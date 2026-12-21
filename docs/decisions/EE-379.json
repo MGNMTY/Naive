@@ -1,0 +1,41 @@
+{
+  "id": "EE-379",
+  "date": "2026-12-17",
+  "decision": "View interface contracts take format B: provided faces are derived from kind contracts, and a member's version is the hash of its published text, never stored. Required faces are `uses` entries in docs/master/<view>/interface.json, each naming one member and pinned to its hash (declared only, never re-pinned by a tool); a change that moves a hash re-pins its consumers in the same pull request. A missing interface is a request filed in the target view's interface.json with the request kind's lifecycle, and only a person answers it. A prose rule relied on goes on a shrink-only off-graph list. The check check-view-interfaces (seven rules, docs/master/daedalus/interfaces/README.md part 5) is born in Daedalus (not built). Until the reader and the check are built, each view lists its uses with their pins, its off-graph rules and the requests filed against it in its Interfaces section, and interface.json is written by that build.",
+  "why": "Torian verified the whole interface contracts draft on 2026-12-17 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg), after the design began on his card at 07:32Z (cmsg_01TRojivaFzywKqAKrsycdv8GBKdoJMwttW1dFFa2h2c8N). Rejected: one hand-written interface document per view (two owners for one fact) and an interface node kind (its lifecycle is derived state). TLC on the model holds at 275 states, and each bug config breaks its rule.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/model/ViewInterface.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A uses entry with no pin to a member that has a kind contract; a request answered with no answered_by; a uses pointing at a rejected or withdrawn request; or a hand-written version number for an interface.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "kind": "noun",
+  "planned": "noun-kind-plan",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "admitted",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "retired",
+          "stage": "gone",
+          "absorbing": true
+        },
+        {
+          "s": "rejected",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone proposes a noun; an agent's wording waits in its pull request for the verifier and a person"
+        },
+        {
+          "kind": "amend",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone rewords a proposed noun; the term engine's verdict goes stale and runs again"
+        },
+        {
+          "kind": "check",
+          "class": "derived",
+          "by": {
+            "who": "code"
+          },
+          "agent": "refuse",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "the term engine and the catalog checks run on the noun's current text; code decides whether they pass"
+        },
+        {
+          "kind": "admit",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": "engine-passes",
+          "overridable": false,
+          "why": "a decided decision of the Decisions view admits it; only a person decides"
+        },
+        {
+          "kind": "reject",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "a decided decision rejects it; designs that cite it drop it in the same change"
+        },
+        {
+          "kind": "reopen",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": "uncited",
+          "overridable": false,
+          "why": "reopening the admission decision returns it to proposed, refused while code cites it or a retired noun points to it"
+        },
+        {
+          "kind": "retire",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": "replacement-admitted",
+          "overridable": false,
+          "why": "a decided decision retires it for admitted replacements; every use moves and every noun retired onto it is re-pointed in the same change"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "amend",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "check",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "admit",
+          "to": "admitted",
+          "when": [
+            "engine-passes"
+          ]
+        },
+        {
+          "from": "proposed",
+          "on": "reject",
+          "to": "rejected",
+          "when": []
+        },
+        {
+          "from": "admitted",
+          "on": "reopen",
+          "to": "proposed",
+          "when": [
+            "uncited"
+          ]
+        },
+        {
+          "from": "admitted",
+          "on": "retire",
+          "to": "retired",
+          "when": [
+            "replacement-admitted"
+          ]
+        }
+      ],
+      "guards": [
+        "engine-passes",
+        "uncited",
+        "replacement-admitted"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "noun file: noun, meaning, broader, standard, usage, function, level, rigid, qualia, with no admitted_by",
+      "sender": "model"
+    },
+    {
+      "kind": "amend",
+      "payload": "noun file: changed text of a proposed noun",
+      "sender": "model"
+    },
+    {
+      "kind": "check",
+      "payload": "verdict: the noun's text hash, pass or the failed checks",
+      "sender": "code"
+    },
+    {
+      "kind": "admit",
+      "payload": "noun file: admitted_by, the id of a decided decision whose answer admits this noun",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "noun file: rejected_by, the id of a decided decision whose answer rejects it, and why",
+      "sender": "person"
+    },
+    {
+      "kind": "reopen",
+      "payload": "the admission decision reopened in the Decisions view; admitted_by removed",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "noun file: retired_by, replaced_by (admitted nouns, or empty with a reason), retired_pattern",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person admits",
+      "tla": "OnlyPersonAdmits",
+      "predicate": "not built: admitted_by resolves to a decided decision whose agreed_by is a person's message or card"
+    },
+    {
+      "name": "an admitted noun passed the term engine on its current text",
+      "tla": "AdmittedPassedEngine",
+      "predicate": "not built: the engine verdict's text hash equals the admitted noun's text hash"
+    },
+    {
+      "name": "code cites only admitted nouns",
+      "tla": "CodeUsesAdmitted",
+      "predicate": "not built: every noun a kind contract's terms, a handoff type or the gate names is admitted; today's misses sit on a shrink-only list"
+    },
+    {
+      "name": "designs cite only live nouns",
+      "tla": "DesignUsesLive",
+      "predicate": "not built: a view or draft cites a proposed or admitted noun, never a retired or rejected one (check-nouns covers retired only)"
+    },
+    {
+      "name": "a retired noun points at admitted replacements",
+      "tla": "ReplacementLive",
+      "predicate": "not built: replaced_by names nouns, each admitted; today 6 of 11 replaced_by values name no noun"
+    }
+  ],
+  "operations": [
+    {
+      "name": "derive state",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a noun file does not decode",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "admitted_by, rejected_by or retired_by names no decision",
+          "error": "NotFound",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "noun.state",
+      "attributes": [
+        "noun",
+        "state",
+        "decision"
+      ]
+    },
+    {
+      "name": "check",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "broader reaches no top category, or two",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the standard is not adopted or mapped in the standards catalog",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the term the noun names is not admitted by the term engine",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the function names no department",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the noun's text hash",
+      "span": "noun.check",
+      "attributes": [
+        "noun",
+        "text_hash",
+        "verdict"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "listEntries",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "noun",
+      "route": "packages/naive/src/terms/nouns/<slug>.json, changed only by a merged pull request (a business's own nouns: through the door, not built)",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 1,
+      "migration_from": "packages/naive/src/terms/ontology.json nouns[], status new, kept, proposed and retired"
+    }
+  ],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "no file gives absent; rejected_by gives rejected; retired_by gives retired; admitted_by gives admitted; else proposed. No status is stored",
+      "examples": [
+        {
+          "inputs": {
+            "file": false
+          },
+          "output": "absent"
+        },
+        {
+          "inputs": {
+            "file": true
+          },
+          "output": "proposed"
+        },
+        {
+          "inputs": {
+            "file": true,
+            "admitted_by": "EE-401"
+          },
+          "output": "admitted"
+        },
+        {
+          "inputs": {
+            "file": true,
+            "admitted_by": "EE-401",
+            "retired_by": "EE-402",
+            "replaced_by": [
+              "account"
+            ]
+          },
+          "output": "retired"
+        },
+        {
+          "inputs": {
+            "file": true,
+            "rejected_by": "EE-403"
+          },
+          "output": "rejected"
+        }
+      ]
+    },
+    {
+      "value": "cited",
+      "formula": "the structured places that name the noun: kind contract terms, handoff types, the gate's function nouns",
+      "examples": [
+        {
+          "inputs": {
+            "kind contracts naming it": 2
+          },
+          "output": "cited in code"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/noun-test.ts",
+      "scenario": "Noun.tla todaygate.cfg: a proposed noun is cited in a kind contract",
+      "end_state": "proposed, and the check fails the pull request (CodeUsesAdmitted)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/noun-test.ts",
+      "scenario": "Noun.tla reopencited.cfg: an admission is reopened while a retired noun points to the noun",
+      "end_state": "admitted (the uncited guard refuses the reopen)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/noun-test.ts",
+      "scenario": "Noun.tla norepoint.cfg: a replacement is retired onto a third noun",
+      "end_state": "retired, and every noun retired onto it now points at the third noun"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft a noun's text",
+      "prompt": "the Nouns view section 2: genus, differentia, qualia, rigidity and standard for a noun a design needs",
+      "output": "noun",
+      "check": "the check operation; a model never admits",
+      "fixture": "packages/naive/src/terms/nouns/ (not built)"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the git commit that changed the noun file",
+    "concurrent_writes": "one file per noun, so two threads proposing different nouns never conflict; two changes to one noun conflict in git and the second rebases"
+  },
+  "terms": [
+    "noun",
+    "admission",
+    "proposed",
+    "admitted",
+    "retired",
+    "rejected",
+    "replacement"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/terms/nouns/",
+      "packages/naive/src/engine/kinds/noun.ts",
+      "packages/naive/src/checks/check-nouns.ts",
+      "packages/naive/src/terms/ontology-gate.ts",
+      "packages/naive/src/terms/gen-concepts.ts"
+    ],
+    "non_goals": [
+      "a business's own nouns declared through the door (Nouns view section 3)",
+      "verbs and frames (the plans and verbs view)",
+      "the term engine's properties and Lean theorems"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

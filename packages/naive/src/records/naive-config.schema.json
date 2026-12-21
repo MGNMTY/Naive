@@ -269,46 +269,6 @@
         }
       ]
     },
-    "beta": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts): capabilities in beta/capabilities.json unlock in order, each after checkpoint feedback. Off by default.",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "jev": {
-          "type": "object",
-          "additionalProperties": false,
-          "if": { "required": ["send"], "properties": { "send": { "const": true } } },
-          "then": { "required": ["set_by"] },
-          "description": "Opt-in for routing feedback through the judge (packages/naive/src/engine/feedback-route.ts): send lets feedback text leave the machine, and requires set_by naming the person who turned it on. A judge alone sends nothing; judge.send also lets feedback through.",
-          "properties": {
-            "send": {
-              "type": "boolean"
-            },
-            "set_by": {
-              "type": "object",
-              "required": [
-                "person",
-                "at"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "person": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "at": {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "model": {
       "type": "object",
       "additionalProperties": false,
@@ -337,7 +297,7 @@
       "additionalProperties": false,
       "if": { "required": ["send"], "properties": { "send": { "const": true } } },
       "then": { "required": ["set_by"] },
-      "description": "Opt-in for System 1 judgments (EE-252, packages/naive/src/engine/caching.ts): send lets a judgment's state leave the machine for the judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted), and requires set_by naming the person who turned it on. Without it every judge site keeps its offline rule and says so. A cached answer is reused either way, since reusing one sends nothing. beta.jev still lets feedback routing alone send.",
+      "description": "Opt-in for System 1 judgments (EE-252, packages/naive/src/engine/caching.ts): send lets a judgment's state leave the machine for the judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted), and requires set_by naming the person who turned it on. Without it every judge site keeps its offline rule and says so. A cached answer is reused either way, since reusing one sends nothing.",
       "properties": {
         "send": {
           "type": "boolean"

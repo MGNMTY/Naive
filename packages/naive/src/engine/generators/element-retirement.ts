@@ -1,4 +1,4 @@
-// Record generator for element retirement (APQC Process Classification Framework 8.0, 13.2 Manage business processes), generated from packages/naive/src/functions/capabilities/record-types.json by scripts/record-catalog.ts.
+// Record generator for element retirement (APQC Process Classification Framework 8.0, 13.2 Manage business processes), generated from packages/naive/src/functions/capabilities/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

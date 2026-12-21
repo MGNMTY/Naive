@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-spec-life-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "spec-life",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/spec-life",
+      "design.cfg"
+    ],
+    "about": "spec-life/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-spec-life-latecleanup",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "spec-life",
+      "cfg": "latecleanup.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/spec-life",
+      "latecleanup.cfg"
+    ],
+    "about": "spec-life/latecleanup.cfg is a bug config: TLC must find Safe broken.",
+    "expect": "fail",
+    "says": "breaks Safe"
+  },
+  {
+    "id": "model-spec-life-nopin",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "spec-life",
+      "cfg": "nopin.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/spec-life",
+      "nopin.cfg"
+    ],
+    "about": "spec-life/nopin.cfg is a bug config: TLC must find Safe broken.",
+    "expect": "fail",
+    "says": "breaks Safe"
+  }
+]

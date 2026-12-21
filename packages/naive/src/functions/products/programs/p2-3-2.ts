@@ -1,10 +1,11 @@
-// products 2.3.2 "Test market for new or revised products and services". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// products 2.3.2 "Test market for new or revised products and services". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e2_3_2 } from "../pcf/p2-3-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e2_3_2, {
+  title: "Test market for new or revised products and services",
   activities: {
     "2.3.2.1": activity({
       title: "Prepare detailed market study",

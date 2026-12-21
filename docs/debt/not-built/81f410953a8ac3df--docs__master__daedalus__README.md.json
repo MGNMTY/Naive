@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/README.md",
+  "anchor": "81f410953a8ac3df",
+  "owner": "F-master",
+  "text": "**Subsystem detection** is a fitness function on the architecture graph. It is not built. It reads imports between modules, `uses` edges between views and `realizes` edges, needs no model and reads no file contents. It computes:"
+}

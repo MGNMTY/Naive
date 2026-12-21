@@ -1,0 +1,23 @@
+{
+  "id": "EE-382",
+  "date": "2026-12-17",
+  "decision": "Noun admission goes on the graph as a `noun` node kind owned by the Nouns view, designed as its own item (not built). Until it is on main, noun admission (the status field of ontology.json) is on the off-graph list.",
+  "why": "Torian chose this on a card on 2026-12-17 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8SUFga1CYbi3vTnSRhqtzEg). It is the largest offer found off the graph: every design that cites the term engine relies on noun admission, and no kind says which moves exist or who may make them.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Noun admission still off the graph once the noun kind is on main; or a noun status changed by an agent without a person.",
+    "owner": "F-master"
+  }
+}

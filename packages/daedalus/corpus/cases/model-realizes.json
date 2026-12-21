@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-realizes-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "realizes",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/realizes",
+      "design.cfg"
+    ],
+    "about": "realizes/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-realizes-goneonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "realizes",
+      "cfg": "goneonly.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/realizes",
+      "goneonly.cfg"
+    ],
+    "about": "realizes/goneonly.cfg breaks Truthful, as its README says.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  },
+  {
+    "id": "model-realizes-autolink",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "realizes",
+      "cfg": "autolink.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/realizes",
+      "autolink.cfg"
+    ],
+    "about": "realizes/autolink.cfg breaks Truthful, as its README says.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  }
+]

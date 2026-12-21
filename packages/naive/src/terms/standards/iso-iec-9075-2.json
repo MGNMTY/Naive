@@ -1,0 +1,18 @@
+{
+  "id": "iso-iec-9075-2",
+  "name": "Information technology: Database languages SQL, Part 2: Foundation (SQL/Foundation)",
+  "issuer": "ISO/IEC JTC 1/SC 32",
+  "identifier": "ISO/IEC 9075-2",
+  "version": "2011 edition (SQL:2011) for its temporal tables; current edition 2023",
+  "url": "https://www.iso.org/standard/76584.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "SQL:2011's system time and application time, which the hosted platform view takes as the shape for bitemporal box history (record time and valid time).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17; the standards README listed it as missing. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

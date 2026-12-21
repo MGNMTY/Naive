@@ -1,6 +1,6 @@
 // The programs as the engine reads them (B15 section 9): one fact per level 3 process, its key, triggers,
 // prerequisites, activities and the record routes it writes, and the map from each old workflow key to the program
-// it became. scripts/generate-programs.ts writes them to packages/naive/src/functions/programs-facts.json through
+// it became. packages/naive/importers/generate-programs.ts writes them to packages/naive/src/functions/programs-facts.json through
 // `factOf`; due, the loop, prerequisites, skipped, phase proof and the function agents' briefs read that file by path
 // (`programFacts` in ../agents/function-spec.ts), so the engine never imports the functions unit. Pure, and it imports
 // only types, so a reader that loads it loads nothing more.
@@ -41,7 +41,7 @@ export const factOf = (p: Program, fn: string): ProgramFact => ({
   key: `${fn}/${p.id}`,
   function: fn,
   process: p.id,
-  title: p.element.apqc?.name ?? p.id,
+  title: p.title ?? p.id,
   triggers: p.triggers?.length ? p.triggers : [{ kind: "request" }],
   requires: p.requires ?? {},
   activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),

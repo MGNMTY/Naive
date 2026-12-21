@@ -1,5 +1,5 @@
 // What a command prints, as Effects (EE-125). Two channels, which is what `console` already gave Naive and what
-// the console codemod (scripts/effect-codemods/README.md) keeps:
+// the console codemod (packages/daedalus/scripts/effect-codemods/README.md) keeps:
 //
 //   output       what the person asked for, on stdout. `yield* out(line)` through Effect's Console service, so a
 //                test can take the lines with TestConsole and a host can send them somewhere else.

@@ -1,0 +1,13 @@
+{
+  "id": "it",
+  "product": "naive",
+  "phase": 2,
+  "title": "IT",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.8"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

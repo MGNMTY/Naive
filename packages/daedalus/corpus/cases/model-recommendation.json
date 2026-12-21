@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-recommendation-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recommendation",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/recommendation",
+      "design.cfg"
+    ],
+    "about": "recommendation/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-recommendation-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recommendation",
+      "cfg": "stale.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/recommendation",
+      "stale.cfg"
+    ],
+    "about": "recommendation/stale.cfg breaks DecidedOnCurrent, as its README says.",
+    "expect": "fail",
+    "says": "DecidedOnCurrent"
+  },
+  {
+    "id": "model-recommendation-nowhy",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recommendation",
+      "cfg": "nowhy.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/recommendation",
+      "nowhy.cfg"
+    ],
+    "about": "recommendation/nowhy.cfg breaks SurpriseBecomesQuestion, as its README says.",
+    "expect": "fail",
+    "says": "SurpriseBecomesQuestion"
+  },
+  {
+    "id": "model-recommendation-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "recommendation",
+      "cfg": "agent.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/recommendation",
+      "agent.cfg"
+    ],
+    "about": "recommendation/agent.cfg breaks ByPerson, as its README says.",
+    "expect": "fail",
+    "says": "ByPerson"
+  }
+]

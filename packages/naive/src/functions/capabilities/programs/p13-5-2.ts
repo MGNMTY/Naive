@@ -1,10 +1,11 @@
-// capabilities 13.5.2 "Assess KM capabilities". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// capabilities 13.5.2 "Assess KM capabilities". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e13_5_2 } from "../pcf/p13-5-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_5_2, {
+  title: "Assess KM capabilities",
   activities: {
     "13.5.2.1": activity({
       title: "Assess maturity of existing KM initiatives",

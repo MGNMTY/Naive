@@ -125,7 +125,7 @@ const MODULES = "packages/naive/src/functions";
 
 let facts: ProgramFacts | undefined;
 /**
- * Every program as the engine reads it, from functions/programs-facts.json (scripts/generate-programs.ts writes it).
+ * Every program as the engine reads it, from functions/programs-facts.json (packages/naive/importers/generate-programs.ts writes it).
  * Read by path once per process, so the engine never imports the functions unit (B15 section 9).
  */
 export function programFacts(): ProgramFacts {

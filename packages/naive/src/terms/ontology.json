@@ -2,11 +2,19 @@
   "version": "0.7.0",
   "note": "The system's nouns (EE-014). Standards first: a noun uses an established term with its standard meaning, and is coined only when none exists ('ours'). A noun's standard is the id of a standard in packages/naive/src/terms/standards/ (EE-150), or ours, established (an established usage that no standard in the catalog sets) or none; usage says in words which part of the standard it takes, or the practice and books it follows. Each noun names its function (one id from packages/naive/src/functions/departments.json, or null when the word is shared). A null noun may appear in any package and never decides the package's type. handoff_type is true when the noun can type a handoff package. A function is a noun at level function, and its capabilities are the nouns it owns. Retired nouns list what replaced them; packages/naive/src/checks/check-nouns.ts fails when one reappears in the checked files. References are ids in <layer>/references/references.json. Each noun names what it is a kind of in broader (SKOS broader): another noun, or one of the top_categories, each of which is mapped to a class of BFO (ISO/IEC 21838-2). Every noun reaches exactly one top category (N-049); node packages/naive/src/terms/upper-test.ts checks it.",
   "check": [
-    "packages/naive/src/core/", "packages/naive/src/records/", "packages/naive/src/terms/", "packages/naive/src/store/", "packages/naive/src/platform/", "packages/naive/src/engine/", "packages/naive/src/checks/", "packages/naive/src/router/", "packages/naive/src/interfaces/",
+    "packages/naive/src/core/",
+    "packages/naive/src/records/",
+    "packages/naive/src/terms/",
+    "packages/naive/src/store/",
+    "packages/naive/src/platform/",
+    "packages/naive/src/engine/",
+    "packages/naive/src/checks/",
+    "packages/naive/src/router/",
+    "packages/naive/src/interfaces/",
     "packages/naive/src/terms/ontology.md",
     "AGENTS.md",
     "README.md",
-    "site/content/"
+    "company/site/content/"
   ],
   "top_categories": [
     {
@@ -19,7 +27,7 @@
     },
     {
       "name": "party",
-      "meaning": "A person, group, organization or venture: something that persists through time, keeps its identity, bears functions and roles, and can hold decision rights. BFO files people and organizations under object too; Naive keeps them apart from material objects because only a party can decide or be bound",
+      "meaning": "A person, group, organization or company: something that persists through time, keeps its identity, bears functions and roles, and can hold decision rights. BFO files people and organizations under object too; Naive keeps them apart from material objects because only a party can decide or be bound",
       "bfo": {
         "class": "independent continuant",
         "iri": "http://purl.obolibrary.org/obo/BFO_0000004"
@@ -170,6 +178,19 @@
       ]
     },
     {
+      "noun": "box",
+      "level": "system",
+      "meaning": "A digital twin of one organization that also serves as its system of record, kept by event sourcing; on the hosted Naive platform a box is a tenant (EE-383). A box on an IDEF0 diagram is always written 'IDEF0 box'; a business's A-0 IDEF0 box is its venture",
+      "standard": "ours",
+      "usage": "digital twin of an organization (Gartner), system of record, event sourcing (Fowler), tenant (NIST SP 800-145); EE-383",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
       "noun": "scope level",
       "level": "system",
       "meaning": "How far a setting, a rule or a record reaches, one of three: global, the workspace, which is the tenant; project, a venture, which is a resource in a resource hierarchy and may hold ventures; local, a working copy or a session. Settings flow down a level, and a lower level may tighten a rule but never loosen it (packages/naive/src/core/scope.ts)",
@@ -201,14 +222,14 @@
     {
       "noun": "venture",
       "level": "venture",
-      "meaning": "The unit: anything a builder undertakes, from a hobby to a company. Ventures can hold ventures",
+      "meaning": "Level 0, the versioned model of one enterprise (a box, not the legal company or party): anything a builder undertakes, from a hobby to a company. Ventures can hold ventures",
       "standard": "established",
       "usage": "common business usage",
       "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
-        "party"
+        "box"
       ]
     },
     {
@@ -967,7 +988,7 @@
       "function": null,
       "handoff_type": false,
       "broader": [
-        "party"
+        "box"
       ]
     },
     {

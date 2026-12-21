@@ -1,4 +1,4 @@
-// Record generator for advocacy position (US Lobbying Disclosure Act LD-1 and LD-2 disclosure fields), generated from packages/naive/src/functions/external-relationships/record-types.json by scripts/record-catalog.ts.
+// Record generator for advocacy position (US Lobbying Disclosure Act LD-1 and LD-2 disclosure fields), generated from packages/naive/src/functions/external-relationships/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

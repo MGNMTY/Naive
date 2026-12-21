@@ -1,0 +1,27 @@
+{
+  "id": "interface-contracts",
+  "product": "daedalus",
+  "phase": 0,
+  "title": "View interface contracts: the black-box and white-box views of every view, alongside step 8",
+  "after": [
+    "bm-6-build-method-extension",
+    "bm-7-codebase-audit"
+  ],
+  "decisions": [
+    "EE-374",
+    "EE-375",
+    "EE-376",
+    "EE-377",
+    "EE-378",
+    "EE-379",
+    "EE-380",
+    "EE-381",
+    "EE-382"
+  ],
+  "builds": [
+    "interface-contracts-plan",
+    "view-interfaces"
+  ],
+  "scope": "The interface part of build method 9, run alongside step 8 (Torian's card at 07:32Z). In order: Daedalus's interface standard and its model on main, with the Interfaces and Design sections of the Decisions, Documents and Nouns views; then the views the next designs need, one pull request each; then the context view, allocation, the trace kinds and variability; the check-view-interfaces build waits for Torian's build.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+}

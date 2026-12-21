@@ -1,10 +1,11 @@
-// it 8.5.4 "Execute IT service/solution creation and testing". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// it 8.5.4 "Execute IT service/solution creation and testing". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_5_4 } from "../pcf/p8-5-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_5_4, {
+  title: "Execute IT service/solution creation and testing",
   activities: {
     "8.5.4.1": activity({
       title: "Execute IT service/solution development lifecycle",

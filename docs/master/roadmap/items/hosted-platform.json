@@ -1,0 +1,24 @@
+{
+  "id": "hosted-platform",
+  "product": "naive",
+  "phase": 3,
+  "title": "The hosted Naive platform on Cloudflare",
+  "after": [
+    "core-view-1-box-and-zones",
+    "durability"
+  ],
+  "views": [
+    "D13"
+  ],
+  "builds": [
+    "box",
+    "box-history-plan",
+    "box-import-plan"
+  ],
+  "waits_on": {
+    "person": "Torian",
+    "for": "a Cloudflare account"
+  },
+  "scope": "The move to Cloudflare, taken out of build-method step 8 (EE-361).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}

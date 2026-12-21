@@ -1,0 +1,17 @@
+{
+  "id": "fmi",
+  "name": "Functional Mock-up Interface",
+  "issuer": "Modelica Association",
+  "version": "3.0 (2022)",
+  "url": "https://fmi-standard.org/docs/3.0/",
+  "status": "considered",
+  "checked": null,
+  "copyright": "open",
+  "uses": "The interface for exchanging and co-simulating models. The simulation port of the physical realization ports view.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it."
+}

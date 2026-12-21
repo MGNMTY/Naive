@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-17-roadmap",
+  "date": "2026-12-17",
+  "about": "Five-step pass for the roadmap as live graph state (D12; its decision, EE-360, and its model docs/master/models/roadmap-plan land with the build, roadmap-plan). Question: every part answers a rule of the plan model (docs/master/models/roadmap-plan). Delete: docs/master/roadmap.json goes; one file per item replaces it, so two pull requests that change two items do not conflict. Simplify: the plan checks live in the script that already derives the roadmap, not a new checker, and the roadmap-item kind keeps one rule. Automate: the preflight workflow runs the plan check and prints the state chart. Each line holds one glob.",
+  "lines": [
+    {"paths": "docs/master/roadmap.json", "verdict": "delete", "why": "Replaced by one file per item in docs/master/roadmap/items/ and the phases in docs/master/roadmap/plan.json (EE-360)."},
+    {"paths": "docs/master/roadmap/**", "verdict": "add", "why": "The plan: plan.json and one file per item, each with its agreed_by (EE-360)."},
+    {"paths": "scripts/roadmap-state*.ts", "verdict": "keep", "why": "Reads the item files, the build records, decisions and person gates, checks plan changes against the base, and prints the chart (EE-360)."},
+    {"paths": "packages/naive/src/engine/kinds/roadmap-item*.ts", "verdict": "keep", "why": "The roadmap-item kind gains the standing, person, decision and build gates (EE-360)."},
+    {"paths": ".github/workflows/preflight.yml", "verdict": "keep", "why": "Runs the plan check on every pull request and writes the state chart to the job summary (EE-360)."},
+    {"paths": "docs/reference/**", "verdict": "keep", "why": "ROADMAP.md, generated from the plan; RULE_MAP.md regenerated for the new model."},
+    {"paths": "doc-claims.lock.json", "verdict": "keep", "why": "Regenerated beside each build."},
+    {"paths": "test.ts", "verdict": "keep", "why": "Registers the new tests and the ROADMAP.md staleness check."},
+    {"paths": "scripts/quick-check.ts", "verdict": "keep", "why": "Selects the roadmap tests when the roadmap files change."},
+    {"paths": "scripts/registries.json", "verdict": "keep", "why": "Registers a new check or test where check-registries asks for it."},
+    {"paths": "scripts/layers.json", "verdict": "keep", "why": "Gives each new source file its layer."},
+    {"paths": "scripts/stack-layers.json", "verdict": "keep", "why": "Gives each new source file its stack layer."},
+    {"paths": "packages/naive/src/checks/effect-foundation.json", "verdict": "keep", "why": "The Effect baseline, which may only shrink."},
+    {"paths": "packages/naive/src/checks/graph-coverage.json", "verdict": "keep", "why": "Kind coverage, if the kind's states change what it reports."},
+    {"paths": "packages/naive/src/records/data-model.json", "verdict": "keep", "why": "Names the new JSON files so check-data-model knows them."}
+  ]
+}

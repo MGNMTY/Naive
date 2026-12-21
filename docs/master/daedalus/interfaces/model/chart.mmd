@@ -1,0 +1,24 @@
+---
+title: "An offer of a view, and the request for it"
+---
+stateDiagram-v2
+  s0: Not offered
+  s1: Published
+  s2: Asked
+  s3: Agreed, not published
+  s4: Deprecated
+  s5: Refused
+  s6: Removed
+  s7: Asked, on the owner's card
+  [*] --> s0
+  s0 --> s1: the owner publishes, verified
+  s0 --> s2: a consumer's design asks for it
+  s1 --> s4: the owner deprecates it
+  s2 --> s3: the owner's person agrees
+  s2 --> s5: the owner's person refuses
+  s3 --> s1: the owner publishes, verified
+  s4 --> s6: the owner removes it, unused
+  s5 --> s1: the owner publishes, verified
+  s2 --> s7: the request waits too long
+  s7 --> s3: the owner's person agrees
+  s7 --> s5: the owner's person refuses

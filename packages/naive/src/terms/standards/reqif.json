@@ -1,0 +1,17 @@
+{
+  "id": "reqif",
+  "name": "Requirements Interchange Format",
+  "issuer": "Object Management Group",
+  "version": "1.2 (2016)",
+  "url": "https://www.omg.org/spec/ReqIF/1.2",
+  "status": "considered",
+  "checked": null,
+  "copyright": "open",
+  "uses": "Exchange of requirements between tools. The requirements exchange port of the physical realization ports view.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. Check OMG's license before copying text."
+}

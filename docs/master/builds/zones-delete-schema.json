@@ -1,0 +1,36 @@
+{
+  "id": "zones-delete-schema",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's delete line schema/** is carried out: no file matches it, and deletions.json no longer lists it",
+        "test": "packages/daedalus/src/deletions.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the schema module is gone, so placement.json no longer lists it and the placement check passes",
+        "test": "packages/daedalus/src/placement.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/deletions.ts",
+      "packages/daedalus/src/placement.ts"
+    ],
+    "skeleton": "d56fe13e9fba15d03bf4a8d3b212328580d4cb80",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

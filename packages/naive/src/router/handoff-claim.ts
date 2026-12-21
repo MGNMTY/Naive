@@ -13,7 +13,7 @@
 //           may write any handoff.
 //
 // Every handoff write passes through this file, and an app that installs Naive keeps it under node_modules, where
-// Node strips no types, so the package ships it compiled to .mjs (scripts/build.ts, EE-160).
+// Node strips no types, so the package ships it compiled to .mjs (packages/daedalus/scripts/build.ts, EE-160).
 // It never calls a model.
 
 import { Effect } from "effect";

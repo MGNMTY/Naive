@@ -1,0 +1,13 @@
+{
+  "id": "supply-chain",
+  "product": "naive",
+  "phase": 2,
+  "title": "Supply chain",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.4"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

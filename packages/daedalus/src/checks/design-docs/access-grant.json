@@ -1,0 +1,6 @@
+{
+  "subject": "access-grant",
+  "gates": {
+    "contract-2": 2
+  }
+}

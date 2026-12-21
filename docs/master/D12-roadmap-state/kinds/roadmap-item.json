@@ -9,7 +9,22 @@
           "absorbing": false
         },
         {
+          "s": "waiting-on-person",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "unplanned",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
           "s": "undesigned",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "undecided",
           "stage": "proposed",
           "absorbing": false
         },
@@ -32,6 +47,11 @@
           "s": "done",
           "stage": "done",
           "absorbing": false
+        },
+        {
+          "s": "standing",
+          "stage": "open",
+          "absorbing": false
         }
       ],
       "events": [],
@@ -53,7 +73,7 @@
       "effect": "read",
       "failures": [
         {
-          "failure": "git cannot read the ref, roadmap.json, gap-table.json or the ledger folder (roadmap.json missing included)",
+          "failure": "git cannot read the ref, the plan files, gap-table.json or the ledger folder (plan.json missing included)",
           "error": "CannotRun",
           "recovery": "fail"
         },
@@ -63,12 +83,12 @@
           "recovery": "fail"
         },
         {
-          "failure": "roadmap.json or gap-table.json is not valid JSON",
+          "failure": "plan.json, an item file or gap-table.json is not valid JSON",
           "error": "Refused",
           "recovery": "fail"
         },
         {
-          "failure": "roadmap.json does not decode as Roadmap",
+          "failure": "plan.json or an item file does not decode, or an item file is not named for its id",
           "error": "Refused",
           "recovery": "fail"
         },
@@ -97,8 +117,8 @@
   ],
   "records": [
     {
-      "type": "roadmap (Roadmap, the Effect Schema in scripts/roadmap-state.ts)",
-      "route": "docs/master/roadmap.json, changed only by a merged pull request",
+      "type": "roadmap (Roadmap, the Effect Schema in packages/daedalus/scripts/roadmap-state.ts)",
+      "route": "docs/master/roadmap/, changed only by a merged pull request",
       "writer": "8.0",
       "owner": "8.0",
       "version": 1,
@@ -154,7 +174,7 @@
     },
     {
       "value": "view level",
-      "formula": "viewLevel(facts) in scripts/roadmap-state.ts: the first of its gates the view fails: missing or not verified is undesigned, listed in gap-table.json is gapped, Implemented not yes is building, an open not-built line or a stage other than implemented and verified is built, else done",
+      "formula": "viewLevel(facts) in packages/daedalus/scripts/roadmap-state.ts: the first of its gates the view fails: missing or not verified is undesigned, listed in gap-table.json is gapped, Implemented not yes is building, an open not-built line or a stage other than implemented and verified is built, else done",
       "examples": [
         {
           "inputs": null,
@@ -220,7 +240,7 @@
       "end_state": "waiting"
     },
     {
-      "path": "scripts/roadmap-state-test.ts",
+      "path": "packages/daedalus/scripts/roadmap-state-test.ts",
       "scenario": "D12 runtime view, Torian asks where the roadmap stands: items derive in dependency order and a phase takes its earliest item",
       "end_state": "phase 0 building, phase 1 waiting"
     }
@@ -229,7 +249,7 @@
   "time": {
     "clock_reads": [],
     "ordering_key": "the git ref the script reads (HEAD or --ref): every record is read at that one commit",
-    "concurrent_writes": "none: the state is derived at one commit and never stored; roadmap.json changes only by a merged pull request, and git orders merges on main"
+    "concurrent_writes": "none: the state is derived at one commit and never stored; the plan changes only by a merged pull request, and git orders merges on main"
   },
   "terms": [
     "roadmap",
@@ -244,12 +264,10 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/roadmap-item.ts",
-      "scripts/roadmap-state.ts",
-      "docs/master/roadmap.json"
+      "packages/daedalus/scripts/roadmap-state.ts",
+      "docs/master/roadmap/"
     ],
     "non_goals": [
-      "reading the builds that realize a covered view (not built)",
-      "the preflight check that a plan change cites Torian's message or decision id (not built)",
       "a phase as a node on the machine (not built)",
       "a naive command: naive roadmap names a business's decision roadmaps"
     ],

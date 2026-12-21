@@ -116,7 +116,7 @@ try {
   const second = creates().slice(1);
   expect("resume creates generation 2", resumed.ok && second.length === 1 && second[0]?.args[second[0].args.indexOf("--generation") + 1] === "2" && resumed.applied[0]?.sandbox_id === `sbx-${proposed.id}-2` && calls.length > afterStop, { resumed, second });
 
-  // The worker model's shortest leak (docs/master/models/hosted-worker/): suspend stops generation 1, resume makes
+  // The worker model's shortest leak (docs/master/D4-durability-cluster-and-workers/models/hosted-worker/): suspend stops generation 1, resume makes
   // generation 2, and nothing ever deleted generation 1. Resume now deletes the stopped sandbox it replaces.
   const oldDeletes = calls.slice(afterStop).filter((call) => call.args[0] === "sandbox" && call.args[1] === "delete");
   expect("resume deletes the stopped generation 1 sandbox it replaces", oldDeletes.length === 1 && oldDeletes[0]?.args[2] === `sbx-${proposed.id}-1`, oldDeletes.map((call) => call.args));

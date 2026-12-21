@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-build-spec-buildspec",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "build-spec",
+      "cfg": "BuildSpec.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/build-spec",
+      "BuildSpec.cfg"
+    ],
+    "about": "build-spec/BuildSpec.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-build-spec-buildspecnofreeze",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "build-spec",
+      "cfg": "BuildSpecNoFreeze.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/build-spec",
+      "BuildSpecNoFreeze.cfg"
+    ],
+    "about": "build-spec/BuildSpecNoFreeze.cfg is a bug config: TLC must find MergedMeetsSpec broken.",
+    "expect": "fail",
+    "says": "breaks MergedMeetsSpec"
+  },
+  {
+    "id": "model-build-spec-buildspecnoversion",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "build-spec",
+      "cfg": "BuildSpecNoVersion.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/build-spec",
+      "BuildSpecNoVersion.cfg"
+    ],
+    "about": "build-spec/BuildSpecNoVersion.cfg is a bug config: TLC must find MergedMeetsSpec broken.",
+    "expect": "fail",
+    "says": "breaks MergedMeetsSpec"
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "subject": "signing-key",
+  "gates": {
+    "contract-2": 1
+  }
+}

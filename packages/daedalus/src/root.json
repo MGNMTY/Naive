@@ -1,0 +1,19 @@
+{
+  "says": "The repository root's fixed list (EE-354, EE-361): the folders and files that sit at the root outside the three zones. The placement check reads it: a listed folder and everything below it is not a module, a root file it does not list fails, and a listed entry that is gone fails until it comes off. The list may only shrink: preflight refuses a change that adds to it.",
+  "folders": [".claude", ".claude-plugin", ".github", "docs"],
+  "files": [
+    ".gitattributes",
+    ".gitignore",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "LICENSE",
+    "README.md",
+    "doc-claims.lock.json",
+    "eslint.config.mjs",
+    "package-lock.json",
+    "package.json",
+    "test.ts",
+    "tsconfig.json",
+    "tsconfig.strict.json"
+  ]
+}

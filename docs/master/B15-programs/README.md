@@ -4,16 +4,17 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel |
 | Layer (MOF) | M2, metamodel |
-| Platform (MDA, relative) | Independent of the Effect platform, except the code shape in section 4, which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](../models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) (three models, each design config holds and each bug config breaks, section 8), [`models/person-wait/`](../models/person-wait/PersonWait.tla) and [`models/retire/`](../models/retire/Retire.tla) (sections 8.5 and 8.7, same pattern) |
-| Evidence | [`models/activity/`](../models/activity/Activity.tla), [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla), [`models/person-wait/`](../models/person-wait/PersonWait.tla), [`models/retire/`](../models/retire/Retire.tla) |
-| Encoded as schema | no |
-| Implemented | partly: [`engine/program/`](../../../packages/naive/src/engine/program/README.md), the 363 modules in `functions/*/programs/` and `check-programs` (B4) |
-| Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338 |
-| Fold pass | new 2026-12-15, verified by Torian 14:14Z |
+| Platform (MDA, relative) | Independent of the Effect platform, except the code shape in [grammar-and-packs.md](grammar-and-packs.md#4-the-code-shape-sketch-types-and-signatures-only-bodies-not-written), which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Verification method | analysis: [TLA+](ref:tla-plus) models across 10 folders (43 TLC configs verified: [Activity.tla](models/activity/Activity.tla), [Loop.tla](models/loop/Loop.tla), [PersonWait.tla](models/person-wait/PersonWait.tla), [Recipe.tla](models/recipe/Recipe.tla), [Retire.tla](models/retire/Retire.tla), [RunVersion.tla](models/run-lifecycle/RunVersion.tla), [Staleness.tla](models/staleness/Staleness.tla), [TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [WorkflowRun.tla](models/workflow-run/WorkflowRun.tla) and [WorkflowWait.tla](models/workflow-run/WorkflowWait.tla)) |
+| Evidence | [models/activity/Activity.tla](models/activity/Activity.tla), [models/run-lifecycle/RunVersion.tla](models/run-lifecycle/RunVersion.tla), [models/staleness/Staleness.tla](models/staleness/Staleness.tla), [models/trigger-cycle/TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [models/person-wait/PersonWait.tla](models/person-wait/PersonWait.tla), [models/retire/Retire.tla](models/retire/Retire.tla), [models/work-instruction/WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [models/workflow-run/WorkflowRun.tla](models/workflow-run/WorkflowRun.tla), [kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json) |
+| Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
+| Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4) |
+| Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338; EE-406, EE-413, EE-414 |
+| Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with work instructions (EE-413) and agent packs (EE-414); context-budget split and 43-config TLC verification 2026-12-19 |
+| Serves | FD1 (one graph), FD3 (signed acts, one door), FD6 (decisions), FD8 (code decides, models answer) |
 
 ## What it is
 
@@ -30,582 +31,280 @@ How an element's program is written, shown on Strategy 1.1.1 "Assess the externa
 
 Built (B4): the program constructors, the step grammar, the runner, the generator and the check of one program per process. Not built: the activity node kind, and of the checks in section 4 the pure exit check, the closed judge answers and the person-step placement, which hold today only by the constructors' types.
 
-## 1. Two shapes (pstack architect)
+## Stakeholders and concerns
 
-| | A. Program as data | B. Generated program per process (chosen) |
-|---|---|---|
-| What is written | a JSON tree of activities, tasks and steps that one fixed interpreter runs | one TypeScript module per process: `Workflow.make` whose body the generator writes from the element tree |
-| Types | the interpreter checks at run time | the compiler checks: `importRecord` keys come from the inputs slot, and a step constructor exists only for an allowed pair of operation and engine |
-| Who owns the order | the interpreter | the derived activity states (entry guards), the same in both shapes |
-| Against standing decisions | breaks "workflows are Effect programs, not JSON" (12-07) | fits it, and it fits D1 (process = `Workflow.make`) |
+This view says how an element's work is written and run: the program of a level 3 process, its activities, tasks and steps, the runs of it over time, and the work instruction that controls each step. Every view that names work done in a business cites it.
 
-Shape B is chosen. Inside it, only prompt text and rule tables are data. Everything that decides is code.
-
-## 2. The four levels of 1.1.1
-
-**Process 1.1.1 "Assess the external environment"** (authored ICOM)
-
-- Trigger: a request.
-- Inputs: venture, `strategy/problem`, `strategy/icp`, `validation/interviews`.
-- Outputs: `purpose/competitor` (to state reviewed) and `industries` (to state assessed).
-- Mechanism: the Strategy worker. A person only where a value is asked.
-
-**Activities** (each one a definition, an entry guard and an exit check. None performs):
-
-| Activity | Entry guard (code) | Exit check (code, over node states) | Tasks (performer) |
-|---|---|---|---|
-| 1.1.1.1 Identify competitors | problem and icp exist | at least one competitor; each has domain, offering, who it is for, and a source with a date | N1 draft competitor records (worker); N2 check every claim cites a source (worker judge) |
-| 1.1.1.2 Analyze and evaluate competition | 1.1.1.1 met | each competitor has does and does_not, plus a verdict from N2; the industry rivalry cell is filled | N1 fill does and does_not (worker); N2 compute rivalry from the count of competitors chasing the same customer (code) |
-| 1.1.1.3 Identify alternatives | interviews exist | each alternative is a competitor of kind alternative; each one no interview names is marked a guess | N1 draft alternatives (worker); N2 mark the guesses (code: no interview id means guess) |
-| 1.1.1.4 Economic trends | problem and icp exist | the industry cells buyer_power, capital_intensity and time_to_revenue_days are each known or estimated, with a source and a date | N1 draft the cells (worker); N2 check that each cell has a source and a date (code) |
-| 1.1.1.5 Political and regulatory factors | icp exists | the regulation cell is one of none, light, licensed or heavy, with a source; every obligation found is a request to Risk and compliance | N1 draft (worker); N2 raise each obligation as a request (code, through the door, B8) |
-| 1.1.1.6 to 1.1.1.10 | the same pattern | one exit check each | one task each, drafted the same way |
-
-**Steps**, from the fixed grammar (section 3). For example, 1.1.1.1 N1 "draft competitor records" expands to:
-
-| Step | Operation and engine | Node: state before to after |
-|---|---|---|
-| s1 | read inputs (code) | `strategy/problem`: unchanged |
-| s2 | generate draft (worker, `prompt.identifyCompetitors`) | none; the draft is held in the run |
-| s3 | validate against the competitor schema (code) | none; a failure retries s2 with the error |
-| s4 | write each record (code, through the door) | `purpose/competitor/<id>`: absent to drafted |
-
-## 3. The step grammar (one pattern per task kind)
-
-| Task kind | Steps, in order |
+| Stakeholder | Concern |
 |---|---|
-| worker generate | read inputs, then generate, then validate (code), then write as drafted |
-| worker judge | read the record, then judge (one question, a closed set of answers), then write the verdict record |
-| code | read, then compute or compile (pure), then write |
-| person | read the draft, then ask the person (`DurableDeferred`, a signed act through the door), then write as confirmed |
-| send | compile, then hold until approved, then send (Effect `Activity`, memoized) |
+| Founder and the people of a business | Work done in the business's name follows instructions a person put in force; nothing waits on them forever, and nothing a model writes decides what happens next. |
+| Role holders who answer person steps | Which tasks their role performs, and that a person step sits only where a value, a decision or a commitment is written. |
+| Actors who perform tasks (digital workers, Claude threads, Hermes, any harness) | One work instruction per step they take, compiled into their harness as an agent pack, and the tools their role's reach allows, no more. |
+| Builders of Naive | The program constructors, the step grammar and the checks that say what a program may hold; the builder work instructions (claim only complete specs, never design in a build, shrink-only baselines). |
+| Authors of every other view | One run kind, one trigger rule, one person-wait rule and one retire act to cite. |
+| Auditors | Every run pinned to a program version, every output naming the input versions it read, and every work instruction in force by a person's act. |
 
-Every write goes through the door. Every step names its node and that node's state before and after. A disallowed pair, such as a worker decide, has no constructor, so it does not compile.
+## Context
 
-## 4. The code shape (sketch: types and signatures only, bodies not written)
+The entity of interest is an element's program and its runs. Its neighbours:
 
-```ts
-// functions/strategy/programs/p1-1-1.ts  (generated; prompts and rules filled by PR)
-export const program = process(e1_1_1, {
-  activities: {
-    "1.1.1.1": activity({
-      entry: has("strategy/problem", "strategy/icp"),
-      exit: every("purpose/competitor", (c) => c.domain && c.offering && c.sources.length > 0),
-      tasks: {
-        "1.1.1.1.N1": task.worker.generate({ writes: "purpose/competitor", prompt: prompts.identifyCompetitors }),
-        "1.1.1.1.N2": task.worker.judge({ reads: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
-      },
-    }),
-    "1.1.1.2": activity({ entry: met("1.1.1.1"), exit: /* ... */, tasks: { /* ... */ } }),
-  },
-})
-
-// metamodel side (one constructor per allowed operation and engine pair)
-declare const process: <E extends ProcessElement>(e: E, def: ProcessDef<E>) => Workflow.Workflow<...>
-declare const activity: (a: { entry: Guard; exit: Check; tasks: Record<TaskId, Task> }) => Activity
-declare const task: {
-  worker: { generate: (t: GenerateTask) => Task; judge: (t: JudgeTask) => Task }
-  code: (t: CodeTask) => Task
-  person: (t: PersonTask) => Task
-  send: (t: SendTask) => Task
-}
-```
-
-Checks that run on every program:
-
-- B2: the program's reads and writes equal its element's slots.
-- Every activity has at least one task, and every task at least one step.
-- The exit check is a pure function.
-- Every judge answer set is closed.
-- Every person step sits only where a value, a decision or a commitment is written.
-
-## 5. The activity as a node kind (derived, like the route)
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| The element contract (the levels view) | Inside the box, the modules zone | The element's slots in; the program's reads and writes must equal them. |
+| The door (the authority view) | The Naive platform | Every write, every person's answer and every approval enters as an act. |
+| People | Outside | Answers to person steps, approvals of sends and of work instructions, the end of a run. |
+| Actors and models | Outside, each actor bound to a role | Drafts and verdicts inside one generate or judge step; never a decision. |
+| Harnesses | Outside, at the boundary | Receive an agent pack compiled from the graph (part 12); carry the actor's drafts back through the door. |
+| Connectors | Naive platform services | Fetched originals in at a fetch step; approved sends out at a send step (part 7). |
+| The loop and due | The Naive platform's engine | Start a run when a typed trigger fires (parts 8.3 and 9). |
+| The durable engine | The Naive platform's runtime | Journals each run, so a run resumes under the version it started on (part 8.1). |
 
 ```mermaid
-stateDiagram-v2
-  [*] --> waiting
-  waiting --> open: entry guard holds (inputs exist)
-  open --> met: tasks wrote, exit check passes
-  open --> unmet: tasks wrote, exit check fails
-  unmet --> open: back to the tasks that write the failing outputs, with the reason (tries left)
-  unmet --> ended: a person ends the run (tries used up, or at any time)
-  met --> [*]
+flowchart LR
+  subgraph Outside
+    P[People]
+    A[Actors: workers, Claude threads, Hermes]
+    H[Harnesses]
+    M[Models]
+  end
+  subgraph Platform[Naive platform]
+    L[Loop and due]
+    E[Durable engine]
+    D[Door]
+    C[Connection port]
+    K[Pack compiler]
+  end
+  subgraph Box
+    EL[Element contract]
+    PR[Program: activities, tasks, steps]
+    WI[Work instructions]
+    R[workflow-run nodes]
+  end
+  L -- typed trigger --> E
+  E -- runs --> PR
+  PR -- reads slots --> EL
+  WI -- controls each step --> PR
+  PR -- generate, judge --> M
+  PR -- fetch, send --> C
+  PR -- writes, asks --> D
+  P -- answers, approves --> D
+  D --> R
+  K -- reads roles, instructions, tools --> Box
+  K -- agent pack --> H
+  A --> H
+  H -- drafts --> D
 ```
 
-The state is worked out from the task records on every read and never stored.
+## Black box
 
-**TLC** (`../models/activity/Activity.tla`: two activities, where A2 reads what A1 writes; MaxTries 3):
+What this view provides to the views written against it, and what it requires, one row per aspect. The required members are declared as `uses` edges in [interface.json](interface.json).
 
-| Config | Result |
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | Every run serves one element's outputs and stops at its budget; a program holds no goals of its own. | None: goals and weights are the Decisions view's records, read by the steps that rank. |
+| Function | One program per level 3 process: activities as definitions with entry guards and exit checks, tasks with one performer each, steps from a fixed grammar (parts 1 to 4); a work instruction as the control on each step (part 11). | The element's contract and slots: `B1:element`. |
+| Authority | Who performs each task, by rule: code, a worker or a person; a person step wherever a value, a decision or a commitment is written; only a person puts a work instruction in force (part 11). | Every answer and write is admitted at the door: `B12:permission`. Performers are roles: `B14:role`. A decision is written by the deciding element: `B6:decision`. |
+| Behavior | The lifecycles of the `workflow-run`, `loop-occurrence` and `recipe` kinds (part 8.11), the activity's derived states (part 5), and the work instruction's (part 11). | A worker's lifecycle: `D4:worker`. A held draft is a route's held state: `B7:route`. |
+| Structure | The tree process, activity, task, step, numbered parent.N1 below APQC; prompts and rule tables kept as data beside their steps (parts 2 and 4). | The element tree: `B1:element`. |
+| Derivation | The activity's state, an output's freshness and a run's program version are worked out on read (parts 5, 8.1 and 8.2); an agent pack is compiled from the graph and stored nowhere (part 12). | None. |
+| Effects | Runs are durable Effect workflows, keyed by process and subject; only a fetch or a send step touches the outside, and a send holds until a person approves (parts 3, 7 and 8.4). | Connection records: `C5:connection`. A missing input fails as a request to its owner: `B8:request`. |
+| Observation | Each run's trace: every step with its node and that node's state before and after, the program version and the work instruction versions it read (parts 2 and 11). | None: the timeline that holds the acts is the store's. |
+
+## White box
+
+How the program meets each face, one row per aspect, then the parts that say it at length. Each row names its binding.
+
+| Aspect | How |
 |---|---|
-| design | no error, 131 distinct states |
-| noguard (no entry guard) | `NeverOpenWithoutInputs` breaks: A2 opens before A1 is met |
-| noreturn (unmet does not go back) | `UnmetCanRetry` breaks: A1 opens, its task writes a bad draft, the check fails, and the run can only be ended by a person |
+| Purpose | Part 8.4 rule 7: a step that would pass the run's budget stops before calling, and the run waits for a person. Binding: none: budgets are the outcomes and cost metering view's, and no budget record type exists yet. |
+| Function | Parts 1 to 4: shape B, one generated module per process; the step grammar; the constructors. Part 11: work instructions. Binding: [program.ts](../../../packages/naive/src/engine/program/program.ts). |
+| Authority | What it is, rule 4: one performer per task by rule; part 3: a person step asks through a durable deferred and the answer is a signed act; part 11 rule 2. Binding: [the workflow-run contract](kinds/workflow-run.json). |
+| Behavior | Parts 5, 8 and 8.11: the activity statechart and the run's kinds, each with its model. Binding: [the workflow-run contract](kinds/workflow-run.json), [the loop-occurrence contract](kinds/loop-occurrence.json) and [the recipe contract](kinds/recipe.json). |
+| Structure | Parts 2 and 4: the four levels of 1.1.1 and the code shape. Binding: [program.ts](../../../packages/naive/src/engine/program/program.ts). |
+| Derivation | Part 8.1 (the version is a hash of the element and every prompt), part 8.2 (freshness from the input versions), part 12 (packs compiled with the vendored [Skill.ts](../../../tools/repos/effect/packages/effect/src/ai/Skill.ts)). Binding: [run.ts](../../../packages/naive/src/engine/program/run.ts). |
+| Effects | Parts 7, 8.4 and 9: durable runs, fetch and send steps, the idempotency key. Binding: the vendored [Workflow.ts](../../../tools/repos/effect/packages/effect/src/workflow/Workflow.ts). |
+| Observation | Part 8.4 rule 6 and part 11 rule 4: the run's trace and the instruction versions it read. Binding: [run.ts](../../../packages/naive/src/engine/program/run.ts). |
 
-## 6. Runtime view: the founder asks for an external assessment
 
-```mermaid
-sequenceDiagram
-  box Outside
-    participant F as Founder
-    participant M as Model
-  end
-  box Hosted (the Naive platform)
-    participant D as Door
-    participant P as Program 1.1.1
-    participant S as Store and timeline
-  end
-  F->>D: request 1.1.1 (signed)
-  D->>P: start run
-  Note over P: activity 1.1.1.1: waiting to open (problem and icp exist)
-  P->>M: s2 generate competitors (prompt)
-  M-->>P: draft
-  P->>P: s3 validate (code)
-  P->>D: s4 write
-  D->>S: purpose/competitor/a: absent to drafted
-  P->>M: N2 judge: is every claim cited?
-  M-->>P: uncited (one claim)
-  Note over P: exit check fails, so 1.1.1.1 is unmet
-  P->>M: back to N1 with the reason (try 2)
-  M-->>P: draft with the source
-  P->>D: write
-  D->>S: purpose/competitor/a: drafted (new version)
-  Note over P: exit check passes, so 1.1.1.1 is met and 1.1.1.2 opens
-  alt tries used up
-    P->>F: ask: end the run or give a source
-    F->>D: end (signed)
-  end
-  Note over S: done when every activity is met: competitor reviewed, industry assessed
-```
+## Runtime view
 
-Where each part runs:
+All five end-to-end runtime scenarios and their Mermaid sequence diagrams live in the two companion documents:
 
-- **On the Naive platform:** the program, the door and the store.
-- **Outside:** the model and the founder.
-- **Credentials:** the model call uses the business's model connection.
-- **Failure:** the `noreturn` bug path is the alt branch. With no return, the run would wait forever on a retriable failure.
+| Scenario | Where | Summary |
+|---|---|---|
+| 1. External assessment (1.1.1) | [grammar-and-packs.md](grammar-and-packs.md#6-runtime-view-the-founder-asks-for-an-external-assessment) | Founder asks for an external assessment; activities open from data, tasks run by performer rule, sends hold for a person, exit checks gate completion |
+| 2. Unanswered person wait and retiring a record type in use | [run-lifecycle.md](run-lifecycle.md#88-runtime-views-a-wait-nobody-answers-and-retiring-a-record-type-in-use) | Person step deadline fires and climbs to delegate/CEO; retire act freezes new runs, drains live runs, and refuses early retirement |
+| 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | In-flight run stays pinned to its start version; new runs start on the new version; old version stays loaded until the waiting run finishes |
+| 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, and starts a claimed workflow run; bug path `LoopRetryAnyFailure.cfg` (retrying non-transient failures) and `WorkflowWaitSkip.cfg` (skipping a pending wait) are refused |
+| 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` (unpinned mid-run text swap) and `WorkInstruction-agentapproves.cfg` (agent puts instruction in force) are refused |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes) and `ae-reassemble.cfg` (a document assembled twice) are refused |
 
-## 7. Connections: where they are defined and where they run
-
-Each level narrows what the level above allows. Only a step touches the outside.
-
-| Level | What it holds about connections |
-|---|---|
-| 0 venture | The **connections** themselves: the `connection` node kind (declared, connected, failing, revoked), one per outside system, set up by a person through Nango's hosted sign-in. The box keeps provider, scopes and status. Tokens stay in the Naive platform's vault. Arrows to the outside exist only at level 0 (B2: `{ outside }` endpoints are level 0 only). |
-| 1 function | Which outside places the function may reach, as part of its authored contract (for example, Strategy may read public web sources and the interview store). |
-| 3 process | The **connection requirement**: what it reads, writes or has computed outside, by record type and operation, never by vendor. Checked against level 1. |
-| 4 activity | **Defines** the slice its tasks may use, and its entry guard checks that a matching connection is connected. |
-| 5 task | Holds no connection. It only orders its steps. |
-| 6 step | **Executes**. Two step kinds touch the outside: `fetch` (read through the connection port, stored by hash, origin graded "original") and `send` (write out, memoized as an Effect `Activity`, held until approved where the rule says so). |
-
-Rules:
-
-1. **A model never calls a connector.** A `fetch` step brings the bytes, and the worker step receives them as input. This keeps "code decides" and makes every fact's origin original.
-2. **The vendor is chosen by a person, at level 0.** A resolver in code matches a requirement to a connected connection at run time. With none, the entry guard fails as "connection missing", which raises a request to connect, shown to a person as a card. It never fails silently.
-3. **The credential never enters the box or the model.** The step gets a scoped handle from the port for one call.
-
-## 8. Run lifecycle
-
-Sections 1 to 7 cover one run of one program. This section covers runs over time: the program changes, inputs change, runs start other runs, a person does not answer, a model's answers drift, money runs out. It answers the [gap table](../README.md#gap-table) for the `workflow-run` kind (8.10).
 
 ### 8.1 A run is pinned to the program version it started on
 
-1. Every generated program has a version: the hash of its element modules and prompts at build time. The `workflow-run` node records it when the run starts.
-2. A run that resumes (after a person step, a deadline or a restart) resumes under its pinned version, never the latest. The Effect workflow engine replays a run's journal, and replay under a different program is undefined.
-3. An old version stays loaded until no live run is pinned to it. Retiring a version is refused while one is.
-4. A build check compares the new program with the old one at each live run's position. A change that removes or reorders a step a run can wait at is breaking. It is allowed, and the waiting runs finish on the old version. Moving them is a person's migration act (end the old run, start a new one from its records), never a silent swap.
-
-Model [`RunVersion.tla`](../models/run-lifecycle/RunVersion.tla). Invariant: a live run's step exists in the version it runs, and that version is loaded.
-
-| Config | Result |
-|---|---|
-| rv-design | holds, 142 distinct states |
-| rv-nopin (resume under latest) | breaks in 4 steps: r1 starts on v1, waits at person step 2, v2 is published without step 2, r1 resumes under v2 where its step does not exist |
-| rv-noguard (retire while pinned) | breaks: v1 is unloaded while r1 still waits on it |
+Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on).
 
 ### 8.2 An output records the input versions it was computed from
 
-1. Every written output carries `basedOn`: the version of each input record it read.
-2. Its freshness is derived on read, never stored: current when every `basedOn` equals the input's current version, stale otherwise.
-3. When an input is written, each output that read it raises one re-run request by type through the door ([B8](../B8-inputs-import-fail-request/README.md)). A request already open absorbs the next change.
-4. A person-confirmed output that goes stale is never rewritten by code. The re-run drafts a new version beside it, and the person confirms it or keeps the old one.
-
-Model [`Staleness.tla`](../models/run-lifecycle/Staleness.tla). Invariants: current means fresh. Stale has an open request.
-
-| Config | Result |
-|---|---|
-| st-design | holds, 9 distinct states |
-| st-noversions (stored flag) | breaks in 3 steps: output written, input changes, output still shows current |
-| st-norequest | breaks in 3 steps: output is stale and nothing asks for a re-run |
+Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from).
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-1. A program starts only from one of three typed triggers declared in its level 3 module: a request (another element asks through the door), a schedule (a clock slot) or a record state (a record reaches a named state).
-2. Record-state triggers form a graph over processes. A build check computes it from the modules and fails on a cycle. A loop meant to repeat (a monthly review) passes through a schedule trigger or a person step, which the check counts as a break.
-
-Model [`TriggerCycle.tla`](../models/run-lifecycle/TriggerCycle.tla). Invariant: runs from one outside event stay under a bound.
-
-| Config | Result |
-|---|---|
-| tc-design (a to b to c to a, check on) | holds: the cyclic set is refused and nothing installs |
-| tc-acyclic (a to b to c) | holds, 10 distinct states |
-| tc-nocheck | breaks: a, b, c, a and so on past any bound |
+Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, design).
 
 ### 8.4 The other rules
 
-4. **Required or optional inputs.** Each input slot says which. A missing required input keeps the activity's entry guard shut and raises a request. A missing optional input lets the run go on, and the output's grade drops one level with the missing input named.
-5. **A person who does not answer.** Every person step is a person wait ([8.5](#85-every-wait-on-a-person-is-a-person-step)): a deadline raced by a DurableClock ([D group, EE-338](../D1-the-levels-in-effect/README.md)), a reminder, the delegate for that role in the operator layer, then level 0. A model never answers in a person's place.
-6. **Model answers are tested like code.** Every generate and judge step keeps recorded fixtures (input, prompt version, answer), replayed in tests with no model call. Each prompt has an evaluation set. A prompt or model change runs it, and a lower score fails the check.
-7. **Every run has a budget** in tokens, money and wall time, set per process ([B11](../B11-outcomes-and-cost-metering/README.md)). A step that would pass it stops before calling, and the run waits for a person to raise the budget or end the run.
-8. **Ending a run part way.** A person may end a run (section 5). The run and its drafted outputs are marked abandoned under the one retire act ([8.7](#87-one-retire-act-for-everything-that-ends)), confirmed outputs stay, sent messages cannot be unsent (so send holds for approval), and the run records why it ended.
-
-Smaller rules: the run's idempotency key is process plus subject (`Workflow.make` `idempotencyKey`), so a trigger arriving twice joins the existing run. A send step's hold is released only by a person's approval act.
+Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#84-the-other-rules).
 
 ### 8.5 Every wait on a person is a person step
 
-Rule R1 of the gap triage of 2026-12-15, settled by 8.4 rule 5 and the operator layer ([B14](../B14-operators/README.md)). It answers row 5 of the gap table for every view whose subject waits on a person.
-
-Shape (pstack architect). A: each kind that waits (a card, a held draft, a proposal, a person step) carries its own reminder and escalation states. B: one person wait, with one statechart, that every waiting thing holds. B is chosen: the clock and the escalation have one owner, and a caller names only the role and the durations.
-
-1. A person wait is anything that cannot move until a person signs an act through the door: a person step in a run, a decision card ([B6](../B6-decisions/README.md)), a held draft ([B7](../B7-ownership-and-master-records/README.md)), a proposal to a record's owner ([B9](../B9-documents-and-snapshots/README.md)), a contract or parse waiting for confirmation ([B1](../B1-levels-0-to-6/README.md), [B2](../B2-the-element-contract-icom/README.md)), a need waiting for a decision ([B5](../B5-needs-amendments-and-the-membership-test/README.md)), a request for a person-only record ([B8](../B8-inputs-import-fail-request/README.md)) and a run stopped at its budget ([B11](../B11-outcomes-and-cost-metering/README.md)). Each one has the same states.
-2. Its states are waiting, reminded, delegated, at level 0 and answered. Three deadlines are each a `DurableClock` raced against the wait's `DurableDeferred` (EE-338). At the first, the role's holder gets a reminder on their channel. At the second, the wait goes to the delegate for that role in the operator layer, or straight to level 0 when the role has no delegate. At the third, it sits at level 0, whose holder is the founder. The thing that waits declares the durations, defaulted from its task.
-3. The holder keeps the role throughout. From delegation the delegate may also answer, and at level 0 the founder may too.
-4. The first signed answer closes the wait. A later answer is recorded and refused, never applied over the first.
-5. A model never answers a person's wait, at any deadline. A wait past its last deadline stays at level 0, in the decision queue, until a person signs.
-6. While a wait is open, the thing behind it keeps its last confirmed version: an element builds against its last confirmed contract, a held draft is not applied, and a proposal leaves the working copy edited, so nothing else is blocked.
-7. A founder who has lost their key is not a wait escalation. Recovery is its own act in [B12](../B12-authority-and-threat-model/README.md).
-
-Model [`PersonWait.tla`](../models/person-wait/PersonWait.tla). Invariants: only a person answers. One wait takes one answer. Past the last deadline an open wait sits at level 0.
-
-| Config | Result |
-|---|---|
-| design | holds, 15 distinct states |
-| nodelegate (the role has no delegate) | holds, 13 distinct states: the second deadline goes straight to level 0 |
-| nodeadline | breaks NeverStuck in 3 steps: time passes three deadlines and the wait is still on the holder alone |
-| modelanswers (a model answers at the last deadline) | breaks OnlyPeopleAnswer in 5 steps: reminded, with the delegate, at level 0, time passes, a model answers |
-| nolatch (a second answer is applied) | breaks AnsweredOnce in 2 steps: the holder answers, and a second answer lands over it |
-
-```mermaid
-stateDiagram-v2
-  s0: Waiting on the holder
-  s1: Reminded
-  s2: Answered
-  s3: With the delegate
-  s4: At level 0
-  [*] --> s0
-  s0 --> s1: the deadline passes
-  s0 --> s2: the holder signs an answer
-  s1 --> s3: the deadline passes
-  s1 --> s2: the holder signs an answer
-  s3 --> s2: the delegate or the holder signs an answer
-  s3 --> s4: the deadline passes
-  s4 --> s2: the founder, the delegate or the holder signs an answer
-```
+Full rules, escalation ladder, and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step).
 
 ### 8.6 Every outside call has a deadline
 
-Rule R2 of the gap triage, settled by EE-338 (every worker wait races a `DurableClock`). EE-338 bounds the durable waits. This rule bounds the calls inside one activity, which last seconds and are not durable.
-
-1. Every call that leaves the box and waits for an answer runs under `Effect.timeout`: a model call (a generate, judge or embed step), a call through the `http` port to a connector, and an MCP `elicit`.
-2. The duration comes from the step's time budget (8.4 rule 7) and is never longer than what is left of the run's budget.
-3. The step maps the `TimeoutError` to a tagged `DeadlineExceeded`. The provider's or connection's `CircuitBreaker` counts it as a failure ([D5](../D5-other-effect-modules/README.md)), and `ExecutionPlan` treats it like a provider error and moves to the next provider ([D3](../D3-models-and-ai/README.md)).
-4. An `elicit` never carries a decision. It races a short deadline, after which the reply becomes a person wait under 8.5.
-
-The durable side of a wait on an outside party is model [`DeadLetter.tla`](../models/deadletter/DeadLetter.tla). An in-process race needs no model of its own.
+Full rules moved verbatim to [run-lifecycle.md](run-lifecycle.md#86-every-outside-call-has-a-deadline).
 
 ### 8.7 One retire act for everything that ends
 
-Rule R3 of the gap triage, settled by 8.1 rule 3 (a version is not retired while a run is pinned to it) and 8.4 rule 8. It answers row 11 of the gap table for every view whose subject can end.
+Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends).
 
-Shape (pstack architect). A: each kind has its own delete or end. B: one retire act through the door, with one guard over the references. B is chosen: one rule for the guard, and nothing that others point at is ever deleted.
+### Companion detail and open implementation lines
 
-1. Nothing another thing points at is deleted. It ends in a state, and its history stays on the timeline.
-2. There are three end states:
+Detailed grammar, code sketch, activity node kind, connection boundary, engine data reads, skill-to-program loops, work instructions and agent packs live in [grammar-and-packs.md](grammar-and-packs.md). Detailed run lifecycle rules (8.1 to 8.11), staleness, trigger cycles, person waits, outside-call deadlines, retire, and the `workflow-run` gap table live in [run-lifecycle.md](run-lifecycle.md).
 
-| End state | Meaning | Examples |
-|---|---|---|
-| withdrawn | taken back by the one who raised it, before an answer | a proposal, a request whose waiting imports have all ended, a need whose readers are gone |
-| abandoned | stopped part way | a run ended by a person, the drafts of an ended run, a decision whose run ended or whose parent was decided another way, a discarded working copy |
-| retired | a definition or type taken out of use | an element or a switched-off function, a record type, a program version, a section or keyed entry of a master record |
+Tracked implementation boundaries preserved verbatim for the view:
 
-3. Retiring is a person's act through the door, in two steps. The ask moves the thing to retiring, and from then the door refuses new references to it. The person may take the ask back. The retire lands later, as its own step.
-4. A live reference is a live run pinned under the thing, an open request or held draft for it, or a `Ref<T>` in a live record. The retire lands only when none remains. Stored records of a retired type are not live references: they stay readable, frozen under their last owner.
-5. A live reference leaves by ending on its own or by a person's migration act that points it at a successor. A model never moves one.
-6. Withdrawn and abandoned are reached the same way without the guard, because nothing points at a proposal or a draft except its own wait, which closes with it. Each end records who ended it and why.
-
-Model [`Retire.tla`](../models/retire/Retire.tla). Invariant: nothing live points at a retired thing.
-
-| Config | Result |
-|---|---|
-| design | holds, 41 distinct states |
-| noguard (the retire lands with live references) | breaks NoDangling in 3 steps: a reference is made, a person asks to retire, the retire lands |
-| nofreeze (new references allowed while retiring) | breaks NoDangling in 3 steps: a person asks to retire, the retire lands, a new reference is made |
-
-```mermaid
-stateDiagram-v2
-  s0: In use, no live references
-  s1: In use, live references
-  s2: Retire asked, no live references
-  s3: Retired
-  s4: Retire asked, live references
-  [*] --> s0
-  s0 --> s1: a new reference is made
-  s1 --> s0: a reference ends
-  s0 --> s2: a person asks to retire
-  s1 --> s4: a person asks to retire
-  s4 --> s2: a reference ends, or a person migrates it
-  s2 --> s0: the person takes it back
-  s4 --> s1: the person takes it back
-  s2 --> s3: the retire lands
-```
-
-### 8.8 Runtime views: a wait nobody answers, and retiring a record type in use
-
-**A decision nobody answers.** Trigger: Strategy's 1.1.1 run reaches its decide task and raises a decision card for the strategy owner role, held by a solo founder who is away. The founder's role has no delegate. The failure scenario is TLC's modelanswers bug path.
-
-```mermaid
-sequenceDiagram
-  box Hosted
-  participant R as workflow-run 1.1.1
-  participant W as person-wait (decide task)
-  participant K as DurableClock
-  participant D as door
-  end
-  box Outside
-  participant F as founder
-  end
-  R->>W: open wait, role strategy owner (DurableDeferred)
-  Note over R: run: waiting
-  Note over W: person-wait: waiting
-  K->>W: first deadline
-  W->>F: reminder on the founder's channel
-  Note over W: person-wait: reminded
-  K->>W: second deadline, the role has no delegate
-  Note over W: person-wait: at level 0 (the founder), in the decision queue
-  K->>W: third deadline
-  alt a model answers in the founder's place (modelanswers)
-    W-->>W: no such step exists: a person wait takes only a signed act
-  end
-  F->>D: decides (signed act)
-  D->>W: answer
-  Note over W: person-wait: answered
-  W->>R: resume
-  Note over R: run: running, then done
-  F->>D: a second answer from another device
-  D-->>F: recorded and refused (nolatch)
-```
-
-End state: the decision carries the founder's signature, the run finishes, and nothing waited on a model. Reads and writes: the wait writes its state changes to the timeline. The decision record is written by the deciding element through the door.
-
-**Retiring a record type that is still in use.** Trigger: an amendment ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) retires a record type while one run is pinned under its writer and one request for it is open. The failure scenario is TLC's noguard bug path.
-
-```mermaid
-sequenceDiagram
-  box Hosted
-  participant D as door
-  participant T as record type (node)
-  participant R as workflow-run (writer)
-  participant Q as request (B8)
-  end
-  box Outside
-  participant P as person
-  end
-  P->>D: ask to retire the type (signed act)
-  D->>T: retiring
-  Note over T: record type: retiring, new references refused
-  alt the retire lands now (noguard)
-    D-->>P: refused: 1 live run, 1 open request
-  end
-  R->>R: finishes its write
-  Note over R: run: done
-  P->>D: migrate the request to the successor type (signed act)
-  Note over Q: request: moved
-  P->>D: land the retire
-  D->>T: retired
-  Note over T: record type: retired, stored records frozen and readable
-```
-
-End state: the type is retired, its stored records read as before and refuse writes, and no run or request points at it.
-
-### 8.9 Runtime view: a person is waiting when the program changes
-
-Trigger: Strategy's 1.1.1 run waits for the founder to confirm a draft, and a Naive pull request changes 1.1.1's program and drops that step. The failure path is TLC's rv-noguard bug path.
-
-```mermaid
-sequenceDiagram
-  box Hosted
-  participant R as workflow-run 1.1.1 (pinned v1)
-  participant E as engine (v1 and v2 loaded)
-  participant C as build check
-  end
-  box Outside
-  participant P as founder
-  end
-  R->>P: draft ready, confirm (DurableDeferred)
-  Note over R: run: waiting
-  C->>E: publish v2 (drops the person step)
-  Note over C: breaking for 1 live run: allowed, run stays on v1
-  P->>R: confirms (signed act through the door)
-  R->>E: resume, replay journal under v1
-  Note over R: run: running, then done on v1
-  E->>E: retire v1 (no live run pinned)
-  alt retire v1 while R waits (rv-noguard)
-    E-->>E: refused by the retire guard
-  end
-```
-
-End state: the founder's answer lands on the program it was asked under, new runs use v2, and v1 unloads after its last pinned run ends.
-
-### 8.10 Gap table for the `workflow-run` kind
-
-| # | State | Answer |
-|---|---|---|
-| 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](../models/run-lifecycle/RunVersion.tla) |
-| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](../models/run-lifecycle/Staleness.tla) |
-| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla) |
-| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](../models/activity/Activity.tla)) |
-| 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
-| 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
-| 7 | answered | [8.4](#84-the-other-rules) rule 6 |
-| 8 | answered | [8.4](#84-the-other-rules) rule 7 |
-| 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
-| 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
-| 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
-| 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
-
-Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
-
-### 8.11 The run's node kinds and their models
-
-Three kinds carry a run on the graph today. Their build contracts are [the workflow-run contract](kinds/workflow-run.json), [the loop-occurrence contract](kinds/loop-occurrence.json) and [the recipe contract](kinds/recipe.json) (D11, EE-348).
-
-- **workflow-run.** One run of one workflow: running, waiting on a person's step, then finished, failed or abandoned. A new attempt is a new run, never a reopened one. A person reruns from a step, and the rerun carries only the steps that still prove.
-- **loop-occurrence.** One due occurrence of a workflow in the loop: due, asked, started, failed or skipped. It is keyed by the workflow and the full time of the run that last settled, so a new run is always a new occurrence.
-- **recipe.** One route pattern's recipe: none, held, live or rollback-proposed. The evaluator's keep holds an agent's candidate, only a person accepts it, and the monitor only files a rollback question.
-
-| Model and config | What it allows | Result (TLC, 2026-12-16) |
-|---|---|---|
-| [`WorkflowRun.tla`](../models/workflow-run/WorkflowRun.tla) `WorkflowRunFixed` | the runner stores each step's result before it moves on | holds, 41 distinct states |
-| `WorkflowRun` | a process dies after a step's agent ran and before its result was stored | `HonestRunVerifies` breaks |
-| `ConcurrentClaimed`, `ConcurrentDurableClaimed`, `ConcurrentClaimedCrash` | two processes, one claim on the run | hold |
-| `Concurrent`, `ConcurrentDurable` | two processes run one run with no claim | `OneProcessPerRun` breaks |
-| [`WorkflowWait.tla`](../models/workflow-run/WorkflowWait.tla) `WorkflowWait`, `WorkflowWaitDurable` | the run waits on a person's step and reads an answer first | hold, 2,866 distinct states |
-| `WorkflowWaitSkip` | a person's step is skipped for a person (shipped) | `PersonSettlesTheirStep` breaks |
-| `WorkflowWaitNoAnswerFirst` | the run waits without reading an answer already given | `NeverWaitsOnAnAnsweredPerson` breaks |
-| [`Loop.tla`](../models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 265,478 distinct states |
-| `Loop` | the key drops the seconds | `EachAnswerActsOnce` breaks |
-| `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
-| `LoopRetryAnyFailure` | the tick retries any failure, not only a start that did not run | `NoDoubleRun` breaks |
-| [`Recipe.tla`](../models/recipe/Recipe.tla) `Recipe`, `Chart` | all three repairs: hold, unmask and once | hold |
-| `ShippedGate` | a gate that passes `recipes/**` for agents | `OnlyAPersonMakesLive` breaks |
-| `ShippedMask` | an agent that says it is a person | `OnlyAPersonMakesLive` breaks |
-| `ShippedRollback` | the monitor files a second rollback question | `OneOpenRollbackPerLive` breaks |
-
-#### Runtime view: two processes pick up one run (the Concurrent bug path)
-
-Trigger: a loop tick and a person both start the same due workflow for one subject. Actors: two runner processes (code), the door, a person outside.
-
-1. Process 1 claims the run: workflow-run, absent to running. Process 2 finds the claim and stops.
-2. The runner settles step 1 and stores its result. A crash here resumes from storage (`ConcurrentClaimedCrash` holds).
-3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`).
-4. The last step settles: waiting to running to finished.
-5. Failure path (`Concurrent`): with no claim, both processes run step 1 and `OneProcessPerRun` breaks. The loop's own bug paths are the same kind of double act: a coarse key (`Loop`) lets one answer start two runs, and a retry of any failure (`LoopRetryAnyFailure`) runs a started workflow twice.
-
-```mermaid
-sequenceDiagram
-  box Hosted
-    participant P1 as Runner process 1 (code)
-    participant P2 as Runner process 2 (code)
-    participant D as Door
-    participant R as workflow-run node
-  end
-  box Outside
-    participant H as Person
-  end
-  P1->>D: claim run
-  Note over R: absent to running
-  P2->>D: claim run
-  D-->>P2: refused: claimed
-  P1->>D: step 1 result stored
-  P1->>D: person step reached, decision filed
-  Note over R: running to waiting
-  H->>D: answer (signed act)
-  Note over R: waiting to running, then finished
-  alt Concurrent (no claim)
-    P2->>D: step 1 result
-    Note over R: two processes ran one run: OneProcessPerRun breaks
-  end
-```
-
-End state: one process ran the run, and the person settled their own step.
-
-The design gives `start` of a run and `ask`, `start` and `skip` of a loop occurrence to code: a typed trigger or the loop tick. The code opens them to anyone.
-
-A recipe file and its experiment log have no record type yet, so no view names the element that owns them or a version for them.
+Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
 
 Not built (owner F-master): a record type, an owning element and a version for a recipe and its experiment log.
 
 Not built (owner F-master): code as the only sender of a workflow run's `start` and of a loop occurrence's `ask`, `start` and `skip`.
 
-## 9. The engine reads the programs as data (due, loop, prerequisites, skipped, phase proof, briefs)
-
-Status: built, 2026-12-15 (#615, #618, #623, then row D2 deleted the 814 old workflow files). These readers read the programs, so nothing went empty when the files went (Torian's choice on the delete order). The old observed runner keeps its tests on frozen copies in `packages/naive/test/fixtures/workflows/`.
-
-### 9.1 Shape (pstack architect)
-
-Two shapes were weighed. In shape A, the generator writes the programs' facts as data, and each reader keeps its rules and reads the data. In shape B, each reader is re-derived as a state of the `workflow-run` kind. A is chosen. It is the smallest change, and B can follow it reader by reader.
-
-- `scripts/generate-programs.ts` writes `functions/programs-facts.json` beside `programs-graph.json`, kept in step by `--check`. The engine reads it synchronously by path and never imports `functions/` at runtime (the #618 lesson). Each program has one entry: `key` (`<function>/<process>`, such as `strategy/1.1.1`), `function`, `process`, `title` (the element's APQC name), `triggers`, `requires` and `activities` (id, title, task ids).
-- The work key moves from `<function>/<workflow file>` to `<function>/<process>`. Due, the loop, prerequisites, the run log, phase lists, time boxes and meetings all name a program by that key.
-- `ProgramDef` gains `requires` (`meetings`: program keys a meeting must have walked; `records`: record refs that must be live). These are the prerequisites of EE-217, moved from the workflow file into the program module. `ProgramTrigger`'s schedule gains `every: "once"` (the old intake, due until one run finishes) and `during` (`campaign` or `sprint`).
-- A program may have several triggers. Due works each one out and reports the most pressing: due, then not due, then on request.
-- The loop starts a due program by running `scripts/run-program.ts` in its own process, as it ran `workflow-run.ts` before. The run records itself in the run log when its workflow finishes: done when every activity is met, failed when it ended or waits on records. A run waiting on a person records nothing and stays open (D4 section 3).
-- Skipped work compares a program's activities with the activities a run met. Phase proof reads phase lists of program keys. A function agent's brief lists its programs by key and title.
-- The old run log lines name workflow keys and are hash-chained, so they are not rewritten. `programs-facts.json` holds `renamed`, which maps each old workflow key to its program key, and `readRuns` reads an old line under its new key. The 37 workflows that are not APQC processes go where the case-by-case list puts them (card 3): intakes become the first activity's tasks of the function's first process, reviews become schedule triggers, and events become record-state triggers.
-
-### 9.2 Runtime view: a loop tick starts a due program
-
-```mermaid
-sequenceDiagram
-  participant T as Loop tick
-  participant D as due.ts
-  participant F as programs-facts.json
-  participant Q as prerequisites.ts
-  participant C as run-program process
-  participant E as Durable engine
-  participant L as Run log
-  T->>D: what is due now
-  D->>F: triggers, requires, titles (read by path)
-  D->>L: last done and failed per strategy/1.1.1 (old lines read under their new key)
-  D->>Q: is strategy/1.1.1 blocked
-  Q-->>D: met (a meeting walked strategy/1.1.1, records live)
-  D-->>T: strategy/1.1.1 due (monthly), mode auto
-  T->>C: run strategy 1.1.1 as strategy-agent
-  C->>E: runProgram (the workflow-run node: running)
-  alt waits on a person
-    E-->>C: waiting, end-or-retry/1.1.1.1/1 (node: waiting on a person)
-    C-->>T: exit 5, nothing recorded, the run stays open
-  else finishes
-    E-->>C: done, ended, or waiting on records (node: done or ended)
-    C->>L: record strategy/1.1.1 done or failed, with the activities met
-  end
-```
-
-- **Failure path:** a run whose exit check keeps failing ends at a person's wait (the DurableRun onewait path, D4 section 3). A tick that finds the run open joins it. It never starts a second one, because the run is keyed by process and subject and a process holds its claim.
-- **End state:** due shows the program as done for its period, or as failed with why.
 - **Not built:** a program whose activities are still holes runs and ends waiting on "the activity is written". It still shows in due and still starts, but until each function's tasks are filled (row B6) a run does less than the old workflow's prose steps asked an agent to do.
-
-## 10. Loops that were skills (EE-346)
-
-Two loops were written as skills an agent follows. Each becomes a program, and its skill shrinks to the prompt text of its generate and judge steps, kept beside those steps.
-
-1. **The lead's review.** A lead plan is a node kind, `lead-plan` (draft, active, review due), and its cadence is a schedule trigger slot. The program reads each bound measure against its target in code, asks a judge step to name the gap, has a generate step draft one handoff per function, and holds each for the role that verifies it. A bet must name the measures it serves (schema), and a check refuses a measure bound by two lead plans.
-2. **The researcher's loop.** A program on the `recipe` kind: it reads the plan, the log and the training feedback in code, asks a generate step for one change, writes it with its base, and stops on the plan's budget, the program's stop rule or a person. The research methods are worked in their fixed order by the program, not by the prompt.
-3. **Routing cases.** Each prompt's evaluation set (section 8.4, gap 6) includes routing cases: the inputs for which this step, and no other, should be the one that runs.
 
 Not built (owner F-master): the `lead-plan` kind and its program, the research program, and the routing cases.
 
+Work instruction rules (EE-413, [grammar-and-packs.md](grammar-and-packs.md#111-rules)):
+2. **Only a person puts a version in force.** A model may draft the words. Today the merge of the pull request that changes a prompt is that act; the approval act on the graph is not built.
+4. **Each step declares what it uses.** A step names the work instructions it reads as `uses` edges, and a run records the versions it read in its trace. An instruction no step uses is an orphan; a coverage check counts orphans against a baseline that only shrinks. Not built: the `uses` edges per step and the orphan check.
+
+Agent packs (EE-414, [grammar-and-packs.md](grammar-and-packs.md#12-agent-packs-ee-414)):
+Not built: the pack compiler, the agent per role, and the toolkit served over MCP. Naive's own agents and skills stay as they are until a five-step pass derives them from the graph (Torian 2026-12-17 21:53Z).
+
+## Relationships
+
+| View | Relationship |
+|---|---|
+| The levels view | A program realizes its element's contract; its reads and writes equal the element's slots. |
+| The element contract view | The inputs, controls, outputs and mechanisms a program is generated from; a work instruction is one of the controls. |
+| The authority view | Every write, answer and approval is an act at the door; a pack's tools are a role's reach. |
+| The operators view | Every performer is a role, and an actor holds it. |
+| The decisions view | A person step that decides writes a decision record owned by the deciding element. |
+| The inputs and requests view | A missing input and a stale output raise requests by type. |
+| The ownership view | A held draft is a route in its held state. |
+| The outcomes and cost metering view | A run's budget (not built). |
+| The workers view and the connections view | A worker performs generate and judge steps; fetch and send steps use a connection. |
+| The build kit (Daedalus) | The builder work instructions in part 11.1 rule 5 are checked by its claims and preflight tools. |
+
+## Models
+
+All 43 TLC configurations across the 10 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+
+| Model | What it checks | Verified TLC configs (43 total) |
+|---|---|---|
+| [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
+| [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
+| [staleness](models/staleness/Staleness.tla) | Freshness from input versions ([run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from)) | `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break |
+| [trigger-cycle](models/trigger-cycle/TriggerCycle.tla) | No trigger cycle installs ([run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)) | `tc-design.cfg` and `tc-acyclic.cfg` hold; `tc-nocheck.cfg` breaks |
+| [action-effects](models/action-effects/ActionEffects.tla) | One loop check over all causes; a completion assembles once ([what-an-action-sets-off.md](what-an-action-sets-off.md#6-model)) | `ae-design.cfg` and `ae-line.cfg` hold; `ae-separate.cfg` and `ae-reassemble.cfg` break |
+| [person-wait](models/person-wait/PersonWait.tla) | Every wait on a person has a deadline and delegate ([run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step)) | `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break |
+| [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
+| [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
+| [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break |
+| [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break |
+| [work-instruction](models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run ([grammar-and-packs.md](grammar-and-packs.md#11-work-instructions-ee-413)) | `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break |
+
+## Quality
+
+| Quality | Target | Measured by |
+|---|---|---|
+| Replay safety | A run resumes under the program and instruction versions it started on. | RunVersion and WorkInstruction hold; `versionOf` in run.ts (built). |
+| Responsiveness to people | No run waits on a person without a deadline and a delegate. | PersonWait holds; the person wait is not built. |
+| Completeness | Every process has activities, every activity tasks, every task steps. | `check-programs` against its baseline, which only shrinks (built). |
+| Correctness of model steps | A prompt or model change never lowers a step's score unnoticed. | Recorded fixtures and evaluation sets (not built). |
+| Control of instructions | Every instruction in force was put there by a person, and none is an orphan. | WorkInstruction holds; the orphan check is not built. |
+
+## Standards
+
+- [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010) and [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): metamodel architecture description and design definition stage.
+- [APQC PCF](ref:apqc-pcf): processes, activities and tasks keep APQC's numbers and wording; ours are numbered parent.N1.
+- [IDEF0](ref:idef0): the contract a program is generated from, and the control arrow a work instruction is.
+- [ISO 9001](ref:iso-9001) clause 7.5 (documented information) and [ISO 10007](ref:iso-10007) (configuration management): the work instruction (part 11).
+- [TLA+](ref:tla-plus): every lifecycle here is model-checked; [arc42](ref:arc42) section 6: the runtime views.
+- The Agent Skills specification and the Model Context Protocol (part 12) are not in the standards catalog yet (open work).
+
+## Decisions
+
+| Decision | What it says | Enforcer |
+|---|---|---|
+| EE-217 | A program's prerequisites (meetings walked, records live). | `prerequisites.ts` (built) |
+| EE-338 | The D group's durable runs, including the deadline raced by a durable clock. | bug paths in part 8 |
+| EE-484 | Any action can be asked what it sets off; one loop check over all causes; a fan-out cap; document completion fires once; emphasis is computed. | [what-an-action-sets-off.md](what-an-action-sets-off.md) |
+| EE-346 | Loops that were skills become programs (part 10). | not built |
+| EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
+| EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
+| EE-413 | Work instructions: the control on a step, a configuration item a person puts in force, pinned per run. | bug paths WorkInstruction-nopin.cfg, WorkInstruction-agentapproves.cfg |
+| EE-414 | Agent packs compiled per harness from the graph. | not built |
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table), for this view: an element's program, its runs and its work instructions. The `workflow-run` kind's own table is [part 8.10](#810-gap-table-for-the-workflow-run-kind).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on) and [11.1](#111-rules) rule 3: a run keeps its program and instruction versions; model [WorkInstruction](models/work-instruction/README.md) |
+| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from) for outputs, [part 12](#12-agent-packs-ee-414) rule 2 for installed packs |
+| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles): three typed triggers and the trigger-cycle check |
+| 4 | answered | [8.4](#84-the-other-rules) rule 4 and the entry guard ([part 5](#5-the-activity-as-a-node-kind-derived-like-the-route)) |
+| 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
+| 6 | answered | [8.4](#84-the-other-rules), smaller rules: one run per process and subject |
+| 7 | answered | [part 5](#5-the-activity-as-a-node-kind-derived-like-the-route): an unmet exit check returns to the tasks; [8.4](#84-the-other-rules) rule 6: fixtures and evaluation sets |
+| 8 | answered | [8.4](#84-the-other-rules) rule 7: a budget per run |
+| 9 | answered | [part 3](#3-the-step-grammar-one-pattern-per-task-kind): a send holds until a person approves; [part 12](#12-agent-packs-ee-414) rule 3: a pack carries words and tool names, never records |
+| 10 | answered | [8.11](#811-the-runs-node-kinds-and-their-models): one claim per run (the Concurrent bug path) |
+| 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
+| 12 | answered | [What it is](#what-it-is) rule 4 and [11.1](#111-rules) rule 2: one performer by rule, and only a person puts an instruction in force |
+
+
+### 8.10 Gap table for the `workflow-run` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](models/run-lifecycle/RunVersion.tla) |
+| 2 | answered | [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla) |
+| 3 | answered | [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](models/trigger-cycle/TriggerCycle.tla) |
+| 4 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 4, and the entry guard ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
+| 5 | answered | [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
+| 6 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (the idempotency key) |
+| 7 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 6 |
+| 8 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 7 |
+| 9 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (a send holds until a person approves) |
+| 10 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (one run per process and subject) |
+| 11 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 8 and [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
+| 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer ([B14](../B14-operators/README.md)) |
+
+## Open work
+
+- The activity node kind and the exit-check, judge-answer and person-step checks of part 4. Not built; owner F-master.
+- The work instruction as its own node kind, its approval act, the `uses` edges per step and the orphan check (part 11). Not built; owner F-master.
+- The agent pack compiler, the agent per role and the toolkit served over MCP (part 12). Not built; owner F-master.
+- The run lifecycle rules listed under part 8.10, and the lead-plan, research and routing-case work of part 10.
+- The Agent Skills specification and the Model Context Protocol are not in the standards catalog yet.
+
 ## Folded out of this view
+
+- [grammar-and-packs.md](grammar-and-packs.md): parts 1 through 7 and parts 9 through 12 (two shapes, the four levels of 1.1.1, step grammar, code shape, activity node kind, external assessment runtime view, connections, engine data reading, loops that were skills, work instructions, and agent packs).
+- [run-lifecycle.md](run-lifecycle.md): part 8 (run version pinning, input version tracking, typed triggers and cycle rejection, other rules, person-wait steps, outside call deadlines, one retire act, runtime views 8.8 and 8.9, and node kinds 8.11).
 
 - The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
 - "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).

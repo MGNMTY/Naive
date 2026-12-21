@@ -1,4 +1,4 @@
-// Record generator for sales order (UBL 2.3 Order (IssueDate, BuyerCustomerParty, OrderLine, Delivery, PaymentTerms, AnticipatedMonetaryTotal)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for sales order (UBL 2.3 Order (IssueDate, BuyerCustomerParty, OrderLine, Delivery, PaymentTerms, AnticipatedMonetaryTotal)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "7436d162b4bd9230",
+  "owner": "F-master",
+  "text": "| Replay safety | A run decodes with its pinned schema version. | VersionPin holds; record-type versions are not built. |"
+}

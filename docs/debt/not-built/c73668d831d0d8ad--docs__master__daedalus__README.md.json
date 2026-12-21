@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/README.md",
+  "anchor": "c73668d831d0d8ad",
+  "owner": "F-master",
+  "text": "9. The rule map lists only the first invariant of a config whose `INVARIANTS` keyword stands on its own line, the inherit model among them. The cause is the one-line expression `tlaRules` matches, not a parenthesis, as [the rule registry](rule-registry/README.md#what-it-fixes-on-the-way-past) records; the fix is not built."
+}

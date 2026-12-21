@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pr-737-design-change-is-ready",
+    "check": "daedalus:preflight",
+    "source": {
+      "_tag": "pr",
+      "number": 737
+    },
+    "about": "A design change that pins a model's claims in doc-claims.lock.json writes no code, so it needs no build spec.",
+    "edits": [
+      {
+        "write": "docs/master/daedalus/models/canary-case/README.md",
+        "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
+      },
+      {
+        "replace": "doc-claims.lock.json",
+        "from": "{",
+        "to": "{ "
+      },
+      {
+        "write": "docs/master/builds/canary-case.json",
+        "text": "{\n  \"id\": \"canary-case\",\n  \"realizes\": [\n    \"D14\"\n  ],\n  \"five_step\": \"2026-12-17-build-method\",\n  \"decisions\": [\n    \"EE-359\"\n  ]\n}\n"
+      }
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "pr-737-lock-beside-code-needs-spec",
+    "check": "daedalus:preflight",
+    "source": {
+      "_tag": "pr",
+      "number": 737
+    },
+    "about": "The claims lock beside a code path is still a build: it needs a spec.",
+    "edits": [
+      {
+        "write": "docs/master/daedalus/models/canary-case/README.md",
+        "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
+      },
+      {
+        "replace": "doc-claims.lock.json",
+        "from": "{",
+        "to": "{ "
+      },
+      {
+        "write": "docs/master/builds/canary-case.json",
+        "text": "{\n  \"id\": \"canary-case\",\n  \"realizes\": [\n    \"D14\"\n  ],\n  \"five_step\": \"2026-12-17-build-method\",\n  \"decisions\": [\n    \"EE-359\"\n  ]\n}\n"
+      },
+      {
+        "replace": "packages/daedalus/scripts/preflight.ts",
+        "from": "// ",
+        "to": "//  "
+      }
+    ],
+    "expect": "fail",
+    "says": "spec/canary-case"
+  }
+]

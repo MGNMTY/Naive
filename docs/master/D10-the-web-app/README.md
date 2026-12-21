@@ -23,7 +23,7 @@ Up: [the master design](../README.md)
 - A new app inside the Naive monorepo (12-14 04:32Z), Next.js and shadcn, Effect `Atom` for state underneath, not Effect UI (03:30Z).
 - Object-first, not a prompt box (12-14 04:35Z): each node is an object on screen with its state; its buttons are the events its kind's table allows from the current state, shown only to whoever may fire them; AI is attached to the object it works on; refinement is a direct edit, which is a write through the door.
 - It talks to the box only through the same door as every harness: the HTTP API (its contract is `HttpApi`, 03:30Z) and AG-UI runs served by `AgUiServer` (D3, D6).
-- When stage 1 releases is Torian's judgment (12-14 04:35Z); release stages are in the plans.
+- When stage 1 releases is Torian's judgment (12-14 04:35Z); the release stages are [D6 part 3](../D6-our-harness/README.md#3-release-stages).
 
 ### Why object-first (moved from D6 part 6, 2026-12-15)
 
@@ -36,7 +36,9 @@ A blank prompt box puts the burden on the person to know what to ask and hides w
 - AI is attached to the object it works on ("draft the agenda" on a meeting, "find prospects" on a stakeholder profile), not in a separate chat. A prompt remains for open-ended work, with suggestions drawn from what is due (`naive need-now`) and the object in view.
 - Refinement is direct: a person edits the object (a field, a section, a slot), which is a write through the router, instead of re-prompting.
 
-The premise is a proposed bet: `bets/object-oriented-ux.json`. When each stage releases is in the plans (outside the design).
+The premise is a proposed bet: `bets/object-oriented-ux.json`, kind forecast, rival prompt-first, with what would show it wrong. When each stage releases is [D6 part 3](../D6-our-harness/README.md#3-release-stages).
+
+Open question for Torian: the bet's line, date and probability, which he sets when he registers it.
 
 ## 2. Routes per object kind (confirmed by Torian 05:49Z)
 
@@ -58,22 +60,22 @@ For the object in view, the server returns its kind, its state and the events th
 ## 4. How a person's act is signed and sent
 
 1. The person presses a button. The page builds the act: an act id (a UUIDv7 made when the button is pressed), kind, node id, event, payload, and the timeline seq the page was showing for that node. The act id is inside what is signed, and the door uses it as the `Business` entity's `PrimaryKey` ([D4](../D4-durability-cluster-and-workers/README.md)), so a POST retried after a lost reply gets the original answer instead of a refusal as stale.
-2. The act is signed with the person's session key, which their passkey approved at sign-in: a non-extractable key held by the browser for about 12 hours ([B12 section 8](../B12-authority-and-threat-model/README.md#8-keys-enrolment-verification-and-recovery), EE-342). Only when a step-up a person set covers the act (a kind of decision or an amount, for example a large payment) does the page ask for a fresh WebAuthn assertion with user verification, whose challenge is the SHA-256 digest of the act. The private key stays in the person's authenticator, never in the page or on the server (confirmed by Torian 05:49Z). Passkeys sign with ES256, so the door verifies ES256 WebAuthn assertions for acts from the web app; the CLI key on a person's device ([D7](../D7-what-ships-per-harness/README.md)) is another registered key of the same person (Torian, 2026-12-15 13:45Z, EE-338).
+2. The act is signed with the person's session key, which their passkey approved at sign-in: a non-extractable key held by the browser for about 12 hours ([B12 section 8](../B12-authority-and-threat-model/README.md#55-keys-enrolment-verification-and-recovery), EE-342). Only when a step-up a person set covers the act (a kind of decision or an amount, for example a large payment) does the page ask for a fresh WebAuthn assertion with user verification, whose challenge is the SHA-256 digest of the act. The private key stays in the person's authenticator, never in the page or on the server (confirmed by Torian 05:49Z). Passkeys sign with ES256, so the door verifies ES256 WebAuthn assertions for acts from the web app; the CLI key on a person's device ([D7](../D7-what-ships-per-harness/README.md)) is another registered key of the same person (Torian, 2026-12-15 13:45Z, EE-338).
 3. The act goes to the HTTP API, which hands it to the business's door (the Business entity, D4).
-4. The door verifies the signature: a session-key signature against the person's live, unexpired session keys; a step-up signature against their registered passkeys with the full WebAuthn level 3 assertion check ([B12 section 8](../B12-authority-and-threat-model/README.md#8-keys-enrolment-verification-and-recovery): client data type, challenge equal to the act's digest, origin, rpId hash, user present and user verified flags, the DER signature turned into raw r and s and verified with ES256 over the authenticator data and the client data hash), then the role, checks the event is allowed from the node's current state, and checks that nothing moved since the seq the act names. Then it appends to the timeline and answers with the new state and the next allowed events (D3's rule for every reply).
+4. The door verifies the signature: a session-key signature against the person's live, unexpired session keys; a step-up signature against their registered passkeys with the full WebAuthn level 3 assertion check ([B12 section 8](../B12-authority-and-threat-model/README.md#55-keys-enrolment-verification-and-recovery): client data type, challenge equal to the act's digest, origin, rpId hash, user present and user verified flags, the DER signature turned into raw r and s and verified with ES256 over the authenticator data and the client data hash), then the role, checks the event is allowed from the node's current state, and checks that nothing moved since the seq the act names. Then it appends to the timeline and answers with the new state and the next allowed events (D3's rule for every reply).
 5. If the state moved, the door refuses with the current state and allowed events; the page shows the new state and asks the person to look again. Nothing is retried on the person's behalf.
 
 ### Keys in the browser
 
 - **Sign-in.** The page generates a non-extractable session key and asks the person's passkey to approve it (a WebAuthn assertion over the session key's digest); signing out revokes it.
-- **Enrolment.** A new passkey is enrolled only by an act signed with a passkey the person already holds; the first one is enrolled at setup, with the second passkey and the recovery person ([B12 section 8](../B12-authority-and-threat-model/README.md#8-keys-enrolment-verification-and-recovery), EE-342). The page that adds a passkey builds that act like any other.
+- **Enrolment.** A new passkey is enrolled only by an act signed with a passkey the person already holds; the first one is enrolled at setup, with the second passkey and the recovery person ([B12 section 8](../B12-authority-and-threat-model/README.md#55-keys-enrolment-verification-and-recovery), EE-342). The page that adds a passkey builds that act like any other.
 - **Recovery.** The recovery person signs the recovery act on the object page `/o/recovery/[id]`; the founder sees the waiting recovery and a Cancel button on every page while it waits 7 days. Naive staff have no button and no route for it.
 
 Not built: passkey enrolment, the session key at sign-in, step-up prompts and the recovery pages.
 
 ## 5. Live updates
 
-Every snapshot and every SSE event passes the door's read filter with the person's clearance and each record's level and access list, the same rule the buttons follow, so the browser never receives a field the person may not see (R9, [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences)). A record the person may not know exists is not in the snapshot and its events are not sent.
+Every snapshot and every SSE event passes the door's read filter with the person's clearance and each record's level and access list, the same rule the buttons follow, so the browser never receives a field the person may not see (R9, [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences)). A record the person may not know exists is not in the snapshot and its events are not sent.
 
 The page loads a snapshot of the objects in view at timeline seq s, then follows the timeline from s over server-sent events (`Sse`), each event carrying its seq as the SSE id. Atoms hold the objects and update as events arrive. When the connection drops, the browser reconnects with `Last-Event-ID` = the last seq it applied, and the server resumes from there.
 
@@ -129,6 +131,10 @@ End state: the values record is accepted on the timeline at seq 42, the decision
 
 The whole view: the app, routes, the button generator, signing in the browser, the SSE follow and resume, AG-UI wiring, the read filter on snapshots and streams.
 
+## Requests filed against this view
+
+- AP2, raised by the AI publication controls in the Documents view ([B9](../B9-documents-and-snapshots/README.md), EE-400, EE-401): each act the web app sends carries, for every run of text it inserts, the run's input origin: typed, pasted or uploaded. Status requested. Without it every act from the web app counts as typed, so pasted text would count as the person's. Only a person answers this request.
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view.
@@ -136,20 +142,20 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | buttons come from the kind table the door checks, per load ([part 3](#3-buttons-from-statecharts)); an event the new table no longer allows is refused with the current state ([part 4](#4-how-a-persons-act-is-signed-and-sent) step 5) |
-| 2 | answered | the page follows the timeline from its snapshot seq, and the door refuses a stale act ([part 5](#5-live-updates), [LiveView.tla](../models/webapp/LiveView.tla)) |
+| 2 | answered | the page follows the timeline from its snapshot seq, and the door refuses a stale act ([part 5](#5-live-updates), [LiveView.tla](models/webapp/LiveView.tla)) |
 | 3 | answered | only a person's button press builds an act; an agent's or code's event is never a button ([part 3](#3-buttons-from-statecharts), [part 4](#4-how-a-persons-act-is-signed-and-sent)) |
 | 4 | answered | if the server can no longer serve from the page's seq, the page reloads a snapshot ([part 5](#5-live-updates)) |
 | 5 | answered | what waits on a person is in `/decisions` ([part 2](#2-routes-per-object-kind-confirmed-by-torian-0549z)); a cancelled passkey prompt sends nothing ([part 4](#4-how-a-persons-act-is-signed-and-sent)) |
 | 6 | answered | the act id inside the signed act is the door's `PrimaryKey`, so a retried POST gets the original answer ([part 4](#4-how-a-persons-act-is-signed-and-sent) step 1) |
 | 7 | answered | a page that missed an event is caught by `NoGap` and the seq resume rule ([part 5](#5-live-updates)) |
 | 8 | answered | one SSE stream per page with a cap per person; an AI action runs under its run's or session's budget ([part 5](#5-live-updates)) |
-| 9 | answered | every snapshot and SSE event passes the door's read filter with the person's clearance, the same rule as the buttons ([part 5](#5-live-updates); [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
+| 9 | answered | every snapshot and SSE event passes the door's read filter with the person's clearance, the same rule as the buttons ([part 5](#5-live-updates); [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | the second of two acts on one node names an old seq and is refused ([part 4](#4-how-a-persons-act-is-signed-and-sent), [part 6](#6-runtime-view-a-founder-approves-a-held-draft)) |
 | 11 | answered | a dropped connection resumes from the last applied seq; a revoked key fails verification ([part 4](#4-how-a-persons-act-is-signed-and-sent), [part 5](#5-live-updates)) |
-| 12 | answered | acts are signed with a session key a passkey approved, step-up and identity acts with a fresh passkey under the full WebAuthn level 3 check; enrolment only by a signed act from an existing passkey ([part 4](#4-how-a-persons-act-is-signed-and-sent), [keys in the browser](#keys-in-the-browser); [B12 section 8](../B12-authority-and-threat-model/README.md#8-keys-enrolment-verification-and-recovery), EE-342) |
+| 12 | answered | acts are signed with a session key a passkey approved, step-up and identity acts with a fresh passkey under the full WebAuthn level 3 check; enrolment only by a signed act from an existing passkey ([part 4](#4-how-a-persons-act-is-signed-and-sent), [keys in the browser](#keys-in-the-browser); [B12 section 8](../B12-authority-and-threat-model/README.md#55-keys-enrolment-verification-and-recovery), EE-342) |
 
 ## Folded out of this view
 - 2026-12-15 gap rule (R6) and local fix: an act id inside the signed act, used as the door's `PrimaryKey`; SSE bounds per page and per person.
 - 2026-12-15 review (EE-338): signing in the browser was raw Ed25519 with a passkey still open. A passkey signs a WebAuthn assertion, mostly with ES256, so the act's digest is the challenge and the door verifies ES256 assertions.
-- 2026-12-15 review: the "Points for Torian" list moved to [decisions pending](../outside-the-design/decisions-pending.md); point 2 (passkey) is open.
+- 2026-12-15 review: the "Points for Torian" list is removed. Point 1 is part 2, point 2 was decided as a passkey (EE-338, part 4), and point 3 is the stale-act refusal of part 4.
 - 2026-12-15 review: D6 part 6 (why object-first) moved here.

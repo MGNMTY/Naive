@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-inherit-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "inherit",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/inherit",
+      "design.cfg"
+    ],
+    "about": "inherit/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-inherit-latest",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "inherit",
+      "cfg": "latest.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/inherit",
+      "latest.cfg"
+    ],
+    "about": "inherit/latest.cfg breaks CIGreen, as its README says.",
+    "expect": "fail",
+    "says": "breaks CIGreen"
+  },
+  {
+    "id": "model-inherit-nogate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "inherit",
+      "cfg": "nogate.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/inherit",
+      "nogate.cfg"
+    ],
+    "about": "inherit/nogate.cfg breaks MainGreenAtPin, as its README says.",
+    "expect": "fail",
+    "says": "breaks MainGreenAtPin"
+  },
+  {
+    "id": "model-inherit-grow",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "inherit",
+      "cfg": "grow.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/inherit",
+      "grow.cfg"
+    ],
+    "about": "inherit/grow.cfg breaks OnlyUpgradeGrowsList, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyUpgradeGrowsList"
+  }
+]

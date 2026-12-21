@@ -1,10 +1,11 @@
-// it 8.7.6 "Develop and manage service delivery operations". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// it 8.7.6 "Develop and manage service delivery operations". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_7_6 } from "../pcf/p8-7-6.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_7_6, {
+  title: "Develop and manage service delivery operations",
   activities: {
     "8.7.6.1": activity({
       title: "Operate and monitor online systems",

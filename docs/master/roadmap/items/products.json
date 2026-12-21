@@ -1,0 +1,13 @@
+{
+  "id": "products",
+  "product": "naive",
+  "phase": 2,
+  "title": "Products",
+  "after": [
+    "finance"
+  ],
+  "views": [
+    "C2.2"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

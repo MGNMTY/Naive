@@ -1,0 +1,557 @@
+{
+  "standard": "iso-iec-ieee-15288",
+  "edition": "2023",
+  "note": "Built on 2026-12-17 from free sources, with the text not held (EE-403). Ids and titles are facts; every definition is our own sentence. Homes were set on the thread's recommendation while Torian was away (2026-12-17 10:26Z) and wait for his review. Annex A (tailoring) gives each process performed or set aside.",
+  "sources": {
+    "vde-preview-2023": {
+      "title": "ISO/IEC/IEEE 15288:2023, publisher's free preview (contents pages)",
+      "url": "https://assets.vde-verlag.de/iec-normen/preview-pdf/info_isoiecieee15288%7Bed2.0%7Den.pdf",
+      "read": "2026-12-17"
+    },
+    "wikipedia-iso-iec-15288": {
+      "title": "Wikipedia, ISO/IEC 15288",
+      "url": "https://en.wikipedia.org/wiki/ISO/IEC_15288",
+      "read": "2026-12-17"
+    }
+  },
+  "elements": [
+    {
+      "id": "iso15288:2023/6",
+      "level": "clause",
+      "title": "System life cycle processes",
+      "definition": "The thirty processes a system's life cycle is made of, in four groups.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/build-method-program"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.1",
+      "level": "group",
+      "title": "Agreement processes",
+      "definition": "Setting up and keeping agreements between a party that acquires a system and a party that supplies it.",
+      "home": {
+        "kind": "not-applicable",
+        "reason": "out-of-scope"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.1.1",
+      "level": "process",
+      "title": "Acquisition process",
+      "definition": "Obtaining a system, product or service from a supplier under an agreement.",
+      "home": {
+        "kind": "not-applicable",
+        "reason": "out-of-scope"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.1.2",
+      "level": "process",
+      "title": "Supply process",
+      "definition": "Providing a system, product or service to an acquirer under an agreement.",
+      "home": {
+        "kind": "not-applicable",
+        "reason": "out-of-scope"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.2",
+      "level": "group",
+      "title": "Organizational project-enabling processes",
+      "definition": "The groundwork an organization keeps so that projects can start and run: method, infrastructure, portfolio, people, quality and knowledge.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/build-method-program"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.2.1",
+      "level": "process",
+      "title": "Life cycle model management process",
+      "definition": "Defining, keeping and improving the life cycle models and methods projects follow.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/build-method-program"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.2.2",
+      "level": "process",
+      "title": "Infrastructure management process",
+      "definition": "Providing the facilities, tools and services projects need, such as the architecture graph, the system of record and CI.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.2.3",
+      "level": "process",
+      "title": "Portfolio management process",
+      "definition": "Choosing, funding, steering and ending the projects an organization runs.",
+      "home": {
+        "kind": "view",
+        "ref": "D12-roadmap-state"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.2.4",
+      "level": "process",
+      "title": "Human resource management process",
+      "definition": "Providing people with the skills projects need, and keeping those skills.",
+      "home": {
+        "kind": "not-applicable",
+        "reason": "outside-party"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "single-source",
+      "text": "not-held",
+      "note": "The second source titles it \"Human resources management process\" (the 2015 wording); the title here follows the 2023 contents."
+    },
+    {
+      "id": "iso15288:2023/6.2.5",
+      "level": "process",
+      "title": "Quality management process",
+      "definition": "Setting the organization's quality aims and making sure its products and processes meet them.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/architecture-standard"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.2.6",
+      "level": "process",
+      "title": "Knowledge management process",
+      "definition": "Keeping what the organization knows, its standards, references and skills, findable and reusable.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/standards-coverage"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3",
+      "level": "group",
+      "title": "Technical management processes",
+      "definition": "Planning, steering and controlling the technical work of one project.",
+      "home": {
+        "kind": "view",
+        "ref": "D11-build-readiness"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.1",
+      "level": "process",
+      "title": "Project planning process",
+      "definition": "Producing and keeping a workable plan for a project.",
+      "home": {
+        "kind": "view",
+        "ref": "D12-roadmap-state"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.2",
+      "level": "process",
+      "title": "Project assessment and control process",
+      "definition": "Judging whether a project follows its plan and correcting it when it does not.",
+      "home": {
+        "kind": "view",
+        "ref": "D11-build-readiness"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.3",
+      "level": "process",
+      "title": "Decision management process",
+      "definition": "Choosing among alternatives in a structured way and recording the rationale.",
+      "home": {
+        "kind": "view",
+        "ref": "B6-decisions"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.4",
+      "level": "process",
+      "title": "Risk management process",
+      "definition": "Finding, judging and treating what could go wrong, continuously.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.5",
+      "level": "process",
+      "title": "Configuration management process",
+      "definition": "Identifying configuration items, fixing baselines and controlling changes to them.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/configuration-management"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.6",
+      "level": "process",
+      "title": "Information management process",
+      "definition": "Producing, keeping and handing over the information a project's stakeholders need.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.7",
+      "level": "process",
+      "title": "Measurement process",
+      "definition": "Collecting and analysing data that shows how the products and processes perform.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.3.8",
+      "level": "process",
+      "title": "Quality assurance process",
+      "definition": "Gaining confidence that the project's processes and products meet their quality requirements.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/testing-and-releases"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4",
+      "level": "group",
+      "title": "Technical processes",
+      "definition": "Defining, building, using and retiring the system itself.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/architecture-standard"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.1",
+      "level": "process",
+      "title": "Business or mission analysis process",
+      "definition": "Defining the problem or opportunity and the solution space, before any solution.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/purpose-and-context"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.2",
+      "level": "process",
+      "title": "Stakeholder needs and requirements definition process",
+      "definition": "Finding the stakeholders and turning what they need into requirements.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/architecture-standard"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.3",
+      "level": "process",
+      "title": "System requirements definition process",
+      "definition": "Turning stakeholder requirements into a technical view of what the system must do.",
+      "home": {
+        "kind": "view",
+        "ref": "D11-build-readiness"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.4",
+      "level": "process",
+      "title": "System architecture definition process",
+      "definition": "Producing architecture alternatives, choosing one and describing it in views.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/architecture-standard"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "single-source",
+      "text": "not-held",
+      "note": "The second source titles it \"Architecture definition process\" (the 2015 wording); the title here follows the 2023 contents."
+    },
+    {
+      "id": "iso15288:2023/6.4.5",
+      "level": "process",
+      "title": "Design definition process",
+      "definition": "Giving enough detail about each system element for it to be built or bought.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/interfaces"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.6",
+      "level": "process",
+      "title": "System analysis process",
+      "definition": "Giving a rigorous basis of data and models for technical understanding and decisions.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.7",
+      "level": "process",
+      "title": "Implementation process",
+      "definition": "Realizing a system element, by making it or buying it.",
+      "home": {
+        "kind": "view",
+        "ref": "D14-the-build-method-in-effect"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.8",
+      "level": "process",
+      "title": "Integration process",
+      "definition": "Putting system elements together into a whole that holds to the architecture.",
+      "home": {
+        "kind": "view",
+        "ref": "D11-build-readiness"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.9",
+      "level": "process",
+      "title": "Verification process",
+      "definition": "Giving objective evidence that the system meets its requirements.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/testing-and-releases"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.10",
+      "level": "process",
+      "title": "Transition process",
+      "definition": "Moving a system into its place of use so it can serve.",
+      "home": {
+        "kind": "view",
+        "ref": "daedalus/testing-and-releases"
+      },
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.11",
+      "level": "process",
+      "title": "Validation process",
+      "definition": "Giving objective evidence that the system, in use, meets its stakeholders' needs.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.12",
+      "level": "process",
+      "title": "Operation process",
+      "definition": "Using the system to deliver its services.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.13",
+      "level": "process",
+      "title": "Maintenance process",
+      "definition": "Keeping the system able to deliver its services.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    },
+    {
+      "id": "iso15288:2023/6.4.14",
+      "level": "process",
+      "title": "Disposal process",
+      "definition": "Ending a system element's existence, and handling what is left.",
+      "home": null,
+      "sources": [
+        "vde-preview-2023",
+        "wikipedia-iso-iec-15288"
+      ],
+      "agreement": "confirmed",
+      "text": "not-held"
+    }
+  ]
+}

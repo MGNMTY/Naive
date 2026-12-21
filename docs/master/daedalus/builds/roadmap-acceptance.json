@@ -1,0 +1,34 @@
+{
+  "id": "roadmap-acceptance",
+  "realizes": ["D12"],
+  "five_step": "2026-12-17-roadmap",
+  "decisions": ["EE-360"],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "roadmap-item",
+        "model": "docs/master/models/roadmap-plan",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": ["accept-unanswered.cfg", "cycle-allowed.cfg", "drop-builds.cfg", "follow-standing.cfg", "gate-ignored.cfg", "no-list-check.cfg", "no-rewire.cfg", "uncited.cfg", "vacuous-done.cfg"]
+      }
+    ],
+    "effect": [
+      "repos/effect/LLMS.md",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {"source": "roadmap-plan/accept-unanswered.cfg", "case": "an item that names an output to accept reads built until the person's message answers, then done", "test": "scripts/roadmap-state-accept-test.ts"},
+      {"source": "EE-360", "case": "an acceptance and builds together: building until merged, built until accepted, then done", "test": "scripts/roadmap-state-accept-test.ts"},
+      {"source": "roadmap-plan/vacuous-done.cfg", "case": "an answered waits_on alone leaves the item unplanned: the person gate is never a deliverable", "test": "scripts/roadmap-state-accept-test.ts"},
+      {"source": "roadmap-plan/gate-ignored.cfg", "case": "an accepted item still waits on what it comes after", "test": "scripts/roadmap-state-accept-test.ts"},
+      {"source": "roadmap-plan/cycle-allowed.cfg", "case": "seeded bad plans: a malformed acceptance answer, and a milestone that names an output", "test": "scripts/roadmap-state-accept-test.ts"},
+      {"source": "roadmap-plan/uncited.cfg", "case": "naming an output to accept, or a scope note, needs a new agreed_by; the answer needs none", "test": "scripts/roadmap-state-accept-test.ts"},
+      {"source": "Torian 03:19Z", "case": "bm-7 names the audit's verdicts accepted by Torian, and bm-8's scope moves docs/reference to on-demand generation", "test": "scripts/roadmap-state-accept-test.ts"}
+    ],
+    "acceptance": ["scripts/roadmap-state-accept-test.ts"],
+    "skeleton": "23cd5e8d98e43f2bdf9fc7a01de6a0e59dac0097",
+    "frozen": ["scripts/roadmap-state-accept-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT"
+  }
+}

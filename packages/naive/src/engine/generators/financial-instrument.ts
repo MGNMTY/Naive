@@ -1,4 +1,4 @@
-// Record generator for financial instrument (ISO 10962 classification of financial instruments (CFI code); ISO 17442 legal entity identifier), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for financial instrument (ISO 10962 classification of financial instruments (CFI code); ISO 17442 legal entity identifier), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

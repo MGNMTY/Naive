@@ -1,0 +1,17 @@
+{
+  "id": "kerml",
+  "name": "Kernel Modeling Language",
+  "issuer": "Object Management Group",
+  "version": "1.0 (2025)",
+  "url": "https://www.omg.org/spec/KerML/",
+  "status": "considered",
+  "checked": null,
+  "copyright": "open",
+  "uses": "The kernel language beneath SysML v2: the semantics of its classifiers, features and connectors. A candidate for the meaning of Daedalus's relationships.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17 for the Daedalus standards draft. No view on main cites it yet. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. Check OMG's license before copying text."
+}

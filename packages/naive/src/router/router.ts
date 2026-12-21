@@ -108,7 +108,7 @@ import { readVentureDelegation } from "../core/delegation.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { isFunction, programMethods } from "../engine/research-programs.ts";
 import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
-import { telosView } from "../../../../frameworks/telos/adapter.ts";
+import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
 import { schemaNameOf } from "../records/index.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
@@ -157,16 +157,15 @@ export type RouteEntry = Route;
 export type LockContext = { readonly action: string; readonly actor: string; readonly actor_id: string | undefined };
 /**
  * A lock on routes: the answer that refuses a route it keeps closed in a venture, or null. table is the route's
- * pattern in the route table. The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts) and the capability
- * registry (packages/naive/src/engine/capabilities.ts) are the two there are, and a lock that needs neither the
- * action nor the actor takes the first three arguments alone.
+ * pattern in the route table. The capability registry (packages/naive/src/engine/capabilities.ts) is the one there is,
+ * and a lock that needs neither the action nor the actor takes the first three arguments alone.
  */
 export type RouteLock = (_dir: string, _route: string, _table: string, _ctx: LockContext) => Answer | null;
 let routeLocks: RouteLock[] = [];
 /**
  * Registers locks the router asks before every action, in the order they were registered, and answers with the first
  * refusal. The router imports no lock, so with none registered no route is locked; a harness registers each lock it
- * wants, and they compose, because one venture may be a beta tester and stand before a checkpoint at once.
+ * wants, and they compose.
  */
 export function lockRoutes(...locks: RouteLock[]): void { routeLocks = [...routeLocks, ...locks]; }
 /** Drops every registered lock. For a test that registers its own; a harness registers once, at startup. */
@@ -397,10 +396,8 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
   if (lock) return { ok: false, error: `${route} is locked until decision ${lock.id} is made: ${lock.question}`, locked_by: lock.id,
     fix: { who: "a person, not an agent", command: `mentura decide ${lock.id} --venture ${venture} --by <their name> [--answer "<their wording>"]`, then: "retry this call" } };
   // Route lock hook: the locks a harness registered with lockRoutes may refuse the route, in order, and the first
-  // refusal is the answer. The CLI, the MCP server and `naive api` register the plugin beta's gate
-  // (packages/naive/src/interfaces/beta-gate.ts), which, with beta.enabled in naive.config.json, refuses a locked
-  // beta capability's routes, and the capability registry (packages/naive/src/engine/capabilities.ts), which refuses
-  // the doing of a capability no checkpoint has unlocked yet.
+  // refusal is the answer. The CLI, the MCP server and `naive api` register the capability registry
+  // (packages/naive/src/engine/capabilities.ts), which refuses the doing of a capability no checkpoint has unlocked yet.
   for (const lock of routeLocks) {
     const closed = lock(dir, requested, r.route, { action, actor, actor_id });
     if (closed) return closed;
@@ -492,7 +489,7 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
       const prs = provEntries(dir).filter((e): e is Pr => !!e.source?.pull_request && found.concat(patterns).some((f: string) => e.entity === address(src.id, f)));
       if (prs.length) loading.pending_pull_requests = prs.map((e) => ({ entity: e.entity, pull_request: e.source.pull_request, since: e.at }));
     }
-    // Framework view hook: a migrated venture's telos is rendered from its canonical goals and exit criteria (frameworks/telos).
+    // Framework view hook: a migrated venture's telos is rendered from its canonical goals and exit criteria (packages/naive/frameworks/telos).
     if (!found.length && r.record === "telos" && !remote && actor !== "public" && cut === null) {
       const view = telosView(dir);
       if (view) return { ok: true, result: view, view: { framework: "telos", from: ["strategy/goals", "strategy/exit-criteria"] }, ...deprecated };
@@ -617,7 +614,7 @@ export type WriteContext = {
  */
 export const writeRecordEffect = (ctx: WriteContext): Effect.Effect<Answer, NaiveError, VentureServices> =>
   // A key write holds the identity lock from its re-read of the keys until it has written (the Lock guard of
-  // docs/master/models/identity/SigningKey.tla): two people revoking each other's last key never both pass.
+  // docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla): two people revoking each other's last key never both pass.
   ctx.r.record === "signing-key" && !ctx.remote
     ? Effect.scoped(Effect.andThen(lockFile(ventureFile(ctx.dir, IDENTITY_LOCK)), writeRecordInner(ctx)))
     : writeRecordInner(ctx);
@@ -817,7 +814,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "connection-lifecycle", ...deprecated };
   }
   // Every other record type whose schema carries a transitions block (EE-305, EE-300), through the same door. Its
-  // kind is generated from the block (scripts/record-kinds.ts), so no record type is named here: the router asks
+  // kind is generated from the block (packages/naive/importers/record-kinds.ts), so no record type is named here: the router asks
   // whether the record has a door at all, and the door's own table says what the write may do. A move the table has
   // no row for is refused for a person too, and a move only a person makes is held as a draft for an agent, as a
   // write that settles a decision is. Asked after the schema, so the status is already one of the enum's words.
@@ -883,7 +880,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   if (r.record === "decision-record" && !remote) {
     // The bytes the admission decides from are the write's base, unless the caller names the version it read: the
     // write below compares under the record's lock, so a decision a door or another write changed in between is
-    // refused and nothing is written over it (docs/master/models/decision-merge/DecisionRace.tla, Routers).
+    // refused and nothing is written over it (docs/master/B6-decisions/models/decision-merge/DecisionRace.tla, Routers).
     const storedText = (yield* fs.exists(ventureFile(dir, file))) ? yield* fs.readText(ventureFile(dir, file)) : null;
     const stored = storedText === null ? null : yield* Effect.try({ try: () => JSON.parse(storedText) as DecisionRecord, catch: (cause) => new ParseError({ path: file, cause }) });
     const current = storedText === null ? null : blobSha(storedText);
@@ -1095,7 +1092,7 @@ function robots(dir: string) {
   return { note: "a role without routes may reach every route; gates still apply", roles: (load(plan) as TeamPlan).roles.map((r) => ({ role: r.id, occupant: r.occupant, read: (r.routes?.read ?? ["**"]).join(", "), write: (r.routes?.write ?? (r.routes ? [] : ["**"])).join(", ") || "none" })) };
 }
 
-/** The route table as Markdown, for docs/reference/ROUTES.md. */
+/** The route table as Markdown: the page docs/reference/ROUTES.md, rendered on demand and never committed (EE-361). */
 export function routesMd() {
   const rows = routes().map((r: RouteEntry) => `| \`${r.route}\` | ${r.kind}${r.collection ? ` (${r.collection})` : ""} | ${r.actions.join(", ")} | ${r.kind === "record" ? `\`${(r.files ?? []).join("`, `")}\`` : r.script ? `\`${r.script}\`` : "router"} | ${r.decision_class ?? ""} | ${r.groups.join(" ")} | ${r.note.replace(/\|/g, "/")} |`);
   const gs = groups().map((g) => `| \`${g.group}\` | ${g.question} | ${g.routes.length ? g.routes.map((x: string) => `\`${x}\``).join(", ") : "none"} |`);

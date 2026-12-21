@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `naive keys` (the key lifecycle is modelled in docs/master/models/identity/): the signing keys a person or a digital worker signs its
+// `naive keys` (the key lifecycle is modelled in docs/master/B12-authority-and-threat-model/models/identity/): the signing keys a person or a digital worker signs its
 // acts with. The private key is made here and filed only in this laptop's key store (packages/naive/src/platform/key-store.ts,
 // mode 0600 outside the business folder); the business keeps the public key as a record at governance/keys/<id>.json,
 // written through the router, so the signing-key kind (packages/naive/src/engine/kinds/signing-key.ts), the identity

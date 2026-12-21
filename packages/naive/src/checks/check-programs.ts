@@ -61,11 +61,11 @@ export const programProblems = (programs: readonly Program[], elements: readonly
     const e = byId.get(p.id);
     const outs = e ? settled(e.outputs) : undefined, ins = e ? settled(e.inputs) : undefined;
     if (outs && ins) {
-      const allowed = new Set([...outs, ...ins].map((x) => x.record_type));
+      const allowed = new Set([...outs, ...ins].map((x) => x.record.id));
       for (const t of typesOf(p)) if (!allowed.has(t)) problems.push(`${p.id}: reads or writes ${t}, which its element's inputs and outputs do not name (B2)`);
     }
   }
-  for (const e of elements) if (e.level === 3 && !seen.has(e.id)) problems.push(`${e.id}: a level 3 process with no program; run node scripts/generate-programs.ts`);
+  for (const e of elements) if (e.level === 3 && !seen.has(e.id)) problems.push(`${e.id}: a level 3 process with no program; run node packages/naive/importers/generate-programs.ts`);
   const uses = new Map<string, number>();
   for (const p of programs) for (const c of attachedOf(p)) uses.set(keyOf(c), (uses.get(keyOf(c)) ?? 0) + 1);
   const waiting = new Set(baseline.waiting.map((w) => w.key));

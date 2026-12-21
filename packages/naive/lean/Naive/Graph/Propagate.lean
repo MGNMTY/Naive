@@ -23,7 +23,7 @@
     nothing, which `fixed_stays` shows is the same value this file's `iter height` has.
   * `Naive/Elements.lean` proves the same three properties concretely for the element graph's own propagation
     over `feeds`, with the causes, levels and roots spelled out; this file is the general statement the venture
-    graph's thirteen edge kinds need, with the lattice abstract.
+    graph's fourteen edge kinds need, with the lattice abstract.
 
   Proved: a round that only adds reaches a fixpoint within the height of the lattice (`settles`,
   `propagate_fixpoint`), it stays there (`fixed_stays`, `iter_stable`), the fixpoint is the least one above the
@@ -31,7 +31,7 @@
   that is already a fixpoint is its own answer (`propagate_of_fixed`).
 
   Not proved: that recomputing one node at a time, in any order, reaches the same answer as recomputing every
-  node each round. `docs/master/models/graph-propagation/Propagate.tla` checks that in TLC over four graphs, one
+  node each round. `docs/master/A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla` checks that in TLC over four graphs, one
   of them a cycle through every node, and the TypeScript recomputes every node each round, which is one of those
   orders. That the TypeScript's rules are of the shape this file assumes is read off `Raise`, not proved.
 

@@ -1,0 +1,31 @@
+{
+  "id": "EE-369",
+  "date": "2026-12-17",
+  "decision": "pstack is pinned and our workflow is our own. This narrows EE-367; the rest of EE-367 stands. (1) Daedalus pins one pstack version and vendors it read-only, as repos/effect is vendored (not built: no vendored copy and no check that the pin matches it yet). An upgrade is its own pull request that runs the Daedalus canary corpus (EE-359) on the new version. (2) Our build method (ground, sketch, agree, build, verify, ship) becomes an Effect program in Daedalus that calls pstack skills as prompt text for single generate or judge steps; the program owns order, prerequisites, retries and who may act (not built). (3) Our own skills (gap-hunt, runtime-view, master-design, master-build, state-machines-and-effect, decision-record, naive-docs-writing) layer on top of pstack, and each names the pstack principle it extends. (4) A pstack skill is copied into this repository only when we must change it, and only after checking pstack's license (MIT at 0.15.51, copyright Lauren Tan, so a copy keeps the notice); a copied skill is ours to maintain and gets no upstream updates.",
+  "why": "Torian chose this on a card on 2026-12-17 06:51Z (cmsg_01TRojivaFzywKqAKrsycdv8X3L119yPv4ZA25Mv7LgdKm), over forking pstack into Daedalus or loading the latest pstack unpinned in every session. Pinning keeps upstream improvements without surprise changes, and running the method as an Effect program that calls skills as prompt text matches the project rule that workflows are Effect programs and skills shrink to prompt text.",
+  "status": "in-force",
+  "related": [
+    "EE-125",
+    "EE-359",
+    "EE-367",
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-367",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A session or CI job that loads an unpinned pstack once the vendored copy exists; a pstack upgrade merged without a canary corpus run; one of our skills that names no pstack principle it extends; or a pstack skill copied into this repository without a needed change or without its MIT notice.",
+    "owner": "F-master"
+  }
+}

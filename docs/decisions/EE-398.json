@@ -1,0 +1,34 @@
+{
+  "id": "EE-398",
+  "date": "2026-12-17",
+  "decision": "Importing a business folder follows the box conventions. The founder signs the folder's manifest (every file and its sha256) as the one act; the door checks every record in a dry run before it appends any line, so a refused import founds nothing and hands out no receipt; each record then enters as an observation with origin grade stated that cites the act, with the folder's date as valid time and the admission as record time; a record that names a person is encrypted under that person's own key; one signed receipt covers the import; an older conventions version is read through upcasters and the folder is never rewritten; a mirrored record type enters unconfirmed until its connector's first fetch confirms it or raises a reconciliation item; a re-upload never merges. The door maps the machine's event class to an entry class by sender (a machine act from the Naive platform's own code is an observation citing the person's act it carries out), and the Naive platform's own timeline is proposed to take the same history standards (D13 section 11). None of this is built (D13 section 10.2, B12 section 3.1).",
+  "why": "Torian, on 2026-12-17 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa), asked every thread to take its own recommendations while he is away and to review them on his return; the mirrored-record choice (keep it unconfirmed) was the recommended option on card cmsg_01TRojivaFzywKqAKrsycdv8R9hMBGjFw7UkS6kgcJrZka and is flagged for his review. The import spec predated EE-384 to EE-391. TLC on docs/master/models/box-import: appending each record as it is checked breaks ReceiptsHold when a later record is refused (ImportLedger-appendfirst.cfg); records without the signed manifest break EveryLineCitesTheAct; a person's record under the box key breaks ErasedUnreadable.",
+  "status": "in-force",
+  "related": [
+    "EE-350",
+    "EE-384",
+    "EE-385",
+    "EE-386",
+    "EE-387",
+    "EE-390",
+    "EE-391"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/box-import/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/D13-hosted-platform/models/box-import/ImportLedger-appendfirst.cfg"
+  }
+}

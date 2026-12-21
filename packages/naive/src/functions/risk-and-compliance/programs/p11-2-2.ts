@@ -1,4 +1,4 @@
-// risk-and-compliance 11.2.2 "Manage regulatory compliance". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// risk-and-compliance 11.2.2 "Manage regulatory compliance". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e11_2_2 } from "../pcf/p11-2-2.ts";
@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e11_2_2, {
+  title: "Manage regulatory compliance",
   activities: {
     "11.2.2.1": activity({
       title: "Develop regulatory compliance procedures",

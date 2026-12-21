@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B7-ownership-and-master-records/README.md",
+  "anchor": "1c9f7cb8a80425e7",
+  "owner": "F-master",
+  "text": "- Names are unique within a function (decided 12-14 15:15Z). The check that enforces it is not built (owner F-master)."
+}

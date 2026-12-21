@@ -1,12 +1,20 @@
-// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E5_3_3 } from "../../service-delivery/pcf/handles.ts";
+import { E7_3_2 } from "../../human-capital/pcf/handles.ts";
+import { E13_1_4, E13_7, E13_7_1 } from "./handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 21585, name: "Define and manage organizational performance strategy"
+// APQC PCF 8.0, element 21585, definition: "Creating and implementing a strategy for managing organizational performance. The strategy should include approaches for measuring, tracking, streamlining, and improving internal performance. It encompasses a blueprint for the tactical measurement of internal processes and work force improvement, in alignment with Employee Metrics Developed and Managed [10526]."
 export const e13_7_1: Element = {
-  id: "13.7.1", level: 3, parent: "13.7",
-  apqc: { pcf_id: 21585, name: "Define and manage organizational performance strategy", definition: "Creating and implementing a strategy for managing organizational performance. The strategy should include approaches for measuring, tracking, streamlining, and improving internal performance. It encompasses a blueprint for the tactical measurement of internal processes and work force improvement, in alignment with Employee Metrics Developed and Managed [10526]." },
+  id: "13.7.1", level: 3, parent: E13_7,
+  pcf_id: 21585,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.68), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -15,13 +23,18 @@ export const e13_7_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  arrows: proposed([{"to":"5.3.3","kind":"control"},{"to":"13.1.4","kind":"control"},{"to":"7.3.2","kind":"control"}], PAIRWISE_ARROWS, 0.95),
+  arrows: proposed([{"to":E5_3_3,"kind":"control"},{"to":E13_1_4,"kind":"control"},{"to":E7_3_2,"kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };
 
+// APQC PCF 8.0, element 11075, name: "Define enterprise measurement models"
+// APQC PCF 8.0, element 11075, definition: "Developing a model for the organization’s management systems. Develop a high- level measurement system to track performance across the enterprise or in specific functions or business units. Determine which processes to measure, which measures to use, how often to measure, and measurement targets. Review strategic decisions about how to best measure an organization."
 export const e13_7_1_1: Element = {
-  id: "13.7.1.1", level: 4, parent: "13.7.1",
-  apqc: { pcf_id: 11075, name: "Define enterprise measurement models", definition: "Developing a model for the organization’s management systems. Develop a high- level measurement system to track performance across the enterprise or in specific functions or business units. Determine which processes to measure, which measures to use, how often to measure, and measurement targets. Review strategic decisions about how to best measure an organization." },
+  id: "13.7.1.1", level: 4, parent: E13_7_1,
+  pcf_id: 11075,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +46,15 @@ export const e13_7_1_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21586, name: "Maintain enterprise measurement models"
+// APQC PCF 8.0, element 21586, definition: "Reviewing, evaluating, and updating enterprise measurement models. Align measurement models to current and future goals and performance targets and make adjustments to support visibility and reporting needs across the organization."
 export const e13_7_1_2: Element = {
-  id: "13.7.1.2", level: 4, parent: "13.7.1",
-  apqc: { pcf_id: 21586, name: "Maintain enterprise measurement models", definition: "Reviewing, evaluating, and updating enterprise measurement models. Align measurement models to current and future goals and performance targets and make adjustments to support visibility and reporting needs across the organization." },
+  id: "13.7.1.2", level: 4, parent: E13_7_1,
+  pcf_id: 21586,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.93, ["stable"]), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),

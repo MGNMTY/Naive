@@ -1,0 +1,15 @@
+{
+  "id": "bm-3-enforcement",
+  "product": "daedalus",
+  "phase": 0,
+  "title": "Build method 3: the decision-enforcer gate, the standards catalog check and the stack register",
+  "after": [
+    "bm-2-five-step-and-decisions"
+  ],
+  "builds": [
+    "decision-enforcers",
+    "standards-catalog",
+    "stack-register"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+}
