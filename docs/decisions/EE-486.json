@@ -1,0 +1,27 @@
+{
+  "id": "EE-486",
+  "date": "2026-12-21",
+  "decision": "A record type states what it needs from storage, a store states what it provides, and code says whether a box can hold the type. (1) Six needs, a fixed list: volume (few, many, stream), the record types it must change together with in one act, numbering (none, unique, gapless), lookup (by id, scan, indexed), large content, and erasable. Volume, together and numbering are declared in the record type's module, with defaults by data category; lookup, large content and erasable are computed from the type's readers and schema. (2) A store is a module that states what it provides against the same six and whether it takes writes: the business folder at rest, the file store the code has today, and the hosted box. (3) One pure function answers fits, or names the unmet needs; nothing stores the answer. (4) A record type that does not fit a box's store locks the route to it and any element whose stored output it is, and the lock names the need. (5) A box does not move its pin to a release where a type it holds records of stops fitting. (6) The count of records per type is compared with the declared volume, and a type past its class is a finding. The design is the page docs/master/B7-ownership-and-master-records/storage-needs.md; nothing is built.",
+  "why": "Torian, 2026-12-21, fold thread: \"based on their data types, I don't know if we're declaring how their data is actually being stored. For instance, there are some things within the venture which may need something like an SQL or some sort of Postgres database\" and \"The graph needs to be stateful, so if we don't have a database set up, then we need to be able to know that we actually can't represent that sort of transactional data\" (cmsg_01TRojivaFzywKqAKrsycdv896TMfWKCuFxm6nuhXrHjct); then, on the recommendation that a record type declare storage needs from a fixed list, each store declare what it provides, and code compute what a box can represent with the route locked and the reason given: \"Let's go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK). A full read of main the same day found the data category and paths on every record type, the placement by category in the ownership view, the hosted box as one Durable Object with its own SQLite and a 10 GB limit in the hosted platform view, and no statement of need and no comparison anywhere. Model StorageNeed shows a box holding records its store cannot hold when the write check, the pin move check or the immutability of a release is left out.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record type that must change together with another, written to a store that writes one file at a time; a box moved to a release that raises a held type's need past its store; a route shown open for a type the store cannot hold. The checks for conditions SN-1 to SN-9 on the page replace this judgment as each is built.",
+    "owner": "F-master"
+  },
+  "related": [
+    "EE-184",
+    "EE-344",
+    "EE-390",
+    "EE-386",
+    "EE-391"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/storage-needs.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
