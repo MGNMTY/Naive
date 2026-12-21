@@ -27,7 +27,7 @@
     "acceptance": [
       "packages/naive/src/engine/program/facts-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "71fd573363b5c80188cff32a5311c430ac7bb96b",
     "frozen": [
       "packages/naive/src/engine/program/facts-test.ts"
     ],
