@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B1-levels-0-to-6/README.md",
-  "anchor": "7cefbea46522f9a5",
-  "owner": "F-master",
-  "text": "1. **Schema migrations (R5, not built):** a run is already pinned to its program version (`pinCheck` in [program run](../../../packages/naive/src/engine/program/run.ts)); add record schema versions, breaking-change CI check, migration acts and door write-migration for pinned runs, plus code-hash derived cache keys."
-}
