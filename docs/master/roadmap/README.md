@@ -4,9 +4,10 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 ## Naive, the venture in a box
 
-### 0. Clear the ground: done
+### 0. Clear the ground: built
 
 - `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (done)
+- `ecosystem-phase-rename`: Rename the fifth phase to Ecosystem (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (done)
 
 ### 1. The metamodel in code: waiting
@@ -139,6 +140,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - owed read EE-418: the master roadmap design, agreed at 2026-12-18 02:10Z as a starting point without reading it
 - owed read EE-419: the six core views, accepted on Claude's recommendation (2026-12-18 02:34Z)
 - owed read EE-420: the core reaching bundled extensions through its Bundled port, taken on recommendation (2026-12-18 02:34Z)
+- `ecosystem-phase-rename` waits on Torian to accept the phase id reads ecosystem everywhere, a business already in the phase is migrated, and the old phase word has no lint exception left
 - `five-step-dogfood` waits on Torian to accept the five-step verdicts for Dogfood, one keep, move or delete line per artifact
 - `five-step-mentura` waits on Torian to accept the five-step verdicts for Mentura, one keep, move or delete line per artifact
 - `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact
