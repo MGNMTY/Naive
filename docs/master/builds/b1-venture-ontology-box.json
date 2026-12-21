@@ -4,7 +4,9 @@
     "B1"
   ],
   "five_step": "2026-12-15b",
-  "decisions": [],
+  "decisions": [
+    "EE-480"
+  ],
   "spec": {
     "version": 1,
     "kinds": [],
