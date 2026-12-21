@@ -13,8 +13,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARRO
 export const e7_7_8: Element = {
   id: "7.7.8", level: 3, parent: E7_7,
   pcf_id: 21447,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.58), content: proposed("implement", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -33,8 +31,6 @@ export const e7_7_8: Element = {
 export const e7_7_8_1: Element = {
   id: "7.7.8.1", level: 4, parent: E7_7_8,
   pcf_id: 21448,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("transform", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -53,8 +49,6 @@ export const e7_7_8_1: Element = {
 export const e7_7_8_2: Element = {
   id: "7.7.8.2", level: 4, parent: E7_7_8,
   pcf_id: 21449,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.7, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -73,8 +67,6 @@ export const e7_7_8_2: Element = {
 export const e7_7_8_3: Element = {
   id: "7.7.8.3", level: 4, parent: E7_7_8,
   pcf_id: 21450,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.54), content: proposed("communicate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

@@ -9,8 +9,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS } from "../../metamodel/source
 export const e3_3_2: Element = {
   id: "3.3.2", level: 3, parent: E3_3,
   pcf_id: 10149,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("establish", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -29,8 +27,6 @@ export const e3_3_2: Element = {
 export const e3_3_2_1: Element = {
   id: "3.3.2.1", level: 4, parent: E3_3_2,
   pcf_id: 10155,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.58), content: proposed("confirm", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -49,8 +45,6 @@ export const e3_3_2_1: Element = {
 export const e3_3_2_2: Element = {
   id: "3.3.2.2", level: 4, parent: E3_3_2,
   pcf_id: 10156,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -69,8 +63,6 @@ export const e3_3_2_2: Element = {
 export const e3_3_2_3: Element = {
   id: "3.3.2.3", level: 4, parent: E3_3_2,
   pcf_id: 10157,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.56), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -89,8 +81,6 @@ export const e3_3_2_3: Element = {
 export const e3_3_2_4: Element = {
   id: "3.3.2.4", level: 4, parent: E3_3_2,
   pcf_id: 17683,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.52), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

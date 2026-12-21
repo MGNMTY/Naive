@@ -11,8 +11,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../..
 export const e8_4_4: Element = {
   id: "8.4.4", level: 3, parent: E8_4,
   pcf_id: 20779,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("informate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -31,8 +29,6 @@ export const e8_4_4: Element = {
 export const e8_4_4_1: Element = {
   id: "8.4.4.1", level: 4, parent: E8_4_4,
   pcf_id: 20780,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("monitor", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -51,8 +47,6 @@ export const e8_4_4_1: Element = {
 export const e8_4_4_2: Element = {
   id: "8.4.4.2", level: 4, parent: E8_4_4,
   pcf_id: 20781,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -71,8 +65,6 @@ export const e8_4_4_2: Element = {
 export const e8_4_4_3: Element = {
   id: "8.4.4.3", level: 4, parent: E8_4_4,
   pcf_id: 20782,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("audit", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -91,8 +83,6 @@ export const e8_4_4_3: Element = {
 export const e8_4_4_4: Element = {
   id: "8.4.4.4", level: 4, parent: E8_4_4,
   pcf_id: 20783,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.72, ["stable"]), content: proposed("implement", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

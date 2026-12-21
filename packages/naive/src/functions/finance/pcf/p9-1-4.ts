@@ -10,8 +10,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARRO
 export const e9_1_4: Element = {
   id: "9.1.4", level: 3, parent: E9_1,
   pcf_id: 10740,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -30,8 +28,6 @@ export const e9_1_4: Element = {
 export const e9_1_4_1: Element = {
   id: "9.1.4.1", level: 4, parent: E9_1_4,
   pcf_id: 10778,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.48), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -50,8 +46,6 @@ export const e9_1_4_1: Element = {
 export const e9_1_4_2: Element = {
   id: "9.1.4.2", level: 4, parent: E9_1_4,
   pcf_id: 10779,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.38), content: proposed("cost", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -70,8 +64,6 @@ export const e9_1_4_2: Element = {
 export const e9_1_4_3: Element = {
   id: "9.1.4.3", level: 4, parent: E9_1_4,
   pcf_id: 10780,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -90,8 +82,6 @@ export const e9_1_4_3: Element = {
 export const e9_1_4_4: Element = {
   id: "9.1.4.4", level: 4, parent: E9_1_4,
   pcf_id: 10781,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.53), content: proposed("deploy", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

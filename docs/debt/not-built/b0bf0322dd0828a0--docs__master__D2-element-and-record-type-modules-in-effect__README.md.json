@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
-  "anchor": "b0bf0322dd0828a0",
-  "owner": "F-master",
-  "text": "- The `trigger` slot is one of the three typed triggers of [B15](../B15-programs/README.md) 8.3: a request, a schedule (a `Cron` value) or a record state (record type and named state). The check that refuses cycles among record-state triggers builds an Effect `Graph` and fails when `Graph.isAcyclic` is false ([D1](../D1-the-levels-in-effect/README.md), Bounds); it runs over the programs' triggers in `check-programs`, where a record state names its type by handle. The element's typed `trigger` slot is not built."
-}

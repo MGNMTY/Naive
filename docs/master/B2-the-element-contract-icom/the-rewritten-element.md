@@ -6,7 +6,7 @@ This page states the shape every element is rewritten to. Naive keeps its own ve
 
 Agreed by Torian on 2026-12-21, in messages cmsg_01TRojivaFzywKqAKrsycdv8Gc7d4i6UKjigSnUNiqeppU (our own version, the parsed form), cmsg_01TRojivaFzywKqAKrsycdv8SGFobmN1KcevLngbjbp824 (the prose sits in the module, later narrowed: see below), cmsg_01TRojivaFzywKqAKrsycdv8SA9WoZQBeTcnDMwwA82bcr (APQC's words are a note, not a field) and cmsg_01TRojivaFzywKqAKrsycdv8QoGCBwTrWtSVajmkYftqLt (every element is written this way). On the same day he agreed that we write only the slots: the name and the definition are not stored in the element, and code prints them with no model (message cmsg_01TRojivaFzywKqAKrsycdv8Ttz4qHNYD6qgr753HtBbVN). Decision EE-483 records it.
 
-State: design. The element type on main does not hold this shape yet. The builds are listed under Open builds.
+State: partly built. Build printed-definition holds the element with no name or definition field, prints both from the slots into the comment and [the file of definitions](../../../packages/naive/src/functions/metamodel/our-definitions.ts), checks EL-3, EL-4, EL-5, EL-7 and EL-8, keys [the governance template](../../../packages/naive/src/functions/metamodel/head-nouns.ts) to the proposed ontology noun governance, and rewrites 5.1.1 as section 6 shows. The list of elements not yet rewritten that only shrinks is not built, and governance is the only template. The other builds are listed under Open builds.
 
 ## 1. The shape
 
@@ -234,12 +234,12 @@ sequenceDiagram
 |---|---|---|---|
 | EL-1 | If a module declares an element, then it keeps APQC's id as data and no other field of APQC's. | code predicate | `none: not built` |
 | EL-2 | If an element has a pcf_id, then the comment above it equals the APQC source file's name and definition for that id. | code predicate | `none: not built` |
-| EL-3 | If an element is rewritten, then its verb and its object hold no hole. | code predicate | `none: not built` |
-| EL-4 | If an object names a head noun, then the noun catalog holds that noun with a template. | code predicate | `none: not built` |
-| EL-5 | If a template names a part, then the object fills it or says none with a reason. | code predicate | `none: not built` |
+| EL-3 | If an element is rewritten, then its verb and its object hold no hole. | code predicate | [rewritten.ts](../../../packages/naive/src/functions/metamodel/rewritten.ts), `rewriteProblems` |
+| EL-4 | If an object names a head noun, then the noun catalog holds that noun with a template. | code predicate | the import of a template from [head-nouns.ts](../../../packages/naive/src/functions/metamodel/head-nouns.ts), and `headNounProblems` against the ontology |
+| EL-5 | If a template names a part, then the object fills it or says none with a reason. | code predicate | [rewritten.ts](../../../packages/naive/src/functions/metamodel/rewritten.ts), `rewriteProblems` |
 | EL-6 | If a part names a record type, a decision, a computation or a request, then it exists. | code predicate | `none: not built` |
-| EL-7 | If an element is rewritten, then the comment above it holds exactly the name and the definition its slots print. | code predicate | `none: not built` |
-| EL-8 | If an element is rewritten, then the file of definitions holds exactly the name and the definition its slots print, and holds no other element. | code predicate | `none: not built` |
+| EL-7 | If an element is rewritten, then the comment above it holds exactly the name and the definition its slots print. | code predicate | [prose.ts](../../../packages/naive/src/functions/metamodel/prose.ts), `oursProblems` |
+| EL-8 | If an element is rewritten, then the file of definitions holds exactly the name and the definition its slots print, and holds no other element. | code predicate | [prose.ts](../../../packages/naive/src/functions/metamodel/prose.ts), `oursProblems` |
 | EL-9 | If a value is ours and not APQC's or a rule's, then it is a suggestion until a person confirms it. | person's act | [the element type](../../../packages/naive/src/functions/metamodel/element.ts), `Proposed` and `Verified` |
 
 An element is properly rewritten when EL-1 to EL-8 hold. It is proved when EL-9 leaves no suggestion standing.

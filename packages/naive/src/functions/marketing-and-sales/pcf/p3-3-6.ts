@@ -16,8 +16,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARRO
 export const e3_3_6: Element = {
   id: "3.3.6", level: 3, parent: E3_3,
   pcf_id: 16613,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.55), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -36,8 +34,6 @@ export const e3_3_6: Element = {
 export const e3_3_6_1: Element = {
   id: "3.3.6.1", level: 4, parent: E3_3_6,
   pcf_id: 16627,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.55), content: proposed("monitor", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -56,8 +52,6 @@ export const e3_3_6_1: Element = {
 export const e3_3_6_2: Element = {
   id: "3.3.6.2", level: 4, parent: E3_3_6,
   pcf_id: 16614,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.53), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -76,8 +70,6 @@ export const e3_3_6_2: Element = {
 export const e3_3_6_3: Element = {
   id: "3.3.6.3", level: 4, parent: E3_3_6,
   pcf_id: 16615,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -96,8 +88,6 @@ export const e3_3_6_3: Element = {
 export const e3_3_6_4: Element = {
   id: "3.3.6.4", level: 4, parent: E3_3_6,
   pcf_id: 16616,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -116,8 +106,6 @@ export const e3_3_6_4: Element = {
 export const e3_3_6_5: Element = {
   id: "3.3.6.5", level: 4, parent: E3_3_6,
   pcf_id: 16617,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.86, ["stable"]), content: proposed("monitor", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

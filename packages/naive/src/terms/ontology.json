@@ -2261,6 +2261,19 @@
       "broader": [
         "information artifact"
       ]
+    },
+    {
+      "noun": "governance",
+      "level": "governance",
+      "meaning": "The system by which decisions about a subject are directed, overseen and held to account: which decisions exist, who holds each, the rules each is held to, how it is seen whether the rules are kept, what follows when one is broken, and how the governance itself changes. The head noun of an element's object such as 5.1.1's, whose template is packages/naive/src/functions/metamodel/head-nouns.ts (EE-483)",
+      "standard": "established",
+      "usage": "governance of organizations, ISO 37000:2021 (not in the standards catalog yet)",
+      "status": "proposed",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
     }
   ]
 }

@@ -3,6 +3,10 @@
 // the metamodel, the output-type rules and the level 1 contract rules (a person verifies level 1; each process group's ICOM,
 // computed from its processes, fits inside it) hold over the tree, and per function neither the holes nor the slots not yet
 // verified (holes plus proposals) grow past packages/naive/src/functions/metamodel/holes.json, a baseline that only shrinks.
+// For a rewritten element (EE-483) it holds the conditions of the rewritten element page: its verb and object hold no
+// hole and its object fills its head noun's template (EL-3, EL-5), every head noun template is keyed to a noun of
+// packages/naive/src/terms/ontology.json (EL-4), and our name and definition, printed from the slots, are exactly the
+// comment above it and its entry in packages/naive/src/functions/metamodel/our-definitions.ts (EL-7, EL-8).
 //
 //   node packages/naive/src/checks/check-pcf-elements.ts         check
 //   node packages/naive/src/checks/check-pcf-elements.ts --fix   lower the baseline to today's counts, never raise it
@@ -16,6 +20,9 @@ import { runMain } from "../core/effect/run.ts";
 import { computedOutputProblems, Element, holes, proposals, treeProblems, verifiedSlots, wrongGrades } from "../functions/metamodel/element.ts";
 import { apqcComment, nameOf } from "../functions/metamodel/apqc-comment.ts";
 import { stateCounts } from "../functions/metamodel/element-nodes.ts";
+import { HEAD_NOUNS, headNounProblems, type AnyHeadNoun, type OntologyEntry } from "../functions/metamodel/head-nouns.ts";
+import { OURS, OURS_FILE, oursProblems, valueOf, type ModuleText } from "../functions/metamodel/prose.ts";
+import { rewriteProblems } from "../functions/metamodel/rewritten.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/functions/metamodel/holes.json";
@@ -44,7 +51,8 @@ export const unverifiedCounts = (elements: readonly Element[]): Record<string, n
  * source does not give. Pure: sources are the element modules' texts.
  */
 export const commentProblems = (sources: readonly string[], pcf: readonly PcfEl[], defs: Record<string, string>): string[] => {
-  const all = sources.join("\n");
+  // Our two printed lines sit between APQC's and the export; oursProblems holds them, so they are set aside here.
+  const all = sources.join("\n").split("\n").filter((l) => !l.startsWith(OURS)).join("\n");
   const problems: string[] = [];
   const wanted = new Set<string>();
   for (const p of pcf) {
@@ -90,6 +98,15 @@ export const elementProblems = (elements: readonly unknown[], pcf: readonly PcfE
   return problems;
 };
 
+/**
+ * The rewritten elements (EE-483): each one's verb, object and template parts (EL-3, EL-5), and every head noun
+ * template, the catalog's and every one an element uses, keyed to a live noun of the ontology (EL-4). Pure.
+ */
+export const rewrittenProblems = (elements: readonly Element[], ontology: readonly OntologyEntry[]): string[] => {
+  const used = elements.flatMap((e): AnyHeadNoun[] => { const o = valueOf(e.object); return o === undefined ? [] : [o.head]; });
+  return [...elements.flatMap(rewriteProblems), ...headNounProblems([...new Set([...HEAD_NOUNS, ...used])], ontology)];
+};
+
 const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   const read = <T>(p: string) => fs.readText(join(ROOT, p)).pipe(
@@ -110,12 +127,18 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
     yield* fs.writeText(join(ROOT, BASELINE), `${JSON.stringify(next, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
   }
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
-  const sources: string[] = [];
+  const modules: ModuleText[] = [];
   for (const fn of yield* io(fs.list(join(ROOT, "packages/naive/src/functions")))) {
-    const dir = join(ROOT, "packages/naive/src/functions", fn, "pcf");
-    for (const f of yield* io(fs.list(dir))) if (/^p[0-9-]+\.ts$/.test(f)) sources.push(yield* io(fs.readText(join(dir, f))));
+    const dir = `packages/naive/src/functions/${fn}/pcf`;
+    for (const f of yield* io(fs.list(join(ROOT, dir)))) if (/^p[0-9-]+\.ts$/.test(f)) modules.push({ path: `${dir}/${f}`, text: yield* io(fs.readText(join(ROOT, dir, f))) });
   }
-  const problems = [...elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline), ...commentProblems(sources, pcf, defs), ...pcfElements.flatMap((e) => computedOutputProblems(e))];
+  const sources = modules.map((m) => m.text);
+  const ontology = (yield* read<{ nouns: OntologyEntry[] }>("packages/naive/src/terms/ontology.json")).nouns;
+  const definitions = yield* io(fs.readText(join(ROOT, OURS_FILE)));
+  const problems = [
+    ...elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline), ...commentProblems(sources, pcf, defs), ...pcfElements.flatMap((e) => computedOutputProblems(e)),
+    ...rewrittenProblems(pcfElements, ontology), ...oursProblems(modules, definitions, pcfElements),
+  ];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} element problems` });
@@ -126,7 +149,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const c = stateCounts(pcfElements);
   const line = (r: Record<string, number>) => Object.entries(r).map(([s, n]) => `${n} ${s}`).join(", ");
   yield* out(`nodes ${pcfElements.length} element nodes (${line(c.elements)}); ${Object.values(c.slots).reduce((a, b) => a + b, 0)} element-slot nodes (${line(c.slots)})`);
-  yield* out(`pass  ${pcfElements.length} elements: one per element of pcf.json and the business, APQC's words verbatim, the output-type and level 1 contract rules hold over declared and verified values, every proposal's grades rerun and hold; ${v} verified, ${u - h} proposed, ${h} holes, none past the baseline`);
+  yield* out(`pass  ${pcfElements.length} elements: one per element of pcf.json and the business, APQC's words verbatim, the output-type and level 1 contract rules hold over declared and verified values, every proposal's grades rerun and hold, ${pcfElements.filter((e) => valueOf(e.object) !== undefined).length} rewritten with our name and definition printed from their slots; ${v} verified, ${u - h} proposed, ${h} holes, none past the baseline`);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

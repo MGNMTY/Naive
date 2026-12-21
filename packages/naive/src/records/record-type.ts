@@ -3,6 +3,7 @@
 // name a record type by import and a wrong name is a compile error, never a string a check has to look up.
 import type { Schema } from "effect";
 import { recordView } from "./record-validator.ts";
+import type { DeclaredNeeds } from "./storage-needs.ts";
 
 /**
  * Who is authoritative for a record type's facts (EE-390). of-record: the box, because the business makes these facts
@@ -21,6 +22,8 @@ export interface RecordType<Id extends string, T> {
   /** Where its records are kept in a business's folder, as the data model's path patterns; empty when it has none. */
   readonly paths: readonly string[];
   readonly schema: string;
+  /** What it needs from storage, when it needs more than its data category's defaults (storage-needs.ts, EE-486). */
+  readonly needs?: DeclaredNeeds;
   /** Of record or mirrored (EE-390), or null while the data model does not declare it yet. */
   readonly sourceRole: SourceRole | null;
   /** The Effect Schema for one record of this type: decoding checks the value against the JSON Schema. */
@@ -40,7 +43,7 @@ export const recordType = <T>() => <const Id extends string>(spec: RecordTypeSpe
  */
 export interface Owed<Id extends string> {
   readonly id: Id;
-  readonly owed: "record-type" | "document-kind" | "computation" | "role" | "control" | "trigger";
+  readonly owed: "record-type" | "document-kind" | "computation" | "role" | "control" | "trigger" | "decision" | "request";
   readonly why: string;
   /** The words of a source text the name stands for, when the name was read from one. */
   readonly words?: string;
