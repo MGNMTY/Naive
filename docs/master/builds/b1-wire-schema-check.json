@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/records/schema-catalog-check-test.ts"
     ],
-    "skeleton": "3c3fdaf3c6209e8b34b1eab0e3031dc889d75676",
+    "skeleton": "65d8ed534ee20727d79890b7427f693268b8b7c4",
     "frozen": [
       "packages/naive/src/records/schema-catalog-check-test.ts"
     ],
