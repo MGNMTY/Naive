@@ -9,8 +9,6 @@ import { NAME_PARSE, VERB_CLASS } from "../../metamodel/sources.ts";
 export const e7_2: Element = {
   id: "7.2", level: 2, parent: E7,
   pcf_id: 10410,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("recruit", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

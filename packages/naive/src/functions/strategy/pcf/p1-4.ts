@@ -9,8 +9,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS } from "../../metamodel/source
 export const e1_4: Element = {
   id: "1.4", level: 2, parent: E1,
   pcf_id: 20944,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.94, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

@@ -9,8 +9,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../
 export const e10_2_1: Element = {
   id: "10.2.1", level: 3, parent: E10_2,
   pcf_id: 19209,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -29,8 +27,6 @@ export const e10_2_1: Element = {
 export const e10_2_1_1: Element = {
   id: "10.2.1.1", level: 4, parent: E10_2_1,
   pcf_id: 19210,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.9, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -49,8 +45,6 @@ export const e10_2_1_1: Element = {
 export const e10_2_1_2: Element = {
   id: "10.2.1.2", level: 4, parent: E10_2_1,
   pcf_id: 19211,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("monitor", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -69,8 +63,6 @@ export const e10_2_1_2: Element = {
 export const e10_2_1_3: Element = {
   id: "10.2.1.3", level: 4, parent: E10_2_1,
   pcf_id: 19212,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.54), content: proposed("secure", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

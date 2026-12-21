@@ -18,7 +18,7 @@ The commands that bring outside reference data into the business model and write
 | [`import-scinet.ts`](./import-scinet.ts) | SciNet's task statements into `functions/activities.json` as activities (EE-167) |
 | [`import-spdx.ts`](./import-spdx.ts) | One SPDX License List release's identifiers into `functions/spdx-licenses.json` (EE-264) |
 | [`pcf-roles.ts`](./pcf-roles.ts) | `functions/pcf-roles.json` from the `pcf` field of every role, so roles and PCF elements link both ways (EE-232) |
-| [`generate-pcf-elements.ts`](./generate-pcf-elements.ts) | One element module per process group and process under each function's `pcf/` (EE-336, EE-337), with APQC's name and definition as two comment lines above each element (EE-483); each function's `pcf/handles.ts`, one handle per element; and `functions/metamodel/apqc-names.ts`, APQC's name by element id |
+| [`generate-pcf-elements.ts`](./generate-pcf-elements.ts) | One element module per process group and process under each function's `pcf/` (EE-336, EE-337), with APQC's name and definition as two comment lines above each element (EE-483); each function's `pcf/handles.ts`, one handle per element; `functions/metamodel/apqc-names.ts`, APQC's name by element id; and, printed from the slots with no model, our name and definition as two comment lines above each rewritten element and `functions/metamodel/our-definitions.ts`, every rewritten element's name and definition by id (EE-483) |
 | [`generate-programs.ts`](./generate-programs.ts) | One program module per level 3 process, the indexes, `programs-graph.json` and `programs-facts.json` (EE-340) |
 | [`record-catalog.ts`](./record-catalog.ts) | Every file a catalog record type needs: schema, generator, data-model entry, route, priors and package entry |
 | [`record-kinds.ts`](./record-kinds.ts) | `engine/kinds/blocks.ts` and `checks/graph-coverage.json` from the record schemas' `transitions` blocks (EE-300, EE-305) |
@@ -34,7 +34,7 @@ The generated files themselves are source once written: an element module, a pro
 Each command's own header says what it reads and what it writes. A generator takes `--check`, which writes nothing and exits 1 when a committed file differs from a fresh run, and most importers take `--root <dir>` so a test can work on a copy of the repository.
 
 - `node packages/naive/importers/generate-programs.ts --check`: every level 3 process has its module and the indexes are as the generator writes them.
-- `node packages/naive/importers/generate-pcf-elements.ts --check`: every group and process module exists and the indexes match.
+- `node packages/naive/importers/generate-pcf-elements.ts --check`: every group and process module exists, the indexes match, and our printed names and definitions are what the slots print.
 - `node packages/naive/importers/pcf-roles.ts --check`: `functions/pcf-roles.json` is what the role library generates.
 - `node packages/naive/importers/record-kinds.ts --check`: the committed blocks and coverage keys match a fresh run.
 - `node packages/naive/importers/record-catalog.ts --check`: no generated catalog file is stale.

@@ -17,8 +17,6 @@ import { NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../m
 export const e13_8_1: Element = {
   id: "13.8.1", level: 3, parent: E13_8,
   pcf_id: 21459,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

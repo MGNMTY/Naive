@@ -11,3 +11,5 @@ export const VERB_CLASS = "verb class of the content verb, main output only, unc
 export const DEFINITION_CUE = "APQC definition phrase by cue, role by jev-1.14.0";
 /** Jev answered, for every pair of level 3 processes, what this one sends the other; kept at p >= 0.95, the top 15. Candidates, not declared arrows. */
 export const PAIRWISE_ARROWS = "jev-1.14.0 pairwise process arrows, p >= 0.95, top 15";
+/** A value the function view's contract page drafted for a rewritten element (EE-483), marked "drafted, person confirms" there: a suggestion until a person reads it. */
+export const VIEW_DRAFT = "drafted on the function view's contract page, person confirms";

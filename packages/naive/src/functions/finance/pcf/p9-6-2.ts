@@ -13,8 +13,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../..
 export const e9_6_2: Element = {
   id: "9.6.2", level: 3, parent: E9_6,
   pcf_id: 10757,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.55), content: proposed("reimburse", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -33,8 +31,6 @@ export const e9_6_2: Element = {
 export const e9_6_2_1: Element = {
   id: "9.6.2.1", level: 4, parent: E9_6_2,
   pcf_id: 10880,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("establish", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -53,8 +49,6 @@ export const e9_6_2_1: Element = {
 export const e9_6_2_2: Element = {
   id: "9.6.2.2", level: 4, parent: E9_6_2,
   pcf_id: 10881,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.46), content: proposed("capture", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -73,8 +67,6 @@ export const e9_6_2_2: Element = {
 export const e9_6_2_3: Element = {
   id: "9.6.2.3", level: 4, parent: E9_6_2,
   pcf_id: 10882,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("approve", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -93,8 +85,6 @@ export const e9_6_2_3: Element = {
 export const e9_6_2_4: Element = {
   id: "9.6.2.4", level: 4, parent: E9_6_2,
   pcf_id: 10883,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.39), content: proposed("reimburse", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -113,8 +103,6 @@ export const e9_6_2_4: Element = {
 export const e9_6_2_5: Element = {
   id: "9.6.2.5", level: 4, parent: E9_6_2,
   pcf_id: 10884,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.85, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
