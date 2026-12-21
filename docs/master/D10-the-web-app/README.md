@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Specific to the browser/Next.js web environment ([Next.js App Router](ref:nextjs-app-router) with shadcn, browser WebAuthn, AG-UI) and the Effect platform (effect@4.2.1: `reactivity` `Atom`, `AgUiServer`, `HttpApi`, `Sse`, `crypto`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Verification method | analysis (live view TLA+ model) |
-| Evidence | [LiveView.tla](models/webapp/LiveView.tla) (`cursor.cfg` holds, 60 distinct states; `head.cfg` breaks `NoGap`) |
+| Evidence | models/webapp ([LiveView.tla](models/webapp/LiveView.tla), cursor.cfg passes, head.cfg fails) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | new 2026-12-15 (A0 found the web app as a whole unserved); D6 part 6 (object-first, decided 12-14 04:32Z to 04:35Z); D5 (Next.js and shadcn with Atom, 03:30Z) |
@@ -29,7 +29,7 @@ Up: [the master design](../README.md)
 
 ### What is decided
 
-- A new app inside the Naive monorepo (12-14 04:32Z), [Next.js App Router](ref:nextjs-app-router) and shadcn, Effect `Atom` for state underneath, not Effect UI (03:30Z).
+- A new app inside the Naive monorepo (12-14 04:32Z), Next.js and shadcn, Effect `Atom` for state underneath, not Effect UI (03:30Z).
 - Object-first, not a prompt box (12-14 04:35Z): each node is an object on screen with its state; its buttons are the events its kind's table allows from the current state, shown only to whoever may fire them; AI is attached to the object it works on; refinement is a direct edit, which is a write through the door.
 - It talks to the box only through the same door as every harness: the HTTP API (its contract is `HttpApi`, 03:30Z) and AG-UI runs served by `AgUiServer` ([D3](../D3-models-and-ai/README.md), [D6](../D6-our-harness/README.md)).
 - When stage 1 releases is Torian's judgment (12-14 04:35Z); the release stages are [D6 part 3](../D6-our-harness/README.md#3-release-stages).
@@ -58,20 +58,20 @@ The premise is a proposed bet: `bets/object-oriented-ux.json`, kind forecast, ri
 | Structure | Kind-driven object UI: routes, object detail views, and action button sets derive from node kind contracts rather than hand-written screens per kind; client state lives in Effect `Atom` containers updated by snapshot loads and ordered SSE events. |
 | Derivation | Visible buttons derive on the server from `(kind, currentState, personRoles)`; rendered documents derive from [B9](../B9-documents-and-snapshots/README.md) records; client object projections derive from `snapshot(s) + SSE events (s+1..cursor)`. |
 | Effects | HTTP requests through `HttpApi` to the Business entity door ([D4](../D4-durability-cluster-and-workers/README.md)); one bounded SSE stream per page (capped per person, falling back to snapshot polling); browser WebCrypto / WebAuthn signing; AG-UI runs under run/session budgets ([D1](../D1-the-levels-in-effect/README.md), [D6](../D6-our-harness/README.md)). |
-| Observation | Browser spans proxy through our server via `OtlpProxy` ([D9](../D9-observability/README.md)); every accepted act and refusal is recorded on the timeline and reflected immediately to all open pages via SSE. |
+| Observation | Browser spans proxy through our server via `OtlpProxy` ([D9](../D9-observability/README.md)); every accepted act is appended to the timeline and every open page showing the object updates from its SSE event. |
 
 ## 4. White box
 
 | Aspect | Realization and bindings |
 |---|---|
-| Purpose | Realized as a new [Next.js App Router](ref:nextjs-app-router) + shadcn workspace app inside the Naive monorepo using `node_modules/effect/dist/reactivity/Atom.d.ts` and talking exclusively to the box door over `HttpApi`, `Sse`, and `AgUiServer` ([D5](../D5-other-effect-modules/README.md), [D6](../D6-our-harness/README.md)). |
-| Function | Client reactive state binds to `node_modules/effect/dist/reactivity/Atom.d.ts` and `node_modules/effect/dist/reactivity/AtomHttpApi.d.ts`; rendered documents bind to `B9:document` and `B9:publication`; decision queue binds to `B6:decision`. |
-| Authority | Browser session keys and ES256 WebAuthn level 3 verification bind to `B12:signing-key`, `B12:permission`, `packages/naive/src/engine/kinds/signing-key.ts`, `node_modules/effect/dist/crypto/Signature.d.ts`, `node_modules/effect/dist/crypto/Digest.d.ts`, and `node_modules/effect/dist/crypto/WebCrypto.d.ts`. |
-| Behavior | Snapshot-plus-SSE cursor resume and stale-act refusal bind to [LiveView.tla](models/webapp/LiveView.tla) (`cursor.cfg` holds, `head.cfg` breaks) and `node_modules/effect/dist/crypto/SecureRandom.d.ts` (UUIDv7 `actId` as `Business` entity `PrimaryKey`, [D4](../D4-durability-cluster-and-workers/README.md)). |
+| Purpose | Realized as a new [Next.js App Router](ref:nextjs-app-router) + shadcn workspace app inside the Naive monorepo using `tools/repos/effect/packages/effect/src/reactivity/Atom.ts` and talking exclusively to the box door over `HttpApi`, `Sse`, and `AgUiServer` ([D5](../D5-other-effect-modules/README.md), [D6](../D6-our-harness/README.md)). |
+| Function | Client reactive state binds to `tools/repos/effect/packages/effect/src/reactivity/Atom.ts` and `tools/repos/effect/packages/effect/src/reactivity/AtomHttpApi.ts`; rendered documents bind to `B9:document` and `B9:publication`; decision queue binds to `B6:decision`. |
+| Authority | Browser session keys and ES256 WebAuthn level 3 verification bind to `B12:signing-key`, `B12:permission`, `packages/naive/src/engine/kinds/signing-key.ts`, `tools/repos/effect/packages/effect/src/crypto/Signature.ts`, `tools/repos/effect/packages/effect/src/crypto/Digest.ts`, and `tools/repos/effect/packages/effect/src/crypto/WebCrypto.ts`. |
+| Behavior | Snapshot-plus-SSE cursor resume and stale-act refusal bind to [LiveView.tla](models/webapp/LiveView.tla) (`cursor.cfg` holds, `head.cfg` breaks) and `tools/repos/effect/packages/effect/src/crypto/SecureRandom.ts` (UUIDv7 `actId` as `Business` entity `PrimaryKey`, [D4](../D4-durability-cluster-and-workers/README.md)). |
 | Structure | Generic route tree (`/`, `/[function]`, `/[function]/[group]`, `/o/[kind]/[id]`, `/decisions`, `/d/[document]`) binds to [Next.js App Router](ref:nextjs-app-router) and [WHATWG DOM](ref:whatwg-dom), driven by kind contracts rather than per-kind pages. |
-| Derivation | Server button projection reads each kind's transition table filtered by `B12:permission`; client state folds snapshots and SSE frames through `node_modules/effect/dist/reactivity/AtomRegistry.d.ts` and `node_modules/effect/dist/reactivity/Hydration.d.ts`. |
+| Derivation | Server button projection reads each kind's transition table filtered by `B12:permission`; client state folds snapshots and SSE frames through `tools/repos/effect/packages/effect/src/reactivity/AtomRegistry.ts` and `tools/repos/effect/packages/effect/src/reactivity/Hydration.ts`. |
 | Effects | Door calls bind to `HttpApi` and `Sse` ([D5](../D5-other-effect-modules/README.md)); object-scoped AI runs bind to `AgUiServer` ([D3](../D3-models-and-ai/README.md), [D6](../D6-our-harness/README.md)); SSE per-person cap falls back to snapshot polling. |
-| Observation | Client traces bind to `node_modules/effect/dist/observability/OtlpProxy.d.ts` ([D9](../D9-observability/README.md)); timeline seq ids on SSE frames let clients verify gap-free delivery. |
+| Observation | Client traces bind to `tools/repos/effect/packages/effect/src/observability/OtlpProxy.ts` ([D9](../D9-observability/README.md)); timeline seq ids on SSE frames let clients verify gap-free delivery. |
 
 ### Routes per object kind (confirmed by Torian 05:49Z)
 
@@ -88,7 +88,7 @@ Routes come from the node kinds, not from hand-written pages: a new kind gets an
 
 ### Buttons from statecharts
 
-For the object in view, the server returns its kind, its state, and the events the table allows from that state, filtered by the signed-in person's roles. The page renders one button per allowed event. An event a person may fire is a button for a person; an event only an agent or code fires is never a button. Because the list comes from the same table the door checks, a button cannot promise what the door would refuse, except when the state moved since the page loaded.
+For the object in view, the server returns its kind, its state, and the events the table allows from that state, filtered by the signed-in person's roles. The page renders one button per allowed event. An event a person may fire is a button for a person; an event only an agent or code fires is never a button. Because the list comes from the same table the door checks, a button cannot promise what the door would refuse, except when the state moved since the page loaded ([Live updates](#live-updates)).
 
 ### How a person's act is signed and sent
 
@@ -114,7 +114,7 @@ The page loads a snapshot of the objects in view at timeline `seq s`, then follo
 
 Rule: always resume from the last applied `seq`; if the server can no longer serve from there, it says so and the page reloads a snapshot.
 
-Bounds: one SSE stream per page, filtered to the objects in view, with a cap on streams per person; a page past the cap is told so and reloads by polling the snapshot. An AI action pressed on an object runs as a process run or a session under its budget ([D1](../D1-the-levels-in-effect/README.md) Bounds, [D6](../D6-our-harness/README.md) part 8). The `seq` on every act is the second guard: even a stale page cannot get a stale act admitted.
+Bounds: one SSE stream per page, filtered to the objects in view, with a cap on streams per person; a page past the cap is told so and reloads by polling the snapshot. An AI action pressed on an object runs as a process run or a session under its budget ([D1](../D1-the-levels-in-effect/README.md) Bounds, [D6](../D6-our-harness/README.md) part 8). The `seq` on every act ([How a person's act is signed and sent](#how-a-persons-act-is-signed-and-sent)) is the second guard: even a stale page cannot get a stale act admitted.
 
 ## 5. Relationships
 
@@ -126,7 +126,7 @@ Bounds: one SSE stream per page, filtered to the objects in view, with a cap on 
 
 ## 6. Runtime view: a founder approves a held draft
 
-Trigger: an agent drafted the values record for process group 1.2; the gate held it for a person. Where: the browser; the web app server and the box hosted on the Naive platform; no model is called.
+Trigger: an agent drafted the values record for process group 1.2; the gate held it for a person. Where: the browser; the web app server and the box hosted (Naive platform); no model is called.
 
 ```mermaid
 sequenceDiagram
@@ -156,18 +156,19 @@ sequenceDiagram
     D-->>P: refused: state moved, current state and allowed events
     P-->>F: shows the revised draft; asks to look again
   end
+  Note over P,D: not built: the web app, routes, signing in the browser, SSE follow
 ```
 
-End state: the values record is accepted on the timeline at `seq 42`, the decision leaves the queue, and every open page showing it updates from the SSE event. Failure path: the refusal branch; and a dropped connection resumes from `seq 41` or `42` by `Last-Event-ID`.
+End state: the values record is accepted on the timeline at `seq 42`, the decision leaves the queue, and every open page showing it updates from the SSE event. Failure path: the refusal branch; and a dropped connection resumes from seq 41 or 42 by `Last-Event-ID` ([Live updates](#live-updates)).
 
 ## 7. Models
 
-Verified [TLA+](ref:tla-plus) model in [LiveView.tla](models/webapp/LiveView.tla), re-verified with `node packages/daedalus/scripts/tla.ts`:
+### Model check (TLC 2.19)
 
-| Model | Config | Result | Property checked |
-|---|---|---|---|
-| [LiveView.tla](models/webapp/LiveView.tla) | `cursor.cfg` | holds (60 distinct states) | `NoGap`: `applied = 1..cursor`; resuming from `Last-Event-ID` never skips an event |
-| [LiveView.tla](models/webapp/LiveView.tla) | `head.cfg` | breaks | `NoGap` violated when reconnecting at server head: load (head 1, cursor 1), another actor writes seq 2, connection drops, reconnect jumps cursor to 2 without applying seq 2 |
+`models/webapp/LiveView.tla`. Invariant `NoGap`: the events the page has applied are exactly 1 to its cursor, so it never believes it is current while it skipped an event.
+
+- `cursor.cfg` (resume from the last applied seq): no error, 60 distinct states.
+- `head.cfg` (resume from the server's head at reconnect): `NoGap` violated. Bug path: load (head 1, cursor 1), another actor writes seq 2, the connection drops, the page reconnects and resumes at the head (2) without applying 2, so it shows the object as it was before seq 2 while believing it is current.
 
 ## 8. Quality
 
@@ -182,10 +183,10 @@ Verified [TLA+](ref:tla-plus) model in [LiveView.tla](models/webapp/LiveView.tla
 |---|---|---|---|
 | D10-C1 | Every person's act submitted from the web app carries a signed UUIDv7 `actId` used as the door's `PrimaryKey` so retried clicks return the stored reply rather than executing twice. | code predicate | none: pending implementation (see Open work) |
 | D10-C2 | Browser signing uses a non-extractable 12-hour session key approved by a passkey, with WebAuthn level 3 ES256 step-up verification for high-authority acts and 7-day founder-cancellable recovery (EE-338, EE-342). | code predicate | none: pending implementation (see Open work) |
-| D10-C3 | Both HTTP snapshots and SSE live updates are filtered server-side by the signed-in person's clearance so C4 and above-clearance fields never reach the browser (EE-342). | code predicate | none: pending implementation (see Open work) |
+| D10-C3 | Both HTTP snapshots and SSE live updates are filtered server-side by the signed-in person's clearance so the browser never receives a field the person may not see (R9, EE-342). | code predicate | none: pending implementation (see Open work) |
 | D10-C4 | Every SSE stream is bounded per page and per person so an open tab cannot exhaust server connections. | code predicate | none: pending implementation (see Open work) |
 | D10-C5 | Action buttons on object pages are generated from each kind's statechart and the door's currently allowed events for the caller's role; new kinds render at `/o/[kind]/[id]` without new screen code. | code predicate | none: pending implementation (see Open work) |
-| D10-C6 | Retiring a browser session or passkey follows the one retire act and prevents further acts from the revoked credential. | model invariant | [Retire.tla](../B15-programs/models/retire/Retire.tla) |
+| D10-C6 | A revoked session key or passkey fails verification at the door, so no act signed with it is admitted. | code predicate | none: pending implementation (see Open work) |
 
 ## 9. Standards
 
@@ -220,7 +221,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 6 | answered | the act id inside the signed act is the door's `PrimaryKey`, so a retried POST gets the original answer ([How a person's act is signed and sent](#how-a-persons-act-is-signed-and-sent) step 1) |
 | 7 | answered | a page that missed an event is caught by `NoGap` and the seq resume rule ([Live updates](#live-updates)) |
 | 8 | answered | one SSE stream per page with a cap per person; an AI action runs under its run's or session's budget ([Live updates](#live-updates)) |
-| 9 | answered | every snapshot and SSE event passes the door's read filter with the person's clearance, the same rule the buttons follow ([Live updates](#live-updates); [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
+| 9 | answered | every snapshot and SSE event passes the door's read filter with the person's clearance, the same rule as the buttons ([Live updates](#live-updates); [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | the second of two acts on one node names an old seq and is refused ([How a person's act is signed and sent](#how-a-persons-act-is-signed-and-sent), [Runtime view](#6-runtime-view-a-founder-approves-a-held-draft)) |
 | 11 | answered | a dropped connection resumes from the last applied seq; a revoked key fails verification ([How a person's act is signed and sent](#how-a-persons-act-is-signed-and-sent), [Live updates](#live-updates)) |
 | 12 | answered | acts are signed with a session key a passkey approved, step-up and identity acts with a fresh passkey under the full WebAuthn level 3 check; enrolment only by a signed act from an existing passkey ([How a person's act is signed and sent](#how-a-persons-act-is-signed-and-sent), [Keys in the browser](#keys-in-the-browser); [B12 section 8](../B12-authority-and-threat-model/README.md#55-keys-enrolment-verification-and-recovery), EE-342) |
@@ -233,6 +234,10 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 - **Read-filtered snapshots, SSE follow/resume, and AG-UI wiring** (owner: F-master): implement door read filtering, `Last-Event-ID` cursor resume matching `LiveView.tla`, per-person SSE stream caps with polling fallback, and `AgUiServer` object actions.
 - **Request AP2 (from B9, status: requested, owner: Torian):** answer whether every act sent from the web app carries input origin (`typed`, `pasted`, `uploaded`) per inserted text run (EE-400, EE-401).
 - **Proposed bet `bets/object-oriented-ux.json` (owner: Torian):** set line, date, and probability when registering the object-first vs prompt-first bet.
+
+### Not built
+
+The whole view: the app, routes, the button generator, signing in the browser, the SSE follow and resume, AG-UI wiring, the read filter on snapshots and streams.
 
 ## Requests filed against this view
 
