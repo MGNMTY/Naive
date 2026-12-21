@@ -1,6 +1,0 @@
-{
-  "subject": "identity/NoRootGuard.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}
