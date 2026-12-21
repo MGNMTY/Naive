@@ -31,6 +31,8 @@
     "daedalus-baseline-shards",
     "daedalus-pin-0-3-0",
     "daedalus-pin-0-3-0-legacy-alias",
+    "daedalus-pin-0-3-2",
+    "daedalus-pin-0-3-2-legacy-alias",
     "standards-view-shards",
     "kit-coverage-from-tree"
   ],
