@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-not-built-pages-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "8c7c783e07370824c3af55c174cd5e526e805ac2",
     "frozen": [
       "packages/daedalus/src/checks/check-not-built-pages-test.ts"
     ],
