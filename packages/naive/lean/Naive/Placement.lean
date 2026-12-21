@@ -1,11 +1,11 @@
 /-
-T8 Placement. A record type's owner is the lowest common ancestor of the
+T8 Placement (the theorems view). A record type's owner is the lowest common ancestor of the
 elements that write it. An element is named by its path from the root:
 [venture, function, process group, process, ...]. Ancestor = path prefix.
 No Mathlib: core Lean only.
 -/
 set_option linter.unusedSectionVars false
-namespace Placement
+namespace RecordPlacement
 
 variable {α : Type} [DecidableEq α]
 
@@ -157,4 +157,47 @@ theorem split {β : Type} [DecidableEq β] (ws : List (β × List α)) (fOf : β
   rw [he] at this
   exact this
 
-end Placement
+/-- Monotone: adding writers keeps the owner or moves it up, never sideways. -/
+theorem owner_monotone {ws ws' : List (List α)} {o o' : List α}
+    (h : owner ws = some o) (h' : owner ws' = some o')
+    (sub : ∀ w ∈ ws, w ∈ ws') : Pre o' o :=
+  owner_lowest h (fun w hw => owner_contains h' w (sub w hw))
+
+/-- The lift: an owner is never below the process group, the third element of
+    a path [venture, function, process group, ...]. -/
+def lifted (ws : List (List α)) : Option (List α) := (owner ws).map (List.take 3)
+
+theorem take_pre (n : Nat) (p : List α) : Pre (p.take n) p :=
+  ⟨p.drop n, List.take_append_drop n p⟩
+
+/-- The lifted owner still contains every writer. -/
+theorem lifted_contains {ws : List (List α)} {o : List α} (h : lifted ws = some o) :
+    ∀ w ∈ ws, Pre o w := by
+  unfold lifted at h
+  cases ho : owner ws with
+  | none => simp [ho] at h
+  | some o₀ =>
+    simp [ho] at h; subst h
+    intro w hw
+    exact pre_trans (take_pre 3 o₀) (owner_contains ho w hw)
+
+/-- The lifted owner is at the process group or above. -/
+theorem lifted_level {ws : List (List α)} {o : List α} (h : lifted ws = some o) :
+    o.length ≤ 3 := by
+  unfold lifted at h
+  cases ho : owner ws with
+  | none => simp [ho] at h
+  | some o₀ =>
+    simp [ho] at h; subst h
+    simp [List.length_take]; omega
+
+/-- The lift changes nothing when the owner is already at the process group or above. -/
+theorem lifted_same {ws : List (List α)} {o : List α} (h : owner ws = some o)
+    (hl : o.length ≤ 3) : lifted ws = some o := by
+  simp [lifted, h, List.take_of_length_le hl]
+
+/-- A record type has a lifted owner exactly when it has a writer. -/
+theorem lifted_some_iff (ws : List (List α)) : (lifted ws).isSome ↔ ws ≠ [] := by
+  cases ws <;> simp [lifted, owner]
+
+end RecordPlacement
