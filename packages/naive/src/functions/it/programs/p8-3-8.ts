@@ -5,6 +5,7 @@ import { e8_3_8 } from "../pcf/p8-3-8.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_3_8, {
+  title: "Manage IT user identity and authorization",
   activities: {
     "8.3.8.1": activity({
       title: "Support integration of identity and authorization policies",

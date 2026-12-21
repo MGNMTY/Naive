@@ -5,6 +5,7 @@ import { e12_2_2 } from "../pcf/p12-2-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e12_2_2, {
+  title: "Manage relations with quasi-government bodies",
   activities: {
     "12.2.2.1": activity({
       title: "Establish relationships with agencies",

@@ -5,6 +5,7 @@ import { e9_2_5 } from "../pcf/p9-2-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_2_5, {
+  title: "Manage and process adjustments/deductions",
   activities: {
     "9.2.5.1": activity({
       title: "Establish policies/procedures for adjustments",

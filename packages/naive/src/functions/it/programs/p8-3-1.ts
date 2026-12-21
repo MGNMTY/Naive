@@ -5,6 +5,7 @@ import { e8_3_1 } from "../pcf/p8-3-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_3_1, {
+  title: "Develop IT compliance, risk, and security strategy",
   activities: {
     "8.3.1.1": activity({
       title: "Determine and evaluate IT regulatory and audit requirements",

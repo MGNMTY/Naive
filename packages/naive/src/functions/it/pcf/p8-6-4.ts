@@ -1,12 +1,18 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E8_6, E8_6_4 } from "./handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 20848, name: "Implement technology solutions"
+// APQC PCF 8.0, element 20848, definition: "Deploy the identified solutions for information technology important for healthy business operations. Confirm status and operational availability of IT resources. Perform testing and distribution of change. Execute roll-back protocol if necessary."
 export const e8_6_4: Element = {
-  id: "8.6.4", level: 3, parent: "8.6",
-  apqc: { pcf_id: 20848, name: "Implement technology solutions", definition: "Deploy the identified solutions for information technology important for healthy business operations. Confirm status and operational availability of IT resources. Perform testing and distribution of change. Execute roll-back protocol if necessary." },
+  id: "8.6.4", level: 3, parent: E8_6,
+  pcf_id: 20848,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.67), content: proposed("implement", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -18,10 +24,15 @@ export const e8_6_4: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20849, name: "Confirm hardware/software operational status"
+// APQC PCF 8.0, element 20849, definition: "Confirm if hardware/software are operating as per the expectation."
 export const e8_6_4_1: Element = {
-  id: "8.6.4.1", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20849, name: "Confirm hardware/software operational status", definition: "Confirm if hardware/software are operating as per the expectation." },
+  id: "8.6.4.1", level: 4, parent: E8_6_4,
+  pcf_id: 20849,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.62), content: proposed("confirm", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +44,15 @@ export const e8_6_4_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20850, name: "Confirm operational availability"
+// APQC PCF 8.0, element 20850, definition: "Confirm if operational activities of IT services could be performed."
 export const e8_6_4_2: Element = {
-  id: "8.6.4.2", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20850, name: "Confirm operational availability", definition: "Confirm if operational activities of IT services could be performed." },
+  id: "8.6.4.2", level: 4, parent: E8_6_4,
+  pcf_id: 20850,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.77, ["stable"]), content: proposed("confirm", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -48,10 +64,15 @@ export const e8_6_4_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20851, name: "Execute internal IT implementation plan"
+// APQC PCF 8.0, element 20851, definition: "Executing IT implementation plan to make the IT services and solutions available for internal use."
 export const e8_6_4_3: Element = {
-  id: "8.6.4.3", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20851, name: "Execute internal IT implementation plan", definition: "Executing IT implementation plan to make the IT services and solutions available for internal use." },
+  id: "8.6.4.3", level: 4, parent: E8_6_4,
+  pcf_id: 20851,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.42), content: proposed("execute", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -63,10 +84,15 @@ export const e8_6_4_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20852, name: "Confirm implementation completion"
+// APQC PCF 8.0, element 20852, definition: "Confirming the completion of IT implementation."
 export const e8_6_4_4: Element = {
-  id: "8.6.4.4", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20852, name: "Confirm implementation completion", definition: "Confirming the completion of IT implementation." },
+  id: "8.6.4.4", level: 4, parent: E8_6_4,
+  pcf_id: 20852,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.74, ["stable"]), content: proposed("confirm", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -78,10 +104,15 @@ export const e8_6_4_4: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20853, name: "Implement software change/release"
+// APQC PCF 8.0, element 20853, definition: "Executing changes in software and services as per change/release schedule."
 export const e8_6_4_5: Element = {
-  id: "8.6.4.5", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20853, name: "Implement software change/release", definition: "Executing changes in software and services as per change/release schedule." },
+  id: "8.6.4.5", level: 4, parent: E8_6_4,
+  pcf_id: 20853,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("implement", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -93,10 +124,15 @@ export const e8_6_4_5: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20854, name: "Perform post-installation testing"
+// APQC PCF 8.0, element 20854, definition: "Perform testing after installation to confirm expected performance is met."
 export const e8_6_4_6: Element = {
-  id: "8.6.4.6", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20854, name: "Perform post-installation testing", definition: "Perform testing after installation to confirm expected performance is met." },
+  id: "8.6.4.6", level: 4, parent: E8_6_4,
+  pcf_id: 20854,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.55), content: proposed("test", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -108,10 +144,15 @@ export const e8_6_4_6: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20855, name: "Distribute software components network-wide"
+// APQC PCF 8.0, element 20855, definition: "Distributing and implementing the release of changed IT solutions. Administer, implement, and install the releases onto internal systems. Provide methods for installing releases on client users."
 export const e8_6_4_7: Element = {
-  id: "8.6.4.7", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20855, name: "Distribute software components network-wide", definition: "Distributing and implementing the release of changed IT solutions. Administer, implement, and install the releases onto internal systems. Provide methods for installing releases on client users." },
+  id: "8.6.4.7", level: 4, parent: E8_6_4,
+  pcf_id: 20855,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("distribute", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -123,10 +164,15 @@ export const e8_6_4_7: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20856, name: "Verify change/release implementation success"
+// APQC PCF 8.0, element 20856, definition: "Confirming that the release has met expectations."
 export const e8_6_4_8: Element = {
-  id: "8.6.4.8", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20856, name: "Verify change/release implementation success", definition: "Confirming that the release has met expectations." },
+  id: "8.6.4.8", level: 4, parent: E8_6_4,
+  pcf_id: 20856,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("verify", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -138,10 +184,15 @@ export const e8_6_4_8: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 20857, name: "Execute roll-back plan"
+// APQC PCF 8.0, element 20857, definition: "Execution of plan to return to the previous operating state if the change/release impedes operational expectations."
 export const e8_6_4_9: Element = {
-  id: "8.6.4.9", level: 4, parent: "8.6.4",
-  apqc: { pcf_id: 20857, name: "Execute roll-back plan", definition: "Execution of plan to return to the previous operating state if the change/release impedes operational expectations." },
+  id: "8.6.4.9", level: 4, parent: E8_6_4,
+  pcf_id: 20857,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("execute", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),

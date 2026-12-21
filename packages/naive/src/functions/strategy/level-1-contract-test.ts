@@ -35,9 +35,12 @@ import {
   STRATEGY_OUTPUTS,
   verifyStrategyContract,
 } from "./level-1-contract.ts";
+import { owed } from "../../records/record-type.ts";
+import { elementId } from "../../core/element-id.ts";
+const ref = (id: string) => owed(id, "record-type", "a name a test uses");
 
 const proc = (id: string, parent: string, inputs: readonly Input[], outputs: readonly Output[]): Element => ({
-  ...open({ id, level: 3, parent, apqc: null }),
+  ...open({ id, level: 3, parent: elementId(parent), pcf_id: null }),
   inputs,
   outputs,
 });
@@ -49,8 +52,7 @@ test("Strategy (APQC 1.0) decodes, keeps APQC words verbatim, declares its 6 sou
   assert.equal(decoded.id, "1.0");
   assert.equal(decoded.level, 1);
   assert.equal(decoded.parent, "0");
-  assert.equal(decoded.apqc?.pcf_id, 10002);
-  assert.equal(decoded.apqc?.name, "Develop Vision and Strategy");
+  assert.equal(decoded.pcf_id, 10002);
 
   // Source in PR is Declared (not self-confirmed as Verified).
   for (const name of STRATEGY_CONTRACT_SLOTS) {
@@ -101,7 +103,7 @@ test("Strategy level 1 boundary matches C2.1 section 5 inputs, outputs, controls
   assert.equal(STRATEGY_CONTRACT_SOURCES.function, "packages/naive/src/functions/strategy/function.json");
 
   assert.deepEqual(
-    STRATEGY_INPUTS.map((i) => i.record_type),
+    STRATEGY_INPUTS.map((i) => i.record.id),
     [
       "stakeholder-list",
       "money-summary",
@@ -120,8 +122,8 @@ test("Strategy level 1 boundary matches C2.1 section 5 inputs, outputs, controls
     ],
   );
 
-  const storedOutputs = STRATEGY_OUTPUTS.filter((o) => o.type === "stored").map((o) => o.record_type);
-  const compiledOutputs = STRATEGY_OUTPUTS.filter((o) => o.type === "compiled").map((o) => o.record_type);
+  const storedOutputs = STRATEGY_OUTPUTS.filter((o) => o.type === "stored").map((o) => o.record.id);
+  const compiledOutputs = STRATEGY_OUTPUTS.filter((o) => o.type === "compiled").map((o) => o.record.id);
   assert.deepEqual(storedOutputs, [
     "mission",
     "values",
@@ -143,7 +145,7 @@ test("Strategy level 1 boundary matches C2.1 section 5 inputs, outputs, controls
   ]);
 
   assert.deepEqual(
-    STRATEGY_CONTROLS.map((c) => c.ref),
+    STRATEGY_CONTROLS.map((c) => c.ref.id),
     [
       "decision-rights",
       "delegation",
@@ -153,7 +155,7 @@ test("Strategy level 1 boundary matches C2.1 section 5 inputs, outputs, controls
       "exit-criteria",
     ],
   );
-  assert.equal(STRATEGY_MECHANISM.role, "strategy-lead");
+  assert.equal(STRATEGY_MECHANISM.role.id, "strategy-lead");
   assert.equal(STRATEGY_MECHANISM.place, "inside");
 });
 
@@ -190,16 +192,16 @@ test("once person-confirmed, contractRule enforces Strategy (1.0) boundary again
       proc(
         "1.1.4",
         "1.1",
-        [{ record_type: "venture-goal", place: "inside" }, { record_type: "people", place: "inside" }],
-        [{ record_type: "vision", type: "stored", place: "inside" }],
+        [{ record: ref("venture-goal"), place: "inside" }, { record: ref("people"), place: "inside" }],
+        [{ record: ref("vision"), type: "stored", place: "inside" }],
       ),
     ],
     "1.2": [
       proc(
         "1.2.1",
         "1.2",
-        [{ record_type: "vision", place: "inside" }, { record_type: "product", place: "inside" }],
-        [{ record_type: "mission", type: "stored", place: "inside" }],
+        [{ record: ref("vision"), place: "inside" }, { record: ref("product"), place: "inside" }],
+        [{ record: ref("mission"), type: "stored", place: "inside" }],
       ),
     ],
     "1.3": [],
@@ -213,8 +215,8 @@ test("once person-confirmed, contractRule enforces Strategy (1.0) boundary again
       proc(
         "1.3.1",
         "1.3",
-        [{ record_type: "undeclared-bank-feed", place: "inside" }],
-        [{ record_type: "strategic-initiative", type: "stored", place: "inside" }],
+        [{ record: ref("undeclared-bank-feed"), place: "inside" }],
+        [{ record: ref("strategic-initiative"), type: "stored", place: "inside" }],
       ),
     ],
   };
@@ -229,8 +231,8 @@ test("once person-confirmed, contractRule enforces Strategy (1.0) boundary again
       proc(
         "1.4.1",
         "1.4",
-        [{ record_type: "money-summary", place: "inside" }],
-        [{ record_type: "undeclared-payroll-run", type: "stored", place: "inside" }],
+        [{ record: ref("money-summary"), place: "inside" }],
+        [{ record: ref("undeclared-payroll-run"), type: "stored", place: "inside" }],
       ),
     ],
   };

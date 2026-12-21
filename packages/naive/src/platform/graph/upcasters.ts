@@ -499,6 +499,7 @@ export const moveBoxReleasePin = Effect.fnUntraced(function* (
     cut_reason: SNAPSHOT_CUT_REASON,
     at: request.at,
     moved_by: request.signedAct.act.holder.id,
+    snapshot_public_key: request.snapshotPublicKey,
   };
   yield* writeReleasePinRecord(dir, pinRecord);
 
