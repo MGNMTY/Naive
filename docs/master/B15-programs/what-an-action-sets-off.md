@@ -177,6 +177,8 @@ stateDiagram-v2
 6. End state: the runs the query listed have finished or wait on a person, the documents it listed show the new section counts, and the founder sees the completed document held for approval.
 7. Failure path (`ae-separate.cfg`): three programs form a loop across three causes, and each cause's own check passes. a's write starts b, b asks c for a record, and c's run rewrites the other record a computed from. One outside action then runs a, b, c and a again without end. The design refuses it at step 0: the union check fails the pull request that adds the third edge, so the set never installs.
 8. Second failure path (`ae-reassemble.cfg`): a later write to a record of a complete document fires assembly again. The design fires only on the move from incomplete to complete.
+9. Third failure path (`ae-strict.cfg`): a builder opens a pull request where c feeds a and b one record type and a's write starts b. The rule before EE-490 refuses it, though every run ends. The design passes it: b asks c only for a record that is missing, so c's answer makes nothing stale. End state: the set installs.
+10. Fourth failure path (`ae-loose.cfg`): a rule that counts no stale edge after a request passes the set of step 7. b asks c, c also rewrites the shared record a computed from, a runs again and starts b for the next subject, without end. The design leaves out only the edge that carries the record asked for, so this set is refused.
 
 ```mermaid
 sequenceDiagram
