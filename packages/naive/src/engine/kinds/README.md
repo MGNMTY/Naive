@@ -30,6 +30,8 @@ The claim is a derived kind too (D11, "Claims: one agent per build"): which agen
 
 The metric's state is a derived kind too (B17, build `b17-metric-state`): what one metric stands at, derived on every read over its `derives`, `feeds` and `requires` edges, first match wins: superseded, nodata, insufficient, stale, then the band of the latest reading under the current definition (within, warning, breach). It is never stored, which is the fix for the bug TLC found in `docs/master/B17-nouns-definitions-and-metrics/models/metric/` (`MetricBreachStored.cfg`): a stored breach outlived a source change. [`metric-state.ts`](./metric-state.ts) is the pure rule, and [`../metric-reading.ts`](../metric-reading.ts) computes the reading it reads, with each source's version the staleness rule reads.
 
+The noun is a kind too (the Nouns view section 6b, EE-404): [`noun.ts`](./noun.ts) holds its table (absent, proposed, admitted, retired, rejected; only a person admits, rejects, reopens or retires), its three guards, the derived state of a noun file (`nounState`), the five catalog rules (`catalogFindings`), the retiring change (`retireChange`) and the split of today's ontology (`splitOntology`), tested by [`noun-test.ts`](./noun-test.ts). Writing the noun files, a check that reads them and the door sending these events are not built.
+
 The door does not admit a profile write (not built).
 
 ```mermaid

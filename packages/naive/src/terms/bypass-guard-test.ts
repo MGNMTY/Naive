@@ -142,6 +142,8 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-pcf-elements-test.ts": plain("breaks each rule of check-pcf-elements.ts on copies of the element modules and the baseline"),
   "packages/naive/src/checks/check-element-imports.ts": plain("what an element module may import (EE-483): its own function's handles, another function's only at level 1, the full module of its parent alone; it reads import lines, it decides no term"),
   "packages/naive/src/checks/check-element-imports-test.ts": plain("breaks each rule of check-element-imports.ts on copies of one import line"),
+  "packages/naive/src/checks/check-requirements.ts": plain("the requirement cycles among elements (EE-345): elements whose settled inputs wait on each other's settled outputs; it compares record type ids and reads no term"),
+  "packages/naive/src/checks/check-requirements-test.ts": plain("builds elements that wait on each other and reads the cycles back"),
   "packages/naive/src/checks/check-string-references.ts": plain("counts the places that name a thing by a string and not an import (EE-483), by kind, against a baseline that only shrinks; it counts string literals, it decides no term"),
   "packages/naive/src/checks/check-string-references-test.ts": plain("counts strings of each kind on copies of one line for check-string-references.ts"),
   "packages/naive/src/checks/check-source-roles.ts": plain("of record or mirrored as data (EE-390): compares each data-model entry's source_role with a list of the types that declare none yet; it matches ids and two fixed values, it decides no term"),
