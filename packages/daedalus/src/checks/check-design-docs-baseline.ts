@@ -93,12 +93,12 @@ export interface View { readonly id: string; readonly folder: string; readonly f
 
 /** The part files of a view folder, from the names of the files directly in it: every `.md` but README.md, by name. Pure. */
 export function viewParts(names: readonly string[]): string[] {
-  return [];
+  return names.filter((n) => n.endsWith(".md") && n !== "README.md").sort();
 }
 
 /** A view's text: the README, then each part in the order given, each after one blank line. Pure. */
 export function joinParts(readme: string, parts: readonly { readonly file: string; readonly text: string }[]): string {
-  return "";
+  return parts.reduce((text, part) => `${text.endsWith("\n") ? text : `${text}\n`}\n${part.text}`, readme);
 }
 
 /** The view id of a docs/master folder, or null when the folder is not a view: `C2-1-strategy-...` is `C2.1`. */
@@ -116,7 +116,11 @@ export const readViewsAt = Effect.fn("readViewsAt")(function* (at: string) {
     const id = viewId(folder);
     if (!id) continue;
     const file = `${MASTER}/${folder}/README.md`;
-    views.push({ id, folder, file, parts: [], text: yield* fs.readText(join(at, file)).pipe(Effect.mapError(cannot(file))) });
+    const names = (yield* fs.listEntries(join(at, MASTER, folder)).pipe(Effect.mapError(cannot(`${MASTER}/${folder}`)))).filter((e) => !e.isDirectory).map((e) => e.name);
+    const parts = viewParts(names).map((name) => `${MASTER}/${folder}/${name}`);
+    const texts: { file: string; text: string }[] = [];
+    for (const part of parts) texts.push({ file: part, text: yield* fs.readText(join(at, part)).pipe(Effect.mapError(cannot(part))) });
+    views.push({ id, folder, file, parts, text: joinParts(yield* fs.readText(join(at, file)).pipe(Effect.mapError(cannot(file))), texts) });
   }
   return views;
 });

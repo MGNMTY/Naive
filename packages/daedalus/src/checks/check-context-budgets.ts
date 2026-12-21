@@ -25,7 +25,7 @@ export interface Budget { readonly name: string; readonly covers: (path: string)
 const NOT_VIEWS = new Set(["builds", "models", "whole-system-verification"]);
 const DAEDALUS_VIEW_README = /^docs\/master\/daedalus\/([^/]+)\/README\.md$/;
 const isViewReadme = (p: string): boolean => {
-  if (/^docs\/master\/[A-D]\d+(?:-\d+)?-[^/]+\/README\.md$/.test(p)) return true;
+  if (/^docs\/master\/[A-D]\d+(?:-\d+)?-[^/]+\/[^/]+\.md$/.test(p)) return true;
   const m = DAEDALUS_VIEW_README.exec(p);
   return m !== null && !NOT_VIEWS.has(m[1]!);
 };
@@ -82,8 +82,11 @@ export const readSizes = Effect.fn("context-budgets.sizes")(function* () {
   const size = (path: string) => fs.readBytes(join(root, path)).pipe(Effect.map((b) => b.length), Effect.mapError(cannot(path)));
   sizes.set("AGENTS.md", yield* size("AGENTS.md"));
   for (const e of yield* fs.listEntries(join(root, "docs/master")).pipe(Effect.mapError(cannot("docs/master")))) {
-    const path = `docs/master/${e.name}/README.md`;
-    if (e.isDirectory && budgetOf(path) !== null && (yield* fs.exists(join(root, path)))) sizes.set(path, yield* size(path));
+    if (!e.isDirectory) continue;
+    for (const f of yield* fs.listEntries(join(root, "docs/master", e.name)).pipe(Effect.mapError(cannot(`docs/master/${e.name}`)))) {
+      const path = `docs/master/${e.name}/${f.name}`;
+      if (!f.isDirectory && budgetOf(path) !== null) sizes.set(path, yield* size(path));
+    }
   }
   if (yield* fs.exists(join(root, "docs/master/daedalus"))) {
     for (const e of yield* fs.listEntries(join(root, "docs/master/daedalus")).pipe(Effect.mapError(cannot("docs/master/daedalus")))) {
