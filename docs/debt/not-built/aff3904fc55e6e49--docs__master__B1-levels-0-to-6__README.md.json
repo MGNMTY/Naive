@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B1-levels-0-to-6/README.md",
-  "anchor": "aff3904fc55e6e49",
-  "owner": "F-master",
-  "text": "| Effects | Hash-chained timeline lines in [run-chain](../../../packages/naive/src/core/run-chain.ts) (`chainLine`); a run is pinned to its program version (`pinCheck`); timeline event upcasters and signed release-pin snapshots in [upcasters](../../../packages/naive/src/platform/graph/upcasters.ts), record schema versions and migrations in [version-pin](../../../packages/naive/src/engine/program/version-pin.ts) and [schema-version](../../../packages/naive/src/records/schema-version.ts); the runtime binding in [D1](../D1-the-levels-in-effect/README.md) is not built. |"
-}
