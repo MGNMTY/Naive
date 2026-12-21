@@ -288,6 +288,7 @@ Person decisions: Human capital's suspension, and later a person accepts or reje
 | EE-338 | Imports are typed by the declared inputs. | not built |
 | Torian, 2026-12-21 05:31Z (message cmsg_01TRojivaFzywKqAKrsycdv8CRXHhHFHXcD5wNKhJqZSyK) | A connection requirement's state is derived from the `connection` kind, never stored; the vendor choice is a decision record. | none yet ([Open work](#13-open-work)) |
 | EE-483 | Every element is rewritten with our own name, definition and object; only APQC's id stays as data ([the rewritten element](the-rewritten-element.md)). | none yet ([Open work](#13-open-work)) |
+| EE-484 | An element's contract and the steps that perform it are one module, bound so they cannot disagree ([the element runs](the-element-runs.md)). | none yet ([Open work](#13-open-work)) |
 | EE-411 | A mechanism names a role; an actor holds it. | bug paths MechanismBinding-nodoorcheck and MechanismBinding-anyholder |
 
 ## 12. Gap table

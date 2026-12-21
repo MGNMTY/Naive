@@ -1,0 +1,25 @@
+{
+  "id": "EE-484",
+  "date": "2026-12-21",
+  "decision": "An element's contract and the code that performs it live in one module and are bound so that they cannot disagree. (1) The contract stays data: the element's slots. (2) The steps that perform an element name records only by import and may read and write only what its contract declares; a step outside the contract is refused when the module loads. (3) A computed output names a computation: a module with its sources and a pure function, with a test; a compiled output names a document kind. (4) A control carries a guard the engine runs before the steps; conditions are an entry guard and an exit check; a trigger is a request, a schedule or a record type reaching a state; purpose is a signed goal record; an element with steps names the record type one run is for. (5) An element nobody has given steps is counted as not written on a list that only shrinks. (6) Output types and arrows are printed from the contract and never stored. (7) The program engine of the programs view runs the steps and is not replaced; a process's program moves into its element module.",
+  "why": "Torian, 2026-12-21, fold thread: the contract statements were \"a bunch of prose disguised as code. if something is supposed to be computed, then there should be code for the module to actually execute the computation. All of the ICOM should actually be code. Real code, not faux code\" (cmsg_01TRojivaFzywKqAKrsycdv8CN4Y5C5MEKCqnha8yDHCXH); on the recommendation of one module with the contract and its code bound together, \"Yes, go ahead and do that\", after a pass over the blind spots (cmsg_01TRojivaFzywKqAKrsycdv8NvExUrM6r1AL5FiS2j9g7L). Evidence on main: 363 processes have a program file and 1 is written; no computed output names a function; a program names records by string and nothing compares it with its element's contract.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An element that declares a computed output with no function behind it, a step that reads or writes a record its element does not declare, a control with no guard, or a program kept in a file apart from its element. The checks for conditions ER-1 to ER-12 on the element runs page replace this judgment as each is built.",
+    "owner": "F-master"
+  },
+  "related": [
+    "EE-483",
+    "EE-340",
+    "EE-302"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B2-the-element-contract-icom/the-element-runs.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
