@@ -1,0 +1,6 @@
+{
+  "subject": "models/identity",
+  "gates": {
+    "model-pins": 1
+  }
+}

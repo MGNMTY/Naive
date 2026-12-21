@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/build-method-program/README.md",
-  "anchor": "4240ae2918302453",
-  "owner": "F-master",
-  "text": "| pstack pinned and vendored read-only, with a check that the pin matches the copy | not built (EE-369) |"
-}

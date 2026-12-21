@@ -1,0 +1,6 @@
+{
+  "subject": "element-retirement",
+  "gates": {
+    "contract-2": 4
+  }
+}

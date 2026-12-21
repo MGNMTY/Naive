@@ -5,6 +5,7 @@ import { e3_2_7 } from "../pcf/p3-2-7.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_2_7, {
+  title: "Design and manage customer loyalty program",
   activities: {
     "3.2.7.1": activity({
       title: "Define customer loyalty program",

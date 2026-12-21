@@ -5,6 +5,7 @@ import { e12_4_6 } from "../pcf/p12-4-6.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e12_4_6, {
+  title: "Protect intellectual property",
   activities: {
     "12.4.6.1": activity({
       title: "Manage copyrights, patents, and trademarks",

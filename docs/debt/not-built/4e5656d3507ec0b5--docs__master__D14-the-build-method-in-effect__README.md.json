@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "4e5656d3507ec0b5",
+  "owner": "F-master",
+  "text": "| Effects | Effectful entry points compose `VentureFs` and `Layer` from `tools/repos/effect/packages/effect/src/Layer.ts`; GitHub issue reporting lives in `packages/daedalus/src/testing/github.ts`; scheduled health runs execute via `.github/workflows/daedalus-health.yml` and `tools/repos/effect/packages/effect/src/Schedule.ts` (scheduled daemon not built). |"
+}

@@ -29,12 +29,13 @@
           "kind": "propose",
           "class": "act",
           "by": {
-            "who": "anyone"
+            "who": "system",
+            "id": "judge"
           },
-          "agent": "hold",
-          "refuse_rule": null,
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
           "overridable": false,
-          "why": "anyone may propose a value for a slot with its source; a proposal is never a choice (EE-302)"
+          "why": "only the judge proposes a value for a slot with its source; a proposal is never a choice (EE-302, B1)"
         },
         {
           "kind": "declare",

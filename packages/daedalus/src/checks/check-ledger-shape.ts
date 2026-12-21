@@ -9,13 +9,17 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { entryId, LEDGER } from "./check-not-built.ts";
+import { SHARDED } from "../baseline-shards.ts";
 
 /** Combined files that were split. A pull request must not bring one back. */
-export const SPLIT_FILES = ["docs/debt/not-built.json", "docs/decisions/decisions.json"] as const;
+export const SPLIT_FILES = ["docs/debt/not-built.json", "docs/decisions/decisions.json", ...SHARDED.map((s) => s.legacy)] as const;
+
+/** Where each split file went, for the finding. */
+const SPLIT_INTO: Readonly<Record<string, string>> = Object.fromEntries(SHARDED.map((s) => [s.legacy, s.dir + "/, one file per subject,"]));
 
 const isEntry = (v: unknown): v is { file: string; anchor: string } =>
   v !== null && typeof v === "object" && typeof (v as { file?: unknown }).file === "string" && typeof (v as { anchor?: unknown }).anchor === "string";
@@ -32,7 +36,7 @@ export function ledgerShapeErrors(
 ): string[] {
   const out: string[] = [];
   for (const file of SPLIT_FILES) {
-    if (present.includes(file)) out.push(`${file} is back. It was split into one file per item so two pull requests would not write it. Delete it and keep the item files.`);
+    if (present.includes(file)) out.push(`${file} is back. It was split into ${SPLIT_INTO[file] ?? "one file per item"} so two pull requests would not write it. Delete it and keep the item files.`);
   }
   for (const name of debt) {
     if (name.endsWith(".json")) out.push(`docs/debt/${name} is a single-file ledger. Put each item in its own file under a directory, as docs/debt/not-built/ does.`);
@@ -56,7 +60,8 @@ export function ledgerShapeErrors(
 export const checkLedgerShape = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   const present: string[] = [];
-  for (const file of SPLIT_FILES) if (yield* fs.exists(join(root, file))) present.push(file);
+  // A directory is not the old file: exists() is true for a folder that holds files, so ask for the file itself.
+  for (const file of SPLIT_FILES) { const st = yield* fs.stat(join(root, file)); if (st !== null && !st.isDirectory) present.push(file); }
   const debt = (yield* fs.listEntries(join(root, "docs/debt")).pipe(Effect.mapError((e) => new CannotRun({ message: `docs/debt: ${describe(e)}`, cause: e })))).filter((e) => !e.isDirectory).map((e) => e.name);
   const names = yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError((e) => new CannotRun({ message: `${LEDGER}: ${describe(e)}`, cause: e })));
   const items: { name: string; body: unknown }[] = [];

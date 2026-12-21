@@ -40,17 +40,17 @@ export const MOVED: readonly string[] = [
   "check-view-sections.ts",
   "check-view-sections-test.ts",
   "decision-enforcers.json",
-  "design-docs.json",
+  "design-docs/",
   "doc-pins.ts",
   "doc-pins-cli-test.ts",
   "doc-pins-test.ts",
   "docs-claims-test.ts",
   "effect-foundation.json",
-  "gap-table.json",
+  "gap-table/",
   "kind-contract.ts",
   "kind-contract-test.ts",
-  "view-links.json",
-  "view-sections.json",
+  "view-links/",
+  "view-sections/",
 ];
 
 /** Every check the product runs, which stays in the product zone because the product never imports the build kit. */

@@ -46,9 +46,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { describe } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { describe } from "../../../effect-core/src/run.ts";
 import { MASTER, readViews, root, type Finding, type View } from "./check-design-docs-baseline.ts";
 import { tablesIn } from "./check-gap-table.ts";
 import { findPins } from "./doc-pins.ts";

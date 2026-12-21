@@ -5,6 +5,7 @@ import { e7_1_3 } from "../pcf/p7-1-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e7_1_3, {
+  title: "Monitor and update HR strategies, plans, and policies",
   activities: {
     "7.1.3.1": activity({
       title: "Measure realization of HR objectives",

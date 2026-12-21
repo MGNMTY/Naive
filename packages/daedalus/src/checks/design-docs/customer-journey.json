@@ -1,0 +1,6 @@
+{
+  "subject": "customer-journey",
+  "gates": {
+    "contract-2": 3
+  }
+}

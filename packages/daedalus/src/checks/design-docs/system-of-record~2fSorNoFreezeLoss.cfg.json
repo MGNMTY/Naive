@@ -1,0 +1,6 @@
+{
+  "subject": "system-of-record/SorNoFreezeLoss.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

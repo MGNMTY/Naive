@@ -1,0 +1,6 @@
+{
+  "subject": "channel-kinds/ConsentBugAgentGrants.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

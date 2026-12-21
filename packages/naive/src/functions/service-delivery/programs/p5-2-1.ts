@@ -5,6 +5,7 @@ import { e5_2_1 } from "../pcf/p5-2-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e5_2_1, {
+  title: "Manage service delivery resource demand",
   activities: {
     "5.2.1.1": activity({
       title: "Monitor pipeline",

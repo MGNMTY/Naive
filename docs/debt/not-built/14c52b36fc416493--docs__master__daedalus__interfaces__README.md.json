@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "14c52b36fc416493",
+  "owner": "F-master",
+  "text": "| **Function** | `packages/daedalus/src/checks/check-view-interfaces.ts` decodes each `interface.json`, checks rules 1, 3, 4, and 5, and emits `--edges` for `packages/daedalus/src/graph.ts`; rules 2, 6, and 7 are not built |"
+}

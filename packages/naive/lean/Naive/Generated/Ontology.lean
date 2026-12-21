@@ -57,6 +57,10 @@ def «tooling» : Concept Placement := ⟨[
 def «workspace» : Concept Placement := ⟨[
   ("level system", fun f => Decidable.decide (f.level = Level.«system»))]⟩
 
+/-- [D] box (new). A digital twin of one organization that also serves as its system of record, kept by event sourcing; on the hosted Naive platform a box is a tenant (EE-383). A box on an IDEF0 diagram is always written 'IDEF0 box'; a business's A-0 IDEF0 box is its venture. Standard: ours. Fields: broader ["information artifact"]; handoff_type false; usage "digital twin of an organization (Gartner), system of record, event sourcing (Fowler), tenant (NIST SP 800-145); EE-383". -/
+def «box» : Concept Placement := ⟨[
+  ("level system", fun f => Decidable.decide (f.level = Level.«system»))]⟩
+
 /-- [D] scope level (new). How far a setting, a rule or a record reaches, one of three: global, the workspace, which is the tenant; project, a venture, which is a resource in a resource hierarchy and may hold ventures; local, a working copy or a session. Settings flow down a level, and a lower level may tighten a rule but never loosen it (packages/naive/src/core/scope.ts). Standard: iso-iec-22123-1. Fields: broader ["characteristic"]; handoff_type false; references ["iso-iec-22123-1-2023-cloud-computing-vocabulary","google-cloud-resource-hierarchy"]; usage "ISO/IEC 22123-1 (tenant); the cloud resource hierarchy (its project level); common software usage for a configuration scope (global, local)". -/
 def «scopeLevel» : Concept Placement := ⟨[
   ("level system", fun f => Decidable.decide (f.level = Level.«system»))]⟩
@@ -65,7 +69,7 @@ def «scopeLevel» : Concept Placement := ⟨[
 def «layer» : Concept Placement := ⟨[
   ("level system", fun f => Decidable.decide (f.level = Level.«system»))]⟩
 
-/-- [D] venture (new). The unit: anything a builder undertakes, from a hobby to a company. Ventures can hold ventures. Standard: established. Fields: broader ["party"]; handoff_type false; usage "common business usage". -/
+/-- [D] venture (new). Level 0, the versioned model of one enterprise (a box, not the legal company or party): anything a builder undertakes, from a hobby to a company. Ventures can hold ventures. Standard: established. Fields: broader ["box"]; handoff_type false; usage "common business usage". -/
 def «venture» : Concept Placement := ⟨[
   ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
 
@@ -287,7 +291,7 @@ def «connection» : Concept Placement := ⟨[
 def «kit» : Concept Placement := ⟨[
   ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
 
-/-- [D] sphere (retired). Old name for the unit. Standard: none. Fields: broader ["party"]; handoff_type false; replaced_by "venture"; retired_pattern "\\bspheres?\\b". -/
+/-- [D] sphere (retired). Old name for the unit. Standard: none. Fields: broader ["box"]; handoff_type false; replaced_by "venture"; retired_pattern "\\bspheres?\\b". -/
 def «sphere» : Concept Placement := ⟨[
   ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
 

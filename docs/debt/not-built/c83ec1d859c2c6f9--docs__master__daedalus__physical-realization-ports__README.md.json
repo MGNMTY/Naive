@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "c83ec1d859c2c6f9",
+  "owner": "F-master",
+  "text": "3. **Define the vendor registry schema and adapter loader.** Connect driven ports to [aspects and registry](../aspects-and-registry/README.md) so adapter selection is purely registry data. Not built."
+}

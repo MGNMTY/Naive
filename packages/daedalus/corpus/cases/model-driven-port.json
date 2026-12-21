@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-driven-port-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "driven-port",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/driven-port",
+      "design.cfg"
+    ],
+    "about": "driven-port/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-driven-port-adapterwithoutuser",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "driven-port",
+      "cfg": "adapterwithoutuser.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/driven-port",
+      "adapterwithoutuser.cfg"
+    ],
+    "about": "driven-port/adapterwithoutuser.cfg builds an adapter speculatively with no real user, and AdapterNeedsPortAndUser breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks AdapterNeedsPortAndUser"
+  },
+  {
+    "id": "model-driven-port-vendorincode",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "driven-port",
+      "cfg": "vendorincode.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/driven-port",
+      "vendorincode.cfg"
+    ],
+    "about": "driven-port/vendorincode.cfg hardcodes a vendor product in code instead of registry data, and CodeNamesNoVendor breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks CodeNamesNoVendor"
+  },
+  {
+    "id": "model-driven-port-buildwithoutgap",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "driven-port",
+      "cfg": "buildwithoutgap.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/driven-port",
+      "buildwithoutgap.cfg"
+    ],
+    "about": "driven-port/buildwithoutgap.cfg builds a tool without a recorded gap and person decision, and SelfBuildRequiresGapAndPerson breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks SelfBuildRequiresGapAndPerson"
+  }
+]

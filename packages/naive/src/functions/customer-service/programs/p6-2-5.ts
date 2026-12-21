@@ -5,6 +5,7 @@ import { e6_2_5 } from "../pcf/p6-2-5.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_2_5, {
+  title: "Report incidents and risks to regulatory bodies",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["customer-service/6.1.1"] },

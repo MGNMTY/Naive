@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_2_1, {
+  title: "Define business technology and governance strategy",
   activities: {
     "8.2.1.1": activity({
       title: "Build and maintain IT strategic intelligence",

@@ -1,0 +1,6 @@
+{
+  "subject": "operators/cachedRoute.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

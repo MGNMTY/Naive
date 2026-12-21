@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { MemoryFs } from "../../../naive/src/core/effect/fs.ts";
+import { MemoryFs } from "../../../effect-core/src/fs.ts";
 import { checkContactDetails, compare, contactFields, findingsOf, lineOf, LIST, lowerList, openPartySchema, SCHEMAS, type Finding } from "./check-contact-details.ts";
 
 const F = "packages/naive/src/records/x.schema.json";

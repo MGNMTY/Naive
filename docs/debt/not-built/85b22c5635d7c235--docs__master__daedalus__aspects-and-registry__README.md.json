@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "85b22c5635d7c235",
+  "owner": "F-master",
+  "text": "Daedalus owns the eight architectural aspects and the core rule that every design answers all eight. Naive ships the registry of aspect slots, factors, questions, fact kinds, and vendors as Naive platform data (`packages/naive/library/`, not built), while each business keeps its own answers, slot decisions, and local vendor facts inside its box. Reference profiles, profile rows, coverage, and fact freshness are compiled on read from those records and never stored twice."
+}
