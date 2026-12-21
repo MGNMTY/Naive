@@ -23,9 +23,9 @@ const sample: ModelRecord[] = [
 ];
 const kept = withSchema(sample);
 expect("a record type with a schema of its own gets a module", kept.some((r) => r.id === "b-thing"));
-expect("a record type that shares another's schema gets none", !kept.some((r) => r.id === "part-of-a"));
+expect("a record type that shares another's schema gets a module of its own, typed by that schema", kept.some((r) => r.id === "part-of-a") && renderModule(sample[2]!).includes('import type { AThing as Record } from "./records.d.ts";') && renderModule(sample[2]!).includes("export const PartOfA = recordType<Record>()({") && renderModule(sample[2]!).includes('schema: "a-thing.schema.json"'));
 expect("a record type with no schema gets none", !kept.some((r) => r.id === "no-schema"));
-expect("the modules are in id order", kept.map((r) => r.id).join() === "a-thing,b-thing");
+expect("the modules are in id order", kept.map((r) => r.id).join() === "a-thing,b-thing,part-of-a");
 
 // One module's text.
 const text = renderModule(sample[0]!);
