@@ -2,14 +2,14 @@
   "id": "ecosystem-phase-rename",
   "product": "naive",
   "phase": 0,
-  "title": "Rename the fifth phase from Platform to Ecosystem",
+  "title": "Rename the fifth phase to Ecosystem",
   "after": [],
   "decisions": [
     "EE-012"
   ],
   "accepts": {
     "person": "Torian",
-    "output": "the phase id reads ecosystem everywhere, a business already in the phase is migrated, and the bare word platform has no lint exception left"
+    "output": "the phase id reads ecosystem everywhere, a business already in the phase is migrated, and the old phase word has no lint exception left"
   },
   "scope": "Torian chose the rename and the name on 2026-12-15 06:22Z: platform is kept for the model-driven sense, always qualified (the Naive platform), and the fifth phase's gate, others build on the business, is a business ecosystem. Not built. In order: one pull request holds the decision record that supersedes EE-012 in the phase name only, EE-012 rewritten to what still stands, the codemod (the phases folder, gate-policies.json, the library manifests, about 150 files counted on 2026-12-15), a naive upgrade migration for a stored phase of platform with the router reading the old id for one release, and the generated files regenerated; then the bare-platform lint loses its exception. The decision record lands with its code, not before it. Renaming the src/platform folder is out of scope.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HJqzfFENG8jzp6HzVvvWjp"
