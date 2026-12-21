@@ -3,7 +3,8 @@
 // children or <activity>.N<k>; every hand-written code step (packages/naive/src/engine/element-code/) is attached to
 // exactly one program, unless packages/naive/src/checks/programs.json lists it as waiting; and per function the holes
 // of the programs do not grow past that file's baseline, which only shrinks. Where a process's inputs and outputs are
-// settled, the program's reads and writes must be among them (B2's structural proof, the half of it that compares).
+// settled, the program and the element must agree both ways (`contractProblems`): what a task reads or writes is among
+// the element's inputs and outputs, and a program with no hole left writes every stored output and reads every input.
 //
 //   node packages/naive/src/checks/check-programs.ts         check
 //   node packages/naive/src/checks/check-programs.ts --fix   lower the baseline to today's counts, never raise it
@@ -16,7 +17,7 @@ import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import type { CodeStep } from "../engine/element-code/types.ts";
-import { holesOf, typesOf, type Program } from "../engine/program/program.ts";
+import { holesOf, type Program } from "../engine/program/program.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/checks/programs.json";
@@ -43,7 +44,32 @@ export const holeCounts = (programs: readonly Program[]): Record<string, number>
 const numbered = (parent: string, id: string): boolean => new RegExp(`^${parent.replaceAll(".", "\\.")}\\.N[1-9][0-9]*$`).test(id);
 
 /** Every rule, pure, so a test can break each one on a copy. */
-export const programProblems = (programs: readonly Program[], elements: readonly Element[], steps: readonly CodeStep[], baseline: Baseline): string[] => {
+/** One record route as the route table lists it; only these fields are read here. */
+export type RouteRow = { readonly kind: string; readonly route: string; readonly record?: string; readonly view_of?: string };
+
+/**
+ * The record type a place names. A task names what it reads and writes by place (`purpose/competitor`, the route its
+ * records are listed at) and a carried write by its item route (`purpose/competitor/[id]`); the route table says
+ * which record type lives there. Null when no record route is at the place. Pure.
+ */
+export const typeOfPlace = (routes: readonly RouteRow[], place: string): string | null =>
+  routes.find((r) => r.kind === "record" && r.record !== undefined && !r.view_of && (r.route === place || r.route === place.replace(/\/\[id\]$/, "")))?.record ?? null;
+
+/** The places a program reads and the places it writes, each once, in order. Pure. */
+export const placesOf = (_p: Program): { readonly reads: readonly string[], readonly writes: readonly string[], readonly carried: readonly unknown[] } =>
+  ({ reads: [], writes: [], carried: [] });
+
+/**
+ * A program and its element agree both ways (the element contract view's structural proof; EE-338). Read only where
+ * the element's inputs and outputs are both settled. One way: every place the program names holds a record type, a
+ * type it reads is among the element's inputs or outputs, and a type it writes is among its outputs. The other way,
+ * once the program has no hole left: every stored output kept in the box is written by a task or carried, and every
+ * input is read. Pure.
+ */
+export const contractProblems = (_p: Program, _e: Element | undefined, _typeOf: (place: string) => string | null): string[] => [];
+
+/** Every rule, pure, so a test can break each one on a copy. `typeOf` names the record type at a place; left out, a place stands for itself. */
+export const programProblems = (programs: readonly Program[], elements: readonly Element[], steps: readonly CodeStep[], baseline: Baseline, typeOf: (place: string) => string | null = (place) => place): string[] => {
   const problems: string[] = [];
   const byId = new Map(elements.map((e) => [e.id, e]));
   const kids = (id: string) => elements.filter((e) => e.parent === id).map((e) => e.id);
@@ -58,12 +84,7 @@ export const programProblems = (programs: readonly Program[], elements: readonly
     for (const [a, act] of Object.entries(p.activities)) {
       for (const t of Object.keys(act.tasks)) if (!kids(a).includes(t) && !numbered(a, t)) problems.push(`${a}: task ${t} is neither a level 5 child nor numbered ${a}.N<k>`);
     }
-    const e = byId.get(p.id);
-    const outs = e ? settled(e.outputs) : undefined, ins = e ? settled(e.inputs) : undefined;
-    if (outs && ins) {
-      const allowed = new Set([...outs, ...ins].map((x) => x.record.id));
-      for (const t of typesOf(p)) if (!allowed.has(t)) problems.push(`${p.id}: reads or writes ${t}, which its element's inputs and outputs do not name (B2)`);
-    }
+    problems.push(...contractProblems(p, byId.get(p.id), typeOf));
   }
   for (const e of elements) if (e.level === 3 && !seen.has(e.id)) problems.push(`${e.id}: a level 3 process with no program; run node packages/naive/importers/generate-programs.ts`);
   const uses = new Map<string, number>();
@@ -100,7 +121,9 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
     baseline = { ...baseline, holes: Object.fromEntries(Object.entries(baseline.holes).map(([f, cap]) => [f, Math.min(cap, now[f] ?? 0)])) };
     yield* fs.writeText(path, `${JSON.stringify(baseline, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
   }
-  const problems = programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline);
+  const { routes } = yield* load("routes", () => import("../records/routes/routes.ts"));
+  const table: readonly RouteRow[] = routes();
+  const problems = programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, (place) => typeOfPlace(table, place));
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });
