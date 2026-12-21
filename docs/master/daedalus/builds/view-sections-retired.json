@@ -39,7 +39,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/view-sections-retired-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "da8327e00cb7b8c1a9e91ac420702cf1db40dcf5",
     "frozen": [
       "packages/daedalus/src/checks/view-sections-retired-test.ts"
     ],
