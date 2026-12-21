@@ -9,9 +9,9 @@
 // What it does not prove: that the numbers are true. The harness reports them (Claude Code /cost, Hermes /usage,
 // Cursor's usage panel), and a person reads the ledger.
 import { Effect } from "effect";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { NaiveProcess } from "../../naive/src/core/effect/process.ts";
-import { runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { NaiveProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 import { nowIso } from "../../naive/src/platform/clock.ts";
 
 /** The day a builder pull request with no token line starts to fail: one week after the rule (EE-417). */

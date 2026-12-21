@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/configuration-management/README.md",
+  "anchor": "844024da196776d8",
+  "owner": "F-master",
+  "text": "| Observation | Structured findings emitted by [preflight.ts](../../../../packages/daedalus/scripts/preflight.ts) and [check-docs-claims.ts](../../../../packages/daedalus/src/checks/check-docs-claims.ts) (`file:line: claim: why` and `--json`), to be assigned permanent ids in [the rule registry](../rule-registry/README.md) (not built). |"
+}

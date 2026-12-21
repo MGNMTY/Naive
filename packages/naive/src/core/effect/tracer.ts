@@ -1,23 +1,11 @@
-// NaiveTracer (EE-161, phase 5). An Effect Tracer that writes every span an Effect run opens (Effect.withSpan,
-// Effect.fn with a name) to the venture's EE-121 trace files through core/instrumentation.ts, so a span from
-// Effect is one more hash-chained line beside the router's and the agent harness's, and check-traces.ts checks it
-// like any other. Nothing is written while the venture has traces off: the span still exists in memory for Effect.
-//
-//   - kind: the span's `naive.kind` attribute when it is one of SPAN_KINDS, else `call`;
-//   - session: the root span's `naive.session` attribute, else the session of the span it runs inside
-//     (instrumentation's withSpan, or MENTURA_SESSION), else the trace id. A whole Effect trace keeps one session;
-//   - parent: the Effect parent span, else the instrumentation span the run started inside, so an Effect run
-//     called from withSpan nests under it;
-//   - status: error, with the first line of the failure, when the span's exit is a failure; an interruption is error too.
-//
-// A provenance line written inside an Effect span names it (traceContextOf, read by core/provenance.ts), when the
-// span is this tracer's for the same venture and that venture writes traces.
+// NaiveTracer (EE-161, phase 5; EE-479).
 import { resolve } from "node:path";
 import { Cause, Exit, Option, Tracer } from "effect";
+import { asKind as coreAsKind, inSession, KIND_ATTRIBUTE, SESSION_ATTRIBUTE } from "../../../../effect-core/src/tracer.ts";
 import { currentSpan, SPAN_KINDS, span as writeSpan, type SpanKind, tracing } from "../instrumentation.ts";
 
-const KIND = "naive.kind";
-const SESSION = "naive.session";
+export { inSession };
+
 const isKind = (k: unknown): k is SpanKind => SPAN_KINDS.some((x) => x === k);
 const iso = (ns: bigint): string => new Date(Number(ns / 1_000_000n)).toISOString();
 
@@ -32,17 +20,16 @@ class NaiveSpan extends Tracer.NativeSpan {
     this.dir = dir;
     this.inherited = inherited;
   }
-  /** Its own naive.session attribute, else its parent's session, else the trace id. Read at end, after attributes are set. */
   get session(): string {
-    const own = this.attributes.get(SESSION);
+    const own = this.attributes.get(SESSION_ATTRIBUTE);
     return typeof own === "string" && own ? own : this.inherited() ?? this.traceId;
   }
   override end(endTime: bigint, exit: Exit.Exit<unknown, unknown>): void {
     if (this.status._tag === "Ended") return;
     const start = this.status.startTime;
     super.end(endTime, exit);
-    const attributes = Object.fromEntries([...this.attributes].filter(([k]) => k !== KIND && k !== SESSION));
-    const kind = this.attributes.get(KIND);
+    const attributes = Object.fromEntries([...this.attributes].filter(([k]) => k !== KIND_ATTRIBUTE && k !== SESSION_ATTRIBUTE));
+    const kind = this.attributes.get(KIND_ATTRIBUTE);
     const error = Exit.isFailure(exit) ? Cause.pretty(exit.cause).split("\n")[0] || "failed" : undefined;
     const parent = Option.getOrUndefined(this.parent);
     try {
@@ -66,11 +53,8 @@ export const naiveTracer = (dir: string): Tracer.Tracer => Tracer.make({
   },
 });
 
-/** Sets the session of a root span opened with these options: `Effect.withSpan(name, { attributes: { ...inSession(id) } })`. */
-export const inSession = (session: string): Record<string, string> => ({ [SESSION]: session });
-
 /** Sets the trace kind of a span: `Effect.withSpan(name, { attributes: { ...asKind("tool") } })`. */
-export const asKind = (kind: SpanKind): Record<string, string> => ({ [KIND]: kind });
+export const asKind = (kind: SpanKind): Record<string, string> => coreAsKind(kind);
 
 /**
  * The trace span a provenance line should name, for an Effect span: its ids and session when it is a NaiveTracer

@@ -10,9 +10,9 @@
 // The preflight workflow runs --check on every pull request.
 
 import { Effect } from "effect";
-import { CannotRun } from "../../../packages/naive/src/core/effect/errors.ts";
-import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 
 const ID = /^docs\/decisions\/(EE-(\d+))\.json$/;
 

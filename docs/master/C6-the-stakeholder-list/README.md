@@ -154,6 +154,15 @@ This view introduces no new mutable statechart because the stakeholder list and 
 - **Read-cost bound:** Computing the union and alignment on every read is unmeasured at scale; establishing a read-cost budget or bounded reactive projection is tracked as open work (Gap 8).
 - **Vocabulary precision:** Stakeholder role nouns must come from the governed term engine rather than ad-hoc strings (section 2 item 6).
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| C6-1 | The stakeholder list and alignment are derived on every read from accepted relationships and never cached or stored as a separate writable list. | model invariant | `Relationship.cfg` (excludes `RelationshipStaleCoverage.cfg`) |
+| C6-2 | Ownership of the stakeholder list is fixed at design time by T8 so port functions (3, 7, and 12) write only their own relationships and never contend on a shared list. | theorem | T8 (ownership theorem in B3) |
+| C6-3 | If a stakeholder role noun is used on a relationship, then it comes from the governed term engine rather than an ad-hoc string. | code predicate | term engine check (A2, B17) |
+| C6-4 | If a gap in stakeholder coverage is found, then it enters as a need node and passes the membership test before widening an element. | person's act | `B5:need` (person settles need) |
+
 ## Standards
 
 | Standard | How this view uses it |
@@ -199,3 +208,15 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - **Stakeholder ontology nouns:** Add `stakeholder`, `investor`, `shareholder`, and `lender` through the term engine (owner `F-standards`, section 2 item 6).
 - **Read-cost bound (Gap 8):** Measure and bound the cost of computing the union and alignment on each read (owner `F-master`), evaluating reactive invalidation if venture relationship counts grow large.
 - **Derived stakeholder list query implementation:** Implement the level 0 Computed query binding for element 1.1.4.2's import slot once the `relationship` and `stakeholder-profile` schemas are encoded.
+
+## Folded out of this view
+- Headings renumbered 1 and 2. The elimination the diagram refers to (section 21, 3) is a dated assessment and is not kept; the diagram keeps the step without the old section number.
+- `importRecord(...)` in the diagram becomes "import stakeholder list (B8: a miss climbs)", so the view stays independent of the Effect platform; the Effect name is in [D2](../D2-element-and-record-type-modules-in-effect/README.md).
+- Links added: relationship = one kind with a role field (C3), venture ownership by T8 (B7), the list as a computed derived record (B4), gaps 1 and 2 enter as needs (B5, need node kind, membership test last).
+- No "platform" in this view needed qualifying.
+- Gap 5 settled: alignment is computed, not stored, compiled into the 1.1.4.2 map (confirmed by Torian 04:32Z).
+
+## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
+- The climb diagram mixed a design-time placement proof with runtime; it is replaced by a runtime view in which nothing climbs, with node states and a failure path.
+- The writer list is corrected to what the 13 re-derived tables write (functions 3, 7 and 12).
+- Gaps 3 and 4 are closed by the Human capital and Marketing and sales re-derivations.

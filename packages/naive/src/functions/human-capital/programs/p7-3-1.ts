@@ -5,6 +5,7 @@ import { e7_3_1 } from "../pcf/p7-3-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e7_3_1, {
+  title: "Manage employee onboarding",
   activities: {
     "7.3.1.1": activity({
       title: "Develop employee onboarding program",

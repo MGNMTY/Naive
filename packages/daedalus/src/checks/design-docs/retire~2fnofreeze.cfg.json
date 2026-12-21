@@ -1,0 +1,6 @@
+{
+  "subject": "retire/nofreeze.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

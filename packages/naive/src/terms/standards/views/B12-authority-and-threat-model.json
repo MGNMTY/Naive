@@ -1,0 +1,10 @@
+{
+  "view": "B12-authority-and-threat-model",
+  "standards": [
+    "archimate",
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "owasp-asvs"
+  ]
+}

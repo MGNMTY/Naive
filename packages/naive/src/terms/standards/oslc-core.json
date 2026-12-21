@@ -4,7 +4,7 @@
   "issuer": "OASIS Open Projects",
   "version": "3.0 (2021)",
   "url": "https://docs.oasis-open-projects.org/oslc-op/core/v3.0/oslc-core.html",
-  "status": "considered",
+  "status": "adopted",
   "checked": null,
   "copyright": "open",
   "uses": "Linked data links between life cycle tools (requirements, change, quality). A candidate for linking the box's records to outside tools without copying them.",
@@ -13,5 +13,5 @@
     "record_types": []
   },
   "gaps": [],
-  "note": "Added 2026-12-17 from the box definition discussion. No view on main cites it yet. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it."
+  "note": "Added 2026-12-17 from the box definition discussion. Cited by daedalus/physical-realization-ports, which adopts it as the baseline for PLM change orders (EE-456). The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it."
 }

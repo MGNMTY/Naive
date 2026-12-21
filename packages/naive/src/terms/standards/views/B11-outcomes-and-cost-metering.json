@@ -1,0 +1,10 @@
+{
+  "view": "B11-outcomes-and-cost-metering",
+  "standards": [
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus",
+    "togaf"
+  ]
+}

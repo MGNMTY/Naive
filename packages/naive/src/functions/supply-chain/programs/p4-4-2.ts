@@ -5,6 +5,7 @@ import { e4_4_2 } from "../pcf/p4-4-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e4_4_2, {
+  title: "Plan and manage inbound material flow",
   activities: {
     "4.4.2.1": activity({
       title: "Plan inbound material receipts",

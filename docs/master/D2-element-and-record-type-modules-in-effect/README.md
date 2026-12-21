@@ -1,64 +1,60 @@
-# D2 Element and record-type modules in Effect
+# D2. Element and record-type modules in Effect
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Binding to the Effect platform |
-| Layer (MOF) | Binding (realizes M2 and M1 on a platform) |
-| Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1) and TypeScript |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | demonstration (spike) |
-| Evidence | spike-record-modules/RESULTS.md |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Binding to the Effect platform |
+| Layer (MOF) | Binding (realizes M2 and M1 on the Effect platform) |
+| Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1, vendored in `tools/repos/effect/packages/effect/src/`) and TypeScript |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Verification method | demonstration (spike) and analysis: TLA+ models ([record-types](models/record-types/Case.tla), [ImportRequest](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla), [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla), [ElementSlot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla)) and Lean ([Placement.lean](../../../packages/naive/lean/Naive/Placement.lean)) |
+| Evidence | [element.ts](../../../packages/naive/src/functions/metamodel/element.ts), [element-test.ts](../../../packages/naive/src/functions/metamodel/element-test.ts), [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts), [record-types models](models/record-types/Case.tla) |
 | Encoded as schema | yes: `Element` ([`element.ts`](../../../packages/naive/src/functions/metamodel/element.ts)) |
 | Implemented | partly: element declarations for levels 0 to 5 ([`functions/metamodel/`](../../../packages/naive/src/functions/metamodel/README.md), EE-336, EE-337); no process programs, record-type modules or `importRecord` |
-| Sources | 16 2. The element module; 16 3. Method, top down; 13 6. What changes in the code (for the build plan, not now); 19 5. Level 2 and level 3 in code |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; complete-spec shape added 2026-12-17, not yet verified |
-
-**Binds:** [B2](../B2-the-element-contract-icom/README.md) (element contract), [B4](../B4-output-types-and-derivation/README.md) (output types, record-type modules, derivation), [B8](../B8-inputs-import-fail-request/README.md) (import, fail, request), [B3](../B3-theorems-t1-to-t8/README.md) (sealed by checks).
+| Sources | 16 2. The element module; 16 3. Method, top down; 13 6. What changes in the code; 19 5. Level 2 and level 3 in code |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; complete-spec shape added 2026-12-17, spec pass 2026-12-19 |
+| Serves | FD1 (elements and record types are stateful nodes on the one graph), FD2 (level 3 processes are Effect programs), FD4 (levels 0 to 6 declarations and checks) |
+| Binds | [B2](../B2-the-element-contract-icom/README.md) (element contract), [B4](../B4-output-types-and-derivation/README.md) (output types, record-type modules, derivation), [B8](../B8-inputs-import-fail-request/README.md) (import, fail, request), [B3](../B3-theorems-t1-to-t8/README.md) (sealed by checks) |
 
 Rule (12-14 06:32Z): no runtime agent-written modules. Ad hoc questions are saved views; new derivations are pull requests to Naive.
 
-## Stakeholders and concerns
+## 2. Stakeholders and concerns
 
-This view binds the element contract, output types and import rule to TypeScript and Effect: the Element schema and its declarations, the level 3 program module, the record-type modules and `importRecord`.
+Binds element contracts, output types and imports to TypeScript and Effect: `Element` declarations, level 3 programs, record-type modules and `importRecord`.
 
 | Stakeholder | Concern |
 |---|---|
-| Builders of Naive (Claude threads, Cursor, Hermes) | One place to read what a declaration, a program module and a record-type module look like in code; which check seals each. |
-| Authors of the function views | Where each function's declarations live and the order a function is filled in (part 2). |
-| The founder and the people of a business | That a missing record becomes one request to its owner, never a silent gap; that person-only records are written only by person steps. |
-| Auditors | That a run decodes every record with the schema version it is pinned to; every output names the versions it read. |
+| Builders of Naive | One binding for declarations, program modules, record-type modules and sealing checks. |
+| Function view authors | Where declarations live and top-down fill order (part 2). |
+| Founder and people | Missing records become one request to their owner; person-only records require person steps. |
+| Auditors | Runs decode with their pinned schema version; outputs record `basedOn` versions. |
 
-## Context
+## 3. Context
 
 The entity of interest is code encoding elements and record types. Its neighbours:
 
-| Neighbour | Where it sits | What passes |
+| Neighbour | Location | Interface |
 |---|---|---|
-| The element contract and the output types views | The metamodel | The shapes this view encodes. |
-| APQC's framework | Outside, reference data | The generator wrote each declaration once from it; thereafter the file is source. |
-| The checks | The repository | `check-pcf-elements` and `check-programs` hold declarations and programs to the theorems. |
-| The programs and their runs | The Naive platform's engine | Programs import records through `importRecord` and write through `store`. |
-| The door and the store | The Naive platform | Every write and every request a miss raises. |
-| The vendored Effect source | The tools zone | Schema, Workflow and Activity, at the pinned version. |
+| Metamodel (B2, B4, B8, B3) | Master design | Shapes, output types, import rule, theorems. |
+| APQC PCF | Reference data | Generated each declaration once; file is source. |
+| Build checks | Repository | `check-pcf-elements`, `check-programs`. |
+| Programs and runs | Naive engine | `importRecord` reads, `store` writes. |
+| Door and store | Naive platform | Admits writes and missing-record requests. |
+| Vendored Effect | Tools zone | `Schema.ts`, `Graph.ts`, `Cron.ts`, `Option.ts` in `tools/repos/effect/packages/effect/src/`. |
 
 ```mermaid
 flowchart LR
-  APQC[APQC PCF] -- generated once --> DEC[Element declarations, pcf folders]
-  EL[Element schema] --> DEC
-  DEC --> CHK[check-pcf-elements, check-programs]
-  DEC --> PRG[Level 3 program modules]
-  RTM[Record-type modules: Effect Schema] -- generates --> JS[JSON Schema files]
-  PRG -- importRecord --> ST[Store, through the door]
-  PRG -- store --> ST
-  ST -- RecordMissing --> RQ[Request to the owning element]
-  EFF[Vendored Effect: Schema, Workflow, Activity] --> EL
-  EFF --> PRG
+  APQC[APQC PCF] --> DEC[Element declarations]
+  EL[Element schema] --> DEC --> CHK[Checks]
+  DEC --> PRG[L3 programs]
+  RTM[Record-type Schema] --> JS[JSON Schema]
+  PRG -- importRecord / store --> ST[Door & Store]
+  ST -- RecordMissing --> RQ[Request to owner]
+  EFF[Vendored Effect] --> EL & PRG
 ```
 
-## Black box
+## 4. Black box
 
 What this view provides to views written against it; what it requires, one row per aspect. The required members are declared as `uses` edges in [interface.json](interface.json).
 
@@ -73,7 +69,7 @@ What this view provides to views written against it; what it requires, one row p
 | Effects | `importRecord` as a memoized Activity returning the value with its version, failing with `RecordMissing`; `store` taking `basedOn` (importing a record part). | A miss raises one request per record type and owner: `B8:request`. A write lands on a route: `B7:route`. |
 | Observation | Each import and store is a step of the run's trace with the record version it read or wrote. | None: the trace is the run's. |
 
-## White box
+## 5. White box
 
 How the binding meets each face, one row per aspect, each naming its binding.
 
@@ -88,7 +84,7 @@ How the binding meets each face, one row per aspect, each naming its binding.
 | Effects | `importRecord` is a level 6 Activity of a durable run. Binding: the vendored [Activity.ts](../../../tools/repos/effect/packages/effect/src/workflow/Activity.ts). |
 | Observation | Binding: none: this view adds no trace of its own; its run traces each step. |
 
-## 1. The element declaration
+### 1. The element declaration
 
 Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/metamodel/element.ts`](../../../packages/naive/src/functions/metamodel/element.ts), EE-336). Declarations are data, not programs. Each function's `pcf/` folder holds one file per process group and one per process; each process file holds the process with its activities and tasks ([`functions/strategy/pcf/p1-2-1.ts`](../../../packages/naive/src/functions/strategy/pcf/p1-2-1.ts)). `packages/naive/importers/generate-pcf-elements.ts` wrote the files once from APQC's PCF (EE-337). From then on each file is source; pull requests fill its holes.
 
@@ -103,7 +99,7 @@ Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/m
 
 Our own activities and tasks are added only after the membership test passes ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
 
-## 2. Method, top down
+### 2. Method, top down
 
 For each function, in this order:
 
@@ -122,11 +118,11 @@ A function is sealed when `tsc` and the T1 to T8 checks pass ([B3](../B3-theorem
 | T5 One owner | a corollary of T8, so it is checked by recomputing each record type's owner by T8; the recompute check is not built |
 | T6 Membership | an admission rule, not a check: the membership test's code steps and judge; a person's call ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
 | T7 Outside | [`check-authority`](../../../packages/naive/src/checks/check-authority.ts) (one authority point: every write is admitted at the door) |
-| T8 Placement | [`Placement.lean`](../B3-theorems-t1-to-t8/models/placement/Placement.lean) |
+| T8 Placement | [`Placement.lean`](../../../packages/naive/lean/Naive/Placement.lean) |
 
 Strategy is the pilot. After it, the other 12 run in parallel; the dependency order (strategy, then finance, then products) decides which reviews come first.
 
-## 3. Level 3 processes in code
+### 3. Level 3 processes in code
 
 A process group owns its master record ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:
 
@@ -145,14 +141,13 @@ export const program = Effect.fn("strategy/1.2.1")(function* () {
 A missing `stakeholder-profile` fails with `RecordMissing` and raises one request to 1.2.8 ([B8](../B8-inputs-import-fail-request/README.md)). (confirmed by Torian 04:43Z) Mission and values are person-only; the person steps raise decision cards and an agent never writes them. `step.generate`, `step.judge` and every worker or outside-call step call the budget service before they spend; fail with `BudgetExceeded` instead of calling ([D1](../D1-the-levels-in-effect/README.md), Bounds).
 
 
-<!-- moved from B4 (fold, confirmed 04:18Z) -->
-## How a derived record imports its sources
+### How a derived record imports its sources
 
 A derived record module imports its sources with `import x from "record:<route>"`. The graph reads the edge statically from the module. Not built: the `record:` import resolver.
 
 The `record:` imports form a graph that must have no cycle, because `reactivity` re-derives along it and a cycle would feed itself; [D1](../D1-the-levels-in-effect/README.md)'s one cycle check (Bounds) covers it.
 
-## Record-type modules and output types (moved from B4, 04:18Z)
+### Record-type modules and output types (moved from B4, 04:18Z)
 
 A record type module is an Effect Schema module and is canonical; its `*.schema.json` is generated from it (`Schema.toJsonSchemaDocument`), and `--check` fails when a generated file is stale, so outside readers (Ajv, `validate.ts` today) keep their files (12-14 07:18Z flip). The output types of [B4](../B4-output-types-and-derivation/README.md) are written as, sketch, not built:
 
@@ -166,7 +161,7 @@ Re-derivation on write is `effect/reactivity` within one process; a timeline eve
 
 Not built (owner F-master): record types taken from the record type modules in place of `record-types.ts`, a `Ref<T>` for each reference field with the door refusing a dangling one, and a workflow's reads derived from its imports where a derivation exists.
 
-## Importing a record (moved from B8, 04:18Z)
+### Importing a record (moved from B8, 04:18Z)
 
 The import is an Effect, its key typed by the element's declared `inputs`: a program can import only a record its declaration lists; a check fails a declared input the program never reads (Torian, 2026-12-15 13:45Z, EE-338). When the record is missing it fails with a tagged error:
 
@@ -185,7 +180,7 @@ The request a `RecordMissing` raises is written through the door with an act id 
 
 When a harness's model meets this failure, it is returned as typed data on the tool result ([D3](../D3-models-and-ai/README.md)).
 
-## Record-type versions and migrations (R4, R5)
+### Record-type versions and migrations (R4, R5)
 
 The rules are in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5) and [B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4). In the modules, sketch, not built:
 
@@ -203,40 +198,38 @@ declare const store: <T>(route: Route, read: readonly Version[]) => (value: T) =
 type RecordTypeModule<T, Prev> = { schema: Schema<T>; version: number; migrate?: Schema<T, Prev> }
 ```
 
-## Runtime view: a program imports a record that is missing, twice
+## 7. Runtime view
 
-The trigger is two runs of Strategy's 1.2.1 starting while Strategy's stakeholder profile, owned by 1.2.8, has no record yet. This walks [ImportRequest](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla): Design holds; NoDedupe breaks when the request key is left out.
+Scenario: two runs of Strategy 1.2.1 start while Strategy's stakeholder profile (owner 1.2.8) is missing. Walks [ImportRequest](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla) (Design holds; NoDedupe breaks).
 
 ```mermaid
 sequenceDiagram
-  participant R1 as Run A of 1.2.1 (workflow-run: running)
-  participant R2 as Run B of 1.2.1 (workflow-run: running)
+  participant R1 as Run A (1.2.1)
+  participant R2 as Run B (1.2.1)
   participant D as Door
-  participant Q as Request to 1.2.8 (request)
-  participant O as 1.2.8's role holder (a person)
-  R1->>D: importRecord strategy/stakeholder-profile
-  D-->>R1: RecordMissing (owner 1.2.8)
-  R1->>D: raise request, act id from record type and owner
+  participant Q as Request (1.2.8)
+  participant O as 1.2.8 person
+  R1->>D: importRecord(stakeholder-profile)
+  D-->>R1: RecordMissing(owner 1.2.8)
+  R1->>D: raise request (act id = type+owner)
   D->>Q: absent to open
-  R2->>D: importRecord strategy/stakeholder-profile
-  D-->>R2: RecordMissing
-  R2->>D: raise request, same act id
-  D->>Q: open, joined (no second request)
-  O->>D: write the stakeholder profile (signed act)
+  R2->>D: importRecord(stakeholder-profile)
+  D-->>R2: RecordMissing -> same act id
+  D->>Q: joined (one open request)
+  O->>D: signed write of profile
   D->>Q: open to answered
-  D-->>R1: resume: the record and its version
-  D-->>R2: resume: the record and its version
+  D-->>R1: resume with record + version
+  D-->>R2: resume with record + version
 ```
 
 | Step | Where it runs | Node and state | Reads and writes |
 |---|---|---|---|
-| Import fails | The run's Activity, the Naive platform | run A, running | reads the store; nothing written |
-| Raise | The door | the request, absent to open | writes the request |
-| Second miss | The door | the request, open (joined) | no new request |
-| Answer | The door, a person's act | the request, open to answered; the route of the profile, live | writes the profile |
-| Resume | The durable engine | both runs, running | each reads the record with its version, kept as `basedOn` |
+| Import fails | Activity, Naive platform | run A, running | reads store |
+| Raise / join | Door | request: absent to open, then joined | writes one request |
+| Answer | Door (person act) | request answered; profile route live | writes profile |
+| Resume | Durable engine | both runs running | reads versioned record (`basedOn`) |
 
-Person decisions: 1.2.8's role holder writes the profile; an agent's draft of it is held for that person. Failure path: without the act id (ImportRequest NoDedupe) the second miss raises a second request; the owner is asked twice for one record. End state: one request answered, both runs resumed with the same record version.
+Person decision: 1.2.8's role holder writes the profile (an agent draft is held). Failure path: without the deterministic act id (NoDedupe), the owner is asked twice. End state: one request answered, both runs resume on the same version.
 
 ## Gap table for the `element` kind
 
@@ -276,28 +269,29 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | 11 | answered | `clear` returns a slot to `absent`; nothing absorbs; a value can always change by pull request ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
 | 12 | answered | anyone proposes; a person declares, confirms and clears; the evidence reader alone proves or observes a failed proof; an agent's declare is held and its confirm refused ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
 
-## Relationships
+## 6. Relationships
 
 | View | Relationship |
 |---|---|
-| The element contract view | The contract this view encodes as the Element schema. |
-| The output types view | The output types `store`, `compute` and `compile` encode. |
-| The inputs and requests view | The import rule and the request a miss raises. |
-| The theorems view | The checks sealing a function. |
-| The programs view | The program module and the run it runs as. |
-| The levels in Effect view | The one cycle check and the budget service the step builders call. |
-| The ownership view | The master record a process group owns; the route a write lands on. |
+| Element contract | Contract encoded by `Element` schema. |
+| Output types | Output types `store`, `compute`, `compile`. |
+| Inputs and requests | Import rule and missing-record request. |
+| Theorems | Checks sealing a function. |
+| Programs | Program module and workflow run. |
+| Levels in Effect | Cycle check and budget service. |
+| Ownership | Process group master record and write route. |
 
-## Models
+## 8. Models
 
 | Model | What it checks | Result |
 |---|---|---|
 | [import-request](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla) | One request per missing record type and owner; person records only from persons | Design holds; NoDedupe, NoLock, Cycle and AgentProducesPersonRecord break |
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A run decodes with its pinned version | as its README says |
 | [element-slot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla) | A slot's lifecycle | as its README says |
-| [placement](../B3-theorems-t1-to-t8/models/placement/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
+| [placement](../../../packages/naive/lean/Naive/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
+| [record-types](models/record-types/Case.tla) | Eight record-type lifecycles (Case, Commitment, Document, Program, Register, Request, Risk, Run) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
 
-## Quality
+## 9. Quality
 
 | Quality | Target | Measured by |
 |---|---|---|
@@ -307,15 +301,16 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | Replay safety | A run decodes with its pinned schema version. | VersionPin holds; record-type versions are not built. |
 | Effect foundation | Every module here doing I/O is an Effect program. | `check-effect-foundation` against its baseline (built). |
 
-## Standards
+## 10. Standards
 
 - [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): a binding view of the master design.
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): design definition stage.
 - [APQC PCF](ref:apqc-pcf): the declarations keep APQC's numbers and verbatim words.
 - [IDEF0](ref:idef0): the slots the Element schema encodes.
 - [JSON Schema](ref:json-schema): generated from the record-type modules for outside readers.
 - [TLA+](ref:tla-plus) for the models; [arc42](ref:arc42) section 6 for the runtime view.
 
-## Decisions
+## 11. Decisions
 
 | Decision | What it says | Enforcer |
 |---|---|---|
@@ -325,7 +320,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | EE-338 | Imports are typed by the declared inputs. | not built |
 | EE-348 | Each kind's build contract, here element and element-slot. | `check-design-docs` contract gates |
 
-## Gap table
+## 12. Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view (the element and record-type modules). The kinds have their own tables above.
 
@@ -344,7 +339,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 | 11 | answered | retiring an element or record-type module is the one retire act, refused while records, requests or pinned runs reference it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | level 1 slots are verified only by a person ([part 1](#1-the-element-declaration)); person-only records are written only by person steps ([part 3](#3-level-3-processes-in-code)); no runtime agent-written modules (rule above) |
 
-## Open work
+## 13. Open work
 
 - Program modules for level 3 processes, `importRecord`, `store` and the step builders (part 3). Not built; owner F-master.
 - Record types taken from the record-type modules, their versions and migrations, and the `record:` import resolver. Not built; owner F-master.

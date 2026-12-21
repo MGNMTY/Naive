@@ -1,0 +1,24 @@
+{
+  "id": "EE-454",
+  "date": "2026-12-19",
+  "decision": "Project planning (ISO/IEC/IEEE 15288 6.3.1), Plan = desired - actual, is defined once as a binding-dispatched Effect Context.Tag planner port in packages/daedalus. The general planning metamodel stays in the standard; each binding computes the difference itself, the software binding from the architecture graph and the roadmap first, and physical bindings (bill of materials and work orders) plug in later without duplicating plan logic. The planner port is not built.",
+  "why": "Keeping the plan general while its computation sits in each binding stops the software binding's roadmap arithmetic from being written into the general standard, as EE-405 and EE-408 require, and lets physical bindings reuse one plan contract. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-405",
+    "EE-408"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A binding-specific plan computation written into the general planning metamodel, or a second planner contract defined per binding instead of one dispatched planner port. The planner port and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

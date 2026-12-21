@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/interfaces/README.md",
-  "anchor": "c7625760abf6ce92",
-  "owner": "F-master",
-  "text": "- **Required faces.** What the view needs from others, declared in `docs/master/<view>/interface.json`. Each entry is a `uses` edge to one published member, such as `decision.event.decide`, pinned to that member's hash, or a pointer to an interface request. Inherited requirements (what a view must satisfy because of where it sits on the graph) will be computed by Daedalus's `inherits` command, which is designed first (not built)."
-}

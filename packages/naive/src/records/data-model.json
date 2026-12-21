@@ -7729,6 +7729,10 @@
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/records/schema-catalog-baseline.json",
+      "reason": "The findings of checkSchemaCatalog over the real record schemas against main's copies, a list that may only shrink (B1 R5); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/checks/contact-details.json",
       "reason": "The record schemas that could hold a contact detail when the check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-contact-details.ts (EE-412); repository tooling, not a record"
     },
@@ -7737,15 +7741,15 @@
       "reason": "The in-force decisions that name no enforcer yet, a list that may only shrink, read by packages/daedalus/src/checks/check-decisions.ts (EE-357); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/design-docs.json",
+      "path": "packages/daedalus/src/checks/design-docs/*.json",
       "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/daedalus/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/view-links.json",
+      "path": "packages/daedalus/src/checks/view-links/*.json",
       "reason": "Per view, the other views its README linked to with no uses edge or request when the view-interface check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-view-interfaces.ts (EE-379); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/view-sections.json",
+      "path": "packages/daedalus/src/checks/view-sections/*.json",
       "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
     },
     {
@@ -7753,16 +7757,28 @@
       "reason": "The EE-406 sections each Daedalus partition view (docs/master/daedalus/<view>/) lacked when the view-sections check first read them on 2026-12-19, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts; repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/context-budgets.json",
+      "path": "packages/daedalus/src/checks/context-budgets/*.json",
       "reason": "The files over their context budget (AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB) with their sizes in bytes, a list that may only shrink, read by packages/daedalus/src/checks/check-context-budgets.ts (EE-416); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/gap-table.json",
+      "path": "packages/daedalus/src/checks/gap-table/*.json",
       "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/string-references.json",
+      "reason": "EE-483: by kind, the places that still name a thing by a string and not an import, read by check-string-references.ts; a ratchet count, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/element-imports.json",
+      "reason": "EE-483: per function, the names of another function's elements that element modules below level 1 import, read by check-element-imports.ts; a ratchet count, not a record"
     },
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",
+      "reason": "Remaining non-effect imports from packages/daedalus into packages/naive (EE-479), a list that may only shrink, read by packages/daedalus/scripts/dependency-rules.ts; repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/scripts/dependency-rules.json",
@@ -7841,12 +7857,24 @@
       "reason": "The build kit's npm manifest (EE-359); not a record"
     },
     {
+      "path": "packages/effect-core/package.json",
+      "reason": "The neutral shared Effect primitives package npm manifest (EE-479); not a record"
+    },
+    {
       "path": "packages/daedalus/corpus/**",
       "reason": "The build kit's canary corpus: the check registry, the cases (past pull requests and the models' bug configs) and the coverage baseline that may only shrink, read by packages/daedalus/src/testing/runner.ts (EE-359); repository tooling, not a record"
     },
     {
+      "path": "daedalus.manifest.json",
+      "reason": "The canonical repository manifest at the root (EE-471): owner, repo, packages, plugin paths and allowed top-level folders, decoded and compared with package.json, plugin.json and disk by packages/daedalus/src/checks/check-config-manifest.ts; repository tooling, not a record"
+    },
+    {
       "path": "company/daedalus.json",
       "reason": "The release of the build kit our CI runs (EE-359), read by .github/workflows/daedalus-health.yml and decoded by packages/daedalus/src/testing/release.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/consumer-readiness/unused.json",
+      "reason": "The capabilities released with no consumer uses edge after N releases, a list that may only shrink, decoded by packages/daedalus/src/consumer-readiness/check.ts (EE-437 to EE-444); repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/src/placement.json",
@@ -7865,7 +7893,11 @@
       "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/citations.json",
+      "path": "packages/naive/src/terms/standards/views/*.json",
+      "reason": "Per view, the standards of packages/naive/src/terms/standards/ that the view cites, one shard per view so two view specs write different files (standards-view-shards, EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/citations/*.json",
       "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
     },
     {

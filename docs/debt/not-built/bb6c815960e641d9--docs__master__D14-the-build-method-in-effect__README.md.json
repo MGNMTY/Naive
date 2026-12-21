@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "bb6c815960e641d9",
+  "owner": "F-master",
+  "text": "| Function | Pure derivation in `packages/daedalus/src/kinds.ts`, `packages/daedalus/src/graph.ts`, `packages/daedalus/src/plan.ts` and `packages/daedalus/src/placement.ts`; testing and release pinning in `packages/daedalus/src/testing/runner.ts`, `packages/daedalus/src/testing/health.ts` and `packages/daedalus/src/testing/kit.ts`; long-running workflows bind to `tools/repos/effect/packages/effect/src/workflow/Workflow.ts` and `tools/repos/effect/packages/effect/src/workflow/WorkflowEngine.ts` (not built for driving ports). |"
+}
