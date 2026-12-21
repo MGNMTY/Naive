@@ -5,12 +5,12 @@ Up: [the master design](../README.md)
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Binding to the Effect platform |
-| Layer (MOF) | Binding (realizes M2 and M1 on the Effect platform) |
-| Platform (MDA, relative) | Specific to the Effect platform (`effect/ai`, vendored in `tools/repos/effect`) and the Web platform (AG-UI, Next.js with shadcn); our harness is a mechanism outside the box |
+| Layer (MOF) | Binding (realizes M2 and M1 on a platform) |
+| Platform (MDA, relative) | Specific to the Effect platform (effect/ai) and the web platform (AG-UI, Next.js with shadcn); our harness is a mechanism outside the box |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; parts implemented since 12-07 |
 | Serves | FD1, FD2, FD3, FD7 |
-| Verification method | analysis and model checking ([DeadLetter.tla](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla)) |
-| Evidence | [DeadLetter.tla](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla) |
+| Verification method | analysis (Session.tla); model checking ([DeadLetter.tla](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla)) |
+| Evidence | Session.tla (headless-harness/model); [DeadLetter.tla](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla) |
 | Encoded as schema | no |
 | Implemented | partly: reasoning loop, model port, tools through the router, run events, person waits (measured 2026-12-14) |
 | Sources | 5 1. Goal; 5 2. Where the harness sits; 5 3. Built since 12-07; 5 4. Built from `effect/ai`, not by hand; 5 5. The session statechart (rechecked); 5 7. Runtime view: a founder in the web app asks for the quarterly investor pack |
@@ -104,6 +104,11 @@ flowchart LR
 
 Our harness runs on API keys or a gateway paid per token. That is fine hosted and in the web app, and it is a cost a founder sees on a laptop.
 
+Open questions for Torian:
+
+- The stage 2 line: how far below a general harness's cost per verified outcome ours must be, and on which eval sets.
+- Whether stage 2 claims business workflows only. Recommended: yes. Matching the labs' harnesses at general work is a race Naive loses, and ours wins on business workflows because it knows the graph (pushback kept from 12-07).
+
 ### Built from `effect/ai`, not by hand
 
 Each hand-built part moves onto the vendored module in `tools/repos/effect/packages/effect/src/ai` and `tools/repos/effect/packages/ai`; the Effect audit thread checks each case.
@@ -133,7 +138,7 @@ Our harness's model provider and every outside MCP server it reaches with `McpCl
 
 ### Session rules: start, budget, duplicates and outside tools
 
-1. **What starts a session.** A person's act (a button or the prompt in the web app), or a task whose performer is a digital worker: the task's `DurableQueue` item is taken by the worker, which opens the session inside that attempt ([D1](../D1-the-levels-in-effect/README.md) level 5). A session never opens another session; work for a second agent is another task, wired by the program, so every chain of sessions is one deep ([D1](../D1-the-levels-in-effect/README.md), Bounds).
+1. **What starts a session.** A person's act (a button or the prompt in the web app, runtime view 1), or a task whose performer is a digital worker: the task's `DurableQueue` item is taken by the worker, which opens the session inside that attempt ([D1](../D1-the-levels-in-effect/README.md) level 5, runtime view 2 below). A session never opens another session; work for a second agent is another task, wired by the program, so every chain of sessions is one deep ([D1](../D1-the-levels-in-effect/README.md), Bounds).
 2. **Budget.** A session opened by a worker spends from its run's budget. A session a person opens takes the budget, in tokens, money and wall time, of the role the person holds in it. Before every model call the loop calls the budget service; at the limit it stops before the call and asks the person to raise the budget or end the session. Every call is metered ([B11](../B11-outcomes-and-cost-metering/README.md)).
 3. **Duplicates.** Each AG-UI input from the web app carries a client message id, and the session drops a repeat (a steering message sent again after a reconnect). Each write tool call carries a request id that the router uses as the act id ([D3](../D3-models-and-ai/README.md), a call sent twice), so a call retried after a lost router reply gets the stored reply.
 4. **Outside MCP tools.** `McpClient` calls an outside MCP server directly, so its calls never pass the router, the gate or the send hold. So the loop is offered outside tools as read tools only. A tool that acts outside (send an email, post a message) is called only by a send step through the door's hold, released by a person's approval act, like any send ([B15](../B15-programs/README.md) 8.4, smaller rules).
@@ -195,7 +200,7 @@ sequenceDiagram
 
 ### 2. A workflow step starts a hosted session (stage 0)
 
-Trigger: the loop starts Strategy 1.1.1's "identify competitors" task, whose performer is the strategy worker. Where: the business's run and the session on the Naive platform, the model outside, the founder in the web app.
+Moved from the 12-07 harness design, which this view replaced. Trigger: the loop starts Strategy 1.1.1's "identify competitors" task, whose performer is the strategy worker. Where: the business's run and the session on the Naive platform, the model outside, the founder in the web app.
 
 ```mermaid
 sequenceDiagram
@@ -213,7 +218,7 @@ sequenceDiagram
   Q->>S: the strategy worker takes it and opens a session (brief, step prompt, reads as of the run, budget)
   S->>S: budget check before the call
   S->>M: ask
-  M-->>S: write competitor draft
+  M-->>S: write purpose/competitor/acme
   S->>R: write as the strategy worker (request id = act id)
   R-->>S: held as a draft
   F->>S: steer "focus on companies selling to clinics"
@@ -229,7 +234,7 @@ sequenceDiagram
 |---|---|---|---|
 | offer | workflow-run: running; task: waiting on a worker | none | the program |
 | start | session: open to working | none | the worker, under its holding |
-| write | session: working | competitor write route: open | strategy worker under the gate; held as a draft |
+| write | session: working | `purpose/competitor/[id]`: open | strategy worker under the gate; held as a draft |
 | steer | session: working | none | the founder |
 | end | session: working to ended | none | the program, guarded by the output schema |
 
@@ -250,7 +255,11 @@ All 7 on-disk [TLA+](ref:tla-plus) configs referenced by this view were verified
 | [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla) | `nodeadline.cfg` | breaks | Dropping deadlines violates `NeverStuck` |
 | [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla) | `nolatch.cfg` | breaks | Dropping the answer latch violates `AnsweredOnce` |
 
-**Session statechart note:** The historical 2026-12-07 `Session.tla` (rechecked 2026-12-14 with TLC 2.19: `Session.cfg` passes, `SessionLose.cfg` breaks `NoSteeringLost` when compaction folds unread steering, `SessionNoDrain.cfg` breaks `EveryToolOutcomeKnown` when cancel ends while a write is at the router) was removed from the retired design folder in commit `df7e50fb` (#641). Both invariants stand as design rules, and restoring `Session.tla` inside this view's models folder is tracked in Open work.
+### The session statechart (rechecked)
+
+The 12-07 model `headless-harness/model/Session.tla` was rerun on 2026-12-14 with TLC 2.19: `Session.cfg` passes; `SessionLose.cfg` breaks `NoSteeringLost` (compaction folds an unread steering message); `SessionNoDrain.cfg` breaks `EveryToolOutcomeKnown` (a cancel ends while a write is at the router). Both fixes stand: compaction keeps unread steering pinned, and a cancel drains the router's answer before it ends. The runtime view in the 12-07 design (a hosted competitor review step) is unchanged.
+
+`Session.tla` was removed from the retired design folder in commit `df7e50fb` (#641); restoring it inside this view's models folder is tracked in Open work.
 
 ## Quality
 
@@ -284,8 +293,6 @@ All 7 on-disk [TLA+](ref:tla-plus) configs referenced by this view were verified
 |---|---|
 | 2026-12-14 04:10Z, 04:20Z, 04:35Z (Torian) | Go to market now as a plugin inside existing harnesses; design our own harness now; stage 1 (web app) ships on Torian's judgment; stage 2 ships only when `cheaper-verified-outcomes` (EE-307) beats general harnesses by his line. |
 | EE-342 | Our harness's model provider and outside `McpClient` servers are visibility-ladder audiences filtered at the door by the lower of person and harness clearance. |
-| Proposed EE (for Torian) | Set the stage 2 `cheaper-verified-outcomes` threshold and eval set list before opening stage 2 launch work. |
-| Proposed EE (for Torian) | Scope stage 2 strictly to business workflows rather than competing with lab harnesses on general coding work (recommended: yes). |
 
 ## Gap table
 
@@ -308,7 +315,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 
 ## Open work
 
-1. **Session node kind, AG-UI server, and platform version pin (Gap 1):** Define and build the session kind pinned to the Naive platform version it opened under, plus `AgUiServer` streaming with client-message-id deduplication.
+1. **Session node kind, AG-UI server, and Naive platform version pin (Gap 1):** Define and build the session kind pinned to the Naive platform version it opened under, plus `AgUiServer` streaming with client-message-id deduplication.
 2. **Audience clearance filtering for our harness and `McpClient`:** Register our harness's model provider and outside `McpClient` servers as EE-342 audiences and filter context-assembly reads at the door.
 3. **Restore `Session.tla` under this view's models folder:** Re-add the verified `Session.tla` (`Session.cfg`, `SessionLose.cfg`, `SessionNoDrain.cfg`) removed in commit `df7e50fb` so TLC checks `NoSteeringLost` and `EveryToolOutcomeKnown` on every build.
 4. **Runway route for stage 1 investor pack flow:** Build the runway router route referenced in the stage 1 quarterly investor pack runtime view.
