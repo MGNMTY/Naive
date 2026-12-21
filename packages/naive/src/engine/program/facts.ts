@@ -28,6 +28,8 @@ export type ProgramFact = {
   /** What must exist first: `meetings` as program keys, worked out from the element handles the program names. */
   readonly requires: { readonly meetings?: readonly string[]; readonly records?: readonly string[] };
   readonly activities: readonly ActivityFact[];
+  /** The role the element's mechanism names, once it is declared. Left out while the slot is a hole or a proposal (EE-487). */
+  readonly mechanism?: string;
   /** The record routes its tasks write and those it carries from the workflow it replaced, sorted. */
   readonly writes: readonly string[];
 };
@@ -36,7 +38,7 @@ export type ProgramFact = {
 export type ProgramFacts = { readonly programs: readonly ProgramFact[]; readonly renamed: Readonly<Record<string, string>> };
 
 /** How the facts turn a handle into the name the readers use: the route a record type is written at, the place its records are read from, and a process's program key. */
-export type Names = { readonly routeOf: (type: RecordHandle) => string; readonly placeOf: (type: RecordHandle) => string; readonly keyOf: (process: ElementId) => string };
+export type Names = { readonly routeOf: (type: RecordHandle) => string; readonly placeOf: (type: RecordHandle) => string; readonly keyOf: (process: ElementId) => string; readonly roleOf?: (process: string) => string | null };
 
 /** One record route as the route table lists it; only these fields are read here. */
 export type RouteRow = { readonly kind: string; readonly route: string; readonly record?: string; readonly collection?: "list" | "item"; readonly view_of?: string };

@@ -124,6 +124,16 @@ export const allSource = (): string => [
   "",
 ].join("\n");
 
+/**
+ * The role an element's mechanism names, or null (EE-487). A hole and a proposal name none, because nothing settled
+ * them, and neither does a mechanism outside the box. No role has a handle an element can import, so a declared
+ * mechanism names one as an owed name, which counts once the role library has a role of that id. Pure.
+ */
+export const mechanismRole = (slot: Element["mechanism"], roles: ReadonlySet<string>): string | null => {
+  void slot; void roles;
+  return null;
+};
+
 /** A record type handle as its route in the route table, and a process handle as its program key. A type with no route keeps its id, which check-programs refuses. */
 export const NAMES: Names = { routeOf: (type) => writeRouteOf(routes(), type.id) ?? type.id, placeOf: (type) => placeRouteOf(routes(), type.id) ?? type.id, keyOf: (process) => `${folderOf(process)}/${process}` };
 

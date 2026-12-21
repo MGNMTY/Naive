@@ -1,0 +1,58 @@
+{
+  "id": "capability-lock",
+  "realizes": [
+    "B14"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-217",
+    "EE-310",
+    "EE-311",
+    "EE-411"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B14",
+        "case": "a connected connection in the role's reach binds a required tool whatever else fails beside it; only failing ones in reach degrade it, and the element is marked and not locked",
+        "test": "packages/naive/src/interfaces/tool-lock-test.ts"
+      },
+      {
+        "source": "B14",
+        "case": "a required tool with no connection of its cluster, one not connected or revoked, or one outside the role's tooling is unmet and locks the element, and the reason names the role, the cluster and the case; a preferred tool never locks",
+        "test": "packages/naive/src/interfaces/tool-lock-test.ts"
+      },
+      {
+        "source": "B14",
+        "case": "an element whose mechanism is a hole, a proposal, an outside system or a role no library has is not judged: it is reported and nothing holds it",
+        "test": "packages/naive/src/interfaces/tool-lock-test.ts"
+      },
+      {
+        "source": "B14",
+        "case": "no worker starts on a locked element (ToolLock NoStartWhileLocked, tl-nolock.cfg): the loop, naive agent run and the workflow runner refuse it, and a degraded one starts (DegradedRuns, tl-degraded-locks.cfg)",
+        "test": "packages/naive/src/interfaces/tool-lock-test.ts"
+      },
+      {
+        "source": "B14",
+        "case": "a worker's write to a route only locked programs write is refused; a person, a projection, a decision and a handoff never are, and one open program that writes the route opens it",
+        "test": "packages/naive/src/interfaces/tool-lock-test.ts"
+      },
+      {
+        "source": "B14",
+        "case": "an agent may not connect a tool nor widen a role's tooling, and the answer asked twice is the same and writes nothing",
+        "test": "packages/naive/src/interfaces/tool-lock-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tool-lock-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/tool-lock-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}

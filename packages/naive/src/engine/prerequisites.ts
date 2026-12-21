@@ -47,6 +47,7 @@ import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf } from "./program/facts.ts";
 import { readConfig } from "./naive-config.ts";
 import { functionsOf } from "./research-programs.ts";
+import type { ToolLock } from "./tool-lock.ts";
 
 /** The three kinds of ground a workflow may stand on. */
 export type RequireKind = "record" | "meeting" | "decision";
@@ -400,6 +401,20 @@ export const blockedWriteEffect = Effect.fn("blockedWriteEffect")(function* (dir
 /** Whether a write to a route is locked (blockedWriteEffect), as a plain value. */
 export const blockedWrite = (dir: string, args: { route: string; table?: string }): BlockedWrite | null => runSync(blockedWriteEffect(dir, args));
 
+/** The tool lock on one write by a worker: the programs that write this route, and why none may run (EE-487). */
+export type ToolLockedWrite = { readonly rule: "tool-lock"; readonly source: "role tools"; readonly workflows: readonly string[]; readonly why: string };
+
+/**
+ * Whether a worker's write to a route is held by the tool lock: null when some program that writes it has its ground and
+ * its tools, or when the prerequisites lock already holds every one. Decisions and handoffs are never locked, so the
+ * request to connect a tool always gets through. A person's write is never asked.
+ */
+export const toolLockedWriteEffect = Effect.fn("toolLockedWriteEffect")(function* (dir: string, { route, table }: { route: string; table?: string }): Effect.fn.Return<ToolLockedWrite | null, NaiveError, "naive/VentureFs"> {
+  yield* Effect.void;
+  void dir; void route; void table;
+  return null;
+});
+
 // ---------------------------------------------------------------------------------------------------------------
 // naive blocked: the venture's workflows in hierarchical order, phase, then function, then workflow.
 
@@ -413,6 +428,8 @@ export type BlockedRow = {
   readonly missing: readonly Missing[];
   /** What unblocks it first, or null. */
   readonly first: Missing | null;
+  /** Whether its role reaches the tools it requires (EE-487), a lock of its own that binds workers only. */
+  readonly tools?: ToolLock;
 };
 
 /** The venture's workflows in hierarchical order: the phase that first lists one as active, then its function, then the module's order. */
