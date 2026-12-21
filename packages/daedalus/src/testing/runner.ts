@@ -130,8 +130,8 @@ export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: strin
  * with no corpus of its own is held to the kit's.
  */
 export const coverageCorpus = Effect.fn("daedalus.coverageCorpus")(function* (root: string, kit: Corpus): Effect.fn.Return<Corpus, CannotRun, "naive/VentureFs"> {
-  yield* VentureFs;
-  return yield* new CannotRun({ message: `not built: coverageCorpus(${root}, ${kit.entries.length})` });
+  const fs = yield* VentureFs;
+  return (yield* fs.exists(join(root, CORPUS, "checks.json"))) ? yield* loadCorpus(root) : kit;
 });
 
 /** The check files (`check-*.ts` under the build kit's checks/, the product's checks/ and platform/) and each model's
