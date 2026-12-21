@@ -1,0 +1,15 @@
+{
+  "view": "B5",
+  "uses": [
+    { "member": "B6:decision", "why": "Proposed amendments and tie-breaking choices escalate to a person decision (authority)." },
+    { "member": "B8:request", "why": "A request whose record type has no owner and no writer escalates into a need (function)." },
+    { "member": "B12:permission", "why": "Visibility ladder and door authority govern what evidence may leave the box and who may confirm an idea slot (authority)." },
+    { "member": "B14:role", "why": "Resolves the person holder who confirms idea slots, breaks placement ties, and decides amendments (authority)." },
+    { "member": "B15:workflow-run", "why": "Proposed needs and unclassifiable needs wait on a person as a person step and end via the retire act (behavior)." }
+  ],
+  "off_graph": [
+    { "view": "B4", "rule": "output types (Stored, Computed, Compiled) and derivation-gap pull request rule", "why": "Derivation: output types view prose, no kind." },
+    { "view": "D2", "rule": "Effect platform encoding of element modules", "why": "Structure: platform binding lives in D2, keeping B5 platform-independent." }
+  ],
+  "requests": []
+}
