@@ -1,0 +1,65 @@
+{
+  "view": "D3",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Level 6 generate and judge steps and MCP tool descriptions are derived from authored B1 element definitions."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Binds the judge step via DecisionModel while keeping person-signed decisions gated at the door."
+    },
+    {
+      "member": "B8:request",
+      "why": "Unmet reads return RecordMissing carrying owner and request as typed failure data to the model."
+    },
+    {
+      "member": "B11:gap",
+      "why": "Reconciles provider Response usage parts (or marked Tokenizer estimates) by request id for cost metering."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Enforces EE-342 audience visibility on prompts, tool-reply clearance filtering, and person-only approval holds at the door."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Model calls and elicitations race B15 deadlines feeding CircuitBreaker, and ending a run marks held drafts abandoned."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Persists Chat conversation history as timeline conversation nodes rather than hidden Refs."
+    },
+    {
+      "member": "D4:worker",
+      "why": "Routes MCP write calls through the Business entity keyed by request id as PrimaryKey with concurrency 1."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "D1",
+      "rule": "pre-call budget check and worst-case loop cap",
+      "why": "D1 Bounds defines the pre-call budget check and maxSteps times output-token-cap calculation for generate and judge steps."
+    },
+    {
+      "view": "D5",
+      "rule": "ExecutionPlan ordered provider fallback",
+      "why": "D5 holds the ExecutionPlan binding used by the Model port for ordered fallback across packages/ai/* providers."
+    },
+    {
+      "view": "D6",
+      "rule": "shared door and AgUi parts list",
+      "why": "D6 lists the harness-side effect/ai parts and cancel-drain behavior while D3 holds the AI and MCP rules."
+    },
+    {
+      "view": "D7",
+      "rule": "installation probes complement conformance suite",
+      "why": "D7 probes verify a local harness installation while D3's conformance suite measures harness x model behaviour."
+    },
+    {
+      "view": "D9",
+      "rule": "Telemetry traces calls and never meters cost",
+      "why": "D9 consumes OTel gen_ai spans from effect/ai Telemetry strictly for observability, never cost accounting."
+    }
+  ],
+  "requests": []
+}

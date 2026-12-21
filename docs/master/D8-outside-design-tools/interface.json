@@ -1,0 +1,37 @@
+{
+  "view": "D8",
+  "uses": [
+    {
+      "member": "B9:document",
+      "why": "Exports document snapshots to outside design tools and ingests each return as a new snapshot version."
+    },
+    {
+      "member": "B9:copy-element",
+      "why": "Tags each exported passage with its passage id and feeds returned edits into the edit, ask, update loop."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Reaches outside design tools through Nango-backed connections with credentials kept outside the box."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Filters outbound exports by each design tool's audience clearance and C2/C3 access lists, blocking C4."
+    },
+    {
+      "member": "B11:target-part",
+      "why": "Budget-checks and meters generate-only tool calls such as Gamma."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Uses the single retire act when revoking a design-tool connection with outstanding exports or pending returns."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A3",
+      "rule": "Capability manifest tier (declared, verified, broken)",
+      "why": "Each design-tool connection declares its round-trip tier in its A3 capability manifest."
+    }
+  ],
+  "requests": []
+}

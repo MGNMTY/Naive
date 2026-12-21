@@ -1,6 +1,145 @@
 {
   "id": "box",
-  "realizes": ["D13"],
-  "five_step": "2026-12-16-contracts",
-  "decisions": ["EE-348"]
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-16-box",
+  "decisions": [
+    "EE-300",
+    "EE-344",
+    "EE-348",
+    "EE-350"
+  ],
+  "ordered_by": "cmsg_01TRojivaFzywKqAKrsycdv8SKVsZSVLUK3oPMmMqr34Dv",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/D13-hosted-platform/models/box-lifecycle",
+        "design_cfg": "Box-design.cfg",
+        "bug_cfgs": [
+          "Box-anysender.cfg",
+          "Box-nograce.cfg",
+          "Box-oldexport.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/platform/graph/machine.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "Box-anysender.cfg",
+        "case": "box 9: an agent founds, provisions, closes and archives a box and a person deletes it; each step from the wrong party is refused",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box-nograce.cfg",
+        "case": "box 10: found, provisioned, close, archived and delete in one instant; the delete is refused by grace-over",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box-oldexport.cfg",
+        "case": "box 11: an export and an act before the close; 30 days on, the delete waits for the archive written after the close",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box.tla PersonActsArePersons",
+        "case": "box 3: found, suspend, resume, close or cancel from a model, an agent, a worker or a system, refused as person-originates",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box.tla DoorReportsImport",
+        "case": "box 4: provisioned, imported, import-refused or archived from anyone but the door's code, refused as wrong-party",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box.tla OnlyCleanupDeletes",
+        "case": "box 5: a delete from anyone but the cleanup singleton, after the grace period and the archive, refused as wrong-party",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box.tla DeletedAfterGrace",
+        "case": "box 6: a delete 1 ms before 30 days from the close is refused; at 30 days it moves",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box.tla FinalArchiveBeforeDelete",
+        "case": "box 7: an archive written before a cancel does not count for the next close",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "Box.tla RefusedFoundsNothing",
+        "case": "box 8: a refused import leaves no box and no since, and a later found founds afresh",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, the machine",
+        "case": "box 2: every event in every state by every sender: one machine's answer, never held, and every event moves for its owner",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, with-folder",
+        "case": "box 12: a founding act with a folder imports first; one without serves acts at once; imported then has no row",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 gap row 6",
+        "case": "box 13: a second found for one business id has no row in any state but absent, and nothing leaves deleted",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, archived",
+        "case": "box 14: archived before a close has no row in active, suspended or provisioning, so only an archive written while closing is the one the delete reads",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 gap row 12",
+        "case": "box 15: suspend, resume, close or cancel without the close right is refused by a guard",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, stamped",
+        "case": "box 16: a close or found carrying an instant other than the one the door admits it at is refused",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, cancel",
+        "case": "box 17: a cancel after 30 days but before the delete moves the box back to active; after the delete it has no row",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, does this business have a box",
+        "case": "box 18: boxAt with no events, provisioning, closing and deleted",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "kinds/box.json derived deletes_after",
+        "case": "box 19: deletesAfter is null before a close and the close plus 30 days after it",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, runtime view",
+        "case": "box 20: the runtime view with a cancel and a second close; the delete counts 30 days from the last close",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      },
+      {
+        "source": "D13 section 10.1, registration",
+        "case": "box 1: one kind named box, no machine problems, the table kinds/box.json declares, registered by index.ts",
+        "test": "packages/naive/src/engine/kinds/box-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/box-test.ts"
+    ],
+    "skeleton": "6d60ea414b7cffe9688ca567da32f902b67d49c6",
+    "frozen": [
+      "packages/naive/src/engine/kinds/box-test.ts",
+      "docs/master/D13-hosted-platform/kinds/box.json",
+      "docs/master/D13-hosted-platform/models/box-lifecycle/Box.tla",
+      "docs/master/D13-hosted-platform/models/box-lifecycle/Box-*.cfg"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SKVsZSVLUK3oPMmMqr34Dv"
+  }
 }
