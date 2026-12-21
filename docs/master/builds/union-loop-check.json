@@ -75,7 +75,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-union-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "fc9f87aadaf26b2ace841ac3b6992e68ee224ee1",
     "frozen": [
       "packages/naive/src/checks/check-programs-union-test.ts"
     ],
