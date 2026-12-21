@@ -131,6 +131,41 @@ export function linesOf(result: OverlapList): string[] {
   return out;
 }
 
+/** The three answers a `Caught up` line gives (EE-485, gates-before-work.md section 1.3). */
+export const ANSWERS = ["independent", "after", "replaces"] as const;
+export type Answer = (typeof ANSWERS)[number];
+
+/** One line under the heading `Caught up`: the work it names, its answer (undefined when the word is none of the three), and its reason. */
+export interface CaughtUpLine { readonly ref: WorkRef; readonly answer: Answer | undefined; readonly reason: string }
+
+/** What the gate derives for one pull request at one run, never stored (section 1.4, Behavior). `excused` is a pull
+ *  request on the list of today's open work (CU-8). It passes only when `failing` is empty. */
+export interface Verdict { readonly state: "nothing owed" | "unanswered" | "caught up" | "excused"; readonly failing: readonly string[] }
+
+/** The list of the pull requests open when the gate landed, which are not asked for lines of their own (CU-8). It may only shrink. */
+export const EXCUSED = "packages/daedalus/scripts/catch-up-excused.json";
+
+/** The lines of a pull request body under the heading `Caught up`, up to the next heading. Pure. */
+export function answersOf(body: string): CaughtUpLine[] {
+  void body;
+  return [];
+}
+
+/** The gate (CU-3, CU-4, CU-8): every overlap has a line with an answer and a reason, and no `after` or `replaces`
+ *  line names work that is still open. `open` names all open work (`#<n>` or a branch); a line naming other work is ignored. Pure. */
+export function gateOf(self: WorkRef, list: OverlapList, lines: readonly CaughtUpLine[], open: ReadonlySet<string>, excused: ReadonlySet<number>): Verdict {
+  void self; void list; void lines; void open; void excused;
+  return { state: "nothing owed", failing: [] };
+}
+
+/** One run of the gate for pull request `pr`: reads GitHub and the excused list, and derives the overlap list and the verdict. */
+export const catchUpGate = Effect.fn("catchUpGate")(function* (root: string, repo: string, pr: number) {
+  void root; void repo; void pr;
+  const list: OverlapList = { topic: [], overlaps: [], perView: [] };
+  const verdict: Verdict = { state: "nothing owed", failing: [] };
+  return yield* Effect.succeed({ list, verdict });
+});
+
 /** A pull request as the list reads it from GitHub's REST API. */
 const Pull = Schema.Struct({ number: Schema.Number, sha: Schema.String, author: Schema.String, opened: Schema.String });
 const PULL_JQ = "{number, sha: .head.sha, author: .user.login, opened: .created_at}";
