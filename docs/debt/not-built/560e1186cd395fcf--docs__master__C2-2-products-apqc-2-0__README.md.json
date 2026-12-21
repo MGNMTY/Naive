@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-2-products-apqc-2-0/README.md",
+  "anchor": "560e1186cd395fcf",
+  "owner": "F-master",
+  "text": "- Not built; owner F-master: record schemas for `work-item`, `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product`, `product-capability`, `version-scope` and `requirement`."
+}
