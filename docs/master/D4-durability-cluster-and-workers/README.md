@@ -68,9 +68,7 @@ The entity of interest is Naive's durability, clustering, and worker execution l
 Moved word for word to [cluster-and-workers-reference.md](cluster-and-workers-reference.md#1-effect-cluster-explained-torian-asked-0321z) to keep this view README under 32 KB.
 ### 2. Effect workers (agreed 03:25Z)
 
-Naming trap: Effect's `Worker` is a thread or child process for CPU parallelism on one machine. It is not Naive's digital worker (a role instance, default TTL 4 hours), which is a performer fed by `DurableQueue`, runs inside a workflow, and acts through the Business entity's door.
-
-Effect CPU workers run pure, schema-checked, idempotent computation (PCF parsing, checks, hash/signature verification, token counting, index builds) behind a compute port (`RpcServer.layerProtocolWorkerRunner` / `RpcClient.layerProtocolWorker`; details in [cluster-and-workers-reference.md](cluster-and-workers-reference.md)). Not durable: the Activity retries on crash; never used for writing facts, waiting on a person, or judged model calls. Adopted only when a measured step is slow, not up front.
+Moved word for word to [cluster-and-workers-reference.md](cluster-and-workers-reference.md#2-effect-workers-agreed-0325z).
 
 ### 3. A program run on the durable engine (built 2026-12-15)
 
@@ -100,6 +98,8 @@ The digital worker is the node kind `worker` in [`engine/kinds/worker.ts`](../..
 | resume | suspended to active | person | [B12 section 2](../B12-authority-and-threat-model/README.md#51-who-may-act): resuming gives reach back, as activating does |
 | end | proposed, active or suspended to ended | code: the staffing rules (`movePlan`) | [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends) rule 6: withdrawn or abandoned, each end recording who ended it and why |
 | expire | proposed, active or suspended to ended | code: the clock | [B14 section 4](../B14-operators/README.md#4-the-objects): an expiry timer ends it |
+
+By design, code fires propose and end as the staffing rules, and expire as the clock, whoever runs the command. The staffing rules judge who asked before they fire: a person deploys or ends any worker, an agent proposes only in its own name, and an agent never activates, suspends or resumes a worker. Neither propose nor end grants reach, so a model's ask never moves a worker into active.
 
 - **Not built:** the code still opens propose, suspend and end to anyone; narrowing them to the senders above is one build for every kind, owned by the build-contract tracker.
 
@@ -217,6 +217,8 @@ All 27 [TLA+](ref:tla-plus) configurations across the five model folders were ve
 - Holding configs (no error): `door-entity/` (`dedupe.cfg` 45 states, `tick-key.cfg` 22 states, `send-keyed.cfg` 6 states, `send-hold.cfg` 5 states); `durable-run/` (`design.cfg` 63 states); `hosted-worker/` (`Fixed.cfg` 295 states); `staffing/` (`Fixed.cfg` 6,640 states); `team-seat/` (`Fixed.cfg` 11 states, `FixedSeat.cfg` 11 states, `MoveFixed.cfg` 13 states, `TeamBoth.cfg` 14 states, `TeamSeat.cfg` 14 states).
 - Bug configs (each violates its named invariant, see [tlc-catalog.md](tlc-catalog.md)): `nodedupe.cfg` (`OnceOnTimeline`), `tick-nokey.cfg` (`OneTickPerSlot`), `send-plain.cfg` (`OnceOutside`), `onewait.cfg` (`RetryOnlyWhenAsked`), `memory.cfg` (`AskedOnce`), `Worker.cfg` (`EveryLiveSandboxIsLogged`), `Resume.cfg` (`EndedLeavesNoSandbox`), `Apply.cfg` (`AppliedMatchesChoice`), `Staffing.cfg` (`DeployedIsTrue`), `Bug.cfg` (`UniqueIds`), `BugSeat.cfg` (`StoredHoldsSeat`), `MoveBug.cfg` (`MadeFromRead`), `TeamBug.cfg` and `TeamSeatOnly.cfg` (`SeatKept`), `TeamBugRename.cfg` (`RenameKept`).
 
+The durable run model (section 3.1) and the hosted worker model (section 5.2) moved word for word to [tlc-catalog.md](tlc-catalog.md#31-model).
+
 Build contract: [kinds/worker.json](kinds/worker.json). Tests: [`run-test.ts`](../../../packages/naive/src/engine/program/run-test.ts) and [`openshell-bridge-test.ts`](../../../packages/naive/src/engine/agents/openshell-bridge-test.ts).
 
 ## Quality
@@ -251,7 +253,7 @@ Build contract: [kinds/worker.json](kinds/worker.json). Tests: [`run-test.ts`](.
 
 | Decision | Status | Summary |
 |---|---|---|
-| Effect cluster behind Naive ports | decided (2026-12-15 03:21Z) | Pin `effect@4.2.1` and keep `effect/cluster` behind Naive's door, engine, and clock ports; `ClusterCron` for Naive platform schedules and `DeliverAt` for per-relationship cadences. |
+| Effect cluster behind Naive ports | proposed, not decided | Pin `effect@4.2.1` and keep `effect/cluster` behind Naive's door, engine, and clock ports; `ClusterCron` for Naive platform schedules and `DeliverAt` for per-relationship cadences. |
 | Effect CPU workers vs digital workers | decided (2026-12-15 03:25Z) | Use `effect/workers` behind a compute port only for measured slow pure compute steps; never for writing facts, waiting on a person, or judged model calls. |
 | EE-348: Digital worker build contract | decided | Encode the `worker` node kind in [kinds/worker.json](kinds/worker.json) with person-only `activate`, `suspend`, and `resume`. |
 | Event-driven sandbox sync on suspend and end | proposed | Trigger sandbox stop/delete and token revocation inside the same door event flow as `suspend` / `end` rather than waiting for manual `naive workers sandbox sync`. |
@@ -288,4 +290,4 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 - 2026-12-15 review: the eventlog row is deleted here. It repeated D5, and its sync use contradicted the 07:33Z rule that the box lives only on the Naive platform. [D5](../D5-other-effect-modules/README.md) holds the row.
 - Section 25's first table ("Cluster and durability") is merged into the "How Naive uses it" table, which refined it at 03:21Z. Its "Schedules: ClusterCron, obligation cadence" row was superseded: ClusterCron is for schedules across the Naive platform, and a relationship's cadence is DeliverAt messages. Its "Platform-wide jobs: Singleton" row is kept as "jobs across all businesses".
 - "Platform" qualified throughout; section numbers replaced by view links; sections renumbered 1 and 2.
-- Sibling reference pages in this folder: [cluster-and-workers-reference.md](cluster-and-workers-reference.md) (Effect cluster and worker pool reference tables plus section 1 Effect cluster explanation moved word for word), and [tlc-catalog.md](tlc-catalog.md) (full 27-config TLC catalog for door-entity, durable-run, hosted-worker, staffing, and team-seat).
+- Sibling pages in this folder: [cluster-and-workers-reference.md](cluster-and-workers-reference.md) holds sections 1 and 2 (Effect cluster explained, Effect workers) moved word for word, and [tlc-catalog.md](tlc-catalog.md) holds the full 27-config TLC catalog for door-entity, durable-run, hosted-worker, staffing, and team-seat, with sections 3.1 and 5.2 (the durable run and hosted worker models) moved word for word.

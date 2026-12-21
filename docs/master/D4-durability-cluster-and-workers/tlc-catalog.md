@@ -33,3 +33,44 @@ All 27 [TLA+](ref:tla-plus) configurations across the five model folders of D4 w
 | | [TeamBug.cfg](models/team-seat/TeamBug.cfg) | breaks `SeatKept` (12 states) |
 | | [TeamBugRename.cfg](models/team-seat/TeamBugRename.cfg) | breaks `RenameKept` (13 states) |
 | | [TeamSeatOnly.cfg](models/team-seat/TeamSeatOnly.cfg) | breaks `SeatKept` (12 states) |
+
+## 3.1 Model
+
+[`DurableRun.tla`](models/durable-run/DurableRun.tla) models one activity: its tries, the person's answers, a process that stops, and the next process that picks the run up from the journal. Rules: `RetryOnlyWhenAsked` (every return to the tasks after the tries ran out follows a person's retry for that wait) and `AskedOnce` (no try asks a model twice, restarts included).
+
+| Config | Result |
+|---|---|
+| [design](models/durable-run/design.cfg) (one wait per round, durable journal) | no error, 63 distinct states |
+| [onewait](models/durable-run/onewait.cfg) (one wait per activity) | `RetryOnlyWhenAsked` breaks: tries used up, a person answers retry, the tries run out again, and the run reads the old retry without asking |
+| [memory](models/durable-run/memory.cfg) (in-memory engine) | `AskedOnce` breaks: a try fails, the process stops, and the next process asks the model for that try again |
+
+```mermaid
+stateDiagram-v2
+  s0: Tasks running
+  s1: Done
+  s2: Tasks running (process stopped)
+  s3: Waiting on a person
+  s4: Waiting on a person (process stopped)
+  s5: Ended by a person
+  [*] --> s0
+  s0 --> s1: exit check passes
+  s0 --> s2: the process stops
+  s0 --> s3: tries used up
+  s2 --> s0: a process picks the run up from its journal
+  s3 --> s4: the process stops
+  s3 --> s5: the run reads end
+  s4 --> s3: a process picks the run up from its journal
+  s3 --> s0: the run reads retry
+```
+
+The onewait bug path replayed on main's runner before this change: after one retry, the run never waited again and called the model until the stand-in model stopped it. The test in [`run-test.ts`](../../../packages/naive/src/engine/program/run-test.ts) walks the path and now waits on the second wait.
+
+## 5.2 Model
+
+[`Worker.tla`](models/hosted-worker/Worker.tla) models a hosted worker's status, its worker token and the sandbox the OpenShell bridge creates, stops and deletes for it. The bridge runs only when someone runs `naive workers sandbox sync`, so the status moves first and the sandbox follows. Rules: `TokenUnrevokedOnlyBeforeEnd`, `EveryLiveSandboxIsLogged`, `EndedLeavesNoSandbox` and `AtMostOneRunning`.
+
+| Config | Result |
+|---|---|
+| [Fixed](models/hosted-worker/Fixed.cfg) (resume deletes the stopped sandbox it replaces, and a create that fails part way deletes its own sandbox) | no error, 295 distinct states |
+| [Worker](models/hosted-worker/Worker.cfg) (the code before the fix) | `EveryLiveSandboxIsLogged` breaks in 3 steps: propose, activate, and the create makes a sandbox and then fails, so the sandbox runs and is not logged |
+| [Resume](models/hosted-worker/Resume.cfg) (the code before the fix, no failed create) | `EndedLeavesNoSandbox` breaks in 9 steps: propose, activate, suspend, resume, end, then sync creates, stops, creates generation 2 and deletes only generation 2, so the stopped generation 1 sandbox outlives the ended worker |
