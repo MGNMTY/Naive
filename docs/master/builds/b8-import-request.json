@@ -1,0 +1,85 @@
+{
+  "id": "b8-import-request",
+  "realizes": [
+    "B8",
+    "D2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-345",
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "request",
+        "model": "docs/master/B8-inputs-import-fail-request/models/import-request",
+        "design_cfg": "Design.cfg",
+        "bug_cfgs": [
+          "NoDedupe.cfg",
+          "Cycle.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Option.ts",
+      "tools/repos/effect/packages/effect/src/Data.ts",
+      "tools/repos/effect/packages/effect/src/Graph.ts",
+      "packages/naive/src/core/effect/router-port.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "NoDedupe.cfg",
+        "case": "two importers of the same missing type write one request, basis lists both, and what the first wrote is kept",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "gap row 6",
+        "case": "the same importer asking again writes nothing",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "Cycle.cfg",
+        "case": "a requirement cycle is refused statically, each group of waiting elements named once",
+        "test": "packages/naive/src/checks/check-requirements-test.ts"
+      },
+      {
+        "source": "B8",
+        "case": "an import outside the contract is refused statically (already built: contractRule)",
+        "test": "packages/naive/src/functions/metamodel/element-test.ts"
+      },
+      {
+        "source": "D2",
+        "case": "an optional input missing is Option.none, no request",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "T6",
+        "case": "a required input missing fails RecordMissing and raises one request through the door",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "T7",
+        "case": "the door refuses the request write: RecordMissing says why",
+        "test": "packages/naive/src/engine/program/import-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a record type is named by its imported handle, and a slot that is not settled makes no requirement edge",
+        "test": "packages/naive/src/checks/check-requirements-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/import-test.ts",
+      "packages/naive/src/checks/check-requirements-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/engine/program/import-test.ts",
+      "packages/naive/src/checks/check-requirements-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Ep8GuD4KXVBDEWqHa5yLkm"
+  }
+}
