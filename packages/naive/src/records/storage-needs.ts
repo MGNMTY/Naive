@@ -40,9 +40,18 @@ export const DEFAULT_VOLUME = { master: "few", reference: "few", transactional: 
 /** A record type's needs, declared or default (SN-1), or null when it states none: a type with no category, or with
  *  a category the page gives no default (SN-2). */
 export function needsOf(type: NeedsOf): Needs | null {
-  void type;
-  return null;
+  const category = type.data;
+  if (category !== "master" && category !== "reference" && category !== "transactional") return null;
+  const declared = type.needs;
+  return {
+    volume: declared?.volume ?? DEFAULT_VOLUME[category],
+    together: declared?.together?.() ?? [],
+    numbering: declared?.numbering ?? "none",
+  };
 }
+
+const VOLUME_RANK: Record<Volume, number> = { few: 0, many: 1, stream: 2 };
+const NUMBERING_RANK: Record<Numbering, number> = { none: 0, unique: 1, gapless: 2 };
 
 /** What a store provides against the six needs, as the page's table states it. */
 export interface Provides {
@@ -78,19 +87,44 @@ export const UNSTATED = "no stated need";
 /** Whether a store can hold a record type, by the three declared needs (SN-3, SN-9): "fits", or every need it does
  *  not meet. A type that states no need gets UNSTATED. */
 export function fits(type: NeedsOf, where: Store): "fits" | typeof UNSTATED | readonly Unmet[] {
-  void type; void where;
-  return "fits";
+  const needs = needsOf(type);
+  if (needs === null) return UNSTATED;
+  const has = where.provides;
+  const unmet: Unmet[] = [];
+  if (VOLUME_RANK[needs.volume] > VOLUME_RANK[has.volume]) unmet.push({ need: "volume", needs: needs.volume, provides: has.volume });
+  if (needs.together.length > 0 && !has.together) unmet.push({ need: "together", needs: needs.together, provides: false });
+  if (NUMBERING_RANK[needs.numbering] > NUMBERING_RANK[has.numbering]) unmet.push({ need: "numbering", needs: needs.numbering, provides: has.numbering });
+  return unmet.length === 0 ? "fits" : unmet;
 }
 
 /** Every type that names another under together where the other does not name it back (SN-8). */
 export function togetherProblems(types: readonly NeedsOf[]): readonly string[] {
-  void types;
-  return [];
+  const problems: string[] = [];
+  for (const type of types) {
+    for (const other of type.needs?.together?.() ?? []) {
+      if (!(other.needs?.together?.() ?? []).includes(type)) {
+        problems.push(`${type.id} names ${other.id} under together, and ${other.id} does not name ${type.id} back`);
+      }
+    }
+  }
+  return problems;
 }
 
 /** Where the list of types with no stated need and the types disagree (SN-2): a type that states no need and is not
  *  listed, and a listed id that is not such a type, so the list only shrinks. */
 export function unstatedProblems(types: readonly NeedsOf[], listed: readonly string[]): readonly string[] {
-  void types; void listed;
-  return [];
+  const problems: string[] = [];
+  const onList = new Set(listed);
+  const unstated = new Set<string>();
+  for (const type of types) {
+    if (needsOf(type) !== null) continue;
+    unstated.add(type.id);
+    if (!onList.has(type.id)) problems.push(`${type.id} states no storage need and is not listed: give it a data category with a default, or list it`);
+  }
+  const known = new Set(types.map((t) => t.id));
+  for (const id of listed) {
+    if (unstated.has(id)) continue;
+    problems.push(known.has(id) ? `${id} is listed but states its needs now: take it off the list` : `${id} is listed but there is no such record type: take it off the list`);
+  }
+  return problems;
 }
