@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "a4d710169f8f5544",
+  "owner": "F-master",
+  "text": "- The stack register will be generated from the technology-layer slice of the compiled product and daedalus profiles via a pure generator replacing hand-edited tables (not built). Binding: `packages/naive/src/engine/freshness.ts`, `tools/repos/effect/packages/effect/src/Effect.ts`."
+}

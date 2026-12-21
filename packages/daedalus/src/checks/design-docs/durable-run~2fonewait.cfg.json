@@ -1,0 +1,6 @@
+{
+  "subject": "durable-run/onewait.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

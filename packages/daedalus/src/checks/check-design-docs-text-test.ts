@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   bindingFindings, bindsOf, citedIds, coverageOf, isScopedReadme, moduleNames, platformFindings, split, TEXT_GATES, textFindings, unboundFindings,
 } from "./check-design-docs-text.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 
 const FILE = "docs/master/B9-x/README.md";
 const words = (text: string) => platformFindings(FILE, text).map((f) => f.message);

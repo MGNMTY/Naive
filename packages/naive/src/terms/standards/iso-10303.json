@@ -11,11 +11,7 @@
   "uses": "STEP, the exchange format for product data and bills of materials. The design and CAD port of the physical realization ports view.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "daedalus",
-      "daedalus/physical-realization-ports"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. The url is one part's page (ISO 10303-242); pin the parts a port uses when one is built. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."

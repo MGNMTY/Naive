@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-12-external-relationships-apqc-12-0/README.md",
+  "anchor": "29566aceae56208b",
+  "owner": "F-master",
+  "text": "- Not built; owner F-master: record schemas for `meeting-obligation`, `engagement-program` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration."
+}

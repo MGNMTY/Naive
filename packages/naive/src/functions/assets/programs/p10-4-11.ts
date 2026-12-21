@@ -5,6 +5,7 @@ import { e10_4_11 } from "../pcf/p10-4-11.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e10_4_11, {
+  title: "Perform waste and hazardous goods management",
   activities: {
     "10.4.11.1": activity({
       title: "Maintain material safety data sheets",

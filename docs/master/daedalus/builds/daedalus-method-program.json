@@ -1,0 +1,50 @@
+{
+  "id": "daedalus-method-program",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-369",
+    "EE-392",
+    "EE-393",
+    "EE-413",
+    "EE-445",
+    "EE-447",
+    "EE-448",
+    "EE-475"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-393",
+        "case": "Pure inquiry router routes selection to standards-survey, missing to gap-hunt, and contested to scholastic-disputation only when surveyPositions >= 2",
+        "test": "packages/daedalus/src/method/method-test.ts"
+      },
+      {
+        "source": "EE-413",
+        "case": "Versioned work-instruction registry loads all shipped prompts with sha256 versions, verifies concept families in gap-hunt, detects orphans, and refuses mid-run hash drift",
+        "test": "packages/daedalus/src/method/method-test.ts"
+      },
+      {
+        "source": "EE-448",
+        "case": "Typed stage budgets enforce per-stage retries (0 on agree), timeouts with cancel, token ceilings, and stale-base invalidation when main modifies watched views or decisions",
+        "test": "packages/daedalus/src/method/method-test.ts"
+      },
+      {
+        "source": "EE-369",
+        "case": "Six-stage Effect method program enforces person-only agreement, independent verifier, target exclusivity, and per-run JSON persistence with zero packages/naive imports",
+        "test": "packages/daedalus/src/method/method-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/method/method-test.ts"
+    ],
+    "frozen": [],
+    "agreed_by": "EE-448",
+    "skeleton": "1c1bc3bbd4a8c1acc835fe8c13d6ee85806b7748"
+  }
+}

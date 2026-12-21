@@ -20,9 +20,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 
 export const LIST = "packages/daedalus/src/checks/contact-details.json";
 /** Where the product's record schemas live: every `*.schema.json` under this folder, at any depth. */

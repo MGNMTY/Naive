@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "84749646acada53e",
+  "owner": "F-master",
+  "text": "| Security (integrity and non-repudiation) | no agent can forge `person-agree` or self-verify; vendored pstack matches its pinned hash and carries its MIT notice | `wellFormedAgreement`, `verifier !== builder` guard, and `check-pstack-pin.ts` (not built) |"
+}

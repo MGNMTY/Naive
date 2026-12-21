@@ -1,0 +1,6 @@
+{
+  "subject": "operators/noNarrow.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

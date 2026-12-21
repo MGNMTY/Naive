@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "04e5575d1bcf4488",
+  "owner": "F-master",
+  "text": "| Authority | Person-only extension lifecycle enforced by `packages/naive/src/engine/kinds/extension-install.ts` and door admission gate `enabled` in `packages/naive/src/platform/graph/admit.ts`; check-run and rule-registry capability gates bind to `tools/repos/effect/packages/effect/src/Context.ts` and `tools/repos/effect/packages/effect/src/Layer.ts` (not built). |"
+}

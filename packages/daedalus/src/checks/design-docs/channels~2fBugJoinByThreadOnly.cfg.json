@@ -1,0 +1,6 @@
+{
+  "subject": "channels/BugJoinByThreadOnly.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

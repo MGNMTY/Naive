@@ -1,0 +1,18 @@
+{
+  "id": "daedalus-pin-0-3-2-legacy-alias",
+  "realizes": ["D14"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-359", "EE-478"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {"source": "EE-478", "case": "company/daedalus.json, Naive's legacy alias of the release pin, stays in sync with daedalusVersion at 0.3.2", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
+    ],
+    "acceptance": [],
+    "skeleton": "b888be1864dbf7d1caa5c3c19e99f8ce637efd04",
+    "frozen": [],
+    "agreed_by": "EE-478"
+  }
+}

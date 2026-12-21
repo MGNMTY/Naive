@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e7_1_1, {
+  title: "Develop human resources strategy",
   activities: {
     "7.1.1.1": activity({
       title: "Identify strategic HR needs",

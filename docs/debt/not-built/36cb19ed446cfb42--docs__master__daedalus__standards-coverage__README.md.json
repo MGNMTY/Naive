@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/standards-coverage/README.md",
+  "anchor": "36cb19ed446cfb42",
+  "owner": "F-standards",
+  "text": "When the architecture graph holds Daedalus's standard, each element becomes a node of an `element-coverage` kind: not built."
+}

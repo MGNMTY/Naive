@@ -1,0 +1,6 @@
+{
+  "subject": "graph-propagation/NoHead.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

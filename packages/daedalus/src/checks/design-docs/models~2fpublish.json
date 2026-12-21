@@ -1,0 +1,6 @@
+{
+  "subject": "models/publish",
+  "gates": {
+    "model-pins": 1
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "string-references-hold",
+    "check": "daedalus:string-references",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "No kind of string reference is past its baseline.",
+    "expect": "pass"
+  },
+  {
+    "id": "string-references-one-more-record-field",
+    "check": "daedalus:string-references",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The baseline for record fields with no check is one lower than today's count.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/string-references.json",
+        "from": "\"record-field\": 324",
+        "to": "\"record-field\": 323"
+      }
+    ],
+    "expect": "fail",
+    "says": "record-field: 324 strings stand for a thing"
+  }
+]

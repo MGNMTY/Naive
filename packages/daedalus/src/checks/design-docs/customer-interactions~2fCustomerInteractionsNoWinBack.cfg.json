@@ -1,0 +1,6 @@
+{
+  "subject": "customer-interactions/CustomerInteractionsNoWinBack.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

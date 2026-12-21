@@ -5,6 +5,7 @@ import { e6_2_1 } from "../pcf/p6-2-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_2_1, {
+  title: "Plan and manage customer service work force",
   activities: {
     "6.2.1.1": activity({
       title: "Forecast volume of customer service contacts",

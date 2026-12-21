@@ -1,0 +1,28 @@
+[
+  {
+    "id": "element-imports-hold",
+    "check": "daedalus:element-imports",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every element module's imports follow the four rules and no function is past its baseline.",
+    "expect": "pass"
+  },
+  {
+    "id": "element-imports-one-more-cross-function",
+    "check": "daedalus:element-imports",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Strategy's baseline is one lower than its count of names of another function's elements below level 1.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/element-imports.json",
+        "from": "\"strategy\": 87",
+        "to": "\"strategy\": 86"
+      }
+    ],
+    "expect": "fail",
+    "says": "strategy: 87 names of another function's elements below level 1"
+  }
+]

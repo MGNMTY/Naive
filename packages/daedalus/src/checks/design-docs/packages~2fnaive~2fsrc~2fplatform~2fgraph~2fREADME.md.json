@@ -1,0 +1,6 @@
+{
+  "subject": "packages/naive/src/platform/graph/README.md",
+  "gates": {
+    "platform-word": 3
+  }
+}

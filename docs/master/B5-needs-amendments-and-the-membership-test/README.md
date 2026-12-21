@@ -5,16 +5,17 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel |
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis |
-| Evidence | models/need |
-| Encoded as schema | no |
-| Implemented | no |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Serves | FD1, FD3, FD4 |
+| Verification method | analysis (Need and IdeaSlot models checked with TLC) |
+| Evidence | [Need.tla](./models/need/Need.tla), [IdeaSlot.tla](./models/idea-slot/IdeaSlot.tla) |
+| Encoded as schema | partial (idea-slot kind encoded) |
+| Implemented | partial (idea-slot kind and idea engine built) |
 | Sources | 22 s1, s2, s3, s8.1, s9.1, s11 Q1; 1 s7 |
-| Fold pass | folded 2026-12-15, verified by Torian 04:18Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; 13-section spec pass 2026-12-19 |
 
 ## 1. What this view decides
 
@@ -43,6 +44,8 @@ Decided 12-15 01:21Z (card): a need is its own node kind, raised by a request. A
 Before it enters, a new need is checked against the open needs and merged if it duplicates one.
 
 ## 3. The procedure
+
+The method behind steps 6 and 7, with its conditions and tests, is on [placing a thing](placing-a-thing.md).
 
 ```mermaid
 flowchart TD
@@ -309,6 +312,76 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 2. A need whose readers are all gone is withdrawn with the reason ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)). An accepted amendment whose pull request has not landed stays accepted and not landed, linked to the pull request, and the writer recheck repeats when it lands.
 3. A need the procedure cannot classify goes to a person as a question, which is itself a person wait.
 
+## Stakeholders and concerns
+
+- **Operators:** want missing capabilities noticed from work, idea-slot readings confirmed only by a person, and no duplicate elements.
+- **Architects and verifiers:** want the membership test last, cited ontology edges, queued research candidates, and TLC-checked lifecycles.
+
+## Context
+
+This view governs how Naive evolves its PCF via typed needs, the five-criterion membership test, and person-confirmed idea slots. Inside: need sources, amendment procedure, membership test, [Need.tla](./models/need/Need.tla), [IdeaSlot.tla](./models/idea-slot/IdeaSlot.tla), and [idea-slot.json](./kinds/idea-slot.json). Outside: output typing ([B4](../B4-output-types-and-derivation/README.md)), decisions ([B6](../B6-decisions/README.md)), requests ([B8](../B8-inputs-import-fail-request/README.md)), visibility ([B12](../B12-authority-and-threat-model/README.md)), roles ([B14](../B14-operators/README.md)), waits/retire ([B15](../B15-programs/README.md)), and Effect modules ([D2](../D2-element-and-record-type-modules-in-effect/README.md)).
+
+## Black box
+
+| Aspect | Specification |
+|---|---|
+| Purpose | Grow Naive's PCF only when no owner or writer can satisfy a need, preserving verbatim APQC text and person sovereignty. |
+| Function | Detect needs from five sources, merge duplicates, run the amendment procedure and membership test, queue research, and manage idea slots. |
+| Authority | Only a person decides amendments, breaks ties, or confirms idea slots; the judge may only veto criterion 4. |
+| Behavior | Needs move from raised to search, research queue or proposed, to resolved, accepted (rechecking writers), or withdrawn; confirmed slots resist read overwrites. |
+| Structure | Two stateful node kinds: need (evidence, candidates, amendment link) and idea-slot (state, source, quote, confidence >= 0.3). |
+| Derivation | Idea-slot state derives from profile bytes on read; need candidate ranking derives from tree, ontology, and verb list. |
+| Effects | Accepted amendments open a Naive pull request; resolved needs unblock readers; confirmed slots persist person words. |
+| Observation | Blocked readers surface pending person waits in the run event stream; ontology edges and inferred readings carry citations or quotes. |
+
+## White box
+
+| Aspect | Realization and binding |
+|---|---|
+| Purpose | Non-duplication and person sovereignty verified in [Need.tla](./models/need/Need.tla) and [IdeaSlot.tla](./models/idea-slot/IdeaSlot.tla). |
+| Function | Idea-slot transitions live in [idea-slot.json](./kinds/idea-slot.json); needs escalate from [the inputs, import, fail, request view](../B8-inputs-import-fail-request/README.md). |
+| Authority | Person holders resolve via [the operators view](../B14-operators/README.md) and door rules in [the authority and threat model view](../B12-authority-and-threat-model/README.md). |
+| Behavior | Writer recheck and research queueing are checked in [Need.tla](./models/need/Need.tla); slot guards in [IdeaSlot.tla](./models/idea-slot/IdeaSlot.tla). |
+| Structure | Idea slots bind to [idea-slot.json](./kinds/idea-slot.json); amended element modules bind to [the element and record-type modules in Effect view](../D2-element-and-record-type-modules-in-effect/README.md). |
+| Derivation | Output typing binds to [the output types and derivation view](../B4-output-types-and-derivation/README.md); slot state derives from profile bytes per [idea-slot.json](./kinds/idea-slot.json). |
+| Effects | Person waits and retirement bind to [the programs view](../B15-programs/README.md) and [the decisions view](../B6-decisions/README.md). |
+| Observation | Invariants and calibration evidence bind to [Need.tla](./models/need/Need.tla) and [IdeaSlot.tla](./models/idea-slot/IdeaSlot.tla). |
+
+## Relationships
+
+- **[Output types and derivation](../B4-output-types-and-derivation/README.md):** output types and pull-request rule for derivation gaps.
+- **[Decisions](../B6-decisions/README.md):** person decisions for proposed amendments and placement ties.
+- **[Inputs, import, fail, request](../B8-inputs-import-fail-request/README.md):** escalates unowned/unwritten requests into needs.
+- **[Authority and threat model](../B12-authority-and-threat-model/README.md):** visibility ladder for outbound PR evidence and profile door rules.
+- **[Operators](../B14-operators/README.md):** resolves person holders for confirmations and amendments.
+- **[Programs](../B15-programs/README.md):** person-wait step, schedule trigger for research queue, and retire act.
+- **[Element and record-type modules in Effect](../D2-element-and-record-type-modules-in-effect/README.md):** encodes amended element modules.
+
+## Models
+
+- **[Need.tla](./models/need/Need.tla)** (TLC 2.19): [fresh.cfg](./models/need/fresh.cfg) holds; [stale.cfg](./models/need/stale.cfg) and [dropResearch.cfg](./models/need/dropResearch.cfg) break as expected.
+- **[IdeaSlot.tla](./models/idea-slot/IdeaSlot.tla)** (TLC 2.19): [design.cfg](./models/idea-slot/design.cfg) holds; [agentconfirms.cfg](./models/idea-slot/agentconfirms.cfg), [overwrite.cfg](./models/idea-slot/overwrite.cfg), [unquoted.cfg](./models/idea-slot/unquoted.cfg), and [unsure.cfg](./models/idea-slot/unsure.cfg) break as expected.
+
+## Quality
+
+- **No duplicates:** writer recheck on acceptance ([Need.tla](./models/need/Need.tla)).
+- **No dropped research:** ranked queue ([dropResearch.cfg](./models/need/dropResearch.cfg)).
+- **Person sovereignty:** person-only confirm, no overwrite, quoted inferences, confidence >= 0.3 ([IdeaSlot.tla](./models/idea-slot/IdeaSlot.tla)).
+- **Judge veto only:** code decides criteria 1, 2, 3, and 5; judge only vetoes criterion 4.
+
+## Standards
+
+- [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): Architecture description viewpoint (Metamodel).
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): System life cycle processes (design definition stage).
+
+## Decisions
+
+| When (UTC) | Decision | By |
+|---|---|---|
+| 2026-12-15 01:21Z | A need is its own node kind, raised by a request when no owner or writer exists. | Torian |
+| 2026-12-15 04:18Z | Criterion 4 judge answer can only veto, never admit a new element. | Torian |
+| 2026-12-15 13:45Z | Source 1 is an unowned/unwritten request; research candidates join a ranked queue. | Torian |
+
 ## Gap table
 
 The 12 questions are in [the master design's gap table](../README.md#gap-table).
@@ -327,6 +400,12 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 10 | answered | Part 6 failure scenario (two needs for one record) and model [Need](models/need/Need.tla) (`NoDuplicateElement`; acceptance rechecks writers). |
 | 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | Part 3 step 5 (a tie goes to a person) and step 7 (a person decides the amendment); part 4 (code runs criteria 1, 2, 3 and 5; the judge only vetoes on 4); "Who runs it" (13.1.2 and 13.1.5); [B14](../B14-operators/README.md) names the person holder. |
+
+## Open work
+
+- **Build 1:** Need node kind, duplicate merger, writer recheck, and bounded research queue (Gap table rows 1 and 8).
+- **Build 2:** Workspace profile door admission, judge-only reading sender, and profile compare-and-swap check (section 7).
+- **Build 3:** Outbound amendment evidence redaction under the visibility ladder (Gap table row 9).
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choices 2 and 6): source 1 is a request whose record type has no owner and no writer, since the door resolves owners and the climb is gone; research candidates join a ranked queue instead of being dropped. `Need.tla` gained the queue and `dropResearch.cfg`; the chart now drops from step 3 only for sources 1 to 4.
