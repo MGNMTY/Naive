@@ -33,7 +33,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-program-contract-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "67f5b08e85b9f3014c529b21946e16fdd1be64d1",
     "frozen": [
       "packages/naive/src/checks/check-program-contract-test.ts"
     ],
