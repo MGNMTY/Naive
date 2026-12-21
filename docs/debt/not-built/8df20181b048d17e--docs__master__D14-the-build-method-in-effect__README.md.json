@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "8df20181b048d17e",
+  "owner": "F-master",
+  "text": "- **External systems crossed:** the local git worktree via `VentureFs`, GitHub repositories and issues via the GitHub connection port (not built; currently reached through `gh` CLI in workflows), and GitHub Actions for CI, canary runs, release tagging and nightly health runs."
+}

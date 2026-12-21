@@ -4,9 +4,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BUDGETS, budgetOf, compareBudgets, lowerBudgets } from "./check-context-budgets.ts";
 
-test("the budgets are AGENTS.md 12 KB, a view README 32 KB and a skill 8 KB", () => {
+test("the budgets are AGENTS.md 12 KB, a view README 32 KB (including docs/master/daedalus views) and a skill 8 KB", () => {
   assert.equal(budgetOf("AGENTS.md"), 12 * 1024);
   assert.equal(budgetOf("docs/master/B15-programs/README.md"), 32 * 1024);
+  assert.equal(budgetOf("docs/master/daedalus/driving-ports/README.md"), 32 * 1024);
+  assert.equal(budgetOf("docs/master/daedalus/builds/README.md"), null);
+  assert.equal(budgetOf("docs/master/daedalus/models/README.md"), null);
+  assert.equal(budgetOf("docs/master/daedalus/whole-system-verification/README.md"), null);
   assert.equal(budgetOf("packages/naive/src/interfaces/skills/lead/SKILL.md"), 8 * 1024);
   assert.equal(budgetOf(".claude/skills/ship-loop/SKILL.md"), 8 * 1024);
   assert.equal(budgetOf("docs/master/models/claim/README.md"), null);

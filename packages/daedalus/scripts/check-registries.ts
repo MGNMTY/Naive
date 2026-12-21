@@ -13,10 +13,10 @@
 // What it does not prove: that an entry says the right thing about the file, only that the file is there.
 
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../naive/src/core/effect/process.ts";
-import { runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
 
 export const MANIFEST = "packages/daedalus/scripts/registries.json";

@@ -5,6 +5,7 @@ import { e8_6_4 } from "../pcf/p8-6-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_6_4, {
+  title: "Implement technology solutions",
   activities: {
     "8.6.4.1": activity({
       title: "Confirm hardware/software operational status",

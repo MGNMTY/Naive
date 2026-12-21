@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
-  "anchor": "457c7abd5569fbf3",
-  "owner": "F-master",
-  "text": "- B17, noun admission in ontology.json (behavior): the `noun` kind is designed (section 6b) and not built; the line goes when the build lands."
-}

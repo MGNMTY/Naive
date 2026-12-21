@@ -1,0 +1,25 @@
+{
+  "id": "EE-469",
+  "date": "2026-12-19",
+  "decision": "Kind contracts gain an optional purpose member (defaulting to interface.json for views without kinds) so Purpose provided and required faces derive from kind contracts under the same rule as the other seven aspects. The kind-contract purpose member is not built.",
+  "why": "Keeping Purpose permanently in interface.json leaves one of the eight aspects on a special-case derivation path. Adding an optional purpose member to kind contracts unifies all eight aspects under one derivation rule while preserving interface.json as the fallback for views without kinds. Torian approved all six recommendations on pull requests #1044 and #1045 on 2026-12-19 (chat message t1055u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-374",
+    "EE-375",
+    "EE-379"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A kind-contract schema or interface derivation pass that omits the optional purpose member or fails to fall back to interface.json for views without kinds. Replaced by the kind-contract schema and check-view-interfaces.ts tests when built.",
+    "owner": "F-master"
+  }
+}

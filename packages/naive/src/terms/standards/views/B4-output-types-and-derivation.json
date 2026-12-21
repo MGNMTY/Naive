@@ -1,0 +1,9 @@
+{
+  "view": "B4-output-types-and-derivation",
+  "standards": [
+    "idef0",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "mda"
+  ]
+}

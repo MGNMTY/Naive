@@ -1,0 +1,6 @@
+{
+  "subject": "authority-notice",
+  "gates": {
+    "contract-2": 4
+  }
+}

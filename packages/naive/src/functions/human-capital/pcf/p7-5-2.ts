@@ -1,12 +1,19 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E7_5, E7_5_2, E7_7_1 } from "./handles.ts";
+import { E13_7_3, E13_8_6 } from "../../capabilities/pcf/handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 10495, name: "Manage and administer benefits"
+// APQC PCF 8.0, element 10495, definition: "Managing and ensuring benefits enrollment by the employees. Process any benefit claims made by the employees. Balance the estimated amount and entitled amount of benefits."
 export const e7_5_2: Element = {
-  id: "7.5.2", level: 3, parent: "7.5",
-  apqc: { pcf_id: 10495, name: "Manage and administer benefits", definition: "Managing and ensuring benefits enrollment by the employees. Process any benefit claims made by the employees. Balance the estimated amount and entitled amount of benefits." },
+  id: "7.5.2", level: 3, parent: E7_5,
+  pcf_id: 10495,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.93, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -15,13 +22,18 @@ export const e7_5_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  arrows: proposed([{"to":"13.7.3","kind":"input"},{"to":"7.7.1","kind":"input"},{"to":"13.8.6","kind":"input"}], PAIRWISE_ARROWS, 0.95),
+  arrows: proposed([{"to":E13_7_3,"kind":"input"},{"to":E7_7_1,"kind":"input"},{"to":E13_8_6,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
+// APQC PCF 8.0, element 10504, name: "Deliver employee benefits program"
+// APQC PCF 8.0, element 10504, definition: "Implementing the programs that specify employee benefits, other than salary provided, such as those concerning medical care, death, and disability."
 export const e7_5_2_1: Element = {
-  id: "7.5.2.1", level: 4, parent: "7.5.2",
-  apqc: { pcf_id: 10504, name: "Deliver employee benefits program", definition: "Implementing the programs that specify employee benefits, other than salary provided, such as those concerning medical care, death, and disability." },
+  id: "7.5.2.1", level: 4, parent: E7_5_2,
+  pcf_id: 10504,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("deliver", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +45,15 @@ export const e7_5_2_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10505, name: "Administer benefit enrollment"
+// APQC PCF 8.0, element 10505, definition: "Handling the employee enrollment for obtaining benefits. Manage employee enrollment and eligibility, including work and life status/event changes. Encourage employees to enroll for benefits."
 export const e7_5_2_2: Element = {
-  id: "7.5.2.2", level: 4, parent: "7.5.2",
-  apqc: { pcf_id: 10505, name: "Administer benefit enrollment", definition: "Handling the employee enrollment for obtaining benefits. Manage employee enrollment and eligibility, including work and life status/event changes. Encourage employees to enroll for benefits." },
+  id: "7.5.2.2", level: 4, parent: E7_5_2,
+  pcf_id: 10505,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.8, ["stable"]), content: proposed("enroll", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -48,10 +65,15 @@ export const e7_5_2_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10506, name: "Process benefits claims"
+// APQC PCF 8.0, element 10506, definition: "Processing any formal requests or demands made by the employees claiming that they have earned some benefits. Includes escalation to management."
 export const e7_5_2_3: Element = {
-  id: "7.5.2.3", level: 4, parent: "7.5.2",
-  apqc: { pcf_id: 10506, name: "Process benefits claims", definition: "Processing any formal requests or demands made by the employees claiming that they have earned some benefits. Includes escalation to management." },
+  id: "7.5.2.3", level: 4, parent: E7_5_2,
+  pcf_id: 10506,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.81, ["stable"]), content: proposed("claim", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -63,10 +85,15 @@ export const e7_5_2_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10507, name: "Perform benefit reconciliation"
+// APQC PCF 8.0, element 10507, definition: "Carrying out reconciliation of benefits delivered to employees. Compare the estimated benefit requirement made by the employee and the actual amount of benefits the employee is entitled to receive."
 export const e7_5_2_4: Element = {
-  id: "7.5.2.4", level: 4, parent: "7.5.2",
-  apqc: { pcf_id: 10507, name: "Perform benefit reconciliation", definition: "Carrying out reconciliation of benefits delivered to employees. Compare the estimated benefit requirement made by the employee and the actual amount of benefits the employee is entitled to receive." },
+  id: "7.5.2.4", level: 4, parent: E7_5_2,
+  pcf_id: 10507,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.85, ["stable"]), content: proposed("reconcile", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
   inputs: hole("not derived yet"),

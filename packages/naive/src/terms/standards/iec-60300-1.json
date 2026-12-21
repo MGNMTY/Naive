@@ -11,10 +11,7 @@
   "uses": "Dependability (reliability, availability, maintainability) for a physical system's quality slot (the architecture standard view).",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "daedalus/architecture-standard"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. Nobody has yet opened the url and confirmed this record. IEC text is restricted: cite clause numbers and paraphrase."

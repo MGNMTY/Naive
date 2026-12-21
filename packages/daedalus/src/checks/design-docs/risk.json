@@ -1,0 +1,6 @@
+{
+  "subject": "risk",
+  "gates": {
+    "contract-2": 4
+  }
+}

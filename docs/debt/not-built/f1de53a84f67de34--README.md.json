@@ -1,6 +1,0 @@
-{
-  "file": "README.md",
-  "anchor": "f1de53a84f67de34",
-  "owner": "F-standards",
-  "text": "- `docs/decisions/`: the decision log, one `EE-<NNN>.json` per decision. The master design of 2026-12-14 is not yet recorded there as decisions (not built)."
-}

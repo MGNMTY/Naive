@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B3-theorems-t1-to-t8/README.md",
-  "anchor": "394f9be6e6ecccd8",
-  "owner": "F-master",
-  "text": "Not built (owner F-master): `Placement.lean` in Naive's own Lean library, the one `lake build` checks, with a generator that writes the real tree's placement cases as `example`s the way `GraphCases.lean` is written."
-}

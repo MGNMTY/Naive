@@ -295,6 +295,15 @@ Both models are verified with TLC via `node packages/daedalus/scripts/tla.ts`:
 | Durability across restarts | Counterpart factors and spacing survive process crashes | Factors stored as `B8:request` records and waited on durably (`EngagementInMemory.cfg` bug path excluded). |
 | Coverage honesty | Role coverage never contradicts accepted relationships | Derived on every read ([B4](../B4-output-types-and-derivation/README.md)), never cached (`RelationshipStaleCoverage.cfg` bug path excluded). |
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| C3-1 | Only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
+| C3-2 | No raw email address or phone number enters the box; contact channels remain in external tools and the box holds only connection pointers. | code predicate | contact-details check (D5) |
+| C3-3 | If a counterpart states conditions or spacing for re-engagement, then they are persisted durably as requests and survive restarts. | model invariant | `Engagement.cfg` |
+| C3-4 | Role coverage is derived on every read from accepted relationships and never contradicts them. | model invariant | `Relationship.cfg` |
+
 ## Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) (architecture description viewpoint and stakeholder concerns).
@@ -336,3 +345,19 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - **Owner F-master:** Implement the durable engagement program, per-role spacing config, agenda round goals, tagged round outcomes, and automatic B8 request creation for unmet factors.
 - **Owner F-master:** Close Gap 1 (handling a relationship already engaged when its role's stakeholder profile changes) and Gap 6 (idempotency when the same warm introduction arrives twice).
 - **Owner F-master:** Run the [B5](../B5-needs-amendments-and-the-membership-test/README.md) membership test on the remaining role-table elements (7.2.2.3, 3.5.1.1, 12.1.1).
+
+## Folded out of this view
+- Alignment is computed, not stored: derived from evidence against the profile, compiled into the 1.1.4.2 map (confirmed by Torian 04:32Z).
+- Open question 1 (icp-profile) is answered: it merges into the stakeholder profile (02:49Z). Multi-role party (03:04Z) and contact channel location (03:31Z) decisions added to part 4.2.
+- Effect names in part 10 (`effect/workflow`, `Activity`, `DurableClock.sleep`, `DurableDeferred`, `Effect.retry`, `Schedule`) now point to D1 and D4; the runtime view diagram now uses plain terms (durable wait, durable timer) (confirmed by Torian 04:32Z).
+- The router is labelled as the Naive platform (B1, confirmed 04:18Z). "Hosted cloud" is the Naive platform.
+- Part 10.5's not-built table becomes one line here; its detail goes to the not-built list (to move there).
+- Section references now point to views. Stakeholder profile owner is process group 1.1 (T8, 1.1.4.2 its only writer) (confirmed by Torian 04:32Z).
+
+## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
+- File paths and code names (`strategy/stakeholders/...`, `governance/ownership.json`, `engine/kinds/workflow-run.ts`, `naive.config.json`) removed; their binding belongs in D1 and D2.
+- "7 Human resources" corrected to Human capital, the function's name.
+- Investor and board member rows now name the amendments Torian added at 08:37Z (12.1.N1, 12.3.N1).
+- Runtime view 7.1: the handoff arrow becomes a B8 request ([C1](../C1-the-venture-and-the-13-functions/README.md) R4).
+- Engagement round goals become fields on the meeting's agenda, and a counterpart's factors become B8 requests. Before, both were `goal` records, which would give `goal` writers outside Strategy and move its owner to the venture by T8. The Engagement model is unchanged: it checks that factors are durable and met, not which record holds them.
+- Meeting states now point to C4, which keeps them on the meeting only.

@@ -1,0 +1,6 @@
+{
+  "subject": "relationship/RelationshipAgentCommits.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

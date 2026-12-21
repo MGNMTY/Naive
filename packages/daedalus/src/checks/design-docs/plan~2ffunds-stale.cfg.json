@@ -1,0 +1,6 @@
+{
+  "subject": "plan/funds-stale.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}
