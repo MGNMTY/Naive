@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B3-theorems-t1-to-t8/README.md",
-  "anchor": "060534894e142b3b",
-  "owner": "F-master",
-  "text": "Consequence (not built): `data-model.json`'s `function` field becomes a cached result of T8 that a check recomputes."
-}

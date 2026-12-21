@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/metamodel/README.md",
+  "anchor": "5dac009ad98bcef6",
+  "owner": "F-master",
+  "text": "- Three limits are in the table and are not checked (not built): which element owns a record, because ownership is worked out by the record placement rule; that an activity performs nothing, because a program's activity has no performer for a rule to read and the element has no slot that says so; and the operations `store`, `decide` and `communicate`, because the program's step operations do not name them."
+}

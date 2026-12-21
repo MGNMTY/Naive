@@ -1,0 +1,32 @@
+{
+  "id": "shared-schema-modules",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "a record type that is held to a schema it shares with another type (a customer is held to the master data schema) gets a module of its own, typed by that schema, so code can name it by import; a record type with no schema still gets none",
+        "test": "packages/naive/importers/record-type-modules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/importers/record-type-modules-test.ts"
+    ],
+    "skeleton": "cffa07a680f5a2b66086cd766e8454224b852749",
+    "frozen": [
+      "packages/naive/importers/record-type-modules-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Ep8GuD4KXVBDEWqHa5yLkm"
+  }
+}
