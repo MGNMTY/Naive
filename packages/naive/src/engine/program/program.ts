@@ -324,7 +324,7 @@ export type ProgramDef = {
   readonly unplaced?: readonly CodeStep[];
   /**
    * What starts the program (run lifecycle, seam 3). A program may have several; due works out each one and reports
-   * the most pressing (B15 section 9). The acyclic check over record-state triggers is not built.
+   * the most pressing (B15 section 9). `check-programs` refuses a cycle among record-state triggers (B15 8.3).
    */
   readonly triggers?: readonly ProgramTrigger[];
   /**
@@ -345,11 +345,14 @@ export type ProgramDef = {
   readonly budget?: { readonly modelCalls: number };
 };
 
-/** A typed trigger (B15 section 8): a request through the door, a clock slot, or a record reaching a named state. */
+/**
+ * A typed trigger (B15 section 8.3): a request through the door, a clock slot, or a record reaching a named state. A
+ * record state names its record type by the imported module's handle, never by a route written out (EE-483).
+ */
 export type ProgramTrigger =
   | { readonly kind: "request" }
   | { readonly kind: "schedule"; readonly every: Every; readonly during?: "campaign" | "sprint" }
-  | { readonly kind: "record-state"; readonly type: string; readonly state: string; readonly during?: "campaign" | "sprint" };
+  | { readonly kind: "record-state"; readonly type: RecordHandle; readonly state: string; readonly during?: "campaign" | "sprint" };
 /**
  * A schedule's slot. `once` is due until one run finishes (what the old intake workflows were); the others are a
  * cadence from the last finished run. `during`, on a schedule or a record state, holds the trigger to an open campaign

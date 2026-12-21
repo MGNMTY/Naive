@@ -150,6 +150,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-programs.ts": plain("the programs (B4, EE-340): one per level 3 process, activity and task ids match the element tree or are numbered parent.N, every hand-written code step attached once or listed as waiting, holes under a shrink-only baseline; it compares ids and counts, it decides no term"),
   "packages/naive/src/checks/check-program-contract-test.ts": plain("breaks each rule of the two-way check between a program and its element on a small copy"),
   "packages/naive/src/checks/check-programs-test.ts": plain("breaks each rule of check-programs.ts on copies of a small element tree and its programs"),
+  "packages/naive/src/checks/check-programs-triggers-test.ts": plain("builds programs whose record-state triggers start each other and reads the trigger cycles back; it compares record type ids and reads no term"),
   "packages/naive/src/checks/check-record-placement.ts": plain("record placement (T8): each record type's declared owner against the lowest common ancestor of its declared writers' paths, raised to the process group; it compares element ids and paths, it decides no term"),
   "packages/naive/src/checks/check-record-placement-test.ts": plain("breaks each rule of check-record-placement.ts on copies of a small element tree and data model"),
   "packages/naive/src/checks/record-placement-cases.ts": plain("writes the placement function's results as Lean examples; it compares paths, it decides no term"),

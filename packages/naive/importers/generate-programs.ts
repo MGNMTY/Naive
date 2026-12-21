@@ -129,7 +129,7 @@ export const NAMES: Names = { routeOf: (type) => writeRouteOf(routes(), type.id)
 
 /** The text of functions/programs-graph.json: every program as the element graph reads it. Pure. */
 export const graphSource = (programs: readonly Program[]): string =>
-  `${JSON.stringify({ workflows: programs.map(graphWorkflowOf) }, null, 2)}\n`;
+  `${JSON.stringify({ workflows: programs.map((p) => graphWorkflowOf(p, NAMES.placeOf)) }, null, 2)}\n`;
 
 /**
  * The text of functions/programs-facts.json: every program as due, the loop, prerequisites, skipped, phase proof and

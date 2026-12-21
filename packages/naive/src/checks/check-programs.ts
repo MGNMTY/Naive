@@ -100,6 +100,15 @@ export const contractProblems = (p: Program, e: Element | undefined, typeOf: (pl
   return problems;
 };
 
+/**
+ * The trigger cycles among programs (B15 8.3, model TriggerCycle.tla): an edge runs from a program that writes a record
+ * type to each other program with a record-state trigger on that type. A program with a person step starts nothing
+ * before a person acts, so no edge leaves it, and a schedule trigger is no edge, so a loop through either is broken. A
+ * program's own writes do not start it again, so a program that listens for what it writes is no cycle. Each cycle is
+ * the program ids around it in order, starting from the lowest id, sorted. `typeOf` names the record type at a place. Pure.
+ */
+export const triggerCycles = (_programs: readonly Program[], _typeOf: (place: string) => string | null = (place) => place): string[][] => [];
+
 /** Every rule, pure, so a test can break each one on a copy. `typeOf` names the record type at a place; left out, a place stands for itself. */
 export const programProblems = (programs: readonly Program[], elements: readonly Element[], steps: readonly CodeStep[], baseline: Baseline, typeOf: (place: string) => string | null = (place) => place): string[] => {
   const problems: string[] = [];

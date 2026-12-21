@@ -16,7 +16,8 @@
   "builds": [
     "work-instruction-plan",
     "action-effects-query",
-    "program-handles"
+    "program-handles",
+    "typed-triggers"
   ],
   "scope": "The third core view of the critical path to phase 4 (how we build, Torian 2026-12-17 18:12Z): its view in the full shape (context, black box, white box with bindings, uses edges in interface.json), then 2 to 5 open builds cut from it. Done when Torian accepts the complete view and its builds are merged.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"

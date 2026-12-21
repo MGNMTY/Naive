@@ -43,7 +43,7 @@ export const program = process(e13_3_3, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "record-state", type: "operations/handoff", state: "failed" }, { kind: "request" }],
+  triggers: [{ kind: "record-state", type: Handoff, state: "failed" }, { kind: "request" }],
   requires: { meetings: [E13_1_1] },
   writes: [Postmortem, Process, DecisionRecord, Handoff],
 });
