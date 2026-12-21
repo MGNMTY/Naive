@@ -237,7 +237,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 7 | open | A configuration value inside its bounds can still be harmful, and the simulation that exercises each business's real configuration is not built. |
 | 8 | open | Rate limits and budgets per client key are not built; the metering of [B11](../B11-outcomes-and-cost-metering/README.md) covers runs, not client calls. |
 | 9 | answered | Connector sends follow A3's approval classes, and the outside tool's system-of-record state is a person's choice ([section 3](#3-connectors-by-record-class-and-industry)). |
-| 10 | answered | Two clients writing one record are serialized by the door, and a conflict on synced data is to be filed as a decision ([A3 4.2](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md#42-the-lifecycle-a-node-kind-per-record-type)). |
+| 10 | answered | Two clients writing one record are serialized by the door, and a conflict on synced data is to be filed as a decision ([A3, the lifecycle](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md#the-lifecycle-a-node-kind-per-record-type)). |
 | 11 | answered | Disabling an extension keeps its nodes and records read-only, and re-enabling resumes them; retiring it follows a final export ([section 6](#6-the-extension-sdk)). Revoking a client key follows the retire act. |
 | 12 | answered | A client acts with the key of a person or worker, and only a person decides; variation points name the role that may change each one ([section 2](#2-variation-points)). |
 
@@ -286,8 +286,8 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| A5-1 | If a business script or external client commits an allocation through the client SDK, then the act enters through the door and passes signature and authority checks before writing to the timeline. | model invariant | `docs/master/D4-durability-cluster-and-workers/models/door-entity/dedupe.cfg` (`OnceOnTimeline`) |
-| A5-2 | If two extensions declare the same kind id or slot id (rule E1), then registration fails before the box opens. | model invariant | `docs/master/daedalus/models/extension/design.cfg` |
+| A5-1 | If a business script or external client submits an act through the client SDK, then the door admits its act id once. | model invariant | `docs/master/D4-durability-cluster-and-workers/models/door-entity/dedupe.cfg` (`OnceOnTimeline`) |
+| A5-2 | If an id an extension adds collides with the core or another extension (rule E1), then rule E1 refuses it when the Naive platform is built. | code predicate | [rules.ts](../../../packages/naive/src/platform/extensions/rules.ts) `e1` |
 | A5-3 | If an extension is disabled on a box, then its recorded data remains read-only and is not silently deleted. | model invariant | `docs/master/daedalus/models/extension/design.cfg` |
 | A5-4 | Only a person may enable, disable, or pin an extension version on a business's box. | person's act | `A5:extension-install` (person enables or disables extension) |
 
