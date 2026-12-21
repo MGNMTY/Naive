@@ -13,7 +13,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | partial (`packages/naive/src/records/telemetry.schema.json` exists for local opt-in CLI telemetry; OTLP server telemetry pending build) |
 | Implemented | partial (local opt-in telemetry in `packages/naive/src/engine/telemetry.ts`; span naming per level, seq/run attributes, RED metrics, redaction filter, and OTLP layer are pending build) |
 | Sources | new 2026-12-15 (A0 found observability unserved); D5 rows for `observability` and ai `Telemetry` |
-| Fold pass | new 2026-12-15, verified by Torian 05:49Z; 13-section spec 2026-12-19 |
+| Fold pass | new 2026-12-15, verified by Torian 05:49Z |
 
 **Serves:** A0 drivers reliability (a crash loses no act and writes none twice: shown, not assumed), compatibility (conformance of harness and model pairs, [D3](../D3-models-and-ai/README.md)), and cost per verified outcome (feeds [B11](../B11-outcomes-and-cost-metering/README.md) metering without replacing timeline facts). **Binds:** [B1](../B1-levels-0-to-6/README.md) (levels: one span per run, task, and step), [B6](../B6-decisions/README.md) (decisions: the judge's answers), [B11](../B11-outcomes-and-cost-metering/README.md), [B17](../B17-nouns-definitions-and-metrics/README.md), [D1](../D1-the-levels-in-effect/README.md), [D3](../D3-models-and-ai/README.md), [D4](../D4-durability-cluster-and-workers/README.md).
 
@@ -145,6 +145,16 @@ No separate TLA+ state machine is required for telemetry because telemetry holds
 - **Bounded memory and volume:** Per-business head sampling (always keeping errors), source-level log filtering, and bounded OTLP exporter queues (`maxQueueSize`) cap resource usage.
 - **Privacy and redaction:** Secrets use `Redacted`; contact details, record contents, and message bodies are prohibited from telemetry attributes; prompt/completion export is off by default.
 - **Joinability:** Every span touching the timeline carries `seq`, and every workflow-run node records `traceId`.
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D9-C1 | Telemetry is strictly observability; cost metering and billing never read from OTel `Telemetry` spans (cost comes from provider response usage reconciled in B11). | code predicate | none: pending implementation (see Open work) |
+| D9-C2 | Telemetry export drops on overflow rather than blocking business work, and losing a trace or metric point never fails or alters a business act. | code predicate | none: pending implementation (see Open work) |
+| D9-C3 | Outbound spans and metrics carry only ids, kinds, states, and counts; secrets are `Redacted`, and prompt or completion text is off by default (development opt-in only). | code predicate | none: pending implementation (see Open work) |
+| D9-C4 | Every timeline-touching span attaches the timeline `seq` and workflow-run nodes record `traceId`, and workflow replays count once rather than inflating RED metrics. | code predicate | none: pending implementation (see Open work) |
+| D9-C5 | Multi-tenant collector access restricts which operators may read which business's traces (Gap 12). | person's act | none: open decision (Gap 12) |
 
 ## 9. Standards
 
