@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "2fecffb5cf070c54a57cede019ef47b0b9657b70",
     "frozen": [
       "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
     ],
