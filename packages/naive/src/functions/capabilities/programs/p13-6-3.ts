@@ -5,6 +5,7 @@ import { e13_6_3 } from "../pcf/p13-6-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_6_3, {
+  title: "Define content systems of record and storage requirements",
   activities: {
     "13.6.3.1": activity({
       title: "Define content access controls",

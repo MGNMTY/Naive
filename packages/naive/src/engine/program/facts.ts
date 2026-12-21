@@ -41,7 +41,7 @@ export const factOf = (p: Program, fn: string): ProgramFact => ({
   key: `${fn}/${p.id}`,
   function: fn,
   process: p.id,
-  title: p.element.apqc?.name ?? p.id,
+  title: p.title ?? p.id,
   triggers: p.triggers?.length ? p.triggers : [{ kind: "request" }],
   requires: p.requires ?? {},
   activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),

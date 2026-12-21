@@ -5,6 +5,7 @@ import { e10_4_9 } from "../pcf/p10-4-9.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e10_4_9, {
+  title: "Provide government reporting",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["assets/10.1.1"] },

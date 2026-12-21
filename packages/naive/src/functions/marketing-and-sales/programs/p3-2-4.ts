@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_2_4, {
+  title: "Define and manage channel strategy",
   activities: {
     "3.2.4.1": activity({
       title: "Determine channels to be supported",

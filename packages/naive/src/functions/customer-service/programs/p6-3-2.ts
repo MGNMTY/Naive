@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_3_2, {
+  title: "Process warranty claims",
   activities: {
     "6.3.2.1": activity({
       title: "Receive warranty claim",
