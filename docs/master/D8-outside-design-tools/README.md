@@ -8,11 +8,11 @@ Up: [the master design](../README.md)
 | Layer (MOF) | Binding (realizes M2 and M1 on outside design-tool environments) |
 | Platform (MDA, relative) | Specific to each outside design tool's environment (Google Slides, PPTX/DOCX files, Canva, Gamma, Figma) reached through the Naive connection port |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis (referenced document-snapshot and connection-retire TLA+ models) |
-| Evidence | [Snapshot.tla](../B9-documents-and-snapshots/models/snapshot/Snapshot.tla) (6 configs verified), [Retire.tla](../B15-programs/models/retire/Retire.tla) (3 configs verified) |
+| Verification method | none |
+| Evidence | none yet |
 | Encoded as schema | no |
-| Implemented | partial (citation check, brand lint, publish lint, audience checks, and connection kind exist; Slides/PPTX adapters, id tagging, export filter, and return lint are pending build) |
-| Sources | 18 4. Design tools (moved from B9, confirmed 04:18Z); folded 2026-12-15, verified by Torian 04:43Z |
+| Implemented | no |
+| Sources | 18 4. Design tools (moved from B9, confirmed 04:18Z) |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
 **Binds:** [B9](../B9-documents-and-snapshots/README.md) (documents, snapshots, permissions), [C5](../C5-channels-activities-conversations-identity-and-con/README.md) (connections), [B12](../B12-authority-and-threat-model/README.md) (visibility ladder and audience clearance), [B11](../B11-outcomes-and-cost-metering/README.md) (metering for generate-only calls), [B15](../B15-programs/README.md) (retire act), and the capability manifest model in A3.
@@ -27,10 +27,9 @@ Up: [the master design](../README.md)
 
 ## 2. Context
 
-Design tools (Google Slides, PowerPoint, Canva, Gamma, Figma) are mechanisms outside the box (zone 3), reached through a connection (Nango behind the connection port, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)), with credentials held outside the box. Naive permissions do not reach inside an outside tool. Therefore:
+### Design tools (decided 13:52Z to 13:56Z)
 
-- Outbound control runs **at the door before export**, filtering passages by the tool's audience clearance and record access lists.
-- Inbound control runs **at the door on return**, creating a new snapshot version and passing it through the return lint before any approval, send, or record update.
+Design tools (Google Slides, PowerPoint, Canva, Gamma, Figma) are mechanisms outside the box, reached through a connection (Nango behind the connection port, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)), with credentials outside the box. Our permissions do not reach inside them. What comes back passes a lint at the door, and the lint is where the permissions bite.
 
 ### Three ways to connect
 
@@ -52,7 +51,7 @@ Each connection's capability manifest (A3, a Naive platform record; `declared`, 
 | Function | Export a filtered snapshot to a connected design tool according to its declared tier (structured round trip, file round trip, or generate only); ingest a return keyed by tool revision as a new snapshot version; run three-version comparison (base snapshot, current records, returned text) and the return lint; hand permitted rewordings into [B9](../B9-documents-and-snapshots/README.md)'s edit, ask, update loop. |
 | Authority | A person sets each design tool's audience clearance and initiates export; credentials stay outside the box behind the connection port; only a person with record authority may update an underlying record to clear a finding or accept a proposed record edit; revoking a connection uses the single retire act ([B15](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends)). |
 | Behavior | Outbound export strips any passage above the tool's clearance or missing the tool from a C2/C3 access list (C4 never leaves) and marks omitted passages in the snapshot. Inbound returns for one document serialize through the door one at a time, deduplicate by tool revision id or file hash, rebase three ways if another return landed since base, and produce a new snapshot version with lint findings while leaving the base snapshot unchanged. |
-| Structure | Bound to three node families: the exported and returned document snapshots (`B9:document`, `B9:copy-element`), the outside tool connection and its capability manifest (`C5:connection`, tier `structured`, `file`, or `generate`), and the audience clearance / access-list policy (`B12:permission`). |
+| Structure | Bound to three node families: the exported and returned document snapshots (`B9:document`, `B9:copy-element`), the outside tool connection and its capability manifest (`C5:connection`, tier structured round trip, file round trip, or generate only), and the audience clearance / access-list policy (`B12:permission`). |
 | Derivation | Each returned snapshot version derives its diff status per passage from three inputs: its base snapshot version, the current committed record fields, and the returned tool payload. A passage differing only because the record moved after export is classified as `record changed since export`, distinct from an outside edit. |
 | Effects | Outbound HTTP/API calls to outside design tools through the connection port's `RateLimiter` and `CircuitBreaker` ([D5](../D5-other-effect-modules/README.md)); generate-only calls (Gamma) check budget before calling and write a cost entry ([B11](../B11-outcomes-and-cost-metering/README.md)); return ingestion appends a new snapshot version and lint findings through the door. |
 | Observation | Every export, return, duplicate suppression, rebase, and lint finding is recorded on the timeline as snapshot and lint facts; operational latency and external API failures are mirrored to telemetry ([D9](../D9-observability/README.md)) without becoming truth. |
@@ -62,7 +61,7 @@ Each connection's capability manifest (A3, a Naive platform record; `declared`, 
 | Aspect | Realization and bindings |
 |---|---|
 | Purpose | Realized as a dedicated design-tool adapter port sitting between [B9](../B9-documents-and-snapshots/README.md) document snapshots and [C5](../C5-channels-activities-conversations-identity-and-con/README.md) connections (`C5:connection`, `B9:document`). |
-| Function | Existing lint and audience code lives in `packages/naive/src/engine/citations.ts` (`stringCheck`), `packages/naive/src/engine/brand-lint.ts`, `packages/naive/src/engine/publish-lint.ts`, `packages/naive/src/checks/check-audience.ts`, and `packages/naive/src/platform/check-private.ts`. Adapters for Google Slides (`presentations.batchUpdate`), PPTX/DOCX shape-tag round trips, and Gamma prompt export are pending build behind a `DesignToolPort` service tag. |
+| Function | Existing lint and audience code lives in `packages/naive/src/engine/citations.ts` (`stringCheck`), `packages/naive/src/engine/brand-lint.ts`, `packages/naive/src/engine/publish-lint.ts`, `packages/naive/src/checks/check-audience.ts`, and `packages/naive/src/platform/check-private.ts`. Adapters for Google Slides (`presentations.batchUpdate`), PPTX/DOCX shape-tag round trips, and Gamma prompt export are pending build. |
 | Authority | Audience clearance and access-list enforcement binds to `B12:permission` and `packages/naive/src/engine/audiences.ts`; connection lifecycle and credential isolation bind to `packages/naive/src/engine/kinds/connection.ts` (`C5:connection`) and [Retire.tla](../B15-programs/models/retire/Retire.tla). |
 | Behavior | Export filtering, revision-keyed idempotency, per-document serialized return ingestion, three-way rebase, and the edit, ask, update loop bind to [Snapshot.tla](../B9-documents-and-snapshots/models/snapshot/Snapshot.tla) (`B9:document`, `B9:copy-element`) and `B15:workflow-run`. |
 | Structure | Connection records use `packages/naive/src/engine/kinds/connection.ts` (`C5:connection`) paired with the A3 capability manifest tier (`declared`, `verified`, `broken`); lint findings use `packages/naive/src/engine/lint-findings.ts` and `packages/naive/src/engine/generators/lint-finding.ts`; document and copy-element contracts live in `docs/master/B9-documents-and-snapshots/kinds/document.json` and `docs/master/B9-documents-and-snapshots/kinds/copy-element.json`. |
@@ -86,6 +85,8 @@ Every return is a new snapshot version, linted before anything else:
 | Public words | publish lint (`packages/naive/src/engine/publish-lint.ts`) |
 | No private field to the wrong audience | `packages/naive/src/checks/check-audience.ts`, `packages/naive/src/platform/check-private.ts` |
 | Reworded or unmatched passages | the edit, ask, update loop (ask, propose, or mark edited) |
+
+A failing return is never dropped. It is kept as a snapshot version with its findings, and it cannot be approved or sent until each finding is fixed or a person with authority updates the record. So a vision reworded in Canva is possible, and never leaves the business until it matches the record again.
 
 ### Returns: what they compare, duplicates, order and cost
 
@@ -134,7 +135,7 @@ sequenceDiagram
   Note over W: v2 kept with findings; v1 unchanged
 ```
 
-Failure path: an element whose object id the tool dropped or duplicated (copy and paste) is unmatched, so its text is checked as new words by the citation check and never matched to the wrong record. A duplicate change signal for the same `revisionId` is ignored without adding a second snapshot version. If a second return arrives against an older base, it is diffed three ways against the latest version before lint.
+Failure path: an element whose object id the tool dropped or duplicated (copy and paste) is unmatched, so its text is checked as new words by the citation check and never matched to the wrong record. The edit loop itself is the one model-checked in [B9](../B9-documents-and-snapshots/README.md). A duplicate change signal for the same `revisionId` is ignored without adding a second snapshot version. If a second return arrives against an older base, it is diffed three ways against the latest version before lint.
 
 ## 7. Models
 
@@ -148,9 +149,9 @@ This binding view does not define a separate state machine; it binds two verifie
 | [Snapshot.tla](../B9-documents-and-snapshots/models/snapshot/Snapshot.tla) | `NoMark.cfg` | breaks | Omitting edited markers hides unapproved outside changes |
 | [Snapshot.tla](../B9-documents-and-snapshots/models/snapshot/Snapshot.tla) | `NoRecordAuth.cfg` | breaks | Allowing record updates without person authority breaks record integrity |
 | [Snapshot.tla](../B9-documents-and-snapshots/models/snapshot/Snapshot.tla) | `NoWordingPerm.cfg` | breaks | Skipping per-passage wording permissions allows locked passages to pass |
-| [Retire.tla](../B15-programs/models/retire/Retire.tla) | `design.cfg` | holds | Revoking a connection freezes new exports and drains/cancels pending returns cleanly |
-| [Retire.tla](../B15-programs/models/retire/Retire.tla) | `nofreeze.cfg` | breaks | Retiring without freezing admits new exports after revocation |
-| [Retire.tla](../B15-programs/models/retire/Retire.tla) | `noguard.cfg` | breaks | Retiring without a guard drops in-flight returns inconsistently |
+| [Retire.tla](../B15-programs/models/retire/Retire.tla) | `design.cfg` | holds | NoDangling: the retire act freezes new references, drains live ones and guards the end (B15 8.7); here, revoking a connection |
+| [Retire.tla](../B15-programs/models/retire/Retire.tla) | `nofreeze.cfg` | breaks | NoDangling: without the freeze, a new reference can point at the thing after it retires |
+| [Retire.tla](../B15-programs/models/retire/Retire.tla) | `noguard.cfg` | breaks | NoDangling: without the guard, the thing retires while a reference is still live |
 
 ## 8. Quality
 
@@ -179,10 +180,10 @@ This binding view does not define a separate state machine; it binds two verifie
 
 ## 10. Decisions
 
-- **Design tools as outside mechanisms behind the connection port** (decided 2026-12-14 13:52Z to 13:56Z): credentials stay outside the box; permissions bite via pre-export filter and return lint.
+- **Design tools as outside mechanisms behind the connection port** (decided 13:52Z to 13:56Z): credentials stay outside the box; permissions bite via pre-export filter and return lint.
 - **EE-260**: citation check `stringCheck` verifies every returned fact against its source record.
 - **EE-342**: outside design tools are audiences on the visibility ladder with person-set clearance and C2/C3 access lists (C4 never leaves).
-- **A3 capability manifests** (confirmed 2026-12-15 04:32Z): each connection's capability manifest is a Naive platform record (`declared`, `verified`, `broken`) naming its round-trip tier.
+- **A3 capability manifests** (confirmed 04:32Z): each connection's capability manifest is a Naive platform record (`declared`, `verified`, `broken`) naming its round-trip tier.
 - **2026-12-15 gap rules (R6, R8)**: three-version comparison, revision-keyed deduplication, serialized returns with three-way rebase, and budget/metering for generate-only calls.
 
 ## 11. Gap table
@@ -202,12 +203,12 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 9 | answered | a design tool is an audience: an export carries only the passages the tool's clearance and the records' access lists allow, filtered before it leaves ([what may go out](#what-may-go-out); [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | returns of one document go through the door one at a time; the first wins and a later one is diffed three ways ([Returns](#returns-what-they-compare-duplicates-order-and-cost)) |
 | 11 | answered | revoking a connection is the one retire act, which handles its outstanding exports and pending returns ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
-| 12 | answered | credentials stay outside the box, and only a person with authority updates a record to clear a finding ([Context](#2-context), [The lint at the door](#the-lint-at-the-door)) |
+| 12 | answered | credentials stay outside the box, and only a person with authority updates a record to clear a finding ([Design tools](#design-tools-decided-1352z-to-1356z), [The lint at the door](#the-lint-at-the-door)) |
 
 ## 12. Open work
 
 - **Design-tool audience and pre-export filter** (owner: F-master): register outside design tools as audiences on the visibility ladder, enforce clearance and C2/C3 access lists (hard-blocking C4), and mark omitted passages in the exported snapshot.
-- **Google Slides structured round-trip adapter** (owner: F-master): implement `DesignToolPort` for Google Slides (`presentations.batchUpdate`, object id = passage id, `revisionId` deduplication).
+- **Google Slides structured round-trip adapter** (owner: F-master): implement the Google Slides adapter (`presentations.batchUpdate`, object id = passage id, `revisionId` deduplication).
 - **PPTX and DOCX file round-trip adapter** (owner: F-master): implement shape-name and alt-text passage id tagging on export, file-hash deduplication, and unmatched-element fallback on return.
 - **Gamma generate-only adapter** (owner: F-master): implement prompt/template export, budget pre-check, cost entry metering, and full citation-check return ingestion.
 - **Return lint pipeline and three-version compare** (owner: F-master): wire locked-wording permission checks (once [B9](../B9-documents-and-snapshots/README.md) per-passage permissions land), three-version comparison, three-way rebase, and `stringCheck` / brand / publish / audience lints into one door return pipeline.
