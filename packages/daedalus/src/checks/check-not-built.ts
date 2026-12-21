@@ -12,6 +12,10 @@
 // (tools/repos/), an archive (docs/archive/) and the folders in SKIP_DIR. A folder whose name starts with a dot is left
 // out too, so the harness's own skills and any other checkout under .claude/worktrees/ are not read.
 //
+// A page under a view of docs/master/ (a Markdown file beside the README) is not a living doc, and one kind of its
+// lines is read all the same: an open row of the page's own gap table (EE-485), which check-gap-table.ts wants a
+// ledger entry for. No other line of a page is an item.
+//
 // What counts as an item, one per line:
 //   says            the line says `not built`, outside a fenced block and outside a code span, so a doc that names
 //                   the phrase as a phrase writes it in backticks and is not an item.
@@ -33,7 +37,7 @@ import { Effect } from "effect";
 import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
 import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
 import { describe, runMain } from "../../../effect-core/src/run.ts";
-import { type Page } from "./gap-tables.ts";
+import { designPages, type Page } from "./gap-tables.ts";
 
 /** The ledger: one file per line, under this directory. */
 export const LEDGER = "docs/debt/not-built";
@@ -158,8 +162,9 @@ export function itemsIn(file: string, text: string): { items: Item[]; problems: 
  * The open rows of a page's own gap table, as items: the only lines of a page this check reads (EE-485). A row that
  * does not say what is not built is check-gap-table.ts's finding and no item here. Pure.
  */
-export function openRowItems(_page: Page): Item[] {
-  return [];
+export function openRowItems(page: Page): Item[] {
+  return page.tables.flatMap((t) => t.rows).filter((r) => r.state === "open" && PHRASE.test(withoutCode(r.line)))
+    .map((r) => ({ file: page.file, line: r.at, kind: "says", anchor: anchorOf(r.line), text: r.line.trim() }));
 }
 
 /** Every living doc, by repository path, sorted. */
@@ -179,7 +184,7 @@ export const livingDocs = Effect.fnUntraced(function* (root: string): Effect.fn.
   return out.sort();
 });
 
-/** Every item the living docs hold, in file and line order, with what is wrong with the docs themselves. */
+/** Every item the living docs hold, in file and line order, then the open rows of the pages, with what is wrong with the docs themselves. */
 export const foundItems = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ items: Item[]; problems: string[] }, CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   const items: Item[] = [];
@@ -190,6 +195,7 @@ export const foundItems = Effect.fnUntraced(function* (root: string): Effect.fn.
     items.push(...read.items);
     problems.push(...read.problems);
   }
+  items.push(...(yield* designPages(root)).flatMap(openRowItems));
   return { items, problems };
 });
 
