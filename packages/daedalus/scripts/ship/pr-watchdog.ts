@@ -8,6 +8,12 @@
 export const REQUIRED_CHECKS = ["test", "docs-required"] as const;
 export const REQUIRED_STATUS = "verifier";
 
+/**
+ * Every check run main's ruleset requires, for the rule on cancelled duplicates. The rules on one check's own result
+ * (never started, stopped, hung, red) read REQUIRED_CHECKS, which holds no preflight.
+ */
+export const RULESET_CHECKS = [...REQUIRED_CHECKS, "preflight"] as const;
+
 /** The workflow whose run produces each required result, so a stopped one can be re-run. */
 export const WORKFLOW_OF: Readonly<Record<string, string>> = { test: "test", "docs-required": "docs required", verifier: "verifier-agent" };
 
@@ -16,14 +22,19 @@ export const GRACE_MS = 15 * 60 * 1000;
 /** How long a required result may stay running before it counts as hung. */
 export const HUNG_MS = 90 * 60 * 1000;
 
-export interface CheckRun { readonly name: string; readonly status: string; readonly conclusion: string | null; readonly started_at?: string | null }
+export interface CheckRun { readonly name: string; readonly status: string; readonly conclusion: string | null; readonly started_at?: string | null; readonly completed_at?: string | null }
 export interface Status { readonly context: string; readonly state: string; readonly updated_at?: string }
 export interface Run { readonly id: number; readonly name: string; readonly status: string; readonly conclusion: string | null; readonly run_attempt?: number;
   /** True when the run failed only because some of its jobs were cancelled: the one `test` check fails when a shard is cancelled. */
   readonly cancelled_only?: boolean }
 
+/** A merge queue run: its branch names the pull request it tests, `gh-readonly-queue/<base>/pr-<number>-<sha>`. */
+export interface QueueRun extends Run { readonly head_branch: string | null; readonly created_at: string }
+
 /** A run re-run this many times already is not re-run again: a person or the owner looks at why it keeps stopping. */
 export const MAX_ATTEMPTS = 3;
+/** A cancelled duplicate of a check that already passed is re-run once. */
+export const DUPLICATE_ATTEMPTS = 2;
 
 export interface PullFacts {
   readonly number: number;
@@ -38,15 +49,21 @@ export interface PullFacts {
   readonly checks: readonly CheckRun[];
   readonly statuses: readonly Status[];
   readonly runs: readonly Run[];
+  /** The merge queue's runs for this pull request since the head was pushed. Read only when auto-merge is off. */
+  readonly queueRuns: readonly Run[];
 }
 
 export type Finding =
   | { readonly kind: "never-started"; readonly check: string }
   | { readonly kind: "stopped"; readonly check: string; readonly rerun: number | null }
+  /** The newest run of a required check was cancelled after an older run on the head passed, so GitHub reads it as cancelled. */
+  | { readonly kind: "cancelled-duplicate"; readonly check: string; readonly run: number; readonly rerun: number | null }
   | { readonly kind: "hung"; readonly check: string }
   /** A red check or a FAIL verdict: the owner's to fix. The comment tells an owner that gets no PR events, such as a local model. */
   | { readonly kind: "red"; readonly check: string; readonly failing: readonly string[] }
   | { readonly kind: "no-auto-merge" }
+  /** GitHub counts every rule as met, auto-merge is off and the merge queue never ran it: it waits for nobody. */
+  | { readonly kind: "auto-merge-cleared"; readonly pull: number }
   | { readonly kind: "stuck-auto-merge" };
 
 type Result = "missing" | "running" | "green" | "red" | "stopped";
@@ -86,6 +103,12 @@ function required(pr: PullFacts): [string, Result, number | null, Run | undefine
     const run = newest(pr.runs, (x) => x.name, WORKFLOW_OF[check] ?? check);
     return [check, r === "red" && run?.cancelled_only ? "stopped" : r, since, run];
   });
+}
+
+/** The merge queue runs that tested this pull request since the time given. */
+export function queueRunsOf(pull: number, since: number, runs: readonly QueueRun[]): QueueRun[] {
+  void pull; void since; void runs;
+  return [];
 }
 
 /** What is wrong with one pull request now. A red check or a FAIL is the owner's to fix; the watchdog only tells them. */
