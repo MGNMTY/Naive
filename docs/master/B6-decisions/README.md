@@ -373,10 +373,12 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 - The decision kind's door rules beyond the held draft, the reranking before decide, and the depth limit (parts 3 and 5). Not built; owner F-master.
 - The argument kind, its rules and its documents ([the argument graph](argument-graph.md)). Not built; owner F-master.
 - The weights, the calibration ledger and the constraint register as kinds, so they leave the off-graph list. Not built; owner F-master.
+- The `superseded` state, the supersede payload, the three ledger checks and the ledger as an Effect program ([decision-ledger.md](decision-ledger.md), agreed by Torian 2026-12-15 06:20Z). Not built; owner F-master.
 - Requests R2, R3, R-N2 and AP1 (black box). Each waits on a person.
 
 ## Folded out of this view
 
+- [decision-ledger.md](decision-ledger.md): only standing decisions and our own ledger on the decision kind, folded in on 2026-12-21 from the 2026-12-15 draft.
 - [decision-steps-and-lifecycle.md](decision-steps-and-lifecycle.md): sections 1.1 to 2 and section 4 (decision steps, two learning ledgers, constraints and lifting, missing decisions, ownership, and the hire runtime view).
 - [argument-graph.md](argument-graph.md): sections 6.1 to 6.4, 6.6, and 6.8 (argument graph aspects, node and edge rules, rendering, and the disputed question runtime walkthrough).
 
