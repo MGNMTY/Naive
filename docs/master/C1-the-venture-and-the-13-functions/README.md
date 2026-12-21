@@ -109,11 +109,30 @@ Computed at level 0: activity-summary, the stakeholder list ([C6](../C6-the-stak
 
 R10 **One table set, checked together.** The 13 function tables and the venture table are checked as one: a record type has one function and one kind everywhere, an owner equal to T8 over every writer in every table, and every read has a writer, a computing element, a request or a need somewhere. A count of producers is computed, never typed into a table.
 
+
+### The venture's contract
+
+Confirmed by Torian on 2026-12-21 06:52Z (message cmsg_01TRojivaFzywKqAKrsycdv8FjUrPT7PwXNMq1b9XVCkpz).
+
+| Slot | What crosses the venture's boundary |
+|---|---|
+| Inputs | Signed acts from people. Events that arrive through channels and connections, each graded original, relayed or stated. Mirrors synced from rails. A business folder replayed through the door. |
+| Controls | The phase and its gate. Signed goals and weights. Decision rights, delegations and the publication policy. The constraint register (law and contracts, each with its source, owner and lift path). The pinned version of the Naive platform. |
+| Outputs | Only what leaves the box: issued documents and exports, messages sent, asks and decision cards put to people, requests to outside parties. |
+| Mechanisms | People in roles. Agents and models. The Naive platform (door, graph, timeline). Connections and rails. Harnesses. |
+
+A record inside the box is state, not an output. The venture's outputs are only what leaves it (condition `C1-OUT`).
+
+**Level 0 cross-function processes and supersets (decided 2026-12-15):**
+
+- **Raising capital** is a level 0 end-to-end process performed by people (founders and board members), with the functions holding its byproducts: Strategy writes goals and strategic plans (`1.1`, `1.2`), Finance writes financial plans, treasury cash and cap-table records (`9.1`, `9.7`), and External relationships writes investor relationships and deal/legal instruments (`12.1`, `12.4`).
+- **The stakeholder superset** is owned at the venture (level 0) as the lowest common ancestor (T8) of its classes' writers: Marketing and sales (`3.4.2`, `3.5`), Human capital (`7.2`, `7.4`), and External relationships (`12.1`, `12.2`, `12.5`). Nobody writes the whole list; it is derived on read from every function's `relationship` records grouped by `party` ([C6](../C6-the-stakeholder-list/README.md)).
+
 ### 3a. Level 0's node kinds: phase, start and board-meeting
 
 Three kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json), [the start contract](kinds/start.json), and [the board-meeting contract](kinds/board-meeting.json) (D11, EE-348).
 
-- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), held in the venture record. A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
+- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
 - **start.** The claim a run of `naive new` takes on a folder before it scaffolds an empty business folder there ([B18](../B18-the-business-folder/README.md)): `unclaimed`, `writing`, `done`, `undone`, `stale` or `filled`. Only one run can take the lock, and the folder is read again once the lock is taken. The start makes a folder, not a box: a box exists only on the hosted Naive platform, from the founding act ([D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind)).
 - **board-meeting.** The governance meeting record at level 0, created by code and activated, paused, resumed, completed or archived by person acts.
 
@@ -213,6 +232,30 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | Phase serialization | At most one lifecycle phase transition per read. | `PhaseLock.cfg` holds in TLC; `phase-test.ts`. |
 | Safe folder scaffolding | At most one active writer per folder; partial stale folders are never overwritten; dead empty locks never wedge a folder. | `StartFixed.cfg` and `StartStale.cfg` hold in TLC; `start-test.ts`. |
 
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| C1-OUT | A record inside the box is state, not an output; the venture's outputs are only what leaves it. | code predicate | `none: not built` |
+| C1-R1 | Every record type has one owner at the lowest common ancestor of its writers, never below level 2 (T5, T8). | code predicate | `none: not built` |
+| C1-R2 | Every element contract declares its inputs, controls, outputs and mechanisms (ICOM). | code predicate | `none: not built` |
+| C1-R3 | Every route's first producer is unblocked so no circular prerequisite lock exists. | model invariant | [PrereqLock.cfg](../B7-ownership-and-master-records/models/prereq-lock/PrereqLock.cfg) (`NoDeadlock`) |
+| C1-R4 | Cross-function handoffs enter as `B8:request` nodes rising to the lowest common ancestor, never as direct writes across owners. | code predicate | `none: not built` |
+| C1-R5 | Every record read in a function table has a declared writer, computing element, request or need. | code predicate | `none: not built` |
+| C1-R6 | Level 0 summaries (`activity-summary`, stakeholder list, `contracts`) are computed on read and never stored as written master records. | code predicate | `none: not built` |
+| C1-R7 | Record types shared across functions are named identically everywhere in the tables. | code predicate | `none: not built` |
+| C1-R8 | Mirrors of external rails (payments, payroll, tax, ledger) are marked external or synced rather than original. | code predicate | `none: not built` |
+| C1-R9 | A new activity enters only after passing the B5 membership test. | person's act | `none: not built` |
+| C1-R10 | All 13 function tables and the venture table agree when checked together as one set, with producer counts computed rather than hand-typed. | code predicate | `none: not built` |
+| C1-E1 | The `handoff` record type is deleted and its writing steps are `B8:request` nodes. | code predicate | `none: not built` |
+| C1-E2 | `service-level` splits by service and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
+| C1-E3 | `survey` splits by audience and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
+| C1-E4 | Contracts split by counterparty role with their owning functions; `legal-matter` belongs to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture. | code predicate | `none: not built` |
+| C1-E5 | Missing product registration schema (6.3.1) enters through B5 as a need when a business raises it. | person's act | `none: not built` |
+| C1-P1 | At most one lifecycle phase transition may land per read, gated by compare-and-write under a lock. | model invariant | [PhaseLock.cfg](models/phase/PhaseLock.cfg) (`OneStepMoves`) |
+| C1-S1 | At most one active `naive new` run writes a local folder, partial stale folders are never overwritten, and empty dead locks never wedge a folder. | model invariant | [StartFixed.cfg](models/start/StartFixed.cfg), [StartStale.cfg](models/start/StartStale.cfg) (`OneRunPerFolder`, `NoHalfBusiness`, `OnlyOneWriterEver`, `NeverStuck`, `NeverTouchesStale`) |
+
 ## Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): model view framing for the venture and 13-function contract.
@@ -229,6 +272,7 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | E1 to E5 (2026-12-15) | `handoff` deleted; `service-level` and `survey` split by T8; legal contracts split by counterparty role with `board-meeting` at level 0; product registration handled as a B5 need. | Function tables and `data-model.json` |
 | EE-348 | Build contracts for level 0 kinds (`phase`, `start`, `board-meeting`). | the `phase` and `start` kind modules |
 | EE-350 | `start` scaffolds an offline business folder; a box exists only on the hosted Naive platform from the founding act. | `start.ts` and `check-folder.ts` |
+| Venture contract (2026-12-21 06:52Z, message cmsg_01TRojivaFzywKqAKrsycdv8FjUrPT7PwXNMq1b9XVCkpz) | Confirmed the venture's A-0 inputs, controls, outputs and mechanisms table and the rule that a record inside the box is state while outputs are only what leaves it. | `C1-OUT` (not built) |
 
 ## Gap table
 
@@ -251,7 +295,23 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Port the cross-function table check (R1, R5, R6, R7, R10) into the repository so CI checks all 13 function tables and level 0 together.
-- Restrict `start`'s `claim` sender or align the intake contract with offline local scaffolding.
-- Define and model incomplete intake recovery (Gap row 5), duplicate intake rejection (Gap row 6), and mid-flight business close (Gap row 11).
-- Implement the `board-meeting` node kind runtime alongside `phase` and `start`.
+- Not built (owner F-master): port the cross-function table check (R1, R5, R6, R7, R10) into the repository so CI checks all 13 function tables and level 0 together.
+- Not built (owner F-master): restrict `start`'s `claim` sender to the founder or align the intake contract with offline local scaffolding.
+- Not built (owner F-master): define and model incomplete intake recovery (Gap row 5), duplicate intake rejection (Gap row 6), and mid-flight business close (Gap row 11).
+- Not built (owner F-master): implement the `board-meeting` node kind runtime alongside `phase` and `start`.
+
+## Folded out of this view
+- Section 10 part 1's table (counts per function at `c45ceaf`) moves to assessments: it measures code from before the metamodel.
+- R1's "one function or the venture" is replaced by the confirmed T5 and T8 wording (04:18Z).
+- R4 rewritten: the boundary handoff is the B8 request rising to the lowest common ancestor; "handoff" dropped as a concept (confirmed by Torian 04:32Z).
+- R6, R8 and R9 now link the views that define them; R9 places the membership test as the last gate of the need procedure.
+- E2 and E3's first decisions (one `service-level`, one `survey`) are superseded by the T8 splits; E4's original recommendation (contract and legal-matter in 12) is withdrawn and replaced by the T8 line. Section 11 part 11's history lines are folded into each case.
+- "The coverage check of section 6" now points to the planned check in the not-built list.
+
+## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
+- Section 3, the target across nine functions, is removed: all 13 are re-derived, and a target is a plan.
+- New section 3: level 0, the venture, with its own table. Before, 51 requests went to venture types that no table wrote.
+- R10 added: the tables are checked together. Each per-function check had passed while the tables contradicted each other.
+- E1: the `handoff` record type is deleted (R4 had already dropped the concept).
+- E5's recommendation is removed. The gap is a need when a business raises it.
+- Header: verification method and evidence now name the TLC model for R3 and the cross-function check.
