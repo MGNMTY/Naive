@@ -40,7 +40,7 @@
       "packages/naive/src/records/computation-test.ts",
       "packages/naive/src/functions/metamodel/computed-output-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "4d04b4d9b646367602a4534839c812f1624db38f",
     "frozen": [
       "packages/naive/src/records/computation-test.ts",
       "packages/naive/src/functions/metamodel/computed-output-test.ts"
