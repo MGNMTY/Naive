@@ -137,7 +137,7 @@ Failure paths (each a TLC bug path refused by the design):
 
 ## 8. Models
 
-[ImportRequest](models/import-request/ImportRequest.tla) was re-verified on TLC 1.7.4 on 2026-12-19 with `-deadlock` (because the terminal state where every requested record is made has no next transition). Note: running the default deadlock-on check flags that terminal state; adding a stuttering terminal action is tracked in Open work.
+[ImportRequest](models/import-request/ImportRequest.tla) was re-verified on TLC 1.7.4 on 2026-12-21 with deadlock checking on. The terminal state, where every requested record is made, takes a stuttering `Done` step, so `Design.cfg` holds under the pinned runner.
 
 | Config | Result (`-deadlock`) | Rule |
 |---|---|---|
@@ -179,7 +179,6 @@ stateDiagram-v2
 - **Escalation to a need (2026-12-15 01:21Z):** a request for a record type with no owner or writer escalates into a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
 - **Code decides, skills stay words (2026-12-14 12:45Z):** process programs and kind tables decide failures, routing, and waits; skills serve process guidance on demand.
 - **Platform-independent separation:** Effect import calls and tagged error classes live in [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the domain rules and error fields.
-- **Proposed EE: Add a terminal stuttering step to ImportRequest.tla.** Allow `Design.cfg` to pass TLC with deadlock checking enabled by default (so the pinned `tla.ts` runner reports `holds` without needing `-deadlock`).
 - **Proposed EE: Define outside-visibility and delivery channels for requests (row 9).** Specify how requests reach people or outside parties on the visibility ladder of [B12](../B12-authority-and-threat-model/README.md) so gap-table row 9 closes.
 
 ## 12. Gap table
@@ -224,7 +223,6 @@ The request node kind ([request](kinds/request.json), EE-345) uses the shared re
 
 All three tracked unbuilt items belong to owner F-master:
 
-1. **Import, missing-record error, and static requirement-cycle check:** implement element import references, runtime missing-record error with blocker details, owner-side request pickup, and static cycle rejection (open build skeleton #656).
+1. **Element import references and the run's imports:** `importRecord`, the missing-record error and the static requirement-cycle check landed with build `b8-import-request`. What remains is `element()` and `importRef`, and a run calling `importRecord` for each task's reads so a wait names its blocker, and the owner's side picking a request up.
 2. **Dynamic owner re-resolution and contract-removal closure:** re-resolve request owners on move and close open requests whose input was removed by a contract change.
 3. **Outside delivery and visibility for requests (row 9):** specify how a request reaches a person or outside party under the visibility ladder of [B12](../B12-authority-and-threat-model/README.md).
-4. **Model terminal stuttering:** add a stuttering done step to [ImportRequest](models/import-request/ImportRequest.tla) so `Design.cfg` passes default deadlock-on TLC.
