@@ -2,19 +2,19 @@
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel |
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis |
-| Evidence | models/decision, models/argument |
-| Encoded as schema | no |
-| Implemented | no |
-| Sources | 22 s6, s7, s8.2, s9.2, s11 Q2-Q3; the disputation gap hunt of 2026-12-17 (part 6) |
-| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; part 6 added 2026-12-17, verified by Torian 08:34Z; complete-spec shape added and part 6 partly split into argument-graph.md 2026-12-17, not yet verified |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Serves | FD1, FD3, FD4 |
+| Verification method | analysis (Decision and Argument models checked with TLC) |
+| Evidence | [Decision.tla](./models/decision/Decision.tla), [Argument.tla](./models/argument/Argument.tla) |
+| Encoded as schema | partial (decision and argument kinds encoded) |
+| Implemented | partial (decision kind and router draft hold built) |
+| Sources | prior architecture notes 22 (sections 6, 7, 8.2, 9.2, 11 Q2-Q3); the disputation gap hunt of 2026-12-17 (part 6) |
+| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; part 6 added 2026-12-17, verified by Torian 08:34Z; complete-spec shape added and part 6 partly split into argument-graph.md 2026-12-17; lossless split under 32 KB budget 2026-12-20 |
 
 ## 1. Decisions
 
@@ -25,71 +25,7 @@ The PCF already pairs evaluating with choosing:
 
 Our version generalizes that pattern. Every element whose parsed verb is a decide verb gets a built-in decision step, and its sibling evaluate elements become its scoring inputs. That gives us the inventory of every place a decision must take place, found from the definitions.
 
-### 1.1 Steps
-
-| Step | Operation | Mechanism | Output |
-|---|---|---|---|
-| Frame | options and factors, with the status quo always one option | person or model drafts, person confirms | Stored frame |
-| Attack premises | false dichotomy, split the dimension, sequence instead of choose, who solved this | judge (prompt skill) drafts, a person admits | objections to the frame: arguments linked to the decision itself (part 6), or a child decision when a finding opens a new question |
-| Dispute | arguments for and against each option, each citing its sources, and replies to each objection (part 6) | a person writes, or a model drafts and a person admits | argument nodes and their links |
-| Filter | hard constraints (law, budget ceiling, decision rights) block options in plain view | code | blocked options with their lift path |
-| Score | each option on each factor; each score typed stored, computed or judged | code or judge | scores, each a forecast |
-| Rank | weighted score | code | `Compiled<"ranking">` |
-| Analyse | flip analysis (smallest weight change that changes the top option); value of information (one fact that would flip it) | code | attached to the ranking |
-| Recommend | top option, deciding factors, margin to the runner-up, or "find this out first" | code | recommendation |
-| Decide | the person picks and writes the determination. Deciding needs a reply to every standing objection to the chosen option (part 6). When a rule settles the answer, the step is a compute and no decision is asked | person | Stored decision with rationale and reversal conditions |
-| Watch | each reversal condition becomes a watched state | Naive platform clock and loop | alerts |
-| Outcome | what happened, against each checkable forecast | person or source signal | outcome; calibration entry |
-
-### 1.2 Learning, kept in two separate ledgers
-
-- **Preferences (decided 12-15 01:26Z, replacing a fixed count).**
-  1. The starting weights are seeded from records the person has signed: values, mission, objectives, decision rights and stated trade-offs. They are not seeded from a blank default.
-  2. Each choice moves the weights by Bayesian updating, scaled by how uncertain they still are. Swings are damped by the maths, not by waiting.
-  3. A new weight is proposed only once the evidence excludes the old one at a stated confidence (for example 90%). That confidence is a visible, adjustable parameter, and we admit it is a choice.
-  4. A surprising choice (the person picks an option ranked low) triggers a question: what decided it? The answer is either a missing factor, which becomes a need on that kind of decision so future frames ask it, or a fact that changes a score.
-  5. Weights are kept per decider.
-  6. Learned weights are only ever proposals the person can see and edit. They change what is wanted, never what is believed true.
-- **Calibration.** Every score is a forecast. When the outcome arrives it is scored against the forecast (for example with a Brier score), and scorers whose forecasts keep missing lose weight. A forecast is checkable when it names an observable (a record field or source signal) and a due date; code decides this, never a list (decided 01:28Z). The road not taken is never observed, so its forecasts are not scored.
-
-### 1.3 Constraints and lifting requirements
-
-Every constraint carries its source, its named owner (Musk: a person's name, not a department's) and what lifting it would take:
-
-| Source | Lifted by |
-|---|---|
-| Our policy or budget | our own decision |
-| Contract | renegotiation |
-| Law or regulation | lawful change only: advocacy (12.2.1 "persuading public and government policy"), or another jurisdiction or structure |
-| Physics | cannot be lifted |
-
-A blocked option produces a "what would have to be true", computed by code. For example: "this needs $X more". That gap becomes a candidate objective, sent as a request to 1.2.6, which owns objectives. The objective opens a child decision (raise capital, raise prices, cut a product line, sell more of what works), which the same recommender ranks.
-
-Three guards:
-1. A requirement is chased only when the blocked option beats the best feasible one by more than the cost of lifting it.
-2. Child decisions are limited in depth.
-3. For law, the recommendation is never to break it. Choosing a lawful path to change it is always the person's decision.
-
-### 1.4 A missing decision is a missing input
-
-A step that needs a decision nobody has made fails with `RecordMissing`, as a missing record does ([B8](../B8-inputs-import-fail-request/README.md)). The request climbs, and at the top it becomes a decision card.
-
-## 2. Ownership (Torian 00:53Z: "lean towards the venture")
-
-Split by the two existing rules (a rule for every business goes to the Naive platform; a fact about this business goes in the box) and by T8 inside the box.
-
-| Piece | Owner | Why |
-|---|---|---|
-| Decision code: frame, score, rank, flip analysis, value of information, lifting recursion, calibration math | Naive platform | same for every business; changes only by a pull request to Naive; a mechanism, not a skill |
-| Judge prompts for judged scores and premise attacks | Naive platform (skill text) | prompt for a single step |
-| Decision weights (preferences) | venture | the business's trade-offs across all functions; a control, like decision rights |
-| Calibration ledger | venture | written by outcome steps in every function (T8) |
-| Constraint register | venture, derived | union of constraints owned at their sources: budget Finance, law 11.2.2.2, contract its function, policy its author |
-| Decision rights | venture | decided earlier as a venture-owned control |
-| Each decision record | the deciding element | T8 on its writers. Pricing belongs to 3.2, the process group that holds 3.2.3.4. A venture-owned decision would be a catch-all and would break the sandbox |
-| New objective from lifting a requirement | Strategy 1.2.6 | owns objectives (decided 15:11Z) |
-| Needs | venture | they arise at the boundary as requests |
-| Amendment procedure | 13.1.2 and 13.1.5 | in Naive's business for Naive's PCF; in a business's own 13.1.2 for its process model |
+Sections 1.1 through 2 (decision steps, two learning ledgers, constraints and lifting requirements, missing decisions, and ownership) moved verbatim to [decision-steps-and-lifecycle.md](decision-steps-and-lifecycle.md).
 
 ## 3. Model check: the decision lifecycle
 
@@ -118,22 +54,7 @@ stateDiagram-v2
 
 ## 4. Runtime view: a hire is blocked by the budget
 
-Trigger: 7.2.3.4 Select and reject candidates opens a decision.
-
-1. **Frame.** The options are candidate A, candidate B and no hire. The factors come from the role's requirements and the venture's weights.
-2. **Filter.** Code blocks candidate A: the salary is $20k over the budget ceiling. The ceiling belongs to Finance, which named its owner.
-3. **Lift.** Code computes the gap. A beats B by more than the cost of lifting the ceiling, so a child decision opens at depth 1, with the objective "raise $20k a year", sent as a request to 1.2.6.
-4. **Child decision.** Its options are a price increase, a capital raise and cutting a tool. These are ranked, and the person decides.
-5. **Rerank.** The parent's facts changed (the budget), so the parent is reranked before the person is asked.
-6. **Decide.** The founder picks A. The reversal condition "revenue below plan two months running" is stored and watched.
-
-Failure scenario: the [stale.cfg](models/decision/stale.cfg) bug path, where `DecidedOnCurrentFacts` breaks after 5 steps.
-1. The hire decision is scored, then ranked on the budget as it stands (decision/hire: open, ranked).
-2. Code recommends candidate A (decision/hire: open, recommended).
-3. The budget record changes (decision/hire: open, recommended on old facts).
-4. The person decides on the stale ranking (decision/hire: decided, on facts that no longer hold).
-
-The design refuses this: deciding requires the ranking to be built on the current facts, otherwise it reranks first (decision/hire: open, scored again).
+Moved verbatim to [decision-steps-and-lifecycle.md](decision-steps-and-lifecycle.md#4-runtime-view-a-hire-is-blocked-by-the-budget) (walks the happy path and the `stale.cfg` failure path).
 
 ## 5. The decision node: who moves a decision
 
@@ -226,7 +147,7 @@ Built or not: the decision node kind is built, the router admits every write of 
 
 ## 6. Rationale: the argument graph
 
-Decisions keeps its rationale as a graph of arguments. ISO/IEC/IEEE 42010 asks every architecture description to record its rationale, and this part is how Naive records it for every decision, ours and a business's.
+Decisions keeps its rationale as a graph of arguments. [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) asks every architecture description to record its rationale, and this part is how Naive records it for every decision, ours and a business's.
 
 The stored form is IBIS ([Kunz and Rittel, 1970](ref:kunz-rittel-1970-ibis)): an issue, its positions and the arguments about them. In Decisions the issue is the decision, and the positions are its options. Only the argument is new. The written form is the scholastic disputed question: the question, the objections, the authority cited against them (sed contra), the determination (respondeo) and a reply to each objection. The written form is a rendered document. It is never stored.
 
@@ -252,89 +173,7 @@ The model leaves out who acts (the decision model's `ByPerson` and `OnlyPersonDe
 
 ### 6.6 Runtime view: a decision card becomes a disputed question and an FAQ entry
 
-Trigger: the decision step of 3.2 opens "What monthly price?" with the options $15, $20 and the status quo. The founder is Torian. Everything runs in the hosted Naive platform except Torian's own acts.
-
-```mermaid
-sequenceDiagram
-  box Naive (hosted)
-    participant S as 3.2 decision step (code)
-    participant G as strategy agent
-    participant R as router (the one door)
-    participant C as document compiler (code)
-  end
-  box Outside
-    participant P as Torian (founder)
-  end
-  box Graph
-    participant D as decision/price
-    participant A as argument/a1, a2, a3
-  end
-  S->>R: propose, options $15, $20, status quo
-  R->>D: propose
-  Note over D: Absent to Open
-  G->>R: draft a1 "$20 is above the competitors' median", grounds market-survey v3
-  R-->>G: held as a draft until a person admits it
-  P->>R: admit a1 (signed)
-  R->>A: a1 Absent to Standing, link objects-to $20
-  Note over D: Open, an objection unanswered
-  P->>R: write a2 "interviews show willingness to pay $25", grounds wtp-interviews v2, supports $20
-  R->>A: a2 Standing
-  P->>R: write a3 "competitors ship fewer features", replies-to a1
-  R->>A: a3 Standing
-  Note over D: Open, every objection answered
-  Note over A: market-survey moves to v4, a1 is stale (derived)
-  P->>R: decide $20
-  R-->>P: refused, a1 is stale, reread market-survey v4
-  P->>R: reaffirm a1 at v4 (signed)
-  Note over A: a1 pin v3 to v4, not stale
-  P->>R: decide $20, determination text (signed)
-  R->>D: decide
-  Note over D: Decided, by Torian
-  C->>C: compile the article and the FAQ entry from D and A
-  Note over C: document/faq-entry#reading: Missing to Drafted (kind declared in Decisions, R1)
-  P->>R: approve the FAQ rung
-  Note over C: Drafted to Approved. Publishing still needs a decided public-commitment decision
-  alt decide ignores staleness (cited.cfg)
-    P->>R: decide $20 while a1 is stale
-    R->>D: decide
-    Note over D: Decided on an objection whose source changed
-  end
-```
-
-Steps, with the node and its state at each one:
-
-1. The 3.2 decision step proposes the decision (decision/price: Absent to Open).
-2. The strategy agent drafts objection a1, grounded on market-survey v3. The router holds it as a draft (argument/a1: Absent, a draft waits).
-3. Torian admits a1, and it links as objects-to on the $20 option (argument/a1: Standing; decision/price: Open, one objection unanswered).
-4. Torian writes the support a2, grounded on the willingness-to-pay interviews at v2. This is the sed contra (argument/a2: Standing).
-5. Torian writes the reply a3 to a1 (argument/a3: Standing; decision/price: Open, every objection answered).
-6. Finance updates market-survey to v4. The `grounds` edge moved past its pin (argument/a1: Standing, stale, derived).
-7. Torian decides. The router refuses because a1 is stale (decision/price: Open).
-8. Torian rereads the survey and reaffirms a1. The pin moves to v4 (argument/a1: Standing, not stale).
-9. Torian decides $20 with his determination text (decision/price: Decided, by Torian).
-10. Code compiles the disputed-question article and the FAQ entry. Nothing is stored (document/faq-entry#reading: Missing to Drafted; the kind is declared in Decisions, R1).
-11. Torian approves the FAQ rung (document/faq-entry#reading: Drafted to Approved). The public site gets it only through a publication under a decided public-commitment decision.
-
-Failure scenario: the cited.cfg bug path, where `DecidedOnCurrentRationale` breaks in 6 steps.
-
-1. An author writes two arguments (argument/a1 and a2: Standing).
-2. a1 objects to an option of decision d1 (d1: Open, an objection unanswered).
-3. a2 replies to a1 (d1: Open, every objection answered).
-4. The source a1 cites changes (argument/a1: Standing, stale).
-5. A person decides d1 (d1: Decided, on an objection whose source no longer says what it said).
-
-The design refuses this at step 5: Decide is guarded on no stale argument read, so the person reaffirms or retracts a1 first (step 8 of the main path). The autolink.cfg path is the same failure reached another way: the pin follows the source on its own, so nothing ever reads as stale. That is why a citation's pin is declared (decided 2026-12-17 07:55Z).
-
-The other bug paths, each the shortest TLC found, and the rule that refuses it:
-
-- version.cfg, 6 steps: two arguments are written (argument/a1, a2: Standing), a1 objects to an option of d1 and a2 replies (d1: Open, every objection answered), the argument schema changes, and a person decides d1 (d1: Decided under a schema its arguments were never migrated to). Refused by the guard that every argument read is at the current schema version (rule 5).
-- depth.cfg, 3 steps: an argument is written (argument/a1: Standing), then raises a question of its own, and that question raises another (no limit, so the map never ends). Refused by the depth limit (rule 6).
-- never.cfg, 2 steps: the person does not answer for one wait period, then another (decision/d1: Open, the wait never escalates). Refused by escalating the wait to the person after the wait budget (part 6.7, row 5).
-- withdrawn.cfg, 4 steps: argument a1 is written and objects to options of both d1 and d2 (d1 and d2: Open, an objection unanswered), then a person withdraws d1 and the withdrawal takes a1 with it (d1: Withdrawn; d2: Open, every objection answered, because its objection silently vanished). Refused by keeping a shared argument standing when one decision that links it is withdrawn (rule 7).
-- unanswered.cfg, 3 steps: an argument is written and objects to an option of d1 (d1: Open, an objection unanswered), and a person decides d1 anyway (d1: Decided with the objection unanswered). Refused by the guard that every standing objection to the chosen option has a reply (rule 3).
-- frame.cfg, 3 steps: an argument is written and objects to the question of d1 itself (d1: Open, a frame objection unanswered), and a person decides d1 while the guard counts only objections to options (d1: Decided over an unanswered "this is a false choice"). Refused because rule 3 counts frame objections too.
-
-End state: decision/price is decided, its three arguments stand, and the FAQ entry's reading copy is approved and not yet published.
+Moved verbatim to [argument-graph.md](argument-graph.md#66-runtime-view-a-decision-card-becomes-a-disputed-question-and-an-faq-entry) (walks the happy path and all eight bug configs: `version.cfg`, `cited.cfg`, `autolink.cfg`, `depth.cfg`, `never.cfg`, `withdrawn.cfg`, `unanswered.cfg`, and `frame.cfg`).
 
 Built or not: nothing in part 6 is built. The decision kind, the router's hold of an agent's write and the document rungs exist today. The argument kind, the `argues` and `grounds` edges, the three decide guards, the compiler for the article and the FAQ entry, and the per-decision cap are not built (owner F-master).
 
@@ -518,11 +357,11 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 |---|---|---|
 | 1 | open | `DecidedOnCurrentFacts` covers facts, but a decision waiting on a person is not reranked when the venture's decision weights are updated (part 1.2 moves them after every choice), when the decision code changes, or when decision rights change. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
 | 2 | answered | [Section 3](#3-model-check-the-decision-lifecycle) (`DecidedOnCurrentFacts`; "recommended to scored: facts changed since ranking"); part 4 step 5 (rerank) and its failure scenario; after deciding, reversal conditions are watched (part 1.1 Watch). |
-| 3 | answered | [Section 1](#1-decisions) (every element with a decide verb gets a decision step); [1.4](#14-a-missing-decision-is-a-missing-input) (a missing decision fails with `RecordMissing` and becomes a card); part 1.3 (lifting opens a child decision, depth limited; `DepthBounded`). |
+| 3 | answered | [Section 1](#1-decisions) (every element with a decide verb gets a decision step); [1.4](decision-steps-and-lifecycle.md#14-a-missing-decision-is-a-missing-input) (a missing decision fails with `RecordMissing` and becomes a card); part 1.3 (lifting opens a child decision, depth limited; `DepthBounded`). |
 | 4 | answered | Part 1.1 Recommend ("find this out first", from value of information); part 1.4 (a missing decision is a missing input, [B8](../B8-inputs-import-fail-request/README.md)). |
 | 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | A person's answer is a signed act, admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) [section 3](#3-model-check-the-decision-lifecycle) check 1; [D4](../D4-durability-cluster-and-workers/README.md) DoorEntity); a second step needing the same missing decision joins one request (part 1.4, [B8](../B8-inputs-import-fail-request/README.md)). |
-| 7 | answered | [1.2](#12-learning-kept-in-two-separate-ledgers) (calibration: every score is a forecast scored against its outcome, scorers that miss lose weight; a surprising choice triggers a question); part 1.1 Attack premises. |
+| 7 | answered | [1.2](decision-steps-and-lifecycle.md#12-learning-kept-in-two-separate-ledgers) (calibration: every score is a forecast scored against its outcome, scorers that miss lose weight; a surprising choice triggers a question); part 1.1 Attack premises. |
 | 8 | answered | Part 1.3 guards (a requirement is chased only when the option beats the cost of lifting; child decisions are depth limited; model `DepthBounded`); the run budget covers its judge calls ([B15](../B15-programs/README.md) 8.4 rule 7). |
 | 9 | answered | A decision acts outside only through a later communicate step, which sends only what a person approved ([B1](../B1-levels-0-to-6/README.md) level 6 table); part 1.3 guard 3 (never recommend breaking the law). |
 | 10 | answered | [Waits and endings](#waits-and-endings) rule 3 |
@@ -537,10 +376,14 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 - Requests R2, R3, R-N2 and AP1 (black box). Each waits on a person.
 
 ## Folded out of this view
+
+- [decision-steps-and-lifecycle.md](decision-steps-and-lifecycle.md): sections 1.1 to 2 and section 4 (decision steps, two learning ledgers, constraints and lifting, missing decisions, ownership, and the hire runtime view).
+- [argument-graph.md](argument-graph.md): sections 6.1 to 6.4, 6.6, and 6.8 (argument graph aspects, node and edge rules, rendering, and the disputed question runtime walkthrough).
+
 - 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379), with EE-380 and EE-381 on documents bound to the decision kind.
 - pstack review 2026-12-15: only a person decides; a rule-settled answer is a compute step. `Decision.tla` lost its code-decides actions and its `OneWayByPerson` rule became `ByPerson`; rerun with pstack's statechart script: fresh holds (83 states), stale still breaks DecidedOnCurrentFacts. Pricing is owned at 3.2, not 3.2.3.4 (T8 never places below level 2). The PCF verb counts and the not-designed fit-factor note were dropped.
 - Section 22's open questions are removed: all three were decided. Q2 (no minimum count; informed prior, Bayesian updating) and Q3 (checkable by rule) were already in part 1.2 word for word; Q1 (a need is its own node kind) moved to [B5](../B5-needs-amendments-and-the-membership-test/README.md).
-- The decision model check (22 s8.2) and the hire runtime view (22 s9.2) moved here from B5.
+- The decision model check (prior note 22, section 8.2) and the hire runtime view (prior note 22, section 9.2) moved here from B5.
 - "platform" is qualified as the Naive platform in the Watch step and the ownership table.
 - Part 1.4 now points to [B8](../B8-inputs-import-fail-request/README.md) for how `RecordMissing` climbs.
 - Note: `Compiled<"ranking">` in the Rank step uses the output types of [B4](../B4-output-types-and-derivation/README.md); kept as written.

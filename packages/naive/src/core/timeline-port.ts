@@ -127,6 +127,26 @@ const writeCounter = Effect.fnUntraced(function* (dir: string, counter: CounterF
   yield* (yield* VentureFs).writeText(ventureFile(dir, COUNTER), `${JSON.stringify(counter)}\n`);
 });
 
+/**
+ * Stamps the version of each event an append writes, with the encoding `encodeVersionedEvent` in
+ * platform/graph/upcasters.ts uses (`event_version` inside the payload), so every new timeline event carries the
+ * version it was written at (EE-391). It lives in core because core does not import platform.
+ * An event that already names a positive integer `event_version` keeps it; otherwise it is stamped v1.
+ */
+export function stampEventVersions(events: readonly TimelineEventIn[]): readonly TimelineEventIn[] {
+  return events.map((ev) => {
+    const p = ev.payload;
+    const rec = typeof p === "object" && p !== null && !Array.isArray(p) ? (p as Record<string, unknown>) : null;
+    const raw = rec?.["event_version"];
+    const version = typeof raw === "number" && Number.isInteger(raw) && raw >= 1 ? raw : 1;
+    return {
+      node: ev.node,
+      kind: ev.kind,
+      payload: rec ? { ...rec, event_version: version } : { value: p, event_version: version },
+    };
+  });
+}
+
 const refusal = (ref: JournalRef): Refused => {
   if (typeof ref !== "string") return new Refused({ rule: "journal", message: `${JSON.stringify(ref.name)} is not a ledger of ${ref.journal}`, hint: ref.journal === "detection" ? "a detector id" : "a recipe pattern" });
   if ((LEDGERS as readonly string[]).includes(ref)) return new Refused({ rule: "journal", message: `${ref} is one file per ledger`, hint: `name the ledger: { journal: "${ref}", name }` });
@@ -167,7 +187,7 @@ export const appendJournal = (dir: string, ref: JournalRef, line: Readonly<Recor
     }
     const at = typeof line.at === "string" ? line.at : new Date().toISOString();
     const body: Record<string, unknown> = { ...line, at, seq: use, timeline_key: key };
-    if (events.length) body.events = events.map((ev) => ({ node: ev.node, kind: ev.kind, payload: ev.payload }));
+    if (events.length) body.events = stampEventVersions(events).map((ev) => ({ node: ev.node, kind: ev.kind, payload: ev.payload }));
     for (const [k, v] of Object.entries(body)) if (v === undefined) delete body[k];
     const chained = chainLine(chainTip(records as RunLine[]), body);
     const written = JSON.stringify(chained);

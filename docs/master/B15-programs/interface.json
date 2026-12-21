@@ -1,13 +1,74 @@
 {
   "view": "B15",
   "uses": [
-    { "member": "B1:element", "why": "A program is generated from its element's contract, and its reads and writes equal the element's slots." },
-    { "member": "B12:permission", "why": "Every write, person answer and approval of a work instruction is an act the door admits." },
-    { "member": "B14:role", "why": "Every task's performer is a role an actor holds; an agent pack has one agent per role." },
-    { "member": "B6:decision", "why": "A person step that decides writes a decision record owned by the deciding element." },
-    { "member": "D4:worker", "why": "Generate and judge steps are performed by a worker, within its lifecycle." },
-    { "member": "B7:route", "why": "A held draft waiting on a person is a route in its held state." },
-    { "member": "C5:connection", "why": "Fetch and send steps reach the outside only through a connection record." },
-    { "member": "B8:request", "why": "A missing input or a stale output raises a request by type to its owner." }
-  ]
+    {
+      "member": "B1:element",
+      "why": "A program is generated from its element's contract, and its reads and writes equal the element's slots."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Every write, person answer and approval of a work instruction is an act the door admits."
+    },
+    {
+      "member": "B14:role",
+      "why": "Every task's performer is a role an actor holds; an agent pack has one agent per role."
+    },
+    {
+      "member": "B6:decision",
+      "why": "A person step that decides writes a decision record owned by the deciding element."
+    },
+    {
+      "member": "D4:worker",
+      "why": "Generate and judge steps are performed by a worker, within its lifecycle."
+    },
+    {
+      "member": "B7:route",
+      "why": "A held draft waiting on a person is a route in its held state."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Fetch and send steps reach the outside only through a connection record."
+    },
+    {
+      "member": "B8:request",
+      "why": "A missing input or a stale output raises a request by type to its owner."
+    },
+    {
+      "member": "B9:document",
+      "why": "Programs read and produce versioned documents and snapshots when an element's slots name document records."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A0",
+      "rule": "Serves architecture drivers FD1, FD3, FD6 and FD8.",
+      "why": "Serves architecture drivers FD1, FD3, FD6 and FD8."
+    },
+    {
+      "view": "B2",
+      "rule": "A program is generated from its element's ICOM contract; a work instruction is a control arrow.",
+      "why": "A program is generated from its element's ICOM contract; a work instruction is a control arrow."
+    },
+    {
+      "view": "B4",
+      "rule": "Output types, check-programs coverage and derivation freshness.",
+      "why": "Output types, check-programs coverage and derivation freshness."
+    },
+    {
+      "view": "B5",
+      "rule": "Tasks below APQC are numbered parent.N1 after the membership test.",
+      "why": "Tasks below APQC are numbered parent.N1 after the membership test."
+    },
+    {
+      "view": "B11",
+      "rule": "A run's budget ceiling and spend metering.",
+      "why": "A run's budget ceiling and spend metering."
+    },
+    {
+      "view": "D1",
+      "rule": "Binds the program code shape and durable run kinds onto the Effect platform.",
+      "why": "Binds the program code shape and durable run kinds onto the Effect platform."
+    }
+  ],
+  "requests": []
 }
