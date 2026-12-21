@@ -29,7 +29,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/testing-test.ts"
     ],
-    "skeleton": "PENDING",
+    "skeleton": "8a8e9843f2f22c3cfdb94634fd732c4b24082b11",
     "frozen": [
       "packages/daedalus/src/testing/testing-test.ts"
     ],
