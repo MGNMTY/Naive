@@ -61,6 +61,15 @@ export interface OntologyEntry { readonly noun: string; readonly status: string 
  * only retired or rejected, and two templates keyed to one noun. Pure.
  */
 export const headNounProblems = (templates: readonly AnyHeadNoun[], ontology: readonly OntologyEntry[]): string[] => {
-  void templates; void ontology;
-  return [];
+  const status = new Map(ontology.map((n) => [n.noun, n.status]));
+  const seen = new Set<string>();
+  return templates.flatMap((t) => {
+    const out: string[] = [];
+    const s = status.get(t.noun);
+    if (s === undefined) out.push(`the head noun template ${t.noun} names a noun packages/naive/src/terms/ontology.json does not hold; propose the noun there first`);
+    else if (s === "retired" || s === "rejected") out.push(`the head noun template ${t.noun} names a noun the ontology holds as ${s}`);
+    if (seen.has(t.noun)) out.push(`two head noun templates are keyed to ${t.noun}`);
+    seen.add(t.noun);
+    return out;
+  });
 };

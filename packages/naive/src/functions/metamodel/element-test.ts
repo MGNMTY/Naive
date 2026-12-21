@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { contractRule, decodeElement, familyRule, hole, holes, personRule, stepRule, treeProblems, type Element, type Input, type Output } from "./element.ts";
 import { owed } from "../../records/record-type.ts";
 import { elementId } from "../../core/element-id.ts";
+import { Governance } from "./head-nouns.ts";
 const ref = (id: string) => owed(id, "record-type", "a name a test uses");
 
 const results: [string, boolean][] = [];
@@ -12,7 +13,7 @@ const test = (name: string, fn: () => void) => {
 };
 
 const open = (id: string, level: Element["level"], parent: string | null, types: Element["output_types"]): Element => ({
-  id, level, parent: parent === null ? null : elementId(parent), pcf_id: null, name: hole("not written"), definition: hole("not written"),
+  id, level, parent: parent === null ? null : elementId(parent), pcf_id: null,
   verb: { generic: hole("not classified"), content: hole("not classified") }, object: hole("not derived"),
   outputs: hole("not declared"), output_types: types,
   inputs: hole("x"), controls: hole("x"), mechanism: hole("x"), trigger: hole("x"),
@@ -22,13 +23,13 @@ const open = (id: string, level: Element["level"], parent: string | null, types:
 test("a filled element decodes, and a hole is a value", () => {
   const e = decodeElement({
     id: "12.4.4", level: 3, parent: "12.4",
-    pcf_id: 17040, name: "Ensure compliance", definition: "Keep the business inside its rules.",
+    pcf_id: 17040,
     verb: { generic: "manage", content: "comply" },
-    object: { head: "compliance", subject: "the business", parts: { rules: { record: ref("regulation") }, watching: { computed: "compliance-position", from: "12.4.4" }, remedy: { _tag: "Proposed", value: { request: "remedy", raised_by: "12.4.4" }, source: "a view", p: null, grades: [] }, amendment: { none: "the rules are outside the business" } } },
+    object: { head: Governance, subject: { of: "12.0", words: "compliance" }, parts: { rules: { record: ref("regulation") }, watching: { computed: owed("compliance-position", "computation", "a name a test uses"), from: "12.4.4" }, remedy: { _tag: "Proposed", value: { request: owed("remedy", "request", "a name a test uses"), raised_by: "12.4.4" }, source: "a view", p: null, grades: [] }, amendment: { none: "the rules are outside the business" } } },
     outputs: [{ record: ref("compliance-assessment"), type: "computed", place: "inside" }],
     output_types: ["computed"], inputs: [{ record: ref("regulation"), place: "outside", origin: "original" }],
     controls: [{ ref: ref("compliance-policy"), source: elementId("11.2.1") }],
-    mechanism: { role: owed("compliance-officer", "role", "a name a test uses"), place: "inside" }, trigger: { kind: "schedule", ref: owed("quarterly", "trigger", "a name a test uses") },
+    mechanism: { role: owed("compliance-officer", "role", "a name a test uses"), place: "inside" }, trigger: [{ kind: "schedule", ref: owed("quarterly", "trigger", "a name a test uses") }],
     conditions: [], purpose: { _tag: "Hole", reason: "not stated" }, arrows: [],
   });
   assert.deepEqual(holes(e), ["purpose"]);

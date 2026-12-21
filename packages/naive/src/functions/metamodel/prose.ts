@@ -8,52 +8,126 @@
 // rewritten element, under APQC's two, and into one file of every definition by element id (our-definitions.ts).
 // check-pcf-elements prints them again on every pull request and fails when either differs (`oursProblems`).
 import type { ElementId } from "../../core/element-id.ts";
-import type { RecordRef } from "../../records/record-type.ts";
+import { isOwed, type RecordRef } from "../../records/record-type.ts";
 import type { ComputationRef } from "../../records/computation.ts";
-import type { Element, Subject } from "./element.ts";
-import type { AnyHeadNoun } from "./head-nouns.ts";
+import { isHole, isProposed, isVerified, LEVELS, type Element, type PartRef, type Subject } from "./element.ts";
+import { isHeadNoun, type AnyHeadNoun } from "./head-nouns.ts";
+import { nameOf } from "./apqc-comment.ts";
 
 /** The value type of a slot type: the hole dropped, a proposal or a verified value unwrapped. */
 export type Filled<S> = S extends { readonly _tag: "Hole" } ? never : S extends { readonly _tag: "Proposed" | "Verified", readonly value: infer V } ? V : S;
 
 /** A slot's value when it holds one (declared, proposed or verified), else undefined for a hole. */
-export const valueOf = <S>(slot: S): Filled<S> | undefined => { void slot; return undefined; };
+export const valueOf = <S>(slot: S): Filled<S> | undefined =>
+  (isHole(slot) ? undefined : isProposed(slot) || isVerified(slot) ? slot.value : slot) as Filled<S> | undefined;
 
 /** A piece of a printed definition: connecting text, or a thing the slots hold, kept whole so a page can link it. */
 export type Piece = { readonly text: string } | { readonly element: ElementId } | { readonly thing: RecordRef | ComputationRef | AnyHeadNoun | Subject };
 
+/** An element as prose names it: its level and its id ("activity 5.1.1.2"). */
+const elementWords = (id: string): string => `${LEVELS[id === "0" ? 0 : id.endsWith(".0") ? 1 : id.split(".").length] ?? "element"} ${id}`;
+/** A named thing's words: a template's noun, a subject's words, an owed name's own words, else its id with spaces. */
+const thingWords = (t: RecordRef | ComputationRef | AnyHeadNoun | Subject): string =>
+  isHeadNoun(t) ? t.noun : "of" in t ? t.words : isOwed(t) && t.words !== undefined ? t.words : t.id.replaceAll("-", " ");
+
 /** The words a person reads for one piece. */
-export const pieceWords = (p: Piece): string => { void p; return ""; };
+export const pieceWords = (p: Piece): string => "text" in p ? p.text : "element" in p ? elementWords(p.element) : thingWords(p.thing);
+
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Our name: the verb and the object read out. Undefined while the verb or the object is a hole. */
-export const ourName = (e: Element): string | undefined => { void e; return undefined; };
+export const ourName = (e: Element): string | undefined => {
+  const verb = valueOf(e.verb.content), o = valueOf(e.object);
+  return verb === undefined || o === undefined ? undefined : capital(`${verb} ${o.head.phrase.replace("{subject}", o.subject.words)}`);
+};
+
+/** A list read out: "a, b and c". */
+const listed = (xs: readonly (readonly Piece[])[], join: "and" | "or" = "and"): Piece[] =>
+  xs.flatMap((x, i) => [...(i === 0 ? [] : [{ text: i === xs.length - 1 ? ` ${join} ` : ", " }]), ...x]);
+/** One part's value read out. */
+const partPieces = (p: PartRef): Piece[] =>
+  "record" in p ? [{ text: "the " }, { thing: p.record }, { text: " record" }, ...(p.writer === undefined ? [] : [{ text: " that " }, { element: p.writer }, { text: " writes" }])]
+  : "decision" in p ? [{ text: "the " }, { thing: p.decision }, { text: " decision" }]
+  : "computed" in p ? [{ thing: p.computed }, { text: ", which " }, { element: p.from }, { text: " computes" }]
+  : "request" in p ? [{ text: "a " }, { thing: p.request }, { text: " request that " }, { element: p.raised_by }, { text: " raises" }]
+  : [{ text: `nothing, because ${p.none}` }];
+/** A template sentence with its mark (`{x}` or `{subject}`) replaced by pieces. */
+const around = (pattern: string, mark: string, inner: readonly Piece[]): Piece[] =>
+  pattern.split(mark).flatMap((t, i) => [...(i === 0 ? [] : inner), { text: t }]);
 
 /** Our definition as pieces. Undefined while the name is. */
-export const definitionPieces = (e: Element): readonly Piece[] | undefined => { void e; return undefined; };
+export const definitionPieces = (e: Element): readonly Piece[] | undefined => {
+  const verb = valueOf(e.verb.content), o = valueOf(e.object);
+  if (verb === undefined || o === undefined) return undefined;
+  const subject: Piece[] = [{ thing: o.subject }];
+  const [before = "", after = ""] = o.head.phrase.split(o.head.noun);
+  const out: Piece[] = [{ text: `${verb} ` }, ...around(before, "{subject}", subject), { thing: o.head }, ...around(after, "{subject}", subject)];
+  out.push({ text: ", so that " }, ...around(o.head.purpose, "{subject}", subject), { text: "." });
+  for (const [part, spec] of Object.entries(o.head.parts)) {
+    const slot = o.parts[part];
+    const v = slot === undefined ? undefined : valueOf(slot);
+    if (v === undefined) continue;
+    const values: readonly PartRef[] = Array.isArray(v) ? v : [v as PartRef];
+    out.push({ text: " " }, ...around(spec.says, "{x}", listed(values.map(partPieces))));
+  }
+  const things = (lead: string, xs: readonly (RecordRef | ComputationRef)[] | undefined, tail: string, join: "and" | "or" = "and") => {
+    if (xs !== undefined && xs.length > 0) out.push({ text: lead }, ...listed(xs.map((x) => [{ thing: x }]), join), { text: tail });
+  };
+  const records = (lead: string, xs: readonly RecordRef[] | undefined) => things(lead, xs, xs?.length === 1 ? " record." : " records.");
+  things(" It starts when ", valueOf(e.trigger)?.map((t) => t.ref), ".", "or");
+  records(" It reads the ", valueOf(e.inputs)?.map((i) => i.record));
+  records(" It is held to the ", valueOf(e.controls)?.map((c) => c.ref));
+  const m = valueOf(e.mechanism);
+  if (m !== undefined) things(" The ", [m.role], " performs it.");
+  const made = valueOf(e.outputs) ?? [];
+  records(" It writes the ", made.filter((x) => x.type === "stored").map((x) => x.record));
+  things(" It computes ", made.filter((x) => x.type === "computed").map((x) => x.record), ".");
+  things(" It compiles ", made.filter((x) => x.type === "compiled").map((x) => x.record), ".");
+  return out.filter((p) => !("text" in p) || p.text !== "");
+};
 
-/** Our definition as prose. Undefined while the name is. */
-export const ourDefinition = (e: Element): string | undefined => { void e; return undefined; };
+/** Our definition as prose: the pieces read out, spaces folded, each sentence starting with a capital. Undefined while the name is. */
+export const ourDefinition = (e: Element): string | undefined => {
+  const d = definitionPieces(e);
+  return d === undefined ? undefined
+    : d.map(pieceWords).join("").replace(/\s+/g, " ").trim().replace(/(^|[.] )([a-z])/g, (_m, a: string, b: string) => `${a}${b.toUpperCase()}`);
+};
 
 /** The prefix of our two comment lines. */
 export const OURS = "// Ours, printed from the slots below, ";
 
 /** Our name and definition for one element as the two comment lines above it, under APQC's; none while it is not rewritten. Pure. */
-export const oursComment = (e: Element): string[] => { void e; return []; };
+export const oursComment = (e: Element): string[] => {
+  const name = ourName(e), definition = ourDefinition(e);
+  return name === undefined || definition === undefined ? [] : [`${OURS}name: ${JSON.stringify(name)}`, `${OURS}definition: ${JSON.stringify(definition)}`];
+};
 
 /** An element module's text with our comment lines printed again above each rewritten element, and every other such line removed. Pure. */
-export const withOurs = (source: string, elements: readonly Element[]): string => { void elements; return source; };
+export const withOurs = (source: string, elements: readonly Element[]): string => {
+  let text = source.split("\n").filter((l) => !l.startsWith(OURS)).join("\n");
+  for (const e of elements) {
+    const lines = oursComment(e), at = `\nexport const ${nameOf(e.id)}: Element = {`;
+    if (lines.length > 0 && text.includes(at)) text = text.replace(at, `\n${lines.join("\n")}${at}`);
+  }
+  return text;
+};
 
 /** Where the one file of definitions lives, from the repository root. */
 export const OURS_FILE = "packages/naive/src/functions/metamodel/our-definitions.ts";
 
 /** The one file of every rewritten element's name and definition, by element id, and no other element. Pure. */
-export const oursSource = (elements: readonly Element[]): string => { void elements; return ""; };
+export const oursSource = (elements: readonly Element[]): string =>
+  `// Written by packages/naive/importers/generate-pcf-elements.ts from the element modules. Never edited by hand.\n// Our name and definition for every rewritten element, by element id, printed by code from the element's slots (EE-483). An element not rewritten yet has no entry.\nexport const OUR_DEFINITIONS: Readonly<Record<string, { readonly name: string, readonly definition: string }>> = {\n${elements.flatMap((e) => {
+    const name = ourName(e), definition = ourDefinition(e);
+    return name === undefined || definition === undefined ? [] : [`  ${JSON.stringify(e.id)}: { name: ${JSON.stringify(name)}, definition: ${JSON.stringify(definition)} },\n`];
+  }).join("")}};\n`;
 
 /** One element module: its path from the repository root and its text. */
 export interface ModuleText { readonly path: string; readonly text: string }
 
+const REGENERATE = "run node packages/naive/importers/generate-pcf-elements.ts";
 /** Each element module and the file of definitions that is not what the slots print (EL-7, EL-8). Pure. */
-export const oursProblems = (modules: readonly ModuleText[], file: string, elements: readonly Element[]): string[] => {
-  void modules; void file; void elements;
-  return [];
-};
+export const oursProblems = (modules: readonly ModuleText[], file: string, elements: readonly Element[]): string[] => [
+  ...modules.flatMap((m) => withOurs(m.text, elements) === m.text ? [] : [`${m.path}: our name and definition above its elements are not what the slots print; ${REGENERATE}`]),
+  ...(file === oursSource(elements) ? [] : [`${OURS_FILE} is not what the slots print; ${REGENERATE}`]),
+];

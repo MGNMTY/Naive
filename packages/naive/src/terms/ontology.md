@@ -162,6 +162,7 @@
 | correct rejection | A resolved trial called no whose true answer was no. Noise keeps its standard meaning, the no case | established: Green and Swets 1966 |  |  |  |
 | base rate | How often the true answer to a detector's question is yes, stated by a person or computed from resolved trials | established: Kahneman and Tversky 1973 |  |  |  |
 | ROC curve | Hit rate against false alarm rate as the criterion moves. Its area equals the two-alternative proportion correct on the same scores (auc_eq_2afc in packages/naive/lean/Naive/Detection.lean) | established: Peterson, Birdsall and Fox 1954 |  |  |  |
+| governance | The system by which decisions about a subject are directed, overseen and held to account: which decisions exist, who holds each, the rules each is held to, how it is seen whether the rules are kept, what follows when one is broken, and how the governance itself changes. The head noun of an element's object such as 5.1.1's, whose template is packages/naive/src/functions/metamodel/head-nouns.ts (EE-483) | established: governance of organizations, ISO 37000:2021 (not in the standards catalog yet) |  |  |  |
 
 ### Interface
 

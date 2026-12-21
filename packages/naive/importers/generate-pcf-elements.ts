@@ -9,6 +9,9 @@
 // group, p<process>.ts for each process with its activities and tasks, and index.ts with the list of them all; packages/naive/src/functions/metamodel/pcf-elements.ts lists the business (level 0) and the 13.
 // A module that exists is never overwritten: once written it is source, and a function pass fills its holes by
 // pull request. The indexes are rewritten on every run, and a rerun writes the same bytes.
+// Our name and definition are printed from the slots (EE-483): after the modules, it reads every element back and
+// prints our two comment lines above each rewritten element, under APQC's, and writes
+// packages/naive/src/functions/metamodel/our-definitions.ts, every rewritten element's name and definition by id.
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
@@ -18,6 +21,7 @@ import { out } from "../src/core/effect/print.ts";
 import { runMain } from "../src/core/effect/run.ts";
 import { gradesOf } from "../src/functions/metamodel/element.ts";
 import { apqcComment, nameOf } from "../src/functions/metamodel/apqc-comment.ts";
+import { OURS_FILE, oursSource, withOurs } from "../src/functions/metamodel/prose.ts";
 export { apqcComment, nameOf };
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -161,7 +165,27 @@ const generate = Effect.fnUntraced(function* (check: boolean): Effect.fn.Return<
     wrote++;
   }
   if (check && wrong.length > 0) return yield* new CannotRun({ message: `${wrong.length} element files missing or stale, first ${wrong[0]}; run node packages/naive/importers/generate-pcf-elements.ts` });
-  yield* out(check ? `${files.length} element files present and indexes current` : `wrote ${wrote} of ${files.length} element files`);
+  // Our name and definition, printed from the slots of every element as the modules now stand.
+  const { pcfElements } = yield* Effect.tryPromise({
+    try: () => import("../src/functions/metamodel/pcf-elements.ts"),
+    catch: (e) => new CannotRun({ message: `pcf-elements.ts: ${String(e)}` }),
+  });
+  const ours = [
+    { path: OURS_FILE, text: oursSource(pcfElements) },
+    ...(yield* Effect.forEach(files.filter((f) => /\/p[0-9-]+\.ts$/.test(f.path)), (f) =>
+      fs.readText(join(ROOT, f.path)).pipe(Effect.map((t) => ({ path: f.path, text: withOurs(t, pcfElements) })), Effect.mapError((e) => new CannotRun({ message: String(e) }))))),
+  ];
+  let printed = 0;
+  for (const f of ours) {
+    const at = join(ROOT, f.path);
+    const now = (yield* fs.exists(at)) ? yield* fs.readText(at).pipe(Effect.orElseSucceed(() => "")) : null;
+    if (now === f.text) continue;
+    if (check) { wrong.push(f.path); continue; }
+    yield* fs.writeText(at, f.text).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+    printed++;
+  }
+  if (check && wrong.length > 0) return yield* new CannotRun({ message: `${wrong.length} files do not hold our name and definition as the slots print them, first ${wrong[0]}; run node packages/naive/importers/generate-pcf-elements.ts` });
+  yield* out(check ? `${files.length} element files present and indexes current; our names and definitions as the slots print them` : `wrote ${wrote} of ${files.length} element files; printed our name and definition into ${printed} files`);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
