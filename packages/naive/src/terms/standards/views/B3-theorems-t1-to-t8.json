@@ -1,0 +1,10 @@
+{
+  "view": "B3-theorems-t1-to-t8",
+  "standards": [
+    "arc42",
+    "idef0",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}

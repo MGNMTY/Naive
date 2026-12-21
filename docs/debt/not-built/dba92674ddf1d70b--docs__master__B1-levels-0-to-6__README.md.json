@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "dba92674ddf1d70b",
+  "owner": "F-master",
+  "text": "1. **Schema migrations (R5, built as modules, PR #1148; wiring not built):** [version-pin](../../../packages/naive/src/engine/program/version-pin.ts) and [schema-version](../../../packages/naive/src/records/schema-version.ts) hold schema versions, migrations, door migration, retire guards and cache keys ([tests](../../../packages/naive/src/engine/program/version-pin-test.ts)). Wiring them into the router's `writeRecordEffect` and the run start is not built (`b1-wire-door-migration`), nor is the real schema catalog check in CI (`b1-wire-schema-check`)."
+}
