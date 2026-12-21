@@ -7,7 +7,11 @@
     "daedalus-part"
   ],
   "builds": [
+<<<<<<< HEAD
     "catch-up-gate"
+=======
+    "catch-up-overlap-list"
+>>>>>>> d56bd637f0ba5cbab4b99ffb990e96a386e2fceb
   ],
   "scope": "Readiness refuses a design page or a build record until code has listed the views that own its topic and every open pull request and branch that touches those views, and the author has answered each one (builds on it, replaces it, or unrelated with a reason). The list is computed from the uses edges, the changed paths and the open pull requests, never typed. First the design in the build readiness view with its conditions, model and failure path, then the check with a shrink-only list of today's unanswered pull requests. Cause: on 2026-12-21 a thread redesigned work that views, decisions and open pull requests already held.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx"
