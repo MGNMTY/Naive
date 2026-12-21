@@ -1,6 +1,0 @@
-{
-  "subject": "relationship/RelationshipStaleCoverage.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}

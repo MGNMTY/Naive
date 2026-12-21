@@ -149,6 +149,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-source-roles.ts": plain("of record or mirrored as data (EE-390): compares each data-model entry's source_role with a list of the types that declare none yet; it matches ids and two fixed values, it decides no term"),
   "packages/naive/src/checks/check-source-roles-test.ts": plain("breaks each rule of check-source-roles.ts on copies of a small data model and its list"),
   "packages/naive/src/checks/check-programs.ts": plain("the programs (B4, EE-340): one per level 3 process, activity and task ids match the element tree or are numbered parent.N, every hand-written code step attached once or listed as waiting, holes under a shrink-only baseline; it compares ids and counts, it decides no term"),
+  "packages/naive/src/checks/check-program-contract-test.ts": plain("breaks each rule of the two-way check between a program and its element on a small copy"),
   "packages/naive/src/checks/check-programs-test.ts": plain("breaks each rule of check-programs.ts on copies of a small element tree and its programs"),
   "packages/naive/src/checks/check-data-model.ts": plain("every JSON file maps to a declared record type by path; record types are schema types, not glossary terms"),
   "packages/naive/src/checks/check-data-packages.ts": plain("data package layout, append-only streams and immutable raw sources"),

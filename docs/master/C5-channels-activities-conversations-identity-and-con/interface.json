@@ -1,0 +1,38 @@
+{
+  "view": "C5",
+  "uses": [
+    {
+      "member": "B8:request",
+      "why": "Inbound asks that require work from another function spawn B8 requests to the owning function."
+    },
+    {
+      "member": "B9:publication",
+      "why": "Outbound sends to public audiences pass through the B9 publication policy and person approval."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-only gates on delivery approval, cross-party joins, handle verification, and connection lifecycle events, plus per-role connection scoping (EE-311), are enforced via B12 permissions."
+    },
+    {
+      "member": "C2.6:support-case",
+      "why": "Customer service owns the frequent-questions loop and customer-facing help articles routed from inbound channel activity."
+    },
+    {
+      "member": "C4:meeting",
+      "why": "Outbound delivery is the single shared kind including C4 pre-meeting sends bound to one meeting, and inbound meeting asks open C4 meeting proposals."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A3",
+      "rule": "capability manifests on Naive platform",
+      "why": "Capability manifest entries live as Naive platform records in A3 rather than inside the business box."
+    },
+    {
+      "view": "B4",
+      "rule": "derived conversations have no stored owner",
+      "why": "Conversations are Computed from their legs and activities on read and never stored as mutable records."
+    }
+  ],
+  "requests": []
+}

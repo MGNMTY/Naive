@@ -1,7 +1,6 @@
 {
   "subject": "C3",
   "gates": {
-    "binding-terms": 10,
-    "view-header": 1
+    "binding-terms": 10
   }
 }

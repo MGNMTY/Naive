@@ -20,8 +20,8 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `core-view-3-programs`: Core view 3: programs (done)
 - `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (done)
 - `b1-levels`: B1: each element owns its program (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
+- `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
 - `b3-theorems`: B3: the theorems T1 to T8 as checks (waiting, until every item it comes after is done)
 - `core-view-5-business-folder`: Core view 5: the business folder (done)
@@ -38,17 +38,17 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `level-0`: Level 0: the venture and the 13 functions (waiting, until every item it comes after is done)
 - `strategy`: Strategy (waiting, until every item it comes after is done)
-- `finance`: Finance (waiting, until every item it comes after is done)
-- `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
-- `external-relationships`: External relationships (waiting, until every item it comes after is done)
-- `marketing-and-sales`: Marketing and sales (waiting, until every item it comes after is done)
-- `relationships`: Relationships, meetings, channels and the stakeholder list (waiting, until every item it comes after is done)
-- `products`: Products (waiting, until every item it comes after is done)
 - `customer-service`: Customer service (waiting, until every item it comes after is done)
-- `assets`: Assets (waiting, until every item it comes after is done)
-- `capabilities`: Capabilities (waiting, until every item it comes after is done)
-- `human-capital`: Human capital (waiting, until every item it comes after is done)
+- `external-relationships`: External relationships (waiting, until every item it comes after is done)
+- `finance`: Finance (waiting, until every item it comes after is done)
+- `marketing-and-sales`: Marketing and sales (waiting, until every item it comes after is done)
+- `products`: Products (waiting, until every item it comes after is done)
+- `relationships`: Relationships, meetings, channels and the stakeholder list (waiting, until every item it comes after is done)
+- `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
 - `it`: IT (waiting, until every item it comes after is done)
+- `capabilities`: Capabilities (waiting, until every item it comes after is done)
+- `assets`: Assets (waiting, until every item it comes after is done)
+- `human-capital`: Human capital (waiting, until every item it comes after is done)
 - `service-delivery`: Service delivery (waiting, until every item it comes after is done)
 - `supply-chain`: Supply chain (waiting, until every item it comes after is done)
 
@@ -58,9 +58,9 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `durability`: Durability: effect/workflow and cluster (waiting, until every item it comes after is done)
 - `hosted-platform`: The hosted Naive platform on Cloudflare (waiting, until every item it comes after is done)
+- `models`: Models behind the model port (waiting, until every item it comes after is done)
 - `harness-tools`: The door's tools per harness (waiting, until every item it comes after is done)
 - `agent-packs`: Agent packs compiled per harness from the graph (waiting, until every item it comes after is done)
-- `models`: Models behind the model port (waiting, until every item it comes after is done)
 - `observability`: Observability (waiting, until every item it comes after is done)
 - `other-effect`: Other Effect modules (waiting, until every item it comes after is done)
 
@@ -83,9 +83,10 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - exit: the build kit gates every pull request of this repository, level 7 (CI runs the pinned released kit (company/daedalus.json)), unmet
 
 - `work-instructions`: Work instructions: a Daedalus element, with the orphan-skill check (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `preflight`: Preflight guards every build (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (done)
 - `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (done)
+- `preflight`: Preflight guards every build (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (done)
 - `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (done)
 - `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (done)
 - `bm-4-view-sections`: Build method 4: the 13-section view check (done)
@@ -97,7 +98,6 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (done)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (done)
-- `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (done)
 
 ### 1. Releases, ports and consumers: unplanned
