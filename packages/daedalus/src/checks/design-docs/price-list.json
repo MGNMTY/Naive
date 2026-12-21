@@ -1,0 +1,6 @@
+{
+  "subject": "price-list",
+  "gates": {
+    "contract-2": 3
+  }
+}

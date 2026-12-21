@@ -18,10 +18,10 @@ import { Effect, Result, Schema } from "effect";
 import { MANIFEST, ModuleManifest, ZONE_ROOT } from "./manifest.ts";
 import { moduleState, type ModuleFacts, type ModuleState } from "./kinds.ts";
 import { outsideGraph, ROOT_LIST, RootList, rootErrors } from "./root.ts";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../naive/src/core/effect/process.ts";
-import { describe, runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { describe, runMain } from "../../effect-core/src/run.ts";
 
 /** The baseline beside this file. */
 export const LIST = "packages/daedalus/src/placement.json";

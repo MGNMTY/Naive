@@ -6,8 +6,8 @@ import { Effect, Schema } from "effect";
 import { argvOf, Case, judge, readExit, readTlc } from "./case.ts";
 import { coverage, type Baseline, type Tree } from "./coverage.ts";
 import { checkOf, due, EVERY, issuePlan, titleOf } from "./health.ts";
-import { applyEdit } from "./runner.ts";
-import { MemoryFs, VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { applyEdit, coverageCorpus, type Corpus } from "./runner.ts";
+import { MemoryFs, VentureFs } from "../../../effect-core/src/fs.ts";
 
 const decode = Schema.decodeUnknownSync(Case);
 const good = decode({ id: "good", check: "daedalus:x", source: { _tag: "seed" }, about: "main", expect: "pass" });
@@ -118,6 +118,25 @@ test("the first run after a fix closes the check's issue, and a healthy run with
 test("an issue title reads back as its check", () => {
   assert.equal(checkOf(titleOf("daedalus:rule-map")), "daedalus:rule-map");
   assert.equal(checkOf("Something else"), undefined);
+});
+
+test("coverage is held to the corpus of the checkout under test, so a change that adds a check with its entry passes a released kit; a checkout with no corpus is held to the kit's", () => {
+  const kit: Corpus = { entries: [], cases: [], baseline: { about: "the kit's", checks: ["checks/check-old.ts"], models: [] } };
+  const entry = { id: "daedalus:new", file: "checks/check-new.ts", about: "A new check.", run: { _tag: "command", argv: ["node", "checks/check-new.ts"] } };
+  const cases = [
+    { id: "new-holds", check: "daedalus:new", source: { _tag: "seed" }, about: "It holds.", expect: "pass" },
+    { id: "new-breaks", check: "daedalus:new", source: { _tag: "seed" }, about: "It breaks.", edits: [{ remove: "x" }], expect: "fail", says: "broken" },
+  ];
+  const tree = {
+    "/w/packages/daedalus/corpus/checks.json": JSON.stringify([entry]),
+    "/w/packages/daedalus/corpus/cases/seed-new.json": JSON.stringify(cases),
+    "/w/packages/daedalus/corpus/baseline.json": JSON.stringify({ about: "the tree's", checks: ["checks/check-old.ts"], models: [] }),
+  };
+  const mine = Effect.runSync(coverageCorpus("/w", kit).pipe(Effect.provide(MemoryFs(tree))));
+  const files = { checkFiles: ["checks/check-old.ts", "checks/check-new.ts"], models: new Map<string, readonly string[]>() };
+  assert.deepEqual(coverage(files, mine.entries, mine.cases, mine.baseline), []);
+  assert.equal(coverage(files, kit.entries, kit.cases, kit.baseline).length, 1, "held to the kit's corpus, the new check is a gap no change could close");
+  assert.equal(Effect.runSync(coverageCorpus("/elsewhere", kit).pipe(Effect.provide(MemoryFs(tree)))), kit);
 });
 
 test("edits write, replace and remove a file of the checkout", () => {

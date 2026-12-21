@@ -1,0 +1,7 @@
+{
+  "view": "daedalus",
+  "standards": [
+    "iec-62264",
+    "iso-10303"
+  ]
+}

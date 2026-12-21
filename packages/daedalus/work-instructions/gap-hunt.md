@@ -1,4 +1,4 @@
-<!-- Copied 2026-12-19 from Torian's account skill "gap-hunt" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. -->
+<!-- Copied 2026-12-19 from Torian's account skill "gap-hunt" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. On 2026-12-19 this copy added the concept families step (step 7) and the Concept families output table, at Torian's request. -->
 
 
 # Gap hunt
@@ -30,7 +30,13 @@ If pstack's attack-the-premise skill is available, run it first on the same targ
 
 6. **Industry check.** Treat the whole industry as one venture. For each capability in the target, ask whether it already exists anywhere in the industry. If it exists, it is parity; if not, it is a candidate for differentiation. Only differentiators justify new engineering beyond parity.
 
-7. **Twelve fixed lifecycle questions (HAZOP guide words).** For every node kind and every view the target touches, answer each of these, and never add or drop one per target:
+7. **Concept families.** Ask which established concept families govern the problem space the target sits in: disciplines, standards, or formal bodies of knowledge (for example state machines for lifecycles, access control models for authority, or queuing theory for load).
+   - For each concept family, name the family and its canonical standard or literature.
+   - Mark whether the target models it, reinvents part of it ad hoc under a local name, or misses it entirely.
+   - Note both what the family adds and what tradeoffs or failure modes it warns about, so the team does not blindly adopt heavyweight machinery when a narrow slice fits.
+   - Every concept family that is missing or reinvented ad hoc goes into the Gaps table as a finding.
+
+8. **Twelve fixed lifecycle questions (HAZOP guide words).** For every node kind and every view the target touches, answer each of these, and never add or drop one per target:
    1. The definition changes while an instance is live (OTHER THAN)
    2. Something it read changes (AFTER)
    3. What starts it, and can it start itself (MORE / REVERSE)
@@ -45,12 +51,17 @@ If pstack's attack-the-premise skill is available, run it first on the same targ
    12. Who may act on it, and who decides (OTHER THAN)
    Each row is answered (link to section or model), not applicable (fixed reason class), or open (owner in the not-built ledger). Rows 1, 2, 3, 5 and 11 are about time and need a statechart model with a bug config each. Write the result as the target's 12-row gap table.
 
-8. **Simplify before adding.** For each gap, try in order: delete the requirement, simplify it, then model it. Only then propose new work (after the five-step order: question, delete, simplify, accelerate, automate).
+9. **Simplify before adding.** For each gap, try in order: delete the requirement, simplify it, then model it. Only then propose new work (after the five-step order: question, delete, simplify, accelerate, automate).
 
 ## Output
 
-One table, most important first:
+First the Concept families table from step 7:
+
+| Concept family | Standard or literature | Status (modeled, ad hoc, missing) | What it adds or warns about |
+|---|---|---|---|
+
+Then the Gaps table, most important first:
 
 | Gap | Question it leaves open | Step that found it | Evidence | Proposed action (delete, simplify, model, defer) |
 
-Then the 12-row gap table from step 7. Then one line naming the single gap to close next, and why. Put choices on decision cards; never treat an agent-drafted claim as the owner's.
+Then the 12-row gap table from step 8. Then one line naming the single gap to close next, and why. Put choices on decision cards; never treat an agent-drafted claim as the owner's.

@@ -1,0 +1,6 @@
+{
+  "subject": "bill-of-materials",
+  "gates": {
+    "contract-2": 3
+  }
+}

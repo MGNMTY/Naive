@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+  "anchor": "8742c65ceb063dd1",
+  "owner": "F-master",
+  "text": "| Implemented | partially built (individual checks, `roadmap-state.ts`, `claims.ts` and `preflight.ts` run as scripts; the method program that holds the process order and the 15288 coverage index are not built) |"
+}

@@ -11,11 +11,7 @@
   "uses": "ISA-95's model of how a business's systems meet the factory floor (levels, activities, objects). The plan and realize port of the physical realization ports view.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "daedalus",
-      "daedalus/physical-realization-ports"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. Nobody has yet opened the url and confirmed this record. IEC text is restricted: cite clause numbers and paraphrase."

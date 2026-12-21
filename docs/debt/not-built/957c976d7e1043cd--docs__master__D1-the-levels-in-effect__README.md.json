@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "957c976d7e1043cd",
+  "owner": "F-master",
+  "text": "4. **Worker deadline-race combinator (not built):** ship the Effect helper racing `DurableQueue` against `DurableClock` with `OneOutcome` request escalation (EE-338)."
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "29035346ca371763",
+  "owner": "F-master",
+  "text": "| Driven port contracts | Planned under `packages/daedalus/src/ports/physical/` | One open-standard black-box contract per role (not built) |"
+}

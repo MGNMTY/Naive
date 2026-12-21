@@ -185,6 +185,15 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 | Maintainability: analysability | Every architectural term has one canonical definition and source; bare `platform` usage is caught mechanically. | Section 5.1 table; `check-design-docs.ts` `platform-word` gate. |
 | Reliability: integrity | Content-addressed hashing (`freeze(t)`) ensures an edit after evaluation invalidates the prior verdict. | `engine.ts` `freeze()` and planned `R-N1` hash check. |
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| A2-1 | If a master design document uses the word `platform`, then it names which platform (the Naive platform, the Effect platform, or a harness platform) rather than using bare `platform`. | code predicate | `packages/daedalus/src/checks/check-design-docs.ts` |
+| A2-2 | If a term is admitted by the term engine, then its properties, fixtures, form check, and named Lean theorems all pass and the admitted text hash matches the passed verdict. | model invariant | `docs/master/B17-nouns-definitions-and-metrics/models/noun/todaygate.cfg` |
+| A2-3 | Only a person may add, rename, or retire a canonical architectural term in section 5.1. | person's act | `B6:decision` (person records decision) |
+| A2-4 | If a box on an IDEF0 diagram is referenced, then it is written "IDEF0 box" so "box" keeps its EE-383 meaning (digital twin and system of record, tenant on the hosted Naive platform). | code predicate | `packages/naive/src/terms/engine.ts` |
+
 ## 10. Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): architecture description vocabulary and viewpoint framing.

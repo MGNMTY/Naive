@@ -1,0 +1,6 @@
+{
+  "subject": "project-stakeholder-register",
+  "gates": {
+    "contract-2": 2
+  }
+}

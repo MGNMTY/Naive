@@ -5,6 +5,7 @@ import { e9_6_1 } from "../pcf/p9-6-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_6_1, {
+  title: "Process accounts payable (AP)",
   activities: {
     "9.6.1.1": activity({
       title: "Verify AP pay file with purchase order vendor master file",

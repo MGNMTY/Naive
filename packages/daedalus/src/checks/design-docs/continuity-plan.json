@@ -1,0 +1,6 @@
+{
+  "subject": "continuity-plan",
+  "gates": {
+    "contract-2": 3
+  }
+}

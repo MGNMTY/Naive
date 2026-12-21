@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "83f0ad322d414b8d",
+  "owner": "F-master",
+  "text": "- Typed domain errors (stale ranking, missing surprise reason, unauthorized agent decide, unknown vendor id) use Effect `Data.TaggedError` (not built). Binding: `tools/repos/effect/packages/effect/src/Context.ts`, `tools/repos/effect/packages/effect/src/Layer.ts`, `tools/repos/effect/packages/effect/src/Data.ts`."
+}

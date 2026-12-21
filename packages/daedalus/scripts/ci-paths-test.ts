@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
-import { DOCS_LABEL_BOT, LEAN_PATHS, SITE_SOURCES, gateFor, isDocsPath, touchesSite } from "./ci-paths.ts";
+import { DOCS_LABEL_BOT, LEAN_PATHS, SITE_SOURCES, gateFor, isDocsPath, isPlanData, touchesSite } from "./ci-paths.ts";
 
 const repo = new URL("../../..", import.meta.url).pathname;
 let failed = 0;
@@ -44,6 +44,34 @@ t("an empty change is labeled code", gateFor([], [], "").label === "code");
 
 t("the classifier's own test is docs, because the docs job runs it", isDocsPath("packages/daedalus/scripts/ci-paths-test.ts"));
 t("the classifier script is not docs", !isDocsPath("packages/daedalus/scripts/ci-paths.ts"));
+
+// Docs data outside docs/ (Torian approved #994's recommendation, 2026-12-19 11:32Z): the preflight reads it as docs,
+// and it is plan data, so CI still runs the suite on it.
+t("the docs claims lock is docs", isDocsPath("doc-claims.lock.json"));
+t("a standards catalog record is docs", isDocsPath("packages/naive/src/terms/standards/iso-iec-ieee-42010.json"));
+t("a nested file under the standards catalog is not docs", !isDocsPath("packages/naive/src/terms/standards/old/iso-9001.json"));
+t("a view's standards shard is docs", isDocsPath("packages/naive/src/terms/standards/views/B1-levels-0-to-6.json"));
+t("a file nested under the view shards is not docs", !isDocsPath("packages/naive/src/terms/standards/views/old/B1.json"));
+t("a code check's shrink-only list is not docs", !isDocsPath("packages/daedalus/scripts/dependency-rules.json"));
+t("another lock file is not docs", !isDocsPath("packages/doc-claims.lock.json"));
+for (const file of [
+  "packages/daedalus/src/checks/view-sections/B1.json",
+  "packages/daedalus/src/checks/view-sections-daedalus.json",
+  "packages/daedalus/src/citations/docs~2fmaster~2fA0-architecture-drivers~2fREADME.md.json",
+  "packages/daedalus/src/checks/context-budgets/AGENTS.md.json",
+  "packages/daedalus/src/checks/design-docs/B1.json",
+  "packages/daedalus/src/checks/view-links/B1.json",
+]) t("the docs check's shrink-only list " + file + " is docs", isDocsPath(file));
+const specFiles = [
+  "docs/master/daedalus/build-method-program/README.md",
+  "doc-claims.lock.json",
+  "packages/daedalus/src/checks/view-sections-daedalus.json",
+  "packages/naive/src/terms/standards/iso-iec-ieee-42010.json",
+];
+for (const file of specFiles.slice(1)) t(file + " is plan data, so the suite runs on it", isPlanData(file));
+t("a spec change to docs data runs the suite", !gateFor(specFiles, [], "").docsOnly);
+t("a spec change to docs data is labeled code, so the suite runs", gateFor(specFiles, [], "").label === "code");
+t("every file of a spec change to docs data is docs for the preflight", specFiles.every(isDocsPath));
 t("a script the suite also runs is not docs", !isDocsPath("packages/daedalus/scripts/decisions.ts"));
 const architecture = ["AGENTS.md", "docs/master/README.md", "packages/daedalus/scripts/ci-paths-test.ts"];
 t("the architecture map and the classifier's test skip the suite", gateFor(architecture, [], "").docsOnly);

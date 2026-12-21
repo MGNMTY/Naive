@@ -120,7 +120,7 @@ Every view and every node kind answers the same 12 questions (Torian 2026-12-15 
 
 A table sits in a view's README under a heading that holds "Gap table". When the heading names a kind in backticks the table is that kind's, otherwise it is the view's own. It has the columns `| # | State | Answer |` and the rows 1 to 12 in order. State is `answered` (the answer links the section or model), `not applicable` (the answer is the reason) or `open` (the row says `not built` in plain text, so the not-built ledger gives it an owner).
 
-The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). The second is B14 Operators, in [section 9](B14-operators/README.md#9-gap-table). [`check-gap-table.ts`](../../packages/daedalus/src/checks/check-gap-table.ts) fails when a view or a registered node kind has no table, a table breaks this shape, or an open row has no ledger entry. Every view and kind without a table is listed in [`gap-table.json`](../../packages/daedalus/src/checks/gap-table.json), which may only shrink (EE-341).
+The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). The second is B14 Operators, in [section 9](B14-operators/README.md#9-gap-table). [`check-gap-table.ts`](../../packages/daedalus/src/checks/check-gap-table.ts) fails when a view or a registered node kind has no table, a table breaks this shape, or an open row has no ledger entry. Every view and kind without a table is listed in [`gap-table.json`](../../packages/daedalus/src/checks/gap-table/), which may only shrink (EE-341).
 
 ## Old section to view
 

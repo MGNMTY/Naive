@@ -5,6 +5,7 @@ import { e13_2_3 } from "../pcf/p13-2-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_2_3, {
+  title: "Manage projects",
   activities: {
     "13.2.3.1": activity({
       title: "Establish project scope",

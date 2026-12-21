@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+  "anchor": "0ba5a919e121c586",
+  "owner": "F-master",
+  "text": "The derived state is built as [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts). The metric catalog, the breach request, template metrics and roll-up are not built."
+}

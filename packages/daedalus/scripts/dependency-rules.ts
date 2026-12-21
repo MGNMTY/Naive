@@ -36,9 +36,19 @@ import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export type Bound = { readonly units: readonly string[]; readonly why: string };
-export type Rules = { readonly known_cycles: readonly (readonly string[])[]; readonly leaves?: Readonly<Record<string, string>>; readonly imports_only?: Readonly<Record<string, Bound>>; readonly private?: Readonly<Record<string, string>> };
+export type ForbiddenBound = { readonly baseline?: string; readonly why: string };
+export type Rules = {
+  readonly known_cycles: readonly (readonly string[])[];
+  readonly leaves?: Readonly<Record<string, string>>;
+  readonly imports_only?: Readonly<Record<string, Bound>>;
+  readonly private?: Readonly<Record<string, string>>;
+  readonly forbidden?: Readonly<Record<string, ForbiddenBound>>;
+};
 export type Graph = ReadonlyMap<string, ReadonlyMap<string, number>>;
-export type Finding = { readonly rule: "acyclic" | "one-version" | "leaf" | "imports-only" | "private"; readonly detail: string };
+export type Finding = { readonly rule: "acyclic" | "one-version" | "leaf" | "imports-only" | "private" | "forbidden"; readonly detail: string };
+
+const readText = (path: string): string => readFileSync(path, "utf8");
+const fileExists = (path: string): boolean => existsSync(path);
 
 export const CODE = /\.(mjs|cjs|js|ts|tsx)$/;
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g;
@@ -82,7 +92,7 @@ export function graph(root: string, files = tracked(root)): Graph {
     for (const m of specifiers(readFileSync(full, "utf8"))) {
       const target = normalize(join(dirname(file), m[1]));
       if (target.startsWith("..")) continue; // outside the repository
-      if (!existsSync(join(root, target))) continue; // names no file: an example in a string or a comment
+      if (!fileExists(join(root, target))) continue; // names no file: an example in a string or a comment
       const to = unitOf(target);
       if (to === from) continue;
       const edges = g.get(from) ?? new Map<string, number>();
@@ -151,13 +161,13 @@ export function checkCycles(found: readonly (readonly string[])[], rules: Rules)
 function checkBound(root: string, folder: string, bound: Bound, rule: "leaf" | "imports-only", list: string, files: readonly string[]): Finding[] {
   const out: Finding[] = [];
   const within = (p: string, f: string) => p === f || p.startsWith(`${f}/`);
-  const code = files.filter((f) => within(f, folder) && CODE.test(f) && existsSync(join(root, f)));
+  const code = files.filter((f) => within(f, folder) && CODE.test(f) && fileExists(join(root, f)));
   if (!code.length) out.push({ rule, detail: `${folder} holds no code; remove it from ${list} in packages/daedalus/scripts/dependency-rules.json` });
   for (const file of code) {
-    for (const m of specifiers(readFileSync(join(root, file), "utf8"))) {
+    for (const m of specifiers(readText(join(root, file)))) {
       const target = normalize(join(dirname(file), m[1]));
       if (within(target, folder) || bound.units.some((u) => within(target, u))) continue;
-      if (!target.startsWith("..") && !existsSync(join(root, target))) continue; // names no file
+      if (!target.startsWith("..") && !fileExists(join(root, target))) continue; // names no file
       const may = bound.units.length ? `imports only ${bound.units.join(", ")}` : "imports nothing outside itself";
       out.push({ rule, detail: `${file} imports ${target}, but ${folder} ${may} (${bound.why})` });
     }
@@ -185,13 +195,13 @@ export function checkPrivate(root: string, folders: Readonly<Record<string, stri
   const out: Finding[] = [];
   for (const folder of Object.keys(folders).sort()) {
     const inside = (p: string) => p.startsWith(`${folder}/`);
-    if (!files.some((f) => inside(f) && CODE.test(f) && existsSync(join(root, f)))) out.push({ rule: "private", detail: `${folder} holds no code; remove it from private in packages/daedalus/scripts/dependency-rules.json` });
+    if (!files.some((f) => inside(f) && CODE.test(f) && fileExists(join(root, f)))) out.push({ rule: "private", detail: `${folder} holds no code; remove it from private in packages/daedalus/scripts/dependency-rules.json` });
     const doors = new Set(frontDoors(folder));
     for (const file of files) {
-      if (!CODE.test(file) || file.includes("node_modules/") || inside(file) || doors.has(file) || !existsSync(join(root, file))) continue;
-      for (const m of specifiers(readFileSync(join(root, file), "utf8"))) {
+      if (!CODE.test(file) || file.includes("node_modules/") || inside(file) || doors.has(file) || !fileExists(join(root, file))) continue;
+      for (const m of specifiers(readText(join(root, file)))) {
         const target = normalize(join(dirname(file), m[1]));
-        if (!inside(target) || !existsSync(join(root, target))) continue;
+        if (!inside(target) || !fileExists(join(root, target))) continue;
         out.push({ rule: "private", detail: `${file} imports ${target}, but ${folder} is private: only its own files and ${folder}.ts may import it (${folders[folder]})` });
       }
     }
@@ -221,6 +231,43 @@ export function workspaceDirs(root: string, top: Manifest): string[] {
   });
 }
 
+/** Findings for the forbidden rule: any relative import (runtime or type-only) from a source prefix into a forbidden
+ *  target prefix outside its shrink-only baseline, plus any baseline edge that is no longer present. */
+export function checkForbidden(root: string, rules: Readonly<Record<string, ForbiddenBound>>, files = tracked(root)): Finding[] {
+  const out: Finding[] = [];
+  const within = (p: string, prefix: string) => p === prefix || p.startsWith(`${prefix}/`);
+  for (const key of Object.keys(rules).sort()) {
+    const parts = key.split(" -> ").map((s) => s.trim());
+    if (parts.length !== 2) continue;
+    const [from, to] = parts;
+    const bound = rules[key];
+    const allowed = new Set<string>(
+      bound.baseline && fileExists(join(root, bound.baseline))
+        ? ((JSON.parse(readText(join(root, bound.baseline))) as { edges?: readonly string[] }).edges ?? [])
+        : [],
+    );
+    const seen = new Set<string>();
+    for (const file of files) {
+      if (!within(file, from) || !CODE.test(file) || file.includes("node_modules/") || !fileExists(join(root, file))) continue;
+      for (const m of readText(join(root, file)).matchAll(SPECIFIER)) {
+        const target = normalize(join(dirname(file), m[1]));
+        if (!within(target, to) || !fileExists(join(root, target))) continue;
+        const edge = `${file} -> ${target}`;
+        seen.add(edge);
+        if (!allowed.has(edge)) {
+          out.push({ rule: "forbidden", detail: `${file} imports ${target}, which is forbidden (${key}: ${bound.why})` });
+        }
+      }
+    }
+    for (const edge of [...allowed].sort()) {
+      if (!seen.has(edge)) {
+        out.push({ rule: "forbidden", detail: `${edge} is gone; remove it from ${bound.baseline ?? key} (the list may only shrink)` });
+      }
+    }
+  }
+  return out;
+}
+
 /** Findings for the one-version rule over the root package.json and each workspace it names. */
 export function checkVersions(root: string): Finding[] {
   const read = (dir: string): Manifest => JSON.parse(readFileSync(join(root, dir, "package.json"), "utf8")) as Manifest;
@@ -246,7 +293,7 @@ export function checkVersions(root: string): Finding[] {
 
 export function check(root: string): Finding[] {
   const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8")) as Rules;
-  return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}), ...checkPrivate(root, rules.private ?? {}), ...checkVersions(root)];
+  return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkVersions(root)];
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {

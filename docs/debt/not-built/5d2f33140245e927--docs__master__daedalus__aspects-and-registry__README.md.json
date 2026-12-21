@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "5d2f33140245e927",
+  "owner": "F-master",
+  "text": "- The vendor lint will extend the dependency rule checks (`packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`) to reject vendor ids outside `packages/naive/src/interfaces/` (not built). Binding: `packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`, `packages/daedalus/src/checks/check-view-sections.ts`, `tools/repos/effect/packages/effect/src/Effect.ts`."
+}

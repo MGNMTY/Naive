@@ -31,7 +31,7 @@ const triggerOf = (p: Program): GraphWorkflow["trigger"] => {
 export const graphWorkflowOf = (p: Program): GraphWorkflow => ({
   id: p.id,
   function: functionOf(p),
-  title: p.element.apqc?.name ?? p.id,
+  title: p.title ?? p.id,
   trigger: triggerOf(p),
   reads: [...new Set((p.inputs ?? []).map((i) => patternOf(i.type)))].toSorted(),
   // An activity with no task yet still attaches its element, through one step that writes nothing.

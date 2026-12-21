@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { View } from "./check-design-docs-baseline.ts";
 import { bugPathFindings, clauses, distinctStems, hasRuntimeView, MODEL_GATES, modelFindings, modelPinFindings, resolveName, runtimeLines, runtimeViewFindings } from "./check-design-docs-models.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 
 const view = (id: string, text: string): View => ({ id, folder: `${id}-x`, file: `docs/master/${id}-x/README.md`, text });
 const kindTable = "## Gap table for the `worker` kind\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | [a](#a) |\n";

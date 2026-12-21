@@ -1,0 +1,24 @@
+{
+  "id": "EE-465",
+  "date": "2026-12-19",
+  "decision": "The single-authoritative-source check (EIA-649, ISO/IEC/IEEE 15288) tracks only configuration items explicitly registered in a configuration item manifest, starting with standard tables, baselines and kind contracts, and widens gradually. It does not infer ownership for every file under docs/master/ and packages/. The configuration item record and the manifest-based single-source check are not built.",
+  "why": "A check that inferred ownership for every file would flag copies nobody registered, producing false positives that erode trust in the check. Starting from an explicit manifest keeps the check at zero false positives while the registration discipline grows (gap table and open work: configuration item record and single-source check). Torian approved all six recommendations on pull requests #1044 and #1045 on 2026-12-19 (chat message t1055u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-405",
+    "EE-409"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A single-authoritative-source check that infers configuration item ownership for files not registered in the configuration item manifest, or a registered configuration item with two authoritative sources that the check does not report. The configuration item manifest and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}
