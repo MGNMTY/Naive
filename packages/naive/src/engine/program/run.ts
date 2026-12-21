@@ -34,6 +34,7 @@ import { Data, Effect, Layer, Option, Schema } from "effect";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { claimRun, closeRunEffect, durableEngine, engineLayer, openRunEffect, openRunVersion } from "../../core/effect/durable.ts";
+import { pinRunSchemaVersion, unpinRunSchemaVersion } from "./door-migration.ts";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { Model } from "../../core/effect/model.ts";
@@ -512,6 +513,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
   return yield* Effect.scoped(Effect.gen(function* () {
     yield* claimRun(dir, "programs", name);
     const run = yield* openRunEffect(dir, "programs", name, undefined, versionOf(p));
+    yield* pinRunSchemaVersion(dir, run);
     // A resume builds its payload, and so its wait tokens, from the version the run was opened under (B15 8.1), and
     // the pin is checked before anything replays: a run whose program changed since it was opened is refused, and it
     // stays waiting on its pinned version, because a person ends it and starts a new one.
@@ -540,6 +542,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
         // A finished workflow keeps its result, so its run closes whatever the outcome: a run that ended waiting on
         // records no activity could read is asked again as a new run, which reads them afresh.
         yield* closeRunEffect(dir, "programs", name);
+        yield* unpinRunSchemaVersion(dir, run);
         return trace;
       }
       const lines = live.get(run) ?? [];

@@ -1,0 +1,40 @@
+{
+  "id": "branch-sweep",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-333"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-333",
+        "case": "a branch whose pull request merged is deleted at once; one closed unmerged is deleted after a week",
+        "test": "packages/daedalus/scripts/ship/branch-sweep-test.ts"
+      },
+      {
+        "source": "EE-333",
+        "case": "a branch with an open pull request, the default branch, a protected branch and the merge queue's branches are never touched",
+        "test": "packages/daedalus/scripts/ship/branch-sweep-test.ts"
+      },
+      {
+        "source": "gap row 9",
+        "case": "a branch that moved after its pull request closed, or that has no pull request, holds commits nothing else keeps, so it is reported and never deleted",
+        "test": "packages/daedalus/scripts/ship/branch-sweep-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/branch-sweep-test.ts"
+    ],
+    "skeleton": "b914aa45eb06768c8342d09f1d23e63ab3356188",
+    "frozen": [
+      "packages/daedalus/scripts/ship/branch-sweep-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Ep8GuD4KXVBDEWqHa5yLkm"
+  }
+}
