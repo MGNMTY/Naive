@@ -11,6 +11,7 @@
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm",
   "builds": [
-    "placement-proof-in-lake"
+    "placement-proof-in-lake",
+    "record-placement-check"
   ]
 }

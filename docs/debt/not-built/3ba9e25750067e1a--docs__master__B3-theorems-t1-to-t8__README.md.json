@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B3-theorems-t1-to-t8/README.md",
-  "anchor": "3ba9e25750067e1a",
-  "owner": "F-master",
-  "text": "Not built (owner F-master): a generator that writes the real tree's placement cases as `example`s the way `GraphCases.lean` is written, and the check that computes every record type's owner in code."
-}
