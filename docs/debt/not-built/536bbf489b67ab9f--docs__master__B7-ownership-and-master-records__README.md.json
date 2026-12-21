@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B7-ownership-and-master-records/README.md",
+  "anchor": "536bbf489b67ab9f",
+  "owner": "F-master",
+  "text": "- [A founder with a folder tries to record a payment](storage-needs.md#7-runtime-view-a-founder-with-a-folder-tries-to-record-a-payment), designed and not built here (bug paths: `sn-nowrite.cfg`, `sn-nopin.cfg`, `sn-mutable.cfg`)"
+}
