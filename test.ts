@@ -158,6 +158,7 @@ export const steps: Step[] = [
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
   ["the overlap list of the catch-up gate: open work that shares a view or changes a kind contract a view uses, never a file alone (EE-485, CU-1, CU-2, CU-7)", "node", ["packages/daedalus/scripts/catch-up-test.ts"]],
+  ["the catch-up gate: every overlapping open pull request answered under Caught up with a reason, after and replaces wait, today's open work excused, a failed read exits 2 (EE-485, CU-3 to CU-6, CU-8)", "node", ["packages/daedalus/scripts/catch-up-gate-test.ts"]],
   ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
   ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
   ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],

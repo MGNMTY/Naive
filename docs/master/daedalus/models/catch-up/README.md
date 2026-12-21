@@ -1,6 +1,6 @@
 # Catch-up model
 
-The model of [the catch-up gate](../../../D11-build-readiness/gates-before-work.md#1-the-catch-up-gate): two pull requests that may come to touch one topic, each with a gate result computed on a push and kept until its next push. Nothing it models is built yet. The code the gate will join exists: [`readiness` in packages/daedalus/scripts/preflight.ts](../../../../../packages/daedalus/scripts/preflight.ts#L254-L275) derives a build's state from main and the pull request, and reads no other open pull request.
+The model of [the catch-up gate](../../../D11-build-readiness/gates-before-work.md#1-the-catch-up-gate): two pull requests that may come to touch one topic, each with a gate result computed on a push and kept until its next push. The gate it models is built: [`gateOf` in packages/daedalus/scripts/catch-up.ts](../../../../../packages/daedalus/scripts/catch-up.ts#L176-L190) holds every pull request to a line for each overlapping one, whichever opened first (the bug path of `cu-newer-only.cfg`), and the preflight workflow runs it on every push and body edit (the bug path of `cu-open-only.cfg`). [`catch-up-gate-test.ts`](../../../../../packages/daedalus/scripts/catch-up-gate-test.ts) holds both bug paths as cases the gate refuses.
 
 ## Files
 

@@ -224,7 +224,7 @@ sequenceDiagram
 
 ### Flow 4: two pull requests reach one view
 
-Designed, not built here: [two gates before work starts](gates-before-work.md#16-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run. Failure path (`cu-open-only.cfg`, `cu-newer-only.cfg`): an older pull request on another topic pushes a change that reaches a view a newer one already holds. With the gate run only at opening, or owed only by the newer one, both merge and neither read the other. The catch-up gate runs on every push of either, so the older one's push fails until its body answers the newer one.
+Built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), which the preflight runs: [two gates before work starts](gates-before-work.md#16-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run. Failure path (`cu-open-only.cfg`, `cu-newer-only.cfg`): an older pull request on another topic pushes a change that reaches a view a newer one already holds. With the gate run only at opening, or owed only by the newer one, both merge and neither read the other. The catch-up gate runs on every push of either, so the older one's push fails until its body answers the newer one.
 
 ## Models
 

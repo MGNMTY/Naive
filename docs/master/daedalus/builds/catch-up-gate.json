@@ -1,0 +1,60 @@
+{
+  "id": "catch-up-gate",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-485"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "the lines of a pull request body under the heading Caught up, up to the next heading, each naming open work by number or branch, with independent, after or replaces and a reason; a body with no such heading answers nothing",
+        "test": "packages/daedalus/scripts/catch-up-gate-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-3: if an overlapping pull request or branch has no line in the body, or its line has no reason, or its answer is none of the three, then the gate fails and names it",
+        "test": "packages/daedalus/scripts/catch-up-gate-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-4: if a line says after and the other is still open (not merged), or says replaces and the other is still open (not closed), then the gate fails; a line that names something no longer open is ignored",
+        "test": "packages/daedalus/scripts/catch-up-gate-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-5, bug path cu-newer-only.cfg: the older of two overlapping pull requests owes the newer one a line too, so the rule holds both ways",
+        "test": "packages/daedalus/scripts/catch-up-gate-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-5, bug path cu-open-only.cfg: a push that makes a pull request reach a view another open one holds fails that push's run, whatever an earlier run said; the preflight workflow runs the gate on every push and every body edit of a pull request, and not in a merge group",
+        "test": "packages/daedalus/scripts/catch-up-gate-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-6: if GitHub cannot be read, then the gate stops with CannotRun, exit code 2, and does not pass",
+        "test": "packages/daedalus/scripts/catch-up-gate-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "CU-8: a pull request on the list of today's open work is not asked for lines, every other pull request still answers a listed one, and the list is a registered shrink-only baseline",
+        "test": "packages/daedalus/scripts/catch-up-gate-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/catch-up-gate-test.ts"
+    ],
+    "skeleton": "75661e215cbfb54263356e9735c6a462536899ef",
+    "frozen": [
+      "packages/daedalus/scripts/catch-up-gate-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx"
+  }
+}

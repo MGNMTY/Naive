@@ -1,0 +1,10 @@
+{
+  "says": "The pull requests open on 2026-12-21 when the catch-up gate landed (EE-485, docs/master/D11-build-readiness/gates-before-work.md section 1.7, CU-8), read with gh api pulls?state=open. A listed pull request is not asked for Caught up lines of its own; every other pull request still answers a listed one. The list may only shrink: a number leaves it when its pull request merges or closes.",
+  "open": [
+    638,
+    906,
+    1418,
+    1434,
+    1436
+  ]
+}
