@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2ce4f3cb402374a75d374de762ef6ac52230d8f4",
     "frozen": [
       "packages/naive/src/platform/graph/wire-timeline-versions-test.ts"
     ],
