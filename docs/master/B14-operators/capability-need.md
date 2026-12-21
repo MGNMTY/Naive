@@ -101,7 +101,7 @@ One pure function takes an element, the role its mechanism names, that role's de
 
 ### The name
 
-"Capability" already means three other things in the code: what a phase unlocks ([capabilities.ts](../../../packages/naive/src/engine/capabilities.ts), `capability_locked` at line 149), the ISO/IEC 33020 capability level in [element-state.ts](../../../packages/naive/src/engine/element-state.ts), and the capability clusters themselves. A3's capability manifests are a fourth, in design. The code says "the tools a role needs". This page coins no term: the name for this answer goes through the term engine ([ontology.json](../../../packages/naive/src/terms/ontology.json), EE-014 and EE-095), where `capability cluster` and `connection` are already proposed nouns.
+"Capability" already means three other things in the code: what a phase unlocks ([capabilities.ts](../../../packages/naive/src/engine/capabilities.ts), `capability_locked` at line 149), the process capability level in [element-state.ts](../../../packages/naive/src/engine/element-state.ts), and the capability clusters themselves. A3's capability manifests are a fourth, in design. The code says "the tools a role needs". This page coins no term: the name for this answer goes through the term engine ([ontology.json](../../../packages/naive/src/terms/ontology.json), EE-014 and EE-095), where `capability cluster` and `connection` are already proposed nouns.
 
 ## 5. The eight aspects
 
