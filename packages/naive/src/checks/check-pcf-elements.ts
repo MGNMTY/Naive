@@ -13,7 +13,7 @@ import { CannotRun } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
-import { Element, holes, proposals, treeProblems, verifiedSlots, wrongGrades } from "../functions/metamodel/element.ts";
+import { computedOutputProblems, Element, holes, proposals, treeProblems, verifiedSlots, wrongGrades } from "../functions/metamodel/element.ts";
 import { apqcComment, nameOf } from "../functions/metamodel/apqc-comment.ts";
 import { stateCounts } from "../functions/metamodel/element-nodes.ts";
 
@@ -115,7 +115,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
     const dir = join(ROOT, "packages/naive/src/functions", fn, "pcf");
     for (const f of yield* io(fs.list(dir))) if (/^p[0-9-]+\.ts$/.test(f)) sources.push(yield* io(fs.readText(join(dir, f))));
   }
-  const problems = [...elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline), ...commentProblems(sources, pcf, defs)];
+  const problems = [...elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline), ...commentProblems(sources, pcf, defs), ...pcfElements.flatMap((e) => computedOutputProblems(e))];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} element problems` });

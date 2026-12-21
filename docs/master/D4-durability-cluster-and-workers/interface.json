@@ -1,0 +1,52 @@
+{
+  "view": "D4",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Binds level 0 (the door) and enforces R5 version pinning across deploys."
+    },
+    {
+      "member": "B7:route",
+      "why": "Delivers owner changes and schema migrations as idempotent SubmitAct messages on the Business entity (R4)."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Enforces signature verification at the Business entity door and person-only activate, suspend, and resume on digital workers."
+    },
+    {
+      "member": "B14:role",
+      "why": "Folds the digital worker node kind into the operator holding with staffing and expiry rules."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Runs level 3 programs on ClusterWorkflowEngine with B15 deadlines (8.6) and the unified retire act (8.7)."
+    },
+    {
+      "member": "C4:meeting",
+      "why": "Delivers timed meeting Send messages via DeliverAt and rechecks the meeting before calling out."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B10",
+      "rule": "durable hand-off and resource lifetime across replays",
+      "why": "D4 realizes B10 hand-off and resource lifetime rules on ClusterWorkflowEngine and EntityResource."
+    },
+    {
+      "view": "D1",
+      "rule": "Scope, dead-letter, level 5 performer, and versioned workflow registration",
+      "why": "D1 defines the workflow scope, dead-letter deadline race, digital worker level 5 placement, and side-by-side workflow versioning rules."
+    },
+    {
+      "view": "D5",
+      "rule": "EventLog binding lives in D5",
+      "why": "EventLog was removed from D4 so the box lives only on the Naive platform, with D5 holding the EventLog binding."
+    },
+    {
+      "view": "D10",
+      "rule": "stale acts refused by sequence number at the door",
+      "why": "D10 part 4 defines sequence-number staleness checks enforced inside the Business entity mailbox."
+    }
+  ],
+  "requests": []
+}

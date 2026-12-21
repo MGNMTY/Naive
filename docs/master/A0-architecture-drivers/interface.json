@@ -1,0 +1,23 @@
+{
+  "view": "A0",
+  "uses": [
+    {
+      "member": "B6:decision",
+      "why": "Every functional driver, quality ranking, and constraint is established or amended by a person's decision."
+    },
+    {
+      "member": "B8:request",
+      "why": "An unserved driver or unmet quality scenario raises a request to the owning view."
+    },
+    {
+      "member": "B1:element",
+      "why": "FD2 and FD4 bind work and APQC levels 0 to 6 to the element metamodel."
+    },
+    {
+      "member": "D13:box",
+      "why": "FD1 and FD3 anchor the box boundary, timeline, and hosted tenant isolation."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

@@ -1,0 +1,47 @@
+{
+  "view": "C6",
+  "uses": [
+    {
+      "member": "B5:idea-slot",
+      "why": "Missing stakeholder producers (shareholder list and identifying potential investors and lenders) enter as needs through the B5 membership test."
+    },
+    {
+      "member": "B7:route",
+      "why": "Single-owner routing ensures no function writes the venture-level derived stakeholder list directly."
+    },
+    {
+      "member": "B9:document",
+      "why": "Strategy's stakeholder configuration map (1.1.4.2) and communication plan (1.1.4.3) follow the shared document lifecycle."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-only gates control accepting relationships and approving the configuration map and communication plan."
+    },
+    {
+      "member": "B17:noun",
+      "why": "Standard ontology nouns for stakeholder, investor, shareholder, and lender belong in the B17 term engine."
+    },
+    {
+      "member": "C2.13:project-stakeholder-register",
+      "why": "Capabilities 13.2.2.2 and 13.4.1.1 select scoped subsets of venture parties with influence and interest ratings without creating a second stakeholder list."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B3",
+      "rule": "T8 places multi-writer records at the lowest common ancestor",
+      "why": "Writers span functions 3, 7, and 12, so T8 proves placement at the venture level (level 0) once at design time."
+    },
+    {
+      "view": "B4",
+      "rule": "derived records are computed on read and never stored",
+      "why": "Both the stakeholder list and per-party alignment are Computed outputs under B4 with no stored mutable owner."
+    },
+    {
+      "view": "C3",
+      "rule": "relationships and stakeholder profiles feed the derived list",
+      "why": "Port functions write C3 relationship records per party and role, and C3's RelationshipStaleCoverage bug path is this view's failure path."
+    }
+  ],
+  "requests": []
+}

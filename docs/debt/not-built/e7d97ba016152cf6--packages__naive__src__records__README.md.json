@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/records/README.md",
+  "anchor": "e7d97ba016152cf6",
+  "owner": "F-master",
+  "text": "| [`computation.ts`](./computation.ts) | The handle code uses to name the function behind a computed output: `computation({ id, states, from, compute })`, where `from` names record type handles (`many(Type)` for every record of a type) or other computations, and `compute` is a pure function typed against their values. `sourcesOf` lists what it reads, `definitionProblems` fails one that reads no source or does not state its value, and `ComputationRef` is a computation or an owed name. [`computation-test.ts`](./computation-test.ts) runs the cases. Running a computation when its value is read is not built. |"
+}

@@ -1,0 +1,33 @@
+{
+  "view": "C4",
+  "uses": [
+    {
+      "member": "B8:request",
+      "why": "Pre-meeting asks from counterparts generate B8 requests to owning functions (such as Finance for cap table and runway documents)."
+    },
+    {
+      "member": "B9:document",
+      "why": "Pre-meeting offers are B9 documents on the document ladder, and changes to any approved document mark the bound delivery stale."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-only transitions on meeting, meeting-agenda-item, slot proposals, and pre-meeting delivery approvals are enforced at the router door."
+    },
+    {
+      "member": "C1:board-meeting",
+      "why": "Board meeting cadences belong to the venture under C1 rule E4 rather than a single function."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Calendar free/busy reads, conferencing links, and outbound pre-meeting deliveries execute through external C5 connections."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "C3",
+      "rule": "engagement rounds and missed-occurrence causes",
+      "why": "Engagement round goals sit on meeting agendas and missed cadence occurrences raise overdue causes on C3 relationships."
+    }
+  ],
+  "requests": []
+}

@@ -54,7 +54,7 @@ In [IDEF0](ref:idef0), computing and compiling are neither mechanisms nor output
 | Output | the result, typed by how it was made |
 
 - **Stored.** An authored or captured fact. It has one home, one owner and a lifecycle, and is written only through the router.
-- **Computed.** A pure function over its inputs. It is never stored as truth, because it can always be recomputed, and its mechanism is always code.
+- **Computed.** A pure function over its inputs. It is never stored as truth, because it can always be recomputed, and its mechanism is always code. An element that declares a computed output names the computation that works it out, by import, or an owed name; a computed output that names no function fails, and so does a stored or compiled output that names one (build `computed-output-function`).
 - **Compiled.** Records selected and arranged by a rule. It adds no facts, and its mechanism is code. Mapping is one kind of compilation.
 - **Missing** is not an output type. It is the result of the procedure: an output something needs that nothing produces.
 

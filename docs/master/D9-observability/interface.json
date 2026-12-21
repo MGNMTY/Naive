@@ -1,0 +1,31 @@
+{
+  "view": "D9",
+  "uses": [
+    {
+      "member": "B17:metric",
+      "why": "Implements the RED template metrics (rate, errors, duration) declared for every program and route."
+    },
+    {
+      "member": "B17:metric-state",
+      "why": "Mirrors metric lifecycle states operationally without replacing timeline truth."
+    },
+    {
+      "member": "B11:target-part",
+      "why": "Mirrors budget thresholds as pre-spend alerts while keeping cost truth on the timeline."
+    },
+    {
+      "member": "B11:gap",
+      "why": "Reflects cost and outcome gaps in operational dashboards without feeding any gate."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Traces judge answers and decision handling spans."
+    },
+    {
+      "member": "B1:element",
+      "why": "Names one span per level (0 venture, 3 process, 5 task, 6 step) keyed by element id."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}
