@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | partly (seed adapter `packages/naive/src/interfaces/adapters/claude-code.json`, `mentura adapters verify`, and `naive sandbox` exist; setup CLI, per-harness clearance filtering, nightly probes, and hosted start questions remain open builds) |
 | Sources | 15 1. Goal; 15 5. What Naive ships per harness (one entry template); 15 6. Verification; 15 7. Skill level (decided 12:45Z: function level); 15 9. Sources |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; expanded to 13 sections 2026-12-19 |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
 **Binds:** [D3](../D3-models-and-ai/README.md) (tools generated from statecharts, typed failures, skills), [B1](../B1-levels-0-to-6/README.md) (skills at function level, guidance per process), [B12](../B12-authority-and-threat-model/README.md) (audience clearance and CLI signing), [B15](../B15-programs/README.md) (retire act and person waits). Go to market now is this plugin (12-14 04:10Z); our own harness is [D6](../D6-our-harness/README.md).
 
@@ -163,6 +163,18 @@ This view binds the [TLA+](ref:tla-plus) retirement model [Retire.tla](../B15-pr
 - **Fail-closed security:** Harnesses never hold signing keys, deny rules block `.env*` and secrets where supported, and door clearance filtering guarantees C4 never reaches a harness.
 - **Continuous compatibility:** Release-gating and nightly probes catch upstream harness regressions before founders encounter them.
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D7-C1 | Running `naive agent setup` writes each harness entry under one fixed Naive key and replaces it idempotently rather than duplicating entries. | code predicate | none: pending implementation (see Open work) |
+| D7-C2 | Only the 13 function-level skills are installed per harness; process guidance is served on demand over MCP. | code predicate | none: pending implementation (see Open work) |
+| D7-C3 | Signing happens only through our CLI key store on the person's device (or our confirmation surface when no local key is present); a harness never signs. | code predicate | none: pending implementation (see Open work) |
+| D7-C4 | Every MCP reply to a harness is filtered at the door by the lower of the person's and the harness's clearance, and C4 never reaches a harness (EE-342). | code predicate | none: pending implementation (see Open work) |
+| D7-C5 | A harness catalog entry stays `declared` until its installation probe passes (list tools, load skill, read, held write, direct edit denied), becomes `verified` after, and flips to `broken` when a probe or session fails. | code predicate | none: pending implementation (see Open work) |
+| D7-C6 | Retiring a harness connection follows the one retire act and is refused while live references remain. | model invariant | [Retire.tla](../B15-programs/models/retire/Retire.tla) |
+| D7-C7 | Version-skew handling between an installed plugin and the hosted Naive platform (warn vs refuse writes) is settled before release. | person's act | none: open decision (Gap 1) |
+
 ## Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): Architecture description viewpoint, stakeholders, and concerns.
@@ -208,3 +220,10 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 3. **Release-gating and nightly headless probe suite:** Automate headless probes on every Naive platform release and nightly against each harness's latest version, updating entry state (declared, verified, broken).
 4. **Hosted `start` onboarding over MCP (EE-346):** Serve the `start` kind's questions over MCP and create the business box on the Naive platform.
 5. **Plugin and harness version-skew handling (Gap 1):** Implement version-skew detection and policy enforcement when an installed plugin trails the hosted Naive platform or a harness updates past its probed version.
+
+## Folded out of this view
+- 2026-12-15 gap rules (R6) and local fix: what starts a probe run (release and nightly), and setup that replaces its own entries.
+- 2026-12-15 review: parts renumbered 1 to 5 (they were 1, 5, 6, 7, 9). Part 4 said "Proposal" though the level was decided at 12:45Z. The two renames are marked "to verify", because the sources say unconfirmed items are marked and none was.
+- Added the "Binds" line and the go-to-market decision (plugin now, 12-14 04:10Z).
+- Probes linked to D3's conformance suite; the renames found (section 15 s8) were a dated assessment and are not kept.
+- No superseded text found.
