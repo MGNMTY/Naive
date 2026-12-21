@@ -46,7 +46,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-record-placement-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "9a7a1a927ec95bcbff2eb84c9b5571f4a0b34c1a",
     "frozen": [
       "packages/naive/src/checks/check-record-placement-test.ts"
     ],
