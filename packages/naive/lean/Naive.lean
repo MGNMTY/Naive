@@ -22,6 +22,7 @@ import Naive.IdeaSlots
 import Naive.Labels
 import Naive.Layer
 import Naive.Org
+import Naive.Placement
 import Naive.Recipes
 import Naive.Signals
 import Naive.Sources

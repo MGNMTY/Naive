@@ -8,10 +8,10 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | proof (Lean 4) for T8 ([Placement.lean](models/placement/Placement.lean)); T1 to T7 proof plan, partly enforced by build checks; runtime consequences model-checked in [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla), [Need](../B5-needs-amendments-and-the-membership-test/models/need/Need.tla) and [Retire](../B15-programs/models/retire/Retire.tla) |
-| Evidence | [Placement.lean](models/placement/Placement.lean), [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts), [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts), [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla) |
+| Verification method | proof (Lean 4) for T8 ([Placement.lean](../../../packages/naive/lean/Naive/Placement.lean)); T1 to T7 proof plan, partly enforced by build checks; runtime consequences model-checked in [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla), [Need](../B5-needs-amendments-and-the-membership-test/models/need/Need.tla) and [Retire](../B15-programs/models/retire/Retire.tla) |
+| Evidence | [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean), [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts), [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts), [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla) |
 | Encoded as schema | no |
-| Implemented | partly: T8 lowest-common-ancestor theorem proved in [Placement.lean](models/placement/Placement.lean); level 2 fit and program read/write checks run in [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts) and [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts); generated tree Lean cases and owner-change migration gating remain open (see Open work) |
+| Implemented | partly: T8 lowest-common-ancestor theorem proved in [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean); level 2 fit and program read/write checks run in [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts) and [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts); generated tree Lean cases and owner-change migration gating remain open (see Open work) |
 | Sources | 1 6. Rules, stated as theorems to prove; 12 1. The theorem; 12 2. Proof; 12 6. Section 1 amendment; 12 5. What T8 changes in earlier decisions; 12 8. Open questions |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z; 13-section spec pass 2026-12-19 |
 | Serves | FD1 (structural invariants over the one stateful business graph), FD3 (a person confirms membership facts and enters only through the signed boundary, never picks an owner by hand), FD4 (every element contract from levels 0 to 6 obeys sandbox, tunnel, coverage, inheritance and placement rules) |
@@ -85,11 +85,11 @@ How the theorems meet each face, one row per aspect. Each row names its binding.
 
 | Aspect | How |
 |---|---|
-| Purpose | Eight named laws enforced before install so no broken contract or ambiguous owner enters a venture. Binding: [Placement.lean](models/placement/Placement.lean). |
+| Purpose | Eight named laws enforced before install so no broken contract or ambiguous owner enters a venture. Binding: [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean). |
 | Function | T1 to T3 level 2 fit and program read/write checks run in code today; T8 lowest-common-ancestor placement is proved in Lean 4. Binding: [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts) and [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts). |
 | Authority | T6 delegates veto to a judge and final admission to a person; T7 requires signed acts through the router for person arrows; T8 forbids manual owner selection. Binding: [the needs view](../B5-needs-amendments-and-the-membership-test/README.md). |
 | Behavior | T8 is a pure function with no state and no loop; owner changes trigger the migration protocol in B7 and last-writer retirement triggers the retire protocol in B15. Binding: [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla) and [Retire](../B15-programs/models/retire/Retire.tla). |
-| Structure | Paths are lists of tree nodes; `Pre` is list prefix; `lcp2` computes the longest common prefix of two paths; `owner` folds `lcp2` over the writer list. Binding: [Placement.lean](models/placement/Placement.lean). |
+| Structure | Paths are lists of tree nodes; `Pre` is list prefix; `lcp2` computes the longest common prefix of two paths; `owner` folds `lcp2` over the writer list. Binding: [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean). |
 | Derivation | Derived record types compute ownership as the lowest common ancestor of source record types' owners, raised to level 2. Binding: [the output types view](../B4-output-types-and-derivation/README.md). |
 | Effects | Build checks refuse install on fit failures or unmigrated owner moves. Binding: [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts). |
 | Observation | Owner-change and writerless-type build reports (open work; see [Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4)). Binding: none: build-time reports are emitted by the build pipeline and this view adds no runtime trace. |
@@ -115,7 +115,7 @@ Every element has a path from the root: venture, function, process group, proces
 
 Let W(t) be the elements that **write** record type t. A write is a step's declared write, grounded in membership: the APQC activity whose definition produces t, with the record type plus writes edge as the key (decided 01:20Z). A read never counts.
 
-**T8 Placement.** The owner of t is the lowest common ancestor of W(t), raised to its level 2 ancestor when it lies below level 2. `Placement.lean` proves the lowest common ancestor part. The raise is a definition, so it needs no proof.
+**T8 Placement.** The owner of t is the lowest common ancestor of W(t), raised to its level 2 ancestor when it lies below level 2. `Placement.lean` proves the lowest common ancestor part, and that the raised owner still contains every writer and is never below level 2.
 
 - If the owner lies inside one function, t belongs to that function. Every writer is inside the owner's subtree (the sandbox holds), and no lower element contains them all.
 - If two writers sit under different functions, the owner is the venture. Then one of two things is true:
@@ -128,7 +128,7 @@ A person never picks an owner. A person confirms membership facts (this activity
 
 ### T8 proof
 
-[models/placement/Placement.lean](models/placement/Placement.lean), core Lean 4.36, no Mathlib, checks with no errors. It proves:
+[Placement.lean](../../../packages/naive/lean/Naive/Placement.lean), core Lean, no Mathlib, built by `lake build`. It proves:
 
 | Theorem | Says |
 |---|---|
@@ -139,10 +139,17 @@ A person never picks an owner. A person confirms membership facts (this activity
 | `owned_by_function` | all writers under function f, so the owner is inside f |
 | `venture_when_two_functions` | writers under two functions, so the owner is inside no function |
 | `split` | a discriminator that sends each value to one function makes each subtype owned inside that function |
+| `owner_monotone` | adding writers keeps the owner or moves it up, never sideways |
+| `lifted_contains` | the owner raised to the process group still contains every writer |
+| `lifted_level` | the raised owner is at the process group or above |
+| `lifted_same` | the raise changes nothing when the owner is already at the process group or above |
+| `lifted_some_iff` | a record type has an owner exactly when it has a writer |
 
 Placement is a pure function with no state and no loop, so it has no TLC model. The state questions belong to deriving instead of reading ([B4](../B4-output-types-and-derivation/README.md)).
 
-Not built (owner F-master): `Placement.lean` in Naive's own Lean library, the one `lake build` checks, with a generator that writes the real tree's placement cases as `example`s the way `GraphCases.lean` is written.
+`Placement.lean` is in Naive's own Lean library, so `lake build` checks it on every pull request that changes a Lean file.
+
+Not built (owner F-master): a generator that writes the real tree's placement cases as `example`s the way `GraphCases.lean` is written, and the check that computes every record type's owner in code.
 
 ### Owner changes are reported and migrated (R4)
 
@@ -209,7 +216,7 @@ Person decisions: confirming the membership fact (never picking the owner direct
 
 | Model | What it checks | Result |
 |---|---|---|
-| [Placement.lean](models/placement/Placement.lean) | Seven theorems for T8 lowest-common-ancestor placement (`owner_contains`, `owner_lowest`, `owner_unique`, `no_writer_no_owner`, `owned_by_function`, `venture_when_two_functions`, `split`) | checks with no errors on Lean 4 (core, no Mathlib) |
+| [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean) | Twelve theorems for T8 placement: the seven of the lowest common ancestor (`owner_contains`, `owner_lowest`, `owner_unique`, `no_writer_no_owner`, `owned_by_function`, `venture_when_two_functions`, `split`), `owner_monotone`, and four on the raise to level 2 | built by `lake build` (core Lean, no Mathlib) |
 | [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla) | An owner move migrates stored sections, held drafts and open requests as one act without loss | as its README says |
 | [Need](../B5-needs-amendments-and-the-membership-test/models/need/Need.tla) | T6 admission rechecks writers before accepting an amendment | as its README says |
 | [Retire](../B15-programs/models/retire/Retire.tla) | Retiring the last writer leaves a record type read-only until retired or rewritten | as its README says |
@@ -218,10 +225,10 @@ Person decisions: confirming the membership fact (never picking the owner direct
 
 | Quality | Target | Measured by |
 |---|---|---|
-| Soundness | T8 placement holds for every finite writer set without relying on writer order. | [Placement.lean](models/placement/Placement.lean) (proved in Lean 4). |
+| Soundness | T8 placement holds for every finite writer set without relying on writer order. | [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean) (proved in Lean 4). |
 | Boundary sealing | Every level 2 ICOM fits inside level 1 and every program reads/writes only its process's settled inputs/outputs. | [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts) and [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts) (built). |
 | Safe ownership moves | Zero silent owner moves; every move is reported and refused without a migration act. | Owner-change report and migration gate (open work; see Open work). |
-| Determinism | Recomputing ownership from the merged tree always yields the same owner regardless of check order. | `owner_unique` in [Placement.lean](models/placement/Placement.lean). |
+| Determinism | Recomputing ownership from the merged tree always yields the same owner regardless of check order. | `owner_unique` in [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean). |
 
 ## 10. Standards
 
@@ -235,8 +242,8 @@ Person decisions: confirming the membership fact (never picking the owner direct
 
 | Decision | What it says | Enforcer |
 |---|---|---|
-| T8 Placement (2026-12-15 01:20Z) | A person confirms membership facts, a model drafts them, and code computes the record type's owner as the lowest common ancestor of its writers, raised to level 2. | [Placement.lean](models/placement/Placement.lean) |
-| Shared venture handoff (2026-12-15 05:39Z) | When two functions write one instance with no discriminating split field, the venture owns the record type. | `venture_when_two_functions` and `split` in [Placement.lean](models/placement/Placement.lean) |
+| T8 Placement (2026-12-15 01:20Z) | A person confirms membership facts, a model drafts them, and code computes the record type's owner as the lowest common ancestor of its writers, raised to level 2. | [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean) |
+| Shared venture handoff (2026-12-15 05:39Z) | When two functions write one instance with no discriminating split field, the venture owns the record type. | `venture_when_two_functions` and `split` in [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean) |
 | Derived-type ownership (2026-12-15 13:45Z) | A derived record type is owned by the lowest common ancestor of the owners of its sources, raised to level 2. | build placement check (open work) |
 | EE-337 | Every PCF element is an Element in code, checked for level 2 fit inside level 1. | [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts) |
 | EE-340 | Every level 3 process has one program whose reads and writes stay inside its settled inputs and outputs. | [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts) |
@@ -262,7 +269,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## 13. Open work
 
-- Move `Placement.lean` into Naive's own Lean library checked by `lake build`, and generate placement cases for the real tree the way `GraphCases.lean` is written (owner F-master).
+- Generate placement cases for the real tree the way `GraphCases.lean` is written, and compute every record type's owner in a build check (owner F-master).
 - Recompute `data-model.json`'s `function` field as a cached result of T8 in a build check, including derived record types from their sources' owners (owner F-master).
 - Build the owner-change report (old owner, new owner, causing membership fact), the build refusal when a migration is missing, and the writerless read-only type report (owner F-master).
 - Generate Lean structural proof cases for T1 to T5 and T7 from the element tree (owner F-master).

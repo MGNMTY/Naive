@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | Binding (realizes M2 and M1 on the Effect platform) |
 | Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1, vendored in `tools/repos/effect/packages/effect/src/`) and TypeScript |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | demonstration (spike) and analysis: TLA+ models ([record-types](models/record-types/Case.tla), [ImportRequest](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla), [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla), [ElementSlot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla)) and Lean ([Placement.lean](../B3-theorems-t1-to-t8/models/placement/Placement.lean)) |
+| Verification method | demonstration (spike) and analysis: TLA+ models ([record-types](models/record-types/Case.tla), [ImportRequest](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla), [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla), [ElementSlot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla)) and Lean ([Placement.lean](../../../packages/naive/lean/Naive/Placement.lean)) |
 | Evidence | [element.ts](../../../packages/naive/src/functions/metamodel/element.ts), [element-test.ts](../../../packages/naive/src/functions/metamodel/element-test.ts), [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts), [record-types models](models/record-types/Case.tla) |
 | Encoded as schema | yes: `Element` ([`element.ts`](../../../packages/naive/src/functions/metamodel/element.ts)) |
 | Implemented | partly: element declarations for levels 0 to 5 ([`functions/metamodel/`](../../../packages/naive/src/functions/metamodel/README.md), EE-336, EE-337); no process programs, record-type modules or `importRecord` |
@@ -118,7 +118,7 @@ A function is sealed when `tsc` and the T1 to T8 checks pass ([B3](../B3-theorem
 | T5 One owner | a corollary of T8, so it is checked by recomputing each record type's owner by T8; the recompute check is not built |
 | T6 Membership | an admission rule, not a check: the membership test's code steps and judge; a person's call ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
 | T7 Outside | [`check-authority`](../../../packages/naive/src/checks/check-authority.ts) (one authority point: every write is admitted at the door) |
-| T8 Placement | [`Placement.lean`](../B3-theorems-t1-to-t8/models/placement/Placement.lean) |
+| T8 Placement | [`Placement.lean`](../../../packages/naive/lean/Naive/Placement.lean) |
 
 Strategy is the pilot. After it, the other 12 run in parallel; the dependency order (strategy, then finance, then products) decides which reviews come first.
 
@@ -288,7 +288,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | [import-request](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla) | One request per missing record type and owner; person records only from persons | Design holds; NoDedupe, NoLock, Cycle and AgentProducesPersonRecord break |
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A run decodes with its pinned version | as its README says |
 | [element-slot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla) | A slot's lifecycle | as its README says |
-| [placement](../B3-theorems-t1-to-t8/models/placement/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
+| [placement](../../../packages/naive/lean/Naive/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
 | [record-types](models/record-types/Case.tla) | Eight record-type lifecycles (Case, Commitment, Document, Program, Register, Request, Risk, Run) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
 
 ## 9. Quality
