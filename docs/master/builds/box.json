@@ -16,7 +16,7 @@
     "kinds": [
       {
         "kind": "box",
-        "model": "docs/master/models/box-lifecycle",
+        "model": "docs/master/D13-hosted-platform/models/box-lifecycle",
         "design_cfg": "Box-design.cfg",
         "bug_cfgs": [
           "Box-anysender.cfg",
@@ -137,8 +137,8 @@
     "frozen": [
       "packages/naive/src/engine/kinds/box-test.ts",
       "docs/master/D13-hosted-platform/kinds/box.json",
-      "docs/master/models/box-lifecycle/Box.tla",
-      "docs/master/models/box-lifecycle/Box-*.cfg"
+      "docs/master/D13-hosted-platform/models/box-lifecycle/Box.tla",
+      "docs/master/D13-hosted-platform/models/box-lifecycle/Box-*.cfg"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SKVsZSVLUK3oPMmMqr34Dv"
   }
