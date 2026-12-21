@@ -101,7 +101,7 @@ How the contract meets each face, one row per aspect. Each row names its binding
 
 ### The explicit element
 
-Of APQC's 2,017 elements, the text clearly states a trigger for 9, a control for 49, a mechanism for 53, an input for 211 and a concrete output for 286. 1,032 state no slot clearly. Our element states every slot. APQC's name and definition stay verbatim beside it as a note, and are never parsed to decide anything.
+Of APQC's 2,017 elements, the text clearly states a trigger for 9, a control for 49, a mechanism for 53, an input for 211 and a concrete output for 286. 1,032 state no slot clearly. Our element states every slot. APQC's name and definition stay verbatim beside it as a note, and are never parsed to decide anything. The shape every element is rewritten to, with our own name, definition and object, is on [the rewritten element](the-rewritten-element.md).
 
 | Slot | Holds | Rule |
 |---|---|---|
@@ -287,6 +287,7 @@ Person decisions: Human capital's suspension, and later a person accepts or reje
 | EE-302 | Each slot is a hole, a proposal, a declared or a verified value. | the element tests |
 | EE-338 | Imports are typed by the declared inputs. | not built |
 | Torian, 2026-12-21 05:31Z (message cmsg_01TRojivaFzywKqAKrsycdv8CRXHhHFHXcD5wNKhJqZSyK) | A connection requirement's state is derived from the `connection` kind, never stored; the vendor choice is a decision record. | none yet ([Open work](#13-open-work)) |
+| EE-483 | Every element is rewritten with our own name, definition and object; only APQC's id stays as data ([the rewritten element](the-rewritten-element.md)). | none yet ([Open work](#13-open-work)) |
 | EE-411 | A mechanism names a role; an actor holds it. | bug paths MechanismBinding-nodoorcheck and MechanismBinding-anyholder |
 
 ## 12. Gap table
