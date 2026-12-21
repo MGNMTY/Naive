@@ -65,6 +65,33 @@ Rules:
 
 Why the PCF wording is not enough: it is prose, not typed. "Map" in APQC text becomes a compile operation with kind map in our version, checked by the compiler. Each element's operation type is drafted by a model and confirmed by a person, never inferred from the name. "Determine", for one, is used both for computing and for choosing.
 
+### What an output is
+
+An output is a typed result an element produces when its transformation completes, handed to its parent. Torian agreed the terms and the nine parts on 2026-12-15 (06:36Z and 06:49Z).
+
+Terms the parts use:
+
+- **Record.** One instance of a record type, in the data-management sense.
+- **Data category** of a type: master (a lasting fact, edited in place), reference (lists and settings), transactional (one event or piece of work), derived (Computed, above). [EE-184](../../decisions/EE-184.json).
+- **Fixity.** The point after which a record never changes. Master data is never fixed. A transactional type is fixed at a named state.
+- **Evidence.** Fixed proof of an activity: timeline acts, decided decisions, issued documents and sent snapshots.
+
+| # | Part | Holds |
+|---|---|---|
+| 1 | Type | Stored, Computed or Compiled. A decision and a request are Stored outputs of record types `decision` and `request`, each with its own node kind ([the decisions view](../B6-decisions/README.md), [the inputs view](../B8-inputs-import-fail-request/README.md)) |
+| 2 | Made of | a record type (Stored); a function and typed inputs (Computed); a rule kind and an item type (Compiled) |
+| 3 | Producer | exactly one element |
+| 4 | Consumers | the parent, below level 1; named functions, at level 1 |
+| 5 | Cardinality per run | one or many |
+| 6 | State when produced | drafted (held for a person) or accepted |
+| 7 | Done condition | checked by code, with evidence ([the outcomes view](../B11-outcomes-and-cost-metering/README.md)) |
+| 8 | Fixity point | the named state, for a transactional type |
+| 9 | Boundary | stays in the box or leaves it |
+
+A message sent outside is not an output. The output is the delivery record, fixed once sent, plus the snapshot of what was sent. Something needed that nothing produces is a need ([the needs view](../B5-needs-amendments-and-the-membership-test/README.md)), as "Missing" above says.
+
+The code encodes parts 1, 2 and 9 for Stored outputs (`Output` in [element.ts](../../../packages/naive/src/functions/metamodel/element.ts): record type, type, place). Parts 3 to 8 are not built as fields, so rows O-3 to O-6 of [the conditions table](#conditions) have no binding yet.
+
 ### Definitions inside the modules
 
 - The APQC text stays verbatim in each element module as its source (EE-335).
@@ -208,6 +235,21 @@ The derived record is a **derived node kind** on the graph machine (unbuilt, fre
 | Single canonical definition | Each record type has one canonical module; JSON Schema and one-sentence definitions are generated so they cannot drift. |
 | Zero runtime code | Businesses and agents supply data only; saved views are data, and new derivations enter only via reviewed pull requests. |
 
+### Conditions
+
+Each condition this view states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)).
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| O-1 | If a parent lists an output type, then a child produces it; if a child produces a type, then its parent lists it. | code predicate | [element.ts](../../../packages/naive/src/functions/metamodel/element.ts) `familyRule` |
+| O-2 | If an element is a step, then it produces one output type, and the type matches its operation. | code predicate | [element.ts](../../../packages/naive/src/functions/metamodel/element.ts) `stepRule` |
+| O-3 | If a record type is declared as an output, then exactly one element is its producer. | code predicate | `none: not built` |
+| O-4 | If an output is produced by an agent's draft, then its state is drafted until a person accepts it. | person's act | `none: not built` |
+| O-5 | If an output is counted as done, then its done condition returned true in code and the evidence is recorded. | code predicate | `none: not built` |
+| O-6 | If a record of a transactional type has reached its fixity state, then every later write to it is refused. | code predicate | `none: not built` |
+| O-7 | If a compilation leaves the box, then the copy sent is Stored as a snapshot in the disclosure log. | code predicate | `none: not built` |
+| O-8 | If a derived record is read, then the value reflects the current version of every source it imports. | model invariant | [Derive.cfg](./models/derive/Derive.cfg) `ReadIsCurrent` |
+
 ## Standards
 
 - [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): Architecture description viewpoint (Metamodel).
@@ -224,6 +266,7 @@ The derived record is a **derived node kind** on the graph machine (unbuilt, fre
 | 2026-12-14 06:29Z | All code is ours. A business supplies only data (JSON records). A record type is one module of our code. Documents and reports are rendered output. | Torian |
 | 2026-12-14 06:32Z | No modules written at runtime by agents. An ad hoc question is a saved view; a new derivation is a pull request to Naive. | Torian (option 1) |
 | 2026-12-14 07:18Z | The module is canonical and JSON Schema is generated from it (realized on the Effect platform in [the element and record-type modules in Effect view](../D2-element-and-record-type-modules-in-effect/README.md)). Reverses the 12-07 audit line. No type keeps a hand-written schema. | Torian ("go") |
+| 2026-12-15 06:36Z, 06:49Z | The terms (record, data category, fixity, evidence) and the nine parts of an output, in [What an output is](#what-an-output-is). Rejected: renaming record to "business object" or to "master data". | Torian |
 | 2026-12-15 13:45Z | Custom computations stored as typed formulas are dropped; a new computation is a pull request to Naive. | Torian |
 
 ## Gap table
@@ -259,3 +302,4 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 - The E2 and E3 decision row moved with T8's applications to [the venture and the 13 functions view](../C1-the-venture-and-the-13-functions/README.md) ([the theorems view](../B3-theorems-t1-to-t8/README.md) notes it).
 - Old section 7 (build go plan) is a plan, not design: dropped.
 - Section 1's types sketch moved to [the element contract view](../B2-the-element-contract-icom/README.md).
+- The output definition and its terms were folded in on 2026-12-21 from the 2026-12-15 outputs draft (section 1 and 2). The draft's record type parts go to [the ownership view](../B7-ownership-and-master-records/README.md), and its document kinds, exports and renderings go to [the documents and snapshots view](../B9-documents-and-snapshots/README.md).
