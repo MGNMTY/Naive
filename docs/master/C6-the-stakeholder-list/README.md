@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD1 (one unified graph representation for every stakeholder across functions without duplicate lists), FD3 (person-only approval of the stakeholder configuration map and communication plan) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: T8 placement proof in [B3](../B3-theorems-t1-to-t8/README.md) and [TLA+](ref:tla-plus) read-time derivation check via [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla) (4 of 4 configs verified with TLC) |
-| Evidence | [../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/) |
+| Verification method | none |
+| Evidence | none yet |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 21 5. How each function contributes, and where the list lives; 21 6. Gaps the climb found |
@@ -49,7 +49,7 @@ The entity of interest is the venture's derived stakeholder list: the union of e
 | Structure | One derived Computed view at level 0 (venture) over shared `party` records and per-function `relationship` nodes; Strategy 1.1.4.2 writes the configuration map, 1.1.4.3 writes the communication plan, and 13.2.2.2 / 13.4.1.1 write scoped `project-stakeholder-register` records. |
 | Derivation | Both the stakeholder list and per-party alignment are Computed outputs ([B4](../B4-output-types-and-derivation/README.md)), never stored, eliminating stale-list failure paths. |
 | Effects | No external side effects. The list never leaves the box; only person-approved Strategy documents (configuration map, communication plan) are produced from it. |
-| Observation | Placement is proved once at design time by T8 ([B3](../B3-theorems-t1-to-t8/README.md)); read-time non-staleness is proved by the `RelationshipStaleCoverage` counterexample in [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla). |
+| Observation | Placement is proved once at design time by T8 ([B3](../B3-theorems-t1-to-t8/README.md)). The failure path is the `RelationshipStaleCoverage` bug path of [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla); because nothing here is stored, a stale list cannot exist. |
 
 ## White box
 
@@ -62,7 +62,7 @@ The entity of interest is the venture's derived stakeholder list: the union of e
 | Structure | Writers are functions 3 (3.4.2, 3.5), 7 (7.2, 7.4), and 12 (12.1, 12.2, 12.5); lowest common ancestor is the venture (level 0). Scoped project selections live in `C2.13:project-stakeholder-register`, never adding new venture stakeholders. |
 | Derivation | Pure Computed derivation under [B4](../B4-output-types-and-derivation/README.md): list union keyed by `(party, role)` and alignment computed from relationship evidence against the role's `stakeholder-profile`. |
 | Effects | None: derived read only. Missing producers (shareholders, prospective investors and lenders) enter as needs through `B5:idea-slot`, and missing nouns enter through `B17:noun`. |
-| Observation | Verified by T8 ownership check in [B3](../B3-theorems-t1-to-t8/README.md) and TLC checks on [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.cfg) and [RelationshipStaleCoverage.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/RelationshipStaleCoverage.cfg); read-cost metering is tracked in Gap 8. |
+| Observation | This view has no verification of its own. T8 is proved in [B3](../B3-theorems-t1-to-t8/README.md). The TLC runs of [Relationship.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.cfg) and [RelationshipStaleCoverage.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/RelationshipStaleCoverage.cfg) in C3 check one relationship and its role coverage, not this list. Read-cost metering is tracked in Gap 8. |
 
 ### 1. How each function contributes, and where the list lives
 
@@ -138,14 +138,14 @@ sequenceDiagram
 
 ## Models
 
-This view introduces no new mutable statechart because the stakeholder list and alignment are purely derived on read ([B4](../B4-output-types-and-derivation/README.md)). Its non-staleness invariant is verified by [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md)'s [TLA+](ref:tla-plus) model [Relationship.tla](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla) (checked with TLC):
+This view introduces no new mutable statechart because the stakeholder list and alignment are purely derived on read ([B4](../B4-output-types-and-derivation/README.md)). It has no model of its own. The nearest model is [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md)'s [TLA+](ref:tla-plus) model [Relationship.tla](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla), one party in one role plus its role coverage. C3 reports these TLC results:
 
 | Model | Config | Result |
 |---|---|---|
 | [Relationship.tla](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla) | [Relationship.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.cfg) | holds (no error) |
 | | [RelationshipAgentCommits.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/RelationshipAgentCommits.cfg) | breaks `OnlyPersonCommits` |
-| | [RelationshipLapseCommitted.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/RelationshipLapseCommitted.cfg) | breaks `CommittedNeverLapses` |
-| | [RelationshipStaleCoverage.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/RelationshipStaleCoverage.cfg) | breaks `CoverageMatchesRelationships` (proves why derived read-time computation is required) |
+| | [RelationshipLapseCommitted.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/RelationshipLapseCommitted.cfg) | breaks `NoLapseAfterCommit` |
+| | [RelationshipStaleCoverage.cfg](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/RelationshipStaleCoverage.cfg) | breaks `CoverageHonest` (the stale coverage bug path this view's failure path names) |
 
 ## Quality
 
@@ -158,10 +158,10 @@ This view introduces no new mutable statechart because the stakeholder list and 
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| C6-1 | The stakeholder list and alignment are derived on every read from accepted relationships and never cached or stored as a separate writable list. | model invariant | `Relationship.cfg` (excludes `RelationshipStaleCoverage.cfg`) |
+| C6-1 | The stakeholder list and alignment are derived on every read from accepted relationships and never cached or stored as a separate writable list. | model invariant | `none: not built` |
 | C6-2 | Ownership of the stakeholder list is fixed at design time by T8 so port functions (3, 7, and 12) write only their own relationships and never contend on a shared list. | theorem | T8 (ownership theorem in B3) |
-| C6-3 | If a stakeholder role noun is used on a relationship, then it comes from the governed term engine rather than an ad-hoc string. | code predicate | term engine check (A2, B17) |
-| C6-4 | If a gap in stakeholder coverage is found, then it enters as a need node and passes the membership test before widening an element. | person's act | `B5:need` (person settles need) |
+| C6-3 | If a stakeholder role noun is used on a relationship, then it comes from the governed term engine rather than an ad-hoc string. | code predicate | `none: not built` |
+| C6-4 | If a gap in stakeholder coverage is found, then it enters as a need node and passes the membership test before widening an element. | person's act | `none: not built` |
 
 ## Standards
 
@@ -171,7 +171,7 @@ This view introduces no new mutable statechart because the stakeholder list and 
 | [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) | Places this view at the design definition stage. |
 | [arc42](ref:arc42) | Structures the 13-section view layout (context, black box, white box, runtime views, quality, decisions). |
 | [APQC PCF](ref:apqc-pcf) | Supplies the process identifiers for Strategy (1.1.4.2, 1.1.4.3), Marketing and sales (3.4.2, 3.5), Human capital (7.2, 7.4), External relationships (12.1, 12.2, 12.5), and Capabilities (13.2.2.2, 13.4.1.1). |
-| [TLA+](ref:tla-plus) | Verifies the underlying read-time derivation invariant via [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla). |
+| [TLA+](ref:tla-plus) | The language of C3's model [Relationship.tla](../C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship/Relationship.tla), whose `RelationshipStaleCoverage` bug path is this view's failure path. |
 
 ## Decisions
 

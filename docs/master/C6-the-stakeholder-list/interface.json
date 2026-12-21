@@ -40,7 +40,7 @@
     {
       "view": "C3",
       "rule": "relationships and stakeholder profiles feed the derived list",
-      "why": "Port functions write C3 relationship records per party and role, and C3's RelationshipStaleCoverage model proves read-time derivation prevents staleness."
+      "why": "Port functions write C3 relationship records per party and role, and C3's RelationshipStaleCoverage bug path is this view's failure path."
     }
   ],
   "requests": []
