@@ -45,6 +45,8 @@ Before it enters, a new need is checked against the open needs and merged if it 
 
 ## 3. The procedure
 
+The method behind steps 6 and 7, with its conditions and tests, is on [placing a thing](placing-a-thing.md).
+
 ```mermaid
 flowchart TD
   N0[0 Notice: 5 sources, dedupe] --> N1[1 Classify: document, record, property, KPI, superset; data class]

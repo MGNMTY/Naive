@@ -24,6 +24,11 @@
       "why": "The EE-095 bypass guard registry lists every check; a new check joins it."
     },
     {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The registry of shrink-only baselines (EE-409) lists every baseline with the check that decides it; a new check's baseline joins it."
+    },
+    {
       "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
       "verdict": "keep",
       "why": "naive check's not-a-venture list; a check of Naive's own repository joins it."
