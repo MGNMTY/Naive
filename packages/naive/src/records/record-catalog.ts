@@ -36,6 +36,8 @@ export type CatalogEntry = {
   refs?: { field: string; to: string }[];
   decision_class?: string;
   writer?: "function" | "person";
+  /** Of record or mirrored (EE-390); left out while the type does not declare one yet. */
+  source_role?: "of-record" | "mirrored";
   need_now: Record<"discovery" | "validation" | "beachhead" | "scale" | "platform", number>;
   why: string;
 };
@@ -125,6 +127,7 @@ export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: stri
     refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, checked_by: null })),
     note: e.description,
     ...(e.decision_class ? { decision_class: e.decision_class } : {}),
+    ...(e.source_role ? { source_role: e.source_role } : {}),
   };
 }
 
