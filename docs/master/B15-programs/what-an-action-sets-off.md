@@ -8,18 +8,73 @@ This page adds one query and four checks to the trigger rules of [the run lifecy
 
 ## 1. The question
 
-A person or a builder names one action: a record of one type is written, or one program starts. The query answers, from the graph alone and before anything runs:
+A person or a builder names one action, and the query answers from the graph and the store, before anything runs. It writes nothing.
 
-1. **What starts.** Every program the action starts, and by which cause (part 2).
-2. **How much.** The number of runs, the depth of the longest chain and the width of the widest step.
-3. **Where it stops.** Each path ends at a person step, at a schedule, or because nothing is left to start.
-4. **Loops.** Whether any path comes back to a program already on it.
-5. **Races.** Whether two of the started programs write the same record.
-6. **Where the records go.** Each record type the started programs write, its owner by the placement rule of [the theorems view](../B3-theorems-t1-to-t8/README.md) and its place.
-7. **Documents moved.** Each document kind with a section that reads one of those record types, and how many of its sections are filled before and after.
-8. **Documents completed.** Each document kind whose last missing section the action fills.
+### 1.1 What counts as an action
 
-The same query, asked for every element at once, gives each element its emphasis (part 5).
+| Action | Example |
+|---|---|
+| A program starts | Strategy process 1.1.1 is started |
+| A record of one type is written, changed or retired | a competitor record is written |
+| A person signs a decision | the founder approves the publication policy |
+| A schedule fires | the monthly review comes due |
+| An event arrives from outside | a bank reports a payment |
+| A function is switched on | the business turns on Service delivery |
+| A definition changes | a program, an element or a record type is edited by pull request |
+
+### 1.2 What the query answers, by aspect
+
+Torian's first questions were seeds. The list below is the gap pass over them: who, what, when, where, why and how, then the twelve lifecycle questions ([EE-341](../../decisions/EE-341.json)), grouped by the eight aspects so that none is skipped. The last column says where each answer comes from today: built (code on main answers it), designed (a view decides it, no code), or new (this page adds it).
+
+| # | Aspect | The query answers | Today |
+|---|---|---|---|
+| 1 | Behavior | What starts: every program, and by which cause (part 2) | new |
+| 2 | Behavior | How much: runs, depth of the longest chain, width of the widest step, and instances when a program runs once per subject (one per customer is fan-out too) | new |
+| 3 | Behavior | Where each path stops: a person step, a schedule, or nothing left to start | new |
+| 4 | Behavior | Loops: a path that comes back to a program already on it | new |
+| 5 | Behavior | Races: two started programs that write the same record, and runs already in flight on the same subject | designed: one claim per run ([8.11](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)); new for the query |
+| 6 | Behavior | Timers it sets: deadlines, reminders and schedules, and the earliest it can finish | designed ([8.5](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step)) |
+| 7 | Behavior | If it fails half way: what is left, what retries, and that the same action twice starts nothing new | designed: the key is process and subject |
+| 8 | Structure | Where the records go: each record type written, its owner by the placement rule and its place | built for owners ([the placement check](../B3-theorems-t1-to-t8/README.md)); new for the query |
+| 9 | Structure | Which fields are written, new record or overwrite, and whether a value a person confirmed would be touched (never allowed) | designed ([8.2](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from)) |
+| 10 | Structure | What it needs first: missing inputs, locked routes, whether it can start at all | built: the prerequisites lock ([EE-217](../../decisions/EE-217.json)) |
+| 11 | Structure | What it unlocks besides documents: programs waiting on it, phase exit criteria, checkpoints | built for routes ([EE-305](../../decisions/EE-305.json)); new for the query |
+| 12 | Structure | Element states that change, here and downstream | built ([EE-190](../../decisions/EE-190.json)) |
+| 13 | Derivation | Documents moved: each document kind with a section that reads a written record, sections filled before and after | new |
+| 14 | Derivation | Documents completed: each document kind whose last missing section the action fills | new |
+| 15 | Derivation | What goes stale: derived records, documents already approved, decisions ranked on the old facts | designed (8.2; [the Decisions view](../B6-decisions/README.md)) |
+| 16 | Authority | Who may take the action, and what will be held at the gate for a person | built: the door and the gate |
+| 17 | Authority | Who it lands on: every person step on the paths, the role, who holds it today, the deadline and the delegate, and how many cards one action puts before one person | designed (8.5) |
+| 18 | Authority | Open decisions it touches and decision cards it raises | designed (the Decisions view) |
+| 19 | Effects | Everything that leaves the box and cannot be undone: messages sent, things published, outside calls, payments | designed: a send holds for a person ([grammar and packs](grammar-and-packs.md)) |
+| 20 | Effects | Money and model cost, against the budget it draws on | designed ([the levels in Effect view](../D1-the-levels-in-effect/README.md)) |
+| 21 | Effects | Who can see the new records, and whether anything becomes public | built for document audiences; new for the query |
+| 22 | Purpose | Which signed goals, measures and bets it moves; an action that moves none is flagged | new |
+| 23 | Purpose | Not doing it: what stays locked and what goes overdue | built in part: due and skipped work ([EE-182](../../decisions/EE-182.json), [EE-213](../../decisions/EE-213.json)) |
+| 24 | Purpose | The reverse: to complete this document or reach this state, which actions are needed, shortest path first | new |
+| 25 | Observation | What the query cannot see: unwritten programs and owed inputs, said in the answer itself | new |
+| 26 | Observation | Afterwards: what it predicted against what the timeline shows happened; a difference is a finding | new |
+
+The same query, asked for every element at once, gives each element its emphasis (part 5). Question 24 is the other half of the ranking: emphasis says what an element would move, and the reverse says what a target needs.
+
+### 1.3 The twelve gap questions, for the query itself
+
+The query is a read with no lifecycle of its own, so each row is answered by a question above or is not applicable.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A definition change is itself an action (1.1), and the answer is computed from the definitions as they are at the read. |
+| 2 | answered | Nothing is stored, so nothing it read can go stale; question 15 lists what the action makes stale. |
+| 3 | answered | A person or the ranking asks; the query starts nothing. |
+| 4 | answered | Questions 10 and 25: missing inputs are listed, and what cannot be seen is said. |
+| 5 | answered | Question 17 lists each wait on a person with its deadline and delegate. |
+| 6 | answered | Question 7; and asking twice gives the same answer (AE-5). |
+| 7 | answered | Question 26 compares the prediction with the timeline. |
+| 8 | answered | Question 20 for the action; the query's own cost is one graph walk, bounded by the cap of part 4. |
+| 9 | answered | Question 19. |
+| 10 | answered | Question 5. |
+| 11 | answered | Question 7. |
+| 12 | answered | Question 16. |
 
 ## 2. Three causes start a program
 
@@ -151,13 +206,19 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 | AE-4 | If a write fills a document kind's last empty section, then its node gets exactly one completion event. | model invariant `AssembledOnce`, `AssembledMeansComplete` | `none: not built` |
 | AE-5 | If the query is asked twice on the same graph and store, then it gives the same answer, and it writes nothing. | code predicate | `none: not built` |
 | AE-6 | If an element's emphasis is read, then it is computed from the graph at that read and no stored value is used. | code predicate | `none: not built` |
+| AE-7 | If the query answers, then every question of 1.2 is in the answer, either with its value or as not answered with the reason; none is left out silently. | code predicate | `none: not built` |
+| AE-8 | If an action has run, then its prediction is compared with the timeline, and each difference is listed as a finding. | code predicate | `none: not built` |
+| AE-9 | If the graph holds unwritten programs or owed inputs on a path, then the answer says so and is marked incomplete. | code predicate | `none: not built` |
 
 ## 9. Open builds, in order
 
-1. The query and its printout, on today's edges.
-2. The union loop check (AE-1), which needs the typed triggers of 8.3 and the request edges of the inputs view's open build.
-3. The fan-out cap and the unordered writers check (AE-2, AE-3).
-4. The document completion event on the document node (AE-4).
-5. Emphasis, and the ranking's read of it (AE-6).
+1. The query on today's edges: questions 1 to 5, 8, 13, 14 and 25, for a program starting or a record written.
+2. The answers main already computes, joined in: questions 10, 11, 12, 16 and 23.
+3. The union loop check (AE-1), which needs the typed triggers of 8.3 and the request edges of the inputs view's open build.
+4. The fan-out cap and the unordered writers check (AE-2, AE-3).
+5. The document completion event on the document node (AE-4).
+6. Emphasis, the reverse question and the ranking's read of them (questions 22 and 24, AE-6).
+7. The remaining action kinds of 1.1, then the questions that wait on designed builds: 6, 7, 9, 15, 17, 18, 19, 20 and 21.
+8. Prediction against the timeline (question 26, AE-8).
 
 Two findings from main that these builds meet. Only one of 363 programs has written steps, so the query answers "nothing starts" for almost every action until programs are written. A document section names its source as a path pattern in a string, which the rule that every reference is an import ([EE-483](../../decisions/EE-483.json)) does not yet reach.
