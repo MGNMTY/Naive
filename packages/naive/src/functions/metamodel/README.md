@@ -18,6 +18,8 @@ Two things verify. A structural proof does for levels 2 to 6: an output's record
 | Path | Holds |
 |---|---|
 | [`element.ts`](./element.ts) | The `Element` schema, its parts (`Output`, `Input`, `Mechanism`, `Control`, `Trigger`, `Arrow`, `ElementObject`, `PartRef`), `RecordRef` (a record type handle or an owed name), `holes`, the output-type rules `stepRule` and `familyRule`, the level 1 contract rules `personRule` and `contractRule`, and `treeProblems`, which runs them all |
+| [`level-limits.ts`](./level-limits.ts) | The limits of each level as the levels view states them: `LEVEL_LIMITS` (what each level is, where its names come from, whether it may own records, whether it performs, how its ICOM is made), `OPERATION_LIMITS` (the engines allowed for each level 6 operation), `PERFORMER_ENGINES`, the rule `stepEngineProblems`, and `limitsOf`, which prints a level's limits from the same table (`node packages/naive/src/functions/metamodel/level-limits.ts 4`) |
+| [`level-limits-test.ts`](./level-limits-test.ts) | The table equal to the view's two tables row by row, and a passing and a failing case for the engine rule |
 | [`apqc-names.ts`](./apqc-names.ts) | `APQC_NAME`, APQC's name of every element by id, written by `generate-pcf-elements.ts` from `pcf.json`; the program generator reads titles from it, since an element no longer holds APQC's name |
 | [`element-test.ts`](./element-test.ts) | A passing and a failing case for each rule |
 | [`pcf-elements.ts`](./pcf-elements.ts) | Every element of levels 0 to 5: the business (`0`), then each function's list from its `pcf/` folder (EE-337) |
@@ -35,6 +37,10 @@ Two things verify. A structural proof does for levels 2 to 6: an output's record
 - An input is a record type with a place, and an outside input may say how its bytes reach the box (original, relayed or stated). A mechanism is a role with a place. What the box reaches outside itself is an input or a mechanism with place `outside`. An element never names a connector.
 - The level 1 contract is authored. A level 1 slot among inputs, outputs, controls and mechanism is verified only by a person (`contract-by-person`).
 - Level 2 is computed and checked against level 1. Once a function's inputs and outputs are both verified, each process group's inputs and outputs are computed from its processes' settled values. An input that no process of the function produces must be among level 1's inputs, and every process output must be among level 1's outputs; anything else is `outside-contract`. The rule compares inputs and outputs only.
+
+- Each level has limits ([B1](../../../../../docs/master/B1-levels-0-to-6/README.md), "The levels at a glance"), kept in `level-limits.ts` and held equal to the view by its test. A process group is the lowest level that owns records, and levels 3 to 6 own none. An activity performs nothing itself; a task and a step perform.
+- Each level 6 operation has its allowed engines: `store` code, model or person, `compute` and `compile` code only, `judge` the judge, `decide` person only, `communicate` code. A program's worker is a model or the judge, its code is code and its person is a person. A step of a program whose operation is `compute`, `compile` or `judge` and whose performer is not an allowed engine fails (`engine-not-allowed`); `check-programs.ts` runs the rule over every task of every program.
+- Three limits are in the table and are not checked (not built): which element owns a record, because ownership is worked out by the record placement rule; that an activity performs nothing, because a program's activity has no performer for a rule to read and the element has no slot that says so; and the operations `store`, `decide` and `communicate`, because the program's step operations do not name them.
 
 ```mermaid
 flowchart TD
@@ -55,6 +61,7 @@ Each function folder holds `pcf/`: one module for the function element, the leve
 
 - `node packages/naive/src/functions/metamodel/element-test.ts` runs the cases; `node test.ts` runs it as a step.
 - `node packages/naive/src/functions/metamodel/element-nodes-test.ts` reads every element back as nodes.
+- `node packages/naive/src/functions/metamodel/level-limits-test.ts` holds the level limits equal to the levels view and breaks the engine rule.
 - `node packages/naive/src/checks/check-pcf-elements-test.ts` breaks each rule of the check on a copy.
 - `node packages/naive/importers/generate-pcf-elements.ts --check` fails when a module is missing or an index differs.
 

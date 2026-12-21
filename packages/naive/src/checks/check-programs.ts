@@ -4,6 +4,7 @@
 // exactly one program, unless packages/naive/src/checks/programs.json lists it as waiting; and per function the holes
 // of the programs do not grow past that file's baseline, which only shrinks. Where a process's inputs and outputs are
 // settled, the program's reads and writes must be among them (B2's structural proof, the half of it that compares).
+// Every step a task expands to keeps the levels view's operation-to-engine table (B1, functions/metamodel/level-limits.ts).
 //
 //   node packages/naive/src/checks/check-programs.ts         check
 //   node packages/naive/src/checks/check-programs.ts --fix   lower the baseline to today's counts, never raise it
@@ -17,6 +18,7 @@ import { runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import type { CodeStep } from "../engine/element-code/types.ts";
 import { holesOf, typesOf, type Program } from "../engine/program/program.ts";
+import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/checks/programs.json";
@@ -100,14 +102,14 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
     baseline = { ...baseline, holes: Object.fromEntries(Object.entries(baseline.holes).map(([f, cap]) => [f, Math.min(cap, now[f] ?? 0)])) };
     yield* fs.writeText(path, `${JSON.stringify(baseline, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
   }
-  const problems = programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline);
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });
   }
   const holes = Object.values(holeCounts(allPrograms)).reduce((a, b) => a + b, 0);
   const attached = ALL_CODE_STEPS.length - baseline.waiting.length;
-  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
+  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process, every step's engine allowed for its operation; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
