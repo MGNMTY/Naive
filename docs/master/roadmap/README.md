@@ -27,7 +27,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `core-view-5-business-folder`: Core view 5: the business folder (done)
 - `core-view-6-decisions`: Core view 6: decisions (done)
 - `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (done)
-- `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (done)
+- `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
 - `level-limits-in-code`: Each level's limits are checks on the element (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
 - `record-of-record-or-mirrored`: Every record type declares of record or mirrored (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
 - `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
