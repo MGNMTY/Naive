@@ -96,12 +96,14 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (done)
 
-### 1. Releases, ports and consumers: exit-unmet
+### 1. Releases, ports and consumers: unplanned
 
 - exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
 
+- `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (done)
 - `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (done)
+- `daedalus-page-gap-table`: A design page fails without its gap table (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
 - `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (done)
 - `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (done)
 - `daedalus-consumer-readiness`: Daedalus consumer readiness: a consumer checks it can take the next release (done)
