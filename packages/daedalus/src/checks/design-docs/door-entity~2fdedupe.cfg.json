@@ -1,0 +1,6 @@
+{
+  "subject": "door-entity/dedupe.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

@@ -8,8 +8,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform; it says which parts the Naive platform holds and which the box holds |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/operators/Operators.tla`](../models/operators/Operators.tla) (design.cfg: no error, 3,336 distinct states; five bug configs each break, section 7) |
-| Evidence | [`models/operators/`](../models/operators/Operators.tla) |
+| Verification method | analysis: TLA+ model [`models/operators/Operators.tla`](models/operators/Operators.tla) (design.cfg: no error, 3,336 distinct states; five bug configs each break, section 7) |
+| Evidence | [`models/operators/`](models/operators/Operators.tla) |
 | Encoded as schema | no |
 | Implemented | partly: the role, worker and permission node kinds and the role library exist; the rest is in the line at the end of section 10 |
 | Sources | fold thread 2026-12-15 11:42Z to 12:08Z (Torian's definition of operators); 14:47Z and 14:49Z (yes to all five recommendations; founder-only start; operators added on need or projection; digital workers as early employees; separation of duties through compensating controls); the 12-15 roles and mechanisms draft (folded in here); [B12](../B12-authority-and-threat-model/README.md) section 2; [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) section 2; EE-235, EE-300, EE-308, EE-309 |
@@ -130,7 +130,7 @@ Analogs (O*NET, ESCO, APQC's role mapping, real org charts) check the derivation
 
 ## 7. Model check
 
-[`models/operators/Operators.tla`](../models/operators/Operators.tla): the founder holds CEO from the start. A detector may find a need for a CFO. Code proposes P and the founder appoints; P may delegate part of the holding to worker W. The CFO role configuration has a ceiling of limits, the CFO template has versions on the Naive platform, and one decision is addressed to a role. The door reads only the actor's own holding, so the rules hold only if the structure keeps holdings true.
+[`models/operators/Operators.tla`](models/operators/Operators.tla): the founder holds CEO from the start. A detector may find a need for a CFO. Code proposes P and the founder appoints; P may delegate part of the holding to worker W. The CFO role configuration has a ceiling of limits, the CFO template has versions on the Naive platform, and one decision is addressed to a role. The door reads only the actor's own holding, so the rules hold only if the structure keeps holdings true.
 
 Rules: `Authorized` (every admitted payment was within the role ceiling, the holding and, for a delegate, its live sponsor's holding), `DecidedByHolder`, `PersonDecides`, `HoldingWithinRole`, `DelegationCovered`, `PinnedLoaded`, and no deadlock.
 
@@ -311,7 +311,7 @@ Trigger: the founder, as CEO, approves a payment, and as the only person also re
 
 ### Scenario 6. A lead agent tries to make a role durable (the AgentPromotes bug path)
 
-Trigger: the IT lead adopted a bookkeeping role as temporary and now tries to make it durable. The role kind refuses the agent's promote, because only a person makes a role durable (`DurableNeedsPerson`). The lead proposes the promotion instead, and a person accepts the promote-role decision. Node: role, temporary to durable. Without the refusal (`AgentPromotes.cfg` of [`Role.tla`](../models/plugin-setup/role/Role.tla)), a role becomes durable with no person, in one step after adoption. The role's build contract is [the role contract](kinds/role.json) (D11, EE-348).
+Trigger: the IT lead adopted a bookkeeping role as temporary and now tries to make it durable. The role kind refuses the agent's promote, because only a person makes a role durable (`DurableNeedsPerson`). The lead proposes the promotion instead, and a person accepts the promote-role decision. Node: role, temporary to durable. Without the refusal (`AgentPromotes.cfg` of [`Role.tla`](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role/Role.tla)), a role becomes durable with no person, in one step after adoption. The role's build contract is [the role contract](kinds/role.json) (D11, EE-348).
 
 The design gives `propose` to code (a detector or a lead's draft) and `adopt` to a person. The code opens both to anyone, so an agent's adopt is held for a person.
 

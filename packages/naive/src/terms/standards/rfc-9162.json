@@ -11,11 +11,7 @@
   "uses": "The Merkle log, signed tree heads and inclusion proofs that the hosted platform view and the box history model take as the shape for tamper evidence.",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "D13-hosted-platform",
-      "models/box-history"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. The url answered on 2026-12-17, but nobody has yet read the text and confirmed this record against it."

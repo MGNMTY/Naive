@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-rule-life-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rule-life",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/rule-life",
+      "design.cfg"
+    ],
+    "about": "rule-life/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-rule-life-nocanary",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rule-life",
+      "cfg": "nocanary.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/rule-life",
+      "nocanary.cfg"
+    ],
+    "about": "rule-life/nocanary.cfg leaves the promotion gate out, and RequiredIsCanaried breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks RequiredIsCanaried"
+  },
+  {
+    "id": "model-rule-life-advisoryblocks",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rule-life",
+      "cfg": "advisoryblocks.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/rule-life",
+      "advisoryblocks.cfg"
+    ],
+    "about": "rule-life/advisoryblocks.cfg lets an advisory rule refuse a pull request, and AdvisoryNeverBlocks breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks AdvisoryNeverBlocks"
+  },
+  {
+    "id": "model-rule-life-blindtoprs",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rule-life",
+      "cfg": "blindtoprs.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/rule-life",
+      "blindtoprs.cfg"
+    ],
+    "about": "rule-life/blindtoprs.cfg hides the ids other open pull requests claim, and OneIdPerRule breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneIdPerRule"
+  },
+  {
+    "id": "model-rule-life-unwired",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rule-life",
+      "cfg": "unwired.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/rule-life",
+      "unwired.cfg"
+    ],
+    "about": "rule-life/unwired.cfg lets an entry land without the suite step that runs it, and RequiredIsWired breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks RequiredIsWired"
+  },
+  {
+    "id": "model-rule-life-reuseid",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rule-life",
+      "cfg": "reuseid.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/rule-life",
+      "reuseid.cfg"
+    ],
+    "about": "rule-life/reuseid.cfg hands a retired rule's id on, and OneIdPerRule breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneIdPerRule"
+  }
+]

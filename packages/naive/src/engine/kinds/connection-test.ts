@@ -1,5 +1,5 @@
 // Tests the connection kind (EE-310, EE-300, connection.ts) over every state, event and actor: the rules of
-// docs/master/models/plugin-setup/connection/Connection.tla, that revoked is absorbing, that only a person connects
+// docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection/Connection.tla, that revoked is absorbing, that only a person connects
 // or revokes one, and that the door decodes one write into the one event between the two statuses.
 //
 //   node packages/naive/src/engine/kinds/connection-test.ts

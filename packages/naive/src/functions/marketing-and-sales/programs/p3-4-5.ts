@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e3_4_5, {
+  title: "Establish customer management measures",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "marketing-and-sales/3-4-5-establish-customer-management-measures", "list-what-the-records-can-count", "body")],
   triggers: [{ kind: "request" }],

@@ -1,7 +1,8 @@
 // The standards and sources the master design cited on 2026-12-17 each have a record, and each record names the views
 // that cite it (EE-150, EE-356).
 //
-// A standard is a record in this folder, and its `used_by.views` names the views. A single source (a paper, a book, a
+// A standard is a record in this folder, and the views that cite it are the view shards in views/, one file per view
+// (standards-view-shards). A single source (a paper, a book, a
 // law) is a reference record in packages/naive/src/records/layers/*/references/references.json, and its `informs`
 // names each view as `view:<folder under docs/master>`. The test checks three things:
 //   R1 every id in CITED has a record of its kind;
@@ -53,7 +54,7 @@ export const CITED: readonly Cited[] = [
   s("iec-63278-1", "daedalus/physical-realization-ports"),
   s("cloudevents", "D13-hosted-platform"),
   s("prov-o", "A4-how-people-reach-the-box-channels-and-harnesses", "C5-channels-activities-conversations-identity-and-con", "D13-hosted-platform"),
-  s("rfc-9162", "D13-hosted-platform", "models/box-history"),
+  s("rfc-9162", "D13-hosted-platform", "D13-hosted-platform/models/box-history"),
   s("iso-iec-9075-2", "D13-hosted-platform"),
   s("iso-16290"),
   r("gero-1990-design-prototypes"),
@@ -84,10 +85,20 @@ export const CITED: readonly Cited[] = [
   r("eu-2024-ai-act"),
 ];
 
-interface StandardRecord { readonly id: string; readonly used_by?: { readonly views?: readonly string[] } }
+interface StandardRecord { readonly id: string }
 interface ReferenceRecord { readonly id: string; readonly informs: readonly string[] }
 
 const json = (path: string): unknown => JSON.parse(readFileSync(join(root, path), "utf8"));
+
+/** Standard id to the views that cite it, from the view shards in views/, one file per view (standards-view-shards). */
+const standardViews = new Map<string, string[]>();
+const VIEWS = `${STANDARDS}/views`;
+if (existsSync(join(root, VIEWS))) {
+  for (const f of readdirSync(join(root, VIEWS)).filter((f) => f.endsWith(".json")).sort()) {
+    const shard = json(`${VIEWS}/${f}`) as { view: string; standards: string[] };
+    for (const id of shard.standards) standardViews.set(id, [...(standardViews.get(id) ?? []), shard.view]);
+  }
+}
 
 const standards = new Map<string, StandardRecord>();
 for (const f of readdirSync(join(root, STANDARDS)).filter((f) => f.endsWith(".json"))) {
@@ -103,7 +114,7 @@ for (const layer of readdirSync(join(root, LAYERS))) {
 
 const viewsOf = (c: Cited): readonly string[] | undefined =>
   c.kind === "standard"
-    ? standards.has(c.id) ? standards.get(c.id)?.used_by?.views ?? [] : undefined
+    ? standards.has(c.id) ? standardViews.get(c.id) ?? [] : undefined
     : references.get(c.id)?.informs.filter((i) => i.startsWith("view:")).map((i) => i.slice("view:".length));
 
 const failures: string[] = [];
@@ -113,7 +124,7 @@ for (const c of CITED) {
   for (const v of c.views) if (!named.includes(v)) failures.push(`R2 ${c.id}: its record does not name view ${v}`);
 }
 const allViews = [
-  ...[...standards.values()].flatMap((rec) => (rec.used_by?.views ?? []).map((v) => [rec.id, v] as const)),
+  ...[...standardViews].flatMap(([id, views]) => views.map((v) => [id, v] as const)),
   ...[...references.values()].flatMap((rec) => rec.informs.filter((i) => i.startsWith("view:")).map((i) => [rec.id, i.slice(5)] as const)),
 ];
 for (const [id, v] of allViews) if (!existsSync(join(root, MASTER, v, "README.md"))) failures.push(`R3 ${id}: names view ${v}, which is not a folder of ${MASTER} with a README.md`);

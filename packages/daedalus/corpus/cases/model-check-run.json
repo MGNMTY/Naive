@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-check-run-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "check-run",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/check-run",
+      "design.cfg"
+    ],
+    "about": "check-run/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-check-run-nopin",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "check-run",
+      "cfg": "nopin.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/check-run",
+      "nopin.cfg"
+    ],
+    "about": "check-run/nopin.cfg leaves the commit pin out, and VerdictPinned breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks VerdictPinned"
+  },
+  {
+    "id": "model-check-run-nodurable",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "check-run",
+      "cfg": "nodurable.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/check-run",
+      "nodurable.cfg"
+    ],
+    "about": "check-run/nodurable.cfg leaves the durable handle out, and HandleDurable breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks HandleDurable"
+  },
+  {
+    "id": "model-check-run-nodedup",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "check-run",
+      "cfg": "nodedup.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/check-run",
+      "nodedup.cfg"
+    ],
+    "about": "check-run/nodedup.cfg leaves the run key out, and OneRunPerKey breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneRunPerKey"
+  },
+  {
+    "id": "model-check-run-agentfix",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "check-run",
+      "cfg": "agentfix.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/check-run",
+      "agentfix.cfg"
+    ],
+    "about": "check-run/agentfix.cfg lets an agent's act write, and OnlyPersonWrites breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonWrites"
+  }
+]

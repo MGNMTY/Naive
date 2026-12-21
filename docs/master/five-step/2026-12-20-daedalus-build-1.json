@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-20-daedalus-build-1",
+  "date": "2026-12-20",
+  "about": "Five-step pass for Daedalus Build #1 (walking skeleton, shared Effect core extraction, canonical daedalusVersion pin reader, ports home, and WSV-5 real temporary git repository smoke case; EE-477, EE-478, EE-479). Question: every new file directly establishes the Build #1 walking skeleton, its neutral shared Effect core boundary, or its WSV-5 real temporary git repo smoke case. Delete: zero new waiver lists and zero new imports from packages/daedalus into packages/naive. Simplify: extract the low-level Effect primitives once into packages/effect-core, keep driving and driven port wiring minimal in packages/daedalus/src/ports, and verify both in-memory adapters and real git worktree mechanics in one WSV-5 integration suite.",
+  "lines": [
+    {
+      "paths": "packages/effect-core/**",
+      "verdict": "add",
+      "why": "Neutral shared workspace package (EE-479) holding the low-level Effect primitives (Errors, Fs, Process, Tracer, and run helper) that both packages/daedalus and packages/naive depend on, with zero imports from packages/naive or packages/daedalus."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/**",
+      "verdict": "keep",
+      "why": "Re-exports the extracted primitives from packages/effect-core so packages/naive and packages/daedalus share identical Context.Tag instances during migration (EE-479)."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "Implements the Build #1 walking skeleton under packages/daedalus/src/ports (capability table, pure renderers, Kit service, minimal CLI, driven port tags with in-memory and real git adapters, and the WSV-5 real temporary git repository smoke test), adds daedalus-ports-home to stack-rules.ts, stack-layers.json and layers.json, adds optional daedalusVersion pin support to check-config-manifest.ts and release.ts (EE-478), and skips whole-system-verification in check-view-sections.ts."
+    },
+    {
+      "paths": "daedalus.manifest.json",
+      "verdict": "keep",
+      "why": "Registers packages/effect-core in packages so check-config-manifest.ts validates the new workspace package (EE-471, EE-479)."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Registers any new non-record JSON manifest or module metadata files introduced by packages/effect-core so the data model check covers them."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Registers any new plain check or test files in the EE-095 bypass guard."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Registers the packages/effect-core unit tests, Build #1 walking skeleton tests, and WSV-5 real temporary git repository smoke test in the suite."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "Exposes packages/effect-core or the daedalus CLI bin entry if needed by the walking skeleton."
+    },
+    {
+      "paths": ".github/workflows/test.yml",
+      "verdict": "keep",
+      "why": "Updates CI fast docs or test shard wiring if needed for the Build #1 walking skeleton checks."
+    }
+  ]
+}

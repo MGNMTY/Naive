@@ -8,14 +8,14 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived 2026-12-15 |
-| Verification method | analysis: the review C checker over the derivation table of this view, with a rule test that breaks each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in [`models/`](../models/record-types/Acts.tla). TLC finds no error on each design config, and each anyone config breaks AgentNeverMoves (Build contracts) |
+| Verification method | analysis: the review C checker over the derivation table of this view, with a rule test breaking each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in [`models/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). TLC finds no error on each design config; each anyone config breaks AgentNeverMoves (Build contracts) |
 | Evidence | the review C checker over the derivation table of this view, exit 0 with no failure (section 12); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master); [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 1.0 Develop Vision and Strategy, Definitions and Key Measures (K012574); pcf.json on main; views B1, B4, B5, B7, B8, B9, B11, C1, C3, C6, the light-folded C2.1 |
 | Fold pass | re-derived 2026-12-15; group C review fixes verified by Torian 14:51Z |
 
-This view replaces the light-folded C2.1. Every authored item is marked (drafted, person confirms). APQC text is kept word for word as a reference note, apart from our definitions. PCF 8.0 has four process groups in 1.0 (1.1 to 1.4) and 24 processes; the brief named three groups, so 1.4 is included. The tables were generated from the review C derivation table, which this repository does not keep, so this file is the table.
+This view replaces the light-folded C2.1. Every authored item is marked (drafted, person confirms). APQC text is kept word for word as a reference note, apart from our definitions. PCF 8.0 has four process groups in 1.0 (1.1 to 1.4) and 24 processes; the brief named three groups; 1.4 is included. The tables were generated from the review C derivation table, not kept in this repository; this file is the table.
 
 ## 1. The tree
 
@@ -59,11 +59,11 @@ flowchart TB
 
 ### 1.0 Develop Vision and Strategy (APQC 10002)
 
-Definition: Strategy decides what the business is for, where it means to go and which bets it funds to get there. It owns the concept, the strategy, the initiatives and the business model, and hands them to every other function as controls. (drafted, person confirms)
+Definition: Strategy decides what the business is for, where it means to go and which bets it funds to get there. It owns the concept, the strategy, the initiatives and the business model; hands them to every other function as controls. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
-| 1.1 Define the business concept and long-term vision | the concept: what the world, the customer and the business itself look like, the stakeholder profiles, and the vision |
+| 1.1 Define the business concept and long-term vision | the concept: what the world, the customer and the business itself look like, the stakeholder profiles; the vision |
 | 1.2 Develop business strategy | the strategy: mission, values, options, long-term strategy, objectives and the customer experience strategy |
 | 1.3 Develop and measure strategic initiatives | the initiatives that carry the strategy out, with their value, selection and measures |
 | 1.4 Develop and maintain business models | the business model that says how value is created, delivered and captured |
@@ -77,16 +77,16 @@ Definition: Builds the picture the strategy stands on: the outside world, the cu
 | Child | What it adds |
 |---|---|
 | 1.1.1 Assess the external environment | the outside: competitors, industry, market size and trends |
-| 1.1.2 Survey market and determine customer needs and wants | the customer: researched problem, needs and wants, and what the research concluded |
+| 1.1.2 Survey market and determine customer needs and wants | the customer: researched problem, needs and wants; what the research concluded |
 | 1.1.3 Assess the internal environment | the inside: constraints, strengths and weaknesses, financial health |
-| 1.1.4 Establish strategic vision | the vision, and the stakeholder profiles that say who must align with it |
-| 1.1.5 Conduct organization restructuring opportunities | a decision on restructuring (merge, sell part, partner), with requests to the functions that carry a deal out |
+| 1.1.4 Establish strategic vision | the vision; the stakeholder profiles saying who must align with it |
+| 1.1.5 Conduct organization restructuring opportunities | a decision on restructuring (merge, sell part, partner), with requests to the functions carrying a deal out |
 
 APQC note (verbatim): "Creating a conceptual framework of the organization's business activity and strategic vision with long-term applicability. Scout the organization's internal capabilities, as well as the customer's needs and desires, to identify a fit that can be used to advance a conceptual structure of the organization's business activity. Conduct analysis in light of relevant externalities and large-scale shifts in the market landscape."
 
 ### 1.2 Develop business strategy (APQC 10015)
 
-Definition: Turns the concept into choices: why the business exists, what it values, which options it takes, its long-term strategy and objectives, and how customers should experience it. Owns the business strategy master record. (drafted, person confirms)
+Definition: Turns the concept into choices: why the business exists, what it values, which options it takes, its long-term strategy and objectives; how customers should experience it. Owns the business strategy master record. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -98,7 +98,7 @@ Definition: Turns the concept into choices: why the business exists, what it val
 | 1.2.6 Develop and set organizational objectives | the organizational objectives (goals) with baselines |
 | 1.2.7 Formulate business unit strategies | one strategy view per business unit, compiled from objectives and products |
 | 1.2.8 Develop customer experience strategy | the customer experience strategy, read against the customer stakeholder profile |
-| 1.2.9 Communicate strategies internally and externally | a compiled strategy brief per audience, with requests to the functions that communicate it |
+| 1.2.9 Communicate strategies internally and externally | a compiled strategy brief per audience, with requests to the functions communicating it |
 
 APQC note (verbatim): "Developing an organization's mission statement, strategy, and business design. Create a concise statement that clearly articulates the mission of the organization, outlining practicable targets to Establish a strategic vision [10020]. Delineate strategic options by matching these alternatives with the organization's internal capabilities. Create an organizational design, and identify goals by developing strategies at the functional and process levels."
 
@@ -120,7 +120,7 @@ APQC note (verbatim): "Managing strategic initiatives, from development through 
 
 ### 1.4 Develop and maintain business models (APQC 20944)
 
-Definition: Says how the business creates, delivers and captures value, keeps that model current, and governs who may change it. Owns the business models master record. (drafted, person confirms)
+Definition: Says how the business creates, delivers and captures value, keeps that model current; governs who may change it. Owns the business models master record. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -167,7 +167,7 @@ APQC note (verbatim): "Assessing all forces, entities, and systems that are exte
 
 ### 1.1.2 Survey market and determine customer needs and wants (APQC 10018)
 
-Definition: Finds out what customers need and want, by research planned in advance, and states the problem and what the research concluded. (drafted, person confirms)
+Definition: Finds out what customers need and want, by research planned in advance; states the problem and what the research concluded. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -178,7 +178,7 @@ Definition: Finds out what customers need and want, by research planned in advan
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake names a problem, or a pre-registered experiment is due |
-| End state | the problem accepted by the founder, and a research synthesis citing every interview it used |
+| End state | the problem accepted by the founder; a research synthesis citing every interview it used |
 | Primary output | validation-problem |
 | Outputs | validation-problem (Stored); validation-plan (Stored); pre-registration (Stored); validation-interview (Stored); validation-feedback (Stored); validation-pricing (Stored); validation-solution (Stored); research-synthesis (Stored); product-market-fit (Computed) |
 | Inputs | stakeholder-profile (own); product (boundary) |
@@ -191,7 +191,7 @@ APQC note (verbatim): "Examining the market to identify customer required soluti
 
 ### 1.1.3 Assess the internal environment (APQC 10019)
 
-Definition: Describes the business as it is: how it is organized, how it runs, what its systems are, how healthy its money is, what it is good at, and what it must not do. (drafted, person confirms)
+Definition: Describes the business as it is: how it is organized, how it runs, what its systems are, how healthy its money is, what it is good at; what it must not do. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -204,7 +204,7 @@ Definition: Describes the business as it is: how it is organized, how it runs, w
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
-| Trigger | after intake, and when Finance or IT changes a record this process reads |
+| Trigger | after intake; when Finance or IT changes a record this process reads |
 | End state | constraints and the strengths and weaknesses accepted |
 | Primary output | constraints |
 | Outputs | constraints (Stored); swot (Stored) |
@@ -218,18 +218,18 @@ APQC note (verbatim): "Undertaking a review of the organization's in-house skill
 
 ### 1.1.4 Establish strategic vision (APQC 10020)
 
-Definition: States where the business means to be, and who must share that picture: it writes the vision and the stakeholder profile for each role. (drafted, person confirms)
+Definition: States where the business means to be; who must share that picture: it writes the vision and the stakeholder profile for each role. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
 | 1.1.4.1 Define the strategic vision | the vision |
-| 1.1.4.2 Align stakeholders around strategic vision | the stakeholder profile per role (customer, investor, lender, employee, cofounder), and the compiled alignment map (C3) |
+| 1.1.4.2 Align stakeholders around strategic vision | the stakeholder profile per role (customer, investor, lender, employee, cofounder); the compiled alignment map (C3) |
 | 1.1.4.3 Communicate strategic vision to stakeholders | requests to Marketing and Sales and External Relationships to communicate the vision |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake, or a change to the venture-goal |
-| End state | vision accepted, and a profile accepted for every role the founder named |
+| End state | vision accepted; a profile accepted for every role the founder named |
 | Primary output | vision |
 | Outputs | vision (Stored); stakeholder-profile (Stored); alignment-map (Compiled); request: communicate vision (Request) |
 | Inputs | venture-goal (venture); validation-problem (own); constraints (own); goal (function); people (venture); stakeholder-list (computed) |
@@ -266,7 +266,7 @@ APQC note (verbatim): "Examining the scope and contingencies for restructuring b
 
 ### 1.2.1 Develop overall mission statement (APQC 10037)
 
-Definition: States in a few sentences what the business does, for whom and why, and what it holds to and will not do. (drafted, person confirms)
+Definition: States in a few sentences what the business does, for whom and why; what it holds to and will not do. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -291,12 +291,12 @@ APQC note (verbatim): "Establishing an overarching, compact statement that conci
 
 ### 1.2.2 Define and evaluate strategic options to achieve the mission (APQC 10038)
 
-Definition: Lists the ways the business could reach its mission, weighs each, and says why customers will choose it. (drafted, person confirms)
+Definition: Lists the ways the business could reach its mission, weighs each; says why customers will choose it. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
 | 1.2.2.1 Define strategic options | options |
-| 1.2.2.2 Assess and analyze impact of each option | impact of each option, and the bets behind them |
+| 1.2.2.2 Assess and analyze impact of each option | impact of each option; the bets behind them |
 | 1.2.2.3 Evaluate B2B options | B2B options |
 | 1.2.2.4 Evaluate B2C options | B2C options |
 | 1.2.2.5 Evaluate partner/alliance options | partner and alliance options |
@@ -310,7 +310,7 @@ Definition: Lists the ways the business could reach its mission, weighs each, an
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the mission is accepted, or a bet review falls due |
-| End state | options weighed, the value proposition accepted, and opportunities and threats written |
+| End state | options weighed, the value proposition accepted; opportunities and threats written |
 | Primary output | value-proposition |
 | Outputs | value-proposition (Stored); swot (Stored); bet (Stored) |
 | Inputs | mission (own); validation-problem (own); stakeholder-profile (own); constraints (own); goal (function); market-analysis (own); industry-anatomy (own); competitor (own); money-summary (boundary); product (boundary); research-synthesis (own); validation-pricing (own); validation-solution (own) |
@@ -351,7 +351,7 @@ APQC note (verbatim): "Developing a strategy for the achievement of business goa
 
 ### 1.2.4 Coordinate and align cross-functional and process strategies (APQC 10040)
 
-Definition: Checks that every function's goals and initiatives serve Strategy's objectives, and asks the owner of each that does not to change it. (drafted, person confirms)
+Definition: Checks that every function's goals and initiatives serve Strategy's objectives; asks the owner of each that does not to change it. (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -385,7 +385,7 @@ Definition: Decides how the organization is structured (units, roles, how they r
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the long-term strategy changes, or the team plan no longer covers the goals |
-| End state | a decision on the design, and a request to Human Capital |
+| End state | a decision on the design; a request to Human Capital |
 | Primary output | decision: organizational design |
 | Outputs | decision: organizational design (Decision); request: team plan (Request) |
 | Inputs | team-plan (boundary); validation-team (computed); goal (function); long-term-strategy (own) |
@@ -398,7 +398,7 @@ APQC note (verbatim): "Formulating a design for the organization's resources tha
 
 ### 1.2.6 Develop and set organizational objectives (APQC 10042)
 
-Definition: Sets the organization's objectives, each with a baseline, and watches performance against them. (drafted, person confirms)
+Definition: Sets the organization's objectives, each with a baseline; watches performance against them. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -446,14 +446,14 @@ APQC note (verbatim): "Charting a strategic course for business units in order t
 
 ### 1.2.8 Develop customer experience strategy (APQC 19959)
 
-Definition: Says how customers should experience the business from first contact to support, read against the customer stakeholder profile, and lays out a roadmap. (drafted, person confirms)
+Definition: Says how customers should experience the business from first contact to support, read against the customer stakeholder profile; lays out a roadmap. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
 | 1.2.8.1 Assess customer experience | assessment of today's experience (reads bugs and brand) |
 | 1.2.8.2 Design customer experience | the designed experience |
 | 1.2.8.3 Design customer experience support structure | the support structure |
-| 1.2.8.4 Develop customer experience roadmap to develop and implement defined capabilities | the roadmap, which 1.3.1 turns into initiatives |
+| 1.2.8.4 Develop customer experience roadmap to develop and implement defined capabilities | the roadmap 1.3.1 turns into initiatives |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -471,7 +471,7 @@ APQC note (verbatim): "Defining a roadmap to meet customer expectations while co
 
 ### 1.2.9 Communicate strategies internally and externally (APQC 18916)
 
-Definition: Shapes the strategy for each audience (team, customers, suppliers, investors) and asks the functions that speak to them to send it. (drafted, person confirms)
+Definition: Shapes the strategy for each audience (team, customers, suppliers, investors) and asks the functions speaking to them to send it. (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -559,7 +559,7 @@ APQC note (verbatim): "Selecting relevant projects of strategic significance tha
 
 ### 1.3.4 Establish high-level measures (APQC 10060)
 
-Definition: Gives each selected initiative measures of value, with baselines, so its effect can be checked. (drafted, person confirms)
+Definition: Gives each selected initiative measures of value, with baselines; its effect can be checked. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -583,7 +583,7 @@ APQC note (verbatim): "Devising measures to examine strategic projects. Formulat
 
 ### 1.3.5 Execute strategic initiatives (APQC 19507)
 
-Definition: Starts each selected initiative by asking the function that performs it to take it on; the work itself belongs to that function. (drafted, person confirms)
+Definition: Starts each selected initiative by asking the function performing it to take it on; the work belongs to that function. (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -762,7 +762,7 @@ The checker test confirms the 04:43Z point: if 1.2.8 also wrote the stakeholder 
 
 ## 6. Requests (B8), replacing every handoff
 
-Inbound: a process imports a record that does not exist yet.
+Inbound: a process imports a record not yet existing.
 
 | Id | Record type | Importer | Owner asked | Note |
 |---|---|---|---|---|
@@ -822,7 +822,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Workflow | Maps to | Status |
 |---|---|---|
-| intake (strategy) | level 1 trigger that opens first runs of 1.1.2, 1.1.3, 1.1.4 and 1.2.1 (see P1) | mapped (drafted, person confirms) |
+| intake (strategy) | level 1 trigger opening first runs of 1.1.2, 1.1.3, 1.1.4 and 1.2.1 (see P1) | mapped (drafted, person confirms) |
 | competitor-review | a scheduled run of 1.1.1 | mapped (drafted, person confirms) |
 | run-experiment | a run of activity 1.1.2.1 | mapped (drafted, person confirms) |
 | bet-review | a run of activity 1.2.2.2 (see P2) | mapped (drafted, person confirms) |
@@ -842,7 +842,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Id | Question | Options | Recommended | Why |
 |---|---|---|---|---|
-| P1 | Where intake's writes sit (constraints, problem, profile, pre-registration, venture-goal) | (1) intake is a trigger that runs the owning processes, which declare the writes (owners stay at level 2) / (2) intake is a level 1 writer (every type it writes moves to owner 1.0) | (1) | keeps owners at level 2 and keeps the first producer unblocked, as the prereq-lock model requires |
+| P1 | Where intake's writes sit (constraints, problem, profile, pre-registration, venture-goal) | (1) intake is a trigger running the owning processes, which declare the writes (owners stay at level 2) / (2) intake is a level 1 writer (every type it writes moves to owner 1.0) | (1) | keeps owners at level 2 and keeps the first producer unblocked, as the prereq-lock model requires |
 | P2 | Who writes bets | (1) 1.2.2.2 only (bet-review is its run): owner 1.2 / (2) 1.2.2.2 and 1.3.6: owner 1.0 / (3) merge bet into strategic-initiative | (1) | a bet is the claim behind an option; 1.3.6 reads it and decides, it does not write it |
 | P3 | Who owns exit (today a Finance input with no producer) | (1) 1.2.3.3 writes it: owner 1.2 / (2) Finance writes it: stays a boundary input with a request to Finance | (1) | APQC 1.2.3.3 is named for exactly this; Finance records the money effects of an exit, not the strategy |
 | P4 | Who writes the venture-goal after intake | (1) intake only (owner venture); 1.1.4.1 writes vision and reads venture-goal / (2) intake and 1.1.4.1 (owner venture either way) | (1) | same owner, fewer writers; the vision is 1.1.4's result |
@@ -853,7 +853,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 The checker over the derivation table: pass, no failures. Notes: R6 1.2.1.N1: amendment, membership test passed 2026-12-15 07:43Z after widening 1.2.1 to core ideology (Torian, card).
 
-The first run failed 11 times: money-summary, read by 11 processes, had no computing element in the table. It is Finance's Computed record, so the table now names Finance as its computer. R4 (no owner below level 2) holds by construction of the lift; a declared owner below level 2 fails R2.
+The first run failed 11 times: money-summary, read by 11 processes, had no computing element in the table. It is Finance's Computed record; the table now names Finance as its computer. R4 (no owner below level 2) holds by construction of the lift; a declared owner below level 2 fails R2.
 
 Rule tests:
 
@@ -873,7 +873,7 @@ caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment wi
 |---|---|---|---|---|---|
 | 1.1.1 | a new venture after intake, or the scheduled competitor review (today's competitor-review workflow is a run of this process) | market-analysis | competitor, industry-anatomy, market-analysis | validation-problem, stakeholder-profile, product, competitor-signals | 1.1 |
 | 1.1.2 | intake names a problem, or a pre-registered experiment is due | validation-problem | validation-problem, validation-plan, pre-registration, validation-interview, validation-feedback, validation-pricing, validation-solution, research-synthesis, product-market-fit | stakeholder-profile, product | 1.1 |
-| 1.1.3 | after intake, and when Finance or IT changes a record this process reads | constraints | constraints, swot | goal, budget, money-summary, connection, team-plan, product | 1.1 |
+| 1.1.3 | after intake; when Finance or IT changes a record this process reads | constraints | constraints, swot | goal, budget, money-summary, connection, team-plan, product | 1.1 |
 | 1.1.4 | intake, or a change to the venture-goal | vision | vision, stakeholder-profile, alignment-map, request: communicate vision | venture-goal, validation-problem, constraints, goal, people, stakeholder-list | 1.1 |
 | 1.1.5 | an offer arrives, or the review set by a goal falls due | decision: restructuring | decision: restructuring, request: carry out deal | goal, constraints, ownership, exit, money-summary, competitor | B6 or B8 node |
 | 1.2.1 | the vision is accepted, or the founder opens the business strategy document | mission | mission, values, request: communicate mission | venture-goal, vision, validation-problem, stakeholder-profile, constraints, product | 1.2 |
@@ -917,14 +917,14 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 6 | answered | [B15](../B15-programs/README.md) 8.4 (one run per process and subject) |
 | 7 | answered | [section 12](#12-checker-results): checker and rule tests; a person confirms each drafted item |
 | 8 | answered | [B15](../B15-programs/README.md) 8.4 rule 7 (run budget) |
-| 9 | not applicable | inside Strategy: the strategy brief (1.2.9) leaves only through a request to the function that sends it |
+| 9 | not applicable | inside Strategy: the strategy brief (1.2.9) leaves only through a request to the function sending it |
 | 10 | answered | [section 4](#4-owners-placed-by-t5-and-t8): T8 gives one owner per record type |
 | 11 | open | not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
 | 12 | answered | [section 11](#11-person-choices-cards-later): person choices; only a person settles a drafted item |
 
 ## Build contracts
 
-Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
+Each kind below is generated from its record schema's transitions block; its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element writing the record; the owner is that element or its level 2 parent, never below level 2 (T8).
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
@@ -940,13 +940,13 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
-| [Document](../models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
-| [Goal](../models/goal/Goal.tla) | Goal-design.cfg holds | Goal-anyone.cfg breaks AgentNeverMoves |
-| [Program](../models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [Goal](models/goal/Goal.tla) | Goal-design.cfg holds | Goal-anyone.cfg breaks AgentNeverMoves |
+| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
@@ -969,11 +969,11 @@ sequenceDiagram
   D-->>P: corporate-transaction active
 ```
 
-1. 1.1.5 runs as a workflow run. Its model step answers the corporate transaction generator's questions, and code validates the answer against the corporate-transaction schema. Node `corporate-transaction`: absent to proposed (`create`, code).
+1. 1.1.5 runs as a workflow run. Its model step answers the corporate transaction generator's questions; code validates the answer against the corporate-transaction schema. Node `corporate-transaction`: absent to proposed (`create`, code).
 2. A person reads it and acts in the web app. Node `corporate-transaction`: proposed to active (`activate`, person).
-3. Failure, the bug path of Program-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then proposed with `by = agent`. Under the design (Program-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg and Goal-anyone.cfg for the other kinds of this view, and their design configs hold (Document-design.cfg and Goal-design.cfg).
-4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
+3. Failure, the bug path of Program-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then proposed with `by = agent`. Under the design (Program-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg and Goal-anyone.cfg for the other kinds of this view; their design configs hold (Document-design.cfg and Goal-design.cfg).
+4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`; the writer reads again.
 5. End: the node is active.
 
 ## Folded out of this view
-- The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except for the owner named (1.1) and the mission route (a section of business-strategy.json).
+- The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except the owner named (1.1) and the mission route (a section of business-strategy.json).

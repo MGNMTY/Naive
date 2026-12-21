@@ -1,0 +1,6 @@
+{
+  "subject": "box-lifecycle/noexport.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "54358ccd16adc588",
+  "owner": "F-master",
+  "text": "2. **`rule-registry-state`.** `ruleState` extending `checkState`, and the reader that turns a suite step and a required status check into the five facts, which the `daedalus:check` kind has never had. Frozen test: the state table, one case per state and per missing fact. Not built."
+}

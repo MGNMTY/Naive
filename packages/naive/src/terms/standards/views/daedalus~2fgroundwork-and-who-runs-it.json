@@ -1,0 +1,9 @@
+{
+  "view": "daedalus/groundwork-and-who-runs-it",
+  "standards": [
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}

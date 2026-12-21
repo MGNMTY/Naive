@@ -153,7 +153,7 @@ export const build = Effect.fnUntraced(function* (channel: string, dir: string, 
   }
   for (const l of leaks(outputs.map((o) => o.file), { venture: dir })) errors.push(`${relative(out, l.file)} matches ${l.pattern}: "${l.text}"`);
   if (errors.length) return { ok: false, channel, stage: "verify", errors } satisfies BuildResult;
-  // The copy gate again (docs/master/models/copy/Copy.tla): a section planned, or the one-shot choice taken
+  // The copy gate again (docs/master/B9-documents-and-snapshots/models/copy/Copy.tla): a section planned, or the one-shot choice taken
   // back, while the builders ran would otherwise leave a record that says what stage 0 saw and no longer holds.
   const after = yield* copyGate(dir);
   if (!after.ok || after.mode !== copy.mode || after.unapproved.join() !== copy.unapproved.join()) {

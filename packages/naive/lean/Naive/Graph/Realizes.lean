@@ -13,7 +13,7 @@
     That is why the row reads absent as well as gone, and `deleted_view_orphaned` is the case it exists for.
 
   The row reads no standing, so a round of propagation never changes what it raises: it meets the hypotheses of
-  `Naive/Graph/Propagate.lean` with nothing to prove. `docs/master/models/realizes/Realizes.tla` checks the same
+  `Naive/Graph/Propagate.lean` with nothing to prove. `docs/master/daedalus/models/realizes/Realizes.tla` checks the same
   row over a view's life in TLC: the design holds, a row that reads only gone breaks in one step (goneonly.cfg),
   and an edge that re-pins itself breaks in two (autolink.cfg), which is why the row is declared only.
 

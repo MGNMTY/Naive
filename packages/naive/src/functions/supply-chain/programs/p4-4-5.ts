@@ -5,6 +5,7 @@ import { e4_4_5 } from "../pcf/p4-4-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e4_4_5, {
+  title: "Deliver last mile delivery services",
   activities: {
     "4.4.5.1": activity({
       title: "Confirm specific last mile delivery service requirements for individual customer",

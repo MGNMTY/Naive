@@ -4,214 +4,294 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Binding |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Binding |
 | Layer (MOF) | binding |
-| Platform (MDA, relative) | specific to the Effect platform, with the build method's reads of a repository through the GitHub connector |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla) and [`models/health-run/HealthRun.tla`](../models/health-run/HealthRun.tla) and [`models/inherit/Inherit.tla`](../models/inherit/Inherit.tla). Each design config holds and each bug config breaks, as the Runtime views say |
-| Evidence | the four model folders' READMEs |
-| Encoded as schema | no |
-| Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check, and the build kit's testing phase: the canary corpus and the health run (EE-359) |
-| Sources | Fold thread, 2026-12-16 23:02Z to 2026-12-17 01:30Z; Torian's decisions on cards 00:17Z to 01:25Z; drafts in the project folder naive-design/architecture-graph, naive-design/extension-sdk and naive-design/complete-spec |
+| Platform (MDA, relative) | specific to the Effect platform, with repository reads through the GitHub connection port |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Verification method | analysis: 14 TLC-checked TLA+ models under `docs/master/daedalus/models/` (`arch-graph`, `spec-life`, `extension`, `realizes`, `health-run`, `inherit`, `check-run`, `rule-life`, `consumer`, `readiness`, `port-contract`, `method-run`, `process-authority`, `driven-port`) and Lean 4 proofs (`Naive/ArchGraph.lean`, `Naive/Graph/Realizes.lean`) |
+| Evidence | the 14 model folders' READMEs under [`docs/master/daedalus/models/`](../daedalus/models/) and the passing Lean 4 proofs |
+| Encoded as schema | partly (`Extension.make`, `module.json`, `extension-install` kind, `realizes` edge rule) |
+| Implemented | partly: the extension SDK definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and `packages/daedalus` with its extension, architecture graph, four derived kinds, `module.json`, tree walk, `plan`, `placement`, canary corpus and health run (EE-359); driving ports, rule registry, capability pull/prove and GitHub connection port are not built |
+| Sources | Fold thread, 2026-12-16 23:02Z to 2026-12-17 01:30Z; Torian's decisions on cards 00:17Z to 01:25Z; drafts in `naive-design/architecture-graph`, `naive-design/extension-sdk` and `naive-design/complete-spec` |
 | Fold pass | new 2026-12-17, decided by Torian on cards (00:17Z to 01:25Z), verified by Torian 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR) |
 | Serves | FD1 (the codebase itself is a stateful graph), FD2 (every read and run is an Effect program), FD7 (the repository is reached through the GitHub connector) |
 | Binds | [A5](../A5-sdks-and-variation-points/README.md) section 6, [C2.8](../C2-8-it-apqc-8-0/README.md) section 10 |
 
-## What it is
+## 2. Stakeholders and concerns
 
-Daedalus now has its own part of the master design, [docs/master/daedalus](../daedalus/README.md) (EE-392, EE-371). This view moves there in roadmap item `daedalus-part`.
+Daedalus now has its own partition of the master design, [docs/master/daedalus](../daedalus/README.md) (EE-392, EE-371). This view moves there in roadmap item `daedalus-part`. Until then, it is the Effect binding for two designs: the extension SDK ([A5](../A5-sdks-and-variation-points/README.md) section 6) and the build-method extension ([C2.8](../C2-8-it-apqc-8-0/README.md) section 10).
 
-The build method ships as one package, the build kit, code name Daedalus (EE-359): one package named daedalus in the product zone, the extension businesses enable and the package every one of our repositories pins.
+| Stakeholder | Primary concern |
+|---|---|
+| Founder (Torian) | Derive checks, releases, upgrades and readiness from git; only a person verifies views, enables extensions or accepts proven capabilities. |
+| Outside builders and agents | Deterministic Effect entry points (CLI, MCP, HTTP) over one capability table against the pinned kit release. |
+| Daedalus maintainers | New rules never turn Naive main red without a pinned upgrade PR; canary corpus and health run prove checks still fire. |
+| Businesses running Naive | Enabling Daedalus uses the same person-gated `extension-install` lifecycle and read-only disable behavior as all extensions. |
 
-The Effect binding of two designs:
-- the extension SDK (A5 section 6);
-- the build-method extension (C2.8 section 10): the architecture graph, the complete-spec standard and how each part is made good.
+## 3. Context
 
-The extension SDK's three rows are built (EE-353): the extension definition, the install lifecycle and the door's enabled gate. The `realizes` edge is built (EE-354). The daedalus package builds the architecture graph's rows: the graph, the four derived kinds, `module.json`, the tree walk and the placement check. Its testing phase is built: the canary corpus and the health run. The rest is not built.
+The build method ships as one package in the product zone, `packages/daedalus`, which is both the extension businesses enable and the build kit every repository pins in [`company/daedalus.json`](../../../company/daedalus.json) (EE-359).
 
-## The binding
+- **Upstream designs bound:** [A5](../A5-sdks-and-variation-points/README.md) section 6 (the extension SDK, rules E1 to E4) and [C2.8](../C2-8-it-apqc-8-0/README.md) section 10 (the architecture graph, complete-spec standard and testing phase).
+- **External systems crossed:** the local git worktree via `VentureFs`, GitHub repositories and issues via the GitHub connection port (not built; currently reached through `gh` CLI in workflows), and GitHub Actions for CI, canary runs, release tagging and nightly health runs.
+- **Boundaries:** Pure state derivation (`module`, `check`, `view`, `standard`, `realizes`) does no I/O (Lean 4 mirrors); all git, fs, process and GitHub I/O lives in `Effect.fn` entry points.
 
-| Part | Effect | Where it will live |
+```mermaid
+flowchart LR
+  Repo["Git + VentureFs / GitHubPort"] --> Pure["Pure derivation (kinds, graph, propagate, Lean 4)"]
+  Pure --> Checks["Checks, preflight, canary health"]
+  Checks --> Ports["Driving ports: CLI, MCP, HTTP (WorkflowEngine)"]
+```
+
+## 4. Black box
+
+| Aspect | Specification |
+|---|---|
+| Purpose | Bind the extension SDK and the build-method extension to Effect so that a repository's architecture graph, placement checks, spec lifecycle, kit testing, release inheritance, driving ports, rule registry and capability readiness run deterministically with typed errors and formal invariants. |
+| Function | Register and gate extensions; walk a repository tree to derive `module`, `check`, `view` and `standard` states; enforce placement and complete-spec gates; run the canary corpus and nightly health run; inherit released kit rules through pinned upgrades and shrink-only baselines; serve check runs through CLI, MCP and HTTP driving ports (not built); manage rule-registry promotions and capability pull/prove lifecycles (not built). |
+| Authority | Only a person verifies views, enables or disables extensions, signs capability acceptance records, approves rule promotions and reviews upgrade baseline lines. Agents scaffold, run checks and open pull requests. Code derives every node state and enforces every gate without discretion. |
+| Behavior | Every stateful workflow is a finite state machine: `extension-install` moves through person-gated install/enable/disable; `module` derives `absent`, `declared`, `orphan`, `misplaced`, `built`, `stale`, `orphaned`; `check-run` pins a commit, deduplicates by key and stores a durable verdict; `rule` moves `draft`, `candidate`, `active`, `retired`; `capability` moves `built`, `released`, `proven` only from real non-corpus pinned runs plus person acceptance. |
+| Structure | One `Extension.make` manifest per extension; one `module.json` per module folder; one `realizes` edge from module to view; one capability table serving all driving ports; one `company/daedalus.json` pin per consumer repo; shrink-only JSON baselines per check; corpus case definitions in `packages/daedalus/corpus/checks.json`. |
+| Derivation | Every architecture graph state is derived fresh from git and the filesystem tree walk, never from a hand-kept list. `realizes` staleness and orphaning derive from comparing the module pin against main's view version. Capability readiness derives from consumer run logs, kit release pins and person acceptance records. |
+| Effects | Filesystem and git reads through `VentureFs`; check subprocess runs with exit code and stdout/stderr capture; GitHub issue open/comment/close on `daedalus-health` failures; durable check-run handle storage (not built); zero direct mutation of main outside merged pull requests. |
+| Observation | Structured check verdicts (`ok`, `silent`, `false-alarm`, `wrong-finding`, `cannot-run`), JSON outputs on every check CLI, deduplicated `daedalus-health` GitHub issues, and durable run handles bound to the exact commit SHA inspected. |
+
+## 5. White box
+
+| Aspect | Effect and codebase binding |
+|---|---|
+| Purpose | Realized by `packages/daedalus/src/extension.ts` and `packages/naive/src/platform/extensions/extension.ts` over `tools/repos/effect/packages/effect/src/Effect.ts` and `tools/repos/effect/packages/effect/src/Schema.ts`. |
+| Function | Pure derivation in `packages/daedalus/src/kinds.ts`, `packages/daedalus/src/graph.ts`, `packages/daedalus/src/plan.ts` and `packages/daedalus/src/placement.ts`; testing and release pinning in `packages/daedalus/src/testing/runner.ts`, `packages/daedalus/src/testing/health.ts` and `packages/daedalus/src/testing/kit.ts`; long-running workflows bind to `tools/repos/effect/packages/effect/src/workflow/Workflow.ts` and `tools/repos/effect/packages/effect/src/workflow/WorkflowEngine.ts` (not built for driving ports). |
+| Authority | Person-only extension lifecycle enforced by `packages/naive/src/engine/kinds/extension-install.ts` and door admission gate `enabled` in `packages/naive/src/platform/graph/admit.ts`; check-run and rule-registry capability gates bind to `tools/repos/effect/packages/effect/src/Context.ts` and `tools/repos/effect/packages/effect/src/Layer.ts` (not built). |
+| Behavior | Pure state transitions in `packages/daedalus/src/kinds.ts` and `packages/naive/src/platform/graph/propagate.ts` (`realizes` row in `EDGE_RULES`), mirrored in `packages/naive/lean/Naive/ArchGraph.lean` and `packages/naive/lean/Naive/Graph/Realizes.lean`; error channels use tagged errors via `tools/repos/effect/packages/effect/src/Data.ts` and `packages/naive/src/core/effect/errors.ts`. |
+| Structure | Schema definitions use `tools/repos/effect/packages/effect/src/Schema.ts` in `packages/daedalus/src/manifest.ts` (`module.json`), `packages/daedalus/src/testing/case.ts` (corpus cases) and `packages/naive/src/platform/extensions/extension.ts` (`Extension.make`). |
+| Derivation | Repository tree walk and git reads live in `packages/daedalus/src/graph.ts` (`readRepository`) using `packages/naive/src/core/effect/fs.ts` (`VentureFs`) and `packages/naive/src/core/effect/run.ts` (`runMain`); shrink-only baseline enforcement lives in `packages/daedalus/scripts/preflight-baselines.ts`. |
+| Effects | Effectful entry points compose `VentureFs` and `Layer` from `tools/repos/effect/packages/effect/src/Layer.ts`; GitHub issue reporting lives in `packages/daedalus/src/testing/github.ts`; scheduled health runs execute via `.github/workflows/daedalus-health.yml` and `tools/repos/effect/packages/effect/src/Schedule.ts` (scheduled daemon not built). |
+| Observation | Check verdicts and exit statuses map through `tools/repos/effect/packages/effect/src/Exit.ts` and `tools/repos/effect/packages/effect/src/Cause.ts` in `packages/daedalus/src/testing/runner.ts` and `packages/daedalus/src/testing/coverage.ts`; streaming check logs bind to `tools/repos/effect/packages/effect/src/Stream.ts` (not built). |
+
+### Part-by-part binding map
+
+| Part | Effect binding | Status and location |
 |---|---|---|
-| The extension definition | one Effect Schema export per extension (`Extension.make`), with JSON Schema generated from it | built: the schema and `Extension.make` in [`platform/extensions/extension.ts`](../../../packages/naive/src/platform/extensions/extension.ts); each extension's own export lives in its own package, in the product zone |
-| The install lifecycle | a node kind on the one machine, `extension-install`, with person-only acts | built: [`engine/kinds/extension-install.ts`](../../../packages/naive/src/engine/kinds/extension-install.ts) |
-| The door's enabled gate | the door's kind check reads the box's installs before it admits an event | built: `enabled` in [`platform/graph/admit.ts`](../../../packages/naive/src/platform/graph/admit.ts) |
-| Structure of the architecture graph | Effect `Graph`, the same one the element graph uses (EE-188), on the machine's node ids | built: `architectureGraph` in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/graph.ts`) |
-| `module`, `check`, `view`, `standard` | derived kinds: pure state rules, plain functions as the machine's are, mirrored in Lean | built: [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/kinds.ts`), mirrored in [`Naive/ArchGraph.lean`](../../../packages/naive/lean/Naive/ArchGraph.lean) |
-| The `realizes` edge | one new row in the machine's edge rules: stale when the view moves past its pin, orphaned when the view is gone; declared only | built: the `realizes` row of `EDGE_RULES` in [`platform/graph/propagate.ts`](../../../packages/naive/src/platform/graph/propagate.ts), proved in [`Graph/Realizes.lean`](../../../packages/naive/lean/Naive/Graph/Realizes.lean) and checked in [models/realizes](../models/realizes/README.md); a view deleted from main reads as absent, so absent orphans as gone does |
-| `module.json` | Effect Schema: what the folder realizes, its zone, and whether its tree is another project's vendored source | the schema is built in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/manifest.ts`); one file per module folder |
-| Reading the tree, git and GitHub | Effect programs (`Effect.fn`) with tagged errors, files through `VentureFs` and GitHub through the connection port | the tree walk and git reads are built in [`packages/daedalus`](../../../packages/daedalus/README.md) (`readRepository`); the GitHub read waits for the connection port |
-| `plan`, `scaffold` and the placement check | Effect programs, run only at entry points (the CLI, MCP, the HTTP API, tests); a long run is an `effect/workflow` | built as CLI entries in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/plan.ts`, `src/placement.ts`) |
-| The stack register | an Effect Schema record, checked against every package manifest | the tools zone |
-| The 13-section view check and the spec gates | pure rules plus one Effect entry each, with a shrink-only baseline | the build-method extension's checks |
-| Our repository's own CI | runs the last released version of the build kit, never the branch under test | our repository's settings in the company zone |
-| The canary corpus | past pull requests kept as cases, known-good ones that must pass and known-bad ones that must fail, with every model's bug paths; run on every change to the build kit before it merges (EE-359) | built: the corpus in [`packages/daedalus/corpus`](../../../packages/daedalus/corpus/checks.json), run by `canary` in [`packages/daedalus/src/testing`](../../../packages/daedalus/src/testing/README.md) on every pull request |
-| The health run | a scheduled Effect program (nightly or every 20 merges to main) that re-runs every check on main, feeds each check a seeded bad input and flags a check that did not fail (EE-359) | built: `health` in [`packages/daedalus/src/testing`](../../../packages/daedalus/src/testing/README.md), run from the released kit by [`daedalus-health.yml`](../../../.github/workflows/daedalus-health.yml) |
+| Extension definition | One Effect Schema export per extension (`Extension.make`), with JSON Schema generated from it | Built: [`extension.ts`](../../../packages/naive/src/platform/extensions/extension.ts) and [`packages/daedalus/src/extension.ts`](../../../packages/daedalus/src/extension.ts) |
+| Install lifecycle | Node kind `extension-install` on the one machine with person-only acts | Built: [`extension-install.ts`](../../../packages/naive/src/engine/kinds/extension-install.ts) |
+| Door enabled gate | Door kind check reads box installs before admitting an event | Built: `enabled` in [`admit.ts`](../../../packages/naive/src/platform/graph/admit.ts) |
+| `module`, `check`, `view`, `standard` | Derived kinds: pure state rules, plain functions mirrored in Lean 4 | Built: [`kinds.ts`](../../../packages/daedalus/src/kinds.ts), mirrored in [`ArchGraph.lean`](../../../packages/naive/lean/Naive/ArchGraph.lean) |
+| `realizes` edge | Row in `EDGE_RULES`: stale when view moves past pin, orphaned on absent or gone; declared only | Built: [`propagate.ts`](../../../packages/naive/src/platform/graph/propagate.ts), proved in [`Realizes.lean`](../../../packages/naive/lean/Naive/Graph/Realizes.lean) |
+| `module.json` | Effect Schema naming realized view, zone and vendored-source flag | Built: [`manifest.ts`](../../../packages/daedalus/src/manifest.ts) |
+| Tree, git and GitHub reads | `Effect.fn` programs with tagged errors via `VentureFs` and GitHub connection port | Partly built: tree and git in [`graph.ts`](../../../packages/daedalus/src/graph.ts); GitHub connection port not built |
+| `plan`, `scaffold`, `placement` | Effect programs run at entry points; long runs use `Workflow` | Partly built: [`plan.ts`](../../../packages/daedalus/src/plan.ts), [`placement.ts`](../../../packages/daedalus/src/placement.ts); `scaffold` not built |
+| Stack register | Effect Schema record checked against every package manifest | Built: [`check-stack-register.ts`](../../../packages/daedalus/scripts/check-stack-register.ts) |
+| 13-section check and spec gates | Pure rules plus one Effect entry each with shrink-only baselines | Built: [`check-view-sections.ts`](../../../packages/daedalus/src/checks/check-view-sections.ts), [`preflight.ts`](../../../packages/daedalus/scripts/preflight.ts) |
+| Canary corpus and health run | Corpus of known-good and known-bad cases; nightly/20-merge health run from pinned tag | Built: [`checks.json`](../../../packages/daedalus/corpus/checks.json), [`testing/README.md`](../../../packages/daedalus/src/testing/README.md), [`daedalus-health.yml`](../../../.github/workflows/daedalus-health.yml) |
+| Driving ports (CLI, MCP, HTTP) | Three entry points over one capability table, one service and durable `check-run` handles | Not built: designed in [driving-ports](../daedalus/driving-ports/README.md) |
+| Rule registry and capability pull/prove | `RuleRegistry` service and derived readiness rung over consumer runs and acceptance records | Not built: designed in [aspects-and-registry](../daedalus/aspects-and-registry/README.md) |
 
-## Runtime view: a pull request adds a folder no view declares
+## 6. Relationships
 
-The model is [models/arch-graph](../models/arch-graph/README.md). TLC holds `Truthful` on arch-graph/design.cfg in 54 distinct states, with the check walking every folder.
+- **Binds:** [A5. SDKs and variation points](../A5-sdks-and-variation-points/README.md) section 6 (extension SDK and rules E1 to E4) and [C2.8. IT (APQC 8.0)](../C2-8-it-apqc-8-0/README.md) section 10 (build-method extension).
+- **Realizes and pairs with Daedalus views:** [Daedalus partition](../daedalus/README.md), [testing and releases](../daedalus/testing-and-releases/README.md), [driving ports](../daedalus/driving-ports/README.md), [physical realization ports](../daedalus/physical-realization-ports/README.md), [build readiness](../D11-build-readiness/README.md) and [roadmap state](../D12-roadmap-state/README.md).
+- **Uses core Effect foundation:** [`packages/naive/src/core/effect/`](../../../packages/naive/src/core/effect/) (`VentureFs`, `CannotRun`, `runMain`).
 
-```mermaid
-sequenceDiagram
-  participant A as Agent
-  participant R as Repository (pull request)
-  participant X as Placement check (CI)
-  participant G as Architecture graph
-  A->>R: add a folder with no manifest
-  R->>X: run on the pull request's head
-  X->>G: walk every folder, derive each module's state
-  Note over G: module: absent -> orphan
-  alt orphan or misplaced
-    X-->>R: fail: declare it in a view's partition, or delete it
-  else every folder declared and in place
-    X-->>R: pass
-  end
-```
+## 7. Runtime view
 
-- **Failure: a hand-kept list** (arch-graph/registry.cfg breaks in 2 steps). A folder is created, the list isn't updated, and the check passes while the folder is an orphan. So the check walks the tree and never reads a list.
-- **End state:** nothing lands on the main branch without a place in the design.
+### 7.1 Placement: a pull request adds an undeclared folder
 
-## Runtime view: a build lands and its spec goes
-
-The model is [models/spec-life](../models/spec-life/README.md). TLC holds `Safe` on spec-life/design.cfg in 15 distinct states.
+Model: [models/arch-graph](../daedalus/models/arch-graph/README.md). TLC holds `Truthful` on `arch-graph/design.cfg` in 54 distinct states.
 
 ```mermaid
 sequenceDiagram
-  actor T as Torian
-  participant V as View on main
-  participant P as Preflight
-  participant A as Builder agent
-  T->>V: verify the view
-  A->>A: write the spec, pinned to the view's version
-  A->>P: open the build's pull request
-  alt the view moved past the spec's pin
-    P-->>A: not ready: refresh the spec
-  else pinned to the current version
-    P-->>A: ready
-    A->>V: merge; the same commit deletes the spec
-  end
+  Agent->>PR: add folder without module.json
+  PR->>PlacementCI: walk tree via readRepository
+  PlacementCI-->>PR: orphan/misplaced fails; declared passes
 ```
 
-- **Failure: a later cleanup** (spec-life/latecleanup.cfg breaks in 2 steps). Main holds a spec for a finished build, and the spec drifts from the code. So the merge commit deletes it.
-- **Failure: no pin** (spec-life/nopin.cfg breaks in 3 steps). The view changes after the spec was agreed, and the build merges against the old view. So preflight compares the pin with the view's version on main.
-- **End state:** once built, the code and its README are the source of truth.
+Failure path (`arch-graph/registry.cfg`, 2 steps): reading a hand-kept list lets an undeclared folder pass. End state: every folder on main is declared in a view partition and placed in its zone.
 
-## Runtime view: a view changes under a built module
+### 7.2 Spec lifecycle: a build lands and its spec goes
 
-The model is [models/realizes](../models/realizes/README.md). TLC holds `Truthful` and `NoFalseAlarm` on realizes/design.cfg in 18 distinct states. Each step reads the module node through its one `realizes` edge to the view node, by the `realizes` row of `EDGE_RULES`.
+Model: [models/spec-life](../daedalus/models/spec-life/README.md). TLC holds `NoStaleSpec` and `PinMatches` on `spec-life/design.cfg`.
 
 ```mermaid
 sequenceDiagram
-  participant A as Agent
-  participant R as Repository (main)
-  participant G as Architecture graph
-  participant B as Build
-  A->>R: merge a pull request that edits the view
-  R->>G: read main at the merge commit
-  Note over G: view: new version; module: stale (note), the view its root
-  B->>R: a build lands against the new view and declares the new pin
-  R->>G: read main again
-  Note over G: module: sound
-  A->>R: merge a pull request that deletes the view
-  R->>G: read main: the view is not read, so it is a node nothing knows (stage absent)
-  Note over G: module: orphaned (impaired)
+  Builder->>Preflight: PR with spec pinned to view version
+  Preflight->>Main: compare pin vs current view
+  Preflight-->>Builder: stale refuses; match merges & deletes spec
 ```
 
-- **Failure: orphaned only on gone** (realizes/goneonly.cfg breaks in 1 step). The view is deleted from main, reads as absent, and the module stays sound. So the row orphans on absent as well as gone.
-- **Failure: the edge re-pins itself** (realizes/autolink.cfg breaks in 2 steps). The view is edited, the pin follows it, and the module reads sound while its code was built against the old view. So the edge is declared only.
-- **End state:** a module the edge leaves sound realizes a view that is on main, at the version it was built against.
+Failure paths: `spec-life/latecleanup.cfg` (2 steps) leaves finished specs to drift; `spec-life/nopin.cfg` (3 steps) merges against an older view version.
 
-## Runtime view: the health run proves every check still fires
+### 7.3 Realizes edge: a view changes under a built module
 
-The model is [models/health-run](../models/health-run/README.md). TLC holds `TypeOK`, `NoFalseHealth` and `OneIssue` on health-run/design.cfg in 230 distinct states. The run is the build kit's [testing phase](../../../packages/daedalus/src/testing/README.md), run from the released kit pinned in [`company/daedalus.json`](../../../company/daedalus.json), never from the branch under test.
+Model: [models/realizes](../daedalus/models/realizes/README.md). TLC holds `Truthful` and `NoFalseAlarm` on `realizes/design.cfg` in 18 distinct states.
 
 ```mermaid
 sequenceDiagram
-  participant S as Schedule (GitHub Actions)
-  participant K as Released kit (tag daedalus-v<version>)
-  participant M as Main checkout
-  participant C as Each check
-  participant I as Issues (label daedalus-health)
-  participant P as Person
-  S->>K: nightly, by hand, or the push that crosses each 20th merge (due)
-  K->>M: load the corpus and the tree
-  loop every case of every check
-    K->>C: run on main (known-good) and on a worktree with the case's edits (known-bad)
-    C-->>K: exit status and output
-    Note over C: check: ok, silent, false-alarm, wrong-finding or cannot-run (judge)
-  end
-  K->>I: read open daedalus-health issues
-  alt a check did not fire and has no open issue
-    K->>I: open one issue naming the check
-  else it did not fire and its issue is open
-    K->>I: comment on that issue
-  else it fired and its issue is open
-    K->>I: close it
-  end
-  P->>M: a pull request fixes the check; the next run closes its issue
+  PR->>Main: edit or delete view
+  Main->>Graph: EDGE_RULES derives stale or orphaned
+  Build->>Main: update module pin -> sound
 ```
 
-- **Failure: no known-good case** (health-run/nobaseline.cfg breaks in 4 steps). A check fails on main and on its known-bad case, and the run counts it as firing. So every check entry has a known-good case, and coverage fails without one.
-- **Failure: a crash counts as firing** (health-run/crashcounts.cfg breaks in 4 steps). A check exits non-zero on its known-bad case without the finding. So a known-bad case names the finding it must print (`says`).
-- **Failure: no dedupe** (health-run/nodedupe.cfg breaks in 8 steps). A check stays silent for two runs and gets a second issue. So a run comments on the open issue.
-- **End state:** every check on main has fired on its seeded bad input in the last run, or has one open issue that names it.
+Failure paths: `realizes/goneonly.cfg` (1 step) misses an `absent` deleted view; `realizes/autolink.cfg` (2 steps) advances the pin without rebuilding.
 
-The extension's own runtime view and its two bug configs are in [A5 section 7](../A5-sdks-and-variation-points/README.md#7-runtime-view-a-software-business-switches-on-the-build-method).
+### 7.4 Health run: proving every check still fires
 
-## Runtime view: Daedalus releases a rule Naive breaks
-
-Trigger: a Daedalus pull request adds a rule to a check, and Naive's main already breaks that rule. Everything runs in MGNMTY/Naive and GitHub Actions. People: Torian, who reads the new list lines. The rules are in [Daedalus, testing and releases](../daedalus/testing-and-releases/README.md#how-naive-inherits-the-standard) (EE-371), checked by [models/inherit](../models/inherit/README.md). N is the number of views the new rule fails, unknown until the rule exists.
+Model: [models/health-run](../daedalus/models/health-run/README.md). TLC holds `TypeOK`, `NoFalseHealth` and `OneIssue` on `health-run/design.cfg` in 230 distinct states.
 
 ```mermaid
 sequenceDiagram
-  participant P as Daedalus PR
-  participant C as canary corpus (CI)
-  participant R as release workflow
-  participant U as upgrade PR (company/daedalus.json)
-  participant K as Naive CI at the pin
-  participant L as shrink-only list
-  participant T as Torian
-  P->>C: run the corpus
-  C-->>P: the new rule fires on its known-bad case and passes its known-good case
-  Note over P: merged; Naive's CI still runs the pinned release
-  R->>R: tag the next daedalus-v release
-  U->>K: run Naive's views against the new release
-  K-->>U: N views break the new rule
-  U->>L: add the N lines, in this pull request only
-  K-->>U: pass at the new pin
-  T->>T: reads the N lines and their owners
+  Schedule->>Kit: nightly/20th merge at company/daedalus.json pin
+  Kit->>Check: run known-good (main) & known-bad (worktree)
+  Kit->>Issues: open, comment, or close daedalus-health issue
 ```
 
-Node states: `daedalus:module/packages/daedalus` stays built. The new rule's `daedalus:check` node moves written, registered, then required. Each listed view keeps its state until its line comes off.
+Triggers via [`daedalus-health.yml`](../../../.github/workflows/daedalus-health.yml); classifies each check as `ok`, `silent`, `false-alarm`, `wrong-finding` or `cannot-run`.
+4. **Failure paths:** `health-run/nobaseline.cfg` (4 steps) counts a check broken on main as firing; `health-run/crashcounts.cfg` (4 steps) counts a crash without the expected `says` finding as firing; `health-run/nodedupe.cfg` (8 steps) opens duplicate issues.
 
-The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg: if Naive's CI checked against Daedalus's newest code, the merge of the rule would turn Naive's main red with no Naive change. Per-pull-request CI reads the pin instead: `.github/workflows/test.yml` checks the pinned tag out as a worktree and `packages/daedalus/src/testing/kit.ts` says which check that release may judge this tree with, falling back to the branch with a printed reason for a release that predates a check. nogate.cfg breaks when the upgrade is checked at the old pin, and grow.cfg breaks when any pull request may add to a list. End state: Naive is pinned to the new release, main is green at its pin, and the list may only shrink from here.
+### 7.5 Release inheritance: Daedalus releases a rule Naive breaks
 
-## Order of work
+Model: [models/inherit](../daedalus/models/inherit/README.md). TLC holds on `inherit/design.cfg` in 95 distinct states (EE-371).
 
-From the plan Torian agreed at 01:27Z:
-1. this design on main;
-2. five-step lines and decisions;
-3. the decision-enforcer gate, the standards catalog check and the stack register;
-4. the 13-section view check;
-5. the extension SDK;
-6. the build-method extension;
-7. the codebase audit;
-8. one migration (the org, the Daedalus code name, Cloudflare and the three zones).
+1. A Daedalus pull request adds a rule; CI proves it passes its known-good case and fires on its known-bad case in the canary corpus, then merges while Naive CI stays on the pinned tag.
+2. The release workflow tags `daedalus-v<version>`.
+3. An upgrade pull request updates [`company/daedalus.json`](../../../company/daedalus.json), runs Naive's views against the new tag, and adds the `N` failing lines to the shrink-only baseline in that upgrade pull request only.
+4. Torian reviews the `N` lines and their owners; once merged, the list may only shrink.
+5. **Failure paths:** `inherit/latest.cfg` turns main red without a Naive change; `inherit/nogate.cfg` checks the upgrade at the old pin; `inherit/grow.cfg` allows ordinary pull requests to add baseline lines.
 
-## Gap table
+### 7.6 Driving port: serving a check run (not built)
+
+Models: [models/check-run](../daedalus/models/check-run/README.md) and [models/port-contract](../daedalus/models/port-contract/README.md). TLC holds `check-run/design.cfg` in 147 distinct states (depth 9) and `port-contract/design.cfg` across generated CLI, MCP and HTTP schemas.
+
+```mermaid
+sequenceDiagram
+  Caller->>Port: CLI/MCP/HTTP invokes capability
+  Port->>WorkflowEngine: pin SHA, dedupe (capability, commit, key)
+  WorkflowEngine-->>Caller: durable handle & persisted verdict
+```
+
+Failure paths: `check-run/nopin.cfg` mixes commits; `nodedup.cfg` duplicates runs; `nodurable.cfg` drops verdicts on restart; `agentfix.cfg` (5 steps) breaks `OnlyPersonWrites` (write commands stay off wire tools); `port-contract/{handwritten,nogate,removepinned,writeoverwire}.cfg` break single-source schemas, compatibility gating or read-only wire invariants.
+
+### 7.7 Rule registry: writing, promoting and retiring a rule (not built)
+
+Model: [models/rule-life](../daedalus/models/rule-life/README.md). TLC holds all eight invariants on `rule-life/design.cfg` in 2,927 distinct states (depth 11).
+
+1. An agent declares a new rule (`draft`), wires it into the check suite, and adds known-good and known-bad canary corpus cases.
+2. Torian sets thresholds and signs promotion to `required` or retirement (EE-392, EE-429 to EE-436).
+3. **Failure paths:** `rule-life/nocanary.cfg` breaks `RequiredIsCanaried` in 3 steps (required before corpus coverage); `rule-life/advisoryblocks.cfg` breaks `AdvisoryNeverBlocks` in 4 steps (advisory rule blocks a pull request); `rule-life/blindtoprs.cfg` breaks `OneIdPerRule` in 5 steps (id claim ignores open pull requests); `rule-life/unwired.cfg` breaks `RequiredIsWired` in 5 steps (entry lands without suite wiring); `rule-life/reuseid.cfg` breaks `OneIdPerRule` in 6 steps (retired id reused).
+
+### 7.8 Capability pull and prove (not built)
+
+Models: [models/consumer](../daedalus/models/consumer/README.md) and [models/readiness](../daedalus/models/readiness/README.md).
+
+1. A consumer repository enables a Daedalus capability at a pinned release tag and runs it on real work (never on `corpus-case/<id>` or an unpinned branch).
+2. Torian signs an acceptance record naming his message id; the capability's derived readiness rung moves from `released` to `proven`.
+3. **Failure paths:** `consumer/{noflag,push,unguarded}.cfg` break pull-only adoption and guarded retirement; `readiness/testsprove.cfg` (7 steps) lets corpus tests prove a capability; `readiness/branchrun.cfg` lets a branch run count; `readiness/noaccept.cfg` (6 steps) promotes without person acceptance.
+
+### 7.9 Build method run: six stages
+
+View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch`, waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
+
+TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` on method-run/design.cfg (128 states).
+
+- **Skip agree** (method-run/skipagree.cfg breaks `BuildRequiresPersonAgreement`): `build` requires `person-agree` (`wellFormedAgreement`).
+- **Uncontested disputation** (method-run/uncontested.cfg breaks `DisputationRequiresSurvey`): router sends `contested` questions to `standards-survey` when `surveyPositions < 2`.
+- **Instruction drift** (method-run/midrundrift.cfg breaks `PinnedInstructionsImmutable`): steps resolve prompts from the hash pinned at `start`.
+- **Self-verify** (method-run/selfverify.cfg breaks `IndependentVerifier`): `verifier-pass` requires `verifier !== builder`.
+
+### 7.10 Groundwork and process authority
+
+View: [groundwork and who runs it](../daedalus/groundwork-and-who-runs-it/README.md); model: [models/process-authority](../daedalus/models/process-authority/README.md). A named first consumer pulls groundwork before an idea enters technical work; code verifies, people validate.
+
+TLC holds `TypeOK`, `GroundworkPulledByConsumer`, `IdeaFollowsGroundwork`, `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram` on process-authority/design.cfg.
+
+- **Unpulled groundwork** (process-authority/groundworkunpulled.cfg breaks `GroundworkPulledByConsumer`): groundwork needs a named first consumer.
+- **Idea before groundwork** (process-authority/ideabeforegroundwork.cfg breaks `IdeaFollowsGroundwork`): groundwork precedes technical work.
+- **Agent decides** (process-authority/agentdecides.cfg breaks `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram`): only a person settles validation.
+
+### 7.11 Physical realization driven ports
+
+View: [physical realization ports](../daedalus/physical-realization-ports/README.md); model: [models/driven-port](../daedalus/models/driven-port/README.md). Each physical role is one open-standard driven port; adapters live in registry data and wait for a real user; self-building needs a recorded vendor gap and a person's decision.
+
+TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuildRequiresGapAndPerson` on driven-port/design.cfg.
+
+- **Speculative adapter** (driven-port/adapterwithoutuser.cfg breaks `AdapterNeedsPortAndUser`): adapters wait for a real user.
+- **Vendor in code** (driven-port/vendorincode.cfg breaks `CodeNamesNoVendor`): vendor products live in registry data, never code.
+- **Self-build without gap** (driven-port/buildwithoutgap.cfg breaks `SelfBuildRequiresGapAndPerson`): self-build requires a recorded gap and person sign-off.
+
+## 8. Models
+
+Every stateful protocol bound by this view has a TLC-checked TLA+ model under `docs/master/daedalus/models/`, plus two Lean 4 proofs for pure graph derivation:
+
+| Model | Design config | Bug configs verified to fail |
+|---|---|---|
+| [`arch-graph/ArchGraph.tla`](../daedalus/models/arch-graph/ArchGraph.tla) | `design.cfg` (54 states) | `registry.cfg` (2 steps) |
+| [`spec-life/SpecLife.tla`](../daedalus/models/spec-life/SpecLife.tla) | `design.cfg` | `latecleanup.cfg` (2 steps), `nopin.cfg` (3 steps) |
+| [`extension/Extension.tla`](../daedalus/models/extension/Extension.tla) | `design.cfg` | `nogate.cfg`, `nomigrate.cfg` (see [A5](../A5-sdks-and-variation-points/README.md)) |
+| [`realizes/Realizes.tla`](../daedalus/models/realizes/Realizes.tla) | `design.cfg` (18 states) | `goneonly.cfg` (1 step), `autolink.cfg` (2 steps) |
+| [`health-run/HealthRun.tla`](../daedalus/models/health-run/HealthRun.tla) | `design.cfg` (230 states) | `nobaseline.cfg` (4 steps), `crashcounts.cfg` (4 steps), `nodedupe.cfg` (8 steps) |
+| [`inherit/Inherit.tla`](../daedalus/models/inherit/Inherit.tla) | `design.cfg` (95 states) | `latest.cfg`, `nogate.cfg`, `grow.cfg` |
+| [`check-run/CheckRun.tla`](../daedalus/models/check-run/CheckRun.tla) | `design.cfg` holds (147 states) | `nopin.cfg`, `nodedup.cfg`, `nodurable.cfg`, `agentfix.cfg` |
+| [`port-contract/PortContract.tla`](../daedalus/models/port-contract/PortContract.tla) | `design.cfg` | `handwritten.cfg`, `nogate.cfg`, `removepinned.cfg`, `writeoverwire.cfg` |
+| [`rule-life/RuleLife.tla`](../daedalus/models/rule-life/RuleLife.tla) | `design.cfg` holds (2,927 states) | `nocanary.cfg`, `advisoryblocks.cfg`, `blindtoprs.cfg`, `unwired.cfg`, `reuseid.cfg` |
+| [`consumer/Consumer.tla`](../daedalus/models/consumer/Consumer.tla) | `design.cfg` | `noflag.cfg`, `push.cfg`, `unguarded.cfg` |
+| [`readiness/Readiness.tla`](../daedalus/models/readiness/Readiness.tla) | `design.cfg` | `testsprove.cfg` (7 steps), `branchrun.cfg`, `noaccept.cfg` (6 steps) |
+| [`method-run/MethodRun.tla`](../daedalus/models/method-run/MethodRun.tla) | `design.cfg` (128 states) | `skipagree.cfg`, `uncontested.cfg`, `midrundrift.cfg`, `selfverify.cfg` |
+| [`process-authority/ProcessAuthority.tla`](../daedalus/models/process-authority/ProcessAuthority.tla) | `design.cfg` | `groundworkunpulled.cfg`, `ideabeforegroundwork.cfg`, `agentdecides.cfg` |
+| [`driven-port/DrivenPort.tla`](../daedalus/models/driven-port/DrivenPort.tla) | `design.cfg` | `adapterwithoutuser.cfg`, `vendorincode.cfg`, `buildwithoutgap.cfg` |
+
+Lean 4 proofs: [`packages/naive/lean/Naive/ArchGraph.lean`](../../../packages/naive/lean/Naive/ArchGraph.lean) and [`packages/naive/lean/Naive/Graph/Realizes.lean`](../../../packages/naive/lean/Naive/Graph/Realizes.lean).
+
+## 9. Quality
+
+- **Determinism:** Derived kinds and `realizes` are pure (zero I/O), matching CLI, CI and Lean 4 proofs.
+- **Fail-closed pinning:** CI runs the tag in `company/daedalus.json` via [`kit.ts`](../../../packages/daedalus/src/testing/kit.ts), never unpinned branches.
+- **Linear walk:** `readRepository` scans module folders (folders with a README), not individual source files.
+- **Self-verifying checks:** Each check has known-good and known-bad corpus cases asserting exact `says` output.
+- **Context budget:** Under 32 KB (EE-416).
+
+## 10. Standards
+
+- [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010): Architecture description viewpoints, stakeholders, concerns and views.
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): System life cycle stages and verification methods reported in view headers.
+- [ISO/IEC/IEEE 29148](ref:iso-iec-ieee-29148): Bidirectional traceability between view specs, module manifests (`module.json`) and realizing code READMEs.
+- [OMG MDA](ref:mda): Platform-specific Effect binding separated from platform-independent views ([A5](../A5-sdks-and-variation-points/README.md) and [C2.8](../C2-8-it-apqc-8-0/README.md)).
+
+## 11. Decisions
+
+Settled decisions realized or referenced by this view:
+
+- **EE-353:** Extension SDK definition (`Extension.make`), `extension-install` kind and door `enabled` gate.
+- **EE-354:** Declared-only `realizes` edge in `EDGE_RULES` with Lean 4 proof and TLA+ model.
+- **EE-359:** Daedalus build kit packaging, canary corpus and scheduled health run.
+- **EE-371:** Release inheritance through `company/daedalus.json` pins and shrink-only upgrade baselines.
+- **EE-392:** Daedalus partition under `docs/master/daedalus/` (this view moves there in `daedalus-part`).
+- **EE-406, EE-409, EE-410, EE-416:** 13-section complete view shape, shrink-only baselines, white-box binding verification and 32 KB view README context budget.
+- **EE-463:** Driving-port `check-run` durability uses Effect `WorkflowEngine` keyed by `(capability, commit, key)` (local file layer for CLI, Neon Postgres for hosted).
+- **EE-464:** `packages/daedalus` repository/issue reads route through a typed Effect `GitHubPort` service (with local `gh` token fallback).
+
+## 12. Gap table
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A view change re-derives every module and spec on the next read ([spec runtime view](#runtime-view-a-build-lands-and-its-spec-goes)); an extension upgrade runs its migration in the same act ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk), rule E4). |
-| 2 | answered | Every architecture state is derived on each read from git, so nothing stored can go stale ([The binding](#the-binding)). |
-| 3 | answered | A person's act or a check on a pull request starts every run; nothing starts itself ([The binding](#the-binding)). |
-| 4 | answered | A declared module with no folder is `declared` and appears in the plan; a lapsed connection shows the actual state as unknown ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
-| 5 | not applicable | No person step waits inside a run; views wait for verification as D12 shows. |
-| 6 | not applicable | No events: the states are derived from git. |
-| 7 | answered | The placement check ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)), the spec gates ([spec runtime view](#runtime-view-a-build-lands-and-its-spec-goes)) and rules E1 to E4 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) catch wrong answers. |
-| 8 | answered | The tree walk is linear in module folders, and a module is a folder with a README, never a file ([The binding](#the-binding)). |
-| 9 | answered | Merging to main, behind the required checks ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)). |
-| 10 | answered | Two views declaring one module fail the placement check ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)); two extensions declaring one id fail E1 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
-| 11 | answered | A retired view leaves its modules orphaned until they are deleted ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)); a disabled extension keeps its data read-only ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
-| 12 | answered | A person verifies views and enables extensions; agents scaffold and build; code derives every state ([The binding](#the-binding)). |
+| 1 | answered | The four derived kinds are derived fresh from git on every read; `extension-install` lives on the box's graph ([White box](#5-white-box)). |
+| 2 | answered | Each module declares its view pin in `module.json` and its `realizes` edge; each check run pins its commit SHA ([Runtime view](#7-runtime-view)). |
+| 3 | answered | A person's act or a check on a pull request starts every run; nothing starts itself ([White box](#5-white-box)). |
+| 4 | answered | A declared module with no folder is `declared` and appears in the plan; a lapsed connection shows actual state as unknown ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
+| 5 | not applicable | No person step waits inside a check run; views wait for verification as [D12](../D12-roadmap-state/README.md) shows. |
+| 6 | not applicable | No events for derived graph kinds: states are derived from git. |
+| 7 | answered | The placement check ([7.1](#71-placement-a-pull-request-adds-an-undeclared-folder)), spec gates ([7.2](#72-spec-lifecycle-a-build-lands-and-its-spec-goes)) and rules E1 to E4 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) catch wrong answers. |
+| 8 | answered | The tree walk is linear in module folders, and a module is a folder with a README, never a file ([Quality](#9-quality)). |
+| 9 | answered | Merging to main behind required checks ([7.1](#71-placement-a-pull-request-adds-an-undeclared-folder)). |
+| 10 | answered | Two views declaring one module fail placement ([7.1](#71-placement-a-pull-request-adds-an-undeclared-folder)); two extensions declaring one id fail E1 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
+| 11 | answered | A retired view leaves its modules orphaned until deleted ([7.3](#73-realizes-edge-a-view-changes-under-a-built-module)); a disabled extension keeps its data read-only ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
+| 12 | answered | A person verifies views, enables extensions and accepts capabilities; agents scaffold and build; code derives every state ([Black box](#4-black-box)). |
+
+## 13. Open work
+
+Items marked **not built** above, ordered by the plan Torian agreed at 01:27Z and tracked in `docs/debt/not-built/`:
+
+1. **GitHub connection port for `readRepository` (not built):** replace direct `gh` CLI calls in `packages/daedalus/src/testing/github.ts` and repository reads with the typed GitHub connection port.
+2. **`scaffold` CLI entry point (not built):** generate module folders, `module.json` manifests and README stubs directly from a view's partition declaration.
+3. **Driving ports over one capability table (not built):** implement CLI, MCP and HTTP entry points with durable `check-run` handles backed by `WorkflowEngine` (checked by `CheckRun.tla` and `PortContract.tla`).
+4. **Rule registry and capability pull/prove services (not built):** implement `draft -> candidate -> active -> retired` rule promotion and derived `built -> released -> proven` capability readiness (checked by `RuleLife.tla`, `Consumer.tla` and `Readiness.tla`).
+5. **Move this view into `docs/master/daedalus/`:** scheduled under roadmap item `daedalus-part` (EE-392).

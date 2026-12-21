@@ -1,5 +1,5 @@
 // The deletions check (D11, EE-361): a five-step entry's `delete` line is a decision that some files go, and nothing
-// else checks they went. It walks the entries in docs/master/five-step/ that a build record in docs/master/builds/
+// else checks they went. It walks the entries in docs/master/five-step/ that a build record in either build folder
 // cites, and git's file list, and fails on a delete line that still matches a file unless deletions.json lists it as
 // pending. An entry no build cites yet is a plan, not started, so it is not read. The build that first cites an entry
 // lists its undone deletions in the same change; after that the list may only shrink: each pull request that carries
@@ -11,18 +11,17 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { VentureFs, writeJson } from "../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../naive/src/core/effect/process.ts";
-import { describe, runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { VentureFs, writeJson } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { describe, runMain } from "../../effect-core/src/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
+import { buildRecords } from "./builds.ts";
 
 /** The baseline beside this file. */
 export const PENDING = "packages/daedalus/src/deletions.json";
 /** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
-/** Where build records live; each names the five-step entry it works under. */
-export const BUILDS = "docs/master/builds";
 const Cites = Schema.Struct({ five_step: Schema.String });
 
 /** The part of a five-step entry this check reads: its id and its lines' globs and verdicts. */
@@ -84,7 +83,7 @@ export const checkDeletions = Effect.fn("daedalus.checkDeletions")(function* (ro
   if (git.status !== 0) return yield* new CannotRun({ message: `git ls-files at ${root}: ${git.stderr.trim()}` });
   const files = git.stdout.split("\n").filter(Boolean);
   const cited = new Set<string>();
-  for (const name of yield* jsonIn(root, BUILDS)) cited.add((yield* readAs(Cites, join(root, BUILDS, name), `${BUILDS}/${name}`)).five_step);
+  for (const r of yield* buildRecords(root)) cited.add((yield* readAs(Cites, join(root, r.path), r.path)).five_step);
   const entries: Entry[] = [];
   for (const name of yield* jsonIn(root, FIVE_STEP)) {
     const entry = yield* readAs(Entry, join(root, FIVE_STEP, name), `${FIVE_STEP}/${name}`);

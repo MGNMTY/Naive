@@ -1,0 +1,30 @@
+{
+  "id": "EE-475",
+  "date": "2026-12-19",
+  "decision": "The pre-build whole-system verification gate is a phase-level entry condition on the build stage, and the six stages of the build method (ground, sketch, agree, build, verify, ship) stay six. A feature build's method-run may leave agree for build only when a person agreed and the whole-system verification verdict for the current specs is pass. A verdict names the main commit and the set of views it checked, and it goes stale when any checked view changes on main after that commit, the same pattern as the stale-base rule of EE-448.",
+  "why": "The gate runs once per phase, not once per run, so a seventh stage would change the method-run statechart for nothing. Tying the verdict to the checked commit and view set stops a build from relying on a verdict about specs that have since moved. Torian approved the four recommendations of the gray-box metamodel design on 2026-12-19, answering \"Recommendations.\" (chat message t1090u) to the questions asked one at a time.",
+  "status": "in-force",
+  "related": [
+    "EE-448",
+    "EE-474"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/build-method-program/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/whole-system-verification/record.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A feature build entering build while the whole-system verdict is blocked, missing, or stale because a checked view changed on main, or a seventh stage added for the gate. The gate reader, once built, replaces this judgment.",
+    "owner": "F-master"
+  }
+}

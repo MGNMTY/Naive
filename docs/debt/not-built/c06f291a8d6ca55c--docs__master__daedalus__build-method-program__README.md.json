@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "c06f291a8d6ca55c",
+  "owner": "F-master",
+  "text": "| `packages/daedalus/src/method/run.ts` | `method-run` node kind table and Effect workflow program | not built (roadmap item `daedalus-method-program`) |"
+}

@@ -5,6 +5,7 @@ import { e3_3_2 } from "../pcf/p3-3-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_3_2, {
+  title: "Establish marketing budgets",
   activities: {
     "3.3.2.1": activity({
       title: "Confirm marketing alignment to business strategy",

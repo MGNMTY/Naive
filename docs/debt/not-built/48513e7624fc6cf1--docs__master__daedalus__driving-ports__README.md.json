@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "48513e7624fc6cf1",
+  "owner": "F-master",
+  "text": "| 8 | open | **What bounds its cost and time.** A run has a time to live on its handle and a poll interval, both carried in the task result, and the model bounds polls. A budget is **not built**: nothing caps how long a check may run, how many runs may exist at once, or how much of a checkout a walk may read |"
+}

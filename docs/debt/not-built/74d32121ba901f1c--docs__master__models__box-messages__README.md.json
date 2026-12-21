@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/models/box-messages/README.md",
-  "anchor": "74d32121ba901f1c",
-  "owner": "F-master",
-  "text": "- `AdmittedOnce` leans on the step context's `admitted` flag: [`StepCtx.admitted` in machine.ts](../../../../packages/naive/src/platform/graph/machine.ts#L289-L293) marks an event already on the timeline, which the door passes as false; the pair of sending box and act id is not built."
-}

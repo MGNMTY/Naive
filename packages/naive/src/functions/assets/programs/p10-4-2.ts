@@ -5,6 +5,7 @@ import { e10_4_2 } from "../pcf/p10-4-2.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e10_4_2, {
+  title: "Decommission productive assets",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["assets/10.1.1"] },

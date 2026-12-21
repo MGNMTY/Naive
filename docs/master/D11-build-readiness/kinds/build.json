@@ -108,7 +108,7 @@
   "records": [
     {
       "type": "build",
-      "route": "docs/master/builds/<id>.json",
+      "route": "docs/master/builds/<id>.json or docs/master/daedalus/builds/<id>.json",
       "writer": "8.0",
       "owner": "8.0",
       "version": 1,

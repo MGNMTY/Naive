@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-18-master-roadmap",
+  "date": "2026-12-18",
+  "about": "Five-step pass for the master-roadmap item's four open builds (EE-418): coverage, rank, exit evidence and the index. Question: each reads what the plan, the build records and interface.json already hold; delete: nothing is stored that the builds derive; simplify: one new script per build beside roadmap-state.ts. Each line holds one glob.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/roadmap-coverage*.ts",
+      "verdict": "add",
+      "why": "The coverage check (roadmap-coverage open build, EE-418 point 5): every view in exactly one item, every build record listed by one item, with its frozen test."
+    },
+    {
+      "paths": "packages/daedalus/scripts/roadmap-coverage.json",
+      "verdict": "add",
+      "why": "The coverage check's shrink-only baseline of today's misses, registered in BASELINES (EE-409)."
+    },
+    {
+      "paths": "packages/daedalus/scripts/roadmap-rank*.ts",
+      "verdict": "add",
+      "why": "The item rank from uses edges (roadmap-rank open build, EE-418 point 4), with its frozen test."
+    },
+    {
+      "paths": "packages/daedalus/scripts/roadmap-exit*.ts",
+      "verdict": "add",
+      "why": "Reading a phase's exit rows (roadmap-exit open build, EE-418 point 3), with its frozen test."
+    },
+    {
+      "paths": "packages/daedalus/scripts/roadmap-index*.ts",
+      "verdict": "add",
+      "why": "The generated master roadmap index (roadmap-index open build, EE-418 point 7), with its frozen test."
+    },
+    {
+      "paths": "packages/daedalus/scripts/roadmap-state*.ts",
+      "verdict": "keep",
+      "why": "Reads the plan; the builds wire rank, exit and the owed reads into it."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names a new JSON file the builds add, such as the coverage baseline roadmap-coverage.json, so check-data-model knows it."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Confirms pinned doc-claim hashes when the master roadmap's builds edit pinned lines in roadmap-state.ts."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The coverage baseline joins its registry."
+    },
+    {
+      "paths": "docs/master/roadmap/**",
+      "verdict": "keep",
+      "why": "The plan; the index build writes its generated README here."
+    },
+    {
+      "paths": "docs/reference/**",
+      "verdict": "keep",
+      "why": "ROADMAP.md is regenerated in the derived order."
+    },
+    {
+      "paths": "docs/master/README.md",
+      "verdict": "keep",
+      "why": "Links the master roadmap index beside the views."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the four builds' tests and the coverage check."
+    }
+  ]
+}

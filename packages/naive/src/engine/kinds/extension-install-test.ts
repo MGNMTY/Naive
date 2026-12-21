@@ -1,6 +1,6 @@
 // Acceptance tests of the extension-install kind and the door's enabled gate (EE-353, A5 sections 6 and 7): the
 // lifecycle available, enabled, upgrading, disabled, retired; that only a person enables, upgrades, disables or retires
-// an extension; and the nogate bug path of docs/master/models/extension (1 step) replayed against the door: an event
+// an extension; and the nogate bug path of docs/master/daedalus/models/extension (1 step) replayed against the door: an event
 // of an extension's kind while the box has the extension off is refused, so its node stays where it was.
 //
 //   node packages/naive/src/engine/kinds/extension-install-test.ts

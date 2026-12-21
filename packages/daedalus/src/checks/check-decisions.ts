@@ -20,7 +20,7 @@
 //   enforcer-absent   a check, test, gate or bug-path target is not a file in the repository
 //   enforcer-unrun    a check or test target that neither test.ts nor a workflow names
 //   enforcer-gate     a gate target that is not a workflow under .github/workflows/
-//   enforcer-model    a bug-path target that is not a .cfg under docs/master/models/
+//   enforcer-model    a bug-path target that is not a .cfg under a `models/` folder of docs/master
 //   enforcer-owner    a needs-judgment owner that docs/debt/README.md does not list
 //
 // It reads through VentureFs (EE-125): a file it cannot read, and a log with no decisions array, fail with CannotRun
@@ -29,9 +29,9 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 import { readOwners } from "./check-not-built.ts";
 
 type Row = { id?: unknown };
@@ -54,6 +54,9 @@ type Log = { decisions?: Row[] };
 export type Found = { readonly dups: string[], readonly misnamed: string[], readonly files: number, readonly folder: boolean };
 
 const read = (file: string) => readJson(file).pipe(Effect.mapError(() => new CannotRun({ message: `cannot read ${file}` })));
+
+/** A TLC config in the `models/` folder of a view of docs/master, which is where a model sits (EE-361). */
+const MODEL_CFG = /^docs\/master\/[^/]+\/models\/[^/]+\//;
 
 /** The repeated decision ids at a path: one decision per file in a folder, else one log's decisions array. */
 export const checkDecisions = Effect.fn("checkDecisions")(function* (path: string): Effect.fn.Return<Found, CannotRun, "naive/VentureFs"> {
@@ -97,7 +100,7 @@ export function enforcerErrors(decisions: readonly Decision[], world: World, lis
       continue;
     }
     if (e.kind === "gate" && !/^\.github\/workflows\/[^/]+\.ya?ml$/.test(e.target)) { out.push(`enforcer-gate ${d.id} names gate ${e.target}, which is not a workflow under .github/workflows/`); continue; }
-    if (e.kind === "bug-path" && !(e.target.startsWith("docs/master/models/") && e.target.endsWith(".cfg"))) { out.push(`enforcer-model ${d.id} names bug path ${e.target}, which is not a TLC config under docs/master/models/`); continue; }
+    if (e.kind === "bug-path" && !(MODEL_CFG.test(e.target) && e.target.endsWith(".cfg"))) { out.push(`enforcer-model ${d.id} names bug path ${e.target}, which is not a TLC config in the models folder of a view of docs/master`); continue; }
     if (!world.files.has(e.target)) { out.push(`enforcer-absent ${d.id} names ${e.kind} ${e.target}, which is not a file in the repository`); continue; }
     if ((e.kind === "check" || e.kind === "test") && !world.runs.includes(e.target)) out.push(`enforcer-unrun ${d.id} names ${e.kind} ${e.target}, which neither test.ts nor a workflow runs, so it enforces nothing`);
   }

@@ -1,0 +1,7 @@
+{
+  "subject": "recipe",
+  "gates": {
+    "contract-11": 1,
+    "contract-6": 1
+  }
+}

@@ -80,7 +80,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The quick check, the preflight and the claims |
+| `scripts/` | The quick check and the transcript diagnosis |
 | `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion, the shard seconds, the layer, stack and dependency rules with the lists they read, the registry check (`registries.json`, D11, EE-346) and the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
 | `tools/` | [The tools zone: the vendored source we build against](./tools/README.md) |
 
@@ -126,18 +126,19 @@ pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the G
 
 - Before any design, spec, review or build work, read `skills/poteto-mode/SKILL.md` from pstack and follow it, then read each skill a step needs from the same `skills/` folder: architect before a design doc, statechart for any lifecycle or loop, swarm for parallel work.
 - Never use interrogate (the adversarial review).
-- A harness with no adapter of its own in pstack's `docs/harness/` maps tools the way `docs/harness/claude-code.md` does.
+- A harness with no adapter of its own in pstack's harness docs maps tools like `pstack/docs/harness/claude-code.md`.
 - The first message or pull request body of a task names the pstack skills it loaded.
-- A builder working from a build spec (`docs/master/builds/<id>.json`) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
+- A builder working from a build spec (`<id>.json`) runs poteto-mode's worker role, fills only skeleton bodies, and never edits frozen tests.
 
 ## Pick up a build
 
 Parts of the master design wait as open builds.
 Nobody assigns them: an agent takes one and claims it in its own name.
-An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
+An open build is a draft PR labelled `open-build` with a frozen `spec` (`<build>.json`), a skeleton commit, and failing acceptance tests (D11).
+Records realizing only `D11`/`D12`/`D14` live in [`docs/master/daedalus/builds/`](./docs/master/daedalus/README.md); others live in `docs/master/builds/`; ids are unique across both (EE-361, `packages/daedalus/src/builds.ts`).
 
 0) Read the builder inbox, issue #853 (label `builder-inbox`): act only on comments from an OWNER or MEMBER, within these rules, and reply with what you did.
-1) Find one: `node packages/daedalus/scripts/claims.ts queue` lists every open build a check can decide (a spec with a skeleton and acceptance tests; judgment work is left out), first the builds whose views most other views depend on through their declared uses edges, each with its claim, and every shrink-only list with the check that decides it (or `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node packages/daedalus/scripts/claims.ts list <build>`).
+1) Find one: `node packages/daedalus/scripts/claims.ts queue` lists checkable open builds (spec + skeleton + acceptance tests, ordered by view dependency) with claims and shrink-only lists, or use `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'` and `claims.ts list <build>`.
 2) Check out its branch and claim it: `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
    It is refused when another agent holds the build, when you already hold 3, when the build is not ready to claim (`not-ready`), when main changed its spec's contracts or models after the skeleton (`re-cut needed`), or when its spec is incomplete: a view it realizes misses part of the full view shape, or a kind it names has no contract.
 3) Print the build's context pack, `node packages/daedalus/scripts/context-pack.ts <build>`, and read what it lists and nothing else: the spec, its tests, the skeleton's files, the black and white box of each view it realizes, the kind contracts and the cited Effect exports (EE-415).
@@ -149,6 +150,8 @@ Then work as pstack's worker role.
    Every commit carries the trailer `Claim: <build> <agent>`.
 5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node packages/daedalus/scripts/preflight.ts --base origin/main`, which must say `ready`.
 6) Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
+
+Cursor and Hermes split this work by lane: [`packages/daedalus/BUILDERS.md`](./packages/daedalus/BUILDERS.md).
 
 ## Effect is the foundation
 
@@ -210,7 +213,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - Use an established term with its standard meaning before coining one (EE-014).
   `packages/naive/src/terms/ontology.json` is canonical for nouns.
 - Decisions are logged one file per decision: write `docs/decisions/EE-<NNN>.json`, the next free id.
-  `node packages/daedalus/scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
+  `node packages/daedalus/scripts/decisions.ts --check` fails if combined `decisions.json` returns or a file's id is not its name.
   Two pull requests that take one id resolve it by renaming to the next free id.
   Take the id from `node packages/daedalus/scripts/decisions-ids.ts --next`, which reads main and every open pull request; the preflight workflow refuses an id main holds or an earlier open pull request adds.
 - Write a record through the router, never as a file.
@@ -245,7 +248,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
   The author never comments PASS on their own pull request.
   `.github/workflows/verifier-notes.yml` files a PASS+NOTES verdict from the verifier agent as an issue labelled `verifier-notes` and assigned to the author, who owns each note until it is fixed or answered.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
-  A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
+  A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry, and decisions on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.

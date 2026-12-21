@@ -1,4 +1,5 @@
-// TLC, pinned (D11 gate 4): runs one config of one TLA+ model in docs/master/models/ and says whether it holds.
+// TLC, pinned (D11 gate 4): runs one config of one TLA+ model, in the `models/` folder of the view it checks, and
+// says whether it holds.
 //
 //   node packages/daedalus/scripts/tla.ts <model folder> <cfg>      prints `holds` or `breaks`, exits 0 either way, 2 when TLC cannot run
 //
@@ -11,10 +12,10 @@ import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { CannotRun, type IoError, type NotFound } from "../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../naive/src/core/effect/process.ts";
-import { runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun, type IoError, type NotFound } from "../../effect-core/src/errors.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 
 /** The pinned TLC: the same jar the pstack statechart skill pins. */
 export const TLA2TOOLS_PIN = {

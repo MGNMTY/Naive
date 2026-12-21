@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "223a67ae5de5d824",
+  "owner": "F-master",
+  "text": "| Encoded as schema | partial: `interface.json` is decoded in `check-view-interfaces.ts`; the member hash schema and kind-contract purpose member are not built |"
+}

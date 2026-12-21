@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "84ba5dd4fb055256",
+  "owner": "F-master",
+  "text": "3. **Driving ports over one capability table (not built):** implement CLI, MCP and HTTP entry points with durable `check-run` handles backed by `WorkflowEngine` (checked by `CheckRun.tla` and `PortContract.tla`)."
+}

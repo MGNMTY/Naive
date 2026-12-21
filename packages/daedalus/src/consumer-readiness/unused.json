@@ -1,0 +1,4 @@
+{
+  "says": "Capabilities released with no consumer uses edge after N releases when consumer-readiness was built. This list only shrinks; --fix removes resolved entries and never adds one.",
+  "unused": []
+}

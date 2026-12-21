@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/README.md",
-  "anchor": "d9ee320499a65874",
-  "owner": "F-master",
-  "text": "**Named first consumer** is not built. Every Daedalus capability names the idea, view or roadmap item that will use it first, through that consumer's `uses` edge. A capability with no consumer after N releases is flagged unused, the way the placement check flags an orphan folder: capabilities are pulled by a user, never pushed. Agreed by Torian on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA)."
-}

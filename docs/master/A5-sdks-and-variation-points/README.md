@@ -4,10 +4,10 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Context |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Context |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | the Naive platform's outside boundary |
-| Stage (ISO/IEC/IEEE 15288) | concept, being considered: Torian asked for it as part of the architecture "we're actually considering" (2026-12-16 01:39Z, message cmsg_01TRojivaFzywKqAKrsycdv8LsUWs4ExZt4xLnfFAcM8Xh); the three-way split is agreed |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | concept, being considered: Torian asked for it as part of the architecture "we're actually considering" (2026-12-16 01:39Z, message cmsg_01TRojivaFzywKqAKrsycdv8LsUWs4ExZt4xLnfFAcM8Xh); the three-way split is agreed |
 | Verification method | none |
 | Encoded as schema | no |
 | Evidence | - |
@@ -133,7 +133,7 @@ Three rules keep it inside the product's guarantees:
 
 1. **It adds, it never loosens.** An extension may add node kinds, element modules, checks, record types and connector requirements. It may never touch what section 2 says is never a variation point: the door, signed acts, person-only decisions, the funds check, ownership, the level 1 boundary and the gate.
 2. **Switched on per box, by a person.** Enabling, upgrading, disabling and retiring are configuration acts through the door, audited and reversible up to retirement.
-3. **The core never imports an extension.** An extension imports only the metamodel and the SDK. The Naive platform loads it through the kind registry.
+3. **The core never imports an extension.** An extension imports only the metamodel and the SDK. The Naive platform loads it through the kind registry. The core declares a port, the `Bundled` service in the extension SDK, and reads the bundled extensions only through it; the composition root (the build kit's own entry and its tests) provides the bundle (EE-420).
 
 **The four decisions:**
 
@@ -169,7 +169,7 @@ stateDiagram-v2
 
 ## 7. Runtime view: a software business switches on the build method
 
-The model is [models/extension](../models/extension/README.md). TLC holds `Safe` on extension/design.cfg in 16 distinct states.
+The model is [models/extension](../daedalus/models/extension/README.md). TLC holds `Safe` on extension/design.cfg in 16 distinct states.
 
 ```mermaid
 sequenceDiagram
@@ -214,7 +214,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 7 | open | A configuration value inside its bounds can still be harmful, and the simulation that exercises each business's real configuration is not built. |
 | 8 | open | Rate limits and budgets per client key are not built; the metering of [B11](../B11-outcomes-and-cost-metering/README.md) covers runs, not client calls. |
 | 9 | answered | Connector sends follow A3's approval classes, and the outside tool's system-of-record state is a person's choice ([section 3](#3-connectors-by-record-class-and-industry)). |
-| 10 | answered | Two clients writing one record are serialized by the door, and a conflict on synced data is to be filed as a decision ([A3 4.2](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md#42-the-lifecycle-a-node-kind-per-record-type)). |
+| 10 | answered | Two clients writing one record are serialized by the door, and a conflict on synced data is to be filed as a decision ([A3, the lifecycle](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md#the-lifecycle-a-node-kind-per-record-type)). |
 | 11 | answered | Disabling an extension keeps its nodes and records read-only, and re-enabling resumes them; retiring it follows a final export ([section 6](#6-the-extension-sdk)). Revoking a client key follows the retire act. |
 | 12 | answered | A client acts with the key of a person or worker, and only a person decides; variation points name the role that may change each one ([section 2](#2-variation-points)). |
 
@@ -227,7 +227,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 1 | answered | An upgrade moves each node to the state the new version's migration names, in the same write, and rule E4 refuses a version with a dropped state and no migration ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
 | 2 | answered | The door reads the install's state on every event of the extension's kinds, so a disable takes effect on the next event ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
 | 3 | answered | Only a person's act starts an install's move; the release system only marks a migration a person's upgrade began ([section 6](#6-the-extension-sdk)). |
-| 4 | answered | A caller that names no installs enables none, so a forgotten read refuses rather than admits ([models/extension](../models/extension/README.md), nogate.cfg). |
+| 4 | answered | A caller that names no installs enables none, so a forgotten read refuses rather than admits ([models/extension](../daedalus/models/extension/README.md), nogate.cfg). |
 | 5 | not applicable | Nothing waits on a person: an extension stays in its state until a person acts. |
 | 6 | answered | A repeated act finds the install in its target state, which has no row for it, so nothing changes ([section 6](#6-the-extension-sdk)). |
 | 7 | answered | Rules E1 to E4 refuse a wrong definition when the Naive platform is built ([section 6](#6-the-extension-sdk)). |

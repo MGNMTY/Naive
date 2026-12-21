@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "3424805229b6da18",
+  "owner": "F-master",
+  "text": "| Tree, git and GitHub reads | `Effect.fn` programs with tagged errors via `VentureFs` and GitHub connection port | Partly built: tree and git in [`graph.ts`](../../../packages/daedalus/src/graph.ts); GitHub connection port not built |"
+}

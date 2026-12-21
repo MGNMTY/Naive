@@ -1,5 +1,6 @@
 {
   "id": "bm-7-codebase-audit",
+  "product": "monorepo",
   "phase": 0,
   "title": "Build method 7: the codebase audit",
   "after": [
@@ -10,5 +11,5 @@
     "output": "the codebase audit's verdicts",
     "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT"
   },
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8F2E2P59HNpHfdC153FQPoc"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

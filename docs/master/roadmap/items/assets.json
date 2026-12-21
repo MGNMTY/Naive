@@ -1,5 +1,6 @@
 {
   "id": "assets",
+  "product": "naive",
   "phase": 2,
   "title": "Assets",
   "after": [

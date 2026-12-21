@@ -39,7 +39,7 @@ expect("a workflow the phase does not list is left alone, unless a mode names th
 const broke = entry("w", { last_done: "2026-06-01T00:00:00.000Z", last_failed: "2026-06-14T00:00:00.000Z" });
 expect("auto asks before it starts a workflow whose last run failed", one(broke, { mode: "auto" }).action === "ask" && /failed/.test(one(broke, { mode: "auto" }).why) && one(broke, { mode: "manual" }).action === "leave");
 expect("with no agent harness a start is blocked and says why", one(entry("w"), { mode: "auto" }, none, false).action === "blocked" && /NAIVE_AGENT_CMD/.test(one(entry("w"), { mode: "auto" }, none, false).why));
-// The bug path the TLA+ model found (docs/master/models/loop/Loop.cfg): a run fails, a person answers start on the
+// The bug path the TLA+ model found (docs/master/B15-programs/models/loop/Loop.cfg): a run fails, a person answers start on the
 // question about it, and the restarted run fails again within the same minute. The question about the new failure
 // must be a new one, or the loop starts it again on the person's old answer.
 const firstFail = entry("w", { last_failed: "2026-06-14T10:00:05.000Z" }), againFail = entry("w", { last_failed: "2026-06-14T10:00:40.000Z" });
@@ -187,7 +187,7 @@ try {
 // A venture of its own, with a mode set for one workflow at a time, so what a tick starts is named and nothing else
 // is in the way. The properties are the TLA+ model's: NoDoubleRun (a retry follows a start that did not run, so one
 // occurrence never runs the workflow twice) and NoneLost (a start the loop began always ends with an outcome in the
-// run log). docs/master/models/loop/LoopRetryAnyFailure.cfg and LoopNoJournal.cfg are those two bugs, each checked.
+// run log). docs/master/B15-programs/models/loop/LoopRetryAnyFailure.cfg and LoopNoJournal.cfg are those two bugs, each checked.
 const dir2 = mkdtempSync(join(tmpdir(), "naive-loop-restart-"));
 try {
   scaffold(dir2, ["strategy"]);

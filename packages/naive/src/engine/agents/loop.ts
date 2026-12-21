@@ -1,4 +1,4 @@
-// Naive's own reasoning loop (modelled in docs/master/models/workflows-as-effect/Reason.tla,
+// Naive's own reasoning loop (modelled in docs/master/D3-models-and-ai/models/workflows-as-effect/Reason.tla,
 // and the reasoning-loop node kind in ../kinds/reasoning-loop.ts; the headless harness design of 2026-12-07, row 2, which is not in this
 // repository). One Effect program that runs one step of a workflow by asking a model, taking each tool call to the
 // router and feeding the router's answer back, until the model's final output passes the step's output schema.
@@ -14,7 +14,7 @@
 //   result.state   // done, out-of-budget or stopped
 //   result.output  // the step's result, once it passed the step's output schema
 //
-// The five rules the model `docs/master/models/workflows-as-effect/Reason.tla` checks, and where each one is here:
+// The five rules the model `docs/master/D3-models-and-ai/models/workflows-as-effect/Reason.tla` checks, and where each one is here:
 //
 //   1. Every tool is a router route the step may read or write (`tools`), so every write meets the gate and
 //      provenance. The loop holds no tool of its own and names no file: `modelTools` builds the model's tool list

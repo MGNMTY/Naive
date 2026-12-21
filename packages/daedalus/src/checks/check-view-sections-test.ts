@@ -1,8 +1,8 @@
 // Breaks each rule of check-view-sections.ts on an in-memory view, and runs it on the repository (EE-406, EE-355).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ASPECTS, checkViewSections, compareMisses, lowerList, SECTIONS, SIDES, sectionMisses, type Listed, type Miss } from "./check-view-sections.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { ASPECTS, checkViewSections, compareMisses, DAEDALUS_LIST, isDaedalusView, lowerList, readDaedalusViews, SECTIONS, SIDES, sectionMisses, type Listed, type Miss } from "./check-view-sections.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 import type { View } from "./check-design-docs-baseline.ts";
 
 const HEADER = ["| Field | Value |", "|---|---|", "| Viewpoint | Logical |", ""].join("\n");
@@ -115,8 +115,23 @@ test("the repository: every view is read, every miss is on a view id and a secti
   assert.ok(r.views > 40);
   const known = new Set<string>([...SECTIONS.map((s) => s.id), ...SIDES.flatMap((side) => ASPECTS.map((a) => `${side}:${a}`))]);
   for (const m of r.misses) {
-    assert.match(m.view, /^[A-D]\d+(\.\d+)?$/);
+    assert.match(m.view, /^([A-D]\d+(\.\d+)?|daedalus\/[a-z0-9-]+)$/);
     assert.ok(known.has(m.section));
   }
   assert.deepEqual(r.errors, []);
+});
+
+test("a Daedalus partition view is read under its own id and its own list", () => {
+  assert.equal(isDaedalusView("daedalus/rule-registry"), true);
+  assert.equal(isDaedalusView("B9"), false);
+  const misses: Miss[] = [{ view: "daedalus/x", section: "models", empty: false, message: "m" }];
+  assert.deepEqual(compareMisses(misses, { missing: { "daedalus/x": ["models"] } }, DAEDALUS_LIST), []);
+  assert.match(compareMisses(misses, { missing: {} }, DAEDALUS_LIST)[0]!, /view-sections-daedalus\.json/);
+});
+test("on the repository, the Daedalus partition's views are read, and builds and models are not views", async () => {
+  const views = await runMain(readDaedalusViews());
+  assert.ok(views);
+  const ids = views.map((v) => v.id);
+  assert.ok(ids.includes("daedalus/rule-registry"));
+  assert.ok(!ids.includes("daedalus/builds") && !ids.includes("daedalus/models"));
 });

@@ -139,6 +139,12 @@ for (const [folder, scripts] of dataChecks) {
 const designDocs = "packages/daedalus/src/checks/check-design-docs.ts";
 if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (step[2][0] === designDocs) add(step);
 
+// The build-record check reads both build folders and names neither: a record added, moved or removed selects it.
+const buildRecords = "packages/daedalus/src/builds.ts";
+if (changed.some((f) => under(f, "docs/master/builds", "docs/master/daedalus/builds"))) {
+  for (const step of steps) if (step[2][0] === buildRecords) add(step);
+}
+
 // The stack register check reads every tracked package.json and names none of them: a manifest or a Lean pin that
 // changed runs it. The register and packages/daedalus/scripts/tla.ts it names by path, so the step selection above finds those.
 const stackRegister = "packages/daedalus/scripts/check-stack-register.ts";
@@ -154,7 +160,13 @@ if (changed.some((f) => under(f, "docs/master", "packages/naive/src/terms/standa
 }
 
 // The docs claims check, when a Markdown file changed.
-if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/daedalus/src/checks/check-docs-claims.ts"]]);
+if (changed.some((f) => /\.mdx?$/.test(f))) {
+  add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/daedalus/src/checks/check-docs-claims.ts"]]);
+  add(["generated inventory blocks match manifest and disk (check-generated-blocks.ts)", "node", ["packages/daedalus/src/checks/check-generated-blocks.ts"]]);
+}
+if (changed.some((f) => f === "daedalus.manifest.json" || f.endsWith("/package.json") || f === "package.json" || f.startsWith(".claude-plugin/"))) {
+  add(["canonical manifest and package/plugin metadata (check-config-manifest.ts)", "node", ["packages/daedalus/src/checks/check-config-manifest.ts"]]);
+}
 
 // A file added or renamed: the registry check (packages/daedalus/scripts/registries.json, D11), and the own checker of each registry that
 // must cover it, since those checkers name no new file and the step selection above cannot find them. The check prints

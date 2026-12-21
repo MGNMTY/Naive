@@ -2,7 +2,7 @@
 //
 //   node packages/naive/src/platform/graph/propagate-test.ts
 //
-// The four graphs of docs/master/models/graph-propagation/Propagate.tla are run here against the same
+// The four graphs of docs/master/A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla are run here against the same
 // synchronous reference the model checks the chaotic order against, so the code and the model answer alike; two
 // of TLC's bug paths are regression tests of their own. Then each rule of EE-300 section 6 that the shapes do
 // not reach: the pin, the window, the dangling edge, the self edge, `whatIf` and the derived pass.

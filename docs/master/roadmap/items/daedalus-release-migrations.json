@@ -1,6 +1,7 @@
 {
   "id": "daedalus-release-migrations",
-  "phase": 0,
+  "product": "daedalus",
+  "phase": 1,
   "title": "Codemods and migrations shipped with each Daedalus release",
   "after": [
     "daedalus-ci-pin"
@@ -9,5 +10,8 @@
     "EE-371"
   ],
   "scope": "A release can carry a codemod so an upgrade pull request fixes a new rule instead of only listing it.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM",
+  "builds": [
+    "daedalus-release-migrations"
+  ]
 }

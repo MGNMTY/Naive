@@ -1,10 +1,14 @@
 {
   "id": "preflight",
+  "product": "daedalus",
   "phase": 0,
   "title": "Preflight guards every build",
   "after": [],
   "views": [
     "D11"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM",
+  "builds": [
+    "daedalus-preflight-merge-group-hardening"
+  ]
 }

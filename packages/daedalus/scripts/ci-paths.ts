@@ -39,23 +39,56 @@ const GENERATED = new Set([
   "packages/naive/src/terms/ontology.md",
 ]);
 
+/** The docs claims lock: only check-docs-claims --fix-pins writes it, beside a doc that pins a claim. */
+export const CLAIMS_LOCK = "doc-claims.lock.json";
+
+/** The standards catalog: one record per standard. Catalog data the docs cite, not code. */
+const STANDARDS_CATALOG = /^packages\/naive\/src\/terms\/standards\/[^/]+\.json$/;
+
+/** The views that cite each standard, one shard per view: a view's spec writes its own shard when it cites a standard
+ *  (standards-view-shards). Catalog data like the records, not code. */
+const STANDARDS_VIEW_SHARDS = /^packages\/naive\/src\/terms\/standards\/views\/[^/]+\.json$/;
+
+/** The shrink-only lists the docs checks keep: the views missing sections, the citations, the docs context budgets,
+ *  the design docs and the links between views. A spec lowers them as it completes a view. An entry ending in "/" is a
+ *  sharded list: one file per subject under that directory (baseline-shards.ts). */
+export const DOCS_BASELINES: readonly string[] = [
+  "packages/daedalus/src/checks/view-sections/",
+  "packages/daedalus/src/checks/view-sections-daedalus.json",
+  "packages/daedalus/src/citations/",
+  "packages/daedalus/src/checks/context-budgets/",
+  "packages/daedalus/src/checks/design-docs/",
+  "packages/daedalus/src/checks/gap-table/",
+  "packages/daedalus/src/checks/view-links/",
+];
+
+/** A docs data file outside docs/: the claims lock, a standards catalog record, or a docs check's shrink-only list.
+ *  The preflight reads it as docs, so a spec pull request that updates it is not an unplanned code change (Torian
+ *  approved #994's recommendation, 2026-12-19 11:32Z). */
+export function isDocsData(path: string): boolean {
+  const file = path.replace(/^\.\//, "");
+  return file === CLAIMS_LOCK || STANDARDS_CATALOG.test(file) || STANDARDS_VIEW_SHARDS.test(file) || DOCS_BASELINES.some((b) => (b.endsWith("/") ? file.startsWith(b) : file === b));
+}
+
 /** A file the docs job can check, so the suite does not have to. Generated pages the suite renders from
- *  code, and the site, are not in this set. */
+ *  code, and the site, are not in this set. The pages under docs/reference/ are not committed at all (EE-361), so
+ *  none is ever in a change. */
 export function isDocsPath(path: string): boolean {
   const file = path.replace(/^\.\//, "");
   if (file.startsWith("company/site/")) return false;
-  if (file.startsWith("docs/reference/")) return false;
   if (GENERATED.has(file)) return false;
   if (DOCS_TOOLING.includes(file)) return true;
+  if (isDocsData(file)) return true;
   if (file.startsWith("docs/")) return true;
   return file.endsWith(".md") || file.endsWith(".mdx");
 }
 
-/** JSON under docs/master/ or docs/decisions/: the roadmap, build records, five-step entries, kind contracts and
+/** JSON under docs/master/ or docs/decisions/, and the docs data outside docs/ (isDocsData): the roadmap, build records, five-step entries, kind contracts and
  *  decisions, which roadmap-state.ts, preflight.ts and their tests read. It stays docs for the preflight, but the
  *  gate runs the suite on it, so a plan edit cannot turn main red unseen. */
 export function isPlanData(path: string): boolean {
   const file = path.replace(/^\.\//, "");
+  if (isDocsData(file)) return true;
   return file.endsWith(".json") && (file.startsWith("docs/master/") || file.startsWith("docs/decisions/"));
 }
 

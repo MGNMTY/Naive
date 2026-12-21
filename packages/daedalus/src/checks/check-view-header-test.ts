@@ -2,19 +2,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkViewHeader, driversIn, GATE, headerOf, linkTargets, oldReferences, resolveFrom, ROWS, viewFindings } from "./check-view-header.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 import type { View } from "./check-design-docs-baseline.ts";
 
 const FOLDER = "B9-x";
 const FILE = `docs/master/${FOLDER}/README.md`;
 const drivers = driversIn("| ID | Driver |\n|---|---|\n| FD1 | one graph |\n| FD3 | one door |\n");
-const value = (row: string): string => ({ Evidence: "[`models/x/`](../models/x/X.tla#top); tests `a/b-test.ts`", Serves: "FD3 (one door)" } as Record<string, string>)[row] ?? "something";
+const value = (row: string): string => ({ Evidence: "[`models/x/`](models/x/X.tla#top); tests `a/b-test.ts`", Serves: "FD3 (one door)" } as Record<string, string>)[row] ?? "something";
 const header = (patch: Record<string, string | null> = {}): string => [
   "# B9 X", "", "Up: [the master design](../README.md)", "", "| Field | Value |", "|---|---|",
   ...ROWS.flatMap((r) => (patch[r] === null ? [] : [`| ${r === "Viewpoint" ? "Viewpoint (ISO/IEC/IEEE 42010)" : r} | ${patch[r] ?? value(r)} |`])), "", "## 1. Body", "",
 ].join("\n");
 const view = (text: string): View => ({ id: "B9", folder: FOLDER, file: FILE, text });
-const exists = new Set(["docs/master/models/x/X.tla"]);
+const exists = new Set([`docs/master/${FOLDER}/models/x/X.tla`]);
 const messages = (text: string, have: ReadonlySet<string> = exists): string => viewFindings(view(text), drivers, have).map((f) => f.message).join("\n");
 
 test("a whole header passes, and every finding is the view's, under the gate", () => {
@@ -48,7 +48,7 @@ test("a Serves row that cites no A0 driver id fails, and an id A0 does not defin
   assert.equal(messages(header({ Serves: "FD9 and FD1" })), "");
 });
 test("an Evidence link that does not resolve fails; backticked paths, outside links and anchors are not read", () => {
-  assert.match(messages(header(), new Set()), /the Evidence link \.\.\/models\/x\/X\.tla \(line \d+\) does not resolve from docs\/master\/B9-x\//);
+  assert.match(messages(header(), new Set()), /the Evidence link models\/x\/X\.tla \(line \d+\) does not resolve from docs\/master\/B9-x\//);
   assert.deepEqual(linkTargets("[`m/`](../m/M.tla#a); `not/a/link.ts`; [web](https://x.org/a); [here](#s1); [d](d%20e.json)"), ["../m/M.tla", "d%20e.json"]);
   assert.equal(resolveFrom(FOLDER, "../../../packages/a.json"), "packages/a.json");
   assert.equal(resolveFrom(FOLDER, "d%20e.json"), "docs/master/B9-x/d e.json");

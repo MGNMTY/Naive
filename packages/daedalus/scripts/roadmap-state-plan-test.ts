@@ -1,11 +1,11 @@
-// Acceptance tests for the roadmap as live graph state (D12, EE-360): each bug path of docs/master/models/roadmap-plan
+// Acceptance tests for the roadmap as live graph state (D12, EE-360): each bug path of docs/master/daedalus/models/roadmap-plan
 // replayed against the code, a seeded bad input for every plan check, and tonight's real history replayed with
-// today's plan. Frozen by the build spec docs/master/builds/roadmap-plan.json.
+// today's plan. Frozen by the build spec docs/master/daedalus/builds/roadmap-plan.json.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive, mermaid, planChanges, problems, roadmapState, since, type Facts, type Item, type Roadmap, type ViewFacts } from "./roadmap-state.ts";
-import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
-import { runPromise } from "../../../packages/naive/src/core/effect/run.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runPromise } from "../../effect-core/src/run.ts";
 
 const AGREED = "cmsg_agreed";
 const plan = { says: "", phases: [{ phase: 0, title: "zero" }], agreed_by: "EE-1" };

@@ -1,11 +1,13 @@
 {
   "id": "core-view-5-business-folder",
+  "product": "naive",
   "phase": 1,
   "title": "Core view 5: the business folder",
   "after": [],
   "accepts": {
     "person": "Torian",
-    "output": "the complete view of B18 (13 sections, black and white box with bindings, uses edges)"
+    "output": "the complete view of B18 (13 sections, black and white box with bindings, uses edges)",
+    "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
   },
   "decisions": [
     "EE-350"

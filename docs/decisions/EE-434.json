@@ -1,0 +1,25 @@
+{
+  "id": "EE-434",
+  "date": "2026-12-18",
+  "decision": "A rule id is resolved against the consumer's pinned release and an unknown id fails, and the registry retires no rule until release migrations exist. A decision whose enforcer names a rule id the pinned release does not hold is a failure of the consumer's decision check, not a warning, because an enforcer that names nothing enforces nothing. An id is permanent: a retired rule keeps its id, and the id is never handed to another rule, so a pin can never come to point at a different rule than the one it named. Because a retirement would therefore strand every consumer still on an older pin, no rule is retired until the roadmap item daedalus-release-migrations has landed the codemod that repoints a retired rule's consumers. Until then a rule that should stop refusing builds is demoted to advisory, which is a move of the chart and not a retirement.",
+  "why": "EE-357 forbids the one thing a silent warning would allow, an in-force decision that names an enforcer which enforces nothing. Keeping the id permanent is what makes pinning safe: reuseid.cfg in docs/master/daedalus/models/rule-life breaks OneIdPerRule in six steps when a retired id is handed on, which in the repository would silently repoint every decision pinned to it. Torian set the order constraint explicitly, that the registry retires no rule until release migrations exist, when he verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-357",
+    "EE-368",
+    "EE-371"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/rule-life/reuseid.cfg",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/rule-life/reuseid.cfg"
+  }
+}

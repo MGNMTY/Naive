@@ -1,0 +1,21 @@
+{
+  "id": "action-effects-model-cases",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "f12639dd753137a1e84b1d952a97e428d9e8b55a",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv845ig9KGadtb41WGX1sQAiw"
+  }
+}

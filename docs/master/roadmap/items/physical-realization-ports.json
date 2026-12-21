@@ -1,12 +1,14 @@
 {
   "id": "physical-realization-ports",
+  "product": "naive",
   "phase": 0,
   "title": "Physical realization ports: one port per role, each from an open standard",
   "after": [
     "daedalus-ports"
   ],
   "builds": [
-    "cited-references"
+    "cited-references",
+    "daedalus-physical-realization-ports-view"
   ],
   "decisions": [
     "EE-373"

@@ -1,0 +1,6 @@
+{
+  "subject": "models/retire",
+  "gates": {
+    "model-pins": 1
+  }
+}

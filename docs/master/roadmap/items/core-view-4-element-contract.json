@@ -1,11 +1,13 @@
 {
   "id": "core-view-4-element-contract",
+  "product": "naive",
   "phase": 1,
   "title": "Core view 4: the element contract, and element and record-type modules in Effect",
   "after": [],
   "accepts": {
     "person": "Torian",
-    "output": "the complete view of B2, D2 (13 sections, black and white box with bindings, uses edges)"
+    "output": "the complete view of B2, D2 (13 sections, black and white box with bindings, uses edges)",
+    "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
   },
   "decisions": [
     "EE-411"

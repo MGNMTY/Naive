@@ -1,0 +1,25 @@
+{
+  "id": "EE-447",
+  "date": "2026-12-19",
+  "decision": "Every file under packages/daedalus/work-instructions/ is tracked in a manifest with an id, a version that is the sha256 of its text, a status (drafted, in-force, superseded, retired) and extendsPstackPrinciple, naming the pstack principle it extends. An orphan-instruction check counts instructions that no step declares, on a shrink-only baseline. This applies EE-413 to the files Daedalus ships; the manifest and the check are not built.",
+  "why": "EE-413 already makes a work instruction a configuration item with an id, a hash version and a status, and asks for an orphan check; the manifest is where those fields live for the shipped files, and extendsPstackPrinciple records the layering EE-369 asks for. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-369",
+    "EE-409",
+    "EE-413"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/build-method-program/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A shipped work instruction missing from the manifest, a manifest version that is not the sha256 of the instruction's text, or an orphan count kept outside a shrink-only baseline. The orphan-instruction check replaces this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

@@ -4,7 +4,7 @@
 // them; a typed start keeps its type's departments exactly; and the structured layout, whose org chart is venture.json
 // functions, lists no departments, as a typed structured start does not.
 //
-// It also replays the start model's bug paths (docs/master/models/start/Start.tla): a run that fails after it began
+// It also replays the start model's bug paths (docs/master/C1-the-venture-and-the-13-functions/models/start/Start.tla): a run that fails after it began
 // writing leaves no half-made business, so a rerun succeeds, and a run that finds another run's claim on the folder is
 // refused and writes nothing. And StartStuck.cfg's: a run killed by a signal leaves its lock; a later run takes over
 // the folder when it holds nothing but that lock, and is refused, removing nothing, when it holds what the dead run

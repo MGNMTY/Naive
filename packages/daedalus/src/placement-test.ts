@@ -1,11 +1,11 @@
 // The placement check, the architecture graph, plan, scaffold and the extension (EE-354, EE-353, D14), on in-memory
-// repositories. The first test replays docs/master/models/arch-graph/registry.cfg: a folder is created and no list is
+// repositories. The first test replays docs/master/daedalus/models/arch-graph/registry.cfg: a folder is created and no list is
 // updated, so a check that read a list would pass. This one walks every folder and fails.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Graph, Layer } from "effect";
-import { MemoryFs, memoryFs, VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { ProcessFake } from "../../naive/src/core/effect/process.ts";
+import { MemoryFs, memoryFs, VentureFs } from "../../effect-core/src/fs.ts";
+import { ProcessFake } from "../../effect-core/src/process.ts";
 import { e1, e3 } from "../../naive/src/platform/extensions/rules.ts";
 import { architectureGraph, moduleNode, viewNode } from "./graph.ts";
 import { DAEDALUS } from "./extension.ts";

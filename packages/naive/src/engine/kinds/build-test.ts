@@ -35,8 +35,8 @@ test("a build has no events: every event is refused", () => {
   assert.equal(k!.stepRaw({ s: "ready", data: null, causes: [] }, "merge", {}, { actor: { kind: "person", id: "p", verified: true }, at: "2026-01-01T00:00:00Z" as never, depends: () => [], override: null, party: () => false, admitted: false }).refused?.rule, "no-event");
 });
 
-// Gates 4 to 6 (D11 build specs, docs/master/models/build-spec/). Written before the bodies: the acceptance tests of
-// docs/master/builds/d11-gates-4-6.json.
+// Gates 4 to 6 (D11 build specs, docs/master/daedalus/models/build-spec/). Written before the bodies: the acceptance tests of
+// docs/master/daedalus/builds/d11-gates-4-6.json.
 const spec = {
   requires: [node("build-record", true), node("view/D11", true), node("spec/b", true), node("model/build-spec/BuildSpec.cfg", true),
     node("skeleton/abc", true), node("agreed/b", true), node("spec-hash/b", true), node("test/packages/daedalus/scripts/preflight-test.ts", true), node("frozen/b", true)],

@@ -1,0 +1,26 @@
+{
+  "id": "EE-437",
+  "date": "2026-12-18",
+  "decision": "A Daedalus capability is a node and its consumers are derived, never declared by the producer. A capability is a published member of Daedalus's provided interface, with the node id daedalus:capability/<sort>/<name> and sort one of rule, kind, program or standard. No capability carries a first_consumer field and no register beside interface.json names who wants it: a consumer declares a uses entry in its own interface.json, pointed at the member or at the interface request it filed for a member that does not exist yet, and the rule inverts those edges to derive each capability's consumer set. A capability with no consumer after N releases is flagged unused, derived on every read the way the placement check derives an orphan folder. Both rules, named first consumer and readiness from real use, are one program and one rule id, because they read the same facts off the same node.",
+  "why": "A field the producer fills is a push with a label on it: nothing stops the kit from naming a view that would not have asked, and once interface.json exists two owners would claim one fact and drift. Letting the consumer own the edge gives each piece of state one owner, one way to depend on a capability, and the least for a caller to know, which is a member id and a pin. The capability node also has to exist for a uses edge to have a target, so giving it the readiness rung as its derived state costs nothing and keeps the check kind honest about registration. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-354",
+    "EE-359",
+    "EE-374",
+    "EE-379",
+    "EE-392"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/consumer/push.cfg"
+  }
+}

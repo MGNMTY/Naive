@@ -5,6 +5,7 @@ import { e10_3_3 } from "../pcf/p10-3-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e10_3_3, {
+  title: "Perform asset maintenance",
   activities: {
     "10.3.3.1": activity({
       title: "Perform preventative asset maintenance",

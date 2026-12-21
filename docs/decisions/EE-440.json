@@ -1,0 +1,24 @@
+{
+  "id": "EE-440",
+  "date": "2026-12-18",
+  "decision": "One step of the readiness ladder waits on a person, and two acts beside it. The step from released to proven needs an acceptance record naming a person's message id, which accepts the finding of that first real use as sound; code requires the record and checks the id's shape with wellFormedAgreement, and code never judges soundness. Setting N and any threshold of an advisory rule is a person's. Retiring a flagged capability is a person's, as a five-step delete whose acceptance test is the deletions check, and the flag opens an issue and never a deletion pull request. Nothing else waits on anybody: rungs one to five are derived from the repository alone.",
+  "why": "A check can fire on real input and still be wrong, and a capability that fired wrongly in real operation has been exercised rather than proven. NASA's own level 9 asks for documented operational results, and the person's signature is that document. An automatic deletion pull request would be the kit answering its own request, and the five-step pass is where the question belongs. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-361",
+    "EE-437",
+    "EE-439"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/readiness/noaccept.cfg"
+  }
+}

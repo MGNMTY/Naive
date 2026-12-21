@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "5fd7d971b30e73ec",
+  "owner": "F-master",
+  "text": "| Truthfulness | No state, order or index is stored where it can be derived. | The three models and the staleness check on ROADMAP.md (built); the index's check is not built. |"
+}
