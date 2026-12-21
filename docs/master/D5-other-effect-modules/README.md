@@ -5,20 +5,20 @@ Up: [the master design](../README.md)
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Binding to the Effect platform |
-| Layer (MOF) | Binding (realizes M2 and M1 on the Effect platform) |
-| Platform (MDA, relative) | Specific to the Effect platform (`effect@4.2.1`, vendored in `tools/repos/effect` and pinned; every module used behind a Naive port) |
+| Layer (MOF) | Binding (realizes M2 and M1 on a platform) |
+| Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1, vendored and pinned; every module used behind a Naive port) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD2, FD3, FD5, FD7 |
-| Verification method | inspection and model checking ([VersionPin.tla](../B1-levels-0-to-6/models/version-pin/VersionPin.tla)) |
+| Verification method | inspection (Torian verified 03:30Z); model checking ([VersionPin.tla](../B1-levels-0-to-6/models/version-pin/VersionPin.tla)) |
 | Evidence | [VersionPin.tla](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) |
 | Encoded as schema | no |
-| Implemented | partly (core `Schema`, `Config`, `Clock`, and `sql` bindings exist; WebAuthn verifier, record variant schemas, and Effect pin-bump replay gate remain open builds) |
+| Implemented | no |
 | Sources | 25 3d. Remaining module families (03:27Z); vendored `tools/repos/effect` at `effect@4.2.1` |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
-**Binds:** [B1](../B1-levels-0-to-6/README.md) (version pinning), [B4](../B4-output-types-and-derivation/README.md) (`Schema`, `reactivity`), [B9](../B9-documents-and-snapshots/README.md) (`JsonPatch`, `TextDiff`, rendering), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (`Graph`), [B12](../B12-authority-and-threat-model/README.md) (`crypto`, WebAuthn verification), [B15](../B15-programs/README.md) (deadlines, replay fixtures), [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) and [C5](../C5-channels-activities-conversations-identity-and-con/README.md) (`chat` adapters, founder connections).
+**Binds:** [B4](../B4-output-types-and-derivation/README.md) (Schema, reactivity), [B9](../B9-documents-and-snapshots/README.md) (diffs, rendering), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (Graph), C5 (chat channels), signed acts (crypto).
 
-Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the version pinned, because every module here is marked `@stability unstable` at `effect@4.2.1`.
+Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the version pinned, because every module here is marked unstable at 4.2.1.
 
 ## Stakeholders and concerns
 
