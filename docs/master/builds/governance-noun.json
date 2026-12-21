@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/noun-governance-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "36dffc4dcd0fa5df1d77423c1021674483702937",
     "frozen": [
       "packages/naive/src/engine/kinds/noun-governance-test.ts"
     ],
