@@ -65,22 +65,7 @@ The entity of interest is Naive's durability, clustering, and worker execution l
 
 ### 1. Effect cluster explained (Torian asked 03:21Z)
 
-Words. A runner is one running process of our code. A shard is a numbered bucket (300 per group by default). Every entity id hashes to one shard, and each shard is owned by exactly one runner at a time (a lease kept in RunnerStorage). Sharding routes a message to whichever runner owns the target's shard, locally or over the network.
-
-Entity. A type with a protocol of typed messages (Rpc), plus one instance per id. An instance lives in memory only while it has work (idle 1 minute by default), with a mailbox (4,096 by default) and concurrency 1 by default, so messages to one id are handled one at a time, in order.
-
-Persisted messages (`ClusterSchema.Persisted`). Saved to MessageStorage (SQL) before handling. After a crash or a shard moving, the new owner polls storage and redelivers what was not marked processed. Duplicate sends are recognised by the payload's `PrimaryKey`, and the stored reply is returned again. `MessageRetention` deletes old completed messages.
-
-ClusterWorkflowEngine. Each workflow run is itself an entity; starting it, each Activity result, each DurableDeferred completion and each DurableClock wake-up is a persisted message. So a run survives restarts and can move between runners.
-
-Others. `Singleton`: one fiber across the whole cluster. `ClusterCron`: a schedule whose runs are persisted messages to one entity, never overlapping, caught up in order. `DeliverAt`: a message carrying its own delivery time. `EntityResource`: a resource that survives an entity's routine restarts. `EntityProxy`: derives RPC or HTTP routes from an entity. `SingleRunner`: all of this in one process on one SQL database; `HttpRunner`/`SocketRunner` (and Kubernetes helpers) run many processes with the same code.
-
-How Naive uses it: full 13-row mapping is in [cluster-and-workers-reference.md](cluster-and-workers-reference.md). Summary: Entity `Business` (concurrency 1, mailbox 4,096) handles `SubmitAct`, `Tick`, and `Send` (each with a `PrimaryKey`): the handler verifies signatures, gates acts, appends to the timeline, and completes `DurableDeferred` waits (no long work inside). Reads bypass entities directly to the store. `ClusterWorkflowEngine` runs level 3 programs (`SingleRunner` + SQLite locally, multi-runner Postgres hosted); `DeliverAt` drives per-business ticks and timed [C4](../C4-meetings-and-scheduling/README.md) sends; `ClusterCron` drives Naive platform schedules; `Singleton` runs cross-business jobs only; `DurableQueue` on `PersistedQueue` has no requeue; `effect/rpc` is internal only; `MessageStorage` is an execution journal, never facts.
-
-Two stores, one truth. Cluster storage keeps messages and replies so delivery survives crashes. It is not facts. An act is a fact only when it is on the timeline. Rule: the timeline append is idempotent by act id, in the same SQL transaction as marking processed where the store allows (`ClusterSchema.WithTransaction`), and the check is kept even then.
-
-Risk. Every cluster module is marked `@stability unstable` at 4.2.1. We pin the version and keep cluster use behind our own door, engine and clock ports, so a change lands in one place.
-
+Moved word for word to [cluster-and-workers-reference.md](cluster-and-workers-reference.md#1-effect-cluster-explained-torian-asked-0321z) to keep this view README under 32 KB.
 ### 2. Effect workers (agreed 03:25Z)
 
 Naming trap: Effect's `Worker` is a thread or child process for CPU parallelism on one machine. It is not Naive's digital worker (a role instance, default TTL 4 hours), which is a performer fed by `DurableQueue`, runs inside a workflow, and acts through the Business entity's door.
@@ -241,6 +226,18 @@ Build contract: [kinds/worker.json](kinds/worker.json). Tests: [`run-test.ts`](.
 - **Mailbox throughput:** Reads bypass entities directly to the store, and the Business entity handler never runs long work inside its concurrency-1 mailbox (default 4,096).
 - **Zero orphaned sandboxes:** Failed sandbox creates and generation-2 resumes delete stale sandboxes before returning.
 
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| D4-C1 | Every `SubmitAct` timeline append checks the act id on the timeline first (idempotent by act id) so redelivery after a crash never appends the same act twice. | model invariant | [dedupe.cfg](models/door-entity/dedupe.cfg) (`OnceOnTimeline`) |
+| D4-C2 | Every scheduled `Tick` carries a `PrimaryKey` of business id plus slot so a crash and redelivery never spawns duplicate tick chains. | model invariant | [tick-key.cfg](models/door-entity/tick-key.cfg) (`OneTickPerSlot`) |
+| D4-C3 | Every outbound `Send` records an attempt fact and either supplies the send id as the provider idempotency key or holds for a person when the provider lacks one. | model invariant | [send-keyed.cfg](models/door-entity/send-keyed.cfg), [send-hold.cfg](models/door-entity/send-hold.cfg) (`OnceOutside`) |
+| D4-C4 | A durable program run returns to tasks after exhausting tries only on a person's retry, and never asks a model twice for the same try across process restarts. | model invariant | [design.cfg](models/durable-run/design.cfg) (`RetryOnlyWhenAsked`, `AskedOnce`) |
+| D4-C5 | A hosted digital worker keeps its token unrevoked only before `end`, logs every live sandbox, runs at most one sandbox, and leaves no sandbox after `end`. | model invariant | [Fixed.cfg](models/hosted-worker/Fixed.cfg) (`TokenUnrevokedOnlyBeforeEnd`, `EveryLiveSandboxIsLogged`, `EndedLeavesNoSandbox`, `AtMostOneRunning`) |
+| D4-C6 | Digital worker `activate`, `suspend`, and `resume` are person-only acts, while `propose` and `end` are judged by the staffing rules before firing. | person's act | [kinds/worker.json](kinds/worker.json) (`activate`, `suspend`, `resume`) |
+| D4-C7 | Persisted RPC message and reply schemas across deploys are append-only (new fields optional, old payloads still decode). | code predicate | none: pending implementation (see Open work, R5) |
+
 ## Standards
 
 | Standard | How this view uses it |
@@ -285,3 +282,10 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 - **Narrow worker event senders and intent decoding:** Restrict `propose`, `suspend`, and `end` to their named senders in [kinds/worker.json](kinds/worker.json), decode writes into named events (`stored.intents`), and enforce who may end a worker at the door.
 - **Automatic sandbox sync and span instrumentation:** Wire suspend/end acts to stop sandboxes and revoke worker tokens automatically, and add span attributes to `deploy`, `move`, and `expireAll`.
 - **TLC config naming cleanup:** Prefix-align `models/door-entity/*.cfg` and `models/team-seat/{Bug,BugSeat,Fixed,FixedSeat}.cfg` so `tla.ts` executes all 27 configs automatically.
+
+## Folded out of this view
+- 2026-12-15 gap rules (R6, R10): `Tick` and `Send` get a `PrimaryKey` (only `SubmitAct` had one), with models `Tick.tla` and `Send.tla`; a send carries the send id as the provider's idempotency key and holds for a person where the provider has none. "Level 3 resources that outlive a wait: `Workflow.scope`" was wrong on the cluster engine ([D1](../D1-the-levels-in-effect/README.md)). Added the dead letter row: `PersistedQueue` has no requeue.
+- 2026-12-15 review: the eventlog row is deleted here. It repeated D5, and its sync use contradicted the 07:33Z rule that the box lives only on the Naive platform. [D5](../D5-other-effect-modules/README.md) holds the row.
+- Section 25's first table ("Cluster and durability") is merged into the "How Naive uses it" table, which refined it at 03:21Z. Its "Schedules: ClusterCron, obligation cadence" row was superseded: ClusterCron is for schedules across the Naive platform, and a relationship's cadence is DeliverAt messages. Its "Platform-wide jobs: Singleton" row is kept as "jobs across all businesses".
+- "Platform" qualified throughout; section numbers replaced by view links; sections renumbered 1 and 2.
+- Sibling reference pages in this folder: [cluster-and-workers-reference.md](cluster-and-workers-reference.md) (Effect cluster and worker pool reference tables plus section 1 Effect cluster explanation moved word for word), and [tlc-catalog.md](tlc-catalog.md) (full 27-config TLC catalog for door-entity, durable-run, hosted-worker, staffing, and team-seat).
