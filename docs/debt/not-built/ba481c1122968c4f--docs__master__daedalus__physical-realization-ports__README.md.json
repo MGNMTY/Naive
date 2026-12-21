@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/physical-realization-ports/README.md",
+  "anchor": "ba481c1122968c4f",
+  "owner": "F-master",
+  "text": "| 9 | open | Writing back to an external PLM, MES or plant controller is physically and operationally irreversible; write-back safeguards and authorization boundaries are not built |"
+}

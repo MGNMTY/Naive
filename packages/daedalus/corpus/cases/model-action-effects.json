@@ -1,0 +1,64 @@
+[
+  {
+    "id": "model-action-effects-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-design.cfg"
+    ],
+    "about": "action-effects/ae-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-action-effects-line",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-line.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-line.cfg"
+    ],
+    "about": "action-effects/ae-line.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-action-effects-separate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-separate.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-separate.cfg"
+    ],
+    "about": "action-effects/ae-separate.cfg breaks RunsBounded, as its README says.",
+    "expect": "fail",
+    "says": "breaks RunsBounded"
+  },
+  {
+    "id": "model-action-effects-reassemble",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "action-effects",
+      "cfg": "ae-reassemble.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/action-effects",
+      "ae-reassemble.cfg"
+    ],
+    "about": "action-effects/ae-reassemble.cfg breaks AssembledOnce, as its README says.",
+    "expect": "fail",
+    "says": "breaks AssembledOnce"
+  }
+]

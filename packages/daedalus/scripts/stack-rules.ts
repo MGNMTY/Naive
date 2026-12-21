@@ -28,6 +28,8 @@ export const STACKS = ["business", "model", "harness", "runtime", "knowledge", "
 export type Stack = (typeof STACKS)[number];
 /** Where a plug-in lives. Model, harness and runtime code outside this folder is the exception the allowlist names. */
 export const HOME = "packages/naive/src/interfaces";
+/** Folders where plug-ins and driving ports live (daedalus-ports-home). */
+export const HOMES = [HOME, "packages/daedalus/src/ports"] as const;
 const OUTSIDE = new Set<Stack>(["model", "harness", "runtime"]);
 
 export type StackMap = {
@@ -108,7 +110,7 @@ function stackOf(map: StackMap, tests: RegExp, excluded: ReadonlySet<string>, pa
 }
 
 function atHome(path: string): boolean {
-  return path === HOME || path.startsWith(`${HOME}/`);
+  return HOMES.some((home) => path === home || path.startsWith(`${home}/`));
 }
 
 /** The source files tagged model, harness or runtime outside interfaces/, the source files with no stack layer,

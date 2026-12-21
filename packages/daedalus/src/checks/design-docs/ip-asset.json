@@ -1,0 +1,6 @@
+{
+  "subject": "ip-asset",
+  "gates": {
+    "contract-2": 2
+  }
+}

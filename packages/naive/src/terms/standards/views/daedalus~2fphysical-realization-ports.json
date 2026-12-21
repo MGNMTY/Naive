@@ -1,0 +1,18 @@
+{
+  "view": "daedalus/physical-realization-ports",
+  "standards": [
+    "eia-649",
+    "fmi",
+    "iec-62264",
+    "iec-62541",
+    "iec-63278-1",
+    "iso-10303",
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "oslc-core",
+    "reqif",
+    "sysml-v2",
+    "tla-plus"
+  ]
+}

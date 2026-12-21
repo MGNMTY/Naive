@@ -5,6 +5,7 @@ import { e12_4_4 } from "../pcf/p12-4-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e12_4_4, {
+  title: "Ensure compliance",
   activities: {
     "12.4.4.1": activity({
       title: "Plan and initiate compliance program",

@@ -5,6 +5,7 @@ import { e1_3_4 } from "../pcf/p1-3-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e1_3_4, {
+  title: "Establish high-level measures",
   activities: {
     "1.3.4.1": activity({
       title: "Identify business value drivers",

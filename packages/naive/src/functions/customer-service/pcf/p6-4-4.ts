@@ -1,12 +1,21 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E6_4, E6_4_5 } from "./handles.ts";
+import { E11_2_2 } from "../../risk-and-compliance/pcf/handles.ts";
+import { E12_4_4 } from "../../external-relationships/pcf/handles.ts";
+import { E13_6_7 } from "../../capabilities/pcf/handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 20114, name: "Submit regulatory reports"
+// APQC PCF 8.0, element 20114, definition: "Creating and delivering reports to regulatory agencies to provide details about handling product recalls."
 export const e6_4_4: Element = {
-  id: "6.4.4", level: 3, parent: "6.4",
-  apqc: { pcf_id: 20114, name: "Submit regulatory reports", definition: "Creating and delivering reports to regulatory agencies to provide details about handling product recalls." },
+  id: "6.4.4", level: 3, parent: E6_4,
+  pcf_id: 20114,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("submit", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -15,5 +24,5 @@ export const e6_4_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  arrows: proposed([{"to":"13.6.7","kind":"input"},{"to":"6.4.5","kind":"input"},{"to":"12.4.4","kind":"input"},{"to":"11.2.2","kind":"input"}], PAIRWISE_ARROWS, 0.95),
+  arrows: proposed([{"to":E13_6_7,"kind":"input"},{"to":E6_4_5,"kind":"input"},{"to":E12_4_4,"kind":"input"},{"to":E11_2_2,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

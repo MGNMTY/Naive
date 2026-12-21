@@ -1,0 +1,6 @@
+{
+  "subject": "engagement/EngagementRetryDecline.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

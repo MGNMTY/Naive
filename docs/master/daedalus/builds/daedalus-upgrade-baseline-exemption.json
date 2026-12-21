@@ -1,0 +1,32 @@
+{
+  "id": "daedalus-upgrade-baseline-exemption",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-371",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "a registered baseline that grew fails on a normal pull request, with no pin bump and no baseline-reset decision",
+        "test": "packages/daedalus/scripts/preflight-baselines-test.ts"
+      },
+      {
+        "source": "EE-371",
+        "case": "a registered baseline may grow on a Daedalus upgrade pull request that moves the version pin to a higher semver",
+        "test": "packages/daedalus/scripts/preflight-baselines-test.ts"
+      }
+    ],
+    "acceptance": [],
+    "skeleton": "7a82cb6bc9d6b982d9aebde3d83ccb8ba5a984bb",
+    "frozen": [],
+    "agreed_by": "EE-371"
+  }
+}

@@ -5,6 +5,7 @@ import { e13_6_1 } from "../pcf/p13-6-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_6_1, {
+  title: "Define content management strategy",
   activities: {
     "13.6.1.1": activity({
       title: "Establish content management objectives",

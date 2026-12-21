@@ -1,12 +1,24 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E1_2_3, E1_2_7, E1_2_8, E1_3_1 } from "../../strategy/pcf/handles.ts";
+import { E2_1_1 } from "../../products/pcf/handles.ts";
+import { E3_2_3, E3_2_6, E3_2_7, E3_3, E3_3_5, E3_3_8 } from "./handles.ts";
+import { E5_1_2 } from "../../service-delivery/pcf/handles.ts";
+import { E6_1_5 } from "../../customer-service/pcf/handles.ts";
+import { E13_7_3, E13_8_3, E13_8_6, E13_8_10 } from "../../capabilities/pcf/handles.ts";
+import { owed } from "../../../records/record-type.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 10153, name: "Track customer management measures"
+// APQC PCF 8.0, element 10153, definition: "Collating all customer-centered metrics. The objective is to create a big-picture view of the customers' mindset and their behavior pertaining to the organization's offerings."
 export const e3_3_5: Element = {
-  id: "3.3.5", level: 3, parent: "3.3",
-  apqc: { pcf_id: 10153, name: "Track customer management measures", definition: "Collating all customer-centered metrics. The objective is to create a big-picture view of the customers' mindset and their behavior pertaining to the organization's offerings." },
+  id: "3.3.5", level: 3, parent: E3_3,
+  pcf_id: 10153,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("track", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -15,13 +27,18 @@ export const e3_3_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to create a big - picture view of the customers ' mindset and their behavior pertaining to the organization 's offerings", DEFINITION_CUE, 0.99),
-  arrows: proposed([{"to":"1.2.8","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"2.1.1","kind":"input"},{"to":"3.2.3","kind":"input"},{"to":"3.2.6","kind":"input"},{"to":"3.2.7","kind":"input"},{"to":"3.3.8","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"6.1.5","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"13.8.3","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"1.2.3","kind":"input"}], PAIRWISE_ARROWS, 0.98),
+  arrows: proposed([{"to":E1_2_8,"kind":"input"},{"to":E13_8_6,"kind":"input"},{"to":E1_2_7,"kind":"input"},{"to":E1_3_1,"kind":"input"},{"to":E2_1_1,"kind":"input"},{"to":E3_2_3,"kind":"input"},{"to":E3_2_6,"kind":"input"},{"to":E3_2_7,"kind":"input"},{"to":E3_3_8,"kind":"input"},{"to":E5_1_2,"kind":"input"},{"to":E6_1_5,"kind":"input"},{"to":E13_7_3,"kind":"input"},{"to":E13_8_3,"kind":"input"},{"to":E13_8_10,"kind":"input"},{"to":E1_2_3,"kind":"input"}], PAIRWISE_ARROWS, 0.98),
 };
 
+// APQC PCF 8.0, element 10173, name: "Determine customer lifetime value"
+// APQC PCF 8.0, element 10173, definition: "Estimating customer loyalty and the average contribution made by them to revenues, over their lifespan. Use metrics to quantify the commitment of customers to the offerings of the organization, such as measures of tendency to switch brands/providers, number/proportion of return customers, and the number of customers using multiple substitutable offerings."
 export const e3_3_5_1: Element = {
-  id: "3.3.5.1", level: 4, parent: "3.3.5",
-  apqc: { pcf_id: 10173, name: "Determine customer lifetime value", definition: "Estimating customer loyalty and the average contribution made by them to revenues, over their lifespan. Use metrics to quantify the commitment of customers to the offerings of the organization, such as measures of tendency to switch brands/providers, number/proportion of return customers, and the number of customers using multiple substitutable offerings." },
+  id: "3.3.5.1", level: 4, parent: E3_3_5,
+  pcf_id: 10173,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.53), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +50,15 @@ export const e3_3_5_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10174, name: "Analyze customer revenue trend"
+// APQC PCF 8.0, element 10174, definition: "Analyzing the revenue stream generated by the sale of the organization's products/services in order to identify trends therein. Examine data relating to the inflow of revenue from individual/groups of customers in order to identify patterns in the generation and sustenance of receivables. Conduct statistical analysis over the stream of revenue collected and the point of origin associated with each unit of sale through metrics such as the accounting rate of return, the GAAP revenue over a given period, and customer lifetime revenue."
 export const e3_3_5_2: Element = {
-  id: "3.3.5.2", level: 4, parent: "3.3.5",
-  apqc: { pcf_id: 10174, name: "Analyze customer revenue trend", definition: "Analyzing the revenue stream generated by the sale of the organization's products/services in order to identify trends therein. Examine data relating to the inflow of revenue from individual/groups of customers in order to identify patterns in the generation and sustenance of receivables. Conduct statistical analysis over the stream of revenue collected and the point of origin associated with each unit of sale through metrics such as the accounting rate of return, the GAAP revenue over a given period, and customer lifetime revenue." },
+  id: "3.3.5.2", level: 4, parent: E3_3_5,
+  pcf_id: 10174,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.49), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -48,10 +70,15 @@ export const e3_3_5_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10175, name: "Analyze customer attrition and retention rates"
+// APQC PCF 8.0, element 10175, definition: "Calculating measures that capture the proportion of customers the organization is able to retain to those it is losing. Compute metrics such as the tendency to switch brands/providers and the proportion of return customers to comprehend the trends within the customer attrition and retention rates."
 export const e3_3_5_3: Element = {
-  id: "3.3.5.3", level: 4, parent: "3.3.5",
-  apqc: { pcf_id: 10175, name: "Analyze customer attrition and retention rates", definition: "Calculating measures that capture the proportion of customers the organization is able to retain to those it is losing. Compute metrics such as the tendency to switch brands/providers and the proportion of return customers to comprehend the trends within the customer attrition and retention rates." },
+  id: "3.3.5.3", level: 4, parent: E3_3_5,
+  pcf_id: 10175,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -63,10 +90,15 @@ export const e3_3_5_3: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10176, name: "Analyze customer metrics"
+// APQC PCF 8.0, element 10176, definition: "Studying all measures of the customer's behavior and conduct toward the organization's offerings in order to glean insight and identify patterns into their decision making. Closely examine all categories of data sets over a customer base. Analyze data points related to customer loyalty, retention, value, conversion, level of satisfaction, attrition, etc. Flesh out measures for an all- encompassing analysis that provides a macro-level picture of the customer's behavior and mindset related to the organization's products/services."
 export const e3_3_5_4: Element = {
-  id: "3.3.5.4", level: 4, parent: "3.3.5",
-  apqc: { pcf_id: 10176, name: "Analyze customer metrics", definition: "Studying all measures of the customer's behavior and conduct toward the organization's offerings in order to glean insight and identify patterns into their decision making. Closely examine all categories of data sets over a customer base. Analyze data points related to customer loyalty, retention, value, conversion, level of satisfaction, attrition, etc. Flesh out measures for an all- encompassing analysis that provides a macro-level picture of the customer's behavior and mindset related to the organization's products/services." },
+  id: "3.3.5.4", level: 4, parent: E3_3_5,
+  pcf_id: 10176,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.38), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -78,13 +110,18 @@ export const e3_3_5_4: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 10177, name: "Revise customer strategies, objectives, and plans based on metrics"
+// APQC PCF 8.0, element 10177, definition: "Reviewing and reappraising the strategies, objectives, and plans for all customer- centered processes. Revisit all customer-focused processes and activities--which relate to their acquisition, conversion, and retention--with the objective of revising them in light of customer analysis. Revise accordingly."
 export const e3_3_5_5: Element = {
-  id: "3.3.5.5", level: 4, parent: "3.3.5",
-  apqc: { pcf_id: 10177, name: "Revise customer strategies, objectives, and plans based on metrics", definition: "Reviewing and reappraising the strategies, objectives, and plans for all customer- centered processes. Revisit all customer-focused processes and activities--which relate to their acquisition, conversion, and retention--with the objective of revising them in light of customer analysis. Revise accordingly." },
+  id: "3.3.5.5", level: 4, parent: E3_3_5,
+  pcf_id: 10177,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("revise", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed([{"record_type":"metrics","place":"inside"}], DEFINITION_CUE, 0.9, ["grounded"]),
+  inputs: proposed([{ record: owed("metrics", "record-type", "a phrase of APQC's definition, not a record type", "metrics"), "place":"inside"}], DEFINITION_CUE, 0.9, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),

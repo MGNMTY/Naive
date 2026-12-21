@@ -5,6 +5,7 @@ import { e6_5_1 } from "../pcf/p6-5-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_5_1, {
+  title: "Measure customer satisfaction with customer problems, requests, and inquiries handling",
   activities: {
     "6.5.1.1": activity({
       title: "Solicit customer feedback on customer service experience",

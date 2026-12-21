@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/standards-coverage/README.md",
+  "anchor": "64782fec8403a844",
+  "owner": "F-standards",
+  "text": "- **Encode `element-coverage` as a graph node kind with Effect Schema:** Build the `element-coverage` kind contract, migrate `coverage.ts` and `citations.ts` types to Effect `Schema`, and model edition-bump sign-off invalidation (not built)."
+}

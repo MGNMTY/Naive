@@ -1,0 +1,9 @@
+{
+  "view": "daedalus/standards-coverage",
+  "standards": [
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-24765",
+    "iso-iec-ieee-42010"
+  ]
+}

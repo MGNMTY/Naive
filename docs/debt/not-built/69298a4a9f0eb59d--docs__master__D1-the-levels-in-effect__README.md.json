@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "69298a4a9f0eb59d",
+  "owner": "F-master",
+  "text": "1. **Versioned workflow registration and cross-version join (not built):** name workflows `naive/program/<id>@<version>` in `packages/naive/src/engine/program/run.ts`, keep pinned versions registered, and join open runs across versions in `packages/naive/src/core/effect/durable.ts`."
+}

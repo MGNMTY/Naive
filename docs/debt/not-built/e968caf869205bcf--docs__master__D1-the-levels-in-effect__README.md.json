@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "e968caf869205bcf",
+  "owner": "F-master",
+  "text": "5. **One graph, two halves (not built):** give the structure `Graph` and the machine one set of node ids, drop the machine's need for its own topology, and make feeds a query ([one-graph.md](one-graph.md), conditions G-1 to G-4)."
+}

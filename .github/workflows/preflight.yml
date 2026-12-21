@@ -37,29 +37,83 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-        run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD"
+          GROUP_REF: ${{ github.event.merge_group.head_ref }}
+        # The merge queue squashes, so a build's skeleton is not an ancestor of the group commit. On a merge group the
+        # pull request's own head (gh-readonly-queue/main/pr-<n>-<sha>) is the proof the skeleton gates read.
+        run: |
+          set -eu
+          PROOF=""
+          if [ -n "${GROUP_REF:-}" ]; then
+            N=$(printf '%s' "$GROUP_REF" | sed -nE 's#.*/pr-([0-9]+)-[0-9a-f]+$#\1#p')
+            git fetch -q origin "refs/pull/$N/head"
+            PROOF="--proof-head $(git rev-parse FETCH_HEAD)"
+          fi
+          node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" $PROOF
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
-        if: github.event_name == 'pull_request'
-        run: node packages/daedalus/scripts/preflight-baselines.ts --base "${{ github.event.pull_request.base.sha }}"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node packages/daedalus/scripts/preflight-baselines.ts --base "$BASE" --head "$HEAD"
       # Claims (D11, gaps-first item 6): a build published for any agent (label open-build) is held by one agent, and
       # each commit carries its Claim trailer. Other builds are written by the thread that designed them.
       - name: Check the build's claim
+        if: github.event_name == 'merge_group' || contains(github.event.pull_request.labels.*.name, 'open-build')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          GROUP_REF: ${{ github.event.merge_group.head_ref }}
+          HOLD: ${{ contains(github.event.pull_request.labels.*.name, 'hold') && '--hold' || '' }}
+        run: |
+          set -eu
+          CLAIM_HEAD="$HEAD"
+          HOLD_FLAG="$HOLD"
+          if [ "$EVENT" = "merge_group" ]; then
+            N=$(printf '%s' "${GROUP_REF:-}" | sed -nE 's#.*/pr-([0-9]+)-[0-9a-f]+$#\1#p')
+            if [ -z "$N" ]; then exit 0; fi
+            LABELS=$(gh api "repos/$REPO/pulls/$N" --jq '[.labels[].name] | join("\n")')
+            if ! printf '%s\n' "$LABELS" | grep -qx 'open-build'; then exit 0; fi
+            if printf '%s\n' "$LABELS" | grep -qx 'hold'; then HOLD_FLAG="--hold"; fi
+            git fetch -q origin "refs/pull/$N/head"
+            CLAIM_HEAD=$(git rev-parse FETCH_HEAD)
+          fi
+          node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$CLAIM_HEAD" --claims $HOLD_FLAG
+      # An open build is cut only when a builder could take it (EE-415): every build record an open-build pull request
+      # adds goes through `claims.ts take --dry-run`, every check a real take runs, writing no claim.
+      - name: Check the open build is claimable
         if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'open-build')
         env:
-          GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          HOLD: ${{ contains(github.event.pull_request.labels.*.name, 'hold') && '--hold' || '' }}
-        run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" --claims $HOLD
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -eu
+          git branch -f "$BRANCH" "$HEAD"
+          builds=$(git diff --name-only --diff-filter=A "$BASE...$HEAD" | sed -nE 's#^docs/master/(daedalus/)?builds/([^/]+)\.json$#\2#p')
+          for b in $builds; do
+            node packages/daedalus/scripts/claims.ts take "$b" --agent ci:preflight --branch "$BRANCH" --dry-run
+          done
       # The decision id allocator: an EE id this change adds must not be on main or added by an earlier open pull request.
       - name: Check the decision ids
-        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: node packages/daedalus/scripts/decisions-ids.ts --check --base "$BASE" --head "$HEAD" --pr "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}"
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          GROUP_REF: ${{ github.event.merge_group.head_ref }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          N="${PR_NUM:-}"
+          if [ -z "$N" ] && [ -n "${GROUP_REF:-}" ]; then
+            N=$(printf '%s' "$GROUP_REF" | sed -nE 's#.*/pr-([0-9]+)-[0-9a-f]+$#\1#p')
+          fi
+          PR_FLAG=""
+          if [ -n "$N" ]; then PR_FLAG="--pr $N"; fi
+          node packages/daedalus/scripts/decisions-ids.ts --check --base "$BASE" --head "$HEAD" $PR_FLAG --repo "$REPO"
       # The roadmap (EE-360, docs/master/D12-roadmap-state): the plan change keeps every rule of
       # docs/master/daedalus/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
       - name: Check the roadmap plan

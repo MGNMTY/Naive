@@ -5,6 +5,7 @@ import { e6_3_3 } from "../pcf/p6-3-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e6_3_3, {
+  title: "Manage supplier recovery",
   activities: {
     "6.3.3.1": activity({
       title: "Create supplier recovery claims",

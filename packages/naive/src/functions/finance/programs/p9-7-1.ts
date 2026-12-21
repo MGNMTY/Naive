@@ -5,6 +5,7 @@ import { e9_7_1 } from "../pcf/p9-7-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_7_1, {
+  title: "Manage treasury policies and procedures",
   activities: {
     "9.7.1.1": activity({
       title: "Establish scope and governance of treasury operations",

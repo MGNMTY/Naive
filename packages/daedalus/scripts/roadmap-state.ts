@@ -8,6 +8,8 @@
 //   node packages/daedalus/scripts/roadmap-state.ts --mermaid [--ref <ref>] [--since <ref>]
 //   node packages/daedalus/scripts/roadmap-state.ts --plan-chart [--check]
 //   node packages/daedalus/scripts/roadmap-state.ts --check-plan --base <ref> [--head <ref>]
+//   node packages/daedalus/scripts/roadmap-state.ts --critical-path [--ref <ref>] [--plan <ref>]
+//   node packages/daedalus/scripts/roadmap-state.ts --init-roadmap --product <id> --title <title> --agreed-by <id> [--root <dir>]
 //
 // `--plan <ref>` reads the plan at one commit and the records at another, so the plan of today replays against the
 // history (`--ref <old commit> --plan HEAD`). `--mermaid` prints the state chart, coloured by state, and with `--since`
@@ -20,20 +22,33 @@
 // It is a script of this repository and not a `naive` command: `naive roadmap` names a business's decision roadmaps
 // (packages/naive/src/engine/roadmaps.ts), and the Naive platform's own plan is not a business's. A view's level is
 // read from its README header (the Fold pass row says who verified it, Implemented, Stage), the gap table list
-// (packages/daedalus/src/checks/gap-table.json: a view listed there has no gap table yet, so its 12 rows are open and
+// (packages/daedalus/src/checks/gap-table/: a view listed there has no gap table yet, so its 12 rows are open and
 // unowned) and the not-built ledger (an entry's file name carries the doc it owns a line of).
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
-import { NodeFs, VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
-import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
+import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
+import { orderItems, readItemRank } from "./roadmap-rank.ts";
 import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import {
+  LIFECYCLE_EXIT_GATES,
+  LIFECYCLE_PHASE_LABELS,
+  LIFECYCLE_PHASES,
+  LifecyclePhase,
+  VerificationLevel,
+  lifecycleRank,
+  resolveVerificationLevel,
+  scaffoldRoadmap,
+  validateLifecycleFields,
+} from "../src/lifecycle-roadmap.ts";
+import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
@@ -46,7 +61,11 @@ const ids = Schema.optionalKey(Schema.Array(Schema.String));
 /** The product a plan with no products holds (EE-418): one partition, Naive. */
 export const DEFAULT_PRODUCT = "naive";
 /** A readiness level 1 to 9 (ISO 16290 style): 3 designed, 5 built, 7 used by a named consumer, 9 dogfooded. */
-export const ExitRow = Schema.Struct({ capability: Schema.String, level: Schema.Number, evidence: Schema.String });
+export const ExitRow = Schema.Struct({
+  capability: Schema.String, level: Schema.Number, evidence: Schema.String,
+  /** A person's message id or an EE id attesting the evidence holds (roadmap-exit build). */
+  met_by: Schema.optionalKey(Schema.String),
+});
 export type ExitRow = typeof ExitRow.Type;
 export const Phase = Schema.Struct({
   /** The product the phase belongs to; a phase is keyed by product and number. */
@@ -65,6 +84,8 @@ export const Plan = Schema.Struct({
   phases: Schema.Array(Phase),
   /** The person's message or EE id that agreed the set of items; an item added or removed changes it. */
   agreed_by: Schema.String,
+  /** Decisions a person agreed to without reading them, until a message or EE id answers (roadmap-index build). */
+  owed_reads: Schema.optionalKey(Schema.Array(Schema.Struct({ decision: Schema.String, what: Schema.String, answered_by: Schema.optionalKey(Schema.String) }))),
 });
 export type Plan = typeof Plan.Type;
 
@@ -72,7 +93,12 @@ export const Item = Schema.Struct({
   id: Schema.String,
   /** The product the item belongs to (EE-418); required once the plan names its products. */
   product: Schema.optionalKey(Schema.String),
+  /** Release or milestone bucket number; the word "phase" in reports refers only to lifecycle_phase. */
   phase: Schema.Number,
+  /** Declared system lifecycle phase (inception, elaboration, construction, transition; ISO/IEC/IEEE 15288). */
+  lifecycle_phase: Schema.optionalKey(LifecyclePhase),
+  /** Declared V-Model exit verification level (unit, integration, system_verification, acceptance_validation). */
+  verification_level: Schema.optionalKey(VerificationLevel),
   title: Schema.String,
   after: Schema.Array(Schema.String),
   /** Views the item finishes: each must reach done. */
@@ -150,6 +176,8 @@ export interface ItemState {
   readonly id: string;
   readonly product: string;
   readonly phase: number;
+  readonly lifecycle_phase?: LifecyclePhase;
+  readonly verification_level?: VerificationLevel;
   readonly title: string;
   readonly state: RoadmapState;
   readonly data: RoadmapData;
@@ -161,7 +189,7 @@ export interface PhaseState {
   readonly phase: number;
   readonly title: string;
   readonly exit: readonly ExitRow[];
-  readonly state: RoadmapState;
+  readonly state: PhaseRead;
   readonly items: readonly ItemState[];
 }
 
@@ -204,7 +232,10 @@ export function problems(r: Roadmap): string[] {
     if (phases.has(key)) out.push(`phase ${key} twice`);
     phases.add(key);
     if (!products.has(productOf(p))) out.push(`phase ${key} names unknown product ${productOf(p)}`);
-    for (const e of p.exit ?? []) if (!Number.isInteger(e.level) || e.level < 1 || e.level > 9) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} has level ${e.level}, not 1 to 9`);
+    for (const e of p.exit ?? []) {
+      if (!Number.isInteger(e.level) || e.level < 1 || e.level > 9) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} has level ${e.level}, not 1 to 9`);
+      if (e.met_by !== undefined && !wellFormedAgreement(e.met_by)) out.push(`phase ${key} exit row ${JSON.stringify(e.capability)} met_by ${JSON.stringify(e.met_by)} names no person's message or EE id`);
+    }
   }
   if (!wellFormedAgreement(r.plan.agreed_by)) out.push(`plan.json agreed_by ${JSON.stringify(r.plan.agreed_by)} names no person's message or EE id`);
   const owner = new Map<string, string>();
@@ -213,6 +244,7 @@ export function problems(r: Roadmap): string[] {
     else if (!products.has(productOf(i))) out.push(`${i.id} names unknown product ${productOf(i)}`);
     else if (!phases.has(phaseKey(productOf(i), i.phase))) out.push(`${i.id} is in unknown phase ${phaseKey(productOf(i), i.phase)}`);
     if (!wellFormedAgreement(i.agreed_by)) out.push(`${i.id} agreed_by ${JSON.stringify(i.agreed_by)} names no person's message or EE id`);
+    for (const err of validateLifecycleFields(i)) out.push(err);
     for (const a of i.after) {
       const before = byId.get(a);
       if (!before) out.push(`${i.id} comes after unknown item ${a}`);
@@ -255,7 +287,7 @@ function requiresOf(i: Item, f: Facts): Effective[] {
 }
 
 /** Every item's state and every phase's, pure. Items derive in dependency order; call it on a plan with no problems. */
-export function derive(r: Roadmap, f: Facts): PhaseState[] {
+export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> = new Map()): PhaseState[] {
   const byId = new Map(r.items.map((i) => [i.id, i] as const));
   const done = new Map<string, ItemState>();
   const stateOf = (id: string): ItemState => {
@@ -266,13 +298,25 @@ export function derive(r: Roadmap, f: Facts): PhaseState[] {
     const edges: Partial<Record<EdgeKind, Effective[]>> = { follows, requires: requiresOf(i, f) };
     const k = roadmapItemState((e) => edges[e] ?? []);
     const levels = Object.fromEntries(list(i.views).map((v) => [v, viewLevel(f.views.get(v))] as const));
-    const s: ItemState = { id, product: productOf(i), phase: i.phase, title: i.title, state: k.s, data: k.data, views: levels };
+    const verificationLevel = resolveVerificationLevel(i);
+    const s: ItemState = {
+      id,
+      product: productOf(i),
+      phase: i.phase,
+      ...(i.lifecycle_phase !== undefined ? { lifecycle_phase: i.lifecycle_phase } : {}),
+      ...(verificationLevel !== undefined ? { verification_level: verificationLevel } : {}),
+      title: i.title,
+      state: k.s,
+      data: k.data,
+      views: levels,
+    };
     done.set(id, s);
     return s;
   };
   return r.plan.phases.map((p) => {
-    const items = r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase).map((i) => stateOf(i.id));
-    return { product: productOf(p), phase: p.phase, title: p.title, exit: p.exit ?? [], state: rollup(items.map((i) => i.state)), items };
+    const items = orderItems(r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase), rank).map((i) => stateOf(i.id));
+    const exit = p.exit ?? [];
+    return { product: productOf(p), phase: p.phase, title: p.title, exit, state: phaseRead(rollup(items.map((i) => i.state)), exit), items };
   });
 }
 
@@ -280,7 +324,7 @@ export function derive(r: Roadmap, f: Facts): PhaseState[] {
 function intent(i: Item, before: ReadonlySet<string>): string {
   const sorted = (xs: readonly string[] | undefined) => [...list(xs)].sort();
   return JSON.stringify({
-    product: productOf(i), phase: i.phase, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
+    product: productOf(i), phase: i.phase, lifecycle_phase: i.lifecycle_phase ?? null, verification_level: i.verification_level ?? null, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
     decisions: sorted(i.decisions), milestone: i.milestone === true, standing: i.standing === true,
     waits_on: i.waits_on ? { person: i.waits_on.person, for: i.waits_on.for } : null,
     accepts: i.accepts ? { person: i.accepts.person, output: i.accepts.output } : null, scope: i.scope ?? null,
@@ -357,11 +401,11 @@ const mid = (id: string) => id.replace(/[^A-Za-z0-9_]/g, "_");
 const label = (s: string) => s.replace(/"/g, "'");
 
 /** The plan as a Mermaid flowchart: one box per phase, an arrow from each item to the items after it. With states, each item is coloured by its state. Pure. */
-export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
+export function mermaid(r: Roadmap, phases?: readonly PhaseState[], rank: ReadonlyMap<string, number> = new Map()): string[] {
   const state = new Map((phases ?? []).flatMap((p) => p.items).map((i) => [i.id, i.state] as const));
   const out = ["flowchart TD"];
   for (const p of r.plan.phases) {
-    const items = r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase);
+    const items = orderItems(r.items.filter((i) => productOf(i) === productOf(p) && i.phase === p.phase), rank);
     if (items.length === 0) continue;
     out.push(`  subgraph ${mid(productOf(p))}_${p.phase}["${productOf(p)} ${p.phase}. ${label(p.title)}"]`);
     for (const i of items) {
@@ -376,7 +420,7 @@ export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
 }
 
 /** docs/reference/ROADMAP.md: the plan without states, rendered on demand. Pure. */
-export function planChart(r: Roadmap): string {
+export function planChart(r: Roadmap, rank: ReadonlyMap<string, number> = new Map()): string {
   return [
     "# Roadmap",
     "",
@@ -385,24 +429,70 @@ export function planChart(r: Roadmap): string {
     "This is the plan: the items, their phases and what each comes after. Their states are derived on every read, so they are not in this chart. `node packages/daedalus/scripts/roadmap-state.ts --mermaid` prints the same chart coloured by state, and the preflight job summary shows it for every pull request.",
     "",
     "```mermaid",
-    ...mermaid(r),
+    ...mermaid(r, undefined, rank),
     "```",
     "",
   ].join("\n");
 }
 
-/** What the script prints. */
+function renderItemLines(i: ItemState, indent: string): string[] {
+  if (i.state === "standing") return [`${indent}${i.id}: standing, never ends`];
+  const gateTag = i.verification_level ? ` [gate: ${i.verification_level}]` : "";
+  const out = [`${indent}${i.id}: ${i.state}${gateTag}${i.data.gate ? `, until ${i.data.gate}` : ""}`];
+  if (i.data.failing.length) out.push(`${indent}  ${i.data.failing.join(", ")}`);
+  const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);
+  if (i.state === "waiting" && own.length) out.push(`${indent}  its views: ${own.join(", ")}`);
+  return out;
+}
+
+/** What the script prints: Release/Milestone buckets organized by lifecycle phase and V-Model exit gate. */
 export function report(phases: readonly PhaseState[]): string[] {
   const out: string[] = [];
   for (const p of phases) {
-    out.push(`Phase ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
-    for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence})`);
-    for (const i of p.items) {
-      if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
-      out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""}`);
-      if (i.data.failing.length) out.push(`    ${i.data.failing.join(", ")}`);
-      const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);
-      if (i.state === "waiting" && own.length) out.push(`    its views: ${own.join(", ")}`);
+    out.push(`Release ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
+    for (const e of p.exit) out.push(`  exit: ${e.capability}, level ${e.level} (${e.evidence}), ${e.met_by ? `met by ${e.met_by}` : "unmet"}`);
+    const hasLifecycle = p.items.some((i) => i.lifecycle_phase !== undefined);
+    if (!hasLifecycle) {
+      for (const i of p.items) out.push(...renderItemLines(i, "  "));
+      continue;
+    }
+    for (const lp of LIFECYCLE_PHASES) {
+      const grouped = p.items.filter((i) => i.lifecycle_phase === lp);
+      if (grouped.length === 0) continue;
+      out.push(`  Lifecycle phase: ${LIFECYCLE_PHASE_LABELS[lp]} (exit gate: ${LIFECYCLE_EXIT_GATES[lp].verificationLevel})`);
+      for (const i of grouped) out.push(...renderItemLines(i, "    "));
+    }
+    const untagged = p.items.filter((i) => i.lifecycle_phase === undefined);
+    if (untagged.length > 0) {
+      out.push("  Lifecycle phase: Unassigned");
+      for (const i of untagged) out.push(...renderItemLines(i, "    "));
+    }
+  }
+  return out;
+}
+
+/** Critical-path view organized by Release/Milestone and canonical lifecycle phase (inception -> elaboration -> construction -> transition). Pure. */
+export function criticalPath(phases: readonly PhaseState[]): string[] {
+  const out: string[] = [];
+  for (const p of phases) {
+    const active = p.items.filter((i) => i.state !== "standing");
+    out.push(`Release ${p.product} ${p.phase}. ${p.title}: ${p.state}`);
+    const sorted = [...active].sort((a, b) => lifecycleRank(a.lifecycle_phase) - lifecycleRank(b.lifecycle_phase));
+    for (const lp of LIFECYCLE_PHASES) {
+      const inPhase = sorted.filter((i) => i.lifecycle_phase === lp);
+      if (inPhase.length === 0) continue;
+      const gate = LIFECYCLE_EXIT_GATES[lp];
+      out.push(`  ${LIFECYCLE_PHASE_LABELS[lp]} [exit gate: ${gate.verificationLevel}]:`);
+      for (const i of inPhase) {
+        out.push(`    - ${i.id}: ${i.state} [gate: ${i.verification_level ?? gate.verificationLevel}]${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
+      }
+    }
+    const untagged = sorted.filter((i) => i.lifecycle_phase === undefined);
+    if (untagged.length > 0) {
+      out.push("  Unassigned:");
+      for (const i of untagged) {
+        out.push(`    - ${i.id}: ${i.state}${i.verification_level ? ` [gate: ${i.verification_level}]` : ""}${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
+      }
     }
   }
   return out;
@@ -477,8 +567,18 @@ const required = Effect.fn("roadmap-state.required")(function* (reader: Reader, 
 /** The facts at one ref for everything a roadmap lists. */
 export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: string, ref: string, r: Roadmap) {
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/master/"])).map((p) => p.slice("docs/master/".length));
-  const gap = yield* git(root, ["show", `${ref}:packages/daedalus/src/checks/gap-table.json`]).pipe(Effect.option);
-  const missing = new Set<string>(gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []);
+  // gap-table/ holds one shard per subject with no gap table yet; a ref from before the split holds gap-table.json.
+  const shards = lines(yield* git(root, ["ls-tree", "-r", "--name-only", ref, "packages/daedalus/src/checks/gap-table/"]).pipe(Effect.orElseSucceed(() => ""))).filter((f) => f.endsWith(".json"));
+  const missing = new Set<string>();
+  if (shards.length > 0) {
+    for (const f of shards) {
+      const m = ((yield* json(f, yield* git(root, ["show", `${ref}:${f}`]))) as { missing?: unknown }).missing;
+      if (typeof m === "string") missing.add(m);
+    }
+  } else {
+    const gap = yield* git(root, ["show", `${ref}:packages/daedalus/src/checks/gap-table.json`]).pipe(Effect.option);
+    for (const m of gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []) missing.add(m);
+  }
   const ledger = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/debt/not-built/"]));
   const views = new Map<string, ViewFacts>();
   for (const v of new Set(r.items.flatMap((i) => [...list(i.views), ...list(i.designs)]))) {
@@ -512,7 +612,8 @@ export const buildIdsAt = Effect.fn("roadmap-state.buildIdsAt")(function* (root:
 /** Reads the plan at `planRef` and the records at `ref`, and derives every item's state. */
 export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, ref: string, planRef: string = ref) {
   const r = yield* required(gitReader(root, planRef), planRef);
-  return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r)) };
+  const rank = yield* readItemRank(root);
+  return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r), rank), rank };
 });
 
 /** Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). */
@@ -533,6 +634,28 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const program = Effect.gen(function* () {
+    if (args.includes("--init-roadmap")) {
+      const productId = arg("--product");
+      const productTitle = arg("--title");
+      const agreedBy = arg("--agreed-by");
+      if (!productId || !productTitle || !agreedBy) {
+        return yield* new Refused({
+          rule: "roadmap-state",
+          message: "--init-roadmap requires --product <id>, --title <title>, and --agreed-by <id>",
+        });
+      }
+      const targetRoot = arg("--root") ?? root;
+      const releaseTitle = arg("--release-title");
+      const result = yield* scaffoldRoadmap(targetRoot, {
+        productId,
+        productTitle,
+        agreedBy,
+        ...(releaseTitle !== undefined ? { releaseTitle } : {}),
+      }).pipe(Effect.provide(NodeFs));
+      if (result.wrote.length === 0) console.log("roadmap already initialized: 0 files written");
+      else for (const f of result.wrote) console.log(`wrote ${f}`);
+      return;
+    }
     if (args.includes("--check-plan")) {
       const found = yield* checkPlan(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD");
       for (const line of found.length ? found.map((f) => `FAIL  roadmap: ${f}`) : ["pass  roadmap: the plan change keeps every rule (EE-360)"]) console.log(line);
@@ -541,13 +664,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     if (args.includes("--plan-chart")) {
       const r = yield* required(fsReader(root), "the working tree");
-      const text = planChart(r);
+      const text = planChart(r, yield* readItemRank(root));
       if (!args.includes("--check")) { process.stdout.write(text); return; }
       console.log(`pass  docs/reference/ROADMAP.md renders from the plan (${r.items.length} items, ${text.length} bytes). Print it with: node packages/daedalus/scripts/roadmap-state.ts --plan-chart`);
       return;
     }
     const ref = arg("--ref") ?? "HEAD";
-    const { roadmap, phases } = yield* roadmapState(root, ref, arg("--plan") ?? ref);
+    const { roadmap, phases, rank } = yield* roadmapState(root, ref, arg("--plan") ?? ref);
     if (args.includes("--mermaid")) {
       const from = arg("--since");
       if (from !== undefined) {
@@ -557,10 +680,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         for (const c of changes.length ? changes : ["none"]) console.log(`- ${c}`);
         console.log("");
       }
-      console.log(["```mermaid", ...mermaid(roadmap, phases), "```"].join("\n"));
+      console.log(["```mermaid", ...mermaid(roadmap, phases, rank), "```"].join("\n"));
       return;
     }
     if (args.includes("--json")) console.log(JSON.stringify(phases, null, 2));
+    else if (args.includes("--critical-path")) for (const line of criticalPath(phases)) console.log(line);
     else for (const line of report(phases)) console.log(line);
     if (args.includes("--claims")) {
       console.log("Claims (refs/claims/* on GitHub)");

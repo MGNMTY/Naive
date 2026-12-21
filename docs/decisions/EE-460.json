@@ -1,0 +1,24 @@
+{
+  "id": "EE-460",
+  "date": "2026-12-19",
+  "decision": "A ranking pass flags or queues vendor-fact re-checks only for stale facts whose updated value could change the top-ranked option (flip-capable stale facts). Stale facts that cannot flip the top are not re-checked in that pass, so they never block or waste work. This cost bound on re-checks is not built.",
+  "why": "Value of information already bounds which questions are asked of a founder, but nothing bounds automatic or queued vendor-fact re-checks and judged scores per ranking pass (gap table row 8). A stale fact that cannot change the top option cannot change the recommendation, so re-checking it spends work for no effect on the pick. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-395",
+    "EE-459"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/aspects-and-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A ranking pass that flags or queues a re-check of a stale vendor fact whose updated value could not change the top-ranked option. The cost bound in the scorer and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

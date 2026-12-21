@@ -34,10 +34,10 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
-import { runProcess } from "../../../naive/src/core/effect/process.ts";
-import { describe } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { runProcess } from "../../../effect-core/src/process.ts";
+import { describe } from "../../../effect-core/src/run.ts";
 import { type Finding, readViews, root, type View, viewId } from "./check-design-docs-baseline.ts";
 
 export const TEXT_GATES = ["platform-word", "binding-terms", "b-concepts-bound"] as const;

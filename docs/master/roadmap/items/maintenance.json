@@ -15,7 +15,27 @@
     "core-views-accepted",
     "core-kit-port-plan",
     "monorepo-five-step-plan",
-    "decisions-unsettled"
+    "decisions-unsettled",
+    "core-kit-port",
+    "preflight-merge-queue",
+    "claims-dry-run",
+    "view-sections-daedalus",
+    "ci-paths-docs-catalog",
+    "repo-urls-readme-cleanup",
+    "daedalus-repository-url",
+    "daedalus-configuration-management-guardrails",
+    "daedalus-upgrade-baseline-exemption",
+    "daedalus-build-1-walking-skeleton",
+    "daedalus-effect-core-migration",
+    "daedalus-lifecycle-roadmap",
+    "daedalus-baseline-shards",
+    "daedalus-pin-0-3-0",
+    "daedalus-pin-0-3-0-legacy-alias",
+    "daedalus-pin-0-3-2",
+    "daedalus-pin-0-3-2-legacy-alias",
+    "standards-view-shards",
+    "kit-coverage-from-tree",
+    "action-effects-model-cases"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

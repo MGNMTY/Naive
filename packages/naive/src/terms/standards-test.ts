@@ -11,11 +11,14 @@
 //   S3 every record type it names is a record type in packages/naive/src/records/data-model.json;
 //   S4 an adopted or mapped standard names at least one noun, record type or view that uses it, or the master design
 //      (docs/master/**/*.md) names it, since a standard such as arc42 or MDA is used by the design and by no record;
-//   S5 a standard not yet confirmed at its url (checked is null) says why in note.
+//   S5 a standard not yet confirmed at its url (checked is null) says why in note;
+//   S6 no record holds used_by.views: the views that cite a standard are one shard per view in
+//      packages/naive/src/terms/standards/views/ (standards-view-shards), and every shard is well formed, names a view
+//      folder of docs/master with a README.md, and lists only standards the catalog holds, each once.
 // Fails closed: a file that cannot be read or parsed is a failure, never a pass. It decides references and shape,
 // never whether a thing falls under a term, so it does not reach the EE-095 engine.
 
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { namedIn } from "./standards/check-adopted.ts";
@@ -26,6 +29,39 @@ const ONTOLOGY = "packages/naive/src/terms/ontology.json";
 const DATA_MODEL = "packages/naive/src/records/data-model.json";
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
+
+const VIEW_SHARDS = `${STANDARDS}/views`;
+
+/** A view's shard file name: the view with every character outside [A-Za-z0-9._-] written as ~xx. */
+const viewShardName = (view: string): string =>
+  view.replace(/[^A-Za-z0-9._-]/g, (c) => "~" + c.charCodeAt(0).toString(16).padStart(2, "0")) + ".json";
+
+interface ViewShard { readonly file: string; readonly view: string; readonly standards: readonly string[] }
+
+/** Every view shard (standards-view-shards): one file per view, { view, standards }, named by its view. Throws on a
+ *  shard that does not parse or has another shape, or whose file name is not its view's. */
+function readViewShards(root: string): ViewShard[] {
+  const dir = join(root, VIEW_SHARDS);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((file) => {
+    const path = `${VIEW_SHARDS}/${file}`;
+    const body = readJson(join(dir, file)) as { view?: unknown; standards?: unknown } | null;
+    if (body === null || typeof body !== "object" || Array.isArray(body)) throw new Error(`${path}: a view shard is a JSON object`);
+    const { view, standards } = body;
+    if (typeof view !== "string" || !Array.isArray(standards) || !standards.every((s) => typeof s === "string")) {
+      throw new Error(`${path}: a view shard is { "view": <view>, "standards": [<standard id>, ...] }`);
+    }
+    if (file !== viewShardName(view)) throw new Error(`${path}: is not the shard of view ${view}, which is ${viewShardName(view)}`);
+    return { file: path, view, standards: standards as string[] };
+  });
+}
+
+/** Standard id to the views whose shards list it. */
+function viewsByStandard(shards: readonly ViewShard[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const s of shards) for (const id of s.standards) out.set(id, [...(out.get(id) ?? []), s.view]);
+  return out;
+}
 
 /** The text of every Markdown file under docs/master in one tree, joined; empty when the tree has none. */
 function masterText(root: string): string {
@@ -58,6 +94,21 @@ export function check(root: string): string[] {
   }
   if (files.length === 0) problems.push(`${STANDARDS} holds no standard`);
   const master = masterText(root);
+  let viewShards: ReturnType<typeof readViewShards>;
+  try {
+    viewShards = readViewShards(root);
+  } catch (error) {
+    problems.push(`S6 ${error instanceof Error ? error.message : String(error)}`);
+    viewShards = [];
+  }
+  const standardViews = viewsByStandard(viewShards);
+  const ids = new Set(files.map((f) => f.replace(/\.json$/, "")));
+  for (const shard of viewShards) {
+    if (!existsSync(join(root, "docs/master", shard.view, "README.md"))) problems.push(`S6 ${shard.file}: names view ${shard.view}, which is not a folder of docs/master with a README.md`);
+    if (shard.standards.length === 0) problems.push(`S6 ${shard.file}: lists no standard`);
+    if (new Set(shard.standards).size !== shard.standards.length) problems.push(`S6 ${shard.file}: lists a standard twice`);
+    for (const id of shard.standards) if (!ids.has(id)) problems.push(`S6 ${shard.file}: lists ${JSON.stringify(id)}, which is not a standard in ${STANDARDS}`);
+  }
   for (const file of files) {
     const where = `${STANDARDS}/${file}`;
     let s: Standard;
@@ -69,13 +120,15 @@ export function check(root: string): string[] {
     }
     if (s.id !== file.replace(/\.json$/, "")) problems.push(`S1 ${where}: id ${JSON.stringify(s.id)} is not its file name`);
     const used = s.used_by ?? { nouns: [], record_types: [] };
+    if ("views" in used) problems.push(`S6 ${where}: holds used_by.views; the views that cite a standard are one shard per view in ${VIEW_SHARDS}/`);
+    const views = standardViews.get(s.id) ?? [];
     for (const noun of used.nouns ?? []) {
       if (!nouns.has(noun)) problems.push(`S2 ${where}: names noun ${JSON.stringify(noun)}, which is not a live noun in ${ONTOLOGY}`);
     }
     for (const type of used.record_types ?? []) {
       if (!types.has(type)) problems.push(`S3 ${where}: names record type ${JSON.stringify(type)}, which is not in ${DATA_MODEL}`);
     }
-    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length + (used.views ?? []).length === 0 && !namedIn(master, s)) {
+    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length + views.length === 0 && !namedIn(master, s)) {
       problems.push(`S4 ${where}: is ${s.status} but names no noun, record type or view that uses it, and the master design does not name it`);
     }
     if (s.checked === null && !s.note) problems.push(`S5 ${where}: is not confirmed at its url and its note does not say why`);

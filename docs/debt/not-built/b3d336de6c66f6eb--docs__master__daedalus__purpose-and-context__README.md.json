@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/purpose-and-context/README.md",
+  "anchor": "b3d336de6c66f6eb",
+  "owner": "F-master",
+  "text": "| Implemented | mostly built (`company/daedalus.json`, `packages/daedalus/src/extension.ts`, `packages/daedalus/scripts/check-extensions.ts`, `packages/daedalus/src/placement.ts`). Per-PR bootstrapping from a `>=0.3.0` tag and external repository package publishing are not built |"
+}

@@ -5,6 +5,7 @@ import { e6_1_4 } from "../pcf/p6-1-4.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_1_4, {
+  title: "Define customer service policies and procedures",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["customer-service/6.1.1"] },

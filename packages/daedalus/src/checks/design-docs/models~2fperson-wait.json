@@ -1,0 +1,6 @@
+{
+  "subject": "models/person-wait",
+  "gates": {
+    "model-pins": 1
+  }
+}

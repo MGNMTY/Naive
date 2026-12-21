@@ -10,18 +10,26 @@
 // may only shrink) outside the five-step passes, and fails when one is not registered, when a registered file is gone,
 // or when its size at the head is above its size on main. Size is `listSize`: entries in its lists, plus numbers.
 //
-// Run: node packages/daedalus/scripts/preflight-baselines.ts [--base origin/main] [--json]
+// A baseline may grow in exactly two changes (EE-371 point 3, pre-build audit B2): a Daedalus upgrade pull request,
+// which moves the version pin (company/daedalus.json `version`, or daedalus.manifest.json `daedalusVersion`) to a
+// higher semver and admits the new release's violations in that same change; or a pull request that adds a
+// person-signed baseline-reset decision (an in-force docs/decisions/EE-*.json whose decision says "baseline reset"
+// and whose text names the person's message, cmsg_...). Every other change still fails on any growth.
+//
+// Run: node packages/daedalus/scripts/preflight-baselines.ts [--base origin/main] [--root <dir>] [--json]
 // Test: node packages/daedalus/scripts/preflight-baselines-test.ts
 
 import { Effect } from "effect";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { runProcess } from "../../naive/src/core/effect/process.ts";
-import { runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }
 
-/** One registered baseline. */
+/** One registered baseline. A `file` ending in "/" is a sharded baseline: a directory with one file per subject
+ *  (packages/daedalus/src/baseline-shards.ts). Its size is the sum over its shards, and on a base from before
+ *  the split it is the size of the monolithic file of the same name plus ".json". */
 export interface Baseline {
   readonly file: string;
   readonly check: string;
@@ -36,29 +44,36 @@ const b = (file: string, check: string, fixes: readonly FixTarget[] = []): Basel
 /** Every shrink-only baseline in this repository, with the check that decides it. */
 export const BASELINES: readonly Baseline[] = [
   b("docs/master/no-spec-builds.json", "packages/daedalus/scripts/preflight.ts"),
+  b("packages/daedalus/src/consumer-readiness/unused.json", "packages/daedalus/src/consumer-readiness/check.ts"),
   b("packages/daedalus/src/deletions.json", "packages/daedalus/src/deletions.ts"),
   b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
-  b("packages/daedalus/src/citations.json", "packages/daedalus/src/citations.ts", [{ paths: "packages/naive/src/terms/standards/*.json", fields: ["used_by.views"] }]),
+  b("packages/daedalus/scripts/roadmap-coverage.json", "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
+  b("packages/daedalus/src/citations/", "packages/daedalus/src/citations.ts", [{ paths: "packages/naive/src/terms/standards/views/*.json", fields: ["standards"] }]),
   b("packages/daedalus/src/standard/coverage.json", "packages/daedalus/src/standard/coverage.ts"),
   b("packages/daedalus/src/checks/contact-details.json", "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
   b("packages/daedalus/src/checks/decision-enforcers.json", "packages/daedalus/src/checks/check-decisions.ts"),
-  b("packages/daedalus/src/checks/context-budgets.json", "packages/daedalus/src/checks/check-context-budgets.ts", [{ paths: "AGENTS.md" }, { paths: "**/SKILL.md" }]),
-  b("packages/daedalus/src/checks/design-docs.json", "packages/daedalus/src/checks/check-design-docs.ts"),
+  b("packages/daedalus/src/checks/context-budgets/", "packages/daedalus/src/checks/check-context-budgets.ts", [{ paths: "AGENTS.md" }, { paths: "**/SKILL.md" }]),
+  b("packages/daedalus/src/checks/design-docs/", "packages/daedalus/src/checks/check-design-docs.ts"),
   b("packages/daedalus/src/checks/effect-foundation.json", "packages/daedalus/src/checks/check-effect-foundation.ts"),
-  b("packages/daedalus/src/checks/gap-table.json", "packages/daedalus/src/checks/check-gap-table.ts"),
-  b("packages/daedalus/src/checks/view-sections.json", "packages/daedalus/src/checks/check-view-sections.ts"),
-  b("packages/daedalus/src/checks/view-links.json", "packages/daedalus/src/checks/check-view-interfaces.ts"),
+  b("packages/daedalus/src/checks/gap-table/", "packages/daedalus/src/checks/check-gap-table.ts"),
+  b("packages/daedalus/src/checks/view-sections/", "packages/daedalus/src/checks/check-view-sections.ts"),
+  b("packages/daedalus/src/checks/view-sections-daedalus.json", "packages/daedalus/src/checks/check-view-sections.ts"),
+  b("packages/daedalus/src/checks/view-links/", "packages/daedalus/src/checks/check-view-interfaces.ts"),
   b("packages/daedalus/scripts/decisions-unsettled.json", "packages/daedalus/scripts/decisions-unsettled.ts", [{ paths: "docs/decisions/EE-*.json" }]),
+  b("packages/daedalus/scripts/daedalus-naive-boundary.json", "packages/daedalus/scripts/dependency-rules.ts"),
   b("packages/daedalus/scripts/dependency-rules.json", "packages/daedalus/scripts/dependency-rules.ts"),
   b("packages/daedalus/scripts/layer-rules.json", "packages/daedalus/scripts/layer-rules.ts"),
   b("packages/daedalus/scripts/stack-rules.json", "packages/daedalus/scripts/stack-rules.ts"),
   b("packages/naive/src/checks/graph-coverage.json", "packages/naive/src/checks/check-graph-coverage.ts"),
+  b("packages/naive/src/checks/element-imports.json", "packages/naive/src/checks/check-element-imports.ts", [{ paths: "packages/naive/src/functions/*/pcf/**" }]),
+  b("packages/naive/src/checks/string-references.json", "packages/naive/src/checks/check-string-references.ts", [{ paths: "packages/naive/src/functions/*/pcf/**" }, { paths: "packages/naive/src/functions/*/programs/**" }, { paths: "packages/naive/src/records/data-model.json" }]),
   b("packages/naive/src/checks/programs.json", "packages/naive/src/checks/check-programs.ts"),
   b("packages/naive/src/engine/generators/gaps.json", "packages/naive/src/checks/check-data-model.ts"),
   b("packages/naive/src/engine/known-leaks.json", "packages/naive/src/functions/marketing-and-sales/marketing/canaries-test.ts"),
   b("packages/naive/src/functions/metamodel/holes.json", "packages/naive/src/checks/check-pcf-elements.ts"),
   b("packages/naive/src/platform/direct-writes.json", "packages/naive/src/platform/check-direct-writes.ts"),
+  b("packages/naive/src/records/schema-catalog-baseline.json", "packages/naive/src/records/schema-catalog-check.ts"),
   b("company/site/known-leaks.json", "company/site/scripts/canaries-test.mjs"),
 ];
 
@@ -115,11 +130,67 @@ export function looksLikeBaseline(path: string, value: unknown): boolean {
   });
 }
 
+
+/** The pins a Daedalus upgrade pull request moves, with the field that holds the version. */
+export const PINS: readonly { readonly file: string; readonly field: string }[] = [
+  { file: "company/daedalus.json", field: "version" },
+  { file: "daedalus.manifest.json", field: "daedalusVersion" },
+];
+
+const SEMVER = /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/;
+
+/** The three numbers of a semver string, or null when it is not one (a null pin, a missing field). Pure. */
+export function semver(v: unknown): readonly [number, number, number] | null {
+  const m = typeof v === "string" ? SEMVER.exec(v.trim()) : null;
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+
+/** True when `after` is a higher semver than `before`; a pin that was absent or null counts as below any semver. Pure. */
+export function pinRaised(before: unknown, after: unknown): boolean {
+  const a = semver(after);
+  if (a === null) return false;
+  const b = semver(before);
+  if (b === null) return before === null || before === undefined;
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
+}
+
+const field = (v: unknown, k: string): unknown => (v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>)[k] : undefined);
+
+/** True when one pin file's version at the head is higher than on the base. Pure. */
+export function pinFileRaised(pin: { readonly field: string }, before: unknown, after: unknown, beforeExists: boolean): boolean {
+  return pinRaised(beforeExists ? field(before, pin.field) : undefined, field(after, pin.field));
+}
+
+/** A decision file a change adds or edits under docs/decisions/. */
+export interface DecisionChange { readonly path: string; readonly value: unknown }
+
+const RESET = /baseline[- ]reset/i;
+const SIGNED = /cmsg_[0-9A-Za-z]+/;
+
+/** True when a changed decision is an in-force, person-signed baseline reset. Pure. */
+export function isSignedBaselineReset(d: DecisionChange): boolean {
+  if (!/^docs\/decisions\/EE-\d+\.json$/.test(d.path)) return false;
+  const v = d.value;
+  if (field(v, "status") !== "in-force") return false;
+  const decision = field(v, "decision");
+  if (typeof decision !== "string" || !RESET.test(decision)) return false;
+  const why = field(v, "why");
+  return SIGNED.test(decision) || (typeof why === "string" && SIGNED.test(why));
+}
+
+/** Why a change may grow a baseline, or null when it may not. Pure. */
+export function growthExemption(pinBumped: boolean, decisions: readonly DecisionChange[]): string | null {
+  if (pinBumped) return "the Daedalus version pin moved to a higher release (upgrade pull request, EE-371)";
+  const reset = decisions.find(isSignedBaselineReset);
+  return reset ? `${reset.path} is a person-signed baseline reset` : null;
+}
+
 /** What the meta-check sees of one JSON file: its size on main (null when new) and at the head (null when gone). */
 export interface Seen { readonly path: string; readonly baseline: boolean; readonly base: number | null; readonly head: number | null }
 
 /** The meta-check's findings. Pure. */
-export function baselineFindings(registry: readonly Baseline[], seen: readonly Seen[]): string[] {
+export function baselineFindings(registry: readonly Baseline[], seen: readonly Seen[], exempt: string | null = null): string[] {
   const out: string[] = [];
   const known = new Set(registry.map((x) => x.file));
   const byPath = new Map(seen.map((s) => [s.path, s]));
@@ -129,12 +200,12 @@ export function baselineFindings(registry: readonly Baseline[], seen: readonly S
   for (const r of registry) {
     const s = byPath.get(r.file);
     if (!s || s.head === null) { out.push(`${r.file}: registered but not found at the head; remove it from BASELINES when the list is gone`); continue; }
-    if (s.base !== null && s.head > s.base) out.push(`${r.file}: grew from ${s.base} to ${s.head} entries; a baseline may only shrink (fix the new violation instead, ${r.check} names it)`);
+    if (s.base !== null && s.head > s.base && exempt === null) out.push(`${r.file}: grew from ${s.base} to ${s.head} entries; a baseline may only shrink (fix the new violation instead, ${r.check} names it)`);
   }
   return out;
 }
 
-const ROOT = new URL("../../..", import.meta.url).pathname;
+let ROOT = new URL("../../..", import.meta.url).pathname;
 
 const git = Effect.fn("baselines.git")(function* (args: readonly string[]) {
   const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: ROOT });
@@ -149,7 +220,19 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
   const files = (yield* git(["ls-tree", "-r", "--name-only", head])).split("\n").filter((f) => f.endsWith(".json") && !f.startsWith("tools/"));
   const seen: Seen[] = [];
   const registered = new Set(BASELINES.map((x) => x.file));
+  const dirs = BASELINES.map((x) => x.file).filter((f) => f.endsWith("/"));
+  const sums = new Map<string, { base: number | null; head: number }>();
   for (const path of files) {
+    const dir = dirs.find((d) => path.startsWith(d));
+    if (dir !== undefined) {
+      const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
+      const acc = sums.get(dir) ?? { base: 0, head: 0 };
+      acc.head += at === undefined ? 0 : listSize(at);
+      const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
+      if (before._tag === "Some" && before.value !== undefined && acc.base !== null) acc.base += listSize(before.value);
+      sums.set(dir, acc);
+      continue;
+    }
     const quick = registered.has(path) || /\/(checks|scripts|src|engine|platform|metamodel|site)\/|^docs\/master\/[^/]+\.json$/.test(path);
     if (!quick) continue;
     const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
@@ -158,17 +241,45 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
     const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
     seen.push({ path, baseline, base: before._tag === "Some" && before.value !== undefined ? listSize(before.value) : null, head: at === undefined ? null : listSize(at) });
   }
-  return baselineFindings(BASELINES, seen);
+  for (const dir of dirs) {
+    const acc = sums.get(dir);
+    const legacy = dir.slice(0, -1) + ".json";
+    const legacyHead = files.includes(legacy);
+    if (acc === undefined && !legacyHead) { seen.push({ path: dir, baseline: true, base: null, head: null }); continue; }
+    let baseSize: number | null = acc?.base ?? null;
+    const onBase = (yield* git(["ls-tree", "-r", "--name-only", base, dir]).pipe(Effect.orElseSucceed(() => ""))).trim();
+    if (onBase === "") {
+      const before = yield* git(["show", `${base}:${legacy}`]).pipe(Effect.map(parse), Effect.option);
+      baseSize = before._tag === "Some" && before.value !== undefined ? listSize(before.value) : null;
+    }
+    seen.push({ path: dir, baseline: true, base: baseSize, head: (acc?.head ?? 0) + (legacyHead ? 1e9 : 0) });
+  }
+  const pinBumped = (yield* Effect.forEach(PINS, (pin) => Effect.gen(function* () {
+    const before = yield* git(["show", `${base}:${pin.file}`]).pipe(Effect.option);
+    const after = yield* git(["show", `${head}:${pin.file}`]).pipe(Effect.option);
+    return pinFileRaised(pin, before._tag === "Some" ? parse(before.value) : undefined, after._tag === "Some" ? parse(after.value) : undefined, before._tag === "Some");
+  }))).some(Boolean);
+  const changedDecisions = (yield* git(["diff", "--name-only", "--diff-filter=AM", base, head, "--", "docs/decisions/"]).pipe(Effect.orElseSucceed(() => ""))).split("\n").filter(Boolean);
+  const decisions: DecisionChange[] = [];
+  for (const path of changedDecisions) decisions.push({ path, value: parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => ""))) });
+  const exempt = growthExemption(pinBumped, decisions);
+  const findings = baselineFindings(BASELINES, seen, exempt);
+  if (exempt !== null && findings.length === 0) yield* Effect.log(`baselines: growth allowed because ${exempt}`);
+  return findings;
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
   const base = i >= 0 ? args[i + 1] : "origin/main";
+  const hi = args.indexOf("--head");
+  const head = hi >= 0 && args[hi + 1] ? args[hi + 1] : "HEAD";
+  const ri = args.indexOf("--root");
+  if (ri >= 0 && args[ri + 1]) ROOT = args[ri + 1];
   await runMain(Effect.gen(function* () {
-    const findings = yield* checkBaselines(base);
+    const findings = yield* checkBaselines(base, head);
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
-    else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none grew, none unregistered`);
+    else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade or a signed baseline reset`);
     if (findings.length) process.exitCode = 1;
   }));
 }

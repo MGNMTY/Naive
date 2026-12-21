@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
-  "anchor": "89cbc9249522e3d1",
-  "owner": "F-master",
-  "text": "**Who moves it.** Anyone proposes or rewords a proposed noun, and an agent's text is held in its pull request. Code runs the check: the term engine and the catalog checks over the noun's text hash. Admit, reject, reopen and retire are decisions of [the Decisions view](../B6-decisions/README.md), so only a person makes them, an agent's decide is held, and one decision may admit a list of nouns. In this repository a decision is an EE decision with its `agreed_by`. A business's own nouns (section 3) use the same kind through the door. That is not built."
-}
