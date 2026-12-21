@@ -5,9 +5,9 @@ Up: [the master design](../README.md)
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Binding to the Effect platform |
-| Layer (MOF) | Binding (realizes M2 and M1 on the Effect platform) |
+| Layer (MOF) | Binding (realizes M2 and M1 on a platform) |
 | Platform (MDA, relative) | Specific to the Effect platform (`effect/ai`, `effect@4.2.1`) and to the MCP protocol; model providers behind the Model port |
-| Serves | FD2 (code decides and models only answer, with schema-validated outputs and bounded budgets), FD3 (person-only authority over decisions and releases, with agent writes held as drafts at the door) |
+| Serves | FD7 (outside systems, people and models are reached through connections, channels and harnesses), and the quality attributes functional correctness and interoperability (A0) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Verification method | analysis: inspection (Torian verified 03:30Z) and [TLA+](ref:tla-plus) models in [models/workflows-as-effect/](models/workflows-as-effect/) (all 6 configs verified with TLC: 3 design configs hold, 3 bug configs break their named invariants) |
 | Evidence | [models/workflows-as-effect/](models/workflows-as-effect/), [kinds/reasoning-loop.json](kinds/reasoning-loop.json) |
@@ -50,7 +50,7 @@ The entity of interest is Naive's two-way AI boundary on the Effect platform: ou
 | Structure | Two directions over one router door: (a) harness -> `McpServer` -> router -> `Business` entity; (b) program step -> Model port (`ExecutionPlan` + `packages/ai/*`) -> schema decode -> `reasoning-loop` node. Conversation history lives as a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) conversation node on the timeline. |
 | Derivation | Tool schemas and descriptions are generated from authored ICOM element definitions and node-kind statecharts; skills are generated from element modules and the A3 capability manifest, versioned with the Naive platform. |
 | Effects | Outbound calls to model providers cross the box boundary under EE-342 audience clearance rules (C4 never leaves), bounded by deadlines feeding `CircuitBreaker` ([B15](../B15-programs/README.md) 8.6) and pre-call budget checks ([D1](../D1-the-levels-in-effect/README.md) Bounds). |
-| Observation | Verified by 6 [TLA+](ref:tla-plus) configs in [models/workflows-as-effect/](models/workflows-as-effect/) (`Reason.tla`, `Run.tla`, `RunPlus.tla`), OTel `gen_ai` spans via `Telemetry` (never a source of cost), provider usage reconciliation, and the `McpTest` conformance suite. |
+| Observation | Verified by 6 [TLA+](ref:tla-plus) configs in [models/workflows-as-effect/](models/workflows-as-effect/) (`Reason.tla`, `Run.tla`, `RunPlus.tla`). In operation it is observed through OTel `gen_ai` spans via `Telemetry` (never a source of cost), provider usage reconciliation, and the `McpTest` conformance suite (see Open work). |
 
 ## White box
 
@@ -135,7 +135,7 @@ The `reasoning-loop` kind is one run of the loop over one step. Its build contra
 - **Reads and writes:** the program reads the step's prompt, tool set, output schema, and router replies; writes draft records through the router and updates the `reasoning-loop` node state.
 - **Person decisions:** stopping a loop early (`stopped`) is person-only; releasing any held draft written by the loop is a separate person-signed act at the door.
 - **Failure path (the `ReasonDrop.cfg` bug path):** the router refuses the write and the program tells the model it was written. `EveryRefusalIsSeen` breaks in three moves. The design refuses it: `feed` must carry the outcome the router gave, so a loop that drops a refusal cannot leave `feeding`.
-- **End state:** `done` when the output passes the step's schema, `out-of-budget` when its calls are spent (failing the step), or `stopped` only by a person.
+- **End state:** `done` once the output passes the step's schema. The loop ends `out-of-budget` when its calls are spent, which fails the step, and `stopped` only by a person.
 
 ## Models
 
@@ -193,7 +193,6 @@ Build contract: [kinds/reasoning-loop.json](kinds/reasoning-loop.json).
 | Ordered provider fallback via `ExecutionPlan` | decided (2026-12-15 03:30Z) | Model port uses `ExecutionPlan` for ordered fallback across `packages/ai/*` providers. |
 | Conformance threshold set as a bet line | decided (2026-12-15 03:21Z) | Torian sets the minimum conformance score per harness x model pair; pairs below the line are unsupported. |
 | Pin allowed model ids per step for `ExecutionPlan` fallback | proposed | Require each step's `ExecutionPlan` to pin only model ids that have a passing evaluation set for that step (Gap 1). |
-| Default `maxSteps` ceiling and per-call output token cap | proposed | Set conservative unvalidated priors for `maxSteps` and output token cap per step class, overridable per element declaration. |
 
 ## Gap table
 
