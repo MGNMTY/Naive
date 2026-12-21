@@ -1,0 +1,28 @@
+{
+  "id": "EE-484",
+  "date": "2026-12-21",
+  "decision": "Any action can be asked what it sets off, and the answer is computed from the graph, never declared. (1) One pure query takes an action (a record of one type is written, or one program starts) and returns the programs it starts by cause (record state, request for a missing record, stale re-run), the number of runs, the depth and the width, where each path stops (a person step, a schedule, or nothing left), any loop, any two started programs that write the same record type, each record type written with its owner by the placement rule, each document kind a written record moves with its sections filled before and after, and each document kind the action completes. It reads the element graph, the document catalog and which records exist, and it writes nothing. (2) One loop check covers the union of the three causes on every pull request; a person step or a schedule counts as a break. (3) One action starts at most a fixed number of runs, a number a person sets, with exceptions on a list that only shrinks. (4) Two programs one action starts that write the same record type fail unless one is declared to run after the other or they write different keys. (5) Filling a document kind's last empty section gives its node one completion event, which starts assembly; a later write makes the assembled version stale and does not fire the event again. (6) Each element has an emphasis, computed on every read and never stored: the empty sections of document kinds its writes would fill, and whether it is the last blocker of one. The ranking of what to work on next reads it. (7) Those answers are a start, not the scope: the query answers every question of the page's part 1.2, grouped by the eight aspects (who it lands on, what leaves the box, cost, timers, what it needs first, what it unlocks, what goes stale, decisions touched, fields written, visibility, goals moved, failure, the reverse path to a target, what it cannot see, and its prediction against what happened), for every kind of action of part 1.1, and an answer never leaves a question out silently. The design is the page docs/master/B15-programs/what-an-action-sets-off.md; nothing is built.",
+  "why": "Torian, 2026-12-21, fold thread: \"At any point, any element or module should be able to enumerate the amount of triggers it will execute. I think this could be queried to the graph so that we know, especially when it comes to automation, the amount of effects that a single action may have\" and \"Any loops, hooks, or other operations that may trigger automatically or have any kind of cascading effect. Especially identifying any races or concurrencies\" (cmsg_01TRojivaFzywKqAKrsycdv8MYLskNA7sw6Y6ZvBujpF37); then \"let's go with your recommendations\" and \"it should also be able to answer where all of the records go which are being created and what documents come closer to being unlocked\", \"when a document comes to completion ... there should be some sort of effect\", \"This is partly what the recommendation algorithm needs to be built on\" (cmsg_01TRojivaFzywKqAKrsycdv845ig9KGadtb41WGX1sQAiw). A full read of main found the three causes each with its own loop rule and no rule across them; model ActionEffects separate.cfg shows a loop across three causes passing all three. He then said the first list of questions was \"only to get the idea going. You should have checked for gaps\" (cmsg_01TRojivaFzywKqAKrsycdv88LPzbEsWs5voHRR8w1aMhW), so the question list is the gap pass over the eight aspects and the twelve lifecycle questions.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A set of programs whose record-state, request and stale edges together form a loop with no person step or schedule on it; an action that starts more runs than the cap; a document assembled twice for one completion; an emphasis read from a stored value. The checks for conditions AE-1 to AE-6 on the page replace this judgment as each is built.",
+    "owner": "F-master"
+  },
+  "related": [
+    "EE-190",
+    "EE-188",
+    "EE-314",
+    "EE-320",
+    "EE-340",
+    "EE-218"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
