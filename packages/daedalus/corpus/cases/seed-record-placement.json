@@ -1,0 +1,28 @@
+[
+  {
+    "id": "record-placement-holds",
+    "check": "daedalus:record-placement",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every record type's owner is proved from its writers or the type is on a list.",
+    "expect": "pass"
+  },
+  {
+    "id": "record-placement-unlisted-no-writer",
+    "check": "daedalus:record-placement",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A record type with no declared writer is taken off the no_writer list, so its owner is neither proved nor listed.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/record-placement.json",
+        "from": "    \"access-grant\",\n",
+        "to": ""
+      }
+    ],
+    "expect": "fail",
+    "says": "access-grant: no element is declared to write it"
+  }
+]

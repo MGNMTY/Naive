@@ -70,6 +70,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/naive/src/checks/string-references.json", "packages/naive/src/checks/check-string-references.ts", [{ paths: "packages/naive/src/functions/*/pcf/**" }, { paths: "packages/naive/src/functions/*/programs/**" }, { paths: "packages/naive/src/records/data-model.json" }]),
   b("packages/naive/src/checks/source-roles.json", "packages/naive/src/checks/check-source-roles.ts", [{ paths: "packages/naive/src/records/data-model.json" }, { paths: "packages/naive/src/functions/*/record-types.json" }]),
   b("packages/naive/src/checks/programs.json", "packages/naive/src/checks/check-programs.ts"),
+  b("packages/naive/src/checks/record-placement.json", "packages/naive/src/checks/check-record-placement.ts", [{ paths: "packages/naive/lean/Naive/Generated/RecordPlacementCases.lean" }]),
   b("packages/naive/src/engine/generators/gaps.json", "packages/naive/src/checks/check-data-model.ts"),
   b("packages/naive/src/engine/known-leaks.json", "packages/naive/src/functions/marketing-and-sales/marketing/canaries-test.ts"),
   b("packages/naive/src/functions/metamodel/holes.json", "packages/naive/src/checks/check-pcf-elements.ts"),
