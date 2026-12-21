@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B8-inputs-import-fail-request/README.md",
-  "anchor": "798244c4e786ed5f",
-  "owner": "F-master",
-  "text": "Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. The request record type, `operations/requests/[id]` with its node kind on the shared request lifecycle, is built (EE-345), and Strategy 1.1.1.5 and 1.1.1.10 raise requests with it; every function agent may write one. `element()`, `importRef`, `importRecord`, `RecordMissing`, the owner's side of a request (resolving its owner and the owner's run picking it up) and the requirement cycle check are not built."
-}

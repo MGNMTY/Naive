@@ -1,0 +1,50 @@
+{
+  "id": "computed-output-function",
+  "realizes": [
+    "B4",
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B4",
+        "case": "a computation is a function typed against the record types it reads; it runs on their values, one computation reads another's value, its sources are listed in the order written, and one that reads no source or does not state its value has a problem",
+        "test": "packages/naive/src/records/computation-test.ts"
+      },
+      {
+        "source": "B4",
+        "case": "a computed output names its function, a computation or an owed computation, in a declared, a verified and a proposed slot alike; one that names none fails",
+        "test": "packages/naive/src/functions/metamodel/computed-output-test.ts"
+      },
+      {
+        "source": "B4",
+        "case": "a stored or compiled output that names a function fails, a function owed as anything but a computation fails, and a computed output whose record type is kept as written fails",
+        "test": "packages/naive/src/functions/metamodel/computed-output-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "an output decodes with a computation or an owed name as its function, and a string in that place does not decode",
+        "test": "packages/naive/src/functions/metamodel/computed-output-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/computation-test.ts",
+      "packages/naive/src/functions/metamodel/computed-output-test.ts"
+    ],
+    "skeleton": "4d04b4d9b646367602a4534839c812f1624db38f",
+    "frozen": [
+      "packages/naive/src/records/computation-test.ts",
+      "packages/naive/src/functions/metamodel/computed-output-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv845ig9KGadtb41WGX1sQAiw"
+  }
+}
