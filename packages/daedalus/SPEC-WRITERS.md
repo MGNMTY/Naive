@@ -26,6 +26,7 @@ Read these before you write, and follow them. They are copies of the work instru
 - [runtime-view](./work-instructions/runtime-view.md): every flow and loop walked end to end.
 - [gap-hunt](./work-instructions/gap-hunt.md): the concept families that govern the target's problem space, the 12 lifecycle questions and the gap table.
 - [decision-record](./work-instructions/decision-record.md) and [master-build](./work-instructions/master-build.md): how decisions are recorded, and what a later build will need from your spec.
+- [roadmap](./work-instructions/roadmap.md) and [critical-path](./work-instructions/critical-path.md): how to report progress. A roadmap is the usability story and hero's journey anchored to the coda and the standard of completion; a critical path is the pull request execution playbook (pull requests remaining, chain depth, concurrent width, checkpoint). Use each only for the question it answers.
 - pstack: architect before any design, statechart for any lifecycle or loop (a TLA+ model with a bug config, run with `node packages/daedalus/scripts/tla.ts`). Never interrogate.
 
 ## Standing rules (Torian's)
