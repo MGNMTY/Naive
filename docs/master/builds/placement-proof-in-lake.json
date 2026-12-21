@@ -24,7 +24,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/placement-lean-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8cbcc881ac1426b511bfd9d1dc05b34f67652880",
     "frozen": [
       "packages/daedalus/src/checks/placement-lean-test.ts"
     ],
