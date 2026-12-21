@@ -1,0 +1,55 @@
+{
+  "id": "record-placement-check",
+  "realizes": [
+    "B3"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B3",
+        "case": "a record type's owner is computed in code as the lowest common ancestor of its writers' paths, raised to the process group; a type nothing writes has no owner",
+        "test": "packages/naive/src/checks/check-record-placement-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "a writer is a workflow step's write on its activity (its function when it names none) or a settled stored output of an element at level 3 or below; a computed output, a proposal, a hole and a level 1 or 2 output are not writers; a read never counts",
+        "test": "packages/naive/src/checks/check-record-placement-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "a declared owner the writers contradict fails and no list can hold it; a type with no writer, and a declaration above its known writers, fail unless listed, and both lists only shrink",
+        "test": "packages/naive/src/checks/check-record-placement-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "adding writers only moves an owner up, so a declaration above the known writers is unproved and never refuted",
+        "test": "packages/naive/src/checks/check-record-placement-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "derived record types and record types outside the box are not placed by their writers",
+        "test": "packages/naive/src/checks/check-record-placement-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "every fixed edge case and every written record type is a Lean example holding the TypeScript's answer, so the Lean build fails when the code and the proof disagree",
+        "test": "packages/naive/src/checks/check-record-placement-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-record-placement-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/check-record-placement-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8C9WcdGM8eoyoiWyiZmAsme"
+  }
+}
