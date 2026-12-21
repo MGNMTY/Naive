@@ -40,7 +40,7 @@ Terms sit at the conceptual boundary of the master design and connect directly t
 | Output types and derivation and [Documents and snapshots](../B9-documents-and-snapshots/README.md) | Outbound | Realize `snapshot` (frozen, leaves the box) versus `working copy` (editable, inside). |
 | The business folder | Outbound | Realizes `business folder` (records at rest outside any box; claims until replayed). |
 | Nouns, definitions and metrics | Bidirectional | Consumes the EE-095 term engine verdict (`R-N1`) to gate noun admission. |
-| Daedalus docs checks (`check-design-docs.ts`, `citations.ts`) | Outbound | Enforce the non-bare `platform` rule and standard citation links derived from this glossary. |
+| Daedalus docs checks (`check-design-docs.ts`, `citations.ts`) | Outbound | Enforce the non-bare `platform` rule, and that every standard cited here links to its catalog record. |
 
 ## 4. Black box
 
@@ -49,11 +49,11 @@ What this view provides and what it requires, one row per aspect. Required membe
 | Aspect | Provided | Required |
 |---|---|---|
 | Purpose | One unambiguous architectural vocabulary (24 decided terms) and one deterministic term-admission pipeline (EE-095). | Person-recorded decisions (`B6:decision`) for every term addition, rename, or retirement. |
-| Function | (1) Canonical glossary lookup for all master design views. (2) Deterministic evaluation of proposed terms against properties, cross-relations, fixtures, and Lean theorems (`engine.ts`, `admit.ts`). (3) Planned: derived verdict per text hash (`R-N1`). | Element hierarchy (`B1:element`), box boundary (`D13:box`), door/permission model (`B12:permission`), operators (`B14:role`), documents (`B9:document`), and requests (`B8:request`). |
+| Function | (1) Canonical glossary lookup for all master design views. (2) Deterministic evaluation of proposed terms against properties, cross-relations, fixtures, and Lean theorems (`engine.ts`, `admit.ts`). (3) Requested by `R-N1`, proposed, not decided: derived verdict per text hash. | Element hierarchy (`B1:element`), box boundary (`D13:box`), door/permission model (`B12:permission`), operators (`B14:role`), documents (`B9:document`), and requests (`B8:request`). |
 | Authority | Only a person admits, redefines, or retires a term; agents may only propose terms and run the engine. | Decision authority in [Decisions](../B6-decisions/README.md) (`B6:decision`) and `OnlyPersonAdmits` in `Noun.tla`. |
 | Behavior | Terms enter as `proposed`, are evaluated by `engine.ts` (properties, valid tests, cross-term relations, fixtures, Lean theorem existence), and are admitted only after passing all checks. | Door admission checks (`B12:permission`) and request routing (`B8:request`). |
 | Structure | Two artifacts: the 24-row architectural glossary table (section 5.1) and the EE-095 term engine plus catalog in `packages/naive/src/terms/` (section 5.2). | Standards catalog (`packages/naive/src/terms/standards/`) and Lean proof files (`packages/naive/lean/Naive`). |
-| Derivation | Deterministic content hash `freeze(t)` and evaluation report per term; planned derived `TermVerdict` keyed by `textHash` to answer `R-N1`. | Pure property predicates and fixture tables in `packages/naive/src/terms/`. |
+| Derivation | Deterministic content hash `freeze(t)` and evaluation report per term; a derived `TermVerdict` keyed by `textHash` to answer `R-N1` is proposed, not decided. | Pure property predicates and fixture tables in `packages/naive/src/terms/`. |
 | Effects | `admit.ts` writes `admitted.json` locally in the repository; `check-design-docs.ts` fails CI on bare `platform` usage. | Not applicable for external runtime sends, because term evaluation is pure and local to the repository or box door. |
 | Observation | `engine.ts` reports per-term pass counts, failed predicates, relation predictions, fixture confirmations, and Lean theorem checks; `bypass-guard-test.ts` proves zero bypasses. | `engine-test.ts`, `lean-agreement-test.ts`, `bypass-guard-test.ts`, and `Noun.tla`. |
 
@@ -68,7 +68,7 @@ How each of the eight aspects above is met inside this view.
 | Authority | `OnlyPersonAdmits` and `AdmittedPassedEngine` in `docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla` govern admission, bound to `B6:decision` and `B12:permission`. |
 | Behavior | Section 7.1 walks term proposal, engine evaluation, Lean check, and person admission via `packages/naive/src/terms/admit.ts`; section 7.2 walks the `platform-word` gate in `packages/daedalus/src/checks/check-design-docs.ts`. |
 | Structure | Section 5.1 table (M1 context glossary, referencing `D13:box`, `B1:element`, `B14:role`, `B9:document`, `B8:request`) paired with `packages/naive/src/terms/`. |
-| Derivation | `freeze(t)` in `packages/naive/src/terms/engine.ts` hashes each term definition deterministically; the planned `verdictByHash(textHash)` member derives `{ textHash, passed, problems, engineVersion, leanTheorems }`. |
+| Derivation | `freeze(t)` in `packages/naive/src/terms/engine.ts` hashes each term definition deterministically; a `verdictByHash(textHash)` member deriving `{ textHash, passed, problems, engineVersion, leanTheorems }` is proposed, not decided. |
 | Effects | `packages/naive/src/terms/admit.ts` updates `packages/naive/src/terms/admitted.json` locally; none: no external network or messaging effects exist. |
 | Observation | Section 8 records all 7 verified `docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla` configs; `packages/naive/src/terms/engine-test.ts`, `packages/naive/src/terms/bypass-guard-test.ts`, and `packages/naive/src/terms/lean-agreement-test.ts` verify the built code. |
 
@@ -86,9 +86,9 @@ How each of the eight aspects above is met inside this view.
 | box | a digital twin of one organization that also serves as its system of record, kept by [event sourcing](ref:fowler-2005-event-sourcing). On the hosted Naive platform a box is a tenant (The box and its zones). A box on an IDEF0 diagram is always written "IDEF0 box"; a business's A-0 IDEF0 box is its venture | decided by Torian 2026-12-17 08:54Z (EE-383); replaces the 2026-12-14 meaning "a box on an IDEF0 diagram" |
 | digital twin of an organization | a live software model of an organization, kept in step with it, used to see and change how it runs | Gartner, "digital twin of an organization" (DTO) |
 | system of record | the authoritative source for a set of facts; other copies defer to it | common usage in enterprise architecture |
-| event sourcing | every change to state is stored as an event in an append-only log, and current state is derived by replaying that log | [Event sourcing](ref:fowler-2005-event-sourcing) |
+| event sourcing | every change to state is stored as an event in an append-only log, and current state is derived by replaying that log | [Martin Fowler, "Event Sourcing" (2005)](ref:fowler-2005-event-sourcing) |
 | tenant | one isolated customer of a multi-tenant service; its data, keys and limits are kept apart from every other tenant's | NIST SP 800-145, resource pooling in a multi-tenant model |
-| `platform` | what something is realized on, always named: the Naive platform (interprets every business's box), the Effect platform (Effect, Node, SQL), or a named harness's runtime. Never bare | [MDA](ref:mda) rev 2.0; decided 2026-12-15 03:46Z (option B) |
+| `platform` | what something is realized on, always named: the Naive platform (interprets every business's box), the Effect platform (Effect, Node, SQL), a harness platform. Never bare | [OMG MDA Guide](ref:mda) rev 2.0; decided 2026-12-15 03:46Z (option B) |
 | harness | an adapter at the box's boundary that carries a person's signed acts in and runs agent work; outside the box and the Naive platform | decided 2026-12-14 10:21Z |
 | mechanism | whatever performs the work (IDEF0); outside the box | [IEEE 1320.1](ref:idef0); decided 2026-12-14 |
 | operator | whoever performs the business's operations: a person or a digital worker, acting through a role ([Operators](../B14-operators/README.md)). Never a deployment's on-call staff or a channel provider | [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288); decided 2026-12-15 14:49Z |
@@ -110,13 +110,13 @@ Built today in `packages/naive/src/terms/`:
 - `bypass-guard-test.ts` and `lean-agreement-test.ts`: verify that no symbolic term bypasses the pipeline and that Lean theorems match the engine.
 
 Open design for `R-N1` (requested by Nouns, definitions and metrics):
-- Publish a derived verdict record keyed by `textHash` (`{ textHash, passed, problems, engineVersion, leanTheorems }`) so that when a person admits a noun at the door, the door can check mechanically that the exact text hash being admitted is the text hash that passed the term engine.
+- Proposed, not decided: publish a derived verdict record keyed by `textHash` (`{ textHash, passed, problems, engineVersion, leanTheorems }`) so that when a person admits a noun at the door, the door can check mechanically that the exact text hash being admitted is the text hash that passed the term engine.
 
 ## 6. Relationships
 
 ### 6.1 Inbound requests from other views
 
-- **R-N1** from Nouns, definitions and metrics (`docs/master/B17-nouns-definitions-and-metrics/README.md#6b-the-noun-kind-ee-382-ee-398`), waiting on Torian's yes on the verdict schema: publish the term engine's verdict per text hash as a derived member, so a noun's admission can verify that the text a person admits is the text that passed.
+R-N1 from the Nouns view (`docs/master/B17-nouns-definitions-and-metrics/README.md#6b-the-noun-kind-ee-382-ee-398`), waiting on this view's person: publish the term engine's verdict per text hash, so a noun's admission can check that the text a person admits is the text that passed.
 
 ### 6.2 Cross-view term ownership
 
@@ -133,6 +133,8 @@ Open design for `R-N1` (requested by Nouns, definitions and metrics):
 ## 7. Runtime view
 
 ### 7.1 A term is proposed, evaluated by the EE-095 engine, and admitted
+
+The person's admission act and the text hash check below are not built: today the term engine writes every term as proposed (`R-N1`).
 
 ```mermaid
 sequenceDiagram
@@ -163,7 +165,7 @@ sequenceDiagram
 
 ## 8. Models
 
-The admission invariant that `A2`'s term engine upholds for `R-N1` is model checked in `docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla` (7 configs verified with `node packages/daedalus/scripts/tla.ts`):
+The noun admission rules that rely on `A2`'s term engine are model checked in `docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla` (7 configs verified with `node packages/daedalus/scripts/tla.ts`). No config models the text hash that `R-N1` asks for.
 
 | Config | Result | Property verified |
 |---|---|---|
@@ -173,7 +175,7 @@ The admission invariant that `A2`'s term engine upholds for `R-N1` is model chec
 | `norepoint.cfg` | breaks | Proves retiring a noun without repointing live callers violates `ReplacementLive`. |
 | `reopencited.cfg` | breaks | Proves reopening a cited decision without guarding live references breaks integrity. |
 | `retirekeepsuses.cfg` | breaks | Proves retiring a noun while still referenced violates `DesignUsesLive`. |
-| `todaygate.cfg` | breaks | Proves today's pre-build gate (without `R-N1` hash verification) admits edited text that did not pass the engine. |
+| `todaygate.cfg` | breaks | `CodeUsesAdmitted`: today the term engine writes every term as proposed, so code may cite a proposed noun. |
 
 ## 9. Quality
 
@@ -181,18 +183,18 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 
 | Characteristic | Promise | How it is shown |
 |---|---|---|
-| Functional suitability: correctness | No term is admitted unless its properties, fixtures, form check, and named Lean theorems all pass, and the admitted text hash matches the passed verdict. | `engine-test.ts`, `lean-agreement-test.ts`, `bypass-guard-test.ts`, and `Noun.tla` (`noengine.cfg`, `todaygate.cfg`). |
+| Functional suitability: correctness | No term is admitted unless its properties, fixtures, form check, and named Lean theorems all pass, and the admitted text hash matches the passed verdict. | `engine-test.ts`, `lean-agreement-test.ts`, `bypass-guard-test.ts`, and `Noun.tla` (`noengine.cfg`). |
 | Maintainability: analysability | Every architectural term has one canonical definition and source; bare `platform` usage is caught mechanically. | Section 5.1 table; `check-design-docs.ts` `platform-word` gate. |
-| Reliability: integrity | Content-addressed hashing (`freeze(t)`) ensures an edit after evaluation invalidates the prior verdict. | `engine.ts` `freeze()` and planned `R-N1` hash check. |
+| Reliability: integrity | Content-addressed hashing (`freeze(t)`) ensures an edit after evaluation invalidates the prior verdict. | `engine.ts` `freeze()`; the `R-N1` hash check is proposed, not decided. |
 
 ### Conditions
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| A2-1 | If a master design document uses the word `platform`, then it names which platform (the Naive platform, the Effect platform, or a harness platform) rather than using bare `platform`. | code predicate | `packages/daedalus/src/checks/check-design-docs.ts` |
-| A2-2 | If a term is admitted by the term engine, then its properties, fixtures, form check, and named Lean theorems all pass and the admitted text hash matches the passed verdict. | model invariant | `docs/master/B17-nouns-definitions-and-metrics/models/noun/todaygate.cfg` |
+| A2-1 | If a master design document uses the word `platform`, then it names which one is meant (the Naive platform, the Effect platform, or a harness platform) rather than using the word bare. | code predicate | `packages/daedalus/src/checks/check-design-docs.ts` |
+| A2-2 | If a term is admitted by the term engine, then its properties, fixtures, form check, and named Lean theorems all pass and the admitted text hash matches the passed verdict. | model invariant | `docs/master/B17-nouns-definitions-and-metrics/models/noun/design.cfg` (`AdmittedPassedEngine`; the text hash match is not modelled) |
 | A2-3 | Only a person may add, rename, or retire a canonical architectural term in section 5.1. | person's act | `B6:decision` (person records decision) |
-| A2-4 | If a box on an IDEF0 diagram is referenced, then it is written "IDEF0 box" so "box" keeps its EE-383 meaning (digital twin and system of record, tenant on the hosted Naive platform). | code predicate | `packages/naive/src/terms/engine.ts` |
+| A2-4 | If a box on an IDEF0 diagram is referenced, then it is written "IDEF0 box" so "box" keeps its EE-383 meaning (digital twin and system of record, tenant on the hosted Naive platform). | code predicate | `none: not built` |
 
 ## 10. Standards
 
@@ -210,7 +212,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 
 - 2026-12-14, 2026-12-15 02:06Z, 03:46Z, 11:50Z, 13:45Z, 14:49Z, 2026-12-16 17:26Z (Torian): decided the 24 architectural terms, option B for `platform`, pstack review renames (`door`, `router`, `gate`, `snapshot`, `working copy`), `operator`/`operators`/`holding`, and `business folder`.
 - [EE-095](../../decisions/EE-095.json): the term engine admission pipeline (valid test, cross-runs, Lean theorems, no bypass).
-- [EE-382](../../decisions/EE-382.json) and [EE-398](../../decisions/EE-398.json): the `noun` kind and `R-N1` request for verdict-per-text-hash.
+- [EE-382](../../decisions/EE-382.json) and [EE-404](../../decisions/EE-404.json): the `noun` kind, whose admission needs the term engine to pass on the noun's current text (the reason for `R-N1`).
 - [EE-383](../../decisions/EE-383.json): `box` defined as a digital twin of one organization, system of record kept by event sourcing, and hosted tenant; IDEF0 diagrams always write "IDEF0 box".
 - [EE-406](../../decisions/EE-406.json): 13-section complete view standard applied to this rewrite.
 
@@ -226,9 +228,9 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 4 | answered | Missing properties, failed fixtures, or missing Lean theorems fail [engine.ts](../../../packages/naive/src/terms/engine.ts) and block admission with explicit problem lines ([section 7.1](#71-a-term-is-proposed-evaluated-by-the-ee-095-engine-and-admitted)). |
 | 5 | answered | Proposed terms remain `status: "proposed"` until a person admits them; agents cannot self-admit ([section 8](#8-models), `OnlyPersonAdmits`). |
 | 6 | answered | Term IDs are unique in `packages/naive/src/terms/admitted.json` and `freeze(t)` in [engine.ts](../../../packages/naive/src/terms/engine.ts) deduplicates identical definitions. |
-| 7 | answered | `todaygate.cfg` in [section 8](#8-models) proves that pre-`R-N1` admission can accept edited text; closing this with `a2-term-verdict-by-hash` is tracked in [section 13](#13-open-work). |
+| 7 | answered | `todaygate.cfg` in [section 8](#8-models) shows that today code may cite a proposed noun; the text hash check that would catch an edited text (`a2-term-verdict-by-hash`) is tracked in [section 13](#13-open-work). |
 | 8 | answered | Term evaluation is pure and local in [engine.ts](../../../packages/naive/src/terms/engine.ts); no external cost or rate limits apply. |
-| 9 | answered | This view emits no external sends; its outputs are `admitted.json` and planned derived `TermVerdict` records ([section 5.2](#52-built-term-engine-versus-open-r-n1-verdict-surface)). |
+| 9 | answered | This view emits no external sends; its outputs are `admitted.json`, and derived `TermVerdict` records are proposed, not decided ([section 5.2](#52-built-term-engine-versus-open-r-n1-verdict-surface)). |
 | 10 | answered | Single-writer git review serializes glossary changes today; runtime noun admission serializes at the box door ([Authority and threat model](../B12-authority-and-threat-model/README.md)). |
 | 11 | answered | Retiring a term requires repointing live callers ([section 8](#8-models), `ReplacementLive` and `DesignUsesLive`); automated context-term usage scanning is tracked in [section 13](#13-open-work). |
 | 12 | answered | Only a person admits, redefines, or retires a term ([section 11](#11-decisions)); [section 7.2](#72-a-view-uses-the-word-platform-bare-in-a-pull-request) enforces the non-bare `platform` rule mechanically. |
