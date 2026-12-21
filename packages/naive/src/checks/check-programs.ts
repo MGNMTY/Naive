@@ -19,6 +19,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
+import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/element-code/types.ts";
 import { holesOf, stepsOf, type Program } from "../engine/program/program.ts";
 import { isRecordRef } from "../records/record-type.ts";
@@ -123,6 +124,12 @@ export const triggerCycles = (programs: readonly Program[], typeOf: (place: stri
   for (const p of programs) for (const t of p.triggers ?? []) if (t.kind === "record-state") for (const w of writers.get(t.type.id) ?? []) if (w !== p.id) starts.get(w)!.add(p.id);
   return cyclesOf(programs.map((p) => p.id), starts);
 };
+
+/** The loops over the three causes together (AE-1), each as the edges around it. Pure. */
+export const unionCycles = (_programs: readonly Program[], _typeOf: (place: string) => string | null = (place) => place): CauseEdge[][] => [];
+
+/** Each loop of `unionCycles` as the line the check fails with. Pure. */
+export const unionProblems = (_programs: readonly Program[], _typeOf: (place: string) => string | null = (place) => place): string[] => [];
 
 /** Every rule, pure, so a test can break each one on a copy. `typeOf` names the record type at a place; left out, a place stands for itself. */
 export const programProblems = (programs: readonly Program[], elements: readonly Element[], steps: readonly CodeStep[], baseline: Baseline, typeOf: (place: string) => string | null = (place) => place): string[] => {

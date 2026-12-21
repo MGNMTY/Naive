@@ -83,6 +83,16 @@ export interface SetsOff {
 
 const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/** What one program writes, reads and listens for, as record types. */
+export interface ProgramRecords { readonly writes: ReadonlySet<string>, readonly reads: ReadonlySet<string>, readonly listens: ReadonlySet<string> }
+/** One way a program may start another: `from`'s write or missing read starts `to`, carried by one record type. */
+export interface CauseEdge { readonly from: string, readonly to: string, readonly cause: Cause, readonly record: string }
+
+/** Every edge by which one program may start another, over the programs as written, whatever the store holds. Pure. */
+export function causeEdges(_facts: ReadonlyMap<string, ProgramRecords>): CauseEdge[] {
+  return [];
+}
+
 /** The programs with a step only a person takes. Pure. */
 export function personPrograms(workflows: readonly GraphWorkflow[]): Set<string> {
   return new Set(workflows.filter((w) => w.steps.some((s) => s.engine === "person")).map((w) => `${w.function}/${w.id}`));
