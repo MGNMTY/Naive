@@ -472,6 +472,21 @@
       "paths": "packages/naive/src/checks/check-element-imports*.ts",
       "verdict": "add",
       "why": "The element rewrite (EE-483): what an element module may import: its own function's handles, another function's only at level 1, the full module of its parent alone. Nothing on main reads the import lines of element modules: a search of packages/naive/src/checks/ and packages/daedalus/ for pcf imports found none."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "The kit's rule registry (EE-429). Its corpus parity test requires every check with a corpus entry to be a registered rule, and the corpus coverage check (EE-359) requires every new check to have a corpus entry, so a build that adds a check adds its rule here: the record placement check, the element import check and the string reference check (EE-483) each add one entry. The file's shape and its other entries are unchanged."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "The kit's corpus of known-good and known-bad cases (EE-359). A build that adds a check adds its entry to checks.json and a seed case file beside the others: the record placement check, the element import check and the string reference check (EE-483). No existing entry or case changes."
+    },
+    {
+      "paths": "packages/naive/src/core/element-id.ts",
+      "verdict": "add",
+      "why": "The element rewrite (EE-483): an element's id as a branded string, so one element names another only through a generated handle and a plain string in that place does not compile. It sits in core because the engine's programs name elements too and the engine cannot import the functions unit. Nothing on main types an element id: a search of packages/naive/src for a branded element id finds none."
     }
   ]
 }
