@@ -1,7 +1,7 @@
 // Breaks each rule of check-view-sections.ts on an in-memory view, and runs it on the repository (EE-406, EE-355).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ASPECTS, checkViewSections, compareMisses, DAEDALUS_LIST, isDaedalusView, lowerList, readDaedalusViews, SECTIONS, SIDES, sectionMisses, type Listed, type Miss } from "./check-view-sections.ts";
+import { ASPECTS, checkViewSections, missErrors, readDaedalusViews, SECTIONS, SIDES, sectionMisses, type Miss } from "./check-view-sections.ts";
 import { runMain } from "../../../effect-core/src/run.ts";
 import type { View } from "./check-design-docs-baseline.ts";
 
@@ -88,28 +88,16 @@ test("a section with no text under it is a miss marked empty; subsections with t
 
 const miss = (view: string, section: Miss["section"], empty = false): Miss => ({ view, section, empty, message: `${view} ${section}` });
 
-test("a miss the list does not name fails, and names the view and the section", () => {
-  const out = compareMisses([miss("B9", "context")], { missing: {} });
-  assert.equal(out.length, 1);
+test("every miss fails, and names the view and the section; an empty section is a miss too", () => {
+  const out = missErrors([miss("B9", "context"), miss("daedalus/x", "models", true)]);
+  assert.equal(out.length, 2);
   assert.match(out[0]!, /B9/);
   assert.match(out[0]!, /context/);
-  assert.deepEqual(compareMisses([miss("B9", "context")], { missing: { B9: ["context"] } }), []);
+  assert.match(out[1]!, /daedalus\/x/);
+  assert.match(out[1]!, /models/);
+  assert.deepEqual(missErrors([]), []);
 });
-test("a listed section that is now present fails as stale until --fix lowers the list", () => {
-  const listed: Listed = { says: "x", missing: { B9: ["context", "quality"], A0: ["models"] } };
-  const out = compareMisses([miss("B9", "quality")], listed);
-  assert.equal(out.length, 2);
-  assert.ok(out.some((l) => /B9/.test(l) && /context/.test(l) && /stale|lower/.test(l)));
-  assert.ok(out.some((l) => /A0/.test(l) && /models/.test(l)));
-  assert.deepEqual(lowerList([miss("B9", "quality")], listed), { says: "x", missing: { B9: ["quality"] } });
-});
-test("--fix never adds a miss to the list", () => {
-  assert.deepEqual(lowerList([miss("B9", "context"), miss("C1", "models")], { missing: { B9: ["quality"] } }), { missing: {} });
-});
-test("an empty section stays a miss, so filling in a heading with nothing under it does not shrink the list", () => {
-  assert.deepEqual(compareMisses([miss("B9", "context", true)], { missing: { B9: ["context"] } }), []);
-});
-test("the repository: every view is read, every miss is on a view id and a section of the table, and the list holds", async () => {
+test("the repository: every view is read, every miss is on a view id and a section of the table, and none is missing", async () => {
   const r = await runMain(checkViewSections());
   assert.ok(r);
   assert.ok(r.views > 40);
@@ -121,13 +109,6 @@ test("the repository: every view is read, every miss is on a view id and a secti
   assert.deepEqual(r.errors, []);
 });
 
-test("a Daedalus partition view is read under its own id and its own list", () => {
-  assert.equal(isDaedalusView("daedalus/rule-registry"), true);
-  assert.equal(isDaedalusView("B9"), false);
-  const misses: Miss[] = [{ view: "daedalus/x", section: "models", empty: false, message: "m" }];
-  assert.deepEqual(compareMisses(misses, { missing: { "daedalus/x": ["models"] } }, DAEDALUS_LIST), []);
-  assert.match(compareMisses(misses, { missing: {} }, DAEDALUS_LIST)[0]!, /view-sections-daedalus\.json/);
-});
 test("on the repository, the Daedalus partition's views are read, and builds and models are not views", async () => {
   const views = await runMain(readDaedalusViews());
   assert.ok(views);

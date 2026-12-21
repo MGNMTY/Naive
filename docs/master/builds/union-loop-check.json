@@ -1,0 +1,99 @@
+{
+  "id": "union-loop-check",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-340",
+    "EE-483"
+  ],
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "ae-separate: the cross shape, one edge of each kind, passes the single-kind trigger cycle check and is one loop of the union, each edge with its kind",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "ae-design: the check fails on the cross shape and prints the path with each edge's kind and record type",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "ae-line: the line shape is no loop",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a loop of record-state edges alone, of request edges alone and of stale edges alone is each found",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a loop of two kinds that no single-kind check finds is found",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program on the path that starts only on a schedule breaks the loop",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program on the path with a person step breaks the loop",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "one read of one record type is a request or a stale re-run, never both, so it is no loop by itself",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "ae-feeds: one program feeds two others one record type and the first one's write starts the second, with no person step or schedule: no loop",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "ae-two: a program that reads two record types from one writer is no loop, nor are two such programs beside each other",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a loop through a program that listens for the record a request asked for stays refused",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program's own write starts nothing",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the programs in another order give the same loops",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the shipped programs have no loop across the three causes",
+        "test": "packages/naive/src/checks/check-programs-union-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-union-test.ts"
+    ],
+    "skeleton": "cf204fc5fce5f56dc71709fef03a4bbd5516ab3c",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-union-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}
