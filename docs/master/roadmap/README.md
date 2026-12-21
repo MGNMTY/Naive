@@ -4,11 +4,11 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 ## Naive, the venture in a box
 
-### 0. Clear the ground: built
+### 0. Clear the ground: waiting
 
-- `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (done)
+- `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (waiting, until every item it comes after is done)
 - `ecosystem-phase-rename`: Rename the fifth phase to Ecosystem (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (done)
+- `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (waiting, until every item it comes after is done)
 
 ### 1. The metamodel in code: waiting
 
@@ -25,8 +25,8 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `b3-theorems`: B3: the theorems T1 to T8 as checks (waiting, until every item it comes after is done)
 - `core-view-5-business-folder`: Core view 5: the business folder (done)
 - `core-view-6-decisions`: Core view 6: decisions (done)
-- `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (done)
-- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (done)
+- `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (waiting, until every item it comes after is done)
+- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (waiting, until every item it comes after is done)
 
 ### 2. Finish and build the model, function by function: waiting
 
@@ -74,52 +74,52 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 ## Daedalus, the build kit and architecture framework
 
-### 0. The build kit gates every build: building
+### 0. The build kit gates every build: waiting
 
 - exit: the build kit gates every pull request of this repository, level 7 (CI runs the pinned released kit (company/daedalus.json)), unmet
 
 - `work-instructions`: Work instructions: a Daedalus element, with the orphan-skill check (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `preflight`: Preflight guards every build (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (done)
-- `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (done)
-- `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (done)
-- `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (done)
-- `bm-4-view-sections`: Build method 4: the 13-section view check (done)
-- `bm-5-extension-sdk`: Build method 5: the extension SDK (done)
-- `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (done)
-- `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (waiting, until every item it comes after is done)
+- `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (undesigned, until every design and covered view is on main and verified)
+- `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (waiting, until every item it comes after is done)
+- `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (waiting, until every item it comes after is done)
+- `bm-4-view-sections`: Build method 4: the 13-section view check (waiting, until every item it comes after is done)
+- `bm-5-extension-sdk`: Build method 5: the extension SDK (waiting, until every item it comes after is done)
+- `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (waiting, until every item it comes after is done)
+- `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (waiting, until every item it comes after is done)
 - `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (done)
-- `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (done)
-- `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (done)
+- `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (waiting, until every item it comes after is done)
+- `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (waiting, until every item it comes after is done)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (done)
 - `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (done)
 
-### 1. Releases, ports and consumers: exit-unmet
+### 1. Releases, ports and consumers: waiting
 
 - exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
 
-- `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (done)
-- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (done)
-- `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (done)
-- `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (done)
-- `daedalus-consumer-readiness`: Daedalus consumer readiness: a consumer checks it can take the next release (done)
-- `daedalus-ports`: Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port (done)
+- `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (waiting, until every item it comes after is done)
+- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (waiting, until every item it comes after is done)
+- `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (waiting, until every item it comes after is done)
+- `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (waiting, until every item it comes after is done)
+- `daedalus-consumer-readiness`: Daedalus consumer readiness: a consumer checks it can take the next release (waiting, until every item it comes after is done)
+- `daedalus-ports`: Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port (waiting, until every item it comes after is done)
 - `daedalus-standards-coverage`: Daedalus's standards: the citation check and the 15288 coverage index (done)
-- `subsystem-detection`: Subsystem detection and the named-first-consumer check (done)
+- `subsystem-detection`: Subsystem detection and the named-first-consumer check (waiting, until every item it comes after is done)
 
-### 2. Daedalus's web app: unplanned
+### 2. Daedalus's web app: waiting
 
-- `daedalus-web-app`: Daedalus's web app: the architecture graph, its views and the build queue, over Daedalus's HTTP driving port (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
+- `daedalus-web-app`: Daedalus's web app: the architecture graph, its views and the build queue, over Daedalus's HTTP driving port (waiting, until every item it comes after is done)
 
 ## The monorepo: its zones, its organization and the apps brought in
 
-### 0. The three zones and the organization: built
+### 0. The three zones and the organization: waiting
 
 - exit: every folder realizes a node of the graph, level 5 (the placement check finds no orphan outside the root allowlist), unmet
 
-- `bm-7-codebase-audit`: Build method 7: the codebase audit (done)
+- `bm-7-codebase-audit`: Build method 7: the codebase audit (waiting, until every item it comes after is done)
 - `five-step-dogfood`: A five-step pass over Dogfood: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `five-step-mentura`: A five-step pass over Mentura: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
