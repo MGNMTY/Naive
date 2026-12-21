@@ -13,7 +13,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | partly: inputs, outputs, controls and mechanism with a place in [element.ts](../../../packages/naive/src/functions/metamodel/element.ts); the parsed definition is not encoded |
 | Implemented | partly: level 2 computed ICOM fit check runs in [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts); holdings check, contract versions in program hash and parsed definition schema remain open (see Open work) |
 | Sources | 17 3. From an APQC definition to ICOM; 17 5. Example: Finance 9.2 (shape only); 16 4. Operating against management and support; 1 5. Types (sketch) (moved from B4) |
-| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; complete-spec shape and the mechanism binding added 2026-12-17, spec pass 2026-12-19 |
+| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; complete-spec shape and the mechanism binding added 2026-12-17, spec pass 2026-12-19, not yet verified |
 | Serves | FD1 (every element contract is a stateful graph boundary), FD3 (a person confirms level 1 contracts and parses, and only a person decides), FD4 (levels 0 to 6 each carry an ICOM contract) |
 
 ## 2. Stakeholders and concerns
@@ -279,11 +279,11 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 4 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from), paragraph 2 (an input the level 1 contract does not supply is a static error raised as a need); [B8](../B8-inputs-import-fail-request/README.md) bullet 1. |
 | 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 2, last line (a new need is checked against open needs and merged), which is how a repeated static gap enters; [B8](../B8-inputs-import-fail-request/README.md) (a second import of the same missing record joins one request). |
-| 7 | answered | [Waits and endings](#waits-and-endings) rule 2 (first amendment to land wins; second rebased and checked again). |
-| 8 | answered | [B1](../B1-levels-0-to-6/README.md) gap table row 8 (schema change migrates; the versioned contract stays on the timeline). |
-| 9 | answered | [B11](../B11-outcomes-and-cost-metering/README.md) (cost of running a program generated from the contract is metered on its run). |
-| 10 | answered | [B2](#where-an-elements-icom-comes-from) (the parse and level 1 contract are confirmed by a person; the build rejects a level 2 fit failure before install). |
-| 11 | answered | [B3](../B3-theorems-t1-to-t8/README.md) (T1 to T8 check every contract against its parent and siblings before install). |
+| 7 | answered | B2 paragraph 2 (a model drafts the parse, a person confirms it); ["Operating against management and support"](#operating-against-management-and-support) (an arrow against its default kind is reported); [B1](../B1-levels-0-to-6/README.md) "The rule" (level 2 computed and checked against level 1 statically); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 4 (membership test, calibrated on APQC). |
+| 8 | answered | The contract carries the budget as a control: [B11](../B11-outcomes-and-cost-metering/README.md) section 5 (a budget is an ICOM control checked by code before an attempt); [B1](../B1-levels-0-to-6/README.md) "Generated plans" (the contract covers budget). |
+| 9 | answered | B2 ["Types (sketch)"](#types-sketch) (an `outside` endpoint exists only at level 0); [B3](../B3-theorems-t1-to-t8/README.md) T7; leaving is a communicate step ([B1](../B1-levels-0-to-6/README.md) level 6) and a snapshot ([B4](../B4-output-types-and-derivation/README.md) rule 2). |
+| 10 | answered | [Waits and endings](#waits-and-endings) rule 2 (first wins, second rebases) |
+| 11 | answered | Removing an arrow that children still refine is a static error before anything runs ([B1](../B1-levels-0-to-6/README.md) "The rule"; B2 paragraph 2); live runs under the old contract are row 1's gap, and an amendment half applied cannot install. |
 | 12 | answered | B2 paragraph 1 and 2 (the level 1 contract and the parse are confirmed by a person); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 3 step 7 (a person decides the amendment); [B1](../B1-levels-0-to-6/README.md) level 1 ("One owner: one accountable role"); [B14](../B14-operators/README.md) resolves the role to its person holder. |
 
 ## 13. Open work
