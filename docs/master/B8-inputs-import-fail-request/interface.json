@@ -1,0 +1,43 @@
+{
+  "view": "B8",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Level 1 boundary contracts and versioned definitions governing valid imports."
+    },
+    {
+      "member": "B5:idea-slot",
+      "why": "Unowned record types escalate from requests into needs."
+    },
+    {
+      "member": "B7:route",
+      "why": "T5 and T8 owner resolution and owner-migration re-resolution for open requests."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Door authority checks, person-only enforcement, and visibility ladder for outside delivery."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Person waits, retire/withdraw endings, basedOn propagation, and run budgets."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B16",
+      "rule": "obligation requests and template tries and budgets",
+      "why": "Obligation request judges and run try/budget templates are not yet encoded as a kind."
+    },
+    {
+      "view": "D1",
+      "rule": "worker wait deadline racing (EE-338)",
+      "why": "Platform deadline racing for waiting runs lives in D1."
+    },
+    {
+      "view": "D2",
+      "rule": "Effect importRecord and RecordMissing tagged error",
+      "why": "Effect platform bindings for imports and tagged errors live in D2."
+    }
+  ],
+  "requests": []
+}
