@@ -1,0 +1,6 @@
+{
+  "subject": "return-authorisation",
+  "gates": {
+    "contract-2": 4
+  }
+}

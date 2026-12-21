@@ -11,12 +11,7 @@
   "uses": "One of the standards that fills an element's quality slot for a physical system (the architecture standard view).",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "B15-programs",
-      "daedalus/architecture-standard",
-      "B15-programs/models/work-instruction"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."

@@ -1,0 +1,13 @@
+{
+  "view": "B15-programs",
+  "standards": [
+    "apqc-pcf",
+    "arc42",
+    "idef0",
+    "iso-10007",
+    "iso-9001",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}

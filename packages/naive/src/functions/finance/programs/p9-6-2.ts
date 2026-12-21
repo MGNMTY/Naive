@@ -5,6 +5,7 @@ import { e9_6_2 } from "../pcf/p9-6-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_6_2, {
+  title: "Process expense reimbursements",
   activities: {
     "9.6.2.1": activity({
       title: "Establish and communicate expense reimbursement policies and approval limits",

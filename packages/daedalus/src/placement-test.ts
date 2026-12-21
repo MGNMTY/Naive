@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Graph, Layer } from "effect";
-import { MemoryFs, memoryFs, VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { ProcessFake } from "../../naive/src/core/effect/process.ts";
+import { MemoryFs, memoryFs, VentureFs } from "../../effect-core/src/fs.ts";
+import { ProcessFake } from "../../effect-core/src/process.ts";
 import { e1, e3 } from "../../naive/src/platform/extensions/rules.ts";
 import { architectureGraph, moduleNode, viewNode } from "./graph.ts";
 import { DAEDALUS } from "./extension.ts";

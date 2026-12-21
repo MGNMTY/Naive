@@ -5,6 +5,7 @@ import { e3_5_5 } from "../pcf/p3-5-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_5_5, {
+  title: "Manage sales partners and alliances",
   activities: {
     "3.5.5.1": activity({
       title: "Provide sales and product/service training to sales partners/alliances",

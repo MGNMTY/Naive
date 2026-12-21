@@ -1,0 +1,6 @@
+{
+  "subject": "models/meetings",
+  "gates": {
+    "model-pins": 1
+  }
+}

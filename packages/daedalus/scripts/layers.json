@@ -7,10 +7,25 @@
     "D": "agents: function agents, leads and digital workers"
   },
   "may_import": {
-    "A": ["A"],
-    "B": ["A", "B"],
-    "C": ["A", "B", "C", "D"],
-    "D": ["A", "B", "C", "D"]
+    "A": [
+      "A"
+    ],
+    "B": [
+      "A",
+      "B"
+    ],
+    "C": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "D": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
   },
   "tests": "-test\\.(mjs|cjs|js|ts|tsx)$|/tests/|(^|/)test\\.ts$",
   "excluded": {
@@ -35,23 +50,18 @@
     "packages/naive/lean": "B",
     "packages/naive/library": "B",
     "packages/naive/template": "B",
-
     "packages/naive/src/core": "A",
     "packages/naive/src/core/judge-decision.ts": "B",
     "packages/naive/src/core/judge-protocol.ts": "B",
     "packages/naive/src/core/judge-questions.ts": "B",
     "packages/naive/src/core/signal-id.ts": "B",
-
     "packages/naive/src/store": "A",
-
     "packages/naive/src/platform": "A",
-
     "packages/naive/src/records": "A",
     "packages/naive/src/records/examples": "B",
     "packages/naive/src/records/layers": "B",
     "packages/naive/src/records/vocab": "B",
     "packages/naive/src/records/research-methods.ts": "B",
-
     "packages/naive/src/engine": "B",
     "packages/naive/src/engine/anatomy": "B",
     "packages/naive/src/engine/agents": "D",
@@ -82,7 +92,6 @@
     "packages/naive/src/engine/harness-sandbox.ts": "C",
     "packages/naive/src/engine/runtime-policy.ts": "B",
     "packages/naive/src/engine/runtime-providers.ts": "B",
-
     "packages/naive/src/router": "B",
     "packages/naive/src/router/acting.ts": "A",
     "packages/naive/src/router/appends.ts": "A",
@@ -103,17 +112,16 @@
     "packages/naive/src/router/vitals.ts": "D",
     "packages/naive/src/router/orchestration/setup.ts": "C",
     "packages/naive/src/router/orchestration/triggers.ts": "A",
-
     "packages/naive/src/checks": "B",
     "packages/naive/src/checks/check-config.ts": "A",
-
     "packages/naive/src/interfaces": "C",
     "packages/naive/src/interfaces/api": "A",
     "packages/naive/src/interfaces/mcp/http.ts": "C",
-
     "packages/naive/src/functions": "B",
     "packages/naive/src/phases": "B",
     "packages/naive/src/roles": "B",
-    "packages/naive/src/terms": "B"
+    "packages/naive/src/terms": "B",
+    "packages/effect-core": "A",
+    "packages/daedalus/src/ports": "C"
   }
 }

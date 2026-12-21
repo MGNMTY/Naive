@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_1_3, {
+  title: "Define and manage customer service channel strategy",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "customer-service/6-1-3-define-and-manage-customer-service-channel", "cost-each-channel", "body")],
   triggers: [{ kind: "request" }],

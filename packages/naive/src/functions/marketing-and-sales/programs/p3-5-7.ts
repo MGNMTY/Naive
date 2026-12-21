@@ -5,6 +5,7 @@ import { e3_5_7 } from "../pcf/p3-5-7.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e3_5_7, {
+  title: "Perform field sales",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["marketing-and-sales/3.1.1"] },

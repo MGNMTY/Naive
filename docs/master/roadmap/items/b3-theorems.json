@@ -9,5 +9,8 @@
   "views": [
     "B3"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm",
+  "builds": [
+    "placement-proof-in-lake"
+  ]
 }

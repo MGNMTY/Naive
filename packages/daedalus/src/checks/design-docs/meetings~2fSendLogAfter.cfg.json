@@ -1,0 +1,6 @@
+{
+  "subject": "meetings/SendLogAfter.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

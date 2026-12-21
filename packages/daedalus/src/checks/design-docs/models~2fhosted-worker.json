@@ -1,0 +1,6 @@
+{
+  "subject": "models/hosted-worker",
+  "gates": {
+    "model-pins": 1
+  }
+}

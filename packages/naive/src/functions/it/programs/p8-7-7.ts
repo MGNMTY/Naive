@@ -5,6 +5,7 @@ import { e8_7_7 } from "../pcf/p8-7-7.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_7_7, {
+  title: "Manage infrastructure resource administration",
   activities: {
     "8.7.7.1": activity({
       title: "Manage infrastructure configuration",

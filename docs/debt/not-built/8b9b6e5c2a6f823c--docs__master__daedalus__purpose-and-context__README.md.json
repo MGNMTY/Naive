@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/purpose-and-context/README.md",
+  "anchor": "8b9b6e5c2a6f823c",
+  "owner": "F-master",
+  "text": "2. **Published package for external repositories.** Package and publish `packages/daedalus` with immutable versions so repositories outside this monorepo can pin it without git tag worktrees. Not built (EE-368)."
+}

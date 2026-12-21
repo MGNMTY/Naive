@@ -5,6 +5,7 @@ import { e3_3_4 } from "../pcf/p3-3-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_3_4, {
+  title: "Develop and manage promotional activities",
   activities: {
     "3.3.4.1": activity({
       title: "Define promotional concepts and objectives",

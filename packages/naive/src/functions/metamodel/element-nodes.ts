@@ -27,7 +27,7 @@ const valueOf = (e: Element, slot: SlotName): unknown =>
 /** The events a slot's tag says happened, in order, with who fired each. Pure. */
 export function slotEvents(value: unknown, level: number): readonly { readonly event: SlotEvent; readonly by: By; readonly payload: unknown }[] {
   if (isHole(value)) return [];
-  if (isProposed(value)) return [{ event: "propose", by: "agent", payload: { source: value.source, p: value.p } }];
+  if (isProposed(value)) return [{ event: "propose", by: "judge", payload: { source: value.source, p: value.p } }];
   const declare = { event: "declare" as const, by: "person" as const, payload: {} };
   if (!isVerified(value)) return [declare];
   return value.method === "person"

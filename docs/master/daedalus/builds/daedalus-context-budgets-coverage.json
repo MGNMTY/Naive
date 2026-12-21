@@ -1,0 +1,38 @@
+{
+  "id": "daedalus-context-budgets-coverage",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-379",
+    "EE-416"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-416",
+        "case": "check-context-budgets.ts covers docs/master/daedalus view READMEs and skips builds, models and whole-system-verification",
+        "test": "packages/daedalus/src/checks/check-context-budgets-test.ts"
+      },
+      {
+        "source": "EE-379",
+        "case": "check-view-interfaces.ts reads docs/master/daedalus views (skipping non-view folders), validates rules 1/3/4 on all views and rule 5 on Daedalus views with interface.json",
+        "test": "packages/daedalus/src/checks/check-view-interfaces-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-context-budgets-test.ts",
+      "packages/daedalus/src/checks/check-view-interfaces-test.ts"
+    ],
+    "skeleton": "1c64f08b7225800afc9cbc3fa941cd9b27b03e71",
+    "frozen": [
+      "packages/daedalus/src/checks/check-context-budgets-test.ts",
+      "packages/daedalus/src/checks/check-view-interfaces-test.ts"
+    ],
+    "agreed_by": "EE-416"
+  }
+}

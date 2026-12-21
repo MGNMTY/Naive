@@ -1,0 +1,24 @@
+{
+  "id": "EE-449",
+  "date": "2026-12-19",
+  "decision": "packages/daedalus is published as @mgnmty/daedalus on GitHub Packages first, from daedalus-release.yml on the same daedalus-v<version> tag, with npm provenance enabled. It is mirrored to public npm only when an outside business asks to pin it. Before npm publish, the exact release commit must pass a --dry-run tarball check and a canary corpus pass, and publishing runs only from a signed release tag on main. The published package workflow and these publishing safeguards are not built.",
+  "why": "EE-368 point 3 plans a published package for external repositories but leaves the registry and its safeguards open. Publishing to GitHub Packages first keeps the first release inside the organization, and the dry-run pack check, the canary pass and the signed tag on main guard an irreversible publish (gap table row 9). Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/testing-and-releases/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A Daedalus package published to public npm before an outside business asks to pin it, a publish that skips the dry-run tarball check or the canary corpus pass on the release commit, or a publish triggered from anything other than a signed daedalus-v<version> tag on main. The published package workflow's acceptance tests replace this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

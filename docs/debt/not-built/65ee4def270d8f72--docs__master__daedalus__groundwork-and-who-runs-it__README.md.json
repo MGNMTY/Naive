@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+  "anchor": "65ee4def270d8f72",
+  "owner": "F-master",
+  "text": "3. **Binding-dispatched planner interface (6.3.1).** Define the Effect `Context.Tag` contract for `Plan = desired - actual` so the software binding (architecture graph and roadmap) and physical binding (BOM and work orders) implement one interface. Not built."
+}

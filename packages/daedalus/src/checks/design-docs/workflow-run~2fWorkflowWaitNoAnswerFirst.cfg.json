@@ -1,0 +1,6 @@
+{
+  "subject": "workflow-run/WorkflowWaitNoAnswerFirst.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}
