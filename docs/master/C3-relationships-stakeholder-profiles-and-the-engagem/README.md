@@ -60,7 +60,7 @@ The entity of interest is the venture's outside-party relationship model, stakeh
 | Structure | One `relationship/<party>/<role>` node per party per role; round goals sit as fields on `C4:meeting` agendas rather than `C2.1:goal` so Strategy keeps sole T8 ownership of `goal`. |
 | Derivation | Role coverage (`unchecked`, `checked-none`, `has`) and `alignment` are pure read-time derivations under [B4](../B4-output-types-and-derivation/README.md), compiled into 1.1.4.2 maps without a stored field. |
 | Effects | Outbound outreach uses the founder's `C5:connection`; unmet factors write `B8:request` nodes to the producing function (Sales, Finance, Products, Human capital); durable waits survive restarts by reading request records from the graph. |
-| Observation | TLC verification via `packages/daedalus/scripts/tla.ts` on [models/relationship/Relationship.cfg](models/relationship/Relationship.cfg) and [models/engagement/Engagement.cfg](models/engagement/Engagement.cfg); runtime tracing and span bindings belong to [D9](../D9-observability/README.md) and [D13](../D13-hosted-platform/README.md). |
+| Observation | TLC verification on [models/relationship/Relationship.cfg](models/relationship/Relationship.cfg) and [models/engagement/Engagement.cfg](models/engagement/Engagement.cfg); runtime tracing and span bindings belong to [D9](../D9-observability/README.md) and [D13](../D13-hosted-platform/README.md). |
 
 ### 4.1 Stakeholder profile (process group 1.1 owns it; 1.1.4.2 writes it)
 
@@ -211,8 +211,6 @@ sequenceDiagram
 
 ## Models
 
-Both models are verified with TLC via `node packages/daedalus/scripts/tla.ts`.
-
 ### 6. Model check (pstack statechart, TLC 2.19)
 
 Model: `models/relationship/Relationship.tla`, one party in one role plus its role coverage, follow-up timer of 2 ticks.
@@ -256,7 +254,7 @@ Bug paths, which are the failure scenarios below:
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
 | C3-1 | Only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
-| C3-2 | No raw email address or phone number enters the box; contact channels remain in external tools and the box holds only connection pointers. | code predicate | the contact-details check, `packages/daedalus/src/checks/check-contact-details.ts` (EE-412) |
+| C3-2 | No raw email address or phone number enters the box; contact channels remain in external tools and the box holds only connection pointers. | code predicate | the contact-details check (EE-412) |
 | C3-3 | If a counterpart names factors for the next round, then they are persisted durably as requests and survive restarts. | model invariant | `Engagement.cfg` |
 | C3-4 | Role coverage is derived on every read from accepted relationships and never contradicts them. | model invariant | `Relationship.cfg` |
 
