@@ -1,0 +1,23 @@
+{
+  "view": "B3",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "T1 to T5 and T8 evaluate arrows, parent-child paths and writer sets over the element tree."
+    },
+    {
+      "member": "B5:idea-slot",
+      "why": "T6 membership admission and unplaced record types flow through the needs and membership workflow."
+    },
+    {
+      "member": "B7:route",
+      "why": "When T8 moves a record type's computed owner, the build requires a migration act over its stored route."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "When a record type's last writer is retired, it remains read-only under its last computed owner until retired."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

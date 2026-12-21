@@ -5,6 +5,7 @@ import { e7_2_1 } from "../pcf/p7-2-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e7_2_1, {
+  title: "Manage employee requisitions",
   activities: {
     "7.2.1.1": activity({
       title: "Align staffing plan to work force plan and business unit strategies/resource needs",

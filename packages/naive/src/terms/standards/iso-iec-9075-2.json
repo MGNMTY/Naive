@@ -11,10 +11,7 @@
   "uses": "SQL:2011's system time and application time, which the hosted platform view takes as the shape for bitemporal box history (record time and valid time).",
   "used_by": {
     "nouns": [],
-    "record_types": [],
-    "views": [
-      "D13-hosted-platform"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added 2026-12-17; the standards README listed it as missing. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."

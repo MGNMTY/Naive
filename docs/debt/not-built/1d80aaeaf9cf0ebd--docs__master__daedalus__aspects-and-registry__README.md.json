@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "1d80aaeaf9cf0ebd",
+  "owner": "F-master",
+  "text": "- Registry reads, box router writes, and external vendor-fact re-check adapters execute behind Effect `Context.Tag` services wired with `Layer`, keeping the scorer, profile compiler, and coverage check pure and testable in memory (not built)."
+}

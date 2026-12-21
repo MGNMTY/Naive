@@ -67,3 +67,155 @@ test("the TLC bug path: when B1 is finished, b is done on the next read with not
   assert.equal(derive(r, withViews(new Map([["B1", facts({ openLines: 1 })], ["B2", facts()]])))[1]!.state, "waiting");
   assert.equal(derive(r, withViews(new Map([["B1", facts()], ["B2", facts()]])))[1]!.state, "done");
 });
+
+import { Effect, Layer, Schema } from "effect";
+import {
+  LIFECYCLE_EXIT_GATES,
+  LIFECYCLE_PHASES,
+  LifecyclePhase,
+  VerificationLevel,
+  createStarterRoadmapPlan,
+  defaultVerificationLevel,
+  resolveVerificationLevel,
+  scaffoldRoadmap,
+} from "../src/lifecycle-roadmap.ts";
+import { Item as ItemSchema, criticalPath, planChanges } from "./roadmap-state.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { NotFound } from "../../effect-core/src/errors.ts";
+
+const memFs = (files: Map<string, string>) =>
+  Layer.succeed(VentureFs, {
+    exists: (p: string) => Effect.succeed(files.has(p)),
+    readText: (p: string) =>
+      files.has(p) ? Effect.succeed(files.get(p)!) : Effect.fail(new NotFound({ what: p, path: p })),
+    writeText: (p: string, text: string) => Effect.sync(() => { files.set(p, text); }),
+    makeDirectory: () => Effect.void,
+    list: () => Effect.succeed([]),
+  } as unknown as typeof VentureFs.Service);
+
+test("lifecycle_phase and verification_level accept canonical values and reject invalid ones like hardening", () => {
+  for (const lp of LIFECYCLE_PHASES) {
+    const decoded = Schema.decodeUnknownSync(ItemSchema)({
+      id: `item-${lp}`,
+      phase: 0,
+      lifecycle_phase: lp,
+      verification_level: defaultVerificationLevel(lp),
+      title: lp,
+      after: [],
+      agreed_by: "EE-1",
+    });
+    assert.equal(decoded.lifecycle_phase, lp);
+    assert.equal(decoded.verification_level, LIFECYCLE_EXIT_GATES[lp].verificationLevel);
+  }
+  assert.throws(() =>
+    Schema.decodeUnknownSync(LifecyclePhase)("hardening"),
+  );
+  assert.throws(() =>
+    Schema.decodeUnknownSync(ItemSchema)({
+      id: "bad-phase",
+      phase: 0,
+      lifecycle_phase: "hardening",
+      title: "Bad",
+      after: [],
+      agreed_by: "EE-1",
+    }),
+  );
+  assert.throws(() =>
+    Schema.decodeUnknownSync(VerificationLevel)("smoke"),
+  );
+  assert.equal(resolveVerificationLevel({ lifecycle_phase: "elaboration" }), "system_verification");
+  assert.equal(resolveVerificationLevel({ lifecycle_phase: "construction", verification_level: "unit" }), "unit");
+  assert.equal(resolveVerificationLevel({}), undefined);
+});
+
+test("problems() rejects invalid lifecycle_phase or verification_level passed programmatically, and planChanges flags uncited lifecycle edits", () => {
+  const badItem = { id: "x", phase: 0, title: "X", after: [], agreed_by: "EE-1", lifecycle_phase: "hardening" as unknown as LifecyclePhase };
+  const errs = problems({ plan: { says: "", phases: [{ phase: 0, title: "zero" }], agreed_by: "EE-1" }, items: [badItem] });
+  assert.ok(errs.some((e) => e.includes("invalid lifecycle_phase")));
+
+  const before: Roadmap = {
+    plan: { says: "", phases: [{ phase: 0, title: "zero" }], agreed_by: "EE-1" },
+    items: [{ id: "a", phase: 0, lifecycle_phase: "elaboration", title: "A", after: [], builds: ["b1"], agreed_by: "EE-1" }],
+  };
+  const afterSameCitation: Roadmap = {
+    plan: before.plan,
+    items: [{ id: "a", phase: 0, lifecycle_phase: "construction", title: "A", after: [], builds: ["b1"], agreed_by: "EE-1" }],
+  };
+  assert.ok(planChanges(before, afterSameCitation, []).some((m) => m.includes("changes what was agreed")));
+});
+
+test("report() and criticalPath() organize each Release by inception -> elaboration -> construction -> transition with V-Model exit gates", () => {
+  const r: Roadmap = {
+    plan: { says: "", products: [{ id: "daedalus", title: "Daedalus" }], phases: [{ product: "daedalus", phase: 1, title: "Daedalus Core" }], agreed_by: "EE-1" },
+    items: [
+      { id: "rel", product: "daedalus", phase: 1, lifecycle_phase: "transition", title: "Release", after: ["feat"], builds: ["b3"], agreed_by: "EE-1" },
+      { id: "feat", product: "daedalus", phase: 1, lifecycle_phase: "construction", title: "Feature", after: ["skel"], builds: ["b2"], agreed_by: "EE-1" },
+      { id: "skel", product: "daedalus", phase: 1, lifecycle_phase: "elaboration", title: "Skeleton", after: ["scope"], builds: ["b1"], agreed_by: "EE-1" },
+      { id: "scope", product: "daedalus", phase: 1, lifecycle_phase: "inception", title: "Scope", after: [], builds: ["b0"], agreed_by: "EE-1" },
+    ],
+  };
+  const derived = derive(r, { views: new Map(), decisions: new Map(), builds: new Set(["b0", "b1"]) });
+  const rep = report(derived).join("\n");
+  assert.match(rep, /Release daedalus 1\. Daedalus Core/);
+  assert.ok(rep.indexOf("Lifecycle phase: Inception") < rep.indexOf("Lifecycle phase: Elaboration"));
+  assert.ok(rep.indexOf("Lifecycle phase: Elaboration") < rep.indexOf("Lifecycle phase: Construction"));
+  assert.ok(rep.indexOf("Lifecycle phase: Construction") < rep.indexOf("Lifecycle phase: Transition"));
+  assert.match(rep, /feat: building \[gate: integration\]/);
+  assert.match(rep, /rel: waiting \[gate: acceptance_validation\]/);
+
+  const cp = criticalPath(derived).join("\n");
+  assert.match(cp, /Release daedalus 1\. Daedalus Core/);
+  assert.ok(cp.indexOf("Inception [exit gate: system_verification]:") < cp.indexOf("Elaboration [exit gate: system_verification]:"));
+  assert.ok(cp.indexOf("Elaboration [exit gate: system_verification]:") < cp.indexOf("Construction [exit gate: integration]:"));
+  assert.ok(cp.indexOf("Construction [exit gate: integration]:") < cp.indexOf("Transition [exit gate: acceptance_validation]:"));
+});
+
+test("createStarterRoadmapPlan and scaffoldRoadmap ship valid lifecycle defaults out of the box for any Daedalus consumer", async () => {
+  const starter = createStarterRoadmapPlan({ productId: "acme", productTitle: "Acme", agreedBy: "EE-1" });
+  assert.deepEqual(problems(starter), []);
+  assert.deepEqual(starter.items.map((i) => i.lifecycle_phase), ["inception", "elaboration", "construction", "transition"]);
+  assert.deepEqual(starter.items.map((i) => i.verification_level), ["system_verification", "system_verification", "integration", "acceptance_validation"]);
+
+  const store = new Map<string, string>();
+  const first = await Effect.runPromise(
+    Effect.provide(scaffoldRoadmap("/repo", { productId: "acme", productTitle: "Acme", agreedBy: "EE-1" }), memFs(store)),
+  );
+  assert.equal(first.wrote.length, 5);
+  assert.ok(store.has("/repo/docs/master/roadmap/plan.json"));
+  assert.ok(store.has("/repo/docs/master/roadmap/items/acme-elaboration.json"));
+
+  const second = await Effect.runPromise(
+    Effect.provide(scaffoldRoadmap("/repo", { productId: "acme", productTitle: "Acme", agreedBy: "EE-1" }), memFs(store)),
+  );
+  assert.deepEqual(second.wrote, []);
+});
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+
+test("--init-roadmap CLI wires scaffoldRoadmap end to end and produces a valid plan under problems(), planChanges(), and derive()", () => {
+  const starter = createStarterRoadmapPlan({ productId: "acme", productTitle: "Acme", agreedBy: "EE-1" });
+  assert.deepEqual(problems(starter), []);
+  assert.deepEqual(planChanges(undefined, starter, []), []);
+  const [rel0] = derive(starter, { views: new Map(), decisions: new Map(), builds: new Set() });
+  assert.equal(rel0!.items[0]!.state, "building");
+  assert.equal(rel0!.items[1]!.state, "waiting");
+
+  const dir = mkdtempSync(join(tmpdir(), "daedalus-init-roadmap-"));
+  try {
+    const script = new URL("./roadmap-state.ts", import.meta.url).pathname;
+    const out1 = execFileSync(process.execPath, [
+      script, "--init-roadmap", "--product", "acme", "--title", "Acme", "--agreed-by", "EE-1", "--root", dir,
+    ], { encoding: "utf8" });
+    assert.ok(out1.includes("wrote docs/master/roadmap/plan.json"));
+    assert.ok(out1.includes("wrote docs/master/roadmap/items/acme-transition.json"));
+    const out2 = execFileSync(process.execPath, [
+      script, "--init-roadmap", "--product", "acme", "--title", "Acme", "--agreed-by", "EE-1", "--root", dir,
+    ], { encoding: "utf8" });
+    assert.match(out2, /0 files written/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

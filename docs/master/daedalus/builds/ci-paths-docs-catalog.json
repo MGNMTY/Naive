@@ -1,0 +1,20 @@
+{
+  "id": "ci-paths-docs-catalog",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "45637d02b3483c062d6fddad3f495fd570548175",
+    "frozen": [],
+    "agreed_by": "EE-339"
+  }
+}

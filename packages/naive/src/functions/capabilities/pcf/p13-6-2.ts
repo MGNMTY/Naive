@@ -1,12 +1,18 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
-// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+// APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E13_6, E13_6_2 } from "./handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
 
+// APQC PCF 8.0, element 21656, name: "Develop and manage taxonomies"
+// APQC PCF 8.0, element 21656, definition: "Developing and managing taxonomies, ontologies, and related semantic structures to classify, enrich, and relate enterprise content and knowledge assets, supporting consistent interpretation, discoverability, reuse, and advanced capabilities such as automated classification and semantic processing."
 export const e13_6_2: Element = {
-  id: "13.6.2", level: 3, parent: "13.6",
-  apqc: { pcf_id: 21656, name: "Develop and manage taxonomies", definition: "Developing and managing taxonomies, ontologies, and related semantic structures to classify, enrich, and relate enterprise content and knowledge assets, supporting consistent interpretation, discoverability, reuse, and advanced capabilities such as automated classification and semantic processing." },
+  id: "13.6.2", level: 3, parent: E13_6,
+  pcf_id: 21656,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.71, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -18,10 +24,15 @@ export const e13_6_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21657, name: "Determine content management requirements"
+// APQC PCF 8.0, element 21657, definition: "Identifying functional, operational, governance, and compliance requirements that content management practices and solutions must satisfy across the organization."
 export const e13_6_2_1: Element = {
-  id: "13.6.2.1", level: 4, parent: "13.6.2",
-  apqc: { pcf_id: 21657, name: "Determine content management requirements", definition: "Identifying functional, operational, governance, and compliance requirements that content management practices and solutions must satisfy across the organization." },
+  id: "13.6.2.1", level: 4, parent: E13_6_2,
+  pcf_id: 21657,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.39), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -33,10 +44,15 @@ export const e13_6_2_1: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21658, name: "Define content taxonomies"
+// APQC PCF 8.0, element 21658, definition: "Establishing content metadata structures that function as a common classification language by defining hierarchical categories and attributes used to organize and relate content, ensuring consistency across formats, business areas, and locations and supporting discoverability and semantic enrichment."
 export const e13_6_2_2: Element = {
-  id: "13.6.2.2", level: 4, parent: "13.6.2",
-  apqc: { pcf_id: 21658, name: "Define content taxonomies", definition: "Establishing content metadata structures that function as a common classification language by defining hierarchical categories and attributes used to organize and relate content, ensuring consistency across formats, business areas, and locations and supporting discoverability and semantic enrichment." },
+  id: "13.6.2.2", level: 4, parent: E13_6_2,
+  pcf_id: 21658,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
@@ -48,10 +64,15 @@ export const e13_6_2_2: Element = {
   arrows: hole("not derived yet"),
 };
 
+// APQC PCF 8.0, element 21659, name: "Define file naming standards and tagging requirements"
+// APQC PCF 8.0, element 21659, definition: "Defining standardized conventions for naming, versioning, and tagging digital files and content assets to support consistency, findability, and compliance across the organization. Establish required metadata elements and tagging structures aligned with enterprise taxonomies, information architecture, and regulatory or operational needs."
 export const e13_6_2_3: Element = {
-  id: "13.6.2.3", level: 4, parent: "13.6.2",
-  apqc: { pcf_id: 21659, name: "Define file naming standards and tagging requirements", definition: "Defining standardized conventions for naming, versioning, and tagging digital files and content assets to support consistency, findability, and compliance across the organization. Establish required metadata elements and tagging structures aligned with enterprise taxonomies, information architecture, and regulatory or operational needs." },
+  id: "13.6.2.3", level: 4, parent: E13_6_2,
+  pcf_id: 21659,
+  name: hole("not written yet"),
+  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  object: hole("not derived yet"),
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),

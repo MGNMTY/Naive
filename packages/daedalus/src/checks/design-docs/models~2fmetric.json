@@ -1,0 +1,6 @@
+{
+  "subject": "models/metric",
+  "gates": {
+    "model-pins": 1
+  }
+}

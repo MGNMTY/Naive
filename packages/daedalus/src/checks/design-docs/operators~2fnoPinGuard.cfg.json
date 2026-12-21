@@ -1,0 +1,6 @@
+{
+  "subject": "operators/noPinGuard.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

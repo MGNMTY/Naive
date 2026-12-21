@@ -14,9 +14,6 @@
     ],
     "record_types": [
       "team"
-    ],
-    "views": [
-      "daedalus/consumer-readiness"
     ]
   },
   "gaps": [],

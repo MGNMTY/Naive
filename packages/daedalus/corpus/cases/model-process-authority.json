@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-process-authority-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "process-authority",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/process-authority",
+      "design.cfg"
+    ],
+    "about": "process-authority/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-process-authority-groundworkunpulled",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "process-authority",
+      "cfg": "groundworkunpulled.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/process-authority",
+      "groundworkunpulled.cfg"
+    ],
+    "about": "process-authority/groundworkunpulled.cfg starts groundwork with no named first consumer, and GroundworkPulledByConsumer breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks GroundworkPulledByConsumer"
+  },
+  {
+    "id": "model-process-authority-ideabeforegroundwork",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "process-authority",
+      "cfg": "ideabeforegroundwork.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/process-authority",
+      "ideabeforegroundwork.cfg"
+    ],
+    "about": "process-authority/ideabeforegroundwork.cfg lets an idea enter technical work before groundwork is ready, and IdeaFollowsGroundwork breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks IdeaFollowsGroundwork"
+  },
+  {
+    "id": "model-process-authority-agentdecides",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "process-authority",
+      "cfg": "agentdecides.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/process-authority",
+      "agentdecides.cfg"
+    ],
+    "about": "process-authority/agentdecides.cfg lets an agent settle validation, and OnlyPersonSettlesHumanProcess breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyPersonSettlesHumanProcess"
+  }
+]

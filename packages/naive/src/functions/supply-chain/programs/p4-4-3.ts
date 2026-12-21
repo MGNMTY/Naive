@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e4_4_3, {
+  title: "Operate warehousing",
   activities: {
     "4.4.3.1": activity({
       title: "Manage and track inventory deployment",

@@ -5,6 +5,7 @@ import { e13_6_5 } from "../pcf/p13-6-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_6_5, {
+  title: "Develop and manage content",
   activities: {
     "13.6.5.1": activity({
       title: "Identify new and existing content",

@@ -1,0 +1,24 @@
+{
+  "id": "EE-463",
+  "date": "2026-12-19",
+  "decision": "Driving-port check-run durability for the CLI, MCP and HTTP driving ports uses Effect's WorkflowEngine keyed by (capability, commit, key), backed by the venture's Neon Postgres store in hosted runs and a local SQLite/JSON file layer in local CLI runs so the driving-port contract stays identical across local and cloud execution. The durable CheckRun service and WorkflowEngine layers are not built.",
+  "why": "One WorkflowEngine port with a local file adapter for developer runs and Neon Postgres for hosted runs keeps the driving-port contract identical across local and cloud execution and preserves durable handle deduplication and restart recovery (CheckRun.tla). Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-421"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D14-the-build-method-in-effect/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A driving-port check-run implementation that bypasses Effect WorkflowEngine, drops the (capability, commit, key) durability key, or diverges in port contract between local CLI and hosted runs. The CheckRun service implementation and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_5_1, {
+  title: "Develop KM strategy",
   activities: {
     "13.5.1.1": activity({
       title: "Develop governance model with roles and accountability",

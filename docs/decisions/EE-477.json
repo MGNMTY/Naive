@@ -1,0 +1,26 @@
+{
+  "id": "EE-477",
+  "date": "2026-12-19",
+  "decision": "The pre-build whole-system verification gate blocks on a contradiction in authority, a contradiction in state transitions or state names across a handoff, a contract mismatch (a port, schema, command, path or member named differently across views, or a required face with no provided face), and a missing handoff on the cold-start or upgrade trace. Every other finding is non-blocking and logged as follow-up; a gray-box item that needed internals to judge a contract is non-blocking and recorded as a promotion candidate under EE-378. The spec-level gate passes before Build #1, the walking skeleton, which includes at least one smoke case against a real temporary git repository; Build #1 passes before feature Build #2. Only a person may accept a blocking finding as a known risk, citing a message id or an EE id.",
+  "why": "Blocking every finding would stall builds on wording, and no exit rule would let the walkthrough be rubber-stamped. The order keeps the walking skeleton from building on specs not yet checked as a whole, and keeps feature builds from starting on a skeleton whose real git mechanics were never exercised. Torian approved the four recommendations of the gray-box metamodel design on 2026-12-19, answering \"Recommendations.\" (chat message t1090u) to the questions asked one at a time.",
+  "status": "in-force",
+  "related": [
+    "EE-378",
+    "EE-407",
+    "EE-474",
+    "EE-475"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/whole-system-verification/record.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A blocking-class finding treated as non-blocking without a person's message id or EE id, Build #1 started before the spec-level gate passes, feature Build #2 started before Build #1 passes its real temporary git repository smoke case, or an agent accepting a blocking finding as a known risk.",
+    "owner": "F-master"
+  }
+}

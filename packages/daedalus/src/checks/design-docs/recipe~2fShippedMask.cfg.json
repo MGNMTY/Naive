@@ -1,0 +1,6 @@
+{
+  "subject": "recipe/ShippedMask.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-method-run-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "design.cfg"
+    ],
+    "about": "method-run/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-method-run-skipagree",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "skipagree.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "skipagree.cfg"
+    ],
+    "about": "method-run/skipagree.cfg skips person agreement, and BuildRequiresPersonAgreement breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks BuildRequiresPersonAgreement"
+  },
+  {
+    "id": "model-method-run-uncontested",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "uncontested.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "uncontested.cfg"
+    ],
+    "about": "method-run/uncontested.cfg runs disputation without a prior survey, and DisputationRequiresSurvey breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks DisputationRequiresSurvey"
+  },
+  {
+    "id": "model-method-run-midrundrift",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "midrundrift.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "midrundrift.cfg"
+    ],
+    "about": "method-run/midrundrift.cfg reads an upgraded work instruction mid-run, and PinnedInstructionsImmutable breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PinnedInstructionsImmutable"
+  },
+  {
+    "id": "model-method-run-selfverify",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "selfverify.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "selfverify.cfg"
+    ],
+    "about": "method-run/selfverify.cfg lets a builder verify its own build, and IndependentVerifier breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks IndependentVerifier"
+  }
+]

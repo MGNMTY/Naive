@@ -1,30 +1,35 @@
 // The citation check (EE-403): every reference the master design makes has a home, a catalog record, linked by id.
 //
-// A view cites a record with a link whose target is ref:<record id>. A standard record names the views that cite it in
-// used_by.views; a reference record names them as view:<folder> in informs. A view is the nearest folder under
+// A view cites a record with a link whose target is ref:<record id>. The views that cite a standard are the view shards
+// in packages/naive/src/terms/standards/views/, one file per view (standards-view-shards); a reference record names its
+// views as view:<folder> in informs. A view is the nearest folder under
 // docs/master that holds a README.md.
 //   C1 a ref link names no record;
 //   C2 the record a ref link names does not name the citing view;
 //   C3 a record names a view that does not exist, or that does not link the record;
 //   C4 a citation the detector finds outside any ref link is not in citations.json, or one listed there is no longer
 //      found (stale). The detector reads author-year citations and standard-shaped names (check-adopted's PATTERNS).
-// citations.json lists today's unlinked citations per file and may only shrink; --fix lowers it and never adds.
+// citations/ lists today's unlinked citations per file and may only shrink; --fix lowers it and never adds.
 // The rules are pure; files are read through VentureFs at the edge, so the test breaks each rule on an in-memory tree.
 //
 //   node packages/daedalus/src/citations.ts [--root <dir>] [--json] [--fix]
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../naive/src/core/effect/errors.ts";
-import { VentureFs, writeJson } from "../../naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
+import { describe, runMain } from "../../effect-core/src/run.ts";
 import { PATTERNS } from "../../naive/src/terms/standards/check-adopted.ts";
 
 export const MASTER = "docs/master";
-export const LIST = "packages/daedalus/src/citations.json";
+/** The shrink-only list of unlinked citations, one shard per citing file under this directory (baseline-shards.ts). */
+export const LIST = "packages/daedalus/src/citations";
 /** What the list is, written at its head by --fix. */
 export const SAYS = "Citations in docs/master found with no ref link, by file. It may only shrink: link a citation to its catalog record ([text](ref:<id>)) and run --fix (EE-403).";
 export const STANDARDS = "packages/naive/src/terms/standards";
+/** One shard per view: { "view": <view>, "standards": [<standard id>, ...] }. */
+export const VIEW_SHARDS = `${STANDARDS}/views`;
 export const LAYERS = "packages/naive/src/records/layers";
 
 /** The shrink-only list of citations found with no ref link, by file. */
@@ -147,7 +152,16 @@ export const readInput = Effect.fn("daedalus.citations.readInput")(function* (ro
   for (const e of yield* fs.listEntries(join(root, STANDARDS)).pipe(Effect.mapError(cannot(STANDARDS)))) {
     if (e.isDirectory || !e.name.endsWith(".json") || e.name.endsWith(".schema.json")) continue;
     const r = yield* readParsed(join(root, STANDARDS, e.name), `${STANDARDS}/${e.name}`);
-    if (isObject(r) && typeof r.id === "string") records.set(r.id, isObject(r.used_by) ? strings(r.used_by.views) : []);
+    if (isObject(r) && typeof r.id === "string") records.set(r.id, []);
+  }
+  // The view shards, turned back into standard -> views. A shard naming a standard with no record is kept, so C3
+  // reports the view it names only if that view does not link it; an unknown id is standards-test's S6.
+  if (yield* fs.exists(join(root, VIEW_SHARDS))) {
+    for (const name of (yield* fs.list(join(root, VIEW_SHARDS)).pipe(Effect.mapError(cannot(VIEW_SHARDS)))).filter((n) => n.endsWith(".json")).sort()) {
+      const shard = yield* readParsed(join(root, VIEW_SHARDS, name), `${VIEW_SHARDS}/${name}`);
+      if (!isObject(shard) || typeof shard.view !== "string") continue;
+      for (const id of strings(shard.standards)) records.set(id, [...(records.get(id) ?? []), shard.view]);
+    }
   }
   const layers = (yield* fs.listTree(join(root, LAYERS)).pipe(Effect.mapError(cannot(LAYERS)))).filter((p) => p.endsWith("/references/references.json"));
   for (const p of layers) {
@@ -156,9 +170,7 @@ export const readInput = Effect.fn("daedalus.citations.readInput")(function* (ro
       if (isObject(r) && typeof r.id === "string") records.set(r.id, strings(r.informs).filter((i) => i.startsWith("view:")).map((i) => i.slice(5)));
     }
   }
-  const list = yield* readParsed(join(root, LIST), LIST);
-  const unlinked: Record<string, string[]> = {};
-  if (isObject(list) && isObject(list.unlinked)) for (const [f, c] of Object.entries(list.unlinked)) unlinked[f] = strings(c);
+  const unlinked: Record<string, string[]> = yield* readKeyedLists(root, LIST, "unlinked", "file");
   return { docs, readmes, records, baseline: { unlinked } } satisfies Input;
 });
 
@@ -174,7 +186,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const input = yield* readInput(root);
     if (args.includes("--fix")) {
-      yield* writeJson(join(root, LIST), { says: SAYS, ...lowered(input.baseline, foundIn(input.docs)) }).pipe(Effect.mapError(cannot(LIST)));
+      yield* writeKeyedLists(root, LIST, "unlinked", "file", lowered(input.baseline, foundIn(input.docs)).unlinked);
       console.log(`citations: --fix lowered ${LIST} to the citations still found; it never adds one`);
       return;
     }

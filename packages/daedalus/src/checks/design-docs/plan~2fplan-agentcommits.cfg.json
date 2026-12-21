@@ -1,0 +1,6 @@
+{
+  "subject": "plan/plan-agentcommits.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

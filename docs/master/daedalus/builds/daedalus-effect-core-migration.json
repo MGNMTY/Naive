@@ -1,0 +1,34 @@
+{
+  "id": "daedalus-effect-core-migration",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-479"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-479",
+        "case": "All 77 packages/daedalus files migrate from packages/naive/src/core/effect/* to packages/effect-core/src/* and packages/effect-core/src/run.ts provides neutral runPromise and runMain",
+        "test": "packages/effect-core/src/effect-core-test.ts"
+      },
+      {
+        "source": "EE-479",
+        "case": "dependency-rules.ts enforces the forbidden packages/daedalus -> packages/naive boundary against shrink-only daedalus-naive-boundary.json and fails on any new import",
+        "test": "packages/daedalus/scripts/dependency-rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/effect-core/src/effect-core-test.ts",
+      "packages/daedalus/scripts/dependency-rules-test.ts"
+    ],
+    "frozen": [],
+    "agreed_by": "EE-479",
+    "skeleton": "a1a6c64ba4fa387a38ac576a85a29f3390fef342"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "subject": "legal-hold",
+  "gates": {
+    "contract-2": 3
+  }
+}

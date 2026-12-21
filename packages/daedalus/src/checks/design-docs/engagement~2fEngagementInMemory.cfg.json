@@ -1,0 +1,6 @@
+{
+  "subject": "engagement/EngagementInMemory.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

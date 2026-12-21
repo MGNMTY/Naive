@@ -1,0 +1,29 @@
+{
+  "id": "EE-482",
+  "date": "2026-12-20",
+  "decision": "Signed snapshots (a signed checkpoint with a state image) that let old timeline upcasters retire (EE-391) are cut on each explicit release pin move first. Periodic snapshots every N events are added later only if replay latency warrants it. None of this is built (B1 open work 2).",
+  "why": "EE-391 says snapshots let old upcasters retire but does not say when a snapshot is cut. Cutting one only on an explicit release pin move ties each snapshot to a person's act and keeps storage and audit behavior deterministic, and a periodic schedule can be added later without changing that rule if replay gets slow. Torian settled this B1 founder question on 2026-12-20 (chat message t1122s8135, \"Cut signed snapshots on explicit release pin moves first, and add periodic snapshots later only if replay latency warrants it.\"), answering \"Explicit release pin moves first (Recommended)\", and PR #996 recorded it in the B1 view.",
+  "status": "in-force",
+  "related": [
+    "EE-391"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/models/box-upcasters/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A signed timeline snapshot cut on a schedule or every N events before a replay latency measurement shows it is warranted, or a release pin move that retires old upcasters without cutting a signed snapshot.",
+    "owner": "F-master"
+  }
+}
