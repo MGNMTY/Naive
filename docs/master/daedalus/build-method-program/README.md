@@ -159,11 +159,20 @@ The `method-run` lifecycle is governed by the statechart in [MethodRun.tla](../m
 
 | Module or path | Role | Status |
 |---|---|---|
-| `packages/daedalus/work-instructions/` | Versioned prompt text for our own skills (gap-hunt, runtime-view, master-design, master-build, state-machines-and-effect, decision-record) | partly built: 6 files copied on 2026-12-19; manifest with sha256 versions and `extendsPstackPrinciple` is not built |
+| `packages/daedalus/work-instructions/` | Versioned prompt text for our own skills (gap-hunt, runtime-view, master-design, master-build, state-machines-and-effect, decision-record, roadmap, critical-path) | partly built: 6 files copied on 2026-12-19, and roadmap and critical-path added on 2026-12-20 as drafted text; the prompt registry in `packages/daedalus/src/method/prompts.ts` does not list roadmap or critical-path yet; manifest with sha256 versions and `extendsPstackPrinciple` is not built |
 | `tools/repos/pstack/` | Read-only vendored copy of pstack with MIT notice and pin file | not built (EE-369) |
 | `packages/daedalus/src/method/router.ts` | Pure question-type router (`selection`, `missing`, `contested`) | not built (EE-393) |
 | `packages/daedalus/src/method/run.ts` | `method-run` node kind table and Effect workflow program | not built (roadmap item `daedalus-method-program`) |
 | `packages/daedalus/src/checks/check-pstack-pin.ts` | Verifies vendored pstack tree matches its pin and carries its MIT notice | not built (EE-369) |
+
+### Roadmap and critical path
+
+Two work instructions split how Daedalus reports progress, as Torian asked on 2026-12-20:
+
+- When Torian asks for a **roadmap**, Daedalus follows [roadmap](../../../../packages/daedalus/work-instructions/roadmap.md): a usability story and hero's journey anchored to the coda and the standard of completion, naming what everything is working toward, which stages are built (level 5) and which are proven (level 7 by the founder in daily operation, level 9 by outside founders), where the journey stands now, what each stage unlocks for Torian, and any handoff waiting on him.
+- When Torian asks for a **critical path**, Daedalus follows [critical-path](../../../../packages/daedalus/work-instructions/critical-path.md): the technical pull request execution playbook, measured in pull requests remaining (open vs not yet opened), sequential chain depth and concurrent width, with an explicit milestone checkpoint, an objective exit condition, and a notification to Torian when the checkpoint is reached.
+
+Neither instruction answers the other's question. Both files are drafted text; registering them in the prompt registry is not built, and only a person puts a work instruction in force ([EE-413](../../../decisions/EE-413.json)).
 
 Binding: `packages/daedalus/work-instructions/master-design.md` and `packages/daedalus/src/kinds.ts` (the existing Daedalus derived-kind pattern).
 
