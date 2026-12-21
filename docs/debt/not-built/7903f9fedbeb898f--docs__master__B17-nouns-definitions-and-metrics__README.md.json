@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+  "anchor": "7903f9fedbeb898f",
+  "owner": "F-master",
+  "text": "Noun admission is the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json), and build `noun-kind` built its statechart, guards and catalog rules. Noun files, the catalog check that reads them and the door sending the kind's events are not built."
+}
