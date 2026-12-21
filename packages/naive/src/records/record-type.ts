@@ -31,7 +31,7 @@ export interface RecordType<Id extends string, T> {
 export type RecordTypeSpec<Id extends string> = Omit<RecordType<Id, unknown>, "view" | "sourceRole"> & { readonly sourceRole?: SourceRole };
 
 export const recordType = <T>() => <const Id extends string>(spec: RecordTypeSpec<Id>): RecordType<Id, T> =>
-  ({ ...spec, sourceRole: null, view: () => recordView<T>(spec.schema) });
+  ({ ...spec, sourceRole: spec.sourceRole ?? null, view: () => recordView<T>(spec.schema) });
 
 /**
  * A name an element uses for a thing that has no module yet: a record type a view names that was never created, or a

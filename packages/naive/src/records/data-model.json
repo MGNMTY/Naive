@@ -1174,6 +1174,7 @@
     },
     {
       "id": "decision",
+      "source_role": "of-record",
       "layer": "knowledge",
       "function": null,
       "level": "method",
@@ -1183,6 +1184,7 @@
     },
     {
       "id": "decision-record",
+      "source_role": "of-record",
       "layer": "governance",
       "function": null,
       "level": "venture",
@@ -2335,6 +2337,7 @@
     },
     {
       "id": "role",
+      "source_role": "of-record",
       "layer": "governance",
       "function": null,
       "level": "method",

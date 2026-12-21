@@ -241,7 +241,9 @@ Every record type declares one of two roles:
 A mirrored record carries its source, the time it was fetched and its origin grade.
 A person's act never overwrites a mirrored record.
 When the box and the outside source disagree, a reconciliation item is raised for a person.
-The role field on a record type and the reconciliation item are not built.
+The role field is built: a record type declares `source_role` in the data model, its handle carries it as `sourceRole`, and [`check-source-roles.ts`](../../../packages/naive/src/checks/check-source-roles.ts) holds every type that declares none yet to a list that only shrinks.
+Decisions, decision records and roles are of record; every other type waits on a person's call and is never given a guessed role.
+The door's refusal of an act on a mirrored record and the reconciliation item are not built.
 
 ### 7.1 Runtime view: the bank balance disagrees with the books
 

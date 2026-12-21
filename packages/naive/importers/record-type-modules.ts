@@ -43,6 +43,7 @@ export function renderModule(r: ModelRecord): string {
     `  route: ${q(r.route)},`,
     `  paths: ${JSON.stringify((r.paths ?? []).filter((p) => !p.startsWith("packages/")))},`,
     `  schema: ${q(file)},`,
+    ...(r.source_role ? [`  sourceRole: ${q(r.source_role)},`] : []),
     `});`,
     `export type ${name} = Record;`,
     "",

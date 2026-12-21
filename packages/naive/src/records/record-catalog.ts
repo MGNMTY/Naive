@@ -127,6 +127,7 @@ export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: stri
     refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, checked_by: null })),
     note: e.description,
     ...(e.decision_class ? { decision_class: e.decision_class } : {}),
+    ...(e.source_role ? { source_role: e.source_role } : {}),
   };
 }
 
