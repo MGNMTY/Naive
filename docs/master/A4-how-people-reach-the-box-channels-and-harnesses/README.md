@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Evidence | `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels/Channels.tla`, `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.tla`, `docs/master/B15-programs/models/retire/Retire.tla` |
 | Encoded as schema | no |
 | Implemented | no (channel bridges, MCP plugin packaging, `naive agent setup`, and per-harness probes are open work) |
-| Sources | 14 1. Goal; 14 2. Piece 1: the channel (decided); 15 2. The pattern serious tool vendors use |
+| Sources | 14 1. Goal; 14 2. Piece 1: the channel (decided); 15 2. The pattern every serious `platform` uses |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z; rewritten to the 13 sections of a complete view (EE-406), awaiting review |
 | Serves | FD3, FD7 (signed acts through one door; outside parties and models reached through channels, connections, and harnesses) |
 
@@ -25,7 +25,7 @@ Naive never touches a person or an event directly. Every contact is a **party**,
 | Business people (founders, operators, customers) | Switch freely across Claude, Codex, Cursor, Slack, email, and SMS without losing conversation context or re-authenticating inside every tool. |
 | Security and compliance owners | No raw email addresses, phone numbers, or provider credentials enter the box; only operated channels carry consent, retention, and legal rules (CAN-SPAM, TCPA, GDPR). |
 | Harness and plugin builders | One thin MCP server, one plugin bundle format (`.claude-plugin` / Agent Plugins 1.0), and one `naive agent setup` command so integrations stay current across vendors. |
-| Naive platform operators | Safety lives on the server at the door, never in an uncontrolled harness; every supported harness and version is tested by automated probes (What ships per harness). |
+| Naive platform operators | Safety lives on the server at the door, never in an uncontrolled harness; every supported harness and version would get a probe (What ships per harness). |
 
 ## 3. Context
 
@@ -36,7 +36,7 @@ This view defines the outermost interaction boundary between external parties/sy
 | Outside parties (people, organizations) | Bidirectional | Human messages, replies, and signed acts, always mediated by an outside system. |
 | Outside systems (Gmail, Slack, Twilio, coding-agent harnesses) | Bidirectional | Transport delivery, provider webhooks, and MCP tool calls; credentials stay in Nango or the harness, never in the box. |
 | Naive platform channel bridges | Bidirectional | Translate provider-specific payloads into normalized activities and route outbound sends per function channel policy. |
-| The box's door ([Authority and threat model](../B12-authority-and-threat-model/README.md)) | Inbound | Resolves handle via keyed hash, strips raw address, assigns origin grade by last hop, and admits activities or signed acts. |
+| The box's door ([Authority and threat model](../B12-authority-and-threat-model/README.md)) | Inbound | Resolves handle via keyed hash, strips raw address, records the last hop as the channel, assigns an origin grade, and admits activities or signed acts. |
 | [Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md) | Outbound | Detailed M2/M1 record model for activities, conversations, handle links, consent, obligations, and connections. |
 | Models and AI and What ships per harness | Outbound | Server-side move gating for uncontrolled models/harnesses and per-harness probe and retirement contracts. |
 
@@ -49,7 +49,7 @@ What this view provides and what it requires, one row per aspect. Required membe
 | Purpose | Context-level boundary separating parties, channels, systems, connections, and harnesses, plus the six-part harness distribution pattern. | Box boundary ([Hosted Naive platform](../D13-hosted-platform/README.md), `D13:box`), door policy ([Authority and threat model](../B12-authority-and-threat-model/README.md), `B12:permission`), and channel/connection records (`C5:connection`). |
 | Function | (1) Last-hop channel attribution rule separating operated channels from pass-through harness relays. (2) Six-part harness distribution contract (MCP server, skills, plugin bundle, `naive agent setup`, agent docs, directory listings). | Channel normalization and identity resolution in [Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md), server-side move gating in Models and AI, and per-harness probes in What ships per harness. |
 | Authority | Safety lives on the server at the door, never in the harness; only operated channels carry consent, retention, and legal policy (CAN-SPAM, TCPA, GDPR). | Permission checks at the door (`B12:permission`). |
-| Behavior | Inbound messages enter via bridge or harness relay, pass through the door (resolve handle, strip address, grade by last hop), and become immutable activities feeding derived conversations and obligations. | `Channels.tla` invariants (grade by last hop, no cross-party auto-merge) and `Retire.tla` harness retirement guard. |
+| Behavior | Inbound messages enter via bridge or harness relay, pass through the door (resolve handle, strip address, grade by last hop), and become immutable activities feeding derived conversations and obligations. | `Channels.tla` invariants (a grade of original requires a fetch, no cross-party auto-merge) and `Retire.tla` harness retirement guard. |
 | Structure | Context diagram (section 5.1), 8-attribute channel definition (section 5.2), 3 non-channel exclusions, and 6-part distribution architecture (section 5.3). | Connection pointers (`C5:connection`) and request/obligation routing ([Inputs, import, fail, request](../B8-inputs-import-fail-request/README.md), `B8:request`). |
 | Derivation | Derived `Conversation` nodes and origin grades computed from immutable `Activity` events and last-hop attribution inside the box. | Activity and handle-link records in [Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md). |
 | Effects | Outbound messages routed through Naive platform channel bridges per function channel policy; plugin installation and auto-update on developer machines via `naive agent setup`. | Nango connection pointers (`C5:connection`) and door-approved outbound sends. |
@@ -66,7 +66,7 @@ How each of the eight aspects above is met inside this view.
 | Authority | The door resolves handles via keyed hashes, strips raw addresses, enforces server-side allowed moves, and applies consent/retention policy strictly on operated channels, bound to `B12:permission`. |
 | Behavior | Section 7 walks operated-channel inbound delivery, mid-conversation harness switching, and `naive agent setup`, bound to `B8:request` and `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels/Channels.tla`. |
 | Structure | Separates Outside (parties, systems), Naive platform (channel bridges, door), and Box (activities, conversations, requests, handle links, channel policy), bound to `D13:box` and `C5:connection`. |
-| Derivation | Conversations derive from immutable activities; origin grades derive from last hop (never trusting upstream relay claims), bound to `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels/Channels.tla`. |
+| Derivation | Conversations derive from immutable activities; a grade of original requires a fetch, so a relay never upgrades a paraphrase to fact, bound to `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels/Channels.tla`. |
 | Effects | Function channel policy routes outbound sends back through Nango bridges (`C5:connection`); `naive agent setup` writes harness plugin/MCP configuration locally (`docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.tla`). |
 | Observation | Section 8 records all 11 verified TLC configs across `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels/Channels.tla`, `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.tla`, and `docs/master/B15-programs/models/retire/Retire.tla`. |
 
@@ -101,7 +101,9 @@ How each piece of this is modelled (activities, conversations, identity links, c
 
 ### 5.2 The channel
 
-A channel is a way a party and the box exchange messages, defined by eight attributes:
+A channel is a communication network with its own addressing scheme and delivery rules, run by a channel provider.
+
+Its defining properties are:
 - address scheme;
 - who may start a conversation;
 - threading;
@@ -120,7 +122,9 @@ Three things are not channels:
 
 ### 5.3 How Naive reaches harnesses: the pattern serious tool vendors use
 
-Go-to-market is a plugin inside harnesses people already use, not Naive's own harness first (decided 2026-12-14 04:10Z). The six-part distribution pattern (following Stripe, Cloudflare, Context7, and Supabase):
+Go-to-market is a plugin inside harnesses people already use, not Naive's own harness first (decided 2026-12-14 04:10Z); this pattern is how.
+
+Stripe has the most complete version, then Cloudflare, Context7 and Supabase.
 
 1. **One remote MCP server** over Streamable HTTP, with OAuth 2.1 (CIMD and DCR) and a bearer token for CI. This is the one thing every harness below accepts. Read-only tools carry `readOnlyHint`, because ChatGPT treats any other tool as a write and asks first. Fixed API keys and custom headers are avoided, because ChatGPT public listings and Perplexity reject them.
 2. **Skills in the Agent Skills format** (SKILL.md), published at `/.well-known/agent-skills/index.json` with a sha256 digest per entry (Cloudflare's draft RFC). The older `/.well-known/skills/` path, which Stripe uses, is served too. `.agents/skills/` is the most portable install path: Codex, Grok Build, Gemini, OpenCode, Devin and VS Code all read it.
@@ -129,7 +133,7 @@ Go-to-market is a plugin inside harnesses people already use, not Naive's own ha
 5. **Docs for agents.** Each docs page has a `.md` copy, and there is an `llms.txt`.
 6. **Listing.** The MCP Registry, plus each vendor directory: Anthropic's, OpenAI's (which needs test cases, a demo video, and a test account), Cursor and Grok's, and ClawHub.
 
-Keeping it working: plugins auto-update; marketplace entries pin a git ref or sha (`claude plugin validate`); and safety lives on the server, not in the harness (how models are kept to the allowed moves: Models and AI). No vendor found publishes tests of its integrations. Naive would: a probe per harness and version (What ships per harness).
+Keeping it working: plugins auto-update; marketplace entries pin a git ref or sha (`claude plugin validate`); and safety lives on the server, not in the harness (how models are kept to the allowed moves: [D3](../D3-models-and-ai/README.md)). No vendor found publishes tests of its integrations. Naive would: a probe per harness and version ([D7](../D7-what-ships-per-harness/README.md)).
 
 ## 6. Relationships
 
@@ -162,7 +166,6 @@ Keeping it working: plugins auto-update; marketplace entries pin a git ref or sh
 1. The developer runs `naive agent setup`.
 2. The command detects installed harnesses on the machine (Claude Code, Codex, Cursor, VS Code, Devin, Grok Build).
 3. For each harness with a supported plugin format (`.claude-plugin` or Agent Plugins 1.0), it installs the pinned plugin bundle; for harnesses without plugin support, it falls back to registering the remote MCP server plus skills.
-4. A health probe verifies connectivity to the remote MCP endpoint and confirms the server returns typed allowed moves.
 
 ## 8. Models
 
@@ -170,9 +173,9 @@ This context view relies on three referenced [TLA+](ref:tla-plus) model suites v
 
 | Model folder | Configs verified | Result | What it proves for A4 |
 |---|---|---|---|
-| `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels` | `Channels.cfg`, `BugJoinByThreadOnly.cfg`, `BugAnswerAnyReply.cfg`, `BugCrossPartyAuto.cfg`, `BugGradeByRelay.cfg`, `BugMoveOneActivity.cfg`, `OneThreadReachable.cfg` (7 configs) | `Channels.cfg` and `BugJoinByThreadOnly.cfg` hold; the 5 bug/reachability configs break | Last-hop grading (`BugGradeByRelay`), cross-party isolation (`BugCrossPartyAuto`), and activity-to-conversation integrity hold at the door. |
-| `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup` | `Setup.cfg` (1 config) | `Setup.cfg` holds | Plugin setup sequence reaches a valid connected state without partial-install drift. |
-| `docs/master/B15-programs/models/retire` | `design.cfg`, `nofreeze.cfg`, `noguard.cfg` (3 configs) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break | Retiring a harness or program version freezes new runs and guards in-flight work. |
+| `docs/master/C5-channels-activities-conversations-identity-and-con/models/channels` | `Channels.cfg`, `BugJoinByThreadOnly.cfg`, `BugAnswerAnyReply.cfg`, `BugCrossPartyAuto.cfg`, `BugGradeByRelay.cfg`, `BugMoveOneActivity.cfg`, `OneThreadReachable.cfg` (7 configs) | `Channels.cfg` and `BugJoinByThreadOnly.cfg` hold; the 5 bug/reachability configs break | A grade of original requires a fetch (`BugGradeByRelay`), a conversation mixes parties only through a person's join (`BugCrossPartyAuto`), and a request is answered only by our reply in its own conversation (`BugAnswerAnyReply`, `BugMoveOneActivity`). |
+| `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup` | `Setup.cfg` (1 config) | `Setup.cfg` holds | An existing project's files become records only after a person decides the import (`ImportNeedsPerson`). |
+| `docs/master/B15-programs/models/retire` | `design.cfg`, `nofreeze.cfg`, `noguard.cfg` (3 configs) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break | One retire act, for anything that ends (a program version included), freezes new references and guards the retirement. |
 
 ## 9. Quality
 
@@ -207,7 +210,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 
 - 2026-12-14 04:10Z (Torian): go-to-market is a plugin inside harnesses people already use, not Naive's own harness first.
 - 2026-12-14 10:21Z, 10:43Z (Torian): box versus Naive platform versus harness boundary; pointers only inside the box, never credentials or contact details.
-- 2026-12-15 04:43Z (Torian): confirmed channel definition, three non-channel exclusions, last-hop rule, and folded edits; flagged `naive agent setup` build status for verification.
+- 2026-12-15 04:43Z (Torian): verified the fold pass; confirmed that `naive agent setup` is written as decided design, with its build status not stated in the source.
 - [EE-406](../../decisions/EE-406.json): 13-section complete view standard applied to this rewrite.
 
 ## 12. Gap table
@@ -216,17 +219,17 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Marketplace entries pin a git ref or sha (`claude plugin validate`), and plugins auto-update against versioned server endpoints ([section 5.3](#53-how-naive-reaches-harnesses-the-pattern-serious-tool-vendors-use)). |
+| 1 | answered | Marketplace entries pin a git ref or sha (`claude plugin validate`), and plugins auto-update ([section 5.3](#53-how-naive-reaches-harnesses-the-pattern-serious-tool-vendors-use)). |
 | 2 | answered | Context lives in the box, never in a harness; switching harnesses mid-conversation reads the box's live state through the door ([section 7.2](#72-person-switches-from-claude-code-to-slack-mid-conversation)). |
 | 3 | answered | Channel connections start via Nango connection pointers ([Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md)) and harnesses attach via `naive agent setup` ([section 7.3](#73-developer-installs-naive-into-existing-harnesses-naive-agent-setup)); implementation is tracked in [section 13](#13-open-work). |
 | 4 | answered | Inbound messages on operated channels that require work create `Request` and `Obligation` nodes routed by the door ([Inputs, import, fail, request](../B8-inputs-import-fail-request/README.md)). |
 | 5 | answered | Uncontrolled harnesses only see allowed moves; draft actions wait at the door's gate until a person signs them ([Authority and threat model](../B12-authority-and-threat-model/README.md)). |
 | 6 | answered | Inbound acts are attributed by last hop at the door ([section 5.2](#52-the-channel), [section 8](#8-models)) and deduplicated by act id; raw addresses are stripped before entering the box. |
-| 7 | answered | Bridge outages lose no box state ([section 5.1](#51-context-flow-parties-systems-bridges-and-the-door)); dead-letter and webhook replay policy for Nango bridges lives in [Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md). |
-| 8 | answered | OAuth scope minimization and listing requirements per vendor directory (Anthropic, OpenAI, Cursor/Grok, ClawHub) are specified in [section 5.3](#53-how-naive-reaches-harnesses-the-pattern-serious-tool-vendors-use) and tracked in [section 13](#13-open-work). |
+| 7 | answered | A wrong grade is caught at the door: a grade of original requires a fetch, so a second relay cannot upgrade a paraphrase to fact ([section 8](#8-models), `BugGradeByRelay`). |
+| 8 | open | not built (owner F-master): a bound on the cost and time of a bridge delivery or a harness call. |
 | 9 | answered | Outbound sends leave only through Naive platform channel bridges governed by per-function channel policy, consent, and legal rules ([section 5.2](#52-the-channel)). |
 | 10 | answered | Concurrent acts from multiple harnesses and operated channels serialize through the box's single door ([section 7.1](#71-inbound-message-on-an-operated-channel-email-or-slack)). |
-| 11 | answered | Retiring a harness or plugin version follows `Retire.tla` ([section 8](#8-models): freeze new runs and guard in-flight work); automated deprecation notices are tracked in [section 13](#13-open-work). |
+| 11 | answered | Retiring a harness or plugin version follows `Retire.tla` ([section 8](#8-models): freeze new runs and guard in-flight work). |
 | 12 | answered | Safety lives on the server at the door ([Authority and threat model](../B12-authority-and-threat-model/README.md)), never in the harness; no credentials or raw contact details enter the box. |
 
 ## 13. Open work
