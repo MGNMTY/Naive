@@ -59,9 +59,9 @@ The standard sits at the center of the Daedalus partition; its neighbours are li
 | **Function** | The 8-part architecture description structure, the 3 sides of a view, the 13-section layout, the 8-aspect black-box and white-box rule, the white-box binding rule, the general definitions of effects and quality, and the check suite enforcing them | The 8 aspect definitions from [aspects and the vendor registry](../aspects-and-registry/README.md), the interface contract shape from [interfaces](../interfaces/README.md), and the standards catalog from [standards coverage](../standards-coverage/README.md) |
 | **Authority** | Every standard amendment and every baseline reset requires a signed decision by a person (such as [EE-406](../../../decisions/EE-406.json) and [EE-410](../../../decisions/EE-410.json)) | A person's recorded decision in a decision record under `docs/decisions/` before any check relaxes or resets a shrink-only baseline |
 | **Behavior** | A view moves through four derived states: `designed`, `verified`, `realized`, and `done` ([EE-405](../../../decisions/EE-405.json)), and each configuration item has at most one authoritative source | Git commit history, check results, and verification evidence on main from which view state is derived |
-| **Structure** | The 8 architecture description parts, the 13 view section ids, the 8 aspect names in purpose-first order, and the `black-box:<aspect>`, `white-box:<aspect>`, and `binding:<aspect>` baseline token shapes | View README files in `docs/master/` and `docs/master/daedalus/`, kind contracts in `kinds/*.json`, and shrink-only baseline files |
-| **Derivation** | View completeness (missing sections, unanswered aspects, unbound white-box rows) and view state derived purely from repository files and evidence | Current files on the working tree or main branch, plus the shrink-only baseline lists |
-| **Effects** | Read-only verification by default; `--fix` shrinks a baseline file when misses are resolved and never adds a miss | File system read access for checks and write access to shrink-only baseline JSON files when `--fix` is passed |
+| **Structure** | The 8 architecture description parts, the 13 view section ids, the 8 aspect names in purpose-first order, and the `black-box:<aspect>`, `white-box:<aspect>`, and `binding:<aspect>` miss names | View README files in `docs/master/` and `docs/master/daedalus/`, kind contracts in `kinds/*.json`, and shrink-only baseline files |
+| **Derivation** | View completeness (missing sections, unanswered aspects, unbound white-box rows) and view state derived purely from repository files and evidence | Current files on the working tree or main branch, plus the shrink-only baselines of the checks that keep one |
+| **Effects** | Read-only verification by default; in a check that keeps a baseline, `--fix` shrinks it when misses are resolved and never adds a miss | File system read access for checks and write access to shrink-only baseline JSON files when `--fix` is passed |
 | **Observation** | Structured check output reporting total views, missing sections, missing aspects, missing bindings, and exit code 0 (pass), 1 (finding), or 2 (unreadable input) | None: check runs are deterministic over files and do not read a wall clock |
 
 One required face is `none` with a reason: **Observation, clock read: none**, because standard compliance is a pure function of the repository snapshot at a commit, so wall-clock time never enters a check verdict.
@@ -72,10 +72,10 @@ One required face is `none` with a reason: **Observation, clock read: none**, be
 |---|---|
 | **Purpose** | Enforced as a pinned release contract via `packages/daedalus/src/checks/check-view-sections.ts` and the release pin described in [EE-371](../../../decisions/EE-371.json) |
 | **Function** | `SECTIONS`, `ASPECTS`, `SIDES`, and `aspectTexts` in `packages/daedalus/src/checks/check-view-sections.ts` encode the 13 sections and 8 aspects; `ROWS` in `packages/daedalus/src/checks/check-view-header.ts` encodes the header; `packages/daedalus/src/checks/check-design-docs.ts`, `packages/daedalus/src/checks/check-gap-table.ts`, and `packages/daedalus/src/checks/kind-contract.ts` encode the remaining standard rules |
-| **Authority** | Shrink-only baselines (`packages/daedalus/src/checks/view-sections/` and `packages/daedalus/src/checks/view-sections-daedalus.json`) refuse any new miss unless a person signs a decision resetting the baseline; gated in `packages/daedalus/scripts/preflight.ts` |
+| **Authority** | `packages/daedalus/src/checks/check-view-sections.ts` refuses any miss, with no list to excuse one; the other checks' shrink-only baselines, registered in `packages/daedalus/scripts/preflight-baselines.ts`, refuse any new miss unless a person signs a decision resetting the baseline |
 | **Behavior** | View state derivation (`designed`, `verified`, `realized`, `done`) is modeled in `docs/master/daedalus/architecture-standard/model/ViewState.tla` and backed by node-state derivation in `packages/daedalus/src/kinds.ts` |
 | **Structure** | The 13 section ids and 8 aspect ids live in `packages/daedalus/src/checks/check-view-sections.ts`; graph nodes and edge kinds (`realizes`, `uses`) live in `packages/daedalus/src/graph.ts` and `packages/daedalus/src/kinds.ts` |
-| **Derivation** | `check-view-sections.ts` parses headings and aspect tables out of every view README, resolves every white-box binding path against disk or kind contracts, and diffs the miss set against the shrink-only baseline; `packages/daedalus/src/checks/check-view-header.ts` derives header findings |
+| **Derivation** | `check-view-sections.ts` parses headings and aspect tables out of every view README, resolves every white-box binding path against disk or kind contracts, and reports every miss; `packages/daedalus/src/checks/check-view-header.ts` derives header findings |
 | **Effects** | File reads and optional `--fix` baseline writes run through `VentureFs` (`readJson`, `writeJson`) in `packages/naive/src/core/effect/fs.ts` and exit via `runMain` in `packages/naive/src/core/effect/run.ts` |
 | **Observation** | Each check prints a one-line summary and per-finding diagnostics to stdout or `--json` via `packages/daedalus/src/checks/check-view-sections.ts` and `packages/daedalus/src/checks/check-design-docs.ts` |
 
@@ -161,9 +161,9 @@ Every view of an architecture description holds these 13 sections in this order.
 
 The view index gains the columns view, viewpoint, context, black box, white box and built.
 
-Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/daedalus/src/checks/view-sections/), because a renamed section reads as a miss in every view until rewritten; [EE-406](../../../decisions/EE-406.json) approved that reset in advance. The check reads this list, and the eight aspects inside the black box and the white box: an aspect is answered by a table row or a deeper heading naming it, with text, and each unanswered aspect is its own baseline line (`black-box:structure`), so a view fills one aspect at a time.
+Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and fails every view until it is rewritten, because a renamed section reads as a miss. [EE-406](../../../decisions/EE-406.json) approved one shrink-only list for that; it reached zero and is retired, so any miss now fails. The check reads this list, and the eight aspects inside the black box and the white box: an aspect is answered by a table row or a deeper heading naming it, with text, and each unanswered aspect is its own miss (`black-box:structure`).
 
-**Every white-box answer names its binding** (Torian 2026-12-17 18:54Z, [EE-410](../../../decisions/EE-410.json)). Each of the eight white-box answers names what realizes it, as a link or backticked path: a file of the vendored Effect source (`repos/effect/...`), a kind contract (`docs/master/<view>/kinds/<kind>.json`, or `<view>:<kind>`), or a code path; or it says `none: <reason>`. "TBD" and "TODO" never bind. A miss is listed as `binding:<aspect>` in the same shrink-only list as the sections. The check proves only that a binding is named and exists; the spec-complete claim gate and the build's frozen tests judge whether it is enough to build from.
+**Every white-box answer names its binding** (Torian 2026-12-17 18:54Z, [EE-410](../../../decisions/EE-410.json)). Each of the eight white-box answers names what realizes it, as a link or backticked path: a file of the vendored Effect source (`repos/effect/...`), a kind contract (`docs/master/<view>/kinds/<kind>.json`, or `<view>:<kind>`), or a code path; or it says `none: <reason>`. "TBD" and "TODO" never bind. A miss is named `binding:<aspect>`. The check proves only that a binding is named and exists; the spec-complete claim gate and the build's frozen tests judge whether it is enough to build from.
 
 ### General definitions
 
@@ -190,21 +190,21 @@ Five checks belong to Daedalus, all under `packages/daedalus/src/checks/`: [`che
 ### Authoring and checking a view
 
 1. A spec writer drafts or updates a view README with the 13 sections, 8 black-box aspect rows, and 8 bound white-box aspect rows.
-2. The writer runs `node packages/daedalus/src/checks/check-view-sections.ts --fix`, `check-view-header.ts`, `check-design-docs.ts`, `check-gap-table.ts`, `check-view-interfaces.ts`, and `citations.ts`.
-3. `check-view-sections.ts` parses every section heading, extracts each aspect row under Black box and White box, resolves every white-box binding path or kind contract on disk, and removes newly satisfied misses from `view-sections.json` or `view-sections-daedalus.json`.
+2. The writer runs `node packages/daedalus/src/checks/check-view-sections.ts`, `check-view-header.ts`, `check-design-docs.ts`, `check-gap-table.ts`, `check-view-interfaces.ts`, and `citations.ts`.
+3. `check-view-sections.ts` parses every section heading, extracts each aspect row under Black box and White box, resolves every white-box binding path or kind contract on disk, and names each miss.
 4. `preflight.ts` verifies the pull request against all required checks before merge.
 
 ### Amending the standard
 
 1. A person approves a decision (for example, [EE-406](../../../decisions/EE-406.json) or [EE-410](../../../decisions/EE-410.json)) changing the section list, aspect list, or binding rule.
-2. A dedicated build pull request updates `check-view-sections.ts` and resets its baseline in the same change.
+2. A dedicated build pull request updates `check-view-sections.ts` and, in the same change, either rewrites every view or starts a new shrink-only list under a signed baseline reset.
 3. Consumers adopt the new standard when they bump their `daedalusVersion` pin (EE-478).
 
 ### Failure scenario: unbound white-box row or dropped section
 
 1. A pull request leaves a white-box aspect as `TBD` or drops a previously present section.
-2. `check-view-sections.ts` detects a miss that is not listed in the shrink-only baseline and exits 1.
-3. `--fix` refuses to add a miss to the baseline, so the pull request fails preflight until the section or binding is restored.
+2. `check-view-sections.ts` detects the miss, names the view and the section, and exits 1.
+3. No list can excuse it, so the pull request fails until the section or binding is restored.
 
 ## Models
 
@@ -220,7 +220,7 @@ Five checks belong to Daedalus, all under `packages/daedalus/src/checks/`: [`che
 
 - **Functional suitability ([ISO/IEC 25010](ref:iso-iec-25010)).** Every required section, aspect, and white-box binding is checked mechanically against real files.
 - **Reliability ([ISO/IEC 25010](ref:iso-iec-25010)).** All standard checks are pure over a repository snapshot, exit 0, 1, or 2 deterministically, and never add misses on `--fix`.
-- **Maintainability ([ISO/IEC 25010](ref:iso-iec-25010)).** One table (`SECTIONS`, `ASPECTS`) in `check-view-sections.ts` is the single source for section recognition; baselines shrink as views complete.
+- **Maintainability ([ISO/IEC 25010](ref:iso-iec-25010)).** One table (`SECTIONS`, `ASPECTS`) in `check-view-sections.ts` is the single source for section recognition.
 - **Portability ([ISO/IEC 25010](ref:iso-iec-25010)).** The metamodel separates general definitions from software and physical bindings, so a second repository or physical domain can adopt it.
 - **Physical quality slot ([IEC 60300](ref:iec-60300-1), [ISO 9001](ref:iso-9001)).** Physical realizations fill the quality section with reliability and quality-management metrics.
 
@@ -266,16 +266,16 @@ Torian approved EE-474 to EE-477 on 2026-12-19 (chat message t1090u).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Standard changes while views are live: a standard amendment requires a signed decision and a baseline reset build PR, so existing views remain checked against the shrink-only baseline until rewritten |
+| 1 | answered | Standard changes while views are live: a standard amendment requires a signed decision and a build PR that starts a new shrink-only list, so existing views remain checked against it until rewritten |
 | 2 | answered | A cited binding moves or is deleted: `check-view-sections.ts` resolves every white-box binding path on every run and fails immediately if the target disappears |
-| 3 | answered | Partial completion of a view: baselines track individual misses (`black-box:<aspect>`, `white-box:<aspect>`, `binding:<aspect>`), so a view can be completed incrementally without ever regressing |
+| 3 | answered | Partial completion of a view: the check names each miss on its own (`black-box:<aspect>`, `white-box:<aspect>`, `binding:<aspect>`), and a view with any miss does not pass |
 | 4 | answered | Two places claim to be authoritative for one configuration item: forbidden by [EIA-649](ref:eia-649) and modeled in [ViewState.tla](./model/ViewState.tla); automated detection is open work (not built) |
 | 5 | answered | A section does not apply to a view: the section heading still appears and explains why it does not apply, and is never silently omitted |
 | 6 | answered | A white-box aspect has no code binding: the row states `none: <reason>`; placeholder tokens like `TBD` and `TODO` are rejected by `check-view-sections.ts` |
 | 7 | answered | Software-specific assumptions leaking into the general metamodel: Effects and Quality have general definitions ([EE-372](../../../decisions/EE-372.json)), and software vs physical bindings are separated into distinct tables and views |
 | 8 | answered | Stale section numbers from before the restructure: caught by `check-view-header.ts` (finding rule 4) |
 | 9 | answered | Unlinked external standard citations: caught by `packages/daedalus/src/citations.ts` against the standards catalog |
-| 10 | answered | Concurrent PRs shrinking the same baseline: each view owns only its own key in `view-sections.json` or `view-sections-daedalus.json`, so rebasing merges cleanly without losing another view's shrink |
+| 10 | answered | Concurrent PRs shrinking the same baseline: a list split by `packages/daedalus/src/baseline-shards.ts` holds one file per subject, so two PRs write different files |
 | 11 | answered | View index drift from actual view completeness: the index columns (view, viewpoint, context, black box, white box, built) should be derived from `check-view-sections.ts --json` rather than maintained by hand (derivation script not built) |
 | 12 | answered | Verification of gray-box tests: gray box is modeled as a property of the `verify` edge (`black-box`, `white-box`, `gray-box`), not a fourth view side ([EE-372](../../../decisions/EE-372.json)) |
 
