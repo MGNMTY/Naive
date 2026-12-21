@@ -2,6 +2,7 @@
 // (packages/naive/src/records/types/<id>.record.ts) exports one handle, so an element's inputs, outputs and object parts
 // name a record type by import and a wrong name is a compile error, never a string a check has to look up.
 import type { Schema } from "effect";
+import { recordView } from "./record-validator.ts";
 
 /** One record type, as code can name it. T is the record's generated type (types/records.d.ts). */
 export interface RecordType<Id extends string, T> {
@@ -18,6 +19,5 @@ export interface RecordType<Id extends string, T> {
   readonly view: () => Schema.declare<T>;
 }
 
-export const recordType = <T>() => <const Id extends string>(_spec: Omit<RecordType<Id, T>, "view">): RecordType<Id, T> => {
-  throw new Error("not built");
-};
+export const recordType = <T>() => <const Id extends string>(spec: Omit<RecordType<Id, T>, "view">): RecordType<Id, T> =>
+  ({ ...spec, view: () => recordView<T>(spec.schema) });
