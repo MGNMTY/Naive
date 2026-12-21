@@ -1,0 +1,9 @@
+{
+  "view": "C4-meetings-and-scheduling",
+  "standards": [
+    "arc42",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}

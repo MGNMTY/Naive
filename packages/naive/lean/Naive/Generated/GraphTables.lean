@@ -222,6 +222,44 @@ def board_meeting : Table := {
     { src := "on-hold", event := "cancel", to := some "cancelled", guards := [] }
   ]
 }
+/-- The box kind's table, as describe in machine.ts gives it. -/
+def box : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "provisioning", stage := .proposed, absorbing := false },
+    { name := "importing", stage := .proposed, absorbing := false },
+    { name := "active", stage := .«open», absorbing := false },
+    { name := "suspended", stage := .«open», absorbing := false },
+    { name := "closing", stage := .«open», absorbing := false },
+    { name := "deleted", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "found", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "provisioned", cls := .observation, fire := .system "door", agent := .refuse, overridable := false },
+    { kind := "imported", cls := .observation, fire := .system "door", agent := .refuse, overridable := false },
+    { kind := "import-refused", cls := .observation, fire := .system "door", agent := .refuse, overridable := false },
+    { kind := "suspend", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "resume", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "archived", cls := .observation, fire := .system "door", agent := .refuse, overridable := false },
+    { kind := "cancel", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "delete", cls := .act, fire := .system "cleanup", agent := .refuse, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "found", to := some "provisioning", guards := ["stamped"] },
+    { src := "provisioning", event := "provisioned", to := some "importing", guards := ["with-folder"] },
+    { src := "provisioning", event := "provisioned", to := some "active", guards := [] },
+    { src := "importing", event := "imported", to := some "active", guards := [] },
+    { src := "importing", event := "import-refused", to := some "absent", guards := [] },
+    { src := "active", event := "suspend", to := some "suspended", guards := ["close-right"] },
+    { src := "suspended", event := "resume", to := some "active", guards := ["close-right"] },
+    { src := "active", event := "close", to := some "closing", guards := ["close-right", "stamped"] },
+    { src := "suspended", event := "close", to := some "closing", guards := ["close-right", "stamped"] },
+    { src := "closing", event := "archived", to := none, guards := [] },
+    { src := "closing", event := "cancel", to := some "active", guards := ["close-right"] },
+    { src := "closing", event := "delete", to := some "deleted", guards := ["grace-over", "final-archive"] }
+  ]
+}
 /-- The bug kind's table, as describe in machine.ts gives it. -/
 def bug : Table := {
   states := [

@@ -1,0 +1,72 @@
+# The branch sweep (EE-333): once a day, deletes the branches whose work is over and reports the ones nobody can settle
+# by rule. A branch is deleted only when its newest pull request merged, or was closed unmerged a week ago, and the
+# branch still points at the head that pull request closed at, so its commits stay under refs/pull/<number>/head.
+# A branch with commits no pull request holds, or with no pull request at all, is never deleted: it is listed in the
+# job summary. The rules are packages/daedalus/scripts/ship/branch-sweep.ts. Run it by hand with dry_run to see the
+# verdicts and delete nothing.
+name: daedalus-branch-sweep
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List the verdicts and delete nothing"
+        type: boolean
+        default: false
+
+concurrency:
+  group: daedalus-branch-sweep
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: packages/daedalus/scripts/ship
+          persist-credentials: false
+
+      # github-script v8 runs on Node 24, which strips the rules file's types on import.
+      - uses: actions/github-script@v8
+        env:
+          RULES: ${{ github.workspace }}/packages/daedalus/scripts/ship/branch-sweep.ts
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        with:
+          script: |
+            const { sweep } = await import(require("node:url").pathToFileURL(process.env.RULES).href);
+            const dry = process.env.DRY_RUN === "true";
+            const { data: repo } = await github.rest.repos.get(context.repo);
+            const listed = await github.paginate(github.rest.repos.listBranches, { ...context.repo, per_page: 100 });
+            const pulls = await github.paginate(github.rest.pulls.list, { ...context.repo, state: "all", per_page: 100 });
+            const own = pulls.filter((p) => p.head.repo?.full_name === `${context.repo.owner}/${context.repo.repo}`);
+            const branches = [];
+            for (const b of listed) {
+              const { data: commit } = await github.rest.repos.getCommit({ ...context.repo, ref: b.commit.sha });
+              branches.push({
+                name: b.name, tip: b.commit.sha, protected: b.protected,
+                committedAt: Date.parse(commit.commit.committer?.date ?? commit.commit.author?.date ?? new Date().toISOString()),
+                pulls: own.filter((p) => p.head.ref === b.name).map((p) => ({
+                  number: p.number, state: p.state, merged: p.merged_at !== null, head: p.head.sha,
+                  closedAt: p.closed_at ? Date.parse(p.closed_at) : null })),
+              });
+            }
+            const verdicts = sweep(branches, repo.default_branch, Date.now());
+            const lines = [];
+            for (const v of verdicts) {
+              if (v.action === "keep") continue;
+              if (v.action === "report") { lines.push(`- report \`${v.branch}\`: ${v.why}`); continue; }
+              if (dry) { lines.push(`- would delete \`${v.branch}\`: ${v.why}`); continue; }
+              // One branch's failure (a rule that protects it, a race with a push) is logged and never stops the others.
+              try {
+                await github.rest.git.deleteRef({ ...context.repo, ref: `heads/${v.branch}` });
+                lines.push(`- deleted \`${v.branch}\`: ${v.why}`);
+              } catch (e) { lines.push(`- could not delete \`${v.branch}\`: ${e.message}`); }
+            }
+            await core.summary.addRaw(`## Branch sweep\n\n${verdicts.length} branches read.\n\n${lines.join("\n") || "Nothing to delete or report."}\n`).write();

@@ -1,0 +1,35 @@
+{
+  "view": "A2",
+  "uses": [
+    {
+      "member": "D13:box",
+      "why": "The term 'box' is realized by the box kind and its tenant lifecycle (EE-383)."
+    },
+    {
+      "member": "B1:element",
+      "why": "The terms 'venture' and 'element' map to levels 0 and 1 to 6."
+    },
+    {
+      "member": "B12:permission",
+      "why": "The terms 'door', 'router', and 'gate' are realized by the door's permission and admission checks."
+    },
+    {
+      "member": "B14:role",
+      "why": "The terms 'operator', 'operators', and 'holding' are realized by roles and holdings."
+    },
+    {
+      "member": "B8:request",
+      "why": "The door's owner-resolution role for requested record types is realized by the request kind."
+    },
+    {
+      "member": "B9:document",
+      "why": "The distinction between 'snapshot' and 'working copy' is realized by documents and publications."
+    },
+    {
+      "member": "B6:decision",
+      "why": "Every term definition, rename, and admission requires a person's decision."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

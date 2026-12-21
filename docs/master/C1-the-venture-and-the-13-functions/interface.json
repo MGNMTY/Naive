@@ -1,0 +1,62 @@
+{
+  "view": "C1",
+  "uses": [
+    {
+      "member": "B5:idea-slot",
+      "why": "New activities pass the membership test (R9) and missing record types like product registration (E5) enter as needs."
+    },
+    {
+      "member": "B7:route",
+      "why": "R1 assigns every record type one owner route at the lowest common ancestor of its writers."
+    },
+    {
+      "member": "B8:request",
+      "why": "R4 replaces cross-function handoffs with boundary requests routed to the owning function."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Only founders, board members (person acts), and the door write at level 0."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Function runs below level 0 are pinned to program versions and bounded by run limits."
+    },
+    {
+      "member": "C2.9:payment",
+      "why": "R8 marks external rail mirrors such as payments as external or synced rather than original."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "A3",
+      "rule": "system-of-record classification",
+      "why": "R8 classifies mirrors of external rails as external or synced."
+    },
+    {
+      "view": "B3",
+      "rule": "T5 and T8 ownership theorems",
+      "why": "R1 and edge cases E2 to E4 place each record type's owner at the lowest common ancestor of its writers."
+    },
+    {
+      "view": "B4",
+      "rule": "computed output derivation",
+      "why": "R6 marks level 0 summaries (activity-summary, stakeholder list, contracts) as computed on read."
+    },
+    {
+      "view": "B10",
+      "rule": "lowest-common-ancestor request routing",
+      "why": "R4 routes boundary requests up to the lowest common ancestor."
+    },
+    {
+      "view": "B18",
+      "rule": "business folder conventions",
+      "why": "The start kind scaffolds an empty business folder that passes the offline checker."
+    },
+    {
+      "view": "C6",
+      "rule": "stakeholder list derivation",
+      "why": "The stakeholder list is computed on read at level 0."
+    }
+  ],
+  "requests": []
+}
