@@ -36,7 +36,8 @@
     "standards-view-shards",
     "kit-coverage-from-tree",
     "action-effects-model-cases",
-    "catch-up-model-cases"
+    "catch-up-model-cases",
+    "branch-sweep"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
