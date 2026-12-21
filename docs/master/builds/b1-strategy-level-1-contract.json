@@ -6,7 +6,8 @@
   ],
   "five_step": "2026-12-16-strategy-folder",
   "decisions": [
-    "EE-337"
+    "EE-337",
+    "EE-481"
   ],
   "spec": {
     "version": 1,
