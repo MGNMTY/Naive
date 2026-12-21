@@ -25,6 +25,21 @@ Every view holds a conditions table under its Quality section. A view with no co
 
 An element's own conditions slot (the [element contract view](../../B2-the-element-contract-icom/README.md), "The explicit element") points at rows of the same table. A view's conditions and an element's conditions are one set.
 
+```mermaid
+flowchart LR
+  V[A view states a condition] --> R[A row of its conditions table]
+  R --> K{Test kind}
+  K -->|code predicate| C[a file and an export]
+  K -->|model invariant| M[a model config]
+  K -->|person's act| P[a kind and a person's event]
+  K -->|none: reason| L[the shrink-only list]
+  C --> X[check-conditions]
+  M --> X
+  P --> X
+  L --> X
+  X --> F[findings: unbound row, unlisted gap, uncited condition]
+```
+
 ## The check
 
 `check-conditions` (not built) reads every view the 13-section check reads.
