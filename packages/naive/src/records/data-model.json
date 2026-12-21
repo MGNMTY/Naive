@@ -1174,6 +1174,7 @@
     },
     {
       "id": "decision",
+      "source_role": "of-record",
       "layer": "knowledge",
       "function": null,
       "level": "method",
@@ -1183,6 +1184,7 @@
     },
     {
       "id": "decision-record",
+      "source_role": "of-record",
       "layer": "governance",
       "function": null,
       "level": "venture",
@@ -2335,6 +2337,7 @@
     },
     {
       "id": "role",
+      "source_role": "of-record",
       "layer": "governance",
       "function": null,
       "level": "method",
@@ -7775,6 +7778,10 @@
     {
       "path": "packages/naive/src/checks/string-references.json",
       "reason": "EE-483: by kind, the places that still name a thing by a string and not an import, read by check-string-references.ts; a ratchet count, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/source-roles.json",
+      "reason": "EE-390: by function, the record types that do not declare yet whether the box is of record for them or mirrors them, a list that may only shrink, read by packages/naive/src/checks/check-source-roles.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/element-imports.json",

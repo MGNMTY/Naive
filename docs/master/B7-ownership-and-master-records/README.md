@@ -120,7 +120,7 @@ Every record type declares one of two roles:
 A mirrored record carries its source, the time it was fetched and its origin grade.
 A person's act never overwrites a mirrored record.
 When the box and the outside source disagree, a reconciliation item is raised for a person.
-The role field on a record type and the reconciliation item are not built.
+The role field is built (`source_role`); the door's refusal and the reconciliation item are not built.
 
 ### 4.7 Waits and endings
 

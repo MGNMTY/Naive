@@ -145,6 +145,7 @@ Every step runs on the hosted Naive platform unless it says otherwise (2026-12-1
 4. The TLC bug path, refused: a worker outlives its sponsor.
 5. A solo founder approves a payment they also record.
 6. A lead agent tries to make a role durable (the AgentPromotes bug path).
+7. [A worker's run while its mail connection fails](capability-need.md#7-runtime-view-a-workers-run-while-its-mail-connection-fails), designed and not built here (bug paths: `tl-snapshot.cfg`, `tl-narrow.cfg`, `tl-degraded-open.cfg`, `tl-nolock.cfg` and `tl-silent.cfg` each break).
 
 Not built (owner F-master): `propose` sent only by code and `adopt` only by a person, for the role kind.
 
@@ -173,6 +174,8 @@ Bug paths:
 5. noPinGuard: P is appointed under template v1. The Naive platform publishes v2. It retires v1 while P's holding is still pinned to it.
 
 The design chart, drawn from chart.cfg (one amount, 356 states, so it fits the chart budget. Design.cfg checks two amounts), is in [runtime-scenarios.md](runtime-scenarios.md#design-chart-chartcfg).
+
+[ToolLock](models/tool-lock/ToolLock.tla) checks [what an element's role needs from outside](capability-need.md): `tl-design.cfg` holds in 35 distinct states; section 6, item 7 names the other five.
 
 Left out of the model: more than one role per holder, teams, compensating controls, budgets (rule 10 is a plain bound), the account lifecycle on the Naive platform (the roles door model of [B12](../B12-authority-and-threat-model/README.md)) and worker expiry ([B12](../B12-authority-and-threat-model/README.md), WorkerReach). Hidden on the chart: payments, refusals, narrowing and template versions, which stay inside one chart state.
 

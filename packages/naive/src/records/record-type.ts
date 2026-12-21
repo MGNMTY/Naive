@@ -5,6 +5,12 @@ import type { Schema } from "effect";
 import { recordView } from "./record-validator.ts";
 import type { DeclaredNeeds } from "./storage-needs.ts";
 
+/**
+ * Who is authoritative for a record type's facts (EE-390). of-record: the box, because the business makes these facts
+ * by its own acts. mirrored: an outside system, and only a connector's observation admitted at the door changes it.
+ */
+export type SourceRole = "of-record" | "mirrored";
+
 /** One record type, as code can name it. T is the record's generated type (types/records.d.ts). */
 export interface RecordType<Id extends string, T> {
   readonly id: Id;
@@ -18,12 +24,17 @@ export interface RecordType<Id extends string, T> {
   readonly schema: string;
   /** What it needs from storage, when it needs more than its data category's defaults (storage-needs.ts, EE-486). */
   readonly needs?: DeclaredNeeds;
+  /** Of record or mirrored (EE-390), or null while the data model does not declare it yet. */
+  readonly sourceRole: SourceRole | null;
   /** The Effect Schema for one record of this type: decoding checks the value against the JSON Schema. */
   readonly view: () => Schema.declare<T>;
 }
 
-export const recordType = <T>() => <const Id extends string>(spec: Omit<RecordType<Id, T>, "view">): RecordType<Id, T> =>
-  ({ ...spec, view: () => recordView<T>(spec.schema) });
+/** What a module gives `recordType`: the handle without its view, and `sourceRole` only when the type declares one. */
+export type RecordTypeSpec<Id extends string> = Omit<RecordType<Id, unknown>, "view" | "sourceRole"> & { readonly sourceRole?: SourceRole };
+
+export const recordType = <T>() => <const Id extends string>(spec: RecordTypeSpec<Id>): RecordType<Id, T> =>
+  ({ ...spec, sourceRole: spec.sourceRole ?? null, view: () => recordView<T>(spec.schema) });
 
 /**
  * A name an element uses for a thing that has no module yet: a record type a view names that was never created, or a
@@ -41,7 +52,7 @@ export const owed = <const Id extends string>(id: Id, kind: Owed<Id>["owed"], wh
   words === undefined ? { id, owed: kind, why } : { id, owed: kind, why, words };
 
 /** What an element may name where a record goes: a record type's handle, or an owed name. */
-export type RecordRef = Omit<RecordType<string, unknown>, "view"> | Owed<string>;
+export type RecordRef = Omit<RecordType<string, unknown>, "view" | "sourceRole"> | Owed<string>;
 const isObj = (u: unknown): u is Record<string, unknown> => typeof u === "object" && u !== null;
 export const isRecordRef = (u: unknown): u is RecordRef =>
   isObj(u) && typeof u["id"] === "string" && (typeof u["schema"] === "string" || typeof u["owed"] === "string");
