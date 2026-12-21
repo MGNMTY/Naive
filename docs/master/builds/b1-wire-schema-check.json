@@ -1,0 +1,58 @@
+{
+  "id": "b1-wire-schema-check",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B1 7.1 step 2",
+        "case": "readRecordSchemaCatalog reads every real record schema, the *.schema.json files directly in packages/naive/src/records, from the working tree and from main's copies at origin/main",
+        "test": "packages/naive/src/records/schema-catalog-check-test.ts"
+      },
+      {
+        "source": "vp-nomigration.cfg",
+        "case": "runSchemaCatalogCheck runs checkSchemaCatalog with main's copies as before and the working tree as after, compares all 296 real record schemas, and passes on main",
+        "test": "packages/naive/src/records/schema-catalog-check-test.ts"
+      },
+      {
+        "source": "vp-nomigration.cfg",
+        "case": "a breaking change to a real record schema without a version bump and an unbroken v -> v + 1 migration chain is a finding against main's copies that the baseline does not list, and the check fails",
+        "test": "packages/naive/src/records/schema-catalog-check-test.ts"
+      },
+      {
+        "source": "B1 7.1 step 2",
+        "case": "a baseline line that is no longer found fails until the shrink-only baseline schema-catalog-baseline.json is lowered",
+        "test": "packages/naive/src/records/schema-catalog-check-test.ts"
+      },
+      {
+        "source": "vp-nomigration.cfg",
+        "case": "the command line node packages/naive/src/records/schema-catalog-check.ts exits 1 and names the changed record type while a breaking change to a real record schema is unlisted",
+        "test": "packages/naive/src/records/schema-catalog-check-test.ts"
+      },
+      {
+        "source": "master-build: every new rule ships with its check and a shrink-only list",
+        "case": "schema-catalog-baseline.json says it may only shrink and is registered in preflight-baselines.ts with schema-catalog-check.ts as its check",
+        "test": "packages/naive/src/records/schema-catalog-check-test.ts"
+      },
+      {
+        "source": "B1 7.1 step 2",
+        "case": "test.ts has a step that runs schema-catalog-check.ts and names packages/naive/src/records, and quick-check selects that step when a record schema changes",
+        "test": "packages/naive/src/records/schema-catalog-check-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/schema-catalog-check-test.ts"
+    ],
+    "skeleton": "3c3fdaf3c6209e8b34b1eab0e3031dc889d75676",
+    "frozen": [
+      "packages/naive/src/records/schema-catalog-check-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WnH5wb9K7g34qu7CgNjQZ6"
+  }
+}
