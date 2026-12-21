@@ -19,8 +19,11 @@ import { runPromise } from "../core/effect/run.ts";
 
 // The checker is an Effect program (EE-125), so its reads and its check are Effects. settle runs an Effect on the
 // venture runtime and passes a plain value through, so each assertion below reads the value either way.
-const settle = <A>(value: A): Promise<A> =>
-  Effect.isEffect(value) ? runPromise(value as Effect.Effect<A, never, never>) : Promise.resolve(value);
+type Settled<T> = T extends Effect.Effect<infer A, infer _E, infer _R> ? A : T;
+const settle = <T>(value: T): Promise<Settled<T>> =>
+  Effect.isEffect(value)
+    ? (runPromise(value as Effect.Effect<unknown, never, never>) as Promise<Settled<T>>)
+    : Promise.resolve(value as Settled<T>);
 
 const root = join(import.meta.dirname, "../../../..");
 const CHECK = "packages/naive/src/records/schema-catalog-check.ts";
