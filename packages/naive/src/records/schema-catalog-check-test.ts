@@ -14,6 +14,13 @@ import {
   readRecordSchemaCatalog,
   runSchemaCatalogCheck,
 } from "./schema-catalog-check.ts";
+import { Effect } from "effect";
+import { runPromise } from "../core/effect/run.ts";
+
+// The checker is an Effect program (EE-125), so its reads and its check are Effects. settle runs an Effect on the
+// venture runtime and passes a plain value through, so each assertion below reads the value either way.
+const settle = <A>(value: A): Promise<A> =>
+  Effect.isEffect(value) ? runPromise(value as Effect.Effect<A, never, never>) : Promise.resolve(value);
 
 const root = join(import.meta.dirname, "../../../..");
 const CHECK = "packages/naive/src/records/schema-catalog-check.ts";
@@ -53,30 +60,30 @@ function breakOneSchema(dir: string): string {
   return file.replace(/\.schema\.json$/, "");
 }
 
-test("readRecordSchemaCatalog reads every real record schema in the working tree and main's copies", () => {
+test("readRecordSchemaCatalog reads every real record schema in the working tree and main's copies", async () => {
   const files = realSchemaFiles();
   assert.ok(files.length > 100, `the repository holds the real record schemas (${files.length})`);
-  const here = readRecordSchemaCatalog(root);
+  const here = await settle(readRecordSchemaCatalog(root));
   assert.equal(here.length, files.length);
   assert.deepEqual(here.map((s) => s.type).sort(), files.map((f) => f.replace(/\.schema\.json$/, "")).sort());
   for (const s of here) assert.ok(Number.isInteger(s.version) && s.version >= 1, `${s.type} has a version`);
-  const main = readRecordSchemaCatalog(root, BASE_REF);
+  const main = await settle(readRecordSchemaCatalog(root, BASE_REF));
   assert.equal(main.length, files.length, "main's copies are read from the git ref, not from the working tree");
 });
 
-test("runSchemaCatalogCheck runs checkSchemaCatalog over the real record schemas against main's copies and passes on main", () => {
-  const run = runSchemaCatalogCheck(root);
+test("runSchemaCatalogCheck runs checkSchemaCatalog over the real record schemas against main's copies and passes on main", async () => {
+  const run = await settle(runSchemaCatalogCheck(root));
   assert.equal(run.checked, realSchemaFiles().length, "every real record schema is compared");
   assert.deepEqual(run.errors, []);
   assert.equal(run.ok, true);
 });
 
-test("a breaking change to a real record schema without a version bump is a finding against main's copies", () => {
+test("a breaking change to a real record schema without a version bump is a finding against main's copies", async () => {
   const dir = scratchRepo();
   try {
-    assert.equal(runSchemaCatalogCheck(dir, "HEAD").ok, true, "unchanged copies pass");
+    assert.equal((await settle(runSchemaCatalogCheck(dir, "HEAD"))).ok, true, "unchanged copies pass");
     const type = breakOneSchema(dir);
-    const run = runSchemaCatalogCheck(dir, "HEAD");
+    const run = await settle(runSchemaCatalogCheck(dir, "HEAD"));
     assert.equal(run.ok, false);
     assert.ok(run.findings.some((f) => f.startsWith(`${type}:`)), `the finding names ${type}: ${run.findings.join(" | ")}`);
     assert.ok(run.errors.some((e) => e.includes(type) && /new/.test(e)), "a finding the baseline lacks is new");
@@ -85,11 +92,11 @@ test("a breaking change to a real record schema without a version bump is a find
   }
 });
 
-test("a baseline line that is no longer found fails until the shrink-only baseline is lowered", () => {
+test("a baseline line that is no longer found fails until the shrink-only baseline is lowered", async () => {
   const dir = scratchRepo();
   try {
     writeFileSync(join(dir, BASELINE), JSON.stringify({ says: "may only shrink", findings: ["gone-type: v1 to v1: stale"] }));
-    const run = runSchemaCatalogCheck(dir, "HEAD");
+    const run = await settle(runSchemaCatalogCheck(dir, "HEAD"));
     assert.equal(run.ok, false);
     assert.ok(run.errors.some((e) => e.includes("gone-type") && /no longer found/.test(e)));
   } finally {
