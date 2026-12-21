@@ -14,8 +14,6 @@ import { owed } from "../../../records/record-type.ts";
 export const e8_1_1: Element = {
   id: "8.1.1", level: 3, parent: E8_1,
   pcf_id: 20609,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.5), content: proposed("understand", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -34,8 +32,6 @@ export const e8_1_1: Element = {
 export const e8_1_1_1: Element = {
   id: "8.1.1.1", level: 4, parent: E8_1_1,
   pcf_id: 20610,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.39), content: proposed("understand", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -54,8 +50,6 @@ export const e8_1_1_1: Element = {
 export const e8_1_1_2: Element = {
   id: "8.1.1.2", level: 4, parent: E8_1_1,
   pcf_id: 20611,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.59), content: proposed("assess", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

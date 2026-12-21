@@ -287,7 +287,7 @@ Person decisions: Human capital's suspension, and later a person accepts or reje
 | EE-302 | Each slot is a hole, a proposal, a declared or a verified value. | the element tests |
 | EE-338 | Imports are typed by the declared inputs. | not built |
 | Torian, 2026-12-21 05:31Z (message cmsg_01TRojivaFzywKqAKrsycdv8CRXHhHFHXcD5wNKhJqZSyK) | A connection requirement's state is derived from the `connection` kind, never stored; the vendor choice is a decision record. | none yet ([Open work](#13-open-work)) |
-| EE-483 | Every element is rewritten with our own name, definition and object; only APQC's id stays as data ([the rewritten element](the-rewritten-element.md)). | none yet ([Open work](#13-open-work)) |
+| EE-483 | Every element is rewritten with our own name, definition and object; only APQC's id stays as data ([the rewritten element](the-rewritten-element.md)). | `check-pcf-elements` (the name and the definition printed from the slots, EL-3 to EL-8 but EL-6, which the types hold) |
 | EE-411 | A mechanism names a role; an actor holds it. | bug paths MechanismBinding-nodoorcheck and MechanismBinding-anyholder |
 
 ## 12. Gap table

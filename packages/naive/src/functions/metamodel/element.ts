@@ -1,12 +1,14 @@
 // The explicit element: what every element of levels 0 to 6 states, as Effect Schema.
 // APQC's name and definition are a comment above the element, printed from APQC's source by the element's pcf_id and
-// checked against it (EE-483); the element's own name and definition are ours. Every slot the text does not prove is a typed hole,
+// checked against it (EE-483). Our own name and definition are not stored: code prints them from the slots (prose.ts).
+// Every slot the text does not prove is a typed hole,
 // so "not known yet" is data a check can count instead of a silence.
 // The rules below are pure: code decides whether an element's output types fit its parent and its children.
 import { Schema } from "effect";
 import { ElementId } from "../../core/element-id.ts";
 import { isOwed, isRecordRef, type RecordRef as RecordRefType } from "../../records/record-type.ts";
 import { definitionProblems, isComputationRef, type ComputationRef as ComputationRefType } from "../../records/computation.ts";
+import { isHeadNoun, type AnyHeadNoun, type HeadNoun } from "./head-nouns.ts";
 
 /** Levels 0 to 6: the business, then APQC's five levels, then the step (one act, one engine). */
 export const LEVELS = ["venture", "function", "process group", "process", "activity", "task", "step"] as const;
@@ -142,28 +144,43 @@ export const Arrow = Schema.Struct({
 
 /**
  * What one part of an element's object holds (EE-483): a record type, a decision of the Decisions view, a computation
- * over records, a request raised to another element, or none with the reason the part does not apply here.
+ * over records, a request raised to another element, or none with the reason the part does not apply here. Every name
+ * is an import: a record type's handle or an owed name, a computation or an owed one, and an element's handle. A
+ * record's owner is not written here, because the placement rule computes it from the writers.
  */
 export const PartRef = Schema.Union([
-  Schema.Struct({ record: RecordRef, writer: Schema.optionalKey(Schema.String), owner: Schema.optionalKey(Schema.String) }),
-  Schema.Struct({ decision: Schema.String, by: Schema.optionalKey(Schema.String) }),
-  Schema.Struct({ computed: Schema.String, from: Schema.String }),
-  Schema.Struct({ request: Schema.String, raised_by: Schema.String }),
+  Schema.Struct({ record: RecordRef, writer: Schema.optionalKey(ElementId) }),
+  Schema.Struct({ decision: RecordRef }),
+  Schema.Struct({ computed: ComputationRef, from: ElementId }),
+  Schema.Struct({ request: RecordRef, raised_by: ElementId }),
   Schema.Struct({ none: Schema.String }),
 ]);
 export type PartRef = typeof PartRef.Type;
+const PartSlot = Slot(Schema.Union([PartRef, Schema.Array(PartRef)]));
+export type PartSlot = typeof PartSlot.Type;
+
+/** A head noun's template (head-nouns.ts), imported, so a head noun with no template does not compile. */
+export const HeadNounRef = Schema.declare<AnyHeadNoun>(isHeadNoun, { identifier: "HeadNoun" });
+
+/** What an object is about: the element or record type its modifiers name, by import, and the words a person reads for it. */
+export const Subject = Schema.Struct({ of: Schema.Union([ElementId, RecordRef]), words: Schema.String });
+export type Subject = typeof Subject.Type;
 
 /**
- * The object of an element's verb, parsed: the head noun, the subject its modifiers name, and the parts the head
- * noun's template asks for ("service delivery governance" is governance, of service delivery). A part is its own
- * slot, so one part can be our suggestion while the others are facts.
+ * The object of an element's verb, parsed: the head noun's template, the subject its modifiers name, and the parts the
+ * template asks for ("service delivery governance" is governance, of service delivery). A part is its own slot, so one
+ * part can be our suggestion while the others are facts.
  */
 export const ElementObject = Schema.Struct({
-  head: Schema.String,
-  subject: Schema.String,
-  parts: Schema.Record(Schema.String, Slot(Schema.Union([PartRef, Schema.Array(PartRef)]))),
+  head: HeadNounRef,
+  subject: Subject,
+  parts: Schema.Record(Schema.String, PartSlot),
 });
 export type ElementObject = typeof ElementObject.Type;
+
+/** Builds an object from a head noun's template. TypeScript refuses a part the template lacks and a part left out. */
+export const objectOf = <Part extends string>(head: HeadNoun<Part>, subject: Subject, parts: { readonly [K in Part]: PartSlot }): ElementObject =>
+  ({ head, subject, parts });
 
 export const Element = Schema.Struct({
   id: Schema.String,
@@ -172,10 +189,6 @@ export const Element = Schema.Struct({
   parent: Schema.NullOr(ElementId),
   /** APQC's id for the element, the one thing of APQC's the element keeps as data; null for the business and for an element of ours. */
   pcf_id: Schema.NullOr(Schema.Number),
-  /** Our name: the verb and the object read out. */
-  name: Slot(Schema.String),
-  /** Our definition, in prose: every slot stated, and nothing stated that no slot holds. */
-  definition: Slot(Schema.String),
   verb: Schema.Struct({ generic: Slot(GenericVerb), content: Slot(Schema.String) }),
   object: Slot(ElementObject),
   outputs: Slot(Schema.Array(Output)),
@@ -183,15 +196,16 @@ export const Element = Schema.Struct({
   inputs: Slot(Schema.Array(Input)),
   controls: Slot(Schema.Array(Control)),
   mechanism: Slot(Mechanism),
-  trigger: Slot(Trigger),
+  /** Every way the work starts: an element may start on more than one event, schedule or request. */
+  trigger: Slot(Schema.Array(Trigger)),
   conditions: Slot(Schema.Array(Schema.String)),
   purpose: Slot(Schema.String),
   arrows: Slot(Schema.Array(Arrow)),
 });
 export type Element = typeof Element.Type;
 
-/** The slots only we write (EE-483): no APQC text proves them, and an element is rewritten when none is a hole. */
-export const AUTHORED = ["name", "definition", "object"] as const;
+/** The slot only we write (EE-483): no APQC text proves it, and an element is rewritten once it is no hole. The name and the definition are not slots: code prints them from the slots (prose.ts). */
+export const AUTHORED = ["object"] as const;
 
 /** The slots a hole or a proposal may stand in. */
 export const SLOTS = ["outputs", "output_types", "inputs", "controls", "mechanism", "trigger", "conditions", "purpose", "arrows"] as const;
@@ -314,7 +328,6 @@ export const decodeElement = Schema.decodeUnknownSync(Element);
 /** An element with every slot open: the starting point a generated element module fills in by pull request. */
 export const open = (head: Pick<Element, "id" | "level" | "parent" | "pcf_id">, reason = "not derived yet"): Element => ({
   ...head,
-  name: hole("not written yet"), definition: hole("not written yet"),
   verb: { generic: hole(reason), content: hole(reason) },
   object: hole(reason),
   outputs: hole(reason), output_types: hole(reason), inputs: hole(reason), controls: hole(reason),

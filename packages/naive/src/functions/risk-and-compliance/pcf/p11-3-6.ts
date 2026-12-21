@@ -16,8 +16,6 @@ import { NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../../metamodel/sources
 export const e11_3_6: Element = {
   id: "11.3.6", level: 3, parent: E11_3,
   pcf_id: 11206,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: hole("not derived yet"), content: proposed("amend", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

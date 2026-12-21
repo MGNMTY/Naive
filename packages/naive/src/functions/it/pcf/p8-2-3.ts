@@ -14,8 +14,6 @@ import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARRO
 export const e8_2_3: Element = {
   id: "8.2.3", level: 3, parent: E8_2,
   pcf_id: 20668,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.82, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -34,8 +32,6 @@ export const e8_2_3: Element = {
 export const e8_2_3_1: Element = {
   id: "8.2.3.1", level: 4, parent: E8_2_3,
   pcf_id: 20670,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -54,8 +50,6 @@ export const e8_2_3_1: Element = {
 export const e8_2_3_2: Element = {
   id: "8.2.3.2", level: 4, parent: E8_2_3,
   pcf_id: 20671,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.71, ["stable"]), content: proposed("establish", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -74,8 +68,6 @@ export const e8_2_3_2: Element = {
 export const e8_2_3_3: Element = {
   id: "8.2.3.3", level: 4, parent: E8_2_3,
   pcf_id: 20672,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.94, ["stable"]), content: proposed("research", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -94,8 +86,6 @@ export const e8_2_3_3: Element = {
 export const e8_2_3_4: Element = {
   id: "8.2.3.4", level: 4, parent: E8_2_3,
   pcf_id: 20673,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("provide", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

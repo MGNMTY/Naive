@@ -20,7 +20,7 @@ const landscape = computation({
   compute: ({ competitors }) => ({ competitors: competitors.length }),
 });
 const el = (outputs: Element["outputs"]): Element => ({
-  id: "1.1.1", level: 3, parent: elementId("1.1"), pcf_id: null, name: hole("x"), definition: hole("x"),
+  id: "1.1.1", level: 3, parent: elementId("1.1"), pcf_id: null,
   verb: { generic: hole("x"), content: hole("x") }, object: hole("x"),
   outputs, output_types: hole("x"),
   inputs: hole("x"), controls: hole("x"), mechanism: hole("x"), trigger: hole("x"),

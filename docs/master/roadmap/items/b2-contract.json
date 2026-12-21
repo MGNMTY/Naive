@@ -15,6 +15,7 @@
     "record-type-modules",
     "element-shape",
     "shared-schema-modules",
-    "computed-output-function"
+    "computed-output-function",
+    "printed-definition"
   ]
 }

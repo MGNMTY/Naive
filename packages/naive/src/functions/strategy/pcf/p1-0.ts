@@ -10,8 +10,6 @@ import { STRATEGY_LEVEL_1_CONTRACT } from "../level-1-contract.ts";
 export const e1: Element = {
   id: "1.0", level: 1, parent: BUSINESS,
   pcf_id: 10002,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   ...STRATEGY_LEVEL_1_CONTRACT,
