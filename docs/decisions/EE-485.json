@@ -1,0 +1,27 @@
+{
+  "id": "EE-485",
+  "date": "2026-12-21",
+  "decision": "Two gates are added to the build method, and both get built. (1) The catch-up gate: a pull request whose build records realize a view, or which changes a view's folder, lists every open pull request and unmerged branch that realizes or changes the same view or changes a member that view uses, and its body carries one line for each under the heading Caught up with one of three answers (independent, after, replaces) and a reason. The gate fails when a line is missing, has no reason, or still waits (after until the other is merged, replaces until the other is closed). The list is computed, never typed, the gate runs on every push and body edit of every such pull request, and the same list can be asked for a set of views before work starts. Sharing a file is not an overlap. (2) The page gap table: every page under a view is a subject of the gap table check. It has its own table of the twelve questions, or one line saying the view's table covers it; the covering line is refused for a page that holds a sequence diagram, a state diagram, a model link or a conditions table. Today's open pull requests and today's pages without a table go on lists that only shrink. The design is the page docs/master/D11-build-readiness/gates-before-work.md; nothing is built.",
+  "why": "Torian, 2026-12-21, fold thread, after a design was written for work that open pull requests and decided views already held: \"From the start, you should have read the PRs and checked them against main to catch up and get context before we started building and designing and redoing stuff that was already done\" and \"let's make sure this shit never fucking happens again\" (cmsg_01TRojivaFzywKqAKrsycdv845ig9KGadtb41WGX1sQAiw); then, after a design page listed only his example questions, \"You should have checked for gaps\" (cmsg_01TRojivaFzywKqAKrsycdv88LPzbEsWs5voHRR8w1aMhW); and on the two gates recommended in answer: \"Do as you recommend. I want them built. You can decide when the best time to build them is. Make sure that they get built.\" (cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx). Measured on main the same day: the six readiness gates read main and the pull request and no other open pull request; 15 open pull requests share a file in 58 pairs and a view in 8; 46 pages sit under views and the gap table check reads none of them. Model CatchUp shows a gate run only when a pull request opens, or answered only by the newer one, letting two pull requests on one view merge with neither having read the other.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request that realizes or changes a view another open pull request realizes or changes, with no line naming it; a design page that describes behavior and has no gap table of its own. The checks for conditions CU-1 to CU-8 and PG-1 to PG-4 on the page replace this judgment as each is built.",
+    "owner": "F-master"
+  },
+  "related": [
+    "EE-339",
+    "EE-341",
+    "EE-346",
+    "EE-333",
+    "EE-462"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/gates-before-work.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
