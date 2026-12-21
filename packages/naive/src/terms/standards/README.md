@@ -71,6 +71,7 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`rfc-9162.json`](./rfc-9162.json) | RFC 9162, considered: the Merkle log shape for box history. |
 | [`iso-iec-9075-2.json`](./iso-iec-9075-2.json) | ISO/IEC 9075-2 (SQL:2011), considered: bitemporal box history. |
 | [`iso-16290.json`](./iso-16290.json) | ISO 16290, considered: technology readiness levels. |
+| [`iso-37000.json`](./iso-37000.json) | ISO 37000, mapped: the governance of organizations, the source of the noun governance (EE-488). Coverage unproven: from free sources only. |
 | [`check-adopted.ts`](./check-adopted.ts) | The check that refuses a standard the master design adopts when no adopted record here matches it (EE-356, EE-357). |
 | [`check-adopted-test.ts`](./check-adopted-test.ts) | Breaks each of its rules on an in-memory tree. |
 | [`views/`](./views/) | One shard per view of the master design, `<view>.json`, listing the standards that view cites (a `/` in the view is written `~2f`). A view spec writes only its own shard. |
