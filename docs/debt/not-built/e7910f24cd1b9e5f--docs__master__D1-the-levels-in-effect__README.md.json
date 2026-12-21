@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "e7910f24cd1b9e5f",
+  "owner": "F-master",
+  "text": "3. **Budget service and static graph/scope checks (not built):** enforce `BudgetExceeded` before every spending step, check `Graph.isAcyclic` over triggers/derived/wiring, and reject resources acquired inside an `Activity` or below level 3 that are read after a suspension."
+}
