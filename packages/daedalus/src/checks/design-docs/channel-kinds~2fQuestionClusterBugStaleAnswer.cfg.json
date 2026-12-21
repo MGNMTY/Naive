@@ -1,6 +1,0 @@
-{
-  "subject": "channel-kinds/QuestionClusterBugStaleAnswer.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}
