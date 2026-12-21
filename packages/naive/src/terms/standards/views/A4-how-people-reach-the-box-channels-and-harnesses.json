@@ -1,6 +1,11 @@
 {
   "view": "A4-how-people-reach-the-box-channels-and-harnesses",
   "standards": [
-    "prov-o"
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "mda",
+    "prov-o",
+    "tla-plus"
   ]
 }

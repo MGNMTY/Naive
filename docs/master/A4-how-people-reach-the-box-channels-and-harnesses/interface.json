@@ -1,0 +1,23 @@
+{
+  "view": "A4",
+  "uses": [
+    {
+      "member": "C5:connection",
+      "why": "Every operated channel bridge and outside system pointer is a connection record in C5."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Safety lives on the server at the door, which enforces permission checks on every relayed or bridged act."
+    },
+    {
+      "member": "B8:request",
+      "why": "Inbound channel activities create request and obligation nodes routed to their owners."
+    },
+    {
+      "member": "D13:box",
+      "why": "Context lives in the box, never in a harness, so people move across harnesses without losing state."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

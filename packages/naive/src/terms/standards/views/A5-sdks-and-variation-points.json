@@ -1,7 +1,11 @@
 {
   "view": "A5-sdks-and-variation-points",
   "standards": [
+    "iso-iec-25010",
     "iso-iec-ieee-15288",
-    "iso-iec-ieee-42010"
+    "iso-iec-ieee-42010",
+    "naics",
+    "semver",
+    "tla-plus"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "view": "C6-the-stakeholder-list",
+  "standards": [
+    "apqc-pcf",
+    "arc42",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "view": "D5",
+  "uses": [
+    {
+      "member": "B1:element",
+      "why": "Applies B1 version-pinning rules (R5) to the vendored effect@4.2.1 pin, journal replay, and cache keys."
+    },
+    {
+      "member": "B9:document",
+      "why": "Binds JsonPatch and TextDiff for record proposals and reworded document passages."
+    },
+    {
+      "member": "B12:signing-key",
+      "why": "Verifies Ed25519 CLI keys and ES256 passkey or browser session keys through effect/crypto Signature and the Naive WebAuthn verifier."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Returns ConfigMissing as a door Refused response and keeps secrets Redacted."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Races outgoing http calls against B15 deadlines feeding CircuitBreaker and replays recorded run fixtures on Effect pin bumps."
+    },
+    {
+      "member": "C5:connection",
+      "why": "Routes chat adapter sends through the founder's connection and deduplicates redelivered interactions and webhooks by external event id."
+    },
+    {
+      "member": "D4:worker",
+      "why": "Keys inbound channel acts on the Business entity PrimaryKey and runs PersistedQueue.layerCleanup on a single instance."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B4",
+      "rule": "Schema, reactivity, and Effect-versioned derived cache keys",
+      "why": "B4 defines derived-record re-derivation and cache invalidation; D5 binds Schema, reactivity, and Effect version keys."
+    },
+    {
+      "view": "B10",
+      "rule": "Graph wiring order and acyclic record imports",
+      "why": "B10 defines acyclic wiring; D5 binds effect/Graph for wiring order and reactivity cycle checks."
+    },
+    {
+      "view": "C3",
+      "rule": "No contact details stored in the box",
+      "why": "C3 keeps contact details outside the box; D5 chat adapters send exclusively through the founder's connection."
+    },
+    {
+      "view": "D1",
+      "rule": "Bounds, dead letters, and Graph.isAcyclic check",
+      "why": "D1 enforces dead-letter finality (matching PersistedQueue having no requeue) and the single cycle check."
+    },
+    {
+      "view": "D3",
+      "rule": "ExecutionPlan ordered provider fallback in the Model port",
+      "why": "D3's Model port consumes D5's ExecutionPlan binding for ordered fallback across packages/ai/* providers."
+    },
+    {
+      "view": "D9",
+      "rule": "Otlp telemetry redaction",
+      "why": "D9 consumes D5's observability Otlp binding and defines telemetry redaction."
+    },
+    {
+      "view": "D10",
+      "rule": "Next.js + shadcn with Atom state and browser ES256 session keys",
+      "why": "D10 consumes D5's reactivity Atom and crypto ES256 bindings while Effect ui remains unused."
+    }
+  ],
+  "requests": []
+}

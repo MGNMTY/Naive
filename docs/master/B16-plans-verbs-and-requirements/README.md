@@ -4,18 +4,28 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | independent of the Naive platform's realization |
-| Stage (ISO/IEC/IEEE 15288) | concept, being considered: Torian asked for it as part of the architecture "we're actually considering" (2026-12-16 01:39Z, message cmsg_01TRojivaFzywKqAKrsycdv8LsUWs4ExZt4xLnfFAcM8Xh). Each section below names the message that agreed it. |
-| Verification method | analysis: TLA+ models [`models/plan/Plan.tla`](models/plan/Plan.tla) and [`models/plan/Funds.tla`](models/plan/Funds.tla), section 7 |
-| Encoded as schema | no |
-| Evidence | - |
-| Implemented | no |
-| Fold pass | new 2026-12-16 |
-| Sources | Fold thread, 2026-12-15 22:06Z to 2026-12-16 01:39Z; draft `naive-design/master-design-restructure/plans/PLANS_VERBS_CONNECTORS_DRAFT.md` in the project files |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | concept, being considered: Torian asked for it as part of the architecture "we're actually considering" (2026-12-16 01:39Z, message cmsg_01TRojivaFzywKqAKrsycdv8LsUWs4ExZt4xLnfFAcM8Xh). Each section below names the message that agreed it. |
+| Verification method | analysis: [TLA+](ref:tla-plus) models [Plan.tla](models/plan/Plan.tla), [Funds.tla](models/plan/Funds.tla), [NoneFound.tla](models/failure-modes-1-1-1/NoneFound.tla), [ObligationRequest.tla](models/failure-modes-1-1-1/ObligationRequest.tla) and [SourceHash.tla](models/failure-modes-1-1-1/SourceHash.tla) (14 TLC configs verified) |
+| Evidence | [models/plan/Plan.tla](models/plan/Plan.tla), [models/plan/Funds.tla](models/plan/Funds.tla), [models/failure-modes-1-1-1/NoneFound.tla](models/failure-modes-1-1-1/NoneFound.tla), [models/failure-modes-1-1-1/ObligationRequest.tla](models/failure-modes-1-1-1/ObligationRequest.tla), [models/failure-modes-1-1-1/SourceHash.tla](models/failure-modes-1-1-1/SourceHash.tla) |
+| Encoded as schema | no (except built E1/E5/E7/E8 failure-mode fixes in Strategy 1.1.1) |
+| Implemented | partly: EE-345 failure-mode fixes in [p1-1-1.ts](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts) and [sources.ts](../../../packages/naive/src/engine/program/sources.ts); plan types, verb catalog and funds check are unbuilt |
+| Fold pass | new 2026-12-16; 13-section spec 2026-12-19 |
+| Sources | Fold thread, 2026-12-15 22:06Z to 2026-12-16 01:39Z; draft `naive-design/master-design-restructure/plans/PLANS_VERBS_CONNECTORS_DRAFT.md` in the project files; EE-095, EE-345 |
+| Serves | FD1 (one graph), FD3 (signed acts, one door), FD6 (decisions), FD8 (code decides, models answer) |
 
-## 1. What this view covers
+## 1. Stakeholders and concerns
+
+| Stakeholder | Concern | How this view answers it |
+|---|---|---|
+| Founder and function leads | Commit roadmaps and budgets without dangling items, two plans in force at once, or projects starting without real money | Plan versions have at most one committed version (`OneInForce`), person-only commit (`PersonCommits`), item existence checks (`NoDanglingItems`) and live balance derivation (`NoUncoveredStart`) |
+| Finance holder | Control encumbrances against live bank balances and surface every item a cut would defund | Allocations serialize at the door; funded is derived on every read from original bank balances; defunding is proposed explicitly with person waits |
+| Program authors and verifiers | Know what inputs, controls, instruments and failure handlers every element verb requires without coupling children to the whole graph | Verb catalog and frame rules declare required instruments and inherited failure modes (T1 to T9); parents wire requirements down |
+| Risk and compliance owner | Ensure regulatory obligations and possible infringements never stay buried in prose notes | E5 and E7 exit checks refuse completion until a typed `B8:request` reaches Risk and compliance; E8 hashes cited sources for staleness |
+
+## 2. Context
 
 This view covers four things:
 
@@ -26,7 +36,7 @@ This view covers four things:
 
 It is metamodel prose only. Nothing here is encoded or built.
 
-## 2. Plan is a superset; roadmap is one class
+### Plan is a superset; roadmap is one class
 
 A plan is a stored statement of intended or expected future action over time. Under the superset rule of [B5](../B5-needs-amendments-and-the-membership-test/README.md), Plan is never written directly. Each class has its own writer, and Plan as a whole is a derived union owned by the venture (level 0).
 
@@ -69,7 +79,33 @@ The `roadmap-item` kind of [D12](../D12-roadmap-state/README.md) is the computed
 
 Agreed 2026-12-15 22:24Z to 2026-12-16 00:27Z (message cmsg_01TRojivaFzywKqAKrsycdv8TKZiN3KAz4kzCVswKrg6ne).
 
-## 3. The verb catalog
+## 3. Black box
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Unify plans (commitments and expectations), verb frames, element failure-mode declarations and requirement discovery into one platform-independent metamodel so every commitment is backed by live funds and every failure has a declared handler. |
+| Function | Classify plans by schedule and stance; map each verb+object frame to its output type, controls, instruments, mechanisms, person step and failure template (T1 to T9); narrow verbs and objects down levels 1 to 6; discover requirements from verb ancestors and check parent wiring; gate project starts on live derived funds availability. |
+| Authority | Only a person commits a plan version (`PersonCommits`), decides a budget allocation (roadmap owner proposes, Finance holder decides), confirms a none-found market outcome (`NoneMetOnlyApproved`), or resolves a defunded project wait (deadline climbs to CEO, never a model). |
+| Behavior | Committed plan version lifecycle: draft -> proposed -> committed -> superseded (plus withdrawn), with at most one version in force (`OneInForce`) and no dangling placed items (`NoDanglingItems`). Commitment guards are acyclic; proposal loops are bounded by policy rounds; computations are acyclic or bounded solvers. |
+| Structure | Plan classes (stored versions/assumptions, computed state/variance, compiled documents), verb-frame catalog rows on the Naive platform, element Effect declarations (Success, Failures, Requirements), and encumbrance allocations per budget line. |
+| Derivation | Funded state is derived on every read from live balance facts (cash fetched from bank + policy inflows - committed spend), never stored (`NoUncoveredStart`). Balance origin sets grade: bank-fetched is "original", person-stated is "funded (stated)", harness-claimed never counts. Plan as a whole is a derived union of its classes. |
+| Effects | Door-admitted signed acts commit plan versions, serialize allocations on a budget line, and raise typed `B8:request` nodes for missing inputs (`RecordMissing`), obligations (E5) and infringements (E7); a request to amend a committed plan when an item is retired is a proposed rule, not decided. Cited URLs are fetched and SHA-256 hashed on read (E8). |
+| Observation | Plan versions record input versions for staleness ([B15](../B15-programs/README.md)); variance against actuals triggers replanning; source hashes record `sha256`, `fetched` and `changed` status; losing competing items keep their recorded decision reason; lower-graded outcomes (none-found, stated balance, missing optional inputs, rescoped projects) carry explicit grades. |
+
+## 4. White box
+
+| Aspect | Realization and binding |
+|---|---|
+| Purpose | Realized as a metamodel over B1:element and B15:workflow-run; built failure-mode fixes live in [p1-1-1.ts](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts) and [sources.ts](../../../packages/naive/src/engine/program/sources.ts), while plan types, verb frames and funds checks remain open work. |
+| Function | Built E1/E5/E7/E8 handlers in [p1-1-1.ts](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts) and [sources.ts](../../../packages/naive/src/engine/program/sources.ts); verb catalog, frame/qualia checks, bound/narrowing checks and design-time requirement checks bind to the term engine (EE-095, [ontology.json](../../../packages/naive/src/terms/ontology.json)). |
+| Authority | Door enforcement of person-only plan commit and serialized line allocations binds to B12:permission ([B12](../B12-authority-and-threat-model/README.md)) and B14:role ([B14](../B14-operators/README.md)), verified in [Plan.tla](models/plan/Plan.tla) and [NoneFound.tla](models/failure-modes-1-1-1/NoneFound.tla). |
+| Behavior | Plan versioning (`OneInForce`, `PersonCommits`, `NoDanglingItems`) is modeled in [Plan.tla](models/plan/Plan.tla); funds derivation (`NoUncoveredStart`) in [Funds.tla](models/plan/Funds.tla); Strategy 1.1.1 failure modes in [NoneFound.tla](models/failure-modes-1-1-1/NoneFound.tla), [ObligationRequest.tla](models/failure-modes-1-1-1/ObligationRequest.tla) and [SourceHash.tla](models/failure-modes-1-1-1/SourceHash.tla). |
+| Structure | Request records use B8:request ([request.schema.json](../../../packages/naive/src/records/request.schema.json)); computed build-roadmap items use D12:roadmap-item ([D12](../D12-roadmap-state/README.md)); compiled plan documents use B9:document ([B9](../B9-documents-and-snapshots/README.md)); plan commitment records have no schema yet (none: unbuilt, see Open work). |
+| Derivation | Live funds availability derivation is verified in [Funds.tla](models/plan/Funds.tla) (binding: none: funds check is unbuilt); source-hash staleness detection is built in [sources.ts](../../../packages/naive/src/engine/program/sources.ts). |
+| Effects | Obligation and infringement requests emit B8:request records in [p1-1-1.ts](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts); bank balance fetches route through outside connectors ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md), A5:extension-install); compensation has no helper in vendored Effect workflow (binding: none: custom undo or upstream contribution needed). |
+| Observation | Source citation hashes (`sha256`, `fetched`, `changed`) are written by [sources.ts](../../../packages/naive/src/engine/program/sources.ts); plan-level variance and decision ranking telemetry bind to B6:decision ([B6](../B6-decisions/README.md)) and B15:workflow-run ([B15](../B15-programs/README.md)). |
+
+### The verb catalog
 
 Each element has a content verb and a generic verb (MIT Process Handbook: create, modify, preserve, destroy, combine, separate, decide, manage). Today [B4](../B4-output-types-and-derivation/README.md) maps a verb's class to an output type. Here, each verb class gets a catalog row:
 
@@ -96,7 +132,7 @@ Plan pairs with monitor. Variance against actuals (9.1.2.5) triggers replanning.
 
 Agreed 2026-12-16 00:43Z (message cmsg_01TRojivaFzywKqAKrsycdv8KnGdRZLsMuS7DdHYdw5rmf).
 
-## 4. Verbs narrow by level
+### Verbs narrow by level
 
 Each element's verb either specializes its parent's ("is a kind of", MIT Process Handbook specialization) or is one part of it ("is a part of", IDEF0 decomposition, as in hierarchical task networks). Each level may use only its allowed set:
 
@@ -114,70 +150,12 @@ Definitions follow genus and differentia: "a [parent verb] that [how it differs]
 
 Where APQC's wording breaks the rule, our authored definition fixes it, and APQC's text stays as a note.
 
-### 4.1 What calibration over APQC found
-
-A first pass over the 2,017 elements (analysis only, with hand-written word lists that missed 21% of head nouns) found:
-
-- 223 of 363 processes, 500 of 1,352 activities and 61 of 215 tasks start with a vague verb.
-- About 60% of children change their parent's generic verb (manage to create 204 times). That is decomposition into parts, so a check on verbs alone cannot tell a part from a mistake.
-- Of the 366 elements whose generic verb is proposed as "decide", about 41 commit to something; about 215 assess, and most of the rest are reviews behind a light verb.
-
-The draft with the counts is `naive-design/master-design-restructure/plans/VERB_FRAMES_DRAFT.md` in the project files.
-
-### 4.2 Frames: a verb is classified with its object
-
-A verb's meaning depends on its object (selectional restrictions; FrameNet and VerbNet frames).
-"Manage" in APQC is four verbs:
-
-| Object class | Example | Generic verb |
-|---|---|---|
-| process | Manage IT portfolio strategy | manage (coordinate) |
-| record (information artifact) | Manage bills of material | preserve (keep it current) |
-| characteristic | Manage enterprise risk | monitor and control |
-| party | Manage supplier relationships | manage the relationship |
-
-So the unit is the frame, not the word. A frame is:
-
-- the verb's lemma, after light verbs are normalized ("Conduct financial review" is review; 134 elements start with perform, conduct or carry out);
-- the object's record class, with its top category from the ontology (`packages/naive/src/terms/ontology.json`);
-- its aspect (Vendler): ongoing, or with an end;
-- whether its object is bounded.
-
-Each frame is a type defined once on the Naive platform, like a record type: one catalog row per verb and object class.
-The row lists the effect type, the states and the template failure modes (section 5.1) for that frame.
-The catalog therefore states how many object classes each verb may act on.
-An element whose frame is not in the catalog fails a check.
-A new frame or word is admitted through the term engine (EE-095), where a model may propose a class and code checks it.
-
-Record types declare two roles from the Generative Lexicon (Pustejovsky's qualia): what the record is for, and how it comes into being.
-"Manage <record>" then resolves in code to that record's lifecycle verbs.
-Participles in names ("approved budget", "signed contract") map to record states, never free text.
-
-### 4.3 Endings: target states, kept conditions and bounds
-
-Whether an element ends depends on its verb and its object:
-
-- **A verb with an end and a bounded object** gets a target state as its exit check.
-- **An ongoing element** ("Manage bills of material") gets a condition that must stay true ("bills of material are current and approved"). It is re-checked on every write and started by record-state triggers, not by a one-off exit.
-- **A verb with an end and an unbounded object** ("Identify competitors": a bare plural has no end point) must declare a bound: scope (market, segment, period), an as-of date, and a stopping rule (sources searched, or a person confirms there are no more). Without one it fails the check. This is the general form of 1.1.1's E1 (section 5.2). About 563 activities are in this group.
-
-### 4.4 Assess and decide are two verbs
-
-MIT's "decide" splits in our catalog:
-
-- **assess**: frame, score, rank, recommend ([B6](../B6-decisions/README.md)); code or a judge step may perform it;
-- **decide**: commit; only a person.
-
-### 4.5 Narrowing is checked on objects
-
-A child's output must be its parent's output type, a part of it, or an input to it.
-The level table above stays as a vocabulary rule; the narrowing check runs on frames and record types.
-It needs each function's record types ([B7](../B7-ownership-and-master-records/README.md)), so it runs as each function is re-derived.
+What calibration over APQC found, frames, endings, assess and decide, and narrowing on objects (sections 4.1 to 4.5) are in [verbs-and-failure-modes.md](verbs-and-failure-modes.md).
 
 Agreed 2026-12-16 02:02Z and 02:11Z (messages cmsg_01TRojivaFzywKqAKrsycdv81wdAT28P3cxQ2L39sZvzqN, cmsg_01TRojivaFzywKqAKrsycdv8PiXV9C7vZ9p6WYXeNyhchm).
 The frame catalog, the qualia roles, the bound check and the narrowing check are not built.
 
-## 5. Effects, states and failure modes
+### Effects, states and failure modes
 
 Every element declares all of its effects:
 
@@ -196,134 +174,27 @@ The B8 rule covers a missing input. The import fails with `RecordMissing`, a req
 
 Agreed 2026-12-16 00:59Z (message cmsg_01TRojivaFzywKqAKrsycdv84Us52B55TELubywtxPtSMm). Nothing in this section is built.
 
-### 5.1 Template failure modes every element inherits
+The template failure modes every element inherits (section 5.1) and the worked example for 1.1.1 (section 5.2) are in [verbs-and-failure-modes.md](verbs-and-failure-modes.md).
 
-An element writes only the rows these do not cover.
-"Handled at" is the first level that declares a handler.
+### Requirements, funding and cycles
 
-| # | Where | Mode | Detected by | Handled at | Handling |
-|---|---|---|---|---|---|
-| T1 | any generate step | draft fails its schema | validate step (code) | step | retry the generate step with the error, up to the retry cap (a variation point, A5) |
-| T2 | any generate step | model timeout or refusal | the deadline, an empty answer | step, then task | retry with backoff; past the deadline the task fails and the activity is unmet |
-| T3 | any judge step | answer outside the closed set | code | step | retry; then the activity is unmet |
-| T4 | any activity | exit check fails after its tries | the exit check (code) | activity, then process | send back to the tasks writing the failing outputs, with the reason; when the tries are used up, a person wait to retry or end (B15) |
-| T5 | any run | budget spent | the budget service (B11) | process | end waiting on a person, who raises the budget or ends the run |
-| T6 | any input | required input absent | entry guard | activity | waiting, by name; a request goes to the owner (B8) |
-| T7 | any write | the door refuses | the door | process | contract writes are checked before the run, so this is authority or the gate: held for a person |
-| T8 | any run | a second run on the same subject | the open-run claim | process | refused; the first run continues |
-| T9 | any output | an input changed after it was written | the version record (B15) | process | output marked stale; a re-run request |
+How an element learns what it needs (section 6), funded as a gate (section 6.1) and cycles (section 6.2) are in [requirements-and-funding.md](requirements-and-funding.md).
 
-### 5.2 Worked example: 1.1.1 Assess the external environment
+## 5. Relationships
 
-Read from the program on main, `packages/naive/src/functions/strategy/programs/p1-1-1.ts`.
-Its own modes, beyond T1 to T9:
-
-| # | Activity | Mode | Today | Agreed handling |
-|---|---|---|---|---|
-| E1 | 1.1.1.1 | a genuinely new market has no competitors | the exit check needs at least one record, so the run stays unmet until a person ends it | "none found" is a legitimate outcome: a finding record with the searches and sources, which a person confirms, graded lower |
-| E2 | 1.1.1.1 | an invented competitor | the judge marks it uncited, the activity is unmet, the draft task redrafts | as today; after the cap, a person decides |
-| E3 | 1.1.1.2 | rivalry computed, then a competitor added | rivalry stays as computed | stale by T9; the compute re-runs on the request |
-| E4 | 1.1.1.3 | no interviews exist (an optional input) | the run ends waiting on 1.1.1.3 | partial success: the other outputs stand, the grade is lower, the wait names the interviews |
-| E5 | 1.1.1.5 | the regulation finding names an obligation, but no request reaches Risk and compliance | task 1.1.1.5.N2 is a hole, so the obligation stays a note | 1.1.1.5 cannot be met while an obligation is named and no request for it exists |
-| E6 | 1.1.1.6, 1.1.1.7, 1.1.1.9 | no record type holds their output | the run can never be done | the run ends waiting on them by name; B7 must name the record types |
-| E7 | 1.1.1.10 | a possible infringement named in a note | stays a note | a request to Risk and compliance, as in E5; never a judgement by a worker |
-| E8 | any | a source a claim cites disappears or changes | not detected | sources are fetched and hashed when read; a re-read that differs marks the claim stale |
-
-E1, E5, E7 and E8 change the program; how each is built is below.
-Agreed 2026-12-16 01:52Z (message cmsg_01TRojivaFzywKqAKrsycdv8JYwnzbBNvXJQFdNTdHhkR7).
-
-How each fix is built (EE-345):
-
-- **E1.** Built ([PR 645](https://github.com/MGNMTY/Naive/pull/645)). The finding is a research synthesis with the id `competitors-none-found`, written by task 1.1.1.1.N4 with its searches. Task 1.1.1.1.N5 is a person task: the person approves or rejects it. The exit check passes on cited competitors, or on none found and approved, and the second branch grades the run lower. A person task in a program run is a durable wait, `confirm/<task>/<n>`.
-- **E5 and E7.** Task 1.1.1.5.N2 drafts one `request` record for each obligation. Task 1.1.1.5.N3 is a judge: does the regulation cell name an unmet obligation? The exit check refuses met while the judge says yes and no request from 1.1.1.5 exists. 1.1.1.10 does the same for possible infringement, with a request for `risk`; both record types belong to Risk and compliance. Built in [`p1-1-1.ts`](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts), with the request record type [`request.schema.json`](../../../packages/naive/src/records/request.schema.json) and its node kind from the shared request lifecycle. The owner's side of a request, which picks it up and answers it ([B8](../B8-inputs-import-fail-request/README.md)), is `not built`.
-- **E8.** A code task of kind `sources` fetches every cited URL and keeps `sha256` and `fetched` on the citation. A later read that differs or fails writes `changed`, and the activity's exit check refuses that claim. Built in [`sources.ts`](../../../packages/naive/src/engine/program/sources.ts) and [`p1-1-1.ts`](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts): 1.1.1.1 reads the pages its competitors cite, and 1.1.1.4, 1.1.1.5, 1.1.1.8 and 1.1.1.10 the pages their industry cells cite.
-
-TLC on [`models/failure-modes-1-1-1`](models/failure-modes-1-1-1/NoneFound.tla), one model per fix:
-
-| Model | Config | Turns off | Result |
+| Target view | Kind or rule | Direction | Why |
 |---|---|---|---|
-| NoneFound.tla | nonefound-design.cfg | nothing | holds, 7 distinct states; EventuallyMet holds |
-| NoneFound.tla | nonefound-today.cfg | the none-found branch | EventuallyMet breaks: a market with none loops unmet |
-| NoneFound.tla | nonefound-noperson.cfg | the person gate | NoneMetOnlyApproved breaks |
-| ObligationRequest.tla | request-design.cfg | nothing | holds, 34 distinct states |
-| ObligationRequest.tla | request-today.cfg | the request gate | NamedNeverSilent breaks |
-| SourceHash.tla | sourcehash-design.cfg | nothing | holds, 26 distinct states |
-| SourceHash.tla | sourcehash-today.cfg | the compare on re-read | MetRestsOnLastRead breaks |
+| [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md), [A5](../A5-sdks-and-variation-points/README.md) | outside boundary, A5:extension-install | uses | Bank balance connectors and missing-instrument connector gaps |
+| [B1](../B1-levels-0-to-6/README.md), [B2](../B2-the-element-contract-icom/README.md) | B1:element, ICOM contract | uses | Parent requirement wiring and element ICOM declarations |
+| [B4](../B4-output-types-and-derivation/README.md), [B5](../B5-needs-amendments-and-the-membership-test/README.md) | output types, B5:idea-slot | uses | Verb output classes and Plan superset rule |
+| [B6](../B6-decisions/README.md), [B7](../B7-ownership-and-master-records/README.md) | B6:decision, B7:route | uses | Competing-item ranking, person commits, and roadmap LCA ownership |
+| [B8](../B8-inputs-import-fail-request/README.md), [B9](../B9-documents-and-snapshots/README.md) | B8:request, B9:document | uses | Missing-input/obligation/infringement requests and compiled plan documents |
+| [B12](../B12-authority-and-threat-model/README.md), [B14](../B14-operators/README.md) | B12:permission, B14:role | uses | Door admission, serialized line allocations, CEO escalation and founder decision-load |
+| [B15](../B15-programs/README.md), [D12](../D12-roadmap-state/README.md) | B15:workflow-run, D12:roadmap-item | uses | Plan staleness, durable person waits, and computed build-roadmap items |
 
-## 6. Requirements: the verb says what, the parent says where from
+## 6. Runtime view
 
-A child element knows what it needs, not where the need comes from. Its parent wires it ([B1](../B1-levels-0-to-6/README.md) level contract).
-
-The verb tree is a second layer that carries requirements by kind. Each class row lists the needs its members inherit. For example, a roadmap takes the resource plans as controls: the budget for money and the workforce plan for people. An element knows its own verb ancestors, but never its siblings in a class.
-
-The verb tree discovers requirements. It never delivers them. A check runs at design time:
-
-1. It takes the needs an element's verb classes imply.
-2. It confirms the element's parents hand each one down.
-3. A need from another function that is missing from that function's level 1 contract becomes a proposed amendment, which a person accepts.
-
-This mirrors Effect itself: an effect names what it requires in its type, and the caller provides it with a Layer.
-
-Agreed 2026-12-16 01:04Z (message cmsg_01TRojivaFzywKqAKrsycdv8LNuyWYh5zddgSwD9VNxKez), with Torian's correction that the roadmap does need the budget.
-
-### 6.1 Funded is a gate, and a real check
-
-The rules for funding a roadmap item:
-
-- **Funded is a state of the item.** A roadmap item cannot move from planned to committed, nor its project from open to building, until it is funded.
-- **Funding comes from an allocation act.** The roadmap owner proposes and Finance's holder decides. The allocations on a line never exceed the line.
-- **Competing items are ranked, then chosen.** The decision engine ranks them ([B6](../B6-decisions/README.md)), using the priority of the strategic initiative as a control, and a person chooses. There is no first come, first served and no automatic split. An item that loses stays planned, with its reason recorded.
-- **The money is checked** (funds availability control, encumbrance accounting). At allocation and at every spend commitment, everything encumbered must stay within what is available. Available means cash Naive fetched from the bank, plus inflows the policy admits, minus committed spend.
-- **Funded is derived from balance facts on every read,** never stored.
-- **The balance's origin sets the grade.** A balance Naive fetched itself is "original". A balance a person states gives the lower grade "funded (stated)". A balance a harness claims never counts.
-- **Estimates use the committed figure plus a contingency** the policy sets.
-- **Defunding is proposed, never silent.** A cut lists every funded item it would defund. Each defunded project is held, as a person wait with a deadline, until a person chooses refund, rescope or stop. Stopping uses the retire act. The deadline escalates to the CEO operator, never to a model. Committed spend is honoured. A rescoped project is graded lower.
-- **The door serializes allocations on a line.**
-
-Agreed 2026-12-16 01:27Z to 01:33Z (messages cmsg_01TRojivaFzywKqAKrsycdv89caxL7Uu25cBnDZz7Esf7K, cmsg_01TRojivaFzywKqAKrsycdv8943BndFCD8MonamczdTTuT, cmsg_01TRojivaFzywKqAKrsycdv8RiETFF1mY178kHoicDqYdE).
-
-### 6.2 Cycles
-
-There are three kinds of dependency edge:
-
-- **A commitment guard** must be acyclic. A static check refuses a cycle.
-- **A proposal loop** may cycle, but it is bounded: each round makes a new version, a policy limits the rounds, and a person ends it by committing. The budget and the roadmap form such a loop: the roadmap is proposed with costs, the budget is sized and committed, then the items are committed within the funds.
-- **A computation** must be acyclic, or it is solved explicitly by one code solver with a tolerance and a maximum number of rounds. It fails with a tagged error if it does not converge.
-
-These rules are settled by existing rules:
-
-- Outside constraints are constraint records, used as controls.
-- Founder attention is a planned resource, measured by the decision-load detector of [B14](../B14-operators/README.md).
-- Elements pin to a version of the verb catalog.
-
-Agreed 2026-12-16 01:35Z (message cmsg_01TRojivaFzywKqAKrsycdv87DJtn6qk3CfgM8TSjp5kRq).
-
-## 7. What TLC checked
-
-[`Plan.tla`](models/plan/Plan.tla) models the versions of one committed plan: draft, proposed, committed, superseded and withdrawn. It checks three invariants:
-
-- OneInForce: at most one version is in force.
-- PersonCommits: only a person commits.
-- NoDanglingItems: a committed version places only items that exist.
-
-| Config | Turns off | Result |
-|---|---|---|
-| plan-design.cfg | nothing | holds, 510 distinct states |
-| plan-twoinforce.cfg | supersede on commit | OneInForce breaks |
-| plan-agentcommits.cfg | person-only commit | PersonCommits breaks |
-| plan-dangling.cfg | the item check at commit | NoDanglingItems breaks |
-
-[`Funds.tla`](models/plan/Funds.tla) models two items on one budget line, with cash that can drop and a balance that can go stale or be stated by a person. It checks NoUncoveredStart: no project starts building unless a fresh balance Naive fetched covered every encumbrance at that moment.
-
-| Config | Turns off | Result |
-|---|---|---|
-| funds-design.cfg | nothing | holds, 216 distinct states |
-| funds-stored.cfg | derivation: funded is stored at allocation | breaks: allocate, the balance goes stale, the project starts on the stored flag |
-| funds-stale.cfg | the origin and freshness check | breaks |
-
-The model does not cover an item retired under a plan that is already committed. The proposed rule for that case: the retirement files a request to amend the plan, and the retire act waits for a person. The model for that rule is not built.
-
-## 8. Runtime view: the founder commits a reprioritized product roadmap
+### Scenario 1. Main path: the founder commits a reprioritized product roadmap
 
 ```mermaid
 sequenceDiagram
@@ -358,21 +229,126 @@ sequenceDiagram
 - **End state.** v4 is in force and every funded item is backed by a fresh original balance.
 - **Built or not built.** The door, signed acts and Nango connections are built. Plan types, versions, the funds check and the working copy are not built.
 
-## 9. Gap table
+### Scenario 2. Plan and funds bug paths refused
+
+- **Two plans in force (`plan-twoinforce.cfg`):** Without atomic supersede on commit, committing v4 leaves v3 committed too (`OneInForce` breaks). With atomic supersede in the commit act, v3 moves to superseded as v4 commits.
+- **Agent commits a plan (`plan-agentcommits.cfg`):** Without the person-only gate, an agent moves v4 from proposed to committed (`PersonCommits` breaks). The door refuses non-person commit acts.
+- **Dangling placed item (`plan-dangling.cfg`):** Without the existence check at commit, a roadmap commits placing a deleted item (`NoDanglingItems` breaks). The door checks every placed item exists before admitting commit.
+- **Stored funded flag (`funds-stored.cfg`):** Storing `funded=true` at allocation lets a project start building after bank cash drops (`NoUncoveredStart` breaks). Deriving funded on every read blocks the start.
+- **Stale or stated balance (`funds-stale.cfg`):** Accepting a stale or person-stated balance as original lets an uncovered project start (`NoUncoveredStart` breaks). Requiring a fresh bank-fetched balance refuses uncovered starts and grades stated balances lower.
+
+### Scenario 3. Strategy 1.1.1 failure-mode bug paths refused (EE-345)
+
+- **Empty market loops forever (`nonefound-today.cfg`) or skips person approval (`nonefound-noperson.cfg`):** Without the none-found branch, a genuinely new market with zero competitors stays unmet forever (`EventuallyMet` breaks). Without the person gate, a worker marks none-found met unilaterally (`NoneMetOnlyApproved` breaks). With E1, task 1.1.1.1.N4 writes `competitors-none-found` and person task 1.1.1.1.N5 must approve it.
+- **Silent regulatory obligation (`request-today.cfg`):** Without the request gate, 1.1.1.5 finishes met while a named obligation sits in a note with no request to Risk and compliance (`NamedNeverSilent` breaks). With E5/E7, the exit check refuses met until a `B8:request` exists.
+- **Changed or vanished cited source (`sourcehash-today.cfg`):** Without comparing SHA-256 hashes on re-read, a claim stays met after its source changes or disappears (`MetRestsOnLastRead` breaks). With E8 ([sources.ts](../../../packages/naive/src/engine/program/sources.ts)), a differing re-read marks `changed` and the exit check refuses the claim.
+
+## 7. Models
+
+### What TLC checked
+
+[`Plan.tla`](models/plan/Plan.tla) models the versions of one committed plan: draft, proposed, committed, superseded and withdrawn. It checks three invariants:
+
+- OneInForce: at most one version is in force.
+- PersonCommits: only a person commits.
+- NoDanglingItems: a committed version places only items that exist.
+
+| Config | Turns off | Result |
+|---|---|---|
+| plan-design.cfg | nothing | holds, 510 distinct states |
+| plan-twoinforce.cfg | supersede on commit | OneInForce breaks |
+| plan-agentcommits.cfg | person-only commit | PersonCommits breaks |
+| plan-dangling.cfg | the item check at commit | NoDanglingItems breaks |
+
+[`Funds.tla`](models/plan/Funds.tla) models two items on one budget line, with cash that can drop and a balance that can go stale or be stated by a person. It checks NoUncoveredStart: no project starts building unless a fresh balance Naive fetched covered every encumbrance at that moment.
+
+| Config | Turns off | Result |
+|---|---|---|
+| funds-design.cfg | nothing | holds, 216 distinct states |
+| funds-stored.cfg | derivation: funded is stored at allocation | breaks: allocate, the balance goes stale, the project starts on the stored flag |
+| funds-stale.cfg | the origin and freshness check | breaks |
+
+The model does not cover an item retired under a plan that is already committed. The proposed rule for that case: the retirement files a request to amend the plan, and the retire act waits for a person. The model for that rule is not built.
+
+### The 1.1.1 failure-mode models
+
+TLC on [`models/failure-modes-1-1-1`](models/failure-modes-1-1-1/NoneFound.tla), one model per fix:
+
+| Model | Config | Turns off | Result |
+|---|---|---|---|
+| NoneFound.tla | nonefound-design.cfg | nothing | holds, 7 distinct states; EventuallyMet holds |
+| NoneFound.tla | nonefound-today.cfg | the none-found branch | EventuallyMet breaks: a market with none loops unmet |
+| NoneFound.tla | nonefound-noperson.cfg | the person gate | NoneMetOnlyApproved breaks |
+| ObligationRequest.tla | request-design.cfg | nothing | holds, 34 distinct states |
+| ObligationRequest.tla | request-today.cfg | the request gate | NamedNeverSilent breaks |
+| SourceHash.tla | sourcehash-design.cfg | nothing | holds, 26 distinct states |
+| SourceHash.tla | sourcehash-today.cfg | the compare on re-read | MetRestsOnLastRead breaks |
+
+## 8. Quality
+
+Grounded in [ISO/IEC 25010](ref:iso-iec-25010):
+
+- **Functional suitability (completeness and correctness):** Every element verb+object frame declares its output class, instruments, ending bound and failure handlers; zero unhandled failures may reach level 1; obligations and infringements cannot remain silent prose notes.
+- **Reliability (fault tolerance and freshness):** Live funds derivation prevents uncovered project starts; source SHA-256 hashing catches vanished or mutated evidence; proposal cycles and solvers are bounded.
+- **Security (integrity and authority):** Only a person commits a plan, allocates funds, approves a none-found market, or decides a defunded project's fate; allocations serialize at the door.
+
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| B16-C1 | At most one committed version of a plan may be in force at a time. | model invariant | [plan-design.cfg](models/plan/plan-design.cfg) (`OneInForce`) |
+| B16-C2 | Only a person may commit a plan version. | model invariant | [plan-design.cfg](models/plan/plan-design.cfg) (`PersonCommits`) |
+| B16-C3 | A committed plan version may place only items that exist at commit time. | model invariant | [plan-design.cfg](models/plan/plan-design.cfg) (`NoDanglingItems`) |
+| B16-C4 | A project must not start building unless funded is derived live on read from an original, fresh balance covering its encumbrance. | model invariant | [funds-design.cfg](models/plan/funds-design.cfg) (`NoUncoveredStart`) |
+| B16-C5 | A genuinely empty market (none-found) must reach met only when a person approves the none-found outcome. | model invariant | [nonefound-design.cfg](models/failure-modes-1-1-1/nonefound-design.cfg) (`EventuallyMet`, `NoneMetOnlyApproved`) |
+| B16-C6 | A named regulatory obligation or infringement must never stay silent in prose; exit refuses met until a `B8:request` exists. | model invariant | [request-design.cfg](models/failure-modes-1-1-1/request-design.cfg) (`NamedNeverSilent`) |
+| B16-C7 | A met claim resting on a cited URL must rest on the latest SHA-256 hash read; a changed or vanished source refuses met. | model invariant | [sourcehash-design.cfg](models/failure-modes-1-1-1/sourcehash-design.cfg) (`MetRestsOnLastRead`) |
+| B16-C8 | Commitment guards must be acyclic; proposal loops must stay within policy round limits; computations must be acyclic or solved by a bounded solver. | code predicate | `none: not built` |
+| B16-C9 | Every failure reaching level 1 unhandled must be refused statically; vague verbs are forbidden below level 3. | code predicate | `none: not built` |
+| B16-C10 | Allocations on a budget line are serialized by the door and must never exceed the line. | code predicate | `none: not built` |
+
+## 9. Standards
+
+- [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) and [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288): metamodel architecture description and concept/design stage.
+- [APQC PCF](ref:apqc-pcf): budget (9.1.2.2), forecast (9.1.2.4), variance (9.1.2.5) and roadmap writer numbering.
+- [IDEF0](ref:idef0): element ICOM contract and decomposition into parts.
+- [TLA+](ref:tla-plus): formal verification of Plan, Funds, NoneFound, ObligationRequest and SourceHash invariants.
+- [ISO/IEC 25010](ref:iso-iec-25010): functional suitability, reliability and security quality attributes.
+- External references without local term records yet: MIT Process Handbook (verb specialization), Phaal technology roadmapping, FrameNet/VerbNet (verb frames), Pustejovsky Generative Lexicon (qualia), Vendler aspect, FMEA, and encumbrance accounting.
+
+## 10. Decisions
+
+- **Adopted:** EE-095 (term engine admission for new frames/words), EE-345 (Strategy 1.1.1 failure-mode fixes E1, E5, E7, E8 built in PR 645 and main).
+- **Agreed in fold thread (2026-12-15 to 2026-12-16):** Plan superset and roadmap ownership; verb catalog and frame/qualia rules; failure-mode inheritance; requirement discovery from verb tree (with Torian's correction that roadmaps require budgets); live derived funds gate and bounded cycles.
+
+## 11. Gap table
 
 The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Plans and verb-catalog rows are versioned; elements pin to a catalog version ([section 6.2](#62-cycles)). |
-| 2 | answered | A plan version records the input versions it used, and funded is derived on every read ([section 3](#3-the-verb-catalog), [section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
-| 3 | answered | Planning runs on a schedule, on a variance threshold, or when a plan above it changes; a commit is always a person's act ([section 3](#3-the-verb-catalog)). |
-| 4 | answered | A missing input fails with `RecordMissing` and the element waits ([section 5](#5-effects-states-and-failure-modes)). |
-| 5 | answered | A held project after defunding is a person wait with a deadline that escalates to the CEO operator ([section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
+| 1 | answered | Plans and verb-catalog rows are versioned; elements pin to a catalog version ([section 6.2](requirements-and-funding.md#62-cycles)). |
+| 2 | answered | A plan version records the input versions it used, and funded is derived on every read ([The verb catalog](#the-verb-catalog), [section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
+| 3 | answered | Planning runs on a schedule, on a variance threshold, or when a plan above it changes; a commit is always a person's act ([The verb catalog](#the-verb-catalog)). |
+| 4 | answered | A missing input fails with `RecordMissing` and the element waits ([Effects, states and failure modes](#effects-states-and-failure-modes)). |
+| 5 | answered | A held project after defunding is a person wait with a deadline that escalates to the CEO operator ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
 | 6 | answered | Allocations and commits are acts the door admits once ([B12](../B12-authority-and-threat-model/README.md)). |
-| 7 | answered | Funded needs an original, fresh balance; a stated balance is graded lower ([section 7](#7-what-tlc-checked), funds-stale.cfg). |
-| 8 | answered | Proposal loops have a round limit; solvers have a tolerance and a maximum number of rounds ([section 6.2](#62-cycles)). |
+| 7 | answered | Funded needs an original, fresh balance; a stated balance is graded lower ([What TLC checked](#what-tlc-checked), funds-stale.cfg). |
+| 8 | answered | Proposal loops have a round limit; solvers have a tolerance and a maximum number of rounds ([section 6.2](requirements-and-funding.md#62-cycles)). |
 | 9 | open | A connector send that follows a commit (for example to a product tool) is held until the commit is signed; the outbound sync rule for plans is not built. |
-| 10 | answered | The door serializes allocations on a line, and OneInForce holds ([section 7](#7-what-tlc-checked)). |
-| 11 | open | Defunding is covered ([section 6.1](#61-funded-is-a-gate-and-a-real-check)); an item retired under a committed plan files an amendment request, and its model is not built. |
-| 12 | answered | Only a person commits a plan or decides an allocation; the roadmap owner proposes and Finance's holder decides ([section 6.1](#61-funded-is-a-gate-and-a-real-check)). |
+| 10 | answered | The door serializes allocations on a line, and OneInForce holds ([What TLC checked](#what-tlc-checked)). |
+| 11 | open | Defunding is covered ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)); an item retired under a committed plan files an amendment request, and its model is not built. |
+| 12 | answered | Only a person commits a plan or decides an allocation; the roadmap owner proposes and Finance's holder decides ([section 6.1](requirements-and-funding.md#61-funded-is-a-gate-and-a-real-check)). |
+
+## 12. Open work
+
+- **Plan node kinds and working copy:** Define `plan-version` and `allocation` node kinds, door serialization on budget lines, live funds availability check, and web-app working copy (owner F-master).
+- **Verb catalog, frames, qualia and static checks:** Build the Naive platform verb-frame catalog, qualia roles, unbounded-object bound check, object-narrowing check, instrument-gap check, and level-1 unhandled-failure check (owner F-master).
+- **Outbound plan sync and committed-item retirement:** Specify and model outbound connector sync after plan commit (gap 9) and item retirement under a committed plan (gap 11, owner F-master).
+- **Model folder hygiene:** Split `models/plan/` and `models/failure-modes-1-1-1/` to one `.tla` module per folder so `tla.ts` runs all 14 configs directly, and remove committed `_TTrace_*` artifacts.
+
+## Folded out of this view
+
+- Sections 4.1 to 4.5 (what calibration over APQC found, frames, endings, assess and decide, narrowing on objects) and sections 5.1 and 5.2 (the template failure modes T1 to T9 and the 1.1.1 worked example E1 to E8) are in [verbs-and-failure-modes.md](verbs-and-failure-modes.md), word for word, to keep this view README under the 32 KB budget.
+- Section 6 (requirements: the verb says what, the parent says where from) with 6.1 (funded is a gate, and a real check) and 6.2 (cycles) is in [requirements-and-funding.md](requirements-and-funding.md), word for word, for the same reason.
