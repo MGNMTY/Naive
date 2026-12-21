@@ -4,7 +4,9 @@
   "phase": 1,
   "title": "Every record type declares of record or mirrored",
   "after": [],
-  "builds": [],
+  "builds": [
+    "record-of-record-field"
+  ],
   "scope": "The ownership view (EE-390) says every record type is of record (the box is the authority) or mirrored (an outside system is, and only a connector's observation changes it). The field and the reconciliation item are not built. Add the field to the record type modules and the data model, refuse a person's act on a mirrored record at the door, and raise a reconciliation item when the box and the source disagree.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
 }

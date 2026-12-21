@@ -10,5 +10,6 @@ export const Role = recordType<Record>()({
   route: null,
   paths: ["company/agents/*/role.json"],
   schema: "role.schema.json",
+  sourceRole: "of-record",
 });
 export type Role = Record;
