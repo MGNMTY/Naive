@@ -32,6 +32,16 @@ const QUEUE = "gh-readonly-queue/";
 
 /** One verdict per branch, in name order. Pure. */
 export function sweep(branches: readonly BranchFacts[], defaultBranch: string, now: number): Verdict[] {
-  void branches; void defaultBranch; void now;
-  return [];
+  return [...branches].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).map((b): Verdict => {
+    const keep: Verdict = { branch: b.name, action: "keep" };
+    if (b.name === defaultBranch || b.protected || b.name.startsWith(QUEUE)) return keep;
+    if (b.pulls.some((p) => p.state === "open")) return keep;
+    if (b.pulls.length === 0) {
+      return now - b.committedAt > STALE_MS ? { branch: b.name, action: "report", why: `no pull request and no commit for ${STALE_MS / 86_400_000} days` } : keep;
+    }
+    const last = [...b.pulls].sort((x, y) => (y.closedAt ?? 0) - (x.closedAt ?? 0))[0]!;
+    if (last.head !== b.tip) return { branch: b.name, action: "report", why: `commits after pull request ${last.number} closed` };
+    if (last.merged) return { branch: b.name, action: "delete", why: `pull request ${last.number} merged` };
+    return now - (last.closedAt ?? now) > CLOSED_GRACE_MS ? { branch: b.name, action: "delete", why: `pull request ${last.number} closed` } : keep;
+  });
 }
