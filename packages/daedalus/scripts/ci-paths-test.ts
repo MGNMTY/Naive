@@ -55,8 +55,6 @@ t("a file nested under the view shards is not docs", !isDocsPath("packages/naive
 t("a code check's shrink-only list is not docs", !isDocsPath("packages/daedalus/scripts/dependency-rules.json"));
 t("another lock file is not docs", !isDocsPath("packages/doc-claims.lock.json"));
 for (const file of [
-  "packages/daedalus/src/checks/view-sections/B1.json",
-  "packages/daedalus/src/checks/view-sections-daedalus.json",
   "packages/daedalus/src/citations/docs~2fmaster~2fA0-architecture-drivers~2fREADME.md.json",
   "packages/daedalus/src/checks/context-budgets/AGENTS.md.json",
   "packages/daedalus/src/checks/design-docs/B1.json",
@@ -65,7 +63,7 @@ for (const file of [
 const specFiles = [
   "docs/master/daedalus/build-method-program/README.md",
   "doc-claims.lock.json",
-  "packages/daedalus/src/checks/view-sections-daedalus.json",
+  "packages/daedalus/src/checks/view-links/B1.json",
   "packages/naive/src/terms/standards/iso-iec-ieee-42010.json",
 ];
 for (const file of specFiles.slice(1)) t(file + " is plan data, so the suite runs on it", isPlanData(file));
