@@ -30,7 +30,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
 - `level-limits-in-code`: Each level's limits are checks on the element (done)
 - `record-of-record-or-mirrored`: Every record type declares of record or mirrored (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
-- `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
+- `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (done)
 
 ### 2. Finish and build the model, function by function: waiting
 

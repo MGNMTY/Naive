@@ -96,6 +96,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["staffing", "D4-durability-cluster-and-workers"],
   ["staleness", "B15-programs"],
   ["start", "C1-the-venture-and-the-13-functions"],
+  ["storage-need", "B7-ownership-and-master-records"],
   ["support-case", "C2-6-customer-service-apqc-6-0"],
   ["system-of-record", "A3-the-outside-boundary-roles-system-of-record-capabi"],
   ["target-gap", "B11-outcomes-and-cost-metering"],

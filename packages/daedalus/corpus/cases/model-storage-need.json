@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-storage-need-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "storage-need",
+      "cfg": "sn-design.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/storage-need",
+      "sn-design.cfg"
+    ],
+    "about": "storage-need/sn-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-storage-need-nowrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "storage-need",
+      "cfg": "sn-nowrite.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/storage-need",
+      "sn-nowrite.cfg"
+    ],
+    "about": "storage-need/sn-nowrite.cfg breaks HeldMeansFits, as its README says.",
+    "expect": "fail",
+    "says": "breaks HeldMeansFits"
+  },
+  {
+    "id": "model-storage-need-nopin",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "storage-need",
+      "cfg": "sn-nopin.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/storage-need",
+      "sn-nopin.cfg"
+    ],
+    "about": "storage-need/sn-nopin.cfg breaks HeldMeansFits, as its README says.",
+    "expect": "fail",
+    "says": "breaks HeldMeansFits"
+  },
+  {
+    "id": "model-storage-need-mutable",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "storage-need",
+      "cfg": "sn-mutable.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/storage-need",
+      "sn-mutable.cfg"
+    ],
+    "about": "storage-need/sn-mutable.cfg breaks HeldMeansFits, as its README says.",
+    "expect": "fail",
+    "says": "breaks HeldMeansFits"
+  }
+]
