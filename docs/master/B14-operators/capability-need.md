@@ -189,11 +189,11 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 | 1 | answered | A role's tools change only in a pull request, and the answer is computed on read, so a new version is answered at the next read: [the answer](#4-the-answer) |
 | 2 | answered | A connection that fails or is revoked, or tooling that narrows, while a run is in flight: the call reads the connection's state and the narrowing reaches the policy, [the model](#6-model), `tl-snapshot.cfg` and `tl-narrow.cfg` |
 | 3 | answered | A read starts it, and it writes nothing, so it cannot start itself: [the eight aspects, Effects](#5-the-eight-aspects) |
-| 4 | open | An element whose mechanism is a hole (1,963 of 2,017) has no role to read: whether it is locked or not judged is a person's question, and the answer for it is not built |
+| 4 | answered | An element whose mechanism is a hole (1,963 of 2,017) has no role to read, so the function gives no answer for it; whether it shows as locked or as not judged is put to a person: [for a person, question 5](#11-for-a-person) |
 | 5 | answered | A lock waits on a person's connect or widen, raised as B15's request to connect, and a parked run asks: [the answer, rules 4 and 5](#4-the-answer), `tl-silent.cfg` |
 | 6 | answered | The function is pure, so asking twice gives one answer: [conditions, TN-8](#8-conditions) |
-| 7 | answered | A wrong declared need shows as a lock with its reason, and is fixed in the role module |
-| 8 | answered | One pass over the role's entries, at most the 6 clusters |
+| 7 | answered | A wrong declared need shows as a lock with its reason, and is fixed in the role module: [the answer](#4-the-answer) |
+| 8 | answered | One pass over the role's entries, at most the 6 clusters: [the eight aspects, Effects](#5-the-eight-aspects) |
 | 9 | not applicable | Nothing leaves the box: the answer is read inside it, and a call out is the worker's, held by EE-310 |
 | 10 | answered | Two runs of one element read the same computed answer, and each call is checked at the call: [the answer, rule 5](#4-the-answer) |
 | 11 | answered | A revoked connection is absorbing, so the entry is unmet and a running worker parks and asks; a new connection is declared (EE-310): [the model](#6-model) |
