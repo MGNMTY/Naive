@@ -11,8 +11,6 @@ import { owed } from "../../../records/record-type.ts";
 export const e7_6_2: Element = {
   id: "7.6.2", level: 3, parent: E7_6,
   pcf_id: 10513,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.52), content: proposed("separate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -31,8 +29,6 @@ export const e7_6_2: Element = {
 export const e7_6_2_1: Element = {
   id: "7.6.2.1", level: 4, parent: E7_6_2,
   pcf_id: 10514,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.64), content: proposed("retire", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -51,8 +47,6 @@ export const e7_6_2_1: Element = {
 export const e7_6_2_2: Element = {
   id: "7.6.2.2", level: 4, parent: E7_6_2,
   pcf_id: 10515,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -71,8 +65,6 @@ export const e7_6_2_2: Element = {
 export const e7_6_2_3: Element = {
   id: "7.6.2.3", level: 4, parent: E7_6_2,
   pcf_id: 21710,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -91,8 +83,6 @@ export const e7_6_2_3: Element = {
 export const e7_6_2_4: Element = {
   id: "7.6.2.4", level: 4, parent: E7_6_2,
   pcf_id: 10516,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.8, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

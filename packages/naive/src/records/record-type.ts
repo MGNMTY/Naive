@@ -29,7 +29,7 @@ export const recordType = <T>() => <const Id extends string>(spec: Omit<RecordTy
  */
 export interface Owed<Id extends string> {
   readonly id: Id;
-  readonly owed: "record-type" | "document-kind" | "computation" | "role" | "control" | "trigger";
+  readonly owed: "record-type" | "document-kind" | "computation" | "role" | "control" | "trigger" | "decision" | "request";
   readonly why: string;
   /** The words of a source text the name stands for, when the name was read from one. */
   readonly words?: string;

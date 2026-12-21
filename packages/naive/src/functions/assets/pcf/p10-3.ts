@@ -10,8 +10,6 @@ import { owed } from "../../../records/record-type.ts";
 export const e10_3: Element = {
   id: "10.3", level: 2, parent: E10,
   pcf_id: 19238,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),

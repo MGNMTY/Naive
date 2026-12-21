@@ -58,7 +58,7 @@ export const valueCode = (slot: string, value: unknown): string =>
     : slot === "mechanism" && typeof value === "object" && value !== null
     ? `{"role":${owedCode((value as { role: string }).role, "role")},"place":${JSON.stringify((value as { place: string }).place)}}`
     : slot === "trigger" && typeof value === "object" && value !== null
-    ? `{"kind":${JSON.stringify((value as { kind: string }).kind)},"ref":${owedCode((value as { ref: string }).ref, "trigger")}}`
+    ? `[{"kind":${JSON.stringify((value as { kind: string }).kind)},"ref":${owedCode((value as { ref: string }).ref, "trigger")}}]`
     : JSON.stringify(value);
 
 /** A slot as code: a proposal naming its source, its probability and the grades its evidence earns, or a hole. */
@@ -84,8 +84,6 @@ export const elementCode = (e: Pcf["elements"][number], definition: string, prop
   `export const ${nameOf(e.id)}: Element = {`,
   `  id: ${JSON.stringify(e.id)}, level: ${e.level}, parent: ${handleOf(parentOf(e.id, e.level))},`,
   `  pcf_id: ${e.pcf},`,
-  `  name: hole("not written yet"),`,
-  `  definition: hole("not written yet"),`,
   `  verb: { generic: ${slotCode("verb.generic", props["verb.generic"], apqc)}, content: ${slotCode("verb.content", props["verb.content"], apqc)} },`,
   `  object: hole("not derived yet"),`,
   ...SLOT_ORDER.map((s) => `  ${s}: ${slotCode(s, props[s], apqc)},`),

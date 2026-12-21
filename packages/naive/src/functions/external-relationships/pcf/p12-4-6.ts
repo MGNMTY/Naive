@@ -10,8 +10,6 @@ import { owed } from "../../../records/record-type.ts";
 export const e12_4_6: Element = {
   id: "12.4.6", level: 3, parent: E12_4,
   pcf_id: 11049,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("protect", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -30,8 +28,6 @@ export const e12_4_6: Element = {
 export const e12_4_6_1: Element = {
   id: "12.4.6.1", level: 4, parent: E12_4_6,
   pcf_id: 11062,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.77, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -50,8 +46,6 @@ export const e12_4_6_1: Element = {
 export const e12_4_6_2: Element = {
   id: "12.4.6.2", level: 4, parent: E12_4_6,
   pcf_id: 11063,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.52), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -70,8 +64,6 @@ export const e12_4_6_2: Element = {
 export const e12_4_6_3: Element = {
   id: "12.4.6.3", level: 4, parent: E12_4_6,
   pcf_id: 11064,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.79, ["stable"]), content: proposed("administer", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
@@ -90,8 +82,6 @@ export const e12_4_6_3: Element = {
 export const e12_4_6_4: Element = {
   id: "12.4.6.4", level: 4, parent: E12_4_6,
   pcf_id: 11065,
-  name: hole("not written yet"),
-  definition: hole("not written yet"),
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("administer", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   outputs: hole("not derived yet"),
