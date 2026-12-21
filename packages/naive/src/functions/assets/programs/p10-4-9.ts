@@ -3,11 +3,13 @@
 
 import { e10_4_9 } from "../pcf/p10-4-9.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E10_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e10_4_9, {
   title: "Provide government reporting",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["assets/10.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E10_1_1] },
+  writes: [DecisionRecord],
 });

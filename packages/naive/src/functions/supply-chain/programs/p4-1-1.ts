@@ -3,6 +3,9 @@
 
 import { e4_1_1 } from "../pcf/p4-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { PurchaseOrder } from "../../../records/types/purchase-order.record.ts";
+import { Supplier } from "../../../records/types/supplier.record.ts";
 
 export const program = process(e4_1_1, {
   title: "Develop production and materials strategies",
@@ -65,5 +68,5 @@ export const program = process(e4_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: ["decisions/*", "supply-chain/purchase-orders/[id]", "supply-chain/suppliers/[id]"],
+  writes: [DecisionRecord, PurchaseOrder, Supplier],
 });

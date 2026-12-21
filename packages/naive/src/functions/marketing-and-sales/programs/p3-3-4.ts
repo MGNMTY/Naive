@@ -3,6 +3,10 @@
 
 import { e3_3_4 } from "../pcf/p3-3-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { MarketingMessage } from "../../../records/types/marketing-message.record.ts";
+import { Opportunity } from "../../../records/types/opportunity.record.ts";
 
 export const program = process(e3_3_4, {
   title: "Develop and manage promotional activities",
@@ -57,6 +61,6 @@ export const program = process(e3_3_4, {
     }),
   },
   triggers: [{ kind: "schedule", every: "daily", during: "campaign" }, { kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["decisions/*", "marketing/message/[id]", "sales/opportunities/[id]"],
+  requires: { meetings: [E3_1_1] },
+  writes: [DecisionRecord, MarketingMessage, Opportunity],
 });

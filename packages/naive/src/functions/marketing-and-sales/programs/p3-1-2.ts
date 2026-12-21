@@ -3,6 +3,8 @@
 
 import { e3_1_2 } from "../pcf/p3-1-2.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E3_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e3_1_2, {
   title: "Evaluate and prioritize market opportunities",
@@ -38,6 +40,6 @@ export const program = process(e3_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E3_1_1] },
+  writes: [DecisionRecord],
 });

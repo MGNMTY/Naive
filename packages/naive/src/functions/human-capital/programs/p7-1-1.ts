@@ -5,6 +5,9 @@ import { e7_1_1 } from "../pcf/p7-1-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/human-capital.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Founder } from "../../../records/types/founder.record.ts";
+import { People } from "../../../records/types/people.record.ts";
 
 export const program = process(e7_1_1, {
   title: "Develop human resources strategy",
@@ -74,5 +77,5 @@ export const program = process(e7_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: ["decisions/*", "people", "people/founders/[id]"],
+  writes: [DecisionRecord, People, Founder],
 });

@@ -3,6 +3,9 @@
 
 import { e13_6_7 } from "../pcf/p13-6-7.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E13_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e13_6_7, {
   title: "Control delivered content",
@@ -27,6 +30,6 @@ export const program = process(e13_6_7, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["capabilities/13.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E13_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

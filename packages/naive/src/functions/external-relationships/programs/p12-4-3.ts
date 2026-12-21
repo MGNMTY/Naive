@@ -5,12 +5,15 @@ import { e12_4_3 } from "../pcf/p12-4-3.ts";
 import { CODE_STEPS } from "../../../engine/element-code/external-relationships.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E12_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e12_4_3, {
   title: "Develop and perform preventive law programs",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "external-relationships/12-4-3-develop-and-perform-preventive-law-programs", "check-the-public-claims", "test")],
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["external-relationships/12.1.1"] },
-  writes: ["decisions/*", "operations/handoff/[id]"],
+  requires: { meetings: [E12_1_1] },
+  writes: [DecisionRecord, Handoff],
 });

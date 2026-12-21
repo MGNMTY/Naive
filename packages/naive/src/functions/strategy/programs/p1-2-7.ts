@@ -5,6 +5,8 @@ import { e1_2_7 } from "../pcf/p1-2-7.ts";
 import { CODE_STEPS } from "../../../engine/element-code/strategy.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E1_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e1_2_7, {
   title: "Formulate business unit strategies",
@@ -30,6 +32,6 @@ export const program = process(e1_2_7, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E1_1_1] },
+  writes: [DecisionRecord],
 });

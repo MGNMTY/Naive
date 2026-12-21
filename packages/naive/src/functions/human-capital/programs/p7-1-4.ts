@@ -3,11 +3,13 @@
 
 import { e7_1_4 } from "../pcf/p7-1-4.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E7_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_1_4, {
   title: "Develop competency management models",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["human-capital/7.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E7_1_1] },
+  writes: [DecisionRecord],
 });

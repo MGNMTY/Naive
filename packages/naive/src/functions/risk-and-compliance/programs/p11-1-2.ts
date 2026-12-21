@@ -5,6 +5,10 @@ import { e11_1_2 } from "../pcf/p11-1-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/risk-and-compliance.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E11_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Risk } from "../../../records/types/risk.record.ts";
 
 export const program = process(e11_1_2, {
   title: "Oversee and coordinate enterprise risk management activities",
@@ -69,6 +73,6 @@ export const program = process(e11_1_2, {
     }),
   },
   triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
-  requires: { meetings: ["risk-and-compliance/11.1.1"] },
-  writes: ["decisions/*", "legal/risks/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E11_1_1] },
+  writes: [DecisionRecord, Risk, Handoff],
 });

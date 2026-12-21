@@ -3,6 +3,9 @@
 
 import { e7_2_1 } from "../pcf/p7-2-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E7_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { TeamPlan } from "../../../records/types/team-plan.record.ts";
 
 export const program = process(e7_2_1, {
   title: "Manage employee requisitions",
@@ -51,6 +54,6 @@ export const program = process(e7_2_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["human-capital/7.1.1"], records: ["people/team-plan"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E7_1_1], records: [TeamPlan] },
+  writes: [DecisionRecord],
 });

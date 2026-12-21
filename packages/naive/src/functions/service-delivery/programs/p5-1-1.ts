@@ -3,6 +3,10 @@
 
 import { e5_1_1 } from "../pcf/p5-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { ServiceEngagement } from "../../../records/types/service-engagement.record.ts";
+import { ServiceOffer } from "../../../records/types/service-offer.record.ts";
 
 export const program = process(e5_1_1, {
   title: "Establish service delivery governance",
@@ -35,5 +39,5 @@ export const program = process(e5_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: ["decisions/*", "operations/handoff/[id]", "service-delivery/engagements/[id]", "service-delivery/offers/[id]"],
+  writes: [DecisionRecord, Handoff, ServiceEngagement, ServiceOffer],
 });

@@ -5,6 +5,8 @@ import { e7_1_2 } from "../pcf/p7-1-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/human-capital.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E7_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_1_2, {
   title: "Develop and implement workforce planning, policies, and strategies",
@@ -120,6 +122,6 @@ export const program = process(e7_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["human-capital/7.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E7_1_1] },
+  writes: [DecisionRecord],
 });

@@ -3,11 +3,16 @@
 
 import { e11_4_4 } from "../pcf/p11-4-4.ts";
 import { process } from "../../../engine/program/program.ts";
+import { E11_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
+import { Obligation } from "../../../records/types/obligation.record.ts";
+import { Risk } from "../../../records/types/risk.record.ts";
 
 export const program = process(e11_4_4, {
   title: "Maintain continuous business operations",
   activities: {},
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["risk-and-compliance/11.1.1"] },
-  writes: ["decisions/*", "legal/obligations/[id]", "legal/risks/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E11_1_1] },
+  writes: [DecisionRecord, Obligation, Risk, Handoff],
 });

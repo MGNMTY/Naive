@@ -3,6 +3,9 @@
 
 import { e6_1_1 } from "../pcf/p6-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { SupportCase } from "../../../records/types/support-case.record.ts";
+import { SupportPolicy } from "../../../records/types/support-policy.record.ts";
 
 export const program = process(e6_1_1, {
   title: "Define customer service requirements across the enterprise",
@@ -17,5 +20,5 @@ export const program = process(e6_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  writes: ["decisions/*", "support/cases/[id]", "support/policy"],
+  writes: [DecisionRecord, SupportCase, SupportPolicy],
 });

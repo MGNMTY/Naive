@@ -5,6 +5,10 @@ import { e8_4_2 } from "../pcf/p8-4-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/it.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E8_1_1 } from "../pcf/handles.ts";
+import { Connection } from "../../../records/types/connection.record.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { Handoff } from "../../../records/types/handoff.record.ts";
 
 export const program = process(e8_4_2, {
   title: "Define and maintain business information architecture",
@@ -42,6 +46,6 @@ export const program = process(e8_4_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["it/8.1.1"] },
-  writes: ["decisions/*", "it/connections/[id]", "operations/handoff/[id]"],
+  requires: { meetings: [E8_1_1] },
+  writes: [DecisionRecord, Connection, Handoff],
 });

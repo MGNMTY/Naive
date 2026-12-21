@@ -3,6 +3,8 @@
 
 import { e7_3_3 } from "../pcf/p7-3-3.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+import { E7_1_1 } from "../pcf/handles.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_3_3, {
   title: "Manage employee career development",
@@ -38,6 +40,6 @@ export const program = process(e7_3_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["human-capital/7.1.1"] },
-  writes: ["decisions/*"],
+  requires: { meetings: [E7_1_1] },
+  writes: [DecisionRecord],
 });
