@@ -53,6 +53,6 @@
       "packages/naive/src/functions/metamodel/element-test.ts",
       "packages/naive/src/checks/check-pcf-elements-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8McjmwXPqk5jpuQpgDRfQKX, cmsg_01TRojivaFzywKqAKrsycdv8AxmJEzFTfX5kdhxAWZdyjt"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8McjmwXPqk5jpuQpgDRfQKX"
   }
 }
