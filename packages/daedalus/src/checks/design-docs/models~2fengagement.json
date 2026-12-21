@@ -1,0 +1,6 @@
+{
+  "subject": "models/engagement",
+  "gates": {
+    "model-pins": 1
+  }
+}

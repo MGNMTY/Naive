@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "d4b2fcc8d6a1a971",
+  "owner": "F-master",
+  "text": "1. **GitHub connection port for `readRepository` (not built):** replace direct `gh` CLI calls in `packages/daedalus/src/testing/github.ts` and repository reads with the typed GitHub connection port."
+}

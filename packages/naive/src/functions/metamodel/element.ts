@@ -1,8 +1,11 @@
 // The explicit element: what every element of levels 0 to 6 states, as Effect Schema.
-// APQC's name and definition are kept verbatim as notes; every slot the text does not prove is a typed hole,
+// APQC's name and definition are a comment above the element, printed from APQC's source by the element's pcf_id and
+// checked against it (EE-483); the element's own name and definition are ours. Every slot the text does not prove is a typed hole,
 // so "not known yet" is data a check can count instead of a silence.
 // The rules below are pure: code decides whether an element's output types fit its parent and its children.
 import { Schema } from "effect";
+import { ElementId } from "../../core/element-id.ts";
+import { isOwed, isRecordRef, type RecordRef as RecordRefType } from "../../records/record-type.ts";
 
 /** Levels 0 to 6: the business, then APQC's five levels, then the step (one act, one engine). */
 export const LEVELS = ["venture", "function", "process group", "process", "activity", "task", "step"] as const;
@@ -68,47 +71,84 @@ export type OutputType = typeof OutputType.Type;
 export const Place = Schema.Literals(["inside", "outside"]);
 export type Place = typeof Place.Type;
 
+/**
+ * A record type as an element names it: the handle its module exports (packages/naive/src/records/types/<id>.record.ts),
+ * imported, or an owed name (EE-483). Never a string, so a record type that does not exist does not compile.
+ */
+export const RecordRef = Schema.declare<RecordRefType>(isRecordRef, { identifier: "RecordRef" });
+export type RecordRef = RecordRefType;
+
 /** One output: one record type, one output type, one place. */
-export const Output = Schema.Struct({ record_type: Schema.String, type: OutputType, place: Place });
+export const Output = Schema.Struct({ record: RecordRef, type: OutputType, place: Place });
 export type Output = typeof Output.Type;
 
 /** A control: a record type or rule that governs the work, and where it comes from. */
-export const Control = Schema.Struct({ ref: Schema.String, source: Schema.String });
+/** What governs the work, and where it comes from: the element that hands it down, by its handle, or APQC's definition for a phrase a model proposed. */
+export const Control = Schema.Struct({ ref: RecordRef, source: Schema.Union([ElementId, Schema.Literal("APQC definition")]) });
 
 /**
  * One input: a record type the work reads, where it is, and for an outside input how its bytes reach the box
  * (original: Naive fetched them; relayed: a harness carried them; stated: a person signed them). It never names a connector.
  */
 export const Input = Schema.Struct({
-  record_type: Schema.String,
+  record: RecordRef,
   place: Place,
   origin: Schema.optionalKey(Schema.Literals(["original", "relayed", "stated"])),
 });
 export type Input = typeof Input.Type;
 
 /** Who or what performs the work, and where: a role in the box, or an outside system reached through a connection. */
-export const Mechanism = Schema.Struct({ role: Schema.String, place: Place });
+export const Mechanism = Schema.Struct({ role: RecordRef, place: Place });
 export type Mechanism = typeof Mechanism.Type;
 
 /** What starts the work. */
-export const Trigger = Schema.Struct({ kind: Schema.Literals(["event", "schedule", "request"]), ref: Schema.String });
+export const Trigger = Schema.Struct({ kind: Schema.Literals(["event", "schedule", "request"]), ref: RecordRef });
 
 /** A declared IDEF0 arrow to a sibling, carried through the parent. */
 export const Arrow = Schema.Struct({
-  to: Schema.String,
+  to: ElementId,
   kind: Schema.Literals(["input", "control", "mechanism"]),
   record_type: Schema.optionalKey(Schema.String),
 });
 
-/** APQC's own words, kept verbatim and never parsed to decide anything. */
-export const ApqcNote = Schema.Struct({ pcf_id: Schema.Number, name: Schema.String, definition: Schema.String });
+/**
+ * What one part of an element's object holds (EE-483): a record type, a decision of the Decisions view, a computation
+ * over records, a request raised to another element, or none with the reason the part does not apply here.
+ */
+export const PartRef = Schema.Union([
+  Schema.Struct({ record: RecordRef, writer: Schema.optionalKey(Schema.String), owner: Schema.optionalKey(Schema.String) }),
+  Schema.Struct({ decision: Schema.String, by: Schema.optionalKey(Schema.String) }),
+  Schema.Struct({ computed: Schema.String, from: Schema.String }),
+  Schema.Struct({ request: Schema.String, raised_by: Schema.String }),
+  Schema.Struct({ none: Schema.String }),
+]);
+export type PartRef = typeof PartRef.Type;
+
+/**
+ * The object of an element's verb, parsed: the head noun, the subject its modifiers name, and the parts the head
+ * noun's template asks for ("service delivery governance" is governance, of service delivery). A part is its own
+ * slot, so one part can be our suggestion while the others are facts.
+ */
+export const ElementObject = Schema.Struct({
+  head: Schema.String,
+  subject: Schema.String,
+  parts: Schema.Record(Schema.String, Slot(Schema.Union([PartRef, Schema.Array(PartRef)]))),
+});
+export type ElementObject = typeof ElementObject.Type;
 
 export const Element = Schema.Struct({
   id: Schema.String,
   level: Level,
-  parent: Schema.NullOr(Schema.String),
-  apqc: Schema.NullOr(ApqcNote),
+  /** The element one level up, named by its handle, never by a string (EE-483). */
+  parent: Schema.NullOr(ElementId),
+  /** APQC's id for the element, the one thing of APQC's the element keeps as data; null for the business and for an element of ours. */
+  pcf_id: Schema.NullOr(Schema.Number),
+  /** Our name: the verb and the object read out. */
+  name: Slot(Schema.String),
+  /** Our definition, in prose: every slot stated, and nothing stated that no slot holds. */
+  definition: Slot(Schema.String),
   verb: Schema.Struct({ generic: Slot(GenericVerb), content: Slot(Schema.String) }),
+  object: Slot(ElementObject),
   outputs: Slot(Schema.Array(Output)),
   output_types: Slot(Schema.Array(OutputType)),
   inputs: Slot(Schema.Array(Input)),
@@ -120,6 +160,9 @@ export const Element = Schema.Struct({
   arrows: Slot(Schema.Array(Arrow)),
 });
 export type Element = typeof Element.Type;
+
+/** The slots only we write (EE-483): no APQC text proves them, and an element is rewritten when none is a hole. */
+export const AUTHORED = ["name", "definition", "object"] as const;
 
 /** The slots a hole or a proposal may stand in. */
 export const SLOTS = ["outputs", "output_types", "inputs", "controls", "mechanism", "trigger", "conditions", "purpose", "arrows"] as const;
@@ -155,7 +198,7 @@ export const stepRule = (e: Element): Problem[] => {
   if (types && types.length !== 1) out.push({ element: e.id, rule: "one-type-per-step", detail: `declares ${types.length} output types` });
   const outputs = settled(e.outputs);
   if (types && types.length === 1 && outputs) {
-    for (const o of outputs) if (o.type !== types[0]) out.push({ element: e.id, rule: "step-type-matches-output", detail: `${o.record_type} is ${o.type}, the step is ${types[0]}` });
+    for (const o of outputs) if (o.type !== types[0]) out.push({ element: e.id, rule: "step-type-matches-output", detail: `${o.record.id} is ${o.type}, the step is ${types[0]}` });
   }
   return out;
 };
@@ -214,15 +257,15 @@ export const contractRule = (fn: Element, groups: readonly Element[], processesO
   if (fn.level !== 1) return [];
   const ins = verified<readonly Input[]>(fn.inputs), outs = verified<readonly Output[]>(fn.outputs);
   if (!ins || !outs) return [];
-  const declaredIn = new Set(ins.map((i) => i.record_type)), declaredOut = new Set(outs.map((o) => o.record_type));
+  const declaredIn = new Set(ins.map((i) => i.record.id)), declaredOut = new Set(outs.map((o) => o.record.id));
   const icoms = groups.map((g) => ({ group: g.id, ...computedIcom(processesOf(g.id)) }));
-  const produced = new Set(icoms.flatMap((c) => c.outputs.map((o) => o.record_type)));
+  const produced = new Set(icoms.flatMap((c) => c.outputs.map((o) => o.record.id)));
   const out: Problem[] = [];
   for (const c of icoms) {
-    for (const i of new Set(c.inputs.map((x) => x.record_type))) {
+    for (const i of new Set(c.inputs.map((x) => x.record.id))) {
       if (!produced.has(i) && !declaredIn.has(i)) out.push({ element: c.group, rule: "outside-contract", detail: `reads ${i}, which no process of ${fn.id} produces and ${fn.id}'s inputs do not supply` });
     }
-    for (const o of new Set(c.outputs.map((x) => x.record_type))) {
+    for (const o of new Set(c.outputs.map((x) => x.record.id))) {
       if (!declaredOut.has(o)) out.push({ element: c.group, rule: "outside-contract", detail: `writes ${o}, which ${fn.id}'s outputs do not declare` });
     }
   }
@@ -240,9 +283,11 @@ export const treeProblems = (elements: readonly Element[]): Problem[] => {
 export const decodeElement = Schema.decodeUnknownSync(Element);
 
 /** An element with every slot open: the starting point a generated element module fills in by pull request. */
-export const open = (head: Pick<Element, "id" | "level" | "parent" | "apqc">, reason = "not derived yet"): Element => ({
+export const open = (head: Pick<Element, "id" | "level" | "parent" | "pcf_id">, reason = "not derived yet"): Element => ({
   ...head,
+  name: hole("not written yet"), definition: hole("not written yet"),
   verb: { generic: hole(reason), content: hole(reason) },
+  object: hole(reason),
   outputs: hole(reason), output_types: hole(reason), inputs: hole(reason), controls: hole(reason),
   mechanism: hole(reason), trigger: hole(reason), conditions: hole(reason), purpose: hole(reason),
   arrows: hole(reason),
@@ -253,7 +298,10 @@ export const proposed = <A>(value: A, source: string, p: number | null = null, g
   ({ _tag: "Proposed", value, source, p, grades });
 
 /** The grades a proposal's evidence earns, worked out by code from APQC's words, the slot and the model's probability. */
-export const gradesOf = (apqc: Element["apqc"], slot: string, value: unknown, p: number | null): Grade[] => {
+/** APQC's words for one element, read from APQC's source, never from the element. */
+export type ApqcText = { readonly name: string, readonly definition: string };
+
+export const gradesOf = (apqc: ApqcText | null, slot: string, value: unknown, p: number | null): Grade[] => {
   const name = (apqc?.name ?? "").toLowerCase();
   const words = `${name} ${(apqc?.definition ?? "").toLowerCase()}`;
   const out: Grade[] = [];
@@ -270,12 +318,12 @@ export const gradesOf = (apqc: Element["apqc"], slot: string, value: unknown, p:
 
 const texts = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(texts) : typeof v === "object" && v !== null
-    ? Object.entries(v).filter(([k]) => k === "ref" || k === "role" || k === "record_type").flatMap(([, x]) => texts(x)) : [];
+    ? Object.entries(v).flatMap(([k, x]) => (k === "ref" || k === "role" || k === "record") && isOwed(x) && x.words !== undefined ? [x.words] : []) : [];
 
 /** Every proposal of an element that claims a grade its evidence no longer earns. */
-export const wrongGrades = (e: Element): string[] =>
+export const wrongGrades = (e: Element, apqc: ApqcText | null): string[] =>
   ([["verb.generic", e.verb.generic], ["verb.content", e.verb.content], ...SLOTS.map((s) => [s, e[s]])] as [string, unknown][])
-    .filter(([s, v]) => isProposed(v) && v.grades.some((g) => !gradesOf(e.apqc, s, v.value, v.p).includes(g)))
+    .filter(([s, v]) => isProposed(v) && v.grades.some((g) => !gradesOf(apqc, s, v.value, v.p).includes(g)))
     .map(([s]) => s);
 
 /** Every slot an element holds verified. */

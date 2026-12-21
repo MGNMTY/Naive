@@ -2,8 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Layer } from "effect";
-import { MemoryFs } from "../../naive/src/core/effect/fs.ts";
-import { ProcessFake } from "../../naive/src/core/effect/process.ts";
+import { MemoryFs } from "../../effect-core/src/fs.ts";
+import { ProcessFake } from "../../effect-core/src/process.ts";
 import { checkPlacement, moduleFolders, place, type Repository } from "./placement.ts";
 import { outsideGraph, rootAdded, rootErrors, ROOT_LIST, type RootList } from "./root.ts";
 
@@ -25,6 +25,7 @@ test("the placement walk finds no module inside a listed folder", () => {
 
 test("a root file the list does not name fails, and a listed entry that is gone fails until it comes off", () => {
   assert.deepEqual(rootErrors(files, list), []);
+  assert.deepEqual(rootErrors([...files, "daedalus.manifest.json"], list), []);
   const stray = rootErrors([...files, "notes.md"], list);
   assert.equal(stray.length, 1);
   assert.match(stray[0]!, /notes\.md/);

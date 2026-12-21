@@ -1,0 +1,6 @@
+{
+  "subject": "models/box-lifecycle",
+  "gates": {
+    "model-pins": 1
+  }
+}

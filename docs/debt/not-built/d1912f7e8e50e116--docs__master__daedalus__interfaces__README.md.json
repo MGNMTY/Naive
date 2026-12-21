@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "d1912f7e8e50e116",
+  "owner": "F-master",
+  "text": "- Wire overdue interface request escalation into `packages/daedalus/src/testing/health.ts` (not built)."
+}

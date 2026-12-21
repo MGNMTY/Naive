@@ -1,0 +1,23 @@
+{
+  "id": "EE-472",
+  "date": "2026-12-19",
+  "decision": "Generated inventory blocks in Markdown are delimited by <!-- generated:<block-id> start --> and <!-- generated:<block-id> end -->. The marker-based inventory generator and its CI drift check are not built.",
+  "why": "HTML comment markers render invisibly in GitHub and Markdown viewers, parse unambiguously, and let CI regenerate and diff each block independently by its block id. Torian approved the three recommendations on pull request #1076 on 2026-12-19, on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-465",
+    "EE-471"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/configuration-management/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-generated-blocks.ts"
+  }
+}

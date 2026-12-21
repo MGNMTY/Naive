@@ -771,7 +771,7 @@ def element_slot : Table := {
     { name := "verified", stage := .done, absorbing := false }
   ],
   events := [
-    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "propose", cls := .act, fire := .system "judge", agent := .refuse, overridable := false },
     { kind := "declare", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "prove", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
     { kind := "confirm", cls := .act, fire := .person, agent := .refuse, overridable := false },

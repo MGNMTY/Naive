@@ -29,9 +29,9 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 import { readOwners } from "./check-not-built.ts";
 
 type Row = { id?: unknown };

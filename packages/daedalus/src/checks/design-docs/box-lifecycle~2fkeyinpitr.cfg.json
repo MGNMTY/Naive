@@ -1,0 +1,6 @@
+{
+  "subject": "box-lifecycle/keyinpitr.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

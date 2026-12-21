@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+  "anchor": "762fc4e8ee41d695",
+  "owner": "F-master",
+  "text": "2. **[ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) coverage index (`daedalus-standards-coverage`).** The index giving each 15288 process a catalog record, one home and a verified source is not built ([standards coverage](../standards-coverage/README.md), roadmap item `daedalus-standards-coverage`). The ids and titles here come from free sources and a person has not yet checked them against the published text."
+}

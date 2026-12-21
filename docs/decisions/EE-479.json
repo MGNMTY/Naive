@@ -1,0 +1,32 @@
+{
+  "id": "EE-479",
+  "date": "2026-12-19",
+  "decision": "The shared low-level Effect primitives (Errors, Fs, Process, Tracer, and the run helper beside them) belong in a neutral shared workspace package, packages/effect-core, that both packages/daedalus and packages/naive depend on. packages/effect-core is the allowed shared-core boundary for packages/daedalus. Naive's domain and application surfaces, and every other part of packages/naive, stay forbidden to packages/daedalus. The existing imports in packages/daedalus from packages/naive/src/core/effect/* are the tracked migration target: builders add no new import into packages/naive, and the extraction moves those imports to packages/effect-core. packages/effect-core and the extraction are not built.",
+  "why": "driving-ports and purpose-and-context say Daedalus is self-contained and must never import Naive's surfaces, yet driving-ports binds its white box to packages/naive/src/core/effect/errors.ts and tracer.ts and most files in packages/daedalus import packages/naive/src/core/effect/* (pre-build coda audit finding B5). Extracting the primitives once into a neutral package keeps Daedalus publishable on its own without copying the Effect plumbing. Torian approved this recommendation on 2026-12-19 (chat message t1092u, \"Yes\").",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-420",
+    "EE-423",
+    "EE-477"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/driving-ports/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/purpose-and-context/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A new import in packages/daedalus from packages/naive, or packages/effect-core importing packages/naive or packages/daedalus. A dependency boundary check that fails any import from packages/daedalus into packages/naive outside a shrink-only list of the migration target replaces this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

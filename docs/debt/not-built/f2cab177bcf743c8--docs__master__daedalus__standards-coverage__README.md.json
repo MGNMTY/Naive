@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/standards-coverage/README.md",
-  "anchor": "f2cab177bcf743c8",
-  "owner": "F-standards",
-  "text": "The element record above, and the catalog's standard and reference records. An element becomes a node of an `element-coverage` kind once the graph holds Daedalus's standard: not built."
-}

@@ -1,0 +1,42 @@
+{
+  "id": "standards-view-shards",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-150",
+    "EE-403",
+    "EE-461"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-150",
+        "case": "the views that cite a standard are one shard per view under packages/naive/src/terms/standards/views/, so two view-spec pull requests write different files",
+        "test": "packages/naive/src/terms/standards/view-shards-test.ts"
+      },
+      {
+        "source": "EE-403",
+        "case": "no standard record holds a used_by.views array, and the shards hold every view link the records held",
+        "test": "packages/naive/src/terms/standards/view-shards-test.ts"
+      },
+      {
+        "source": "EE-461",
+        "case": "the standard schema refuses used_by.views, so the monolithic array cannot come back",
+        "test": "packages/naive/src/terms/standards/view-shards-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/terms/standards/view-shards-test.ts"
+    ],
+    "skeleton": "a8ddf69a97bc32119723a921f2232b14f0f5b84e",
+    "frozen": [
+      "packages/naive/src/terms/standards/view-shards-test.ts"
+    ],
+    "agreed_by": "EE-461"
+  }
+}

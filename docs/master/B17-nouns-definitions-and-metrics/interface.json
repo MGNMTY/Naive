@@ -1,0 +1,14 @@
+{
+  "view": "B17",
+  "uses": [
+    { "member": "B8:request", "pin": "32cd1e25c7ee", "why": "A breach raises a request, and a child that needs an undeclared noun asks its parent (behavior)." },
+    { "member": "B6:decision", "pin": "830101ff9479", "why": "Admit, reject, reopen and retire are decided decisions, and OnlyPersonDecides makes them a person's (authority)." }
+  ],
+  "off_graph": [
+    { "view": "B16", "rule": "verb frames", "why": "Function: plans and verbs view, no kind." },
+    { "view": "B7", "rule": "the route", "why": "Structure: ownership view prose." },
+    { "view": "B17", "rule": "noun admission in ontology.json", "why": "Behavior: the noun kind is designed and its build is open; the line goes when the build lands." },
+    { "view": "C1", "rule": "the function ids in departments.json", "why": "Structure: a noun names its function, and no kind holds the list." }
+  ],
+  "requests": []
+}

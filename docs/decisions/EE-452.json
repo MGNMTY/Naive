@@ -1,0 +1,24 @@
+{
+  "id": "EE-452",
+  "date": "2026-12-19",
+  "decision": "Internal repositories keep pinning Daedalus through git tag worktrees (daedalus-v<version>). Publishing packages/daedalus to a public registry waits until a first external repository is named as a consumer, which keeps external publishing pull-driven under the named first consumer rule; EE-449 sets how that publish then happens. The published package is not built.",
+  "why": "EE-368 point 3 plans a published package for external repositories, and publishing to a public registry is externally visible and irreversible per version, so it should follow a named consumer rather than speculation. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), and again chose the recommendations on 2026-12-19 (chat message t1072u), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-368",
+    "EE-449"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/purpose-and-context/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "packages/daedalus published to a public registry before a first external repository is named as a consumer. The published package workflow's acceptance tests replace this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

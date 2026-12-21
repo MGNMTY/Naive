@@ -1,0 +1,16 @@
+{
+  "id": "repo-urls-readme-cleanup",
+  "realizes": ["A0"],
+  "five_step": "2026-12-15b",
+  "decisions": ["EE-349"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "fa507a52116c54b7565883f3f8bfc080e13c3b81",
+    "frozen": [],
+    "agreed_by": "EE-349"
+  }
+}

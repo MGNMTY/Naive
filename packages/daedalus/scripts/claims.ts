@@ -28,10 +28,10 @@ import { Context, Data, Effect, Layer, Schema } from "effect";
 import { join } from "node:path";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { isDocsPath } from "./ci-paths.ts";
-import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
-import { NaiveProcess } from "../../../packages/naive/src/core/effect/process.ts";
-import { VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
-import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
+import { NaiveProcess } from "../../effect-core/src/process.ts";
+import { VentureFs } from "../../effect-core/src/fs.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
 import {

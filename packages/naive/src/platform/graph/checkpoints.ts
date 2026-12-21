@@ -30,12 +30,13 @@ import { Effect } from "effect";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { VentureFs } from "../../core/effect/fs.ts";
 import { readBlobEffect } from "../../core/blobs.ts";
-import type { IoError, ParseError } from "../../core/effect/errors.ts";
+import type { IoError, ParseError, Refused } from "../../core/effect/errors.ts";
 import {
   parseNodeId, type Effective, type Instant, type KindId, type NodeId, type NodeState,
   type Occurrence, type RegisteredKind, type Sha,
 } from "./machine.ts";
 import { headOf, occurrenceOf, readTimeline, type Timeline, type TimelineEvent, type TimelineLine } from "./timeline.ts";
+import { upcastedTimeline } from "./timeline-versions.ts";
 import { EDGE_RULES, graphStates, type Edge, type EdgeRule, type OwnView } from "./propagate.ts";
 
 /** Where the cache sits: a derived file under `.naive/`, never routed, never synced, safe to delete. */
@@ -88,7 +89,7 @@ const HEX = /^[0-9a-f]{64}$/;
  */
 export const timelineOf = Effect.fnUntraced(function* (
   dir: string,
-): Effect.fn.Return<Timeline, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<Timeline, IoError | ParseError | Refused, "naive/VentureFs"> {
   const first = yield* readTimeline(dir, () => null);
   const shas = [...new Set(first.lines
     .filter((l) => !Array.isArray(l.line.events) && typeof l.line.sha256 === "string" && HEX.test(l.line.sha256))
@@ -99,7 +100,10 @@ export const timelineOf = Effect.fnUntraced(function* (
     if (bytes === null) continue;
     try { held.set(sha, JSON.parse(bytes.toString("utf8")) as unknown); } catch { /* not JSON: no payload */ }
   }
-  return held.size === 0 ? first : yield* readTimeline(dir, (sha: Sha) => held.get(sha) ?? null);
+  const raw = held.size === 0 ? first : yield* readTimeline(dir, (sha: Sha) => held.get(sha) ?? null);
+  // Every production read of the timeline goes through readUpcastedTimeline (EE-391): readAll, ownViews, graphOf
+  // and checkState read the timeline here unless the caller hands one in.
+  return yield* upcastedTimeline(dir, raw);
 });
 
 /** One node's logged events in timeline order, and the lines they came from. */
@@ -199,7 +203,7 @@ const writeCache = Effect.fnUntraced(function* (
 /** Every node of the venture read at `on`, from the cache where it holds. The cache is filled unless told not to. */
 export const readAll = Effect.fnUntraced(function* (
   dir: string, asOf: AsOf,
-): Effect.fn.Return<ReadonlyMap<NodeId, Read>, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<ReadonlyMap<NodeId, Read>, IoError | ParseError | Refused, "naive/VentureFs"> {
   const timeline = asOf.timeline ?? (yield* timelineOf(dir));
   const cache = yield* readCache(dir);
   const out = new Map<NodeId, Read>();
@@ -225,7 +229,7 @@ export const readAll = Effect.fnUntraced(function* (
 /** One node's own state at `on`. A node the timeline does not name has no events and replays to its initial state. */
 export const stateOf = Effect.fnUntraced(function* (
   dir: string, node: NodeId, asOf: AsOf,
-): Effect.fn.Return<Read, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<Read, IoError | ParseError | Refused, "naive/VentureFs"> {
   const all = yield* readAll(dir, asOf);
   const held = all.get(node);
   if (held) return held;
@@ -263,7 +267,7 @@ export interface GraphAsOf extends AsOf {
  */
 export const graphOf = Effect.fnUntraced(function* (
   dir: string, asOf: GraphAsOf,
-): Effect.fn.Return<ReadonlyMap<NodeId, Effective>, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<ReadonlyMap<NodeId, Effective>, IoError | ParseError | Refused, "naive/VentureFs"> {
   const timeline = asOf.timeline ?? (yield* timelineOf(dir));
   const reads = yield* readAll(dir, { ...asOf, timeline });
   const lines = nodesOf(timeline);
@@ -291,7 +295,7 @@ export interface Difference {
  */
 export const checkState = Effect.fnUntraced(function* (
   dir: string, asOf: AsOf & { readonly full: boolean },
-): Effect.fn.Return<readonly Difference[], IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<readonly Difference[], IoError | ParseError | Refused, "naive/VentureFs"> {
   const timeline = asOf.timeline ?? (yield* timelineOf(dir));
   const cache = yield* readCache(dir);
   const out: Difference[] = [];

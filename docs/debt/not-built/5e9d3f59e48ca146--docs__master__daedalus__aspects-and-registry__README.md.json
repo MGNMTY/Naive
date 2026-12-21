@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "5e9d3f59e48ca146",
+  "owner": "F-master",
+  "text": "- The scorer folds into the Decisions view's scoring engine so one Effect program ranks options across every slot, computing score sums, top-flip sensitivity, and value-of-information question ordering (not built)."
+}

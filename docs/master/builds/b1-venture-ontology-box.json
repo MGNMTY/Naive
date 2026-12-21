@@ -1,0 +1,43 @@
+{
+  "id": "b1-venture-ontology-box",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B1 venture ontology (2026-12-20)",
+        "case": "box is a live noun in ontology.json under information artifact",
+        "test": "packages/naive/src/terms/upper-test.ts"
+      },
+      {
+        "source": "B1 venture ontology (2026-12-20)",
+        "case": "venture moves from party to box (broader: [\"box\"]) and reaches top category information artifact",
+        "test": "packages/naive/src/terms/upper-test.ts"
+      },
+      {
+        "source": "B1 venture ontology (2026-12-20)",
+        "case": "party top category stops naming a venture among its members and names person, group, organization or company",
+        "test": "packages/naive/src/terms/upper-test.ts"
+      },
+      {
+        "source": "B1 venture ontology (2026-12-20)",
+        "case": "retired sphere (replaced_by venture) also moves from party to box",
+        "test": "packages/naive/src/terms/upper-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/terms/upper-test.ts"
+    ],
+    "skeleton": "655e11a2d2fe13bf4d334576889a952d0754954e",
+    "frozen": [
+      "packages/naive/src/terms/upper-test.ts"
+    ],
+    "agreed_by": "EE-383"
+  }
+}

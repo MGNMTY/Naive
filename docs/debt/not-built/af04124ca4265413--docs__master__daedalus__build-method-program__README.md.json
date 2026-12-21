@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "af04124ca4265413",
+  "owner": "F-master",
+  "text": "The program is defined with `Workflow.make` and its steps with `Activity.make` and `Activity.retry`, with typed payloads and errors via `Schema.Struct`. The inquiry router is a pure `Match` function over the classified question type and survey count. The program itself is not built. Binding: `tools/repos/effect/packages/effect/src/workflow/Workflow.ts` (`Workflow.make`, `Workflow.scope`, `Workflow.suspend`), `tools/repos/effect/packages/effect/src/workflow/Activity.ts` (`Activity.make`, `Activity.retry`, `Activity.idempotencyKey`), `tools/repos/effect/packages/effect/src/Match.ts`, and `tools/repos/effect/packages/effect/src/Schema.ts`."
+}

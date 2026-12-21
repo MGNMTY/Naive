@@ -5,6 +5,7 @@ import { e5_1_1 } from "../pcf/p5-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e5_1_1, {
+  title: "Establish service delivery governance",
   activities: {
     "5.1.1.1": activity({
       title: "Set up and maintain service delivery governance and management system",

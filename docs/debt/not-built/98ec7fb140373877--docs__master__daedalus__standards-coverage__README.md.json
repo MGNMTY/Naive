@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/standards-coverage/README.md",
+  "anchor": "98ec7fb140373877",
+  "owner": "F-standards",
+  "text": "The TypeScript interfaces `Element`, `Index`, `Baseline`, and `Input` in `coverage.ts` and `Doc`, `Baseline`, and `Input` in `citations.ts` will migrate to Effect `Schema` structs when the `element-coverage` node kind is built (not built). Binding: `packages/daedalus/src/standard/coverage.ts`, `packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json`, `packages/daedalus/src/citations.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`."
+}

@@ -5,6 +5,7 @@ import { e7_5_1 } from "../pcf/p7-5-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e7_5_1, {
+  title: "Develop and manage reward, recognition, and motivation programs",
   activities: {
     "7.5.1.1": activity({
       title: "Develop salary/compensation structure and plan",

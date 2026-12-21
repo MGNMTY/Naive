@@ -5,6 +5,7 @@ import { e7_7_8 } from "../pcf/p7-7-8.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e7_7_8, {
+  title: "Implement workforce analytics",
   activities: {
     "7.7.8.1": activity({
       title: "Transform workforce analysis data",

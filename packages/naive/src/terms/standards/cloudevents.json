@@ -13,10 +13,7 @@
       "signal",
       "signal type"
     ],
-    "record_types": [],
-    "views": [
-      "D13-hosted-platform"
-    ]
+    "record_types": []
   },
   "gaps": [],
   "note": "Added on 2026-12-08 when nouns' standards became catalog ids, from the citation in ontology.json, with a url that answered that day. Nobody has yet read the standard at its url and confirmed this record against it."
