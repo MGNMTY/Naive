@@ -35,7 +35,8 @@
     "daedalus-pin-0-3-2-legacy-alias",
     "standards-view-shards",
     "kit-coverage-from-tree",
-    "action-effects-model-cases"
+    "action-effects-model-cases",
+    "storage-need-model-cases"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
