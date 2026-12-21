@@ -1,0 +1,67 @@
+{
+  "id": "action-effects-query",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "the action's own program is first, and a program that listens for a record type it writes starts by record state",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program that has run and reads a written record type runs again as stale; one that has not run does not",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program that reads a record type that does not exist asks each program that writes it; an existing one asks nobody",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "what a program with a person step sets off is listed after a person and not counted in runs",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a chain that comes back to a program already on it is a loop, named in order, and the program is started once",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record type two started programs write is a race, with its writers",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "each document kind with a section that reads a written record type is moved, with sections filled before and after, and the last empty section completes it",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the same input in another order gives the same answer",
+        "test": "packages/naive/src/engine/action-effects-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/action-effects-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/engine/action-effects-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv845ig9KGadtb41WGX1sQAiw"
+  }
+}
