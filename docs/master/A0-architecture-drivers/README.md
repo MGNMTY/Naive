@@ -8,10 +8,10 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, context (the business and its surroundings) |
 | Platform (MDA, relative) | Independent of the Naive platform and the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
-| Verification method | inspection against driver-to-view traceability and referenced [TLA+](ref:tla-plus) models; ATAM-style review proposed |
-| Evidence | [check-view-header.ts](../../../packages/daedalus/src/checks/check-view-header.ts), `docs/master/B10-wiring-hand-off-and-resource-lifetime/models/wiring/Wiring.tla`, `docs/master/D1-the-levels-in-effect/models/scope/Scope.tla`, `docs/master/D4-durability-cluster-and-workers/models/door-entity/DoorEntity.tla` |
+| Verification method | none yet; ATAM-style review against these drivers is proposed |
+| Evidence | none yet |
 | Encoded as schema | no (driver rows `FD1` to `FD7` are parsed directly by `check-view-header.ts`) |
-| Implemented | partial (driver-id parsing in `check-view-header.ts`; full driver coverage and utility-tree verification are open work) |
+| Implemented | no |
 | Sources | decisions cited per line; method approved by Torian 2026-12-15 04:52Z |
 | Fold pass | new 2026-12-15, verified by Torian 05:05Z; rewritten to the 13 sections of a complete view (EE-406), awaiting review |
 | Serves | FD1, FD2, FD3, FD4, FD5, FD6, FD7 (this view defines the driver set every other view cites) |
@@ -181,12 +181,12 @@ Driver-to-view traceability across the master design (updated to include views a
 
 | Driver | Views |
 |---|---|
-| FD1 One graph, one timeline | A1, B1, B3, B7, D1, D4, D13 |
-| FD2 Work as Effect programs | B1, B10, B15, D1, D2 |
-| FD3 Signed acts, one door | A1, B6, B8, B12, C5, D4 |
+| FD1 One graph, one timeline | A1, B1, B3, B7, D1, D4 |
+| FD2 Work as Effect programs | B1, B10, D1, D2 |
+| FD3 Signed acts, one door | A1, B6, B8, C5, D4 |
 | FD4 APQC levels and contracts | B1, B2, B5, C1, C2.1 to C2.13 |
 | FD5 Records by type, documents compiled | B4, B7, B9, C6, D2, D8 |
-| FD6 Decisions calibrated | B6, B11, C1 |
+| FD6 Decisions calibrated | B6, C1 |
 | FD7 Outside reached by pointers | A3, A4, C3, C4, C5, D3, D7 |
 | Functional correctness | B1, B6, D3 |
 | Recoverability | B10, D1, D4 |
@@ -195,17 +195,17 @@ Driver-to-view traceability across the master design (updated to include views a
 | Interoperability | A4, D3, D7 |
 | Resource utilization (cost per verified outcome) | B11 (metering and target-gap models); bet `cheaper-verified-outcomes` |
 | Modularity and modifiability | B1, B10, D1, D5 |
-| Testability | B10, D11, and every view with a model check |
+| Testability | B10 and every view with a model check |
 | Interaction capability | D6, D10 |
 | Flexibility | A4, D7, D1 |
 
-Views that serve no functional driver directly: the Terms view serves analysability and unambiguous vocabulary across every view; proposed to keep as the shared glossary. No other view is an orphan.
+Views that serve no driver: A2 Terms serves analysability only indirectly; proposed to keep as the glossary every view depends on. No other view is an orphan.
 
-Historical driver gaps noted in the 2026-12-15 pass and their current status:
-1. Resource utilization: now addressed in Outcomes and cost metering, while the quantitative acceptance line remains Torian's call.
-2. Security beyond integrity: now addressed in Authority and threat model alongside Outside boundary, Channels, and Other Effect modules.
-3. Interaction capability: now addressed in The web app alongside Our harness.
-4. Observability: now addressed in Observability alongside Other Effect modules.
+Drivers no view serves, as the 2026-12-15 pass found them, each with its current status:
+1. Resource utilization: no view states how cost per verified outcome is measured, metered or budgeted (the bet exists, the view does not). Now addressed in Outcomes and cost metering, while the quantitative acceptance line remains Torian's call.
+2. Security beyond integrity: no view holds the threat model or access control (worker tokens, the API gate, roles at the door); pieces are spread across A3, C5 and D5. Now addressed in Authority and threat model alongside Outside boundary, Channels, and Other Effect modules.
+3. Interaction capability is served only by D6's object-first section; no view covers the web app's objects and actions as a whole. Now addressed in The web app alongside Our harness.
+4. Observability (traces, logs, metrics for operating the Naive platform) appears only as rows in D5. Now addressed in Observability alongside Other Effect modules.
 
 ## 7. Runtime view
 
