@@ -17,7 +17,7 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
-import { CannotRun } from "../core/effect/errors.ts";
+import { CannotRun, Refused } from "../core/effect/errors.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
@@ -144,7 +144,7 @@ const check = Effect.fnUntraced(function* (mode: "check" | "shrunk" | "json"): E
   const problems = placementProblems(rows, baseline);
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
-    return yield* new CannotRun({ message: `${problems.length} record placement problems` });
+    return yield* new Refused({ rule: "record-placement", message: `${problems.length} record placement problems` });
   }
   const count = (v: Placement["verdict"]): number => rows.filter((r) => r.verdict === v).length;
   yield* out(`pass  ${rows.length} record types inside the box: ${count("proved")} owners proved from their writers, ${count("unproved")} above their known writers, ${count("no-writer")} with no declared writer, none contradicted and none past the lists`);
