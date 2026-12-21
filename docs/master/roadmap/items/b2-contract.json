@@ -10,5 +10,8 @@
   "views": [
     "B2"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1",
+  "builds": [
+    "record-type-modules"
+  ]
 }
