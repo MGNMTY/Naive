@@ -25,8 +25,8 @@ export interface Computation<Id extends string, S extends Sources, Out> {
   /** What the value is, in words a person reads. */
   readonly states: string;
   readonly from: S;
-  /** Pure: it reads only the values of its sources. No clock, no file, no service. */
-  readonly compute: (_values: { readonly [K in keyof S]: ValueOf<S[K]> }) => Out;
+  /** Pure: it reads only the values of its sources. No clock, no file, no service. Written as a method so a computation over named sources is still a computation over any sources. */
+  compute(_values: { readonly [K in keyof S]: ValueOf<S[K]> }): Out;
 }
 
 /** A computation, typed against the record types it reads. */
