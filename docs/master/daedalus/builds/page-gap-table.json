@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "1788fde32e218293ff599b0c9c6851a1bc393f40",
     "frozen": [
       "packages/daedalus/src/checks/check-gap-table-pages-test.ts"
     ],
