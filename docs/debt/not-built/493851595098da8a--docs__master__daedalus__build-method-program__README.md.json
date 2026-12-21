@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "493851595098da8a",
+  "owner": "F-master",
+  "text": "| `packages/daedalus/src/method/router.ts` | Pure question-type router (`selection`, `missing`, `contested`) | not built (EE-393) |"
+}

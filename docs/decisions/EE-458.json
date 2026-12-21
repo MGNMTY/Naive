@@ -1,0 +1,25 @@
+{
+  "id": "EE-458",
+  "date": "2026-12-19",
+  "decision": "When a standard edition removes or splits an element, its element-coverage node is not deleted. It stays append-only with status retired and a superseded_by link to the element or elements that replace it, so historical decisions and view citations stay traceable. The element-coverage node kind and this retirement rule are not built.",
+  "why": "Decisions and view citations name standard elements by id. Deleting a retired element would leave those references pointing at nothing, while an append-only retired node with superseded_by keeps the history readable and points readers to the replacement (gap table row 12). Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-337",
+    "EE-403",
+    "EE-457"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/standards-coverage/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A retired or split standard element whose element-coverage node was deleted, or a retired node with no superseded_by link to its replacement. The element-coverage node kind and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

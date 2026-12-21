@@ -17,9 +17,9 @@
     "about": "A listed file is larger than the size the shrink-only list holds for it.",
     "edits": [
       {
-        "replace": "packages/daedalus/src/checks/context-budgets.json",
-        "from": "\".claude/skills/ship-loop/SKILL.md\": 12889,",
-        "to": "\".claude/skills/ship-loop/SKILL.md\": 12000,"
+        "replace": "packages/daedalus/src/checks/context-budgets/.claude~2fskills~2fship-loop~2fSKILL.md.json",
+        "from": "\"bytes\": 12889",
+        "to": "\"bytes\": 12000"
       }
     ],
     "expect": "fail",

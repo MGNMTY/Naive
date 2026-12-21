@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e9_10_1, {
+  title: "Monitor international rates",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "finance/9-10-1-monitor-international-rates", "record-the-rates", "test")],
   triggers: [{ kind: "request" }],

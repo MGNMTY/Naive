@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/standards-coverage/README.md",
+  "anchor": "462c15c65b1b1665",
+  "owner": "F-standards",
+  "text": "- State transitions for `element-coverage` follow `Coverage.tla` (`SourceAgrees`, `GiveHome`, `Tailor`, `ReadText`, `SignOff`, `Done`) and will be enforced as typed Effect state transitions once the node kind is built (not built). Binding: `packages/daedalus/src/standard/coverage.ts`, `packages/daedalus/src/citations.ts`, `docs/master/daedalus/standards-coverage/model/Coverage.tla`, `tools/repos/effect/packages/effect/src/Effect.ts`."
+}

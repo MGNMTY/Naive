@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "9215cb9e97966ee6",
+  "owner": "F-master",
+  "text": "| `packages/daedalus/src/checks/check-pstack-pin.ts` | Verifies vendored pstack tree matches its pin and carries its MIT notice | not built (EE-369) |"
+}

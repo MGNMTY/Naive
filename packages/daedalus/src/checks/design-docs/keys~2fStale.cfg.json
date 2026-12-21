@@ -1,0 +1,6 @@
+{
+  "subject": "keys/Stale.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

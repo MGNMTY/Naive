@@ -1,0 +1,6 @@
+{
+  "subject": "models/owner-migration",
+  "gates": {
+    "model-pins": 1
+  }
+}

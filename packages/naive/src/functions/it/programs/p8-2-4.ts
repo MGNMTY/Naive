@@ -5,6 +5,7 @@ import { e8_2_4 } from "../pcf/p8-2-4.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_2_4, {
+  title: "Define IT service management strategy",
   activities: {
     "8.2.4.1": activity({
       title: "Establish IT service management strategy and goals",

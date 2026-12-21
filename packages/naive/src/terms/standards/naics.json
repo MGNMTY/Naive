@@ -15,9 +15,6 @@
     ],
     "record_types": [
       "naics"
-    ],
-    "views": [
-      "A5-sdks-and-variation-points"
     ]
   },
   "gaps": [],

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B1-levels-0-to-6/README.md",
-  "anchor": "9294bddc6d18f5dc",
-  "owner": "F-master",
-  "text": "Built or not: programs record a version (`versionOf` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)) but the run is not pinned to it, and schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built."
-}

@@ -5,6 +5,7 @@ import { e6_1_5 } from "../pcf/p6-1-5.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_1_5, {
+  title: "Establish target service level for each customer segment",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["customer-service/6.1.1"] },

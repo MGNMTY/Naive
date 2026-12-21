@@ -5,6 +5,7 @@ import { e6_4_3 } from "../pcf/p6-4-3.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e6_4_3, {
+  title: "Manage recall related communications",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["customer-service/6.1.1"] },

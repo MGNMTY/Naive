@@ -1,0 +1,6 @@
+{
+  "subject": "models/customer-interactions",
+  "gates": {
+    "model-pins": 1
+  }
+}

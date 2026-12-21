@@ -5,6 +5,7 @@ import { e3_2_5 } from "../pcf/p3-2-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e3_2_5, {
+  title: "Analyze and manage channel performance",
   activities: {
     "3.2.5.1": activity({
       title: "Establish channel-specific measures and targets",
