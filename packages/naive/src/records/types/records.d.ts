@@ -12428,7 +12428,7 @@ export type StakeholderUpdate = {
   note?: string;
 };
 
-/** One outside standard the Everything Ecosystem uses, maps to, has considered or has rejected, one file per standard at packages/naive/src/terms/standards/<id>.json (EE-150). It says what we take from the standard, which of our nouns and record types use it, and the gaps we found in it. That the id matches the file name, that every noun and record type it names exists, and that an adopted or mapped standard names at least one user are checked by node packages/naive/src/terms/standards-test.ts, not here. A citation of a specific source (a book, paper or page) stays a reference record (reference.schema.json); a standard is the thing many references and nouns rest on. */
+/** One outside standard the Everything Ecosystem uses, maps to, has considered or has rejected, one file per standard at packages/naive/src/terms/standards/<id>.json (EE-150). It says what we take from the standard, which of our nouns and record types use it, and the gaps we found in it. The views of the master design that cite it are not in the record: each view has its own shard, packages/naive/src/terms/standards/views/<view>.json, listing the standards it cites, so two view specs never write one file. That the id matches the file name, that every noun and record type it names exists, and that an adopted or mapped standard names at least one user are checked by node packages/naive/src/terms/standards-test.ts, not here. A citation of a specific source (a book, paper or page) stays a reference record (reference.schema.json); a standard is the thing many references and nouns rest on. */
 export type Standard = {
   /** The file name without .json. */
   id: string;
@@ -12453,8 +12453,6 @@ export type Standard = {
     nouns: string[];
     /** Record type ids in packages/naive/src/records/data-model.json that rest on it. */
     record_types: string[];
-    /** Views of the master design that cite it, each a folder under docs/master with a README.md (checked by packages/naive/src/terms/standards/cited-references-test.ts). */
-    views?: string[];
   };
   /** What the standard does not cover that we need, each in a sentence. Empty when we found none. */
   gaps: string[];

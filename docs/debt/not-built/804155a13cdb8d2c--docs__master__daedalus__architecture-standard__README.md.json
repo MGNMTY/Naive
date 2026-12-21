@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/architecture-standard/README.md",
+  "anchor": "804155a13cdb8d2c",
+  "owner": "F-master",
+  "text": "| The contract shape | One provided face and one required face per aspect. Provided faces are derived from kind contracts and versioned by hash. Required faces are pinned `uses` edges in each view's `interface.json`. A missing member is a request filed in the target view, and only a person answers it | [interfaces](../interfaces/README.md) ([EE-379](../../../decisions/EE-379.json)); `interface.json` and its check not built | described |"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "3ed9375d52d62f89",
+  "owner": "F-master",
+  "text": "- The profile-row kind is a derived Effect `Schema` union (`in-use | drifted | planned | undeclared | left-over | none`) compiled from slot decisions and observed system manifests (not built). Binding: `packages/naive/src/terms/standards/check-adopted.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`."
+}

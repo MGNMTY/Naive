@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B4-output-types-and-derivation/README.md",
+  "anchor": "1cbf04c0e8c0c1b6",
+  "owner": "F-master",
+  "text": "The code encodes parts 1, 2 and 9 for Stored outputs (`Output` in [element.ts](../../../packages/naive/src/functions/metamodel/element.ts): record type, type, place). Parts 3 to 8 are not built as fields, so rows O-3 to O-6 of [the conditions table](#conditions) have no binding yet."
+}

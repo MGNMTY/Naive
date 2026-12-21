@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+  "anchor": "6ed2f4c86b3f4ada",
+  "owner": "F-master",
+  "text": "Process ordering, consumer pull and authority separation are verified formally by `ProcessAuthority.tla`, `Consumer.tla`, `Readiness.tla` and `Recommendation.tla`; the runtime method program that will hold the process order automatically is not built. Binding: `docs/master/daedalus/models/process-authority/ProcessAuthority.tla`, `docs/master/daedalus/models/consumer/Consumer.tla`, `docs/master/daedalus/models/readiness/Readiness.tla`, `docs/master/daedalus/models/recommendation/Recommendation.tla`."
+}

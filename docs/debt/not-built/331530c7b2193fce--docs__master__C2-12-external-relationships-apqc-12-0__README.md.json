@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-12-external-relationships-apqc-12-0/README.md",
+  "anchor": "331530c7b2193fce",
+  "owner": "F-master",
+  "text": "| 10 | open | not built (owner F-master): two runs of 12.1.3 compiling the same occurrence at once, and the key that counts it once |"
+}

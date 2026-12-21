@@ -1,0 +1,6 @@
+{
+  "subject": "models/prereq-lock",
+  "gates": {
+    "model-pins": 1
+  }
+}

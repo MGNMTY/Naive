@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "f919d40e53e642b5",
+  "owner": "F-master",
+  "text": "| 8 | open | Per-stage retry limits, step timeouts and token budgets bound cost and time, but the stage budget configuration is not built |"
+}

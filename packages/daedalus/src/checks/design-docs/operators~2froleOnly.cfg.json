@@ -1,0 +1,6 @@
+{
+  "subject": "operators/roleOnly.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

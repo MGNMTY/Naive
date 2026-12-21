@@ -1,0 +1,6 @@
+{
+  "subject": "system-of-record/SorAgentMoves.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

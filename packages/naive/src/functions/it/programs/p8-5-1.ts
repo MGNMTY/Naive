@@ -5,6 +5,7 @@ import { e8_5_1 } from "../pcf/p8-5-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_5_1, {
+  title: "Develop service/solution and integration strategy",
   activities: {
     "8.5.1.1": activity({
       title: "Determine IT service/solution development",

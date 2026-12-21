@@ -5,6 +5,7 @@ import { e13_1_1 } from "../pcf/p13-1-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e13_1_1, {
+  title: "Establish and maintain process management governance",
   activities: {
     "13.1.1.1": activity({
       title: "Define and manage governance approach",

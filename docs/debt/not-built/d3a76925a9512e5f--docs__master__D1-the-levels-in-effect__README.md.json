@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "d3a76925a9512e5f",
+  "owner": "F-master",
+  "text": "2. **Typed `importRecord` Activity and door write-migration (not built):** return `(value, version)` from memoized `importRecord`, record `basedOn`, and migrate writes from older pinned schemas at the door."
+}

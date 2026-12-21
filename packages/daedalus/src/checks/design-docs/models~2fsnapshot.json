@@ -1,0 +1,6 @@
+{
+  "subject": "models/snapshot",
+  "gates": {
+    "model-pins": 1
+  }
+}

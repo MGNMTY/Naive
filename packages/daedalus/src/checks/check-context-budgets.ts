@@ -9,20 +9,31 @@
 // What it does not prove: that a file within budget says only what it must. A person reads that.
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
-export const LIST = "packages/daedalus/src/checks/context-budgets.json";
+/** The shrink-only list of oversized files, one shard per file under this directory (baseline-shards.ts). */
+export const LIST = "packages/daedalus/src/checks/context-budgets";
 
 /** One budget: the files it covers and the most bytes each may hold. */
 export interface Budget { readonly name: string; readonly covers: (path: string) => boolean; readonly bytes: number }
 
+/** Folders of docs/master/daedalus/ that hold records, models or verification logs, not a view. */
+const NOT_VIEWS = new Set(["builds", "models", "whole-system-verification"]);
+const DAEDALUS_VIEW_README = /^docs\/master\/daedalus\/([^/]+)\/README\.md$/;
+const isViewReadme = (p: string): boolean => {
+  if (/^docs\/master\/[A-D]\d+(?:-\d+)?-[^/]+\/README\.md$/.test(p)) return true;
+  const m = DAEDALUS_VIEW_README.exec(p);
+  return m !== null && !NOT_VIEWS.has(m[1]!);
+};
+
 /** The three budgets (EE-416). */
 export const BUDGETS: readonly Budget[] = [
   { name: "AGENTS.md", covers: (p) => p === "AGENTS.md", bytes: 12 * 1024 },
-  { name: "a view README", covers: (p) => /^docs\/master\/[A-D]\d+(?:-\d+)?-[^/]+\/README\.md$/.test(p), bytes: 32 * 1024 },
+  { name: "a view README", covers: isViewReadme, bytes: 32 * 1024 },
   { name: "a skill", covers: (p) => /(^|\/)SKILL\.md$/.test(p) && !p.startsWith("tools/") && !p.includes("node_modules/"), bytes: 8 * 1024 },
 ];
 
@@ -74,6 +85,12 @@ export const readSizes = Effect.fn("context-budgets.sizes")(function* () {
     const path = `docs/master/${e.name}/README.md`;
     if (e.isDirectory && budgetOf(path) !== null && (yield* fs.exists(join(root, path)))) sizes.set(path, yield* size(path));
   }
+  if (yield* fs.exists(join(root, "docs/master/daedalus"))) {
+    for (const e of yield* fs.listEntries(join(root, "docs/master/daedalus")).pipe(Effect.mapError(cannot("docs/master/daedalus")))) {
+      const path = `docs/master/daedalus/${e.name}/README.md`;
+      if (e.isDirectory && budgetOf(path) !== null && (yield* fs.exists(join(root, path)))) sizes.set(path, yield* size(path));
+    }
+  }
   for (const dir of [".claude/skills", "packages"]) {
     for (const f of yield* fs.listTree(join(root, dir)).pipe(Effect.mapError(cannot(dir)))) {
       const path = `${dir}/${f}`;
@@ -87,9 +104,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const json = process.argv.includes("--json"), fix = process.argv.includes("--fix");
   await runMain(Effect.gen(function* () {
     const sizes = yield* readSizes();
-    const listed = (yield* readJson(join(root, LIST)).pipe(Effect.mapError(cannot(LIST)))) as Listed;
+    const listed: Listed = { over: yield* readKeyedNumbers(root, LIST, "bytes", "path") };
     if (fix) {
-      yield* writeJson(join(root, LIST), lowerBudgets(sizes, listed));
+      yield* writeKeyedNumbers(root, LIST, "bytes", "path", lowerBudgets(sizes, listed).over);
       console.log(`context budgets: --fix lowered ${LIST}; it never adds a file`);
       return;
     }

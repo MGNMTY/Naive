@@ -17,9 +17,9 @@
     "about": "A view's README links another view with no uses edge and no line in view-links.json.",
     "edits": [
       {
-        "replace": "packages/daedalus/src/checks/view-links.json",
-        "from": "\"A3\": [\n      \"B3\"\n    ],",
-        "to": "\"A3\": [],"
+        "replace": "packages/daedalus/src/checks/view-links/A3.json",
+        "from": "\"B3\"",
+        "to": ""
       }
     ],
     "expect": "fail",

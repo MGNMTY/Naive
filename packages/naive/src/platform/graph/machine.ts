@@ -150,7 +150,7 @@ export interface Effective<S extends string = string, D = unknown> {
  */
 export type EdgeKind =
   | "contains" | "instance-of" | "feeds" | "requires" | "derives" | "cites" | "binds"
-  | "decides" | "follows" | "supersedes" | "accountable" | "on" | "relates" | "realizes";
+  | "decides" | "follows" | "supersedes" | "accountable" | "on" | "relates" | "realizes" | "uses";
 
 export type EventClass = "act" | "observation" | "timer" | "reaction";
 /** Who may fire an event. */

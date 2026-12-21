@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/purpose-and-context/README.md",
+  "anchor": "aa25393cefc45303",
+  "owner": "F-master",
+  "text": "1. **Complete per-PR bootstrapping past `0.1.0`.** Upgrade `company/daedalus.json` once a `>=0.3.0` tag carries the kit pin fix so per-PR checks on Daedalus's own repository run from the prior release rather than falling back to the branch. Not built (tracked under [testing and releases](../testing-and-releases/README.md))."
+}

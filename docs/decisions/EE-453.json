@@ -1,0 +1,24 @@
+{
+  "id": "EE-453",
+  "date": "2026-12-19",
+  "decision": "The program-versus-person split of ISO/IEC/IEEE 15288 processes in EE-408 is encoded as a typed process authority registry in packages/daedalus, mapping each 15288 process id to program or person authority. The build-method program reads it and refuses any agent attempt to settle a person-owned process (6.1.1, 6.1.2, 6.2.3, 6.2.4, 6.3.3, 6.3.4, 6.4.1, 6.4.11). The registry and its enforcement are not built.",
+  "why": "Naive's rule is that code decides and a model only classifies, so the EE-408 split has to be data the program checks rather than prose an agent may overlook; otherwise an agent can quietly take an acceptance that is a person's. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-407",
+    "EE-408"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An agent that settles a person-owned 15288 process, or a program-versus-person split written into code somewhere other than the one process authority registry. The process authority registry and its acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

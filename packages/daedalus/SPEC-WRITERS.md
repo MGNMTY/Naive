@@ -24,7 +24,7 @@ Read these before you write, and follow them. They are copies of the work instru
 - [master-design](./work-instructions/master-design.md): what a view is, where a fact goes, the view header.
 - [state-machines-and-effect](./work-instructions/state-machines-and-effect.md): every object is a node kind with a statechart, every workflow an Effect program.
 - [runtime-view](./work-instructions/runtime-view.md): every flow and loop walked end to end.
-- [gap-hunt](./work-instructions/gap-hunt.md): the 12 lifecycle questions and the gap table.
+- [gap-hunt](./work-instructions/gap-hunt.md): the concept families that govern the target's problem space, the 12 lifecycle questions and the gap table.
 - [decision-record](./work-instructions/decision-record.md) and [master-build](./work-instructions/master-build.md): how decisions are recorded, and what a later build will need from your spec.
 - pstack: architect before any design, statechart for any lifecycle or loop (a TLA+ model with a bug config, run with `node packages/daedalus/scripts/tla.ts`). Never interrogate.
 

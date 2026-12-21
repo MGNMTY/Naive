@@ -1,0 +1,24 @@
+{
+  "id": "EE-448",
+  "date": "2026-12-19",
+  "decision": "Per-stage retry counts, activity timeouts and token ceilings live in one typed config file owned by Daedalus, not spread through code. The starting defaults are conservative: 3 retries per code or judge step, no automatic retry on person-agree, and an explicit cancel on timeout. A run records the main commit sha it read at start, and before agree and before ship it re-checks whether any view or decision it read changed on main since then; if one did, the run fails closed and requires a refresh or a restart. The stage budget config and the stale-base guard are not built.",
+  "why": "Retries and timeouts bound cost and time (gap table row 8), and a person is never retried automatically. A run that agrees or ships on a view that moved on main would build on a stale design (gap table row 2), so the guard fails closed rather than guessing. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-369",
+    "EE-413"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/build-method-program/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Stage budgets written into code rather than one config file, an automatic retry of person-agree, a timeout that leaves a run hanging instead of cancelling it, or a run that reaches agree or ship after a view or decision it read changed on main. The stage budget and stale-base acceptance tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

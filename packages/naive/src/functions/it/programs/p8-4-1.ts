@@ -5,6 +5,7 @@ import { e8_4_1 } from "../pcf/p8-4-1.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e8_4_1, {
+  title: "Define business information and analytics strategy",
   activities: {
     "8.4.1.1": activity({
       title: "Establish data, information, and analytic objectives",

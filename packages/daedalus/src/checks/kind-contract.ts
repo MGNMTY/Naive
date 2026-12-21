@@ -23,8 +23,8 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import type { MachineTable, RegisteredKind } from "../../../naive/src/platform/graph/machine.ts";
-import { runMain } from "../../../naive/src/core/effect/run.ts";
-import { VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
+import { VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";
 import { MASTER, root, viewId } from "./check-design-docs-baseline.ts";
 

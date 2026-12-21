@@ -1,0 +1,27 @@
+{
+  "id": "daedalus-pin-0-3-2",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-19-configuration-management",
+  "decisions": [
+    "EE-478",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-478",
+        "case": "the canonical release pin daedalusVersion in daedalus.manifest.json moves to the tagged release 0.3.2, whose canary reads check coverage from the checkout under test",
+        "test": "packages/daedalus/src/testing/release-pin-test.ts"
+      }
+    ],
+    "acceptance": [],
+    "skeleton": "b888be1864dbf7d1caa5c3c19e99f8ce637efd04",
+    "frozen": [],
+    "agreed_by": "EE-478"
+  }
+}

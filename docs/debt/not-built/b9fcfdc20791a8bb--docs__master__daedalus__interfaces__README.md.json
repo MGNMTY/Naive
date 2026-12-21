@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "b9fcfdc20791a8bb",
+  "owner": "F-master",
+  "text": "2. Every pin equals the member's current hash. A change re-pins its consumers in the same pull request (not built)."
+}

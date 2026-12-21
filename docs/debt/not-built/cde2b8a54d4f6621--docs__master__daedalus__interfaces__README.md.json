@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "cde2b8a54d4f6621",
+  "owner": "F-master",
+  "text": "| 8 | answered | A consumer relies on a prose rule not yet in a kind contract: rule 6 (not built) requires it to be listed in `off_graph`, which may only shrink as rules move onto the graph |"
+}

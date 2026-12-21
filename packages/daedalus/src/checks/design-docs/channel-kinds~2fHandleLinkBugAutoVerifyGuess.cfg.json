@@ -1,0 +1,6 @@
+{
+  "subject": "channel-kinds/HandleLinkBugAutoVerifyGuess.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

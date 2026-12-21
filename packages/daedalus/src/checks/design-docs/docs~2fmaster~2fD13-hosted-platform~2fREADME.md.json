@@ -1,0 +1,6 @@
+{
+  "subject": "docs/master/D13-hosted-platform/README.md",
+  "gates": {
+    "platform-word": 2
+  }
+}

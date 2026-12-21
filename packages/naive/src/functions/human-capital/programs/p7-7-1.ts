@@ -5,6 +5,7 @@ import { e7_7_1 } from "../pcf/p7-7-1.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e7_7_1, {
+  title: "Manage reporting processes",
   activities: {},
   triggers: [{ kind: "request" }],
   requires: { meetings: ["human-capital/7.1.1"] },

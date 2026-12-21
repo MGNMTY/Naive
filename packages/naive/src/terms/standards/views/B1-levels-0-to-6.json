@@ -1,0 +1,10 @@
+{
+  "view": "B1-levels-0-to-6",
+  "standards": [
+    "apqc-pcf",
+    "idef0",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "mda"
+  ]
+}
