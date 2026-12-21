@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/daedalus/scripts/catch-up-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "7a236a3e3b698f009785c4d7f1ee198b19f623de",
     "frozen": [
       "packages/daedalus/scripts/catch-up-test.ts"
     ],
