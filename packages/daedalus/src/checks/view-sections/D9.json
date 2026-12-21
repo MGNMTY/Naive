@@ -1,16 +1,4 @@
 {
   "view": "D9",
-  "missing": [
-    "stakeholders",
-    "context",
-    "black-box",
-    "white-box",
-    "relationships",
-    "runtime",
-    "models",
-    "quality",
-    "standards",
-    "decisions",
-    "open-work"
-  ]
+  "missing": []
 }

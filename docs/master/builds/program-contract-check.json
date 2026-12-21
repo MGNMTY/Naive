@@ -1,0 +1,42 @@
+{
+  "id": "program-contract-check",
+  "realizes": [
+    "B2",
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-338",
+    "EE-340"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a place a task names (the route its records are listed at, or an item route for a carried write) names the record type the route table lists there; a view of a route, a command and an unknown place name none, and a program naming such a place fails",
+        "test": "packages/naive/src/checks/check-program-contract-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "where the element's inputs and outputs are both settled, a record type the program reads that is in neither fails, and a record type it writes that is not an output fails, an input included; an unsettled element is not compared",
+        "test": "packages/naive/src/checks/check-program-contract-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a program with no hole left fails when a stored output kept in the box has no task that writes it and no carried write, and when a declared input is read by nothing; a computed output and an outside output need no task; a program that still has a hole is not held to what it does not reach yet",
+        "test": "packages/naive/src/checks/check-program-contract-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-program-contract-test.ts"
+    ],
+    "skeleton": "67f5b08e85b9f3014c529b21946e16fdd1be64d1",
+    "frozen": [
+      "packages/naive/src/checks/check-program-contract-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv845ig9KGadtb41WGX1sQAiw"
+  }
+}

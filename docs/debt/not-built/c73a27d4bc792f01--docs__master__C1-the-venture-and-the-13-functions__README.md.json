@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C1-the-venture-and-the-13-functions/README.md",
+  "anchor": "c73a27d4bc792f01",
+  "owner": "F-master",
+  "text": "- Not built (owner F-master): port the cross-function table check (R1, R5, R6, R7, R10) into the repository so CI checks all 13 function tables and level 0 together."
+}

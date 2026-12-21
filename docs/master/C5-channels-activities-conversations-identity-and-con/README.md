@@ -2,160 +2,116 @@
 
 Up: [the master design](../README.md)
 
-
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis |
-| Evidence | models/channels/Channels.tla (257 states), models/channel-kinds/ (Obligation, HandleLink, Consent), models/plugin-setup/connection/Connection.tla (11 states) |
-| Encoded as schema | no |
+| Serves | FD1 (one channel, activity, conversation, identity, and connection graph across all external tools), FD3 (person-only approval for outbound deliveries, cross-party joins, probabilistic handle links, and connection declarations, connects, and revokes) |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
+| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), and [models/plugin-setup/connection/](models/plugin-setup/connection/) (29 configs verified with TLC) |
+| Evidence | [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [kinds/connection.json](kinds/connection.json) |
+| Encoded as schema | partly (`connection` contract in [kinds/connection.json](kinds/connection.json); other channel kinds unencoded) |
 | Implemented | no |
 | Sources | 14 3. Piece 2: the activity (decided); 14 4. Piece 3: the conversation (decided); 14 5. Piece 4: identity linking (decided); 14 6. Piece 5: channel policy per function (decided); 14 7. Frequent questions (decided; lives in Customer service co; 14 8. Piece 6: model check; 14 9. Runtime views; 14 10. Piece 7: connections and the marketplace (decided 12:05-; 14 11. Objects with no node kind yet (graph coverage, proposed ; 14 12. Model check of the three new tables (12:20Z) |
 | Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
-## 1. The activity
+## Stakeholders and concerns
 
-| Field | Holds |
+| Stakeholder | Concern |
 |---|---|
-| `id`, `type` | message, event or act |
-| `direction` | inbound or outbound |
-| `channel`, `connection` | the last hop and the connection it came through |
-| `via` | the harness, when relayed |
-| `from`, `to` | a channel-scoped handle (resolved in part 3); a role or function |
-| `conversation`, `reply_to` | part 2 |
-| `source` | pointer to the original (Message-ID, Slack ts) |
-| `grade` | original, relayed or stated |
-| `body` | text; attachments by blob hash |
-| `occurred_at`, `received_at` | source time and door time (bitemporal) |
-| `signature` | when it is a person's act |
+| Founders and function leads | Recording every inbound and outbound communication across email, Slack, SMS, and social channels without leaking raw contact details into the box, never treating harness relays as facts, and gating all outbound sends and connections on signed person acts. |
+| Customer service and External relationships owners | Routing inbound messages by relationship or channel policy, surfacing asks and obligations with deadlines, and keeping frequent-questions loops owned in [C2.6](../C2-6-customer-service-apqc-6-0/README.md). |
+| Builders of Naive | Implementing the connection port, Nango token vault, bridge, probe, and sweep on the Naive platform, plus graph kinds for `delivery`, `ask`, `obligation`, `handle-link`, `channel-policy`, and `consent`. |
+| Auditors | Proving with [TLA+](ref:tla-plus) that relayed text never upgrades to original without a fetch, cross-party conversation joins require a person, consent is rechecked at delivery, and revoking a connection writes the box before deleting tokens. |
 
-**Grades (decided, [W3C PROV](ref:prov-o)):**
-- **original** means Naive fetched the bytes through its own connection and stored them by hash;
-- **relayed** means a harness passed it on, which counts as that harness's claim, like an agent's draft;
-- **stated** means a person signed it.
+## Context
 
-Relayed content never counts as a fact.
+The entity of interest is the venture's communication, identity-linking, and external-connection substrate: immutable activities with provenance grades ([W3C PROV](ref:prov-o)), derived multi-channel conversations, HMAC handle links, per-function channel policies, outbound deliveries, asks, obligations, consent, and external connections. Its neighbours:
 
-**Pointer, then fetch (decided):** a harness tool asks for the source id, not its content. Naive fetches the original itself. With no connection, it keeps the text as relayed and raises a gap asking to connect the source. Harness connectors are for finding; Naive's connections are for recording.
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| External providers (Gmail, Slack, SMS, social) and counterparts | Outside the box | Provider webhooks, sync cursors, fetched original message bytes, and outbound deliveries through Nango's token vault. |
+| Harnesses (Claude, Cursor, etc.) | Outside the box | Pointer-then-fetch calls (`record_email(message_id)`) or relayed text graded `relayed` when no connection exists. |
+| Naive platform (door, bridge, key service, token vault, probe, sweep) | Naive platform boundary | HMAC handle resolution and address stripping at the door, proxy fetches, scheduled connection probes, and crash-safe revoke sweeps. |
+| Meetings, relationships, and functions ([C4](../C4-meetings-and-scheduling/README.md), [C2.6](../C2-6-customer-service-apqc-6-0/README.md), [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)) | Inside the box | Target-bound deliveries (including pre-meeting sends), [B8](../B8-inputs-import-fail-request/README.md) requests spawned from asks, capability manifests in A3, and frequent questions in C2.6. |
 
-**Inbound activities are immutable events (decided).** A grade improves only by a newer activity that `corroborates` the older one. A fact's grade is the best grade among the activities supporting it.
+## Black box
 
-**Outbound is a delivery node,** the one kind for everything we send, the pre-meeting send of [C4](../C4-meetings-and-scheduling/README.md) included. States: drafted, approved (a person approves exact bytes, recipient, channel and time), stale (anything changed after approval), sending (intent logged), then sent and delivered, or failed, or withdrawn. It is bound to its target (a conversation, or the one meeting it was approved for) and rechecked against that target at delivery, the fix for the send-before-log bug found in the fold design.
-
-**Speech acts become nodes (decided).** The judge reads an inbound activity, after the guardrail screen, and answers whether it holds a request, of what kind, from whom, and which words state the deadline. Code turns those words into a date.
-
-- **An ask node** (what a counterpart asks of us; named so it does not share a name with the [B8](../B8-inputs-import-fail-request/README.md) request) uses the shared `request` lifecycle. Its states:
-  - open, until our reply in the same conversation (code decides);
-  - answered;
-  - fulfilled, when a meeting is booked or documents are delivered;
-  - declined, a person's act;
-  - withdrawn, by their later message.
-
-  Overdue is a cause, not a state: code raises it at the deadline on an open ask, and it propagates to the conversation and the relationship.
-- **Above the judge's yes line, the ask is created open at once**, and a person may dismiss it. Below the line it waits for a person. Nothing is sent without a person.
-- **Our own promise** ("I'll send it by Friday") becomes an obligation node, as in [C4](../C4-meetings-and-scheduling/README.md).
-
-## 2. The conversation
-
-A conversation is a **derived node** above channel threads. Each channel thread it spans is a **leg**. It holds:
-- the party or parties and the role;
-- its legs and activities;
-- the requests and obligations born inside it.
-
-Its state is computed, never stored:
-
-| State | When |
+| Aspect | Specification |
 |---|---|
-| waiting on us | an ask we owe is open |
-| waiting on them | our last activity asked something, or an obligation they owe is open |
-| active | recent activity, nothing owed |
-| dormant | quiet longer than a business-set prior |
-| closed | closed by a person, or everything settled and quiet |
+| Purpose | Give the venture one provenance-graded activity log, derived cross-channel conversations, privacy-preserving identity links, consent-gated outbound deliveries, and crash-safe external connections. |
+| Function | Ingest immutable inbound activities (`original`, `relayed`, `stated`), derive conversations across legs, link handles via HMAC hashes, apply per-function channel policies, manage `delivery`, `ask`, `obligation`, `handle-link`, `consent`, and `connection` lifecycles. |
+| Authority | Only a person approves outbound deliveries, joins conversations across different parties, confirms probabilistic handle links, moves obligation due dates, and declares, connects, or revokes a connection. Only the external party grants consent. |
+| Behavior | Inbound activities are immutable; grade improves only via corroboration. Deliveries move `drafted -> approved -> sending -> sent|delivered|failed|withdrawn` (with `stale` on input change). Connections move `declared -> connected <-> failing -> revoked` (absorbing, box-first revoke). |
+| Structure | One connection per business per system; HMAC link nodes keep zero raw addresses in the box; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
+| Derivation | Conversations (`waiting on us`, `waiting on them`, `active`, `dormant`, `closed`) and question clusters are Computed ([B4](../B4-output-types-and-derivation/README.md)) on read and stored nowhere, so they carry no T8 owner conflict. |
+| Effects | Inbound asks above the judge's yes line open immediately and trigger [B8](../B8-inputs-import-fail-request/README.md) requests to owning functions; overdue causes propagate from asks to conversations and relationships; revoked connections trigger Naive platform token deletion and sweep. |
+| Observation | Verified by six [TLA+](ref:tla-plus) models across 29 configs (`Channels.tla`, `Connection.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
 
-**How a new activity joins a conversation, in order:**
-1. Threading headers or the thread id match a leg (code, certain).
-2. Same party on another channel and the judge is sure: it joins automatically, and a person may split it.
-3. Otherwise it starts a new conversation.
+## White box
 
-A join across **different parties** is never automatic. It is a person's act.
+| Aspect | Realization |
+|---|---|
+| Purpose | Realized by [kinds/connection.json](kinds/connection.json) and formal models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), and [models/plugin-setup/connection/](models/plugin-setup/connection/). |
+| Function | Connection contract maps to `C5:connection`; outbound deliveries bind to targets including `C4:meeting`; asks trigger `B8:request`; public outbound sends pass `B9:publication`; Effect client and manifest bindings live in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md). |
+| Authority | Person-only checks on connection declaration, connect, revoke, delivery approval, and cross-party joins bind to `B12:permission` and per-role scoping (EE-311); [kinds/connection.json](kinds/connection.json) tracks the remaining `by: anyone` gap on `declare`. |
+| Behavior | Conversation merging, grade rules, and ask answering are specified in [models/channels/Channels.tla](models/channels/Channels.tla); connection revoke safety in [models/plugin-setup/connection/Connection.tla](models/plugin-setup/connection/Connection.tla); obligation, handle-link, consent, and question-cluster lifecycles in [models/channel-kinds/](models/channel-kinds/). |
+| Structure | Graph coverage table (section 8) maps all 11 objects: immutable event (Activity), derived kinds (Conversation, Question cluster), shared-lifecycle kinds (Ask, Knowledge and Help articles), and new table kinds (Delivery, Obligation, Handle link, Channel policy, Consent); capability manifests sit in [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md). |
+| Derivation | Conversation state and leg membership are pure read-time derivations under [B4](../B4-output-types-and-derivation/README.md); joining merges whole conversations (replies included) and splitting reverses whole merges. |
+| Effects | Bridge proxy fetches via Nango, HMAC key service, scheduled probes, and revoke sweeps sit on the Naive platform ([D13](../D13-hosted-platform/README.md)); durable retries and timed deliveries bind in [D4](../D4-durability-cluster-and-workers/README.md). |
+| Observation | All 29 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), and [models/channel-kinds/](models/channel-kinds/). |
 
-**A join merges whole conversations, replies included** (found by TLC, part 5). A split reverses it whole.
+### 1 to 4. Activities, conversations, identity linking, and channel policy
 
-The conversation is Computed ([B4](../B4-output-types-and-derivation/README.md)): derived on read from its activities and stored nowhere, so it has no owner.
+Moved word for word to [activities-and-identity.md](activities-and-identity.md) to keep this view README under 32 KB: 1. The activity, 2. The conversation, 3. Identity linking, 4. Channel policy per function.
 
-## 3. Identity linking
-
-**The door resolves, the box stores.**
-- The door must know who sent an act before it can judge authority.
-- The door is the last place the raw address exists. It resolves the handle and strips it.
-- The box keeps one **link node** per handle. Each holds:
-  - an HMAC keyed hash of the normalized handle;
-  - the channel and the party (an organization for shared addresses);
-  - the link strength, who made it and when.
-
-This satisfies "no contact details in the box": the box can recognize an address but never produce one. The HMAC secret is a Naive platform key service. It travels with an exported box, and exporting is a person's act.
-
-**Link lifecycle:** proposed, then verified, then revoked.
-- **Deterministic** links are verified automatically: the channel authenticates (a signed-in Slack workspace member) or the party proves possession (a code sent and returned).
-- **Probabilistic** links (the judge) are only proposed, and a person confirms them.
-
-An **unknown sender** stays unresolved. An agent may propose a prospect party.
-
-**A link is not a signature.** A linked handle makes an activity stated and attested by the channel. A person's act inside the box still needs signed identity.
-
-## 4. Channel policy per function
-
-The policy is data in the box, one record per function.
-- For each audience (relationship role, internal team, public community) it gives the ranked channels, who may start, and a response target. The response target is a prior that feeds the overdue cause.
-- Naive ships defaults and a business overrides them. A function's policy may tighten the business-wide policy, never loosen it.
-
-| Function | External | Internal | Community |
-|---|---|---|---|
-| Strategy | email | Slack | none |
-| Finance | email | Slack | none |
-| Marketing and sales | email, site forms, social | Slack | social |
-| Products | email | Slack | Discord or forum |
-| Customer service | email, chat, SMS with consent | Slack | forum |
-| External relationships (12) | email | Slack | none |
-
-Functions not listed use the business-wide row for their audience.
-
-**Inbound routing:** by the conversation's relationship. Internal Slack channels are mapped to functions. Anything unmatched goes to function 12's intake, which routes it to its owner.
-
-**Outbound reply order (decided):** same leg, then the party's stated preference (stored as a preference, never an address), then the function default.
-
-**Code rules:**
-- consent (a record with source and grade) gates SMS, WhatsApp templates and marketing email;
-- public audiences go through the publication policy and a person's approval.
-
-## Frequent questions
+### Frequent questions
 
 The frequent-questions loop is a Customer service contract and lives in [C2.6](../C2-6-customer-service-apqc-6-0/README.md).
 
-## 5. Model check: conversations, requests and grades
+### 7. Connections and the marketplace
 
-Model: `models/channels/Channels.tla`, TLC on tla2tools.
+- Nango sits behind Naive's connection port.
+- The token vault is a Naive platform service. The box keeps only connection records (provider, scopes, status) and Nango's connection id as a pointer.
+- The Effect modules that realize connections are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md).
+- Not built (owner F-master): the connection port, Nango behind it, the token vault, the bridge, the probe and the sweep. Today a person writes a connection's status through the router, and that write makes no trace span.
+- Hand work that remains: an OAuth app per branded provider, and Google's verification for Gmail's restricted scopes.
 
-The design configuration (`Channels.cfg`) holds three invariants:
-- `NoAutoCrossParty`: a conversation mixes parties only through a person's join;
-- `AnsweredInItsConversation`: a request is answered only by our reply in its own conversation;
-- `OriginalOnlyIfFetched`: a grade of original requires a fetch.
+#### 7.1 The connection
 
-Result: **no error, 257 distinct states.**
+The connection keeps the existing node kind: declared, connected, failing and revoked, with revoked absorbing.
 
-| Config | Breaks | Meaning |
+| Event | Source | Who fires it |
 |---|---|---|
-| `BugCrossPartyAuto` | NoAutoCrossParty (10 states) | auto-joining on the judge across parties leaks context |
-| `BugAnswerAnyReply` | AnsweredInItsConversation (22) | any outbound to anyone marks the request answered |
-| `BugGradeByRelay` | OriginalOnlyIfFetched (13) | a second relay upgrades a paraphrase to fact |
-| `BugMoveOneActivity` | AnsweredInItsConversation (78) | **real design bug, now fixed:** a person's join moved only the activity and left our reply behind, so the request showed answered with no reply in its conversation. Fix: a join merges whole conversations, replies included |
-| `OneThreadReachable` | NeverOneThread (7), expected | witness that the design can keep a2 in a1's conversation after the email-to-Slack switch |
-| `BugJoinByThreadOnly` | holds, the bug (79) | with thread headers only, a channel switch can never stay one thread |
+| declare | A person writes the connection record for a capability cluster | Person only, by design. An agent's declaration is to be held as a draft for a person to accept; today the code opens it to anyone (not built) |
+| connect | Nango's hosted auth finishes, and its auth webhook reaches the Naive platform | The person who started the flow, signed by them, never by Nango |
+| fail | Nango reports a failed token refresh, or the Naive platform's probe gets a refused call | The system (an observation) |
+| recover | A successful refresh or probe | The system |
+| revoke | The person, in the box | Person only |
 
-## 6. Runtime views
+- Revoke is written box-first. The Naive platform then deletes the Nango connection, and a sweep deletes any stray connection a crash left behind. A crash can therefore leave a stray Nango connection, which nothing calls because the bridge calls only a connected connection. It never leaves a connection that the box shows as connected after its Nango connection is gone ([6.4](#64-a-person-revokes-a-connection-and-a-crash-comes-between)).
+- A revoked connection never returns. The person declares a new one.
+- The Naive platform probes each connection on a schedule, so a quiet failure (for example, a disabled API key) becomes `fail` before a real call meets it. The kind has no timer today: not built.
+- There is one connection per business per system. Functions share it, and each role's permission record narrows what it may reach (EE-311).
+
+#### 7.2 to 7.4. Inbound events, email for greenfield businesses, capability manifests
+
+Moved word for word to [inbound-email-and-manifests.md](inbound-email-and-manifests.md) to keep this view README under 32 KB.
+
+### 8. Objects with no node kind yet (graph coverage)
+
+Moved word for word to [graph-coverage.md](graph-coverage.md) to keep this view README under 32 KB.
+
+## Relationships
+
+Declared graph dependencies live in [interface.json](interface.json):
+
+- **Uses (graph members):** `B8:request` (work requests spawned from inbound asks to owning functions), `B9:publication` (publication gate for public-audience channels), `B12:permission` (person-only door checks and per-role connection scoping under EE-311), `C2.6:support-case` (Customer service owns frequent-questions loops and help articles), and `C4:meeting` (target binding for pre-meeting deliveries and asks opening meeting proposals).
+- **Off-graph rules:** [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) (capability manifests live on the Naive platform in A3) and [B4](../B4-output-types-and-derivation/README.md) (conversations are Computed with no stored owner).
+- **Binding pointers:** [D3](../D3-models-and-ai/README.md), [D4](../D4-durability-cluster-and-workers/README.md), [D5](../D5-other-effect-modules/README.md), and [D13](../D13-hosted-platform/README.md).
+
+## Runtime views
 
 ### 6.1 An investor emails an ask, then follows up on Slack
 
@@ -239,6 +195,11 @@ Failure path: the fetch fails, so the activity stays relayed. Nothing built on i
 
 **The design refuses this by merging conversations whole:** every activity and delivery of c2 moves to c1, and a split reverses it.
 
+The other bug configs walk these paths:
+
+- **Conversation join (`BugMoveOneActivity`, `BugCrossPartyAuto`, `BugAnswerAnyReply`, `BugJoinByThreadOnly`):** Auto-joining across parties leaks context (`BugCrossPartyAuto`), replying to another party must not answer an ask (`BugAnswerAnyReply`), and thread-header-only joining can never unite a cross-channel switch (`BugJoinByThreadOnly`, witness `OneThreadReachable`).
+- **Obligations, handle links, consent, and question clusters:** `ObligationBugKeepOnIntent` (marking kept at intent before delivery), `ObligationBugAgentRenegotiates` (agent moves due date), `ObligationBugTimerAfterKeep` (timer overwrites absorbing kept state); `HandleLinkBugAutoVerifyGuess` (guess auto-verified without person), `HandleLinkBugNoOneParty` (one handle verified to two parties), `HandleLinkBugRepropose` (re-proposing a rejected pair); `ConsentBugCheckAtIntentOnly` (consent withdrawn between intent and delivery), `ConsentBugAgentGrants` (agent grants consent), `ConsentBugRegrant` (re-granting a withdrawn node instead of creating a new node); `QuestionClusterBugAgentDecides`, `QuestionClusterBugAnswerBeforePublish`, `QuestionClusterBugRaiseAgain`, `QuestionClusterBugStaleAnswer`.
+
 ### 6.4 A person revokes a connection, and a crash comes between
 
 ```mermaid
@@ -268,76 +229,29 @@ The four bug configs of the connection model each drop one guard (section 7.5). 
 3. BugNangoConnects breaks ConnectOnlyByPerson. Nango's hosted auth finishes and its auth webhook fires connect itself, so no person signed the connect.
 4. BugReconnect breaks RevokedStays. A person connects and then revokes the connection while the stray token is still in Nango, and the connection is connected again.
 
-## 7. Connections and the marketplace
+## Models
 
-- Nango sits behind Naive's connection port.
-- The token vault is a Naive platform service. The box keeps only connection records (provider, scopes, status) and Nango's connection id as a pointer.
-- The Effect modules that realize connections are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md).
-- Not built (owner F-master): the connection port, Nango behind it, the token vault, the bridge, the probe and the sweep. Today a person writes a connection's status through the router, and that write makes no trace span.
-- Hand work that remains: an OAuth app per branded provider, and Google's verification for Gmail's restricted scopes.
+All 29 configs across 6 [TLA+](ref:tla-plus) models are verified with TLC via the Daedalus TLC runner:
 
-### 7.1 The connection
+### 5. Model check: conversations, requests and grades
 
-The connection keeps the existing node kind: declared, connected, failing and revoked, with revoked absorbing.
+Model: `models/channels/Channels.tla`, TLC on tla2tools.
 
-| Event | Source | Who fires it |
+The design configuration (`Channels.cfg`) holds three invariants:
+- `NoAutoCrossParty`: a conversation mixes parties only through a person's join;
+- `AnsweredInItsConversation`: a request is answered only by our reply in its own conversation;
+- `OriginalOnlyIfFetched`: a grade of original requires a fetch.
+
+Result: **no error, 257 distinct states.**
+
+| Config | Breaks | Meaning |
 |---|---|---|
-| declare | A person writes the connection record for a capability cluster | Person only, by design. An agent's declaration is to be held as a draft for a person to accept; today the code opens it to anyone (not built) |
-| connect | Nango's hosted auth finishes, and its auth webhook reaches the Naive platform | The person who started the flow, signed by them, never by Nango |
-| fail | Nango reports a failed token refresh, or the Naive platform's probe gets a refused call | The system (an observation) |
-| recover | A successful refresh or probe | The system |
-| revoke | The person, in the box | Person only |
-
-- Revoke is written box-first. The Naive platform then deletes the Nango connection, and a sweep deletes any stray connection a crash left behind. A crash can therefore leave a stray Nango connection, which nothing calls because the bridge calls only a connected connection. It never leaves a connection that the box shows as connected after its Nango connection is gone ([6.4](#64-a-person-revokes-a-connection-and-a-crash-comes-between)).
-- A revoked connection never returns. The person declares a new one.
-- The Naive platform probes each connection on a schedule, so a quiet failure (for example, a disabled API key) becomes `fail` before a real call meets it. The kind has no timer today: not built.
-- There is one connection per business per system. Functions share it, and each role's permission record narrows what it may reach (EE-311).
-
-### 7.2 Inbound events
-
-1. A provider event (a Gmail push, a Slack event, or a Nango sync webhook) reaches the Naive platform's bridge for that system. The bridge treats it as a signal that carries the provider's message id, not as content.
-2. The bridge fetches the original through the connection (Nango's proxy, so the token stays in the vault). The activity enters the door graded original, as in part 1.
-3. The provider message id is the activity's idempotency key, so a duplicate webhook, or a webhook plus a poll, writes one activity. Timeline order is arrival order. The provider's timestamp is kept as a field.
-4. A system with no push is polled by Nango's scheduled sync into the same bridge.
-5. If a fetch fails, nothing is recorded as fact. The bridge retries on a schedule and, past the bound, fires the connection's `fail`. The next sync cursor catches missed events.
-6. Backfill: the person picks the window at connect, with a default of 30 days. Backfilled messages become activities, but open ask nodes only for threads that are still unanswered.
-
-### 7.3 Email for greenfield businesses
-
-- Now: onboarding recommends connecting an existing business email, or creating a Google Workspace or Microsoft 365 account. Naive links to the signup and does not resell. Workspace reselling (the Reseller API plus the Directory API) needs a partner agreement.
-- Later: addresses provided by the Naive platform come through an agent inbox provider. An address is always on the business's own domain, never on Naive's, so the business can leave with its email identity. It is only the address the business's agents send from. The founder's own mail stays in tools they own (03:31Z decision).
-- Either way, the mailbox is a connection, and its system of record is external.
-
-### 7.4 Capability manifests
-
-Capability manifests are Naive platform records and live in [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) (confirmed by Torian 04:32Z).
-
-```mermaid
-sequenceDiagram
-  box Outside
-    participant Prov as Provider (Gmail)
-  end
-  box Naive platform
-    participant N as Nango (vault, sync)
-    participant Br as Bridge
-    participant D as Door
-  end
-  box Box
-    participant T as Timeline
-  end
-  Prov->>N: push or sync change (message id)
-  N->>Br: webhook (signal only)
-  Br->>N: proxy fetch original
-  N->>Prov: API call with token
-  Prov-->>Br: original bytes
-  Br->>D: activity (grade original, key = message id)
-  D->>T: append once
-  Note over T: activity: new; ask node opened if the judge is sure
-  alt fetch fails past retry bound
-    Br->>D: connection fail (system)
-    Note over T: connection: connected to failing
-  end
-```
+| `BugCrossPartyAuto` | NoAutoCrossParty (10 states) | auto-joining on the judge across parties leaks context |
+| `BugAnswerAnyReply` | AnsweredInItsConversation (22) | any outbound to anyone marks the request answered |
+| `BugGradeByRelay` | OriginalOnlyIfFetched (13) | a second relay upgrades a paraphrase to fact |
+| `BugMoveOneActivity` | AnsweredInItsConversation (78) | **real design bug, now fixed:** a person's join moved only the activity and left our reply behind, so the request showed answered with no reply in its conversation. Fix: a join merges whole conversations, replies included |
+| `OneThreadReachable` | NeverOneThread (7), expected | witness that the design can keep a2 in a1's conversation after the email-to-Slack switch |
+| `BugJoinByThreadOnly` | holds, the bug (79) | with thread headers only, a channel switch can never stay one thread |
 
 ### 7.5 Model check: the connection
 
@@ -358,23 +272,7 @@ The design config, Connection.cfg, holds four invariants with no error, 11 disti
 
 [6.4](#64-a-person-revokes-a-connection-and-a-crash-comes-between) walks each bug path.
 
-## 8. Objects with no node kind yet (graph coverage)
-
-| Object | On the graph as |
-|---|---|
-| Activity | An event, immutable (a coverage exception of class event) |
-| Delivery | A kind: drafted, approved, stale, sending, sent, delivered, failed, withdrawn (one kind for every outbound send, C4's included) |
-| Conversation | A derived kind over its legs |
-| Ask | A kind from the shared request lifecycle (transitions block, generated) |
-| Obligation | A kind: open, kept, broken, released (new table) |
-| Handle link | A kind: proposed, verified, rejected (new table) |
-| Channel policy | A kind shaped like the permission: drafted, active, superseded, tighten only |
-| Question cluster | A derived kind: below the line, frequent, raised, answered |
-| Knowledge article (internal, capabilities) and help article (customer-facing, Customer service) | Kinds from the shared document lifecycle (split decided 12:49Z) |
-| Consent | A kind: granted, withdrawn (absorbing); a new grant is a new node (new table) |
-| Capability (manifest entry) | A kind of the Naive platform: declared, verified, broken ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)) (confirmed by Torian 04:32Z) |
-
-## 9. Model check: obligations, handle links and consent
+### 9. Model check: obligations, handle links and consent
 
 Models are in `models/channel-kinds/`. Each has a `Done` step for its end states, so pstack's statechart runs them with the deadlock check on.
 
@@ -391,6 +289,41 @@ Rules the tables carry:
 
 The bug configs are guards that were left out on purpose, so each rule is shown to be load-bearing. Unlike part 5, TLC found no new design bug here.
 
+### Question clusters
+
+`QuestionCluster.tla`: `QuestionCluster.cfg` holds; 4 bug configs (`QuestionClusterBugAgentDecides`, `QuestionClusterBugAnswerBeforePublish`, `QuestionClusterBugRaiseAgain`, `QuestionClusterBugStaleAnswer`) break.
+
+## Quality
+
+| Property | Target | How enforced |
+|---|---|---|
+| Zero raw contact details in the box | Raw addresses never persist past the door | Door resolves handles against HMAC link nodes and strips raw addresses; token vault stays on the Naive platform. |
+| Provenance integrity | Harness relays never count as facts | `grade` field ([W3C PROV](ref:prov-o)) and pointer-then-fetch (`OriginalOnlyIfFetched`). |
+| Crash-safe revocation | Box never shows connected when token is gone, and bridge never uses a revoked token | Box-first revoke write, bridge box-status check, and background sweep (`Connection.tla`). |
+| Consent and delivery safety | Outbound sends never fire without valid consent and target approval | Recheck consent and target binding at both intent and delivery (`Consent.tla`, [C4](../C4-meetings-and-scheduling/README.md)). |
+
+### Conditions
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| C5-1 | Only a person may grant or revoke consent, verify a handle link, or renegotiate an obligation. | model invariant | `Consent.cfg`, `HandleLink.cfg`, `Obligation.cfg` |
+| C5-2 | If an outbound delivery is queued, then consent is rechecked at delivery time, not only at intent time, and no revoked consent may be silently re-granted by an agent. | model invariant | `Consent.cfg` |
+| C5-3 | If a handle link maps an external handle to a party, then each handle maps to at most one party and no guessed link is auto-verified without a person's act. | model invariant | `HandleLink.cfg` |
+| C5-4 | If an inbound activity enters the box, then raw email addresses, phone numbers, and provider credentials are stripped at the door and only keyed hashes and connection pointers enter the box. | code predicate | contact-details check (D5) |
+
+## Standards
+
+- [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) (architecture description viewpoint and stakeholder concerns).
+- [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) (system lifecycle stage: design definition).
+- [arc42](ref:arc42) (context, black box, white box, runtime views, quality, decisions).
+- [W3C PROV](ref:prov-o) (activity provenance grades: original, relayed, stated).
+- [TLA+](ref:tla-plus) (formal model checking across 6 models and 29 configs).
+
+## Decisions
+
+- **Section 14 (10:33Z to 12:20Z; the founder's own mail, 03:31Z):** Immutable activities with provenance grades, pointer-then-fetch for harnesses, derived conversations, HMAC handle links at the door, per-function tighten-only channel policy, and Nango-backed connections with founder's own mail kept in their own tools.
+- **2026-12-15 (fold pass verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z):** One shared outbound `delivery` kind (including C4 pre-meeting sends); inbound request renamed `ask` (keeping `request` for B8); overdue is a cause not a state; conversation is Computed with no owner; capability manifests live in A3; frequent questions live in C2.6; knowledge vs help articles split (decided 12:49Z).
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table).
@@ -398,17 +331,24 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | open | not built (owner F-master): a channel policy that changes while a conversation is live |
-| 2 | answered | [section 1](#1-the-activity): a delivery whose inputs change goes stale |
+| 2 | answered | [section 1](activities-and-identity.md#1-the-activity): a delivery whose inputs change goes stale |
 | 3 | answered | [6.1](#61-an-investor-emails-an-ask-then-follows-up-on-slack): an inbound event at the door makes an ask node |
 | 4 | answered | [6.1](#61-an-investor-emails-an-ask-then-follows-up-on-slack): Finance gets a B8 request for what the ask needs |
 | 5 | answered | [section 9](#9-model-check-obligations-handle-links-and-consent): model Obligation (overdue is a cause, not a state) |
 | 6 | open | not built (owner F-master): the same inbound event delivered twice by a connection |
 | 7 | answered | [6.2](#62-a-harness-relays-an-email): a harness relay is graded relayed, never fact; 6.3: the TLC failure path |
 | 8 | open | not built (owner F-master): a bound on sends per channel and on connection cost |
-| 9 | answered | [section 1](#1-the-activity): a delivery is sent only after approval; section 9: model Consent |
+| 9 | answered | [section 1](activities-and-identity.md#1-the-activity): a delivery is sent only after approval; section 9: model Consent |
 | 10 | answered | [6.3](#63-failure-scenario-from-tlc-a-person-joins-two-conversations): a person joins two conversations (the TLC failure scenario) |
-| 11 | answered | [section 1](#1-the-activity): the withdrawn state; section 9: consent withdrawn |
-| 12 | answered | [section 4](#4-channel-policy-per-function): channel policy per function; section 3: a probabilistic handle link waits for a person, a deterministic one is verified by the channel or a code |
+| 11 | answered | [section 1](activities-and-identity.md#1-the-activity): the withdrawn state; section 9: consent withdrawn |
+| 12 | answered | [section 4](activities-and-identity.md#4-channel-policy-per-function): channel policy per function; section 3: a probabilistic handle link waits for a person, a deterministic one is verified by the channel or a code |
+
+## Open work
+
+- **Owner F-master:** Narrow `declare` on `connection` from `anyone` to `person` so agent declarations are held as drafts.
+- **Owner F-master:** Build the Naive platform connection port, Nango adapter, token vault, inbound bridge, scheduled connection probe, and crash-safe revoke sweep with trace spans.
+- **Owner F-master:** Encode and implement the remaining channel kinds (`delivery`, `ask`, `obligation`, `handle-link`, `channel-policy`, `consent`, derived `conversation`, and immutable `activity` events).
+- **Owner F-master:** Close Gap 1 (channel policy changed during a live conversation), Gap 6 (deduplicating duplicate inbound provider deliveries), and Gap 8 (rate and cost bounds per channel and connection).
 
 ## Folded out of this view
 - Headings renumbered 1 to 9 and the "Piece N" and "(decided)" labels dropped; every piece here was decided in section 14 (10:33Z to 12:20Z). Internal references follow the new numbers.
@@ -418,6 +358,9 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Old section numbers replaced by links: section 4 to C4, section 13 to B4, section 8 to part 5.
 - Capability manifests (part 7.4) moved to A3 and settled as Naive platform records; part 8's "in Naive's own box" corrected (confirmed by Torian 04:32Z).
 - Evidence now cites the two model folders; verification method stays analysis.
+- [Activities, conversations, identity linking, and channel policy](activities-and-identity.md): subsections 1 to 4 (1. The activity, 2. The conversation, 3. Identity linking, 4. Channel policy per function), moved word for word from White box to keep this view README under 32 KB.
+- [Inbound events, email for greenfield businesses, and capability manifests](inbound-email-and-manifests.md): subsections 7.2 to 7.4 of section 7, moved word for word from White box to keep this view README under 32 KB.
+- [Objects with no node kind yet (graph coverage)](graph-coverage.md): subsection 8, moved word for word from White box to keep this view README under 32 KB.
 
 ## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
 - One outbound kind: the delivery now carries the approval states of C4's pre-meeting send, and is bound to its target.
