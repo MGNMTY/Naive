@@ -9,10 +9,10 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Specific to each outside harness (Claude Code, Codex, Grok Build, Gemini CLI, OpenCode, Devin, Copilot, and the assistants), each at a pinned version |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD2, FD3, FD4, FD7 |
-| Verification method | inspection and model checking ([Retire.tla](../B15-programs/models/retire/Retire.tla)); headless probes per harness |
+| Verification method | inspection and model checking ([Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | Evidence | [Retire.tla](../B15-programs/models/retire/Retire.tla) |
 | Encoded as schema | no |
-| Implemented | partly (seed adapter `packages/naive/src/interfaces/adapters/claude-code.json`, `mentura adapters verify`, and `naive sandbox` exist; setup CLI, per-harness clearance filtering, nightly probes, and hosted start questions remain open builds) |
+| Implemented | no |
 | Sources | 15 1. Goal; 15 5. What Naive ships per harness (one entry template); 15 6. Verification; 15 7. Skill level (decided 12:45Z: function level); 15 9. Sources |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
@@ -29,7 +29,7 @@ Up: [the master design](../README.md)
 
 ## Context
 
-When a user works in a harness, Naive should behave as well as the harness allows. This view specifies what Naive ships once for all harnesses, what each harness entry documents and installs, how entries are verified by headless probes, and how skills map onto the APQC hierarchy. It follows the model of Ollama's integrations page and Stripe's agents page.
+When a user works in a harness, Naive should behave as well as the harness allows. This page lists what each harness supports and what Naive ships for it. It follows the model of Ollama's integrations page and Stripe's agents page.
 
 ```mermaid
 flowchart LR
@@ -208,7 +208,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 6 | answered | setup writes each entry under one fixed key and replaces it ([What Naive ships per harness](#what-naive-ships-per-harness-one-entry-template) item 3) |
 | 7 | answered | the probe lists tools, loads a skill, makes a read and a held write, and checks a direct edit is denied ([Verification](#verification)); [D3](../D3-models-and-ai/README.md) 2c checks the model |
 | 8 | answered | only the 13 function skills are installed; process guidance is served on demand ([Skill level](#skill-level-decided-1245z-function-level)) |
-| 9 | answered | a harness's model provider is an audience with a clearance a person sets; every MCP reply is filtered at the door by the lower of the person's and the harness's clearance, and C4 never reaches a harness ([What Naive ships per harness](#what-naive-ships-per-harness-one-entry-template) item 5; [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
+| 9 | answered | a harness's model provider is an audience with a clearance a person sets; every MCP reply is filtered by the lower of the person's and the harness's clearance, and C4 never reaches a harness ([What Naive ships per harness](#what-naive-ships-per-harness-one-entry-template) item 5; [B12 section 9](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | two harnesses of one person meet the same router and door ([D3](../D3-models-and-ai/README.md) 2a, [D4](../D4-durability-cluster-and-workers/README.md)) |
 | 11 | answered | a broken entry or a dropped harness ends through the one retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | our CLI key store signs and a harness never signs; the deny rules we write ([What Naive ships per harness](#what-naive-ships-per-harness-one-entry-template) items 4 and 5) |
