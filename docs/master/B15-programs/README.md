@@ -137,6 +137,7 @@ All five end-to-end runtime scenarios and their Mermaid sequence diagrams live i
 | 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | In-flight run stays pinned to its start version; new runs start on the new version; old version stays loaded until the waiting run finishes |
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, and starts a claimed workflow run; bug path `LoopRetryAnyFailure.cfg` (retrying non-transient failures) and `WorkflowWaitSkip.cfg` (skipping a pending wait) are refused |
 | 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` (unpinned mid-run text swap) and `WorkInstruction-agentapproves.cfg` (agent puts instruction in force) are refused |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes) and `ae-reassemble.cfg` (a document assembled twice) are refused |
 
 
 ### 8.1 A run is pinned to the program version it started on
@@ -149,7 +150,7 @@ Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles).
+Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, design).
 
 ### 8.4 The other rules
 
@@ -215,6 +216,7 @@ All 43 TLC configurations across the 10 model folders were verified with TLC (si
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
 | [staleness](models/staleness/Staleness.tla) | Freshness from input versions ([run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from)) | `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break |
 | [trigger-cycle](models/trigger-cycle/TriggerCycle.tla) | No trigger cycle installs ([run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)) | `tc-design.cfg` and `tc-acyclic.cfg` hold; `tc-nocheck.cfg` breaks |
+| [action-effects](models/action-effects/ActionEffects.tla) | One loop check over all causes; a completion assembles once ([what-an-action-sets-off.md](what-an-action-sets-off.md#6-model)) | `ae-design.cfg` and `ae-line.cfg` hold; `ae-separate.cfg` and `ae-reassemble.cfg` break |
 | [person-wait](models/person-wait/PersonWait.tla) | Every wait on a person has a deadline and delegate ([run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step)) | `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
 | [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
@@ -247,6 +249,7 @@ All 43 TLC configurations across the 10 model folders were verified with TLC (si
 |---|---|---|
 | EE-217 | A program's prerequisites (meetings walked, records live). | `prerequisites.ts` (built) |
 | EE-338 | The D group's durable runs, including the deadline raced by a durable clock. | bug paths in part 8 |
+| EE-484 | Any action can be asked what it sets off; one loop check over all causes; a fan-out cap; document completion fires once; emphasis is computed. | [what-an-action-sets-off.md](what-an-action-sets-off.md) |
 | EE-346 | Loops that were skills become programs (part 10). | not built |
 | EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
 | EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
