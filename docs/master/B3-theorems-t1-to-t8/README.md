@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | proof (Lean 4) for T8 ([Placement.lean](../../../packages/naive/lean/Naive/Placement.lean)); T1 to T7 proof plan, partly enforced by build checks; runtime consequences model-checked in [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla), [Need](../B5-needs-amendments-and-the-membership-test/models/need/Need.tla) and [Retire](../B15-programs/models/retire/Retire.tla) |
 | Evidence | [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean), [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts), [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts), [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla) |
 | Encoded as schema | no |
-| Implemented | partly: T8 lowest-common-ancestor theorem proved in [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean); level 2 fit and program read/write checks run in [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts) and [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts); generated tree Lean cases and owner-change migration gating remain open (see Open work) |
+| Implemented | partly: T8 lowest-common-ancestor theorem proved in [Placement.lean](../../../packages/naive/lean/Naive/Placement.lean); level 2 fit and program read/write checks run in [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts) and [check-programs.ts](../../../packages/naive/src/checks/check-programs.ts); generated placement cases and the record placement check run ([check-record-placement.ts](../../../packages/naive/src/checks/check-record-placement.ts)); generated cases for T1 to T5 and owner-change migration gating remain open (see Open work) |
 | Sources | 1 6. Rules, stated as theorems to prove; 12 1. The theorem; 12 2. Proof; 12 6. Section 1 amendment; 12 5. What T8 changes in earlier decisions; 12 8. Open questions |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z; 13-section spec pass 2026-12-19 |
 | Serves | FD1 (structural invariants over the one stateful business graph), FD3 (a person confirms membership facts and enters only through the signed boundary, never picks an owner by hand), FD4 (every element contract from levels 0 to 6 obeys sandbox, tunnel, coverage, inheritance and placement rules) |
@@ -107,7 +107,7 @@ How the theorems meet each face, one row per aspect. Each row names its binding.
 
 T1 to T5 are structural: a generator writes the tree as Lean cases and `lake build` checks them, the way `Subphases.lean` and `ElementCases.lean` work today. T6 is an admission rule, not a structural theorem: its fourth criterion is a judge's answer and a person makes the final call ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). T8 is proved in Lean (below). No theorem here adds a lifecycle, so none needs a TLA+ model.
 
-Consequence (not built): `data-model.json`'s `function` field becomes a cached result of T8 that a check recomputes.
+Consequence: [check-record-placement.ts](../../../packages/naive/src/checks/check-record-placement.ts) recomputes each record type's owner from its declared writers and fails when the `function` field of `data-model.json` contradicts it. A type with no declared writer, and a declaration above its known writers, are listed in [record-placement.json](../../../packages/naive/src/checks/record-placement.json), and both lists only shrink. `owner_monotone` is why a declaration above the known writers is unproved and not refuted: a writer declared later can only move the owner up.
 
 ### T8 Placement, stated
 
@@ -149,7 +149,9 @@ Placement is a pure function with no state and no loop, so it has no TLC model. 
 
 `Placement.lean` is in Naive's own Lean library, so `lake build` checks it on every pull request that changes a Lean file.
 
-Not built (owner F-master): a generator that writes the real tree's placement cases as `example`s the way `GraphCases.lean` is written, and the check that computes every record type's owner in code.
+The code the check runs is [record-placement.ts](../../../packages/naive/src/records/record-placement.ts), which mirrors `lcp2`, `owner` and `lifted`. [record-placement-cases.ts](../../../packages/naive/src/checks/record-placement-cases.ts) runs every edge case and every written record type through it and writes each answer as an `example` in [RecordPlacementCases.lean](../../../packages/naive/lean/Naive/Generated/RecordPlacementCases.lean), the way `GraphCases.lean` is written, so `lake build` fails when the code and the definitions the theorems are about disagree.
+
+Not built (owner F-master): the check does not place a derived record type from its sources' owners.
 
 ### Owner changes are reported and migrated (R4)
 
@@ -270,7 +272,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 ## 13. Open work
 
 - Generate placement cases for the real tree the way `GraphCases.lean` is written, and compute every record type's owner in a build check (owner F-master).
-- Recompute `data-model.json`'s `function` field as a cached result of T8 in a build check, including derived record types from their sources' owners (owner F-master).
+- Place derived record types in the record placement check from their sources' owners, and declare the writers of every record type listed in `record-placement.json` as settled outputs of their elements (owner F-master).
 - Build the owner-change report (old owner, new owner, causing membership fact), the build refusal when a migration is missing, and the writerless read-only type report (owner F-master).
 - Generate Lean structural proof cases for T1 to T5 and T7 from the element tree (owner F-master).
 
