@@ -80,8 +80,9 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `work-instructions`: Work instructions: a Daedalus element, with the orphan-skill check (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `preflight`: Preflight guards every build (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (done)
 - `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (done)
+- `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (done)
 - `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (done)
 - `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (done)
 - `bm-4-view-sections`: Build method 4: the 13-section view check (done)
@@ -93,7 +94,6 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (done)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (done)
-- `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (done)
 
 ### 1. Releases, ports and consumers: exit-unmet
