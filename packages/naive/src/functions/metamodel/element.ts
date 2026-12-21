@@ -6,6 +6,7 @@
 import { Schema } from "effect";
 import { ElementId } from "../../core/element-id.ts";
 import { isOwed, isRecordRef, type RecordRef as RecordRefType } from "../../records/record-type.ts";
+import { definitionProblems, isComputationRef, type ComputationRef as ComputationRefType } from "../../records/computation.ts";
 
 /** Levels 0 to 6: the business, then APQC's five levels, then the step (one act, one engine). */
 export const LEVELS = ["venture", "function", "process group", "process", "activity", "task", "step"] as const;
@@ -78,9 +79,37 @@ export type Place = typeof Place.Type;
 export const RecordRef = Schema.declare<RecordRefType>(isRecordRef, { identifier: "RecordRef" });
 export type RecordRef = RecordRefType;
 
-/** One output: one record type, one output type, one place. */
-export const Output = Schema.Struct({ record: RecordRef, type: OutputType, place: Place });
+/**
+ * The function behind a computed output: the computation its module exports, imported, or an owed name of kind
+ * computation. Never a string, so a computed output cannot claim a function that no code holds.
+ */
+export const ComputationRef = Schema.declare<ComputationRefType>(isComputationRef, { identifier: "ComputationRef" });
+export type ComputationRef = ComputationRefType;
+
+/** One output: one record type, one output type, one place, and for a computed output the function that works it out (`computedOutputProblems`). */
+export const Output = Schema.Struct({ record: RecordRef, type: OutputType, place: Place, by: Schema.optionalKey(ComputationRef) });
 export type Output = typeof Output.Type;
+
+/**
+ * A computed output names its function, and only a computed output does (the output types view: Computed is made of a
+ * function and typed inputs). Read on every filled outputs slot, a proposal included: a computed output with no `by`,
+ * a stored or compiled output with one, a `by` owed as anything but a computation, a computed output whose record
+ * type is not a derived one, and a named computation whose definition is wrong. Pure.
+ */
+export const computedOutputProblems = (e: Element): string[] => {
+  const slot: unknown = e.outputs;
+  const outputs: readonly Output[] = Array.isArray(slot) ? slot
+    : (isVerified(slot) || isProposed(slot)) && Array.isArray(slot.value) ? slot.value : [];
+  const say = (text: string) => `${e.id}: computed-names-function: ${text}`;
+  return outputs.flatMap((o) => {
+    if (o.type !== "computed") return o.by === undefined ? [] : [say(`${o.record.id} is ${o.type} and names the computation ${o.by.id}`)];
+    if (o.by === undefined) return [say(`${o.record.id} is computed and names no computation`)];
+    const kept = !isOwed(o.record) && o.record.data !== "derived"
+      ? [say(`${o.record.id} is a ${o.record.data} record type, which is kept as written, not computed`)] : [];
+    if (isOwed(o.by)) return [...kept, ...(o.by.owed === "computation" ? [] : [say(`${o.record.id} names ${o.by.id}, owed as a ${o.by.owed}, not a computation`)])];
+    return [...kept, ...definitionProblems(o.by).map(say)];
+  });
+};
 
 /** A control: a record type or rule that governs the work, and where it comes from. */
 /** What governs the work, and where it comes from: the element that hands it down, by its handle, or APQC's definition for a phrase a model proposed. */

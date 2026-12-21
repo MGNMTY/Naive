@@ -14,7 +14,8 @@
     "EE-404"
   ],
   "builds": [
-    "noun-kind-plan"
+    "noun-kind-plan",
+    "noun-kind"
   ],
   "scope": "In order: section 6b of the Nouns view on main with its model and the noun kind contract; then, when a person says build: one file per noun, the derived noun kind, the five check rules with today's misses on a shrink-only list, the callers of ontology.json moved, and two decisions for a person (one admission list, one confirming the retirements). The admission of a business's own nouns through the door is out of scope.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
