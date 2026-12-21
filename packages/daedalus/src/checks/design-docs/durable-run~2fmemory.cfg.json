@@ -1,6 +1,0 @@
-{
-  "subject": "durable-run/memory.cfg",
-  "gates": {
-    "bug-paths": 1
-  }
-}

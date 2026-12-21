@@ -1,0 +1,8 @@
+{
+  "view": "D9-observability",
+  "standards": [
+    "arc42",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010"
+  ]
+}

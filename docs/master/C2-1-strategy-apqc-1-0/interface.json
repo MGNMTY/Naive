@@ -1,0 +1,67 @@
+{
+  "view": "C2.1",
+  "uses": [
+    {
+      "member": "B5:idea-slot",
+      "why": "New record types N1 to N4 and amendment 1.2.1.N1 pass through the B5 need and membership-test procedure."
+    },
+    {
+      "member": "B7:route",
+      "why": "Strategy's 25 owned record types live at T8-placed master-record routes."
+    },
+    {
+      "member": "B8:request",
+      "why": "Boundary requests RO1 to RO9 replace cross-function handoffs."
+    },
+    {
+      "member": "B12:permission",
+      "why": "Person-only lifecycle moves on Strategy kinds require signed person acts at the door."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "Strategy processes execute as version-pinned workflow runs with retry, escalation, and stop rules."
+    },
+    {
+      "member": "C1:phase",
+      "why": "Strategy processes run within the venture's lifecycle phase and follow C1's R1 to R10 cross-function contract."
+    }
+  ],
+  "off_graph": [
+    {
+      "view": "B1",
+      "rule": "levels 0 to 6",
+      "why": "Strategy maps APQC level 1 (1.0), level 2 (1.1 to 1.4), level 3 (24 processes), and level 4 (83 activities)."
+    },
+    {
+      "view": "B3",
+      "rule": "T5 and T8 ownership theorems",
+      "why": "T5 and T8 place every Strategy record type's owner at level 2 or 1.0."
+    },
+    {
+      "view": "B4",
+      "rule": "output types and derivation",
+      "why": "Strategic plan is Compiled<key-document, strategic-plan> at 1.0."
+    },
+    {
+      "view": "B9",
+      "rule": "documents and snapshots",
+      "why": "Key document compilation and snapshot rules for strategic-plan."
+    },
+    {
+      "view": "B11",
+      "rule": "outcomes and cost metering",
+      "why": "High-level strategic measures (1.3.4) and initiative outcome tracking."
+    },
+    {
+      "view": "C3",
+      "rule": "stakeholder profiles",
+      "why": "1.1.4.2 is the sole writer of stakeholder-profile."
+    },
+    {
+      "view": "C6",
+      "rule": "stakeholder list",
+      "why": "1.1.4 reads the level 0 computed stakeholder-list."
+    }
+  ],
+  "requests": []
+}

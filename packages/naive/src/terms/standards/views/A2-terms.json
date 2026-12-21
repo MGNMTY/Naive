@@ -1,6 +1,12 @@
 {
   "view": "A2-terms",
   "standards": [
-    "archimate"
+    "archimate",
+    "idef0",
+    "iso-iec-25010",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "mda",
+    "tla-plus"
   ]
 }
