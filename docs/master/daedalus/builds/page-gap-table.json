@@ -3,7 +3,7 @@
   "realizes": [
     "D11"
   ],
-  "five_step": "2026-12-17-ci-pin",
+  "five_step": "2026-12-17-gaps-first",
   "decisions": [
     "EE-485",
     "EE-341"
