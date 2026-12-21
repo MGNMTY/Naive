@@ -442,6 +442,36 @@
       "paths": "packages/naive/importers/record-type-modules*.ts",
       "verdict": "add",
       "why": "The generator of one module per record type, packages/naive/src/records/types/<id>.record.ts, each exporting the handle an element imports to name a record type (EE-483). Nothing on main gives a record type an importable name: a search of packages/naive/src/records/ and packages/naive/importers/ found one generated types file, records.d.ts, and no module per type."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/**",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): the element type keeps only APQC's id as data and gains our name, our definition and the object; a record type and another element are named by an imported handle, never a string. element-id.ts and the generated apqc-names.ts join the folder; ApqcNote goes."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/pcf/**",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): every element module carries APQC's name and definition as a checked comment and pcf_id as data, names its parent and its arrows' targets by handle, and each function gains a generated handles.ts. No element is deleted."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/level-1-contract*.ts",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): the Strategy level 1 contract names its record types by import; the nine names with no record type become owed names a check counts."
+    },
+    {
+      "paths": "packages/naive/importers/generate-pcf-elements*.ts",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): the generator writes the comment, the handles modules and the APQC names table, so a newly generated module has the same shape as the rewritten ones."
+    },
+    {
+      "paths": "packages/naive/importers/generate-programs*.ts",
+      "verdict": "merge",
+      "why": "The element rewrite (EE-483): a program's title is written into its module from APQC's names table, because an element no longer carries APQC's name."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-element-imports*.ts",
+      "verdict": "add",
+      "why": "The element rewrite (EE-483): what an element module may import: its own function's handles, another function's only at level 1, the full module of its parent alone. Nothing on main reads the import lines of element modules: a search of packages/naive/src/checks/ and packages/daedalus/ for pcf imports found none."
     }
   ]
 }
