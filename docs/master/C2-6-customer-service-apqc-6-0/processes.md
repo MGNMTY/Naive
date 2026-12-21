@@ -201,7 +201,7 @@ Definition: Writes the rules for handling contacts: complaints, refunds and cred
 | Primary output | support-policy |
 | Outputs | support-policy (Stored) |
 | Inputs | support-policy (own); obligation (boundary); support-case (function); warranty-performance (computed) |
-| Controls | decision rights; ISO 10002:2018 for complaints; legal-or-terms and spend-money decision classes |
+| Controls | decision rights; the international complaints handling standard; legal-or-terms and spend-money decision classes |
 | Mechanisms | customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | procedures reviewed in the year; refunds outside the rule (should be 0) |
 | Done conditions | the refund rule names who may approve and a limit [code: schema decode]; the frequent line has a share and an absolute floor [code: schema decode]; a person accepted the procedures (public-commitment) [person: signed act] |
@@ -298,7 +298,7 @@ APQC note (verbatim): "Handling the requests and inquiries from customers that s
 
 ### 6.2.3 Manage customer complaints (APQC 10389)
 
-Definition: Handles each complaint under ISO 10002: receives it as a case, routes it, decides redress, replies, and analyzes complaints by cause and time to redress. (drafted, person confirms)
+Definition: Handles each complaint under the international complaints handling standard: receives it as a case, routes it, decides redress, replies, and analyzes complaints by cause and time to redress. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -315,7 +315,7 @@ Definition: Handles each complaint under ISO 10002: receives it as a case, route
 | Primary output | support-case |
 | Outputs | support-case (Stored); decision: redress (Decision); reply (Compiled); help-article (Stored); complaint-analysis (Computed); request: pay redress (Request); request: file bug (Request) |
 | Inputs | request (venture); activity (venture); support-policy (function); product (boundary); bug (boundary); obligation (boundary); risk (boundary); help-article (own); relationship (boundary) |
-| Controls | support-policy (complaint procedure); decision rights (spend-money, legal-or-terms); ISO 10002:2018 |
+| Controls | support-policy (complaint procedure); decision rights (spend-money, legal-or-terms); the international complaints handling standard |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |
 | Measures | days to redress; complaints reopened |
 | Done conditions | a person closed each complaint [code: B6 check on the close act]; each redress that moves money is a person's decision [code: B6 decision check]; each closed complaint has a root cause [code: schema decode] |
@@ -480,7 +480,7 @@ APQC note (verbatim): "Commencing the removal process of defective products."
 
 ### 6.4.2 Assess the likelihood and consequences of occurrence of any hazards (APQC 20112)
 
-Definition: Assesses each hazard: how likely it is and how bad, on the ISO 10377 scale, and asks Risk and compliance to record the risk. (drafted, person confirms)
+Definition: Assesses each hazard: how likely it is and how bad, on the scale of the international consumer product safety standard, and asks Risk and compliance to record the risk. (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -489,7 +489,7 @@ Definition: Assesses each hazard: how likely it is and how bad, on the ISO 10377
 | Primary output | recall |
 | Outputs | recall (Stored); request: record risk (Request) |
 | Inputs | recall (own); product (boundary); bug (boundary); risk (boundary); support-case (function) |
-| Controls | ISO 10377 risk assessment |
+| Controls | risk assessment under the international consumer product safety standard |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile) |
 | Measures | hazards assessed within a day |
 | Done conditions | severity is set on the scale with evidence [code: schema decode] |
