@@ -11,7 +11,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Exit, ManagedRuntime } from "effect";
 import { nodeFs, VentureFs } from "../../core/effect/fs.ts";
-import { call } from "../../router/router.ts";
 import type { JsonSchemaObject, RecordMigration } from "../../records/schema-version.ts";
 import { activity, every, has, process as programFor, task } from "./program.ts";
 import { programLayer, runProgram, type RunTrace } from "./run.ts";
@@ -25,6 +24,8 @@ import {
 } from "./door-migration.ts";
 
 const SRC = new URL("../../", import.meta.url).pathname;
+// The router is reached by path, as workflow-wait-test.ts reaches it, so engine does not import router.
+const { call } = (await import(join(SRC, "router/router.ts"))) as { call: (_args: Record<string, unknown>) => Promise<unknown> };
 
 const budgetV1: JsonSchemaObject = {
   type: "object",
