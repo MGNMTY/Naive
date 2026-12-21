@@ -14,7 +14,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { Element, holes, proposals, treeProblems, verifiedSlots, wrongGrades } from "../functions/metamodel/element.ts";
-import { apqcComment, nameOf } from "../../importers/generate-pcf-elements.ts";
+import { apqcComment, nameOf } from "../functions/metamodel/apqc-comment.ts";
 import { stateCounts } from "../functions/metamodel/element-nodes.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));

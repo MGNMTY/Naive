@@ -17,6 +17,8 @@ import { VentureFs } from "../src/core/effect/fs.ts";
 import { out } from "../src/core/effect/print.ts";
 import { runMain } from "../src/core/effect/run.ts";
 import { gradesOf } from "../src/functions/metamodel/element.ts";
+import { apqcComment, nameOf } from "../src/functions/metamodel/apqc-comment.ts";
+export { apqcComment, nameOf };
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const FN = "packages/naive/src/functions";
@@ -30,8 +32,6 @@ const SLOT_ORDER = ["outputs", "output_types", "inputs", "controls", "mechanism"
 
 /** The module name of a group or process: p plus its hierarchy id with dashes. */
 export const fileOf = (id: string): string => `p${id.replaceAll(".", "-")}.ts`;
-/** The export name of an element: e plus its hierarchy id with underscores. */
-export const nameOf = (id: string): string => `e${id.replace(/\.0$/, "").replaceAll(".", "_")}`;
 /** The parent's hierarchy id: a category's is null (the business), a group's is its category N.0. */
 export const parentOf = (id: string, level: number): string => {
   if (level === 1) return "0";
@@ -75,11 +75,6 @@ export const handleOf = (id: string): string => id === "0" ? "BUSINESS" : nameOf
 export const handlesSource = (ids: readonly string[]): string =>
   `// Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (packages/naive/src/functions/pcf.json). Never edited by hand.\n// One handle per element of this function (EE-483). An element names another element by importing its handle; this module imports no element, so two elements can name each other.\nimport { elementId } from "../../../core/element-id.ts";\n\n${ids.map((i) => `export const ${handleOf(i)} = elementId(${JSON.stringify(i)});\n`).join("")}`;
 
-/** APQC's words for one element as the two comment lines that sit above it. One line each, so a check can compare them byte for byte. Pure. */
-export const apqcComment = (pcf: number, name: string, definition: string): string[] => [
-  `// APQC PCF 8.0, element ${pcf}, name: ${JSON.stringify(name)}`,
-  `// APQC PCF 8.0, element ${pcf}, definition: ${JSON.stringify(definition)}`,
-];
 
 /** One element as code: its head, then every slot, each a proposal from the evidence or a hole. */
 export const elementCode = (e: Pcf["elements"][number], definition: string, props: Record<string, Prop> = {}): string => {
