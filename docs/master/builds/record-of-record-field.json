@@ -37,7 +37,7 @@
       "packages/naive/src/checks/check-source-roles-test.ts",
       "packages/naive/importers/record-type-modules-source-role-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "ad34a6ffaefe6b161623bd3898b5605d1c66b4f7",
     "frozen": [
       "packages/naive/src/checks/check-source-roles-test.ts",
       "packages/naive/importers/record-type-modules-source-role-test.ts"
