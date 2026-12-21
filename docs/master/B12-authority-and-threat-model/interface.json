@@ -34,7 +34,13 @@
       "why": "A missing input fails as a request to its owner, never as a silent wait."
     }
   ],
-  "off_graph": [],
+  "off_graph": [
+    {
+      "view": "B18",
+      "rule": "business folder upload and signed import manifest",
+      "why": "The business folder layout in B18 is not encoded as a node kind."
+    }
+  ],
   "requests": [
     {
       "id": "R1",

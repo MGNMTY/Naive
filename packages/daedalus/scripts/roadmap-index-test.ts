@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { INDEX, roadmapIndex } from "./roadmap-index.ts";
 import { Plan, derive, fsReader, readRoadmap, type Facts, type Item, type Roadmap } from "./roadmap-state.ts";
-import { runPromise } from "../../../packages/naive/src/core/effect/run.ts";
-import { NodeFs } from "../../../packages/naive/src/core/effect/fs.ts";
+import { runPromise } from "../../effect-core/src/run.ts";
+import { NodeFs } from "../../effect-core/src/fs.ts";
 import { Effect, Schema } from "effect";
 
 const root = new URL("../../..", import.meta.url).pathname;

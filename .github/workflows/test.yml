@@ -148,6 +148,8 @@ jobs:
           npm ci --ignore-scripts
           node packages/daedalus/scripts/decisions.ts --check
           node packages/daedalus/src/checks/check-not-built.ts
+          node packages/daedalus/src/checks/check-config-manifest.ts
+          node packages/daedalus/src/checks/check-generated-blocks.ts
           node packages/daedalus/scripts/md-reflow.ts --check AGENTS.md
 
   shard:
@@ -181,9 +183,12 @@ jobs:
         id: kit
         run: |
           set -euo pipefail
-          version=$(jq -r .version company/daedalus.json)
-          if [ "$version" = "null" ]; then
-            echo "company/daedalus.json pins no release yet; the Daedalus checks run from the branch"
+          version=$(jq -r '.daedalusVersion // empty' daedalus.manifest.json 2>/dev/null || true)
+          if [ -z "$version" ]; then
+            version=$(jq -r '.version // empty' company/daedalus.json 2>/dev/null || true)
+          fi
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "daedalus.manifest.json and company/daedalus.json pin no release yet; the Daedalus checks run from the branch"
             echo "dir=" >> "$GITHUB_OUTPUT"
             exit 0
           fi

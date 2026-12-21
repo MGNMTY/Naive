@@ -1,0 +1,10 @@
+{
+  "view": "D12-roadmap-state",
+  "standards": [
+    "arc42",
+    "iso-16290",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010",
+    "tla-plus"
+  ]
+}

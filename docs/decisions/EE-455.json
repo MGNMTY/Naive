@@ -1,0 +1,24 @@
+{
+  "id": "EE-455",
+  "date": "2026-12-19",
+  "decision": "Every initial physical realization driven-port contract in packages/daedalus is scoped to read-only event ingestion from external CAD, requirements, SysML, simulation, MES, plant data, digital-twin and PLM systems. Write-back operations to external physical systems or controllers are deferred until a dedicated authorization and safety boundary is designed and agreed by a person. The driven-port contracts are not built.",
+  "why": "Reading engineering records and telemetry is safe and idempotent, whereas writing back to an external PLM, MES or plant controller is physically and operationally irreversible. Scoping the first contracts to read-only ingestion lets Daedalus derive graph state truthfully without risking irreversible physical write-backs. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-373",
+    "EE-423"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/physical-realization-ports/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A physical driven-port contract that exposes a write-back operation to an external PLM, MES or plant controller before a dedicated safety and authorization decision is recorded. The physical driven-port contract schema tests replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

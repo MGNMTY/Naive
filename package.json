@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tchjhnsn/naive.git"
+    "url": "git+https://github.com/MGNMTY/Naive.git"
   },
   "engines": {
     "node": ">=22.19.0"
@@ -60,12 +60,10 @@
     ".claude-plugin/plugin.json",
     "scripts/diagnose-transcripts.ts",
     "packages/",
-    "governance/",
     "docs/decisions/",
     "packages/naive/src/terms/ontology.md",
     "packages/naive/src/terms/ontology.json",
     "packages/naive/src/terms/ontology-catalog.json",
-    "beta/",
     "packages/naive/lean/Naive/",
     "packages/naive/lean/README.md",
     "!**/*test.mjs",

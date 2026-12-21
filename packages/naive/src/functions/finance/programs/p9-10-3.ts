@@ -7,6 +7,7 @@ import { codeStep } from "../../../engine/element-code/index.ts";
 import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e9_10_3, {
+  title: "Monitor currency exposure/hedge currency",
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "finance/9-10-3-monitor-currency-exposure-hedge-currency", "measure-the-exposure", "test")],
   triggers: [{ kind: "request" }],

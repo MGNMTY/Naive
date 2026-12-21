@@ -1,0 +1,29 @@
+{
+  "id": "EE-461",
+  "date": "2026-12-19",
+  "decision": "Classify doc-claims.lock.json, standards catalog records (packages/naive/src/terms/standards/*.json) and docs-check shrink-only baselines as docs data (isDocsData) in packages/daedalus/scripts/ci-paths.ts: isDocsPath accepts them so pure spec pull requests pass preflight without a code build record, while isPlanData keeps them in the CI test gate so plan or baseline edits never land untested.",
+  "why": "Pure spec pull requests routinely pin claims in doc-claims.lock.json, add used_by.views to standards catalog records and shrink docs-check baselines. Treating those files as unplanned code changes blocked spec PRs in preflight even though they carry no runtime code. Keeping them in isPlanData preserves full CI test coverage. Torian approved the recommendations on the spec pull requests #987 to #995 on 2026-12-19 at 11:32Z (chat message t1054u, \"B and C\"), which settles this proposed decision on its recommendation, and #1046 implemented isDocsData in ci-paths.ts.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-346"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ci-paths.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/ci-paths-test.ts"
+  }
+}

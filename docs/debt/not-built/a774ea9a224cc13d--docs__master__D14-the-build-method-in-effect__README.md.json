@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "a774ea9a224cc13d",
+  "owner": "F-master",
+  "text": "| Driving ports (CLI, MCP, HTTP) | Three entry points over one capability table, one service and durable `check-run` handles | Not built: designed in [driving-ports](../daedalus/driving-ports/README.md) |"
+}

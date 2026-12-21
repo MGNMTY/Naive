@@ -1,0 +1,29 @@
+{
+  "id": "EE-480",
+  "date": "2026-12-20",
+  "decision": "The noun venture is reclassified from party to box in the Naive ontology: the company is the party, and the venture is the box, the level 0 versioned model of one enterprise. Migration note: the venture noun moves from broader [\"party\"] to broader [\"box\"], and the party top category stops naming a venture among its members, so only a person, group, organization or company is a party. A reference that files a venture under party is read as naming the company when it means the legal or deciding organization, and as naming the venture when it means the box and its records. The name venture stays where it is a name in code (venture.json, create-venture, --venture). Applying the move across the ontology and metamodel schemas is not built (B1 open work 4).",
+  "why": "ontology.json files venture under party (broader: [\"party\"]), and the party top category names a venture among its members, yet B1 makes the venture level 0, the versioned model of one enterprise, which is the box and not a party that decides or is bound. Torian settled this B1 founder question on 2026-12-20 (chat message t1122s8125, \"Yes, reclassify venture under box with a migration note.\"), answering \"Yes, reclassify venture under box (Recommended)\", and PR #996 recorded it in the B1 view.",
+  "status": "in-force",
+  "related": [
+    "EE-014"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/terms/ontology.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A new or changed ontology, schema or view that files venture under party, or a party top category that names a venture among its members after the move is built. An ontology check that fails when venture lists party as broader replaces this judgment when the move is built.",
+    "owner": "F-master"
+  }
+}

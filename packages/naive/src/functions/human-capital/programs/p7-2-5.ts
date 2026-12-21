@@ -5,6 +5,7 @@ import { e7_2_5 } from "../pcf/p7-2-5.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e7_2_5, {
+  title: "Manage applicant information",
   activities: {
     "7.2.5.1": activity({
       title: "Obtain candidate background information",

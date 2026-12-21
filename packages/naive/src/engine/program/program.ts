@@ -315,6 +315,8 @@ export const asWhen = (code: CodeStep): CodeStep & { readonly kind: "test"; read
  * process that no activity holds yet.
  */
 export type ProgramDef = {
+  /** What the process is called where a person reads it. The generator writes APQC's name here; an element holds only APQC's id (EE-483). */
+  readonly title?: string;
   readonly activities: Readonly<Record<string, Activity>>;
   readonly maxTries?: number;
   readonly unplaced?: readonly CodeStep[];
@@ -359,7 +361,7 @@ export type ProgramInput = { readonly type: string; readonly required: boolean }
  * The element a program performs, as the engine reads it. The metamodel's element (functions/metamodel/element.ts) has
  * these fields and more; the engine names only these, so it imports nothing from the functions unit.
  */
-export type ProgramElement = { readonly id: string; readonly level: number; readonly apqc: { readonly name: string } | null };
+export type ProgramElement = { readonly id: string; readonly level: number };
 export type Program = ProgramDef & { readonly element: ProgramElement; readonly id: string };
 
 /** A level 3 process's program. Only a level 3 element has one (B15 rule 1). */

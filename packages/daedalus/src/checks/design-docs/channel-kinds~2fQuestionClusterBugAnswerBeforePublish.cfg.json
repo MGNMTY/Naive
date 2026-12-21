@@ -1,0 +1,6 @@
+{
+  "subject": "channel-kinds/QuestionClusterBugAnswerBeforePublish.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive, mermaid, planChanges, problems, report, roadmapState, type Facts, type Item, type Roadmap } from "./roadmap-state.ts";
-import { runPromise } from "../../../packages/naive/src/core/effect/run.ts";
+import { runPromise } from "../../effect-core/src/run.ts";
 
 const AGREED = "cmsg_agreed";
 const root = new URL("../../..", import.meta.url).pathname;
@@ -55,8 +55,8 @@ test("moving an item to another product changes its intent, and a new exit row c
 test("the report and the chart name each phase by product", () => {
   const r = roadmap([item("a", "naive"), item("k", "daedalus")]);
   const text = report(derive(r, facts())).join("\n");
-  assert.match(text, /Phase naive 0\. naive zero/);
-  assert.match(text, /Phase daedalus 0\. kit zero/);
+  assert.match(text, /Release naive 0\. naive zero/);
+  assert.match(text, /Release daedalus 0\. kit zero/);
   assert.match(text, /exit: the kit gates pull requests, level 7 \(a consumer pins a release\)/);
   const chart = mermaid(r).join("\n");
   assert.match(chart, /subgraph naive_0\["naive 0\. naive zero"\]/);

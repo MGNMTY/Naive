@@ -1,0 +1,6 @@
+{
+  "subject": "copy-element",
+  "gates": {
+    "contract-2": 2
+  }
+}

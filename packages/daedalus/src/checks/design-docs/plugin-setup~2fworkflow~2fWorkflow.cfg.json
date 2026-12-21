@@ -1,0 +1,6 @@
+{
+  "subject": "plugin-setup/workflow/Workflow.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

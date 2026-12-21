@@ -1,0 +1,6 @@
+{
+  "subject": "financial-statement",
+  "gates": {
+    "contract-2": 3
+  }
+}

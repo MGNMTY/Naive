@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+  "anchor": "aa298b461ad30f0b",
+  "owner": "F-master",
+  "text": "Today each program-owned process lives as an Effect CLI module under `packages/daedalus/scripts/` or `packages/daedalus/src/checks/` decoding JSON schemas with Effect `Schema`; the unified 15288 process registry and binding-dispatched planner interface (`Context.Tag`) are not built. Binding: `packages/daedalus/src/checks/check-decisions.ts`, `packages/daedalus/scripts/roadmap-state.ts`, `tools/repos/effect/packages/effect/src/Schema.ts`, `tools/repos/effect/packages/effect/src/Context.ts`."
+}

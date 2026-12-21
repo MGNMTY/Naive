@@ -1,0 +1,6 @@
+{
+  "subject": "docs/master/README.md",
+  "gates": {
+    "platform-word": 6
+  }
+}

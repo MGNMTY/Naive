@@ -1,0 +1,45 @@
+{
+  "id": "daedalus-lifecycle-roadmap",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-360",
+    "EE-418"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D12",
+        "case": "LifecyclePhase and VerificationLevel Effect schemas accept canonical values and reject invalid values such as hardening or smoke",
+        "test": "packages/daedalus/scripts/roadmap-state-test.ts"
+      },
+      {
+        "source": "EE-360",
+        "case": "Changing an item's lifecycle_phase or verification_level without a new agreed_by fails planChanges",
+        "test": "packages/daedalus/scripts/roadmap-state-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "report() and criticalPath() label numeric phase buckets as Release and group items by inception -> elaboration -> construction -> transition with V-Model exit gates",
+        "test": "packages/daedalus/scripts/roadmap-state-test.ts"
+      },
+      {
+        "source": "D12",
+        "case": "createStarterRoadmapPlan and scaffoldRoadmap ship valid lifecycle roadmap defaults out of the box and are idempotent on rerun",
+        "test": "packages/daedalus/scripts/roadmap-state-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-state-test.ts",
+      "packages/daedalus/scripts/roadmap-state-products-test.ts"
+    ],
+    "frozen": [],
+    "agreed_by": "EE-418",
+    "skeleton": "0da9c4f6e6a1e4178a05a6e550cecaf9454dbbbc"
+  }
+}

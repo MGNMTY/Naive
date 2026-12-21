@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "63bead12aa61fa6f",
+  "owner": "F-master",
+  "text": "- Every scoring pass, freshness check, and profile compilation emits Effect structured spans (`Effect.fn`) recording `slot_id`, `built_on` fact and answer versions, top option, flip margin, and profile-row state counts (not built)."
+}

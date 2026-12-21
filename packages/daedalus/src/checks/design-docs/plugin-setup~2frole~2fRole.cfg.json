@@ -1,0 +1,6 @@
+{
+  "subject": "plugin-setup/role/Role.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

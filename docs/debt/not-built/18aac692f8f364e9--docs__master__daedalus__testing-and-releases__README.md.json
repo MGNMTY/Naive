@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/testing-and-releases/README.md",
+  "anchor": "18aac692f8f364e9",
+  "owner": "F-master",
+  "text": "3. **Release codemods and migrations (`daedalus-release-migrations`).** Ship optional codemods alongside a Daedalus release so an upgrade PR can fix new-rule violations automatically instead of only adding them to shrink-only lists. Not built (roadmap item `daedalus-release-migrations`)."
+}

@@ -1,0 +1,6 @@
+{
+  "subject": "meetings/SendAgentApproves.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}

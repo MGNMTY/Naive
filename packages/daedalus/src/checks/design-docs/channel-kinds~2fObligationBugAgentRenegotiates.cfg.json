@@ -1,0 +1,6 @@
+{
+  "subject": "channel-kinds/ObligationBugAgentRenegotiates.cfg",
+  "gates": {
+    "bug-paths": 1
+  }
+}
