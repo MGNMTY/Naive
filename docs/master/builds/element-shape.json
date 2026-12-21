@@ -45,7 +45,7 @@
       "packages/naive/src/checks/check-string-references-test.ts",
       "packages/naive/src/checks/check-pcf-elements-test.ts"
     ],
-    "skeleton": "PENDING",
+    "skeleton": "0253a77a9b95049951003d57171d2d0ec1bfbf8f",
     "frozen": [
       "packages/naive/src/checks/check-element-imports-test.ts",
       "packages/naive/src/checks/check-string-references-test.ts",
