@@ -1,0 +1,201 @@
+// What one action sets off (EE-484, docs/master/B15-programs/what-an-action-sets-off.md). One pure query over the
+// element graph (EE-188) and the document kinds' sections. An action is a program starting or a record of one type
+// being written. The answer says which programs start and by which cause, how many runs, how deep and how wide,
+// which chains pass a person step first, any loop, any record type two started programs write, the record types
+// written, and each document kind those records move, with its sections filled before and after.
+//
+//   setsOff(world, action)   the answer; reads only, the same inputs give the same answer
+//   personPrograms(workflows)   the programs with a person step, for `world.person`
+//   documentSections(catalog)   each document kind's sections with the record types they read, for `world.documents`
+//
+//   node packages/naive/src/engine/action-effects.ts <function>/<process> | --write <record type> [--json]
+//     the answer for the shipped programs over an empty store: no record exists and no program has run
+//
+// Three causes start a program:
+//
+//   record-state   it listens for a record type a started program writes
+//   request        a started program reads a record type that does not exist yet, so each program that writes it is asked
+//   stale          it has run before and reads a record type a started program writes, so it runs again
+//
+// A program with a person step is a break: the programs it sets off are listed with `after_person`, and they are not
+// counted in `runs`. The loop check, the fan-out cap, the document completion event and emphasis are later builds.
+
+import { Effect } from "effect";
+import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
+import { runMain } from "../core/effect/run.ts";
+import { catalog } from "./documents.ts";
+import { recordPaths, recordTypesOf } from "./document-sources.ts";
+import type { RecordPaths } from "./document-sources.ts";
+import { buildGraph, shippedInput, toJson } from "./element-graph.ts";
+import type { ElementGraph, GraphWorkflow } from "./element-graph.ts";
+import type { DocumentCatalog } from "../records/types/records.d.ts";
+
+/** The action asked about: a program (`<function>/<process>`) starts, or a record of one type is written. */
+export type Action = { readonly kind: "start", readonly program: string } | { readonly kind: "write", readonly record: string };
+export type Cause = "record-state" | "request" | "stale";
+/** One program the action starts. `by` is the program whose write or read caused it, null for the action itself. */
+export interface Started {
+  readonly program: string,
+  readonly cause: Cause | "action",
+  readonly by: string | null,
+  /** The record type that carried the cause, null for the action's own program. */
+  readonly record: string | null,
+  /** Steps from the action: 0 for the action's own program. */
+  readonly depth: number,
+  /** True when a program earlier on its chain has a person step, so it starts only after a person acts. */
+  readonly after_person: boolean,
+}
+/** One document kind and the record types each of its sections reads. A section that reads none is not listed. */
+export interface DocumentSections { readonly document: string, readonly sections: readonly { readonly id: string, readonly records: readonly string[] }[] }
+/** Everything the query reads. */
+export interface World {
+  readonly graph: ElementGraph,
+  readonly documents: readonly DocumentSections[],
+  /** The programs with a person step, as `<function>/<process>`. */
+  readonly person: ReadonlySet<string>,
+  /** The record types the store holds at least one record of. */
+  readonly existing: ReadonlySet<string>,
+  /** The programs that have finished a run. */
+  readonly ran: ReadonlySet<string>,
+}
+/** One document kind the action moves: its sections that read records, how many are filled before and after. */
+export interface Moved { readonly document: string, readonly sections: number, readonly before: number, readonly after: number, readonly completes: boolean }
+export interface SetsOff {
+  readonly action: Action,
+  /** Every program started, the action's own first, then by depth and id. A program is listed once, at its least depth. */
+  readonly started: readonly Started[],
+  /** The programs that start with no person in between, the action's own included. */
+  readonly runs: number,
+  /** The programs that start only after a person acts. */
+  readonly runs_after_person: number,
+  readonly depth: number,
+  /** The most programs at one depth. */
+  readonly width: number,
+  /** Each chain that comes back to a program already on it, as the programs in order, ending with the repeat. */
+  readonly loops: readonly (readonly string[])[],
+  /** Each record type two or more started programs write, with the writers. */
+  readonly races: readonly { readonly record: string, readonly writers: readonly string[] }[],
+  /** The record types the started programs write, sorted. */
+  readonly records: readonly string[],
+  /** The document kinds with a section that reads a written record type, sorted by id. */
+  readonly documents: readonly Moved[],
+}
+
+const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/** The programs with a step only a person takes. Pure. */
+export function personPrograms(workflows: readonly GraphWorkflow[]): Set<string> {
+  return new Set(workflows.filter((w) => w.steps.some((s) => s.engine === "person")).map((w) => `${w.function}/${w.id}`));
+}
+
+/** Per program, the record types it writes, reads and listens for, read off the graph's edges through its routes. */
+function programFacts(g: ElementGraph): Map<string, { writes: Set<string>, reads: Set<string>, listens: Set<string> }> {
+  const { nodes, edges } = toJson(g);
+  const resolves = new Map<string, string[]>();
+  for (const e of edges) if (e.kind === "resolves") resolves.set(e.from, [...(resolves.get(e.from) ?? []), e.to.slice("record:".length)]);
+  const facts = new Map<string, { writes: Set<string>, reads: Set<string>, listens: Set<string> }>();
+  for (const n of nodes) if (n.kind === "workflow") facts.set(n.id, { writes: new Set(), reads: new Set(), listens: new Set() });
+  for (const e of edges) {
+    if (e.kind !== "writes" && e.kind !== "reads" && e.kind !== "listens") continue;
+    const f = e.from.startsWith("workflow:") ? facts.get(e.from.slice("workflow:".length)) : undefined;
+    if (f) for (const r of resolves.get(e.to) ?? []) f[e.kind].add(r);
+  }
+  return facts;
+}
+
+/** What one action sets off. Pure. */
+export function setsOff(world: World, action: Action): SetsOff {
+  const facts = programFacts(world.graph);
+  const programs = [...facts.keys()].sort(byString);
+  const started = new Map<string, Started & { readonly chain: readonly string[] }>();
+  const loops: string[][] = [];
+  const written = new Set<string>(action.kind === "write" ? [action.record] : []);
+  type Next = Started & { readonly chain: readonly string[] };
+  const queue: Next[] = [];
+  /** The programs a write of one record type starts: its listeners, and its readers that have run. */
+  const fromWrite = (record: string, by: string | null, depth: number, after: boolean, chain: readonly string[]): Next[] => programs.flatMap((p): Next[] => {
+    const f = facts.get(p)!;
+    if (p === by) return [];
+    if (f.listens.has(record)) return [{ program: p, cause: "record-state", by, record, depth, after_person: after, chain }];
+    if (f.reads.has(record) && world.ran.has(p)) return [{ program: p, cause: "stale", by, record, depth, after_person: after, chain }];
+    return [];
+  });
+  if (action.kind === "start") { if (facts.has(action.program)) queue.push({ program: action.program, cause: "action", by: null, record: null, depth: 0, after_person: false, chain: [] }); }
+  else queue.push(...fromWrite(action.record, null, 1, false, []));
+  while (queue.length) {
+    queue.sort((a, b) => a.depth - b.depth || byString(a.program, b.program) || byString(a.cause, b.cause));
+    const next = queue.shift()!;
+    if (next.chain.includes(next.program)) { loops.push([...next.chain, next.program]); continue; }
+    if (started.has(next.program)) continue;
+    started.set(next.program, next);
+    const f = facts.get(next.program)!;
+    const chain = [...next.chain, next.program];
+    const after = next.after_person || world.person.has(next.program);
+    for (const r of [...f.reads].sort(byString)) {
+      if (world.existing.has(r) || written.has(r)) continue;
+      for (const p of programs) if (p !== next.program && facts.get(p)!.writes.has(r)) queue.push({ program: p, cause: "request", by: next.program, record: r, depth: next.depth + 1, after_person: next.after_person, chain });
+    }
+    for (const r of [...f.writes].sort(byString)) { written.add(r); queue.push(...fromWrite(r, next.program, next.depth + 1, after, chain)); }
+  }
+  const list = [...started.values()].map(({ chain: _chain, ...s }): Started => s);
+  const perDepth = new Map<number, number>();
+  for (const s of list) perDepth.set(s.depth, (perDepth.get(s.depth) ?? 0) + 1);
+  const writers = new Map<string, string[]>();
+  for (const s of list) for (const r of facts.get(s.program)!.writes) writers.set(r, [...(writers.get(r) ?? []), s.program]);
+  const filled = (have: (_r: string) => boolean, d: DocumentSections): number => d.sections.filter((x) => x.records.length > 0 && x.records.every(have)).length;
+  const documents = world.documents.map((d): Moved => {
+    const sections = d.sections.filter((x) => x.records.length > 0).length;
+    const before = filled((r) => world.existing.has(r), d), after = filled((r) => world.existing.has(r) || written.has(r), d);
+    return { document: d.document, sections, before, after, completes: before < sections && after === sections };
+  }).filter((m) => m.after > m.before).sort((a, b) => byString(a.document, b.document));
+  const seen = new Set<string>();
+  return {
+    action,
+    started: list,
+    runs: list.filter((s) => !s.after_person).length,
+    runs_after_person: list.filter((s) => s.after_person).length,
+    depth: Math.max(0, ...list.map((s) => s.depth)),
+    width: Math.max(0, ...perDepth.values()),
+    loops: loops.sort((a, b) => byString(a.join(), b.join())).filter((l) => !seen.has(l.join()) && Boolean(seen.add(l.join()))),
+    races: [...writers].filter(([, w]) => w.length > 1).map(([record, w]) => ({ record, writers: [...w].sort(byString) })).sort((a, b) => byString(a.record, b.record)),
+    records: [...written].sort(byString),
+    documents,
+  };
+}
+
+/** Each document kind of the catalog with the record types each section reads. A section that reads none is left out. Pure. */
+export function documentSections(c: Pick<DocumentCatalog, "kinds">, types: readonly RecordPaths[] = recordPaths()): DocumentSections[] {
+  return c.kinds.map((k) => ({
+    document: k.id,
+    sections: k.sections.flatMap((s) => { const records = s.from === undefined ? [] : recordTypesOf(s.from, types); return records.length ? [{ id: s.id, records }] : []; }),
+  }));
+}
+
+/** The answer as lines a person reads. Pure. */
+export function lines(r: SetsOff): string[] {
+  const what = r.action.kind === "start" ? `Starting ${r.action.program}` : `Writing a ${r.action.record} record`;
+  const out = [`${what} sets off ${r.runs} run${r.runs === 1 ? "" : "s"}, and ${r.runs_after_person} more after a person acts; depth ${r.depth}, widest step ${r.width}.`];
+  for (const s of r.started) out.push(`  ${"  ".repeat(s.depth)}${s.program}${s.cause === "action" ? "" : `  ${s.cause}, ${s.record} from ${s.by ?? "the action"}`}${s.after_person ? "  (after a person)" : ""}`);
+  out.push(`Loops (${r.loops.length}):${r.loops.map((l) => ` ${l.join(" -> ")}`).join(";")}`);
+  out.push(`Record types two started programs write (${r.races.length}):${r.races.map((x) => ` ${x.record} by ${x.writers.join(" and ")}`).join(";")}`);
+  out.push(`Record types written (${r.records.length}): ${r.records.join(", ")}`);
+  out.push(`Documents moved (${r.documents.length}):`);
+  for (const d of r.documents) out.push(`  ${d.document}: ${d.before} of ${d.sections} sections filled becomes ${d.after} of ${d.sections}${d.completes ? ", complete" : ""}`);
+  return out;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const args = process.argv.slice(2);
+  const usage = "usage: node packages/naive/src/engine/action-effects.ts <function>/<process> | --write <record type> [--json]";
+  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+    const json = args.includes("--json"), rest = args.filter((a) => a !== "--json");
+    const action: Action | null = rest.length === 2 && rest[0] === "--write" ? { kind: "write", record: rest[1] } : rest.length === 1 && !rest[0].startsWith("--") ? { kind: "start", program: rest[0] } : null;
+    if (!action) return yield* new CannotRun({ message: usage });
+    const input = yield* shippedInput();
+    const world: World = { graph: buildGraph({ ...input, roles: [], documents: {} }), documents: documentSections(catalog()), person: personPrograms(input.workflows), existing: new Set(), ran: new Set() };
+    if (action.kind === "start" && !input.workflows.some((w) => `${w.function}/${w.id}` === action.program)) return yield* new CannotRun({ message: `no program ${action.program}: name one as <function>/<process>, such as strategy/1.1.1` });
+    const r = setsOff(world, action);
+    console.log(json ? JSON.stringify(r, null, 2) : lines(r).join("\n"));
+  });
+  await runMain(program);
+}
