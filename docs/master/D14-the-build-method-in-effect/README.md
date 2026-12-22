@@ -218,6 +218,20 @@ TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuil
 - **Vendor in code** (driven-port/vendorincode.cfg breaks `CodeNamesNoVendor`): vendor products live in registry data, never code.
 - **Self-build without gap** (driven-port/buildwithoutgap.cfg breaks `SelfBuildRequiresGapAndPerson`): self-build requires a recorded gap and person sign-off.
 
+### 7.12 Element realization: a view claims a 15288 element (not built)
+
+Model: [models/element-realization](../daedalus/models/element-realization/README.md) ([EE-492](../../decisions/EE-492.json)). TLC holds `Truthful` on `element-realization/design.cfg` in 400 distinct states: the coverage check fails exactly when an element is neither realized by a live view, nor set aside, nor a listed gap. The flow is walked in [Standards coverage](../daedalus/standards-coverage/README.md), flow 3.
+
+```mermaid
+sequenceDiagram
+  PR->>View: adds realizes claim in interface.json
+  View->>Graph: declared realizes edge, view to element
+  Graph->>Check: element realized; R1 to R4
+  Check->>PR: pass, coverage.json lowered
+```
+
+Failure paths: `element-realization/index.cfg` (3 steps) keeps the claim in the index, so a view claims an element set aside and the check passes; `element-realization/bothrule.cfg` (3 steps) reads the claims but drops the rule refusing an element both set aside and realized.
+
 ## 8. Models
 
 Every stateful protocol bound by this view has a TLC-checked TLA+ model under `docs/master/daedalus/models/`, plus two Lean 4 proofs for pure graph derivation:
@@ -228,6 +242,7 @@ Every stateful protocol bound by this view has a TLC-checked TLA+ model under `d
 | [`spec-life/SpecLife.tla`](../daedalus/models/spec-life/SpecLife.tla) | `design.cfg` | `latecleanup.cfg` (2 steps), `nopin.cfg` (3 steps) |
 | [`extension/Extension.tla`](../daedalus/models/extension/Extension.tla) | `design.cfg` | `nogate.cfg`, `nomigrate.cfg` (see [A5](../A5-sdks-and-variation-points/README.md)) |
 | [`realizes/Realizes.tla`](../daedalus/models/realizes/Realizes.tla) | `design.cfg` (18 states) | `goneonly.cfg` (1 step), `autolink.cfg` (2 steps) |
+| [`element-realization/ElementRealization.tla`](../daedalus/models/element-realization/ElementRealization.tla) | `design.cfg` (400 states) | `index.cfg` (3 steps), `bothrule.cfg` (3 steps) |
 | [`health-run/HealthRun.tla`](../daedalus/models/health-run/HealthRun.tla) | `design.cfg` (230 states) | `nobaseline.cfg` (4 steps), `crashcounts.cfg` (4 steps), `nodedupe.cfg` (8 steps) |
 | [`inherit/Inherit.tla`](../daedalus/models/inherit/Inherit.tla) | `design.cfg` (95 states) | `latest.cfg`, `nogate.cfg`, `grow.cfg` |
 | [`check-run/CheckRun.tla`](../daedalus/models/check-run/CheckRun.tla) | `design.cfg` holds (147 states) | `nopin.cfg`, `nodedup.cfg`, `nodurable.cfg`, `agentfix.cfg` |

@@ -10,6 +10,6 @@ The model of how a 15288 element is realized ([Standards coverage](../../standar
 | index.cfg | breaks in 3 steps: the element is set aside, a view then claims it, nobody updates the index, and the check passes on an element both set aside and realized |
 | bothrule.cfg | breaks in 3 steps: the same path, with the check reading the claims but not refusing an element both set aside and realized |
 
-So the claim lives with the view, the index keeps only the element and its tailoring reason, and the check refuses an element that is both set aside and realized. The edge is the architecture graph's `realizes` edge, declared only, as [the realizes model](../realizes/README.md) requires.
+Today the check reads the index's single `home` field, [K2 and K3 in coverage.ts](../../../../../packages/daedalus/src/standard/coverage.ts#L80-L95), which is the rejected shape: the index.cfg path is open on main until the claims are built. So the claim lives with the view, the index keeps only the element and its tailoring reason, and the check refuses an element that is both set aside and realized. The edge is the architecture graph's `realizes` edge, declared only, as [the realizes model](../realizes/README.md) requires.
 
 Run with `java -cp tla2tools.jar tlc2.TLC -config <cfg> ElementRealization.tla`, or `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/element-realization <cfg>`.
