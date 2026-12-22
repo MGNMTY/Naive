@@ -64,3 +64,12 @@ for (const ev of ["go", "next", "pause", "resume"] as const) { const m = macrost
 assert.deepEqual([...d.active].sort(), ["r2", "review", "root", "work"]);
 assert.ok(legal(deep, d.active));
 console.log("deep history: a grandchild comes back with its parent");
+// A chart whose done events never settle stops with NoEnd, never loops.
+type L = "root" | "s" | "a" | "af" | "b" | "bf";
+const loop: Chart<L, "go"> = { root: "root", states: {
+  root: { type: "compound", parent: null, initial: "s" }, s: { type: "atomic", parent: "root" },
+  a: { type: "compound", parent: "root", initial: "af" }, af: { type: "final", parent: "a" },
+  b: { type: "compound", parent: "root", initial: "bf" }, bf: { type: "final", parent: "b" } },
+  transitions: [{ from: "s", on: "go", to: "a" }, { from: "a", on: "done.a", to: "b" }, { from: "b", on: "done.b", to: "a" }] };
+assert.equal(macrostep(loop, initialConfig(loop), "go")._tag, "NoEnd");
+console.log("NoEnd: a chart that never settles is stopped");

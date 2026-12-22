@@ -91,11 +91,15 @@ Bound to `packages/effect-core/package.json` (the pattern the kernel package fol
 
 #### The kernel package
 
-One workspace package, kernel, under the packages folder. It holds: the machine (`macrostep.ts`, today's `machine.ts` step and replay on it), the kind contract (`kind-aspects.ts`), the goal kind, the door (`admit.ts`, the limits, the authority port), the timeline port and its file adapter, propagation and checkpoints, the vocabulary and its generators, the driven ports that were the effect core (files, process, observation, the runners, the kernel errors), and its Lean project. It imports only Effect. Naive, Daedalus, Polity and NTS import it; it imports none of them (EE-491).
+One workspace package, kernel, under the packages folder. It holds: the machine (`macrostep.ts`, today's `machine.ts` step and replay on it), the kind contract (`kind-aspects.ts`), the goal kind, the door (`admit.ts`, the limits, the authority port), the timeline port and its file adapter, propagation and checkpoints, the vocabulary and its generators, the driven ports that were the effect core (files, process, observation, the runners, the kernel errors), and its Lean project. It imports only Effect. Naive, Daedalus, Polity and NTS import it; it imports none of them (EE-491). The effect core of EE-479 folds into it as driven ports ([EE-511](../../../decisions/EE-511.json)).
 
 ### Authority
 
 Bound to `packages/naive/src/platform/graph/timeline-versions.ts` (`boxPinMove`).
+
+#### Moving the pin
+
+Moving an executable model's kernel pin is a person's act on the executable model's own node, through the door, like any other act. The same envelope twice lands once (`duplicateOf` in `packages/naive/src/platform/graph/compare-append.ts`), and two moves at once are settled by compare and append. Today `moveBoxReleasePin` in `upcasters.ts` writes the pin outside the door; the kernel build moves it to the door. The kernel never imports Daedalus (EE-491).
 
 #### Products in other languages
 
@@ -112,7 +116,7 @@ Adoption, in order:
 1. The kernel package is created and the effect core's pieces move into it as driven ports; Naive's `core/effect/*` re-exports keep the 117 importers working, then move.
 2. The flat machine runs on `macrostep.ts` through `fromFlat`, and every fixture timeline replays the same.
 3. Daedalus registers its first kernel kinds from its own models, first as EE-497 orders: the check run, the build, the claim and the spec's life (`docs/master/daedalus/models/check-run`, `build`, `claim`, `spec-life`).
-4. Naive's product words move out of the kernel unions under the `naive:` prefix, in one wave ([the vocabulary](../vocabulary/README.md)).
+4. Naive's product words move out of the kernel unions under the `naive:` prefix, in one wave ([the vocabulary](../vocabulary/README.md)). Old lines that use a moved word read through its successor ([Moving a word into the kernel](../vocabulary/README.md#moving-a-word-into-the-kernel)).
 5. Products in other repositories move at their intake: a second interpreter (Mentura3's) is deleted and its kinds registered on the kernel; Polity's act log becomes events through the door on the Postgres host ([hosts](../hosts-and-boxes/README.md#the-postgres-host)).
 
 ### Structure
@@ -183,18 +187,18 @@ Semantic Versioning 2.0.0 for the kernel's version.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A kernel release breaks history: the pin move is refused ([Failure scenario](#failure-scenario-a-kernel-release-that-breaks-old-history)) |
-| 2 | answered | The kernel package: what it holds and what it imports ([The kernel package](#the-kernel-package)) |
-| 3 | answered | Daedalus's event-driven kinds: the check run, build, claim and spec's life, from its models ([Behavior](#behavior-1)) |
-| 4 | answered | Naive's words moved out: under the `naive:` prefix, old lines read through successors ([the vocabulary](../vocabulary/README.md#moving-a-word-into-the-kernel)) |
-| 5 | answered | The monorepo-wide coverage count: one count per product and a total, each list shrink-only ([Purpose](#purpose-1)) |
-| 6 | answered | A product in Python (NTS): a client through the door, its kinds in TypeScript, its model in Python ([Products in other languages](#products-in-other-languages), EE-512) |
-| 7 | answered | Daedalus imports Naive to reach the machine: the boundary list shrinks as imports move ([Runtime view](#runtime-view)) |
-| 8 | answered | The kernel version in an executable model's pin: one per executable model, product ranges checked at enable ([The kernel version an executable model pins](#the-kernel-version-an-executable-model-pins)) |
-| 9 | answered | EE-479's effect core: folded into the kernel as driven ports ([EE-511](../../../decisions/EE-511.json)) |
-| 10 | not applicable | The kernel imports Daedalus: forbidden by EE-491 |
-| 11 | answered | Mentura3's second interpreter and Polity's act log: deleted and re-registered, and moved onto the Postgres host, at intake ([Behavior](#behavior-1)) |
-| 12 | answered | Two products pinned to different kernel versions in one executable model: one executable model pins one kernel ([The kernel version an executable model pins](#the-kernel-version-an-executable-model-pins)) |
+| 1 | answered | The definition changes while an instance is live: a kernel release changes a kind's table while an executable model has lines under the old one; each line keeps the table version it was judged under, the executable model stays on its pinned kernel, and the pin moves only when every uncovered line has an unbroken upcaster chain to its target version ([KindVersion.tla](../models/kind/KindVersion.tla), [wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 2 | answered | Something it read changes: the coverage count and the boundary list are computed by a check from each product's registry and imports on every run, never stored, so a change shows on the next run, and a listed exception or edge that is gone fails until it leaves the list ([check-graph-coverage-test.ts](../../../../packages/naive/src/checks/check-graph-coverage-test.ts), [dependency-rules-test.ts](../../../../packages/daedalus/scripts/dependency-rules-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: a pin move starts only from a person's signed act; it never starts itself, and no snapshot is cut on a schedule or by a read or a write ([wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 4 | answered | An input is missing: a line whose event kind has no upcaster step to the target version refuses the pin move, naming the kind and the missing step, and nothing is written ([upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: nothing moves for them; a release can ship while no person moves the pin, and until one does the executable model stays on its pinned kernel and every read upcasts old lines on the fly without rewriting one ([KindVersion.tla](../models/kind/KindVersion.tla), [wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 6 | answered | The same event arrives twice: a pin move is a person's act on the executable model's node through the door, so the same envelope sent twice lands once and the door answers with the first line; a second move to the version already pinned is refused by the node's guard ([compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: a release that drops a row old lines use is caught by the table version on each line and by the pin move's refusal; a coverage count that lists a kind that does not exist, or a key both covered and excepted, fails the coverage check ([KindVersion.tla](../models/kind/KindVersion.tla), [upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [check-graph-coverage-test.ts](../../../../packages/naive/src/checks/check-graph-coverage-test.ts)) |
+| 8 | answered | What bounds its cost and time: a read upcasts only the lines after the latest signed snapshot, and each pin move cuts exactly one snapshot and retires the upcasters of the lines it covers, so the cost of old versions stops growing at each move ([upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 9 | answered | What leaves the box and cannot be undone: nothing; a pin move writes the pin and one signed snapshot inside the executable model, leaves every timeline line byte for byte as it was, and sends nothing outside ([upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 10 | answered | Two of it run at once on the same thing: two pin moves on one executable model are two acts on one node, judged at the sequence each read, and compare and append lands one and refuses the other with `HeadMoved` ([Admit.tla](../models/admit/Admit.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a refused pin move writes nothing; a product disabled in an executable model leaves its lines readable under the vocabulary they were written with; a retired word refuses new lines while old lines still read ([wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts), [VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: only a person moves an executable model's pin, with a signed act; an agent's move is refused ([wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts), [upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts)) |
 
 ## Open work
 

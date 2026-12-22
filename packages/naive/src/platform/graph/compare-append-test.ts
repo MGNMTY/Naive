@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { expectedFor, moved, signedFields } from "./compare-append.ts";
+import { duplicateOf, expectedFor, moved, signedFields } from "./compare-append.ts";
 
 const seqs = new Map([["a", 3], ["b", 7]]);
 const last = (n: string) => seqs.get(n) ?? 0;
@@ -27,4 +27,11 @@ test("one line writing two nodes is compared on both", () => {
 
 test("expected is never signed, so a judged-again act needs no new signature", () => {
   assert.ok(!(signedFields as readonly string[]).includes("expected"));
+});
+
+test("the same envelope twice lands once: the door answers with the first line", () => {
+  const lines = new Map([["env-1", 12]]);
+  const lineOf = (id: string) => lines.get(id) ?? null;
+  assert.equal(duplicateOf(lineOf, "env-1"), 12);
+  assert.equal(duplicateOf(lineOf, "env-2"), null);
 });

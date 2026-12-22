@@ -84,7 +84,7 @@ Provided: the receiving line cites the sender's executable model, sequence and r
 
 ### Function
 
-Bound to `packages/effect-core/src/fs.ts` (the file host). Each host is an adapter of the timeline port and runs the same conformance suite ([Conformance across adapters](../proofs-and-conformance/README.md#conformance-across-adapters)).
+Bound to `packages/effect-core/src/fs.ts` (the file host). Each host is an adapter of the timeline port and runs the same conformance suite ([Conformance across adapters](../proofs-and-conformance/README.md#conformance-across-adapters)). An executable model moves between hosts by export, then replay through the new host's door ([the business folder](../../B18-the-business-folder/README.md)).
 
 #### The Durable Object host
 
@@ -121,7 +121,7 @@ const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused", "send
 };
 ```
 
-`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `refused` is final, never retried, and raises a cause on the sending node.
+`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `refused` is final, never retried, and raises a cause on the sending node. A receiver that is closed or deleted refuses at its door, so the relay's message goes `refused`. There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
 
 ### Structure
 
@@ -192,7 +192,7 @@ B's guard refuses c1. If a refusal left no line at B (`norefusedline.cfg`), a1, 
 
 ## Quality
 
-Security after [ISO/IEC 25010](ref:iso-iec-25010): no executable model reads another executable model's storage, checked by the host's isolation (one Durable Object per executable model). Performance: messages are delivered at least once and admitted once; latency is measured when the relay is built.
+Security after [ISO/IEC 25010](ref:iso-iec-25010): no executable model reads another executable model's storage, checked by the host's isolation (one Durable Object per executable model). Performance: messages are delivered at least once and admitted once; latency is measured when the relay is built. Each executable model's door limits the lines a signer may write in a window and the size of an envelope, and a message enters the receiver through that door ([rate and size limits](../door-and-entry-classes/README.md#rate-and-size-limits)).
 
 ## Standards
 
@@ -209,18 +209,18 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A message is sent but never recorded by its sender: outbox ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
-| 2 | answered | A message arrives twice: keyed admission ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
-| 3 | answered | A message tries to decide: it is an observation ([Authority](#authority)) |
-| 4 | answered | Model-qualified ids: `<box>::<kind>/<key>`, never resolved locally ([Structure](#structure-1)) |
-| 5 | answered | The Durable Object host: one per executable model, SQLite timeline, one alarm ([The Durable Object host](#the-durable-object-host)) |
-| 6 | answered | The Postgres host: serializable compare and append, an advisory lock per executable model ([The Postgres host](#the-postgres-host)) |
-| 7 | answered | The receiver is closed or deleted: its door refuses, the relay's message goes `refused` and the sending node gets a cause ([Behavior](#behavior-1)) |
-| 8 | answered | Rate and size limits per executable model: at the door ([the door](../door-and-entry-classes/README.md#rate-and-size-limits)) |
-| 9 | answered | A founder's view across executable models: derived outside every executable model ([Derivation](#derivation)) |
-| 10 | not applicable | Two executable models share one kind registry: each executable model builds its own |
-| 11 | answered | Moving an executable model between hosts: export, then replay through the new host's door ([the business folder](../../B18-the-business-folder/README.md)) |
-| 12 | answered | Messages out of order: each sender's sequence, and causes first through `after`; no total order across senders ([models/causal-order](../models/causal-order/CausalOrder.tla)) |
+| 1 | answered | The definition changes while an instance is live: each executable model has its own kind registry, so a release changes one executable model's definitions; a message is judged at the receiver under the receiver's own table, and its line carries the table version it was judged under ([KindVersion.tla](../models/kind/KindVersion.tla)) |
+| 2 | answered | Something it read changes: a receiver reads only a committed line on the sender's timeline, which never changes; a correction is a new line and a new message ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
+| 3 | answered | What starts it, and can it start itself: the relay starts only from a line already on the sender's timeline, and a message never starts anything in the receiver by itself, because it is an observation ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
+| 4 | answered | An input is missing: a message whose `prev` or a message in its `after` is not yet on the receiver's timeline is held until it is ([CausalOrder.tla](../models/causal-order/CausalOrder.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: a lost acknowledgement is a timeout, the relay sends the same `(box, sequence)` again and the receiver admits it once; a message the receiver refuses still leaves a refused line, so nothing after it waits forever ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [CausalOrder.tla](../models/causal-order/CausalOrder.tla)) |
+| 6 | answered | The same event arrives twice: the receiver keys each message by the sender's executable model and sequence and admits it once ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: a receiver can never hold a fact the sender did not record, because the relay sends only committed lines (rule Cited), and the receiver's line cites the sender's executable model, sequence and signed receipt, so either side can prove the message ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
+| 8 | answered | What bounds its cost and time: a message enters the receiver through its door, which refuses a signer over its line count in a window and an envelope over its size ([door-limits-test.ts](../../../../packages/naive/src/platform/graph/door-limits-test.ts)) |
+| 9 | answered | What leaves the box and cannot be undone: a message, once the receiver admits it, is on the receiver's timeline for good; that is why the relay sends only lines the sender has committed ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
+| 10 | answered | Two of it run at once on the same thing: two writers to one executable model are serialized by compare and append (one request at a time in a Durable Object, an advisory lock in Postgres), and a relay retrying alongside a first delivery is admitted once by its key ([Admit.tla](../models/admit/Admit.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
+| 11 | answered | It is ended, cancelled or retired part way: an executable model that is closed keeps a grace period, and is deleted only after an archive written after the close; a message to a closed or deleted receiver is refused at its door, and the relay's `refused` state is final ([Box.tla](../../D13-hosted-platform/models/box-lifecycle/Box.tla)) |
+| 12 | answered | Who may act on it, and who decides: a message decides nothing in the receiver; it is an observation fired by the system its authority names, and anything it should change there needs that executable model's own person to act with that executable model's own keys ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 
 ## Open work
 

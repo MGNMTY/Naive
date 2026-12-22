@@ -24,3 +24,7 @@ export const moved = (expected: Expected, last: (node: string) => number): reado
 /** The fields a signer signs: everything in the envelope except `expected`, so a refusal with `HeadMoved` is judged
  * again at the new sequences without asking the person to sign again. */
 export const signedFields = ["id", "source", "type", "subject", "time", "entryclass", "tableversion", "vocabulary", "actor", "data", "traceparent"] as const;
+
+/** An envelope whose id is already on the timeline is the same event again: the door answers with the first line's
+ * receipt and appends nothing. This is what makes a retried act, a pin move sent twice or a replayed observation land once. */
+export const duplicateOf = (lineOf: (envelopeId: string) => number | null, envelopeId: string): number | null => lineOf(envelopeId);

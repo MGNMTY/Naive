@@ -102,7 +102,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate 
 
 ### Behavior
 
-A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/naive/src/platform/graph/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever.
+A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/naive/src/platform/graph/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever. An executable model pins one kernel version, and enabling a product whose kernel range excludes it is refused ([the kernel version an executable model pins](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)).
 
 #### The kernel's class term
 
@@ -177,7 +177,7 @@ Maintainability after [ISO/IEC 25010](ref:iso-iec-25010): adding a product word 
 
 ## Standards
 
-The prefix follows the extension ids of EE-353. Words follow EE-014: an established term with its standard meaning first, checked through the EE-095 term engine.
+The prefix follows the extension ids of EE-353. Words follow EE-014: an established term with its standard meaning first, checked through the EE-095 term engine. A person who disagrees with a word's meaning raises it in the product's pull request that declares the word, not at run time.
 
 ## Decisions
 
@@ -189,18 +189,18 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A product needs a new word: it declares it under its prefix ([Structure](#structure)) |
-| 2 | answered | Two products declare the same bare word: impossible, every product word is prefixed ([Structure](#structure)) |
-| 3 | answered | A product claims another's prefix: refused by the merge ([Runtime view](#failure-scenario-a-clash)) |
-| 4 | answered | A word is retired while lines use it: retired words are refused on new lines and old lines read through the successor ([Behavior](#behavior-1)) |
-| 5 | answered | A word moves from a product into the kernel: the product word is deprecated with the kernel word as successor ([Moving a word into the kernel](#moving-a-word-into-the-kernel)) |
-| 6 | answered | Replay meets a word the executable model no longer enables: the line carries the vocabulary hash it was written with ([Observation](#observation)) |
-| 7 | not applicable | A person disagrees with a word's meaning: words are reviewed in their product's pull request, not at run time |
-| 8 | answered | The Lean model's causes: generated per executable model from the vocabulary ([Generated forms](#generated-forms)) |
-| 9 | answered | Propagation for a product edge: the edge word brings its rule ([Structure](#structure)) |
-| 10 | answered | A product in another language reads the words: a JSON Schema published with each kernel release ([Generated forms](#generated-forms)) |
-| 11 | answered | The term engine: every word passes EE-095 before it is declared ([Standards](#standards)) |
-| 12 | answered | Two products on different kernels in one executable model: the executable model pins one kernel version, and enabling a product whose range excludes it is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)) |
+| 1 | answered | The definition changes while an instance is live: a word deprecated while lines use it is admitted on a new line with a cause, a retired word is refused on a new line, and an old line reads through the successor; a vocabulary that changes when a product is enabled or disabled never changes how an old line reads, because each line is read with the vocabulary stored under its hash ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts)) |
+| 2 | answered | Something it read changes: a product is disabled after its words were written; replay reads each line with the vocabulary stored under the line's hash, never today's, so every line stays readable ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: the merge runs when a person enables or disables a product in the executable model, a signed act; no word enters by itself ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
+| 4 | answered | An input is missing: an event of a kind whose product the executable model has not enabled is refused at the door with `extension-off`, so no line carries a word the executable model lacks ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: nothing in the merge waits on a person; until a person enables a product, its words are not in the executable model's vocabulary and the door refuses its kinds' events ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
+| 6 | answered | The same event arrives twice: the same products give the same vocabulary hash in any order, and storing a vocabulary twice is storing it once ([vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: a product that declares a word outside its own prefix is refused by the merge with `VocabularyClash`, so no word means two things ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 8 | answered | What bounds its cost and time: the merge reads each declared word once and runs only when a product is enabled or disabled, and each distinct vocabulary is stored once under its hash, so storage grows with the vocabularies an executable model has had, not with its lines ([vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 9 | answered | What leaves the box and cannot be undone: a line written with a word, which carries its vocabulary hash into every export; so a word is never removed, only retired, and an old line reads through its successor forever ([kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts)) |
+| 10 | answered | Two of it run at once on the same thing: two products enabled together merge to the same vocabulary in either order, and neither can declare a word under the other's prefix ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a product disabled while lines use its words leaves those lines readable, and a retired word is final, refused on new lines and read on old ones ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: only a person enables, upgrades, disables or retires a product, and with it the product's words; a word moves into the kernel only by a decision once every product needs it ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
 
 ## Open work
 

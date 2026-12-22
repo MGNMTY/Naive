@@ -60,13 +60,13 @@ Provided, the entry classes and what each may do:
 | Observation | a connector, CI, another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
 | Timer, reaction and done event | the machine, in replay | none | no | never enter the door and are never lines: replay raises them, and what a timer or reaction starts is a program keyed by its `RunKey` ([durable work](../durable-work/README.md#timer-wake-ups)) |
 
-An import is one act (a person signs the folder's manifest) plus one observation per record citing it (EE-387). A mirrored record changes only by an observation (EE-390). Accepting a held draft is a new act by a person, judged again against the configuration at the head it reads.
+An import is one act (a person signs the folder's manifest) plus one observation per record citing it (EE-387). A mirrored record changes only by an observation (EE-390). Accepting a held draft is a new act by a person, judged again against the configuration at the head it reads. A message from another executable model is an act in the sender and an observation in the receiver, keyed by the sender's executable model and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)).
 
 Required: an authority port that answers who signed, whether the key is active, and which grants the actor holds.
 
 ### Behavior
 
-Provided: the judgment order: authenticate, class, kind known and enabled, transition exists, guards hold (or a person overrides with a reason), actor may fire it, then compare and append. Required: none.
+Provided: the judgment order: authenticate, class, kind known and enabled, transition exists, guards hold (or a person overrides with a reason), actor may fire it, then compare and append. An event of a product the executable model has not enabled is refused with `extension-off` ([EE-353](../../../decisions/EE-353.json)). A person may override a failed guard with a reason, never on a move into an absorbing state. Required: none.
 
 ### Structure
 
@@ -78,7 +78,7 @@ Provided: the refusal's sentence comes from the rule's `why`, never written by t
 
 ### Effects
 
-Provided: `admit` is an Effect program; its errors are tagged (`Refused`, `HeadMoved`, `UnknownKind`, `KeyInactive`, `Unsigned`). Required: a host entry point runs it.
+Provided: `admit` is an Effect program; its errors are tagged (`Refused`, `HeadMoved`, `UnknownKind`, `KeyInactive`, `Unsigned`). A key revoked between signing and admission is refused with `KeyInactive` at the authority port. Required: a host entry point runs it.
 
 ### Observation
 
@@ -137,7 +137,7 @@ Bound to `packages/effect-core/src/tracer.ts`. The span per admission and the si
 - **uses:** [the machine](../the-machine/README.md), [the vocabulary](../vocabulary/README.md), the timeline port, durable work.
 - **realizes:** [EE-387](../../../decisions/EE-387.json) entry classes, [EE-300](../../../decisions/EE-300.json) one door.
 - **verify:** [models/admit](../models/admit/Admit.tla) (gray-box, door with timeline); `admit-test.ts`.
-- **allocation:** the record-to-event adapter (`Stored.intents`) to each product, outside the kernel.
+- **allocation:** the record-to-event adapter (`Stored.intents`) to each product, outside the kernel. A record write with no event decoder becomes events through `Stored.intents` in `machine.ts`, which defaults to the one act between the two statuses, then `amend`; two candidate acts and no name is a refusal that asks for the event by name.
 
 ## Runtime view
 
@@ -166,7 +166,7 @@ The node is `daedalus:check/docs-required`; its configuration moves from `{requi
 
 ### Failure scenario: the node moved (TLC bug path of models/admit)
 
-Two writers read the node at sequence 7 and are both judged against `open`. The first appends; the node moves to 8. The second append expects 7, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered.
+Two writers read the node at sequence 7 and are both judged against `open`. The first appends; the node moves to 8. The second append expects 7, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered. The bug path becomes the named test `admit/nocas` ([bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)).
 
 ### Failure scenario: a dependency moved (TLC bug path of models/guard-read)
 
@@ -205,18 +205,18 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Two writers on one node: compare and append ([models/admit](../models/admit/Admit.tla)) |
-| 2 | answered | An outside fact arrives: the observation class ([Authority](#authority)) |
-| 3 | answered | A draft is accepted after the node moved: acceptance is a new act, judged again ([Authority](#authority)) |
-| 4 | answered | A key is revoked between signing and admission: `KeyInactive` at the authority port ([Effects](#effects)) |
-| 5 | answered | A record write with no event decoder: `Stored.intents` defaults to the one act between the two statuses, then `amend`; two candidate acts and no name is a refusal that asks for the event by name ([`machine.ts`](../../../../packages/naive/src/platform/graph/machine.ts), `Stored`) |
-| 6 | answered | A connector key is stolen: revocation names when the compromise began and marks every line from then suspect; rotation overlaps ([Connector keys](#connector-keys)) |
-| 7 | answered | An event of a product the executable model has not enabled: refused `extension-off` ([EE-353](../../../decisions/EE-353.json)) |
-| 8 | answered | A message from another executable model: an act in the sender, an observation in the receiver, keyed by the sender's executable model and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
-| 9 | answered | A person overrides a failed guard: allowed with a reason, never on an absorbing move ([Behavior](#behavior)) |
-| 10 | answered | The `nocas` bug path against the code: the named test `admit/nocas` ([Bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)) |
-| 11 | not applicable | A done event or reaction at the door: they never enter it, replay raises them |
-| 12 | answered | Rate and size limits per executable model at the door: refused before authority, counted from the timeline ([Rate and size limits](#rate-and-size-limits)) |
+| 1 | answered | The definition changes while an instance is live: each line names the table version it was judged under, so a table that changes in a release never makes an admitted line unreadable; a read with no upcaster chain to the pinned version is refused; a held draft accepted after the change is a new act judged under the current table ([KindVersion.tla](../models/kind/KindVersion.tla), [wire-timeline-versions-test.ts](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 2 | answered | Something it read changes: compare and append names every node the judgment read and every node the line writes, and refuses with `HeadMoved` naming each one that moved, so the door judges again ([GuardRead.tla](../models/guard-read/GuardRead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: an envelope starts it: an act from a person, a draft from a worker or agent, or an observation from a connector, CI or another executable model; the door never starts itself, and timers, reactions and done events never enter it ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 4 | answered | An input is missing: an event the kind does not have is refused for a person too; a record write that carries two candidate acts and names neither is refused and asks for the event by name; a record that claims nothing is refused ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: a draft held for a person moves no state and stays held until a person's act accepts it; that act is judged again at the head it reads, so a late acceptance after the node moved is refused, never applied blind ([Admit.tla](../models/admit/Admit.tla), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 6 | answered | The same event arrives twice: a message from another executable model is keyed by the sender's executable model and sequence, so a retry after a lost acknowledgement is a duplicate and is admitted once ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), `unkeyed.cfg`; [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: a line signed with a stolen connector key is caught when the key is revoked from `compromised_from`: every line it signed since is marked suspect and the connector reads the originals again; a judgment against a node that has since moved is caught by compare and append ([ConnectorKey.tla](../models/connector-key/ConnectorKey.tla), [Admit.tla](../models/admit/Admit.tla)) |
+| 8 | answered | What bounds its cost and time: the door refuses an envelope larger than the host's limit, or from a signer already at its line limit in the window, before authority and the table, counting from the timeline ([door-limits-test.ts](../../../../packages/naive/src/platform/graph/door-limits-test.ts)) |
+| 9 | answered | What leaves the box and cannot be undone: only the receipt or the refusal goes back to the caller; a message to another executable model leaves through an outbox that sends only lines already appended ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), `sendfirst.cfg`) |
+| 10 | answered | Two of it run at once on the same thing: two writers judged against one configuration cannot both land, because the second append is refused with `HeadMoved`, judged again and answered ([Admit.tla](../models/admit/Admit.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a connector key retires only after its successor is active, and a revoked key stops the connector until a person issues a new one; an extension turned off refuses its kind's events with `extension-off`; a crash that wrote a line and not the counter is repaired from the journal's tail ([ConnectorKey.tla](../models/connector-key/ConnectorKey.tla), [extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts), [timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: only a person's signed act decides; a worker's or agent's draft is held or refused; an observation is admitted only from the system its `by` names and never decides ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts), [admit-test.ts](../../../../packages/naive/src/interfaces/tests/admit-test.ts)) |
 
 ## Open work
 

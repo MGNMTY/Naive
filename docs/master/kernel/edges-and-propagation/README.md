@@ -49,15 +49,15 @@ Provided: `graphOf(box, at) -> Graph`, `effective(graph) -> states`, `whatIf(nod
 
 ### Authority
 
-Provided: a derived edge needs no authority, because it follows from an admitted state. An asserted edge is created by an event of the `relation` kind through the door: an act, or a draft held for a person; the relate loop's judge proposes, never decides (EE-300). Required: none.
+Provided: a derived edge needs no authority, because it follows from an admitted state. An asserted edge is created by an event of the `relation` kind through the door: an act, or a draft held for a person; the relate loop's judge proposes, never decides (EE-300). No route writes a derived edge by hand: a person who wants an edge asserts a relation node. Required: none.
 
 ### Behavior
 
-Provided: the `relation` kind's statechart: `proposed` (a draft), `active` with a validity window, `retracted`; plus the reading rule: a producer is a pure function of stratum 1 only. Required: none.
+Provided: the `relation` kind's statechart: `proposed` (a draft), `active` with a validity window, `retracted`; plus the reading rule: a producer is a pure function of stratum 1 only. Propagation settles on a cycle of edges too, at its least fixpoint (`Propagate.lean`). Required: none.
 
 ### Structure
 
-Provided: an edge is `{ kind, dependent, on, valid: [from, to), pin? }`; its kind is a vocabulary word that brings its propagation rule ([vocabulary](../vocabulary/README.md)). The graph is an Effect `Graph` whose node data is the node id and whose edge data is the edge. Required: none.
+Provided: an edge is `{ kind, dependent, on, valid: [from, to), pin? }`; its kind is a vocabulary word that brings its propagation rule ([vocabulary](../vocabulary/README.md)). The graph is an Effect `Graph` whose node data is the node id and whose edge data is the edge. An edge to a node in another executable model names it by a model-qualified id, `<box>::<kind>/<key>` ([hosts and executable models](../hosts-and-boxes/README.md#black-box)). An edge naming a node nothing knows reads it as an absent dependency, never an error. Required: none.
 
 ### Derivation
 
@@ -195,18 +195,18 @@ Effect `Graph` (the vendored source). The edge kinds follow EE-300; `realizes` a
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Who says two nodes are connected: a producer, or a relation node ([Black box](#black-box)) |
-| 2 | answered | An edge that changes with harm: forbidden, producers read own state only ([models/edges](../models/edges/Edges.tla)) |
-| 3 | answered | A cycle of edges: the fixpoint settles on cycles ([`Propagate.lean`](../../../../packages/naive/lean/Naive/Graph/Propagate.lean)) |
-| 4 | answered | An edge valid only for a period: the validity window, read bitemporally ([Structure](#structure)) |
-| 5 | answered | Producers on every kind: required for every node id a kind's data names, refused at register otherwise ([Producers](#producers)) |
-| 6 | answered | The relation kind and the relate loop: proposed, active, retracted; the judge only proposes ([Behavior](#behavior-1)) |
-| 7 | answered | The machine's graph in Effect `Graph`: one graph per executable model after each line ([The graph in Effect Graph](#the-graph-in-effect-graph)) |
-| 8 | answered | Incremental propagation: recompute only what reaches the changed node, equal to the full pass ([Incremental propagation](#incremental-propagation)) |
-| 9 | answered | An edge to a node in another executable model: model-qualified ids `<box>::<kind>/<key>` ([hosts view](../hosts-and-boxes/README.md#black-box)) |
-| 10 | answered | A dangling edge: read as an absent dependency ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
-| 11 | not applicable | A person writes a derived edge by hand: there is no route for it; only relation nodes are written |
-| 12 | answered | Two producers emit the same edge: the graph holds it once, keyed by kind, dependent and on ([Structure](#structure)) |
+| 1 | answered | The definition changes while an instance is live: edges are produced again on every read from the kind's current producer and never stored, and a cached answer is dropped when a kind is rebuilt ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 2 | answered | Something it read changes: a producer reads only its node's own state, so an edge never changes with harm and propagation settles; a cached answer is dropped when the lines under it were rechained ([Edges.tla](../models/edges/Edges.tla), [Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla)) |
+| 3 | answered | What starts it, and can it start itself: a read starts it (`graphOf` runs replay, then the derived kinds, then propagation); it writes nothing, so it cannot start itself, and it settles even on a cycle ([Edges.tla](../models/edges/Edges.tla), [`Propagate.lean`](../../../../packages/naive/lean/Naive/Graph/Propagate.lean), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 4 | answered | An input is missing: an edge naming a node nothing knows reads it as an absent dependency and never throws, and a node of a kind the reader does not have is reported ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: an edge counts only inside its validity window, read bitemporally, so a relation asserted late takes effect from its valid time; a relation no one asserts stays `proposed` and makes no edge ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
+| 6 | answered | The same event arrives twice: two producers that emit the same edge give one edge, keyed by kind, dependent and on, and two lines of one rule are one cause in either order ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: `checkState` finds a cached answer that differs from a full replay, and TLC's bug paths for dropped roots and a capped level are regression tests ([`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
+| 8 | answered | What bounds its cost and time: propagation reaches its least fixpoint within the height of the lattice, and a repeated read comes from the checkpoint cache ([`Propagate.lean`](../../../../packages/naive/lean/Naive/Graph/Propagate.lean), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 9 | not applicable | What leaves the box and cannot be undone: nothing; building and reading the graph is pure, and an asserted edge is a line on this executable model's own timeline |
+| 10 | answered | Two of it run at once on the same thing: two passes over one graph give one answer, because the fixpoint does not depend on the order of nodes or edges ([Propagate.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla), [`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a pass stopped part way leaves nothing behind, because the graph is built pure and again on the next read; an edge outside its window is not read, and an edge to a node that is gone reads as absent ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: a derived edge needs no authority, because it follows from an admitted state; an asserted edge is a relation event through the door, by a person or by the system its authority names, and an agent's assert is held for a person ([`machine-test.ts`](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 
 ## Open work
 

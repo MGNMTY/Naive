@@ -53,7 +53,7 @@ Provided: a program acts through the door like any actor: as a system actor for 
 
 ### Behavior
 
-Provided: a timer stays a virtual event of replay and is never logged, as today; what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. Required: none.
+Provided: a timer stays a virtual event of replay and is never logged, as today; what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. One Durable Object per executable model owns its programs, so two hosts never run one executable model's programs (EE-344). Required: none.
 
 ### Structure
 
@@ -65,7 +65,7 @@ Provided: which timers are owed and which reactions are due are derived by repla
 
 ### Effects
 
-Provided: every program is an `effect/workflow` workflow; activities are idempotent by key; errors are tagged. Required: the host's workflow engine layer.
+Provided: every program is an `effect/workflow` workflow; activities are idempotent by key; errors are tagged. An entry action that calls the world is refused by [the machine](../the-machine/README.md#effects), and the call is a program here instead. Required: the host's workflow engine layer.
 
 ### Observation
 
@@ -110,7 +110,7 @@ Bound to `tools/repos/effect/packages/effect/src/workflow/Activity.ts` and `tool
 
 #### Side effects
 
-A kind declares its side effects in its contract (`packages/naive/src/platform/graph/kind-aspects.ts`, `SideEffect`): the event that starts each one, the `effect/workflow` program by import, the program that reads an unknown outcome back, its bound in time and cost, and how it is undone. An irreversible one must name a person's approval, and tsc refuses it otherwise (`packages/naive/src/platform/graph/kind-aspects-probe-test.ts`). After the line is admitted, the host's outbox starts the program under the line's `RunKey`; replay never starts it again. The run is a node: `pending -> held -> running -> done | failed | unknown`, and `unknown -> reconciling -> done | failed`; an unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)).
+A kind declares its side effects in its contract (`packages/naive/src/platform/graph/kind-aspects.ts`, `SideEffect`): the event that starts each one, the `effect/workflow` program by import, the program that reads an unknown outcome back, its bound in time and cost, and how it is undone. An irreversible one must name a person's approval, and tsc refuses it otherwise (`packages/naive/src/platform/graph/kind-aspects-probe-test.ts`). After the line is admitted, the host's outbox starts the program under the line's `RunKey`; replay never starts it again. The run is a node: `pending -> held -> running -> done | failed | unknown`, and `unknown -> reconciling -> done | failed`; an unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)). The host runs each run under its declared bound (an Effect timeout); a run past its bound moves to `unknown` and is read back like any other unknown outcome, so a bound is enforced while the program runs, not only declared. The kernel takes only `effect/workflow` values (`WorkflowRef` in `packages/naive/src/platform/graph/kind-aspects.ts`), so a workflow written as JSON cannot be registered.
 
 #### Held drafts
 
@@ -197,18 +197,18 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A crash after work starts: keyed start ([models/timer](../models/timer/Timer.tla)) |
-| 2 | answered | A person answers after a deploy: `DurableDeferred` survives ([Authority](#authority)) |
-| 3 | answered | A model decides what happens next: never, its output is a draft ([Authority](#authority)) |
-| 4 | answered | Held drafts: a `DurableDeferred` named by the draft's key, completed only by a person's signed act ([Held drafts](#held-drafts)) |
-| 5 | answered | Timer wake-ups: one alarm per executable model at the earliest owed timer, its event keyed ([Timer wake-ups](#timer-wake-ups)) |
-| 6 | answered | Reactions that start programs: a declared side effect, started by the outbox under the line's key ([Side effects](#side-effects)) |
-| 7 | answered | An entry action calls the world: refused; it is a program instead ([the machine](../the-machine/README.md#effects)) |
-| 8 | answered | A program outlives its kind's table version: its key carries the version it started under ([Structure](#structure-1)) |
-| 9 | not applicable | Two hosts run one executable model's programs: one Durable Object per executable model owns them (EE-344) |
-| 10 | answered | Cancelling a running program: no step after the cancel, then compensation ([Cancelling](#cancelling)) |
-| 11 | answered | A held draft goes stale while waiting: acceptance is judged again ([the door](../door-and-entry-classes/README.md)) |
-| 12 | answered | Workflows in JSON: the kernel takes only `effect/workflow` values (`WorkflowRef` in `packages/naive/src/platform/graph/kind-aspects.ts`), so a JSON workflow cannot be registered ([Side effects](#side-effects)) |
+| 1 | answered | The definition changes while an instance is live: a run keeps the version it started on, its `RunKey` carries the kind's table version, and the runner refuses to replay it under another version ([RunVersion.tla](../../B15-programs/models/run-lifecycle/RunVersion.tla)) |
+| 2 | answered | Something it read changes: a held draft can go stale while it waits, so a person's accept is judged again against the node as it then is, and the append names every node the judgment read ([GuardRead.tla](../models/guard-read/GuardRead.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: a held line, a timer's alarm or a reaction raised in replay starts a program, always under a `RunKey` taken from the timeline; a program never starts itself, and a second firing or a replay finds the first run ([Timer.tla](../models/timer/Timer.tla), [SideEffect.tla](../models/side-effect/SideEffect.tla), [`durable-triggers-test.ts`](../../../../packages/naive/src/interfaces/tests/durable-triggers-test.ts)) |
+| 4 | answered | An input is missing: an outcome the world never reported leaves the run `unknown`, and it is read back, never retried blind; a host with no durable engine for its store is refused, naming the hook it lacks ([SideEffect.tla](../models/side-effect/SideEffect.tla), [`durable-design-test.ts`](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [`durable-handoff-test.ts`](../../../../packages/naive/src/interfaces/tests/durable-handoff-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: a wait on a person survives restarts and deploys, its deadlines remind, delegate and then raise it to level 0, the first answer closes it and a later one is recorded and refused, and a model never answers in the person's place ([PersonWait.tla](../../B15-programs/models/person-wait/PersonWait.tla), [DurableRun.tla](../../D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla)) |
+| 6 | answered | The same event arrives twice: a start under a `RunKey` that already started finds the first run and does nothing, so a trigger runs once per event ([Timer.tla](../models/timer/Timer.tla), [`durable-design-test.ts`](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [`durable-triggers-test.ts`](../../../../packages/naive/src/interfaces/tests/durable-triggers-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: a model step's output is only a draft that a person accepts or rejects, and a run's `done` or `failed` must be true in the world, so an unknown outcome is read back before either is recorded ([SideEffect.tla](../models/side-effect/SideEffect.tla), [`durable-design-test.ts`](../../../../packages/naive/src/platform/graph/durable-design-test.ts)) |
+| 8 | answered | What bounds its cost and time: every side effect declares its bound in seconds and its cost in the kind contract, which tsc checks, and a wait on a person is bounded by its deadlines ([`kind-aspects-probe-test.ts`](../../../../packages/naive/src/platform/graph/kind-aspects-probe-test.ts), [PersonWait.tla](../../B15-programs/models/person-wait/PersonWait.tla)) |
+| 9 | answered | What leaves the box and cannot be undone: an irreversible side effect, such as a payment, which runs only after a person approves it, is never retried blind, and on a cancel is listed on the run instead of undone ([SideEffect.tla](../models/side-effect/SideEffect.tla), [Cancel.tla](../models/cancel/Cancel.tla), [`kind-aspects-probe-test.ts`](../../../../packages/naive/src/platform/graph/kind-aspects-probe-test.ts)) |
+| 10 | answered | Two of it run at once on the same thing: the second start of one program finds the first by its `RunKey`, and a second process that tries the same durable run is refused while the first runs ([Timer.tla](../models/timer/Timer.tla), [`durable-signals-test.ts`](../../../../packages/naive/src/interfaces/tests/durable-signals-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a cancel stops new steps at the next boundary, a step in flight finishes or is reconciled, and finished reversible steps are compensated newest first; a run killed part way resumes without redoing a finished step ([Cancel.tla](../models/cancel/Cancel.tla), [DurableRun.tla](../../D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla), [`durable-handoff-test.ts`](../../../../packages/naive/src/interfaces/tests/durable-handoff-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: a program acts through the door as a system actor for code steps and as a worker for model steps, whose output is a draft; only the waiting person's signed act completes a `DurableDeferred` ([PersonWait.tla](../../B15-programs/models/person-wait/PersonWait.tla), [`machine-test.ts`](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 
 ## Open work
 

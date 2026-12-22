@@ -68,6 +68,7 @@ flowchart LR
 - Not Daedalus. Daedalus is the enabling system that builds and checks the products and the kernel. It is a consumer of the kernel for its own architecture graph and nothing more.
 - Not a product's domain. No record type, no APQC element, no business word lives in it. A word a product needs is that product's, namespaced (`naive:period-closed`, `daedalus:check-failing`).
 - Not a host. It defines ports; the file, SQLite and Postgres adapters are separate modules a host chooses.
+- Not a machine in more than one language. A product not written in TypeScript, such as NTS in Python or SPCT in Lean, joins as a client through the door, and its kinds are TypeScript modules in its package ([Products in other languages](../releases-and-consumers/README.md#products-in-other-languages), [EE-512](../../../decisions/EE-512.json)).
 
 ## Black box
 
@@ -81,7 +82,7 @@ Provided, as one IDEF0 box. Inputs: events through the door in three classes (ac
 
 ### Authority
 
-Provided: one door per executable model that judges every event, with the four refusal reasons of EE-300 and the three entry classes of EE-387. Required: an authority adapter that says who signed an event, with which key, under which grant. Only a person decides; the kernel never grants itself.
+Provided: one door per executable model that judges every event, with the four refusal reasons of EE-300 and the three entry classes of EE-387. Required: an authority adapter that says who signed an event, with which key, under which grant. Only a person decides; the kernel never grants itself. An outside fact, such as a CI result or a bank's statement, enters as an observation signed by a connector key ([the door view](../door-and-entry-classes/README.md#connector-keys)). An executable model pins its kernel version, and moving the pin is a person's act, refused when the history cannot be read on the new kernel ([The kernel version an executable model pins](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)).
 
 ### Behavior
 
@@ -89,7 +90,7 @@ Provided: every kind's statechart interpreted by one total `step` and one `repla
 
 ### Structure
 
-Provided: node ids, the five stages, standing and causes, edges as events, and one graph per executable model held in Effect `Graph`. Required: each product's vocabulary, namespaced.
+Provided: node ids, the five stages, standing and causes, edges as events, and one graph per executable model held in Effect `Graph`. A derived edge comes from a producer declared on a kind, and an asserted edge is a relation node ([the edges view](../edges-and-propagation/README.md#producers)). A node in another executable model is named by a model-qualified id and reached by messages between executable models ([the hosts view](../hosts-and-boxes/README.md#structure-1)). Required: each product's vocabulary, namespaced.
 
 ### Derivation
 
@@ -97,7 +98,7 @@ Provided: the three strata of a read (own state, derived kinds, causes and level
 
 ### Effects
 
-Provided: every operation that reads or writes, fails or waits is an Effect program with tagged errors; effects run only at a host's entry point. Required: a host entry point (CLI, MCP, HTTP API, Durable Object, test).
+Provided: every operation that reads or writes, fails or waits is an Effect program with tagged errors; effects run only at a host's entry point. Required: a host entry point (CLI, MCP, HTTP API, Durable Object, test). A wait on a person that outlives the process is a held draft kept as a `DurableDeferred` ([the durable work view](../durable-work/README.md#held-drafts)).
 
 ### Observation
 
@@ -215,18 +216,18 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Two products in one process share one kind registry: never, the registry is a Layer per executable model ([The kind registry per executable model](#the-kind-registry-per-executable-model)) |
-| 2 | answered | A product needs a word the kernel does not have: it declares it under its own prefix ([vocabulary view](../vocabulary/README.md#structure)) |
-| 3 | answered | Two writers judged on one state: compare and append ([models/admit](../models/admit/Admit.tla)) |
-| 4 | answered | A release changes a kind's table under old lines: per-line table version ([models/kind](../models/kind/KindVersion.tla)) |
-| 5 | answered | A store other than files: one timeline port, an adapter per store ([timeline view](../timeline/README.md#function)) |
-| 6 | answered | An outside fact (CI, a bank): an observation signed by a connector key ([door view](../door-and-entry-classes/README.md#connector-keys)) |
-| 7 | answered | Who connects what: producers for derived edges, relation nodes for asserted ones ([edges view](../edges-and-propagation/README.md#producers)) |
-| 8 | answered | A product not written in TypeScript (NTS in Python, SPCT in Lean): a client through the door, its kinds in TypeScript ([Products in other languages](../releases-and-consumers/README.md#products-in-other-languages), EE-512) |
-| 9 | answered | A node in another executable model: model-qualified ids and messages between executable models ([hosts view](../hosts-and-boxes/README.md#structure-1)) |
-| 10 | answered | A wait on a person outlives the process: a held draft is a `DurableDeferred` ([durable work view](../durable-work/README.md#held-drafts)) |
-| 11 | answered | Coverage across every product: one count per product and a total ([releases view](../releases-and-consumers/README.md#purpose-1)) |
-| 12 | answered | A kernel change alters what replay gives: the executable model pins its kernel, and a pin move that changes replay is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)) |
+| 1 | answered | The definition changes while an instance is live: a release changes a kind's table while an executable model has lines under the old one; each line carries the table version it was judged under, and replay reads it with that version or through an upcaster ([KindVersion.tla](../models/kind/KindVersion.tla), [upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts)) |
+| 2 | answered | Something it read changes: the node, or a node a guard read, moved after the door judged the event; compare and append refuses the line and the door judges the event again against the state it would land on ([Admit.tla](../models/admit/Admit.tla), [GuardRead.tla](../models/guard-read/GuardRead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: only an event at the door starts a move, in three classes (a person's act, a worker's draft, a connector's observation); the kernel never starts itself, because timers and reactions are raised by replay from lines already admitted, and the work a timer starts runs once per entry into its state ([Timer.tla](../models/timer/Timer.tla), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 4 | answered | An input is missing: an event its node's state has no row for, a failed guard or a signer the event's authority does not name is refused with the named rule and the state is unchanged; a kind whose table misses a rule is refused when it is registered (`kindProblems`) ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: nothing inside the kernel waits on them; an agent's act that needs a person is held and the node stays where it is, an irreversible side effect waits for a person's approval, and an outside call whose outcome never comes is read back, never retried blind ([SideEffect.tla](../models/side-effect/SideEffect.tla), [durable-design-test.ts](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 6 | answered | The same event arrives twice: it is admitted once; an append under a key already on the timeline returns the same line, a message between executable models is keyed by sender and sequence so a repeat is a duplicate, and the work a timer or a side effect starts is keyed so replay never starts it again ([timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts), [TwoDoors.tla](../models/two-doors/TwoDoors.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: every case of a registered kind's `step` is generated into the Lean project and `lake build` checks it against the Lean machine, so the TypeScript and Lean machines cannot drift apart unseen; a table that breaks a machine rule fails `kindProblems`, and every refusal names the rule that refused ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 8 | answered | What bounds its cost and time: the door refuses an event over the per-signer rate or the envelope size limit before it judges authority, counted from the timeline; a read replays from a checkpoint, not from the first line, and sealed segments move to the archive with their checkpoint ([door-limits-test.ts](../../../../packages/naive/src/platform/graph/door-limits-test.ts), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [Archive.tla](../models/archive/Archive.tla)) |
+| 9 | answered | What leaves the box and cannot be undone: a message to another executable model, sent only from a line already on the timeline, and a side effect, which runs at most once and, when irreversible, only after a person approves ([SideEffect.tla](../models/side-effect/SideEffect.tla), [TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
+| 10 | answered | Two of it run at once on the same thing: two writers judged against one state of one node; compare and append lets the first line land and sends the second back to the door, which judges it against the state the first left ([Admit.tla](../models/admit/Admit.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a cancelled program starts no step after the cancel and undoes its finished reversible steps, newest first; a disabled product's lines stay readable under the vocabulary they were written with; a retired word refuses new lines while old lines still read; a crash between a line and the counter is repaired from the timeline's tail ([Cancel.tla](../models/cancel/Cancel.tla), [VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts), [timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: each event's authority column names who may fire it; only a person fires a person's act, an agent's act is held or refused with its rule, and the kernel never grants itself ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts), [admit-test.ts](../../../../packages/naive/src/interfaces/tests/admit-test.ts)) |
 
 ## Open work
 
