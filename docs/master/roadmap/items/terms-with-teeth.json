@@ -1,0 +1,19 @@
+{
+  "id": "terms-with-teeth",
+  "product": "daedalus",
+  "phase": 0,
+  "title": "Terms with teeth: a load-bearing word holds its meaning wherever it is used",
+  "after": [],
+  "accepts": {
+    "person": "Torian",
+    "output": "a doc that calls a flat state table a statechart fails the check, and a head that swaps a new failing claim for a fixed one is refused"
+  },
+  "decisions": [
+    "EE-503"
+  ],
+  "builds": [
+    "terms-teeth-plan"
+  ],
+  "scope": "Compare every shrink-only list per key, not by count; build the register of terms with teeth beside the term engine and the claim check with its per-claim list, starting with statechart, adopted and shrink-only; fold the platform-word gate and retired patterns into it (EE-503).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SLbpVyesBHZiubVDBinmKw"
+}
