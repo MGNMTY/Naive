@@ -1,0 +1,35 @@
+{
+  "id": "program-run-crash",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/core/effect/fs.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "VersionPin.tla EndRun",
+        "case": "a program run whose exit check throws reports the crash, drops its record schema pin and closes, so the version it pinned can retire",
+        "test": "packages/naive/src/engine/program/run-crash-test.ts"
+      },
+      {
+        "source": "B1 R5",
+        "case": "once the cause of a crash is fixed the next request starts a new run and finishes, and does not replay the crash",
+        "test": "packages/naive/src/engine/program/run-crash-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/run-crash-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/program/run-crash-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt"
+  }
+}
