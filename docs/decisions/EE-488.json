@@ -1,0 +1,27 @@
+{
+  "id": "EE-488",
+  "date": "2026-12-21",
+  "decision": "The noun governance is admitted, with ISO 37000 (Governance of organizations, Guidance) as its source. (1) governance is a noun of the ontology that code may cite: the system by which decisions about a subject are directed, overseen and held to account. The text admitted is the one in packages/naive/src/terms/ontology.json whose text hash, as the noun kind computes it, is 7bd29589ca999e5fd39214c0bfb60956041052b28591e537f91cb21050efd164; other words need a new decision. (2) ISO 37000 goes into the standards catalog as packages/naive/src/terms/standards/iso-37000.json, from free sources only: the text is not bought. (3) Its coverage is unproven until someone has read the text, and the record says so.",
+  "why": "Torian, 2026-12-21 22:13Z, fold thread: \"Let's go to your recommendations on all the rest.\" (cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns), on the recommendation to admit governance as a noun through the term engine and to put ISO 37000 into the standards catalog from free sources, marked coverage unproven. governance was a proposed noun since EE-483, while the governance template in code was already keyed to it, and code may cite only an admitted noun (EE-404). The checks passed on this text before it was admitted: the EE-095 term top-category puts it under process alone, and its standard is in the catalog. He had already decided on 2026-12-17 not to buy standards' text until the company has capital.",
+  "status": "in-force",
+  "related": [
+    "EE-014",
+    "EE-095",
+    "EE-150",
+    "EE-382",
+    "EE-404",
+    "EE-483"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/terms/standards/iso-37000.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/kinds/noun-governance-test.ts"
+  }
+}

@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 Products is function 2.0 of the 13: it decides what the business offers, defines and builds it, and keeps the truth about each offering. This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 3 process groups, 12 processes and 65 activities, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 3 process groups, 12 processes and 65 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned, the 37 inputs, the 19 outbound requests, the 5 needs, the reads deleted, and one contract row per process.
 
 Not built; owner F-master: the re-derived contract of Products. The code today writes `product` and `bug` only.
