@@ -76,8 +76,9 @@ test("a request just raised and a planned meeting are complete and only wait, so
   // A program that reads a request and writes none: its entry guard, its exit check and an import all find it.
   const { outcome, why } = await run({ entry: has(REQUESTS), exit: every(REQUESTS, "says what it is about", (r) => r.value.about ? null : "about nothing") }, { "operations/requests/permit.json": asked });
   assert.equal(outcome, "done", why);
-  const found = await Effect.runPromise(importRecord(DIR, Request, { element: "1.1.3", run: "r1" }, { required: true, today: "2026-12-22" }).pipe(Effect.provide(MemoryFs(texts({ "operations/requests/permit.json": asked })))) as Effect.Effect<Option.Option<readonly { id: string }[]>>);
-  assert.deepEqual(Option.getOrThrow(found).map((r) => r.id), ["permit"]);
+  const found = importRecord(DIR, Request, { element: "1.1.3", run: "r1" }, { required: true, today: "2026-12-22" }).pipe(
+    Effect.map((rs) => Option.getOrThrow(rs).map((r) => r.id)), Effect.provide(MemoryFs(texts({ "operations/requests/permit.json": asked }))));
+  assert.deepEqual(await Effect.runPromise(found as Effect.Effect<unknown>), ["permit"]);
 });
 test("a task whose optional input is in draft goes on without it, and says so", async () => {
   const { lines, outcome } = await run({ tasks: writesRequest }, { "strategy/goals/first.json": { id: "first", status: "proposed" } });

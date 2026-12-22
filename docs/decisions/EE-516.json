@@ -15,6 +15,12 @@
       "target": "docs/master/B7-ownership-and-master-records/record-draft.md",
       "root": "repo",
       "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/importers/record-kinds-test.ts",
+      "root": "repo",
+      "expect": "exists"
     }
   ]
 }
