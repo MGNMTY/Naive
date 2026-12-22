@@ -1,0 +1,79 @@
+{
+  "id": "strategy-1-1-rest",
+  "realizes": [
+    "C2.1",
+    "B2",
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483",
+    "EE-495",
+    "EE-484",
+    "EE-337",
+    "EE-338",
+    "EE-340",
+    "EE-014",
+    "EE-095"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "EL-3, EL-4, EL-5: each of the 32 elements acts on the noun EE-495 resolves its name to, a decision in force holds the hash of that noun's text, and every part of the noun's template is filled; a part that waits on a record type nobody made is an owed name, never none",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "EL-7: each of the 32 has a verb that names the act, never a light verb, and the comment above it holds the name and definition its slots print; no two elements of one process print one name",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a name that joins two nouns (1.1 and 1.1.2) has two objects: the first gives the name, the definition says the parts of both, and a part left out of the second is a problem",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "EL-9: every value written in the 32 is a suggestion, every thing it names is an imported module or an owed name, and a slot left open gives the rule that keeps it open or names the person or the record type that owes it",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "all 35 elements of process group 1.1 are rewritten",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "C2.1",
+        "case": "programs 1.1.4 and 1.1.5 are written, name in their elements the record types their contracts name, and agree with their elements both ways, by process and by activity; an activity left open names the record type it waits on",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "with 1.1.4 and 1.1.5 written, no action starts more runs than the cap, no two writers of one record type lack an order and no program starts itself again (EE-484)",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "C2.1",
+        "case": "1.1.4: a vision with no end state or no horizon keeps 1.1.4.1 unmet, and 1.1.4.3 is unmet until it has itself asked for both the marketing message and the stakeholder update",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      },
+      {
+        "source": "C2.1",
+        "case": "1.1.5: a deal with no diligence or an unanswered question keeps 1.1.5.2 unmet; a deal nobody settled, and a deal in force with no request to Finance that names it, keep 1.1.5.3 unmet; deciding to pursue none meets it; only a person puts a deal in force",
+        "test": "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+    ],
+    "skeleton": "65690297eeae1a66618b81bc02b9665010e8f335",
+    "frozen": [
+      "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AkARVsvBYN4BRPTY16peeH"
+  }
+}

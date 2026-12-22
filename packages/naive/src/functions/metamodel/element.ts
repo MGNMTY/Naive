@@ -191,6 +191,11 @@ export const Element = Schema.Struct({
   pcf_id: Schema.NullOr(Schema.Number),
   verb: Schema.Struct({ generic: Slot(GenericVerb), content: Slot(Schema.String) }),
   object: Slot(ElementObject),
+  /**
+   * The other objects of a name that joins two nouns ("the business concept and long-term vision"), in the name's order
+   * (the rewritten element page, section 2). `object` holds the first, which gives the name. Left out when there is one.
+   */
+  also: Schema.optionalKey(Slot(Schema.Array(ElementObject))),
   outputs: Slot(Schema.Array(Output)),
   output_types: Slot(Schema.Array(OutputType)),
   inputs: Slot(Schema.Array(Input)),
