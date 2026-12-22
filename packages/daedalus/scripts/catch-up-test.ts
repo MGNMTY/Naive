@@ -20,6 +20,7 @@ test("topic: the views the build records it changes realize, and the views whose
 test("topic: a dotted view folder is its dotted id, and a Daedalus view folder is daedalus/<name>", () => {
   assert.deepEqual([...topicOf(["docs/master/C2-1-strategy-apqc-1-0/notes.md"], [])], ["C2.1"]);
   assert.deepEqual([...topicOf(["docs/master/daedalus/interfaces/README.md"], [])], ["daedalus/interfaces"]);
+  assert.deepEqual([...topicOf(["docs/master/kernel/timeline/README.md"], [])], ["kernel/timeline"]);
 });
 
 test("topic: build record folders, model folders, five-step entries and code are no view", () => {

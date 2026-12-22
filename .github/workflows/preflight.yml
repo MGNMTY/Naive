@@ -71,6 +71,12 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: node packages/daedalus/scripts/preflight.ts --lost-sentences "$PR_NUM" --repo "$REPO" --base "$BASE" --head "$HEAD"
+      # The open designs gate (EE-508): every view this pull request touches answers all 12 gap questions.
+      - name: Check the designs it touches are finished
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node packages/daedalus/src/checks/check-open-designs.ts --base "$BASE" --head "$HEAD"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         env:
