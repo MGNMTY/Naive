@@ -172,6 +172,11 @@
       "paths": "packages/daedalus/corpus/cases/model-vocabulary-merge.json",
       "verdict": "add",
       "why": "kernel-design-closed: the canary cases this case file holds."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-replay-fix.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the canary cases this case file holds."
     }
   ]
 }
