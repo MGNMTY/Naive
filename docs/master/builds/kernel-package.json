@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/kernel/src/ports/ports-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "cc211fd8e020a9bc3b64377dcb2f5a1ce3a500ce",
     "frozen": [
       "packages/kernel/src/ports/ports-test.ts"
     ],
