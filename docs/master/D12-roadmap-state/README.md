@@ -147,7 +147,7 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 
 ## What TLC checked when the plan changes
 
-[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules: no dangling follow, no cycle, the agreed order kept when an item is removed, done means something was built and tested, a person gate holds, every started build belongs to an item, nothing follows the standing item, the standing item never ends, and every change is cited. [Its README](../daedalus/models/roadmap-plan/README.md) gives each bug config's shortest path.
+[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules (done means something was built and tested) and each bug config's shortest path are in [its README](../daedalus/models/roadmap-plan/README.md).
 
 | Config | Result |
 |---|---|
@@ -234,7 +234,7 @@ End state: the order a before c holds, the open pull request for w is still on t
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg` and `plan-counts.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../packages/daedalus/scripts/roadmap-state-plan-test.ts), [`roadmap-state-accept-test.ts`](../../../packages/daedalus/scripts/roadmap-state-accept-test.ts) or [`roadmap-state-tested-test.ts`](../../../packages/daedalus/scripts/roadmap-state-tested-test.ts).
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg` and `plan-counts.cfg` get wrong. Each failure is a seeded bad input in the plan, accept or tested test of [`packages/daedalus/scripts/`](../../../packages/daedalus/scripts/).
 
 ```mermaid
 sequenceDiagram
@@ -255,7 +255,7 @@ sequenceDiagram
   Note over M: gate-ignored.cfg: an item that waits on Torian reads waiting-on-person, whatever its builds
   Note over M: vacuous-done.cfg: an item that lists nothing reads unplanned, never done
   Note over M: accept-unanswered.cfg: an item whose output Torian has not yet accepted reads built, not done
-  Note over M: plan-counts.cfg: an item whose only merged build lists no acceptance test reads building, its node tested/<item> open
+  Note over M: plan-counts.cfg: an item whose only merged build lists no acceptance test reads building
 ```
 
 End state: only a plan that keeps every rule reaches main, and every read derives states from it.
