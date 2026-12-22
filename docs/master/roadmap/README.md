@@ -24,7 +24,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
 - `b3-theorems`: B3: the theorems T1 to T8 as checks (waiting, until every item it comes after is done)
-- `core-view-5-business-folder`: Core view 5: the business folder (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `core-view-5-business-folder`: Core view 5: the business folder (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `core-view-6-decisions`: Core view 6: decisions (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
