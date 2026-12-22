@@ -22,7 +22,7 @@ Risk and compliance is function 11.0 of the 13. It decides what the business mus
 
 This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 4 process groups, 16 processes, 34 activities and 1 task, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 4 process groups, 16 processes, 34 activities and 1 task, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned and kept, the inputs, the inbound and outbound requests, the 3 needs, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. Legal matters are carried by 11.3.4, whose definition is widened. Risk and compliance writes no other function's policy or control: when a duty must be reflected in one, it raises a request to the function that writes it.
