@@ -1,0 +1,39 @@
+{
+  "id": "EE-494",
+  "date": "2026-12-22",
+  "decision": "Daedalus heals its own failed checks and learns from them in one loop (MAPE-K: monitor, analyze, plan, execute over one knowledge base, the graph). (1) Two node kinds: daedalus:failure, one failed required check on one head, moving failed, classified, fixing, verified, then applied, escalated, passed or superseded; and daedalus:lesson, one class of failure keyed by its signature (rule id plus the normalized first failing assertion) or one correction a person made. (2) A rule table classifies, never a model: a failure on main escalates and is never patched; a flaky lesson gets one re-run through the API, never an empty commit; a lesson whose rule names a fixer is fixed by code; anything else on a pull request gets a model's patch. (3) A patch counts only when the failing check passes on the patched tree; it never edits a frozen test, a spec, a gate or the verifier's rubric (that escalates); the healer's push names the head it verified and is refused when the branch moved; the verifier and the required checks still gate the merge. At most two model patches per pull request, then it escalates to a person. (4) A lesson's rung is derived, never written: observed, written (a skill or doc line names it), checked (a registry rule encodes it, landing advisory), fixed (that rule names a fixer). The learner proposes each rung by pull request; only a person makes a rule required. (5) The rule registry's record gains a fixer field: the writing twin of a check.",
+  "why": "Torian raised self-healing CI at 02:56Z (Nx's self-healing CI) and continual learning at 03:02Z (Cursor's continual-learning plugin) and agreed the boundary: model fixes land on pull requests, never main, never frozen tests or specs (message cmsg_01TRojivaFzywKqAKrsycdv8J44v88D4EUv1JVdwx21oLY). At 03:05Z he took one loop over two systems (message cmsg_01TRojivaFzywKqAKrsycdv8KfjQRGKULRuJzqV7nnkQa8), and at 03:36Z the recommendations, the two-kind shape and the cap of two model patches (message cmsg_01TRojivaFzywKqAKrsycdv8XctiihHpTsFW3GETmzLGnr). No tool is adopted: Nx's healer works only in Nx Cloud, and the Cursor plugin writes unsourced bullets into AGENTS.md, against encoding lessons in structure. The model docs/master/daedalus/models/heal/Heal.tla holds on 3,603 states and each of six bug configs breaks one rule; stale.cfg found that a fix must be pinned to the head it verified.",
+  "status": "in-force",
+  "related": [
+    "EE-347",
+    "EE-354",
+    "EE-431",
+    "EE-492",
+    "EE-493"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/healing-and-learning/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/heal/Heal.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/healing-and-learning.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A healer push to main, a patch applied before the failing check passes on it, a patch that edits a frozen test, spec, gate or the verifier's rubric, a model patch where a fixer exists, or a rule made required by an agent.",
+    "owner": "F-master"
+  }
+}
