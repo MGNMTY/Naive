@@ -119,6 +119,8 @@ export const Item = Schema.Struct({
   accepts: Schema.optionalKey(Schema.Struct({ person: Schema.String, output: Schema.String, answered_by: Schema.optionalKey(Schema.String) })),
   /** What the item's work covers beyond its title, as agreed. */
   scope: Schema.optionalKey(Schema.String),
+  /** The person's message or EE id that agreed the item's whole scope is built. Only a person's word sets it: no code writes it. */
+  closed_by: Schema.optionalKey(Schema.String),
   /** The person's message or EE id that agreed this item's intent; any change to its intent changes it. */
   agreed_by: Schema.String,
 });
@@ -183,6 +185,10 @@ export interface ItemState {
   readonly data: RoadmapData;
   /** Each covered view's own level, shown even while the item waits. */
   readonly views: Readonly<Record<string, ViewLevel>>;
+  /** How many of the builds it lists are merged. */
+  readonly merged: number;
+  /** What is missing before the item says itself that its scope is built, or null when nothing is. */
+  readonly unclosed: string | null;
 }
 export interface PhaseState {
   readonly product: string;
@@ -286,6 +292,16 @@ function requiresOf(i: Item, f: Facts): Effective[] {
   return out;
 }
 
+/** What is missing before an item says itself that its scope is built, or null when nothing is. Pure. */
+export function unclosed(_i: Item, _after: readonly ItemState[]): string | null {
+  return null;
+}
+
+/** What an item that passes every gate still waits on before it counts as done, for its line in a report. Pure. */
+export function openText(_i: ItemState): string {
+  return "";
+}
+
 /** Every item's state and every phase's, pure. Items derive in dependency order; call it on a plan with no problems. */
 export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> = new Map()): PhaseState[] {
   const byId = new Map(r.items.map((i) => [i.id, i] as const));
@@ -309,6 +325,8 @@ export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> =
       state: k.s,
       data: k.data,
       views: levels,
+      merged: 0,
+      unclosed: unclosed(i, []),
     };
     done.set(id, s);
     return s;

@@ -10,9 +10,24 @@ import { Effect } from "effect";
 import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
 import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
 import { runMain } from "../../effect-core/src/run.ts";
-import { roadmapState, type Item, type PhaseState, type Roadmap } from "./roadmap-state.ts";
+import type { RoadmapState } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
+import type { PhaseRead } from "./roadmap-exit.ts";
+import { roadmapState, type Item, type ItemState, type PhaseState, type Roadmap } from "./roadmap-state.ts";
 
 export const INDEX = "docs/master/roadmap/README.md";
+
+/** What the index calls a state: the gate state, or "in progress" for work that passes every gate and is not closed. */
+export type Shown<S extends string> = S | "in progress";
+
+/** The state the index shows for an item. Pure. */
+export function shownItem(i: ItemState): Shown<RoadmapState> {
+  return i.state;
+}
+
+/** The state the index shows for a phase. Pure. */
+export function shownPhase(p: PhaseState): Shown<PhaseRead> {
+  return p.state;
+}
 
 const itemLine = (i: PhaseState["items"][number]): string =>
   i.state === "standing" ? `- \`${i.id}\`: ${quoted(i.title)} (standing, never ends)` : `- \`${i.id}\`: ${quoted(i.title)} (${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""})`;

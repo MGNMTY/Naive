@@ -1,0 +1,51 @@
+{
+  "id": "roadmap-done-rule",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-18-master-roadmap",
+  "decisions": [
+    "EE-360",
+    "EE-418"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-418",
+        "case": "an item whose gates all pass reads in progress in the index, with how many of its listed builds are merged and what is missing, because a merged build, a verified design or a decision in force never says the item needs no more",
+        "test": "packages/daedalus/scripts/roadmap-index-done-test.ts"
+      },
+      {
+        "source": "EE-360",
+        "case": "an item reads done when closed_by names a person's message or an EE id, when its views are all finished and it has no scope text beyond them, or when an accepted output is all it covers; a milestone reads done when everything it comes after does",
+        "test": "packages/daedalus/scripts/roadmap-index-done-test.ts"
+      },
+      {
+        "source": "EE-360",
+        "case": "the gates are unchanged: the derived state, what an item holds back and the state chart stay as they are, closed_by never lifts an item over a gate it fails, and roadmap-state.ts says beside done that an item is not closed",
+        "test": "packages/daedalus/scripts/roadmap-index-done-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "a phase that would read built, exit-unmet or done over an item nobody closed reads in progress in the index",
+        "test": "packages/daedalus/scripts/roadmap-index-done-test.ts"
+      },
+      {
+        "source": "EE-360",
+        "case": "a malformed closed_by, or one on the standing item or a milestone, is refused; closing needs no new agreed_by; an item that covers something else after it was closed is closed again or not at all",
+        "test": "packages/daedalus/scripts/roadmap-index-done-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-index-done-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/daedalus/scripts/roadmap-index-done-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}
