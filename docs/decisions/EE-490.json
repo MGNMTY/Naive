@@ -1,0 +1,24 @@
+{
+  "id": "EE-490",
+  "date": "2026-12-21",
+  "decision": "What the loop check over the three causes (EE-484 rule 2, condition AE-1) counts as a loop. (a) The two edges of one read between two programs, a request one way and a stale re-run back, are not a loop: the record is missing and asked for, or there and rewritten, never both. (b) Two ordinary shapes pass: one program feeds two others one record type and the first one's write starts the second, with no person step or schedule between; and a program reads two record types from one writer. Every other directed loop across record-state, request and stale edges with no person step or schedule on it is still refused. (c) A program that writes the record type it listens for stays allowed, because its own write does not start it. The state a record-state trigger names joins the rule later; today the rule reads the record type alone. The design is part 4 rule 1 of docs/master/B15-programs/what-an-action-sets-off.md.",
+  "why": "Torian, 2026-12-21, fold thread, on the lead's recommendations for the open questions of the loop check and the typed triggers: \"Let's go to your recommendations on all the rest.\" (cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns). The check as first built refused both shapes of (b), and their runs end. A record asked for was missing, so nothing had computed from it and its write makes nothing stale. A program that is stale on a writer's record has a writer that has run, so it does not ask that writer. Model ActionEffects shows it: ae-feeds.cfg and ae-two.cfg hold, ae-strict.cfg shows the first rule refusing the feeds shape, and ae-loose.cfg shows that leaving out every stale edge after a request lets a loop without end pass.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-programs-union-test.ts"
+  },
+  "related": [
+    "EE-484",
+    "EE-340",
+    "EE-483"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

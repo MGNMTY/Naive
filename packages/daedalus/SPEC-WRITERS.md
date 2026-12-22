@@ -44,6 +44,6 @@ Read these before you write, and follow them. They are copies of the work instru
 ## The pull request
 
 - One view per pull request, opened as a draft with the label `hold`, title `spec(<view folder>): ...`. It is never merged by its author; Claude or Torian reads it, then removes `hold`.
-- Before you mark it ready: `node packages/daedalus/src/checks/check-view-sections.ts --fix` (the baseline only shrinks), the view bindings and interfaces checks, `node packages/daedalus/src/citations.ts`, the design-docs check, TLC on every new model, and `node packages/daedalus/scripts/preflight.ts --base origin/main`.
+- Before you mark it ready: `node packages/daedalus/src/checks/check-view-sections.ts` (any missing section fails), the view bindings and interfaces checks, `node packages/daedalus/src/citations.ts`, the design-docs check, TLC on every new model, and `node packages/daedalus/scripts/preflight.ts --base origin/main`.
 - The body lists: the points that need Torian's yes, each with a recommendation; the proposed decisions; the 2 to 5 open builds the spec makes possible; and the lines `Agent:`, `Model:` and `Tokens:` as in BUILDERS.md.
 - Leave a "Where I stopped" comment before any pause, and post a status line on issue #853 as BUILDERS.md says.
