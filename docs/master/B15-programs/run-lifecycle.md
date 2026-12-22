@@ -55,7 +55,7 @@ Built. A program's `triggers` are the three kinds ([`ProgramTrigger`](../../../p
 
 ### 8.4 The other rules
 
-4. **Required or optional inputs.** Each input slot says which. A missing required input keeps the activity's entry guard shut and raises a request. An input in draft is missing and raises none ([a draft read by a program](../B7-ownership-and-master-records/record-draft.md#71-a-draft-read-by-a-program)). A missing optional input lets the run go on, and the output's grade drops one level with the missing input named.
+4. **Required or optional inputs.** Each input slot says which. A missing required input keeps the activity's entry guard shut and raises a request. An input in draft is missing and raises none ([a draft read by a program](../B7-ownership-and-master-records/record-draft.md#71-a-draft-read-by-a-program)). An activity already met reopens when a record it was met by goes back to draft ([8.12](#812-runtime-view-a-record-goes-back-to-draft-under-a-met-activity), [EE-514](../../decisions/EE-514.json)). A missing optional input lets the run go on, and the output's grade drops one level with the missing input named.
 5. **A person who does not answer.** Every person step is a person wait ([8.5](#85-every-wait-on-a-person-is-a-person-step)): a deadline raced by a DurableClock ([D group, EE-338](../D1-the-levels-in-effect/README.md)), a reminder, the delegate for that role in the operator layer, then level 0. A model never answers in a person's place.
 6. **Model answers are tested like code.** Every generate and judge step keeps recorded fixtures (input, prompt version, answer), replayed in tests with no model call. Each prompt has an evaluation set. A prompt or model change runs it, and a lower score fails the check.
 7. **Every run has a budget** in tokens, money and wall time, set per process ([B11](../B11-outcomes-and-cost-metering/README.md)). A step that would pass it stops before calling, and the run waits for a person to raise the budget or end the run.
@@ -263,7 +263,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](models/run-lifecycle/RunVersion.tla) |
-| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla) |
+| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla); an input that goes back to draft reopens its activity: [8.12](#812-runtime-view-a-record-goes-back-to-draft-under-a-met-activity) |
 | 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](models/trigger-cycle/TriggerCycle.tla) |
 | 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
 | 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
@@ -344,5 +344,44 @@ The design gives `start` of a run and `ask`, `start` and `skip` of a loop occurr
 
 A recipe file and its experiment log have no record type yet, so no view names the element that owns them or a version for them.
 
+### 8.12 Runtime view: a record goes back to draft under a met activity
 
+Trigger: a program's first activity was met by a policy that was in review. The run waits on a person at a later activity, and someone takes the policy back to draft.
 
+```mermaid
+sequenceDiagram
+  box Outside
+  participant P as Person
+  end
+  box Hosted
+  participant R as run
+  participant J as journal
+  participant S as Store
+  participant D as door
+  end
+  R->>S: read the policy (in review)
+  R->>D: the task writes its output, from policy v1
+  R->>J: read/3 journaled, activity 1 met by policy v1
+  Note over R: the run waits on a person at activity 2
+  P->>D: takes the policy back to draft
+  P->>R: retry
+  R->>S: read the records again
+  R->>J: read/4 journaled, the policy is in draft
+  Note over R: activity 1 is not met, and the reason names the policy
+  Note over R: nothing else can open, so the run waits on a person and stays open
+  alt the policy is back as it was
+    P->>D: moves the policy out of draft, unchanged (v1)
+    P->>R: retry
+    Note over R: activity 1 is met again, and nothing runs or is written
+  else the policy changed
+    P->>D: moves the policy out of draft (v2)
+    P->>R: retry
+    R->>D: activity 1 runs its task again and writes from policy v2
+  end
+```
+
+- **Reads and writes.** Each read is one journal line. Reopening writes no record: what activity 1 wrote stays and names policy v1.
+- **End state.** Activity 1 is met by a policy that is out of draft, or the run is open and says which draft it waits on.
+- **Failure path (`staysmet.cfg`).** Activity 1 opens, the policy goes back to draft, the task writes, and the check marks the activity met. `MetByWhatCounts` breaks in 4 steps. The runner checks the read after the tasks, and every later read, against what the activity was met by.
+- **Second failure path (`rewrites.cfg`).** The policy comes back unchanged and the task runs again, so one input is written from twice. `NoSecondWrite` breaks in 7 steps. The runner compares the versions first, and meets the activity again when they are the same.
+- **Third failure path (`closes.cfg`).** The run ends when nothing else can open. The next run starts from nothing and writes again what this one wrote. `NoSecondWrite` breaks in 8 steps. The run waits on a person and stays open.

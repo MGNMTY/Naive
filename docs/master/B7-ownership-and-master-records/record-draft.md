@@ -2,7 +2,7 @@
 
 Up: [B7 Ownership and master records](README.md)
 
-State: design, with its first two slices built. Torian agreed one rule on 2026-12-22 ([EE-496](../../decisions/EE-496.json)): a draft may leave required fields empty, the checker lists them as still to fill, and only leaving the draft state requires a complete record. Everything else on this page is a proposal, and [section 12](#12-choices-for-a-person-to-confirm) lists each one. [Section 13](#13-open-builds-in-order) says what is built.
+State: design, with its first two slices built. Torian agreed one rule on 2026-12-22 ([EE-496](../../decisions/EE-496.json)): a draft may leave required fields empty, the checker lists them as still to fill, and only leaving the draft state requires a complete record. The same day he settled what a program does with a draft ([EE-514](../../decisions/EE-514.json), [section 12.1](#121-decided)). Everything else on this page is a proposal, and [section 12](#12-choices-for-a-person-to-confirm) lists each one. [Section 13](#13-open-builds-in-order) says what is built.
 
 ## 1. The defect it closes
 
@@ -91,24 +91,32 @@ Code computes the list from the type's schema. No model is asked.
 
 - A move from draft to any live state requires the full schema. The check is made when the act lands, on the record as it then is, and never only when a form opened.
 - Where the kind gives the move to a person, a person's signed act makes it. Completeness is necessary and never sufficient: a complete record stays in draft until someone moves it.
-- A live record may be taken back to draft where its kind has that move. From then on it is a draft to every reader.
+- A live record may be taken back to draft where its kind has that move. From then on it is a draft to every reader, and an activity that was met by it reopens ([section 7.2](#72-a-record-that-goes-back-to-draft)). Of the 83 types that can be in draft, 19 have such a move today: 18 document types from in review to draft, and the artifact. No kind moves an approved or active record back, so for those the door refuses and only an edit of the folder does it ([question 6](#122-open-questions)).
 - Ending a draft that was dropped needs no completeness, because nothing goes live. This is a proposal: the agreed rule reads the other way, and the built slice follows the agreed rule.
 
 ## 7. What a reader does with a draft
 
 | Reader | What it does |
 |---|---|
-| A program's input, a prerequisite, an unlocked element | treats the record as missing, and says which draft it is and what is still to fill. It raises no request ([B8](../B8-inputs-import-fail-request/README.md)), because the record is there ([choice 12](#12-choices-for-a-person-to-confirm)). |
+| A program's input, a prerequisite, an unlocked element | treats the record as missing, and says which draft it is and what is still to fill. It raises no request ([B8](../B8-inputs-import-fail-request/README.md)), because the record is there ([EE-514](../../decisions/EE-514.json)). |
 | A computed output | leaves the record out and says how many drafts it left out. |
 | A document | may show the record, marked as a draft. A document with a draft section is itself not ready for approval. |
 | A decision | never rests on a draft as a fact. It may name a draft as what is being decided. |
 | An answer to "what has the business decided" | reads decision records alone. That kind has no draft state, so a draft is never quoted as a decision. |
 
-The first row is built. [EE-217](../../decisions/EE-217.json) closed this for held drafts only, and now a record in draft reads the same way in the three places that ask whether a record exists: a prerequisite and its lock ([`prerequisites.ts`](../../../packages/naive/src/engine/prerequisites.ts)), a program's guards, exit checks and tasks ([`program.ts`](../../../packages/naive/src/engine/program/program.ts), `seenBy`) and an import ([`import.ts`](../../../packages/naive/src/engine/program/import.ts)). The other rows are not built, except the last, which needs nothing.
+The first row is built. [EE-217](../../decisions/EE-217.json) closed this for held drafts only, and now a record in draft reads the same way in the three places that ask whether a record exists: a prerequisite and its lock ([`prerequisites.ts`](../../../packages/naive/src/engine/prerequisites.ts)), a program's guards, exit checks and tasks ([`program.ts`](../../../packages/naive/src/engine/program/program.ts), `seenBy`) and an import ([`import.ts`](../../../packages/naive/src/engine/program/import.ts)). A code step and a `when` rule open the business's files themselves, so each is given files on which an input in draft is not there ([`live-files.ts`](../../../packages/naive/src/engine/program/live-files.ts)). The other rows are not built, except the last, which needs nothing.
 
 ### 7.1 A draft read by a program
 
-The reason a reader gives is one sentence, such as "strategy/goals/first.json is in draft, so it does not count yet, still to fill: statement, kind". It names the file, so a person is sent to the draft and is not told to write another.
+The reason a reader gives is one sentence, such as "strategy/goals/first.json is in draft, so it does not count yet, still to fill: statement, kind". It names the file, so a person is sent to the draft and is not told to write another. An optional input that is only a draft is left out and the run goes on, and the run's line or the log says which draft was left out.
+
+This holds from the day it lands, for every business ([EE-514](../../decisions/EE-514.json)). A business whose goals are all still proposed finds each program that needs a goal locked, and the lock prints this line:
+
+```text
+no record is live at strategy/goals: strategy/goals/first.json is in draft, so it does not count yet, and nothing is still to fill: it counts once it is moved out of draft
+```
+
+It opens again on the next read after a person makes one goal active. Three programs need a goal today: managing the product portfolio, reviewing the strategic initiatives, and lender relations. A business created with no type does not wait on a goal for the first of them, because its preset turns that prerequisite off.
 
 ```mermaid
 flowchart TD
@@ -118,6 +126,9 @@ flowchart TD
   L -->|yes| G["those records are read, and the drafts are left out"]
   L -->|"no, and one is in draft"| M["missing: the reason names the draft and what is still to fill; no request"]
   L -->|"no record at all"| N["missing: an import raises its one request (B8)"]
+  G --> X{"later in the run, does one of them go back to draft?"}
+  X -->|yes| O["the activity that was met by it is not met, and says which draft"]
+  X -->|no| T["the activity stays met"]
 ```
 
 An input is a record type the program reads and no task of it writes. A type a task writes is the program's own work: its tasks fill the draft, a person confirms it there, and its exit check says which state it wants. Strategy 1.1.1 needs this, because it is met once it has raised a request, and a request starts in draft and only a person moves it.
@@ -127,7 +138,7 @@ The twelve questions of the [gap table](../README.md#gap-table), for a draft rea
 | # | Question | Answer |
 |---|---|---|
 | 1 | The definition changes | The stage is read from the kind and the gaps from the schema on every read, so a release can put a record in draft or lengthen its list. A read already in a run's journal stays as it was. |
-| 2 | Something it read changes | An activity already met stays met when its record goes back to draft. The next activity that reads the record finds it missing, and so does the next run. The write it made names the version it read, so it can be told to be stale. |
+| 2 | Something it read changes | An activity already met reopens when a record it was met by goes back to draft ([section 7.2](#72-a-record-that-goes-back-to-draft)). What it wrote stays, and names the version it read. A record that is gone or changed and is not in draft reopens nothing. |
 | 3 | What starts it | Nothing starts when a draft is filled or moved out. A run that ended waiting is asked again. |
 | 4 | An input is missing | This is the case. A file that cannot be read, of a type that can be in draft, does not meet a prerequisite either, because nothing says it is live. |
 | 5 | A person answers late | Nobody is asked, so nothing expires. The program stays shut and `naive blocked` keeps the reason. |
@@ -136,8 +147,32 @@ The twelve questions of the [gap table](../README.md#gap-table), for a draft rea
 | 8 | The cost | One more file read per record at a prerequisite, only for a type that can be in draft, and no model call. |
 | 9 | What cannot be taken back | Nothing leaves, and nothing is written. |
 | 10 | Two at once | Each check reads again, so a record moved out of draft during a run opens the next activity that reads it. |
-| 11 | Cancelled part way | The journal keeps each record with its mark, so a run picked up again sees what it saw. |
+| 11 | Cancelled part way | The journal keeps each record with its mark, so a run picked up again sees what it saw, and reopens an activity at the read that reopened it. |
 | 12 | Who may act | Whoever the kind lets move the record out of draft. A person may also pass the lock on one write ([EE-217](../../decisions/EE-217.json)). |
+
+### 7.2 A record that goes back to draft
+
+An activity already met reopens when a record it was met by goes back to draft ([EE-514](../../decisions/EE-514.json)). It is met by the inputs it read since it last opened: its entry guard's, its tasks' and its exit check's.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting
+  Waiting --> Open: its inputs are live
+  Open --> Met: its tasks wrote and its exit check passes
+  Met --> Waiting: a record it was met by is back in draft
+  Waiting --> Met: the record is back as it was read, and the exit check passes [nothing runs or is written]
+```
+
+1. The runner reads the records before each step, and each read is one line of the run's journal. The first read that shows the record in draft takes the activity out of met, and its line says `not met` and names the draft. Nothing already in the journal is rewritten, so a replay reopens the activity at the same place.
+2. The activity cannot open while the record is in draft. Other activities go on. When nothing else can open, the run waits on a person and stays open.
+3. The person answers retry. If each record it was met by is back exactly as it was read, and the exit check passes, the activity is met again: no task runs, no model is asked and nothing is written. If any of them changed, its tasks run again.
+4. A run that waits on a person reads nothing. Asking for its state reads the records once and shows `not met` for that answer, and the run itself reopens the activity on its next read.
+
+Decided: that it reopens. Steps 2, 3 and 4 are what the build does where the decision is silent, and each is a proposal ([questions 1 to 5](#122-open-questions)). A prerequisite and its lock keep no state, so they are judged again on every read and are not met at once.
+
+Not covered: a record that only a code step reads, and that the activity does not name in its reads. A draft of it is hidden from the step, and its return to draft does not reopen the activity (not built).
+
+Modelled in [`Activity.tla`](../B15-programs/models/activity/Activity.tla), and walked in [B15](../B15-programs/run-lifecycle.md#812-runtime-view-a-record-goes-back-to-draft-under-a-met-activity) with its three failure paths.
 
 ## 8. A folder, and its upload
 
@@ -166,6 +201,50 @@ An idea that fits no type stays in the inbox. That is an ending, not an error.
 | Authority | Anyone may draft. The kind says who may move the record out of draft, and for a person's record only a person may. |
 | Observation | The checker counts the drafts with fields to fill. Each one's age comes from its acts line. |
 | Purpose | An idea can be written down the moment it is said, and nothing unfinished is taken for something decided. |
+
+### 10.1 A draft, aspect by aspect
+
+Asked by Torian on 2026-12-22 (message cmsg_01TRojivaFzywKqAKrsycdv8RZ8MqimMdcdx92CoRLj9kP): what a draft does in its own node, and what it does to the nodes around it. Each row was read off the code that day. Q is a question of [section 12.2](#122-open-questions).
+
+```mermaid
+flowchart LR
+  D["a record in draft"]
+  D -->|"missing, and named"| P["programs and prerequisites (built)"]
+  D -->|"none raised"| R["requests (built)"]
+  D -->|"reopens what it met"| A["met activities (built)"]
+  D -.->|"may start one, Q8"| T["programs that listen"]
+  D -.->|"shown unmarked, Q10"| O["documents and exports"]
+  D -.->|"counts today, Q11 and Q12"| G["ranking and phase evidence"]
+  D -.->|"marks it started, Q13"| E["the element that owns it"]
+  D -.->|"no notice, Q14"| N["records built from it"]
+  D -->|"incomplete write refused"| B["the door (not built: DR-12)"]
+```
+
+| Aspect | Node | What a draft does today | Decided | Built in | Open |
+|---|---|---|---|---|---|
+| Structure | its own | It is the record itself at its own path, with required fields allowed to be empty. No new type and no new field. | EE-496 | [`record-draft.ts`](../../../packages/naive/src/engine/record-draft.ts) | |
+| Structure | requests, meetings, connections | A request just raised, a planned meeting and a declared connection are in draft too, because their first state has the stage `proposed`. | no | [`record-draft.ts`](../../../packages/naive/src/engine/record-draft.ts) `inDraft` | Q15 |
+| Behavior | its own | It moves by the events its kind has, and leaves draft only when complete. | EE-496 | [`router.ts`](../../../packages/naive/src/router/router.ts), `leaveDraftProblem` | |
+| Behavior | its own, the way back | 19 of 83 types have a move back to draft. None has one from approved or active. | no | [the node kinds](../../../packages/naive/src/engine/kinds/README.md) | Q6 |
+| Behavior | an activity it met | The activity reopens. | EE-514 | [`run.ts`](../../../packages/naive/src/engine/program/run.ts) | Q1 to Q5 |
+| Behavior | a program that listens for the type | The trigger fires on any write of the type and does not read the state it names, so a draft can start a program. The three triggers shipped listen to types with no draft state. | no | [`due.ts`](../../../packages/naive/src/engine/due.ts) | Q8 |
+| Behavior | the element that owns it | Writing a draft marks the element started, or operating for a transactional type. | no | [`element-state.ts`](../../../packages/naive/src/engine/element-state.ts) | Q13 |
+| Function | programs | An input in draft is missing to every guard, check, task and code step. A type the program's own tasks write is seen. | EE-514 | [`program.ts`](../../../packages/naive/src/engine/program/program.ts), [`live-files.ts`](../../../packages/naive/src/engine/program/live-files.ts) | |
+| Function | prerequisites | Not met, the program is locked and the reason names the draft. A file that cannot be read, of a type that can be in draft, does not count either. | EE-514 | [`prerequisites.ts`](../../../packages/naive/src/engine/prerequisites.ts) | |
+| Function | a record in review | It has left draft, so it counts, though nobody approved it. | no | [`record-draft.ts`](../../../packages/naive/src/engine/record-draft.ts) | Q7 |
+| Effects | requests | None is raised. The reader points at the draft. | EE-514 | [`import.ts`](../../../packages/naive/src/engine/program/import.ts) | |
+| Effects | outside | None. An activity that reopens sends and takes back nothing, and what it wrote stays. | EE-514 | [`run.ts`](../../../packages/naive/src/engine/program/run.ts) | Q2 |
+| Effects | records built from it | A record derived from it gets a note. A record it feeds gets none. | no | [`propagate.ts`](../../../packages/naive/src/platform/graph/propagate.ts) `EDGE_RULES` | Q14 |
+| Derivation | its own list | What is still to fill is worked out on every read and never stored. | EE-496 | [`record-draft.ts`](../../../packages/naive/src/engine/record-draft.ts) `checkDraft` | |
+| Derivation | documents and exports | A rendered document and the retrieval export hold a draft with no mark. | no | [`render-document.ts`](../../../packages/naive/src/engine/render-document.ts), [`retrieval-export.ts`](../../../packages/naive/src/engine/retrieval-export.ts) | Q10 |
+| Derivation | goals and ranking | The measures of a goal nobody adopted raise the rank of a decision, and are read by a time box's exit. | no | [`decision-queue.ts`](../../../packages/naive/src/engine/decision-queue.ts), [`time-box-exit.ts`](../../../packages/naive/src/engine/time-box-exit.ts) | Q11 |
+| Authority | its own | Anyone may draft. The kind says who moves it out. | proposed | [`record-kind.ts`](../../../packages/naive/src/engine/kinds/record-kind.ts) `recordAdmission` | |
+| Authority | the door and upload | The door refuses a write with a required field missing, draft or not, so an unfinished draft lives in a folder only. | EE-496, not built | none (DR-12) | |
+| Authority | mirrored records | Only the outside system could move its draft on. No type is declared mirrored yet. | no | [`record-type.ts`](../../../packages/naive/src/records/record-type.ts) `SourceRole` | Q16 |
+| Observation | its own | The folder checker lists it with what is still to fill. `naive blocked` keeps the reason of each program it locks. | EE-496 | [`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts), [`prerequisites.ts`](../../../packages/naive/src/engine/prerequisites.ts) | |
+| Observation | the timeline | Each move is a line that says a write was made, and does not say that the record entered or left draft. | no | [`router.ts`](../../../packages/naive/src/router/router.ts) | Q9 |
+| Purpose | its own | An idea is held the moment it is said. | EE-496 | [`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts) | |
+| Purpose | the phase's evidence | A draft counts as a record the phase asked for. | no | [`phase-gate.ts`](../../../packages/naive/src/engine/phase-gate.ts) `filesFor`, [`phase-proof.ts`](../../../packages/naive/src/engine/phase-proof.ts) | Q12 |
 
 ## 11. Statechart and model
 
@@ -231,6 +310,8 @@ Failure paths, one per breaking config:
 - `rd-anyread.cfg`: a program works from a policy nobody approved. The program is given live records only ([section 7.1](#71-a-draft-read-by-a-program)).
 - `rd-agent.cfg`: an agent fills the last field and approves the policy itself. The kind gives that move to a person, so the door holds or refuses it.
 
+After the policy is live a program is met by it, and it goes back to draft: that view, with the paths of `staysmet.cfg`, `rewrites.cfg` and `closes.cfg`, is in [B15](../B15-programs/run-lifecycle.md#812-runtime-view-a-record-goes-back-to-draft-under-a-met-activity).
+
 ### Conditions
 
 Each condition with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)).
@@ -255,8 +336,48 @@ Each condition with its test ([the conditions rule](../daedalus/architecture-sta
 | DR-16 | If a draft is ended, then nothing need be complete. | code predicate | `none: open decision` |
 | DR-17 | If a task of a program writes a record type, then that program sees its drafts; a draft of any other type it reads is left out. | code predicate | [`program.ts`](../../../packages/naive/src/engine/program/program.ts) `seenBy` |
 | DR-18 | If a type exists only in draft, then an import of it fails naming each draft and raises no request. | code predicate | [`import.ts`](../../../packages/naive/src/engine/program/import.ts) `importRecord` |
+| DR-19 | If a record an activity was met by goes back to draft, then the activity is not met until the record counts again. | model invariant, code predicate | [design.cfg](../B15-programs/models/activity/design.cfg) (`MetByWhatCounts`), [`program.ts`](../../../packages/naive/src/engine/program/program.ts) `backInDraft` |
+| DR-20 | If a code step opens the business's files, then an input in draft is not there. | code predicate | [`live-files.ts`](../../../packages/naive/src/engine/program/live-files.ts) `withoutDrafts` |
+| DR-21 | If an optional input exists only in draft, then the run goes on and says which draft was left out. | code predicate | [`import.ts`](../../../packages/naive/src/engine/program/import.ts) `importRecord` |
 
 ## 12. Choices for a person to confirm
+
+### 12.1 Decided
+
+Decided by Torian on 2026-12-22 ([EE-514](../../decisions/EE-514.json), which cites his messages).
+
+| Decided | Where on this page |
+|---|---|
+| A program that finds only a draft raises no request and points at the draft. | [section 7.1](#71-a-draft-read-by-a-program) |
+| A program sees the drafts of the record types its own tasks write, and no others. | [section 7.1](#71-a-draft-read-by-a-program) |
+| An activity already met reopens when a record it was met by goes back to draft. | [section 7.2](#72-a-record-that-goes-back-to-draft) |
+| A file that cannot be read, of a type that can be in draft, does not meet a prerequisite, and the reason names the file. | [section 7.1](#71-a-draft-read-by-a-program), question 4 |
+| All of this holds from the day it lands, so a business whose records are all drafts finds the programs that wait on them locked. | [section 7.1](#71-a-draft-read-by-a-program) |
+
+The cost of the first: nobody is notified, and the reason stands only where the program or the lock is read. The stricter reading of the second, that no check ever counts a draft, would leave the program that raises Strategy's requests unmet until a person answered each one.
+
+### 12.2 Open questions
+
+From [the aspects](#101-a-draft-aspect-by-aspect). Questions 1 to 5 are built as recommended, because the reopening needed an answer. Nothing is built for the others.
+
+1. The record comes back out of draft exactly as it was. Is the activity met again without doing its work twice? Recommended: yes. Nothing it rested on changed.
+2. The record comes back changed, even by a date or a signature. Does the activity do its work again, with a new model call and a new write? Recommended: yes. Code cannot tell a small change from a large one.
+3. A later activity is already met and did not read that record itself. Does it reopen too? Recommended: no. What the later one wrote names the versions it read, so it can be told to be stale.
+4. The run has nothing else to do. Does it go on by itself once the record counts, or wait for a person to say try again? Recommended: a person says so, as with every other run that waits.
+5. The run had already finished. Does it open again? Recommended: no. A finished run stays finished, and the next run finds the draft.
+6. Can a person take an approved policy or an active goal back to draft? Today the door has no such move. Recommended: no. A new version replaces it, and the old one stays in force until then.
+7. Does a policy that is in review, and not yet approved, count for a program? Today it does. Recommended: no, it counts once it is approved.
+8. Can writing a draft start a program that listens for that kind of record? Today it can. Recommended: no. The program starts when the record reaches the state it named.
+9. Does the timeline say that a record entered or left draft? Today it says only that it was written. Recommended: yes, so what was a draft on a given day can be read back.
+10. Does a document show a draft? Today it does, with no mark. Recommended: show it, marked as a draft, and hold the document back from approval while it has one. The same mark goes on exports.
+11. Do the measures of a goal nobody has adopted count when decisions are ranked? Today they do. Recommended: no.
+12. Does a draft count as evidence that a phase is finished? Today it does. Recommended: no.
+13. Does writing a draft mean that part of the business is at work? Today it can read as operating. Recommended: a draft reads as started and never as operating.
+14. A record goes back to draft and other records were built from it. Are they marked? Today only some are. Recommended: yes, a note that they rest on a draft, and nothing stops.
+15. Is a request that was just raised, a planned meeting or a declared connection a draft? Today each is. Recommended: a raised request and a planned meeting are not, because they are complete and only wait. A declared connection is, because nobody has connected it.
+16. An outside system holds a draft of its own, such as an unsent invoice. Does it count here? Recommended: no, as with any draft, and the reason says to finish it in that system.
+
+### 12.3 Proposals of the first slice
 
 The agreed rule does not settle these. Each states what this page proposes.
 
@@ -271,14 +392,10 @@ The agreed rule does not settle these. Each states what this page proposes.
 9. A promoted idea is copied into typed fields and the raw text is never edited.
 10. The ontology's noun `draft` means the held write today. It should be renamed "held draft", and `draft` should mean the record's state.
 11. The door begins to take incomplete drafts only after DR-10 is built.
-12. A program that meets only a draft raises no request. The page first proposed that it raises one, as for a record that does not exist. A request asks for a record to be written, and this one is written; what it lacks is a person's move out of draft. The cost: nobody is notified, and the reason stands only where the program or the lock is read.
-13. A program sees the drafts of a type its own tasks write. The stricter reading, that no check ever counts a draft, would leave Strategy 1.1.1 unmet until a person answers each request it raised.
-14. An activity that was met stays met when the record it read goes back to draft. The other reading reopens it, and would run its tasks again in the middle of a run.
-15. A file of a type that can be in draft, and that cannot be read, does not meet a prerequisite. Before, any file at the route did.
 
 ## 13. Open builds, in order
 
-Built in the second slice: a program and a prerequisite read live records only (DR-10, DR-17, DR-18). Built in the first slice: the draft mode of the validator, the rule that says a record is in draft, the folder checker's list, and the function that refuses an incomplete record that leaves draft. The door still holds every write to the full schema, so an incomplete draft can sit in a folder and cannot yet be written to a box.
+Built in the second slice: a program and a prerequisite read live records only (DR-10, DR-17, DR-18, DR-20, DR-21), and a met activity reopens (DR-19). Built in the first slice: the draft mode of the validator, the rule that says a record is in draft, the folder checker's list, and the function that refuses an incomplete record that leaves draft. The door still holds every write to the full schema, so an incomplete draft can sit in a folder and cannot yet be written to a box.
 
 1. The door takes an incomplete record that stays in draft, and the upload keeps it there (DR-12).
 2. A lifecycle for the 30 types that have a status and no kind.
@@ -291,7 +408,7 @@ Built in the second slice: a program and a prerequisite read live records only (
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | The list is computed from the schema on every read, so a release that adds a required field lengthens a draft's list at once. A live record follows the version rule instead: [what is still to fill](#5-what-is-still-to-fill), [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5) |
-| 2 | answered | A live record a program read goes back to draft: the reader's output is stale, and its next run finds the record missing: [leaving draft](#6-leaving-draft), [readers](#7-what-a-reader-does-with-a-draft) |
+| 2 | answered | A live record a program read goes back to draft: the activity that was met by it reopens, and the program's next run finds the record missing: [a record that goes back to draft](#72-a-record-that-goes-back-to-draft) |
 | 3 | answered | A write starts a draft and nothing else does. Filling the last field moves nothing, because completeness is never sufficient: [leaving draft](#6-leaving-draft) |
 | 4 | answered | A missing field is the case this page is about. A draft with nothing but its identity is valid, and one without its identity fails: [what a draft must still have](#4-what-a-draft-must-still-have) |
 | 5 | answered | A draft nobody returns to stays a draft, harms no reader and is listed with its age: [the eight aspects, Observation](#10-the-eight-aspects) |
