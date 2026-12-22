@@ -36,7 +36,7 @@
       "packages/naive/src/engine/layout-readers-test.ts",
       "packages/naive/src/platform/check-record-paths-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "d3f74ed498fd1396346ac8409175b21315333cc5",
     "frozen": [
       "packages/naive/src/interfaces/tests/program-layout-test.ts",
       "packages/naive/src/engine/layout-readers-test.ts"
