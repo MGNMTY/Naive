@@ -82,6 +82,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["readiness", "daedalus"],
   ["recipe", "B15-programs"],
   ["recommendation", "daedalus"],
+  ["record-draft", "B7-ownership-and-master-records"],
   ["record-types", "D2-element-and-record-type-modules-in-effect"],
   ["relationship", "C3-relationships-stakeholder-profiles-and-the-engagem"],
   ["retire", "B15-programs"],

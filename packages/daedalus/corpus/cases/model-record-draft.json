@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-record-draft-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-draft",
+      "cfg": "rd-design.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/record-draft",
+      "rd-design.cfg"
+    ],
+    "about": "record-draft/rd-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-record-draft-noguard",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-draft",
+      "cfg": "rd-noguard.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/record-draft",
+      "rd-noguard.cfg"
+    ],
+    "about": "record-draft/rd-noguard.cfg breaks LiveIsComplete, as its README says.",
+    "expect": "fail",
+    "says": "breaks LiveIsComplete"
+  },
+  {
+    "id": "model-record-draft-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-draft",
+      "cfg": "rd-early.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/record-draft",
+      "rd-early.cfg"
+    ],
+    "about": "record-draft/rd-early.cfg breaks LiveIsComplete, as its README says.",
+    "expect": "fail",
+    "says": "breaks LiveIsComplete"
+  },
+  {
+    "id": "model-record-draft-silent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-draft",
+      "cfg": "rd-silent.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/record-draft",
+      "rd-silent.cfg"
+    ],
+    "about": "record-draft/rd-silent.cfg breaks LiveIsComplete, as its README says.",
+    "expect": "fail",
+    "says": "breaks LiveIsComplete"
+  },
+  {
+    "id": "model-record-draft-replay",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-draft",
+      "cfg": "rd-replay.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/record-draft",
+      "rd-replay.cfg"
+    ],
+    "about": "record-draft/rd-replay.cfg breaks LiveIsComplete, as its README says.",
+    "expect": "fail",
+    "says": "breaks LiveIsComplete"
+  },
+  {
+    "id": "model-record-draft-anyread",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-draft",
+      "cfg": "rd-anyread.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/record-draft",
+      "rd-anyread.cfg"
+    ],
+    "about": "record-draft/rd-anyread.cfg breaks ReadIsLive, as its README says.",
+    "expect": "fail",
+    "says": "breaks ReadIsLive"
+  },
+  {
+    "id": "model-record-draft-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "record-draft",
+      "cfg": "rd-agent.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/record-draft",
+      "rd-agent.cfg"
+    ],
+    "about": "record-draft/rd-agent.cfg breaks LiveIsAccepted, as its README says.",
+    "expect": "fail",
+    "says": "breaks LiveIsAccepted"
+  }
+]
