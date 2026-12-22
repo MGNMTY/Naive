@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { actsProblems, checkFolder, checkFolderWithWarnings, contactDetails, conventionsProblems, folderWarnings, reachable, routeProblem, stateProblem, type KindView } from "./check-folder.ts";
+import { actsProblems, checkFolder, checkFolderWithWarnings, contactDetails, conventionsProblems, decisionProblems, folderWarnings, reachable, routeProblem, stateProblem, type KindView } from "./check-folder.ts";
 import { runPromise } from "../core/effect/run.ts";
 
 const kind: KindView = {
@@ -42,6 +42,10 @@ test("an acts log replays through the kind and must end where the record says", 
   assert.match(actsProblems(["not json"], files, [kind])[0].why, /not JSON/);
   assert.match(actsProblems([JSON.stringify({ at: "2026-12-01T00:00:00Z", who: "x", as: "robot", event: "propose", record: decision })], files, [kind])[0].why, /neither person nor agent/);
   assert.match(actsProblems([line("propose", "2026-12-01T00:00:00Z").replace(decision, "decisions/gone.decision.json")], files, [kind])[0].why, /no record of the folder/);
+});
+test("a draft or a private copy of a decision is not a second file of its id", () => {
+  const files = [decision, "_drafts/decisions/pick.decision.json", "strategy/_private/decisions/pick.decision.json"].map((path) => ({ path, content: { id: "pick" } }));
+  assert.deepEqual(decisionProblems(files), []);
 });
 
 test("on a copy of the relay example: it passes once it names its conventions, and a broken record fails", async () => {

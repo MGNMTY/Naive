@@ -32,7 +32,7 @@ The metric's state is a derived kind too (B17, build `b17-metric-state`): what o
 
 The noun is a kind too (the Nouns view section 6b, EE-404): [`noun.ts`](./noun.ts) holds its table (absent, proposed, admitted, retired, rejected; only a person admits, rejects, reopens or retires), its three guards, the derived state of a noun file (`nounState`), the five catalog rules (`catalogFindings`), the retiring change (`retireChange`) and the split of today's ontology (`splitOntology`), tested by [`noun-test.ts`](./noun-test.ts). Writing the noun files, a check that reads them and the door sending these events are not built.
 
-[`noun-governance-test.ts`](./noun-governance-test.ts) runs the kind over one real noun, governance, which EE-488 admits: its text, its standard, the EE-095 verdict and the decision.
+[`noun-governance-test.ts`](./noun-governance-test.ts) runs the kind over one real noun, governance, which EE-488 admits: its text, its standard, the EE-095 verdict and the decision. [`strategy-nouns-test.ts`](../../functions/metamodel/strategy-nouns-test.ts) does the same for the twelve nouns EE-495 admits, and runs the five rules over every head noun the templates and the elements cite, with no exception.
 
 The door does not admit a profile write (not built).
 

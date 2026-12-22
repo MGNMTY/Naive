@@ -20,5 +20,5 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/
 
 ## Where the code holds each action
 
-- `HandWrite`, the shape the model rejects: [the command dispatch in the testing kit's entry](../../../../../packages/daedalus/src/testing/cli.ts#L69-L77) is a hand-written `if` per command, the only surface the kit has today, and there is no table behind it.
+- `HandWrite`, the shape the model rejects: [the command dispatch in the testing kit's entry](../../../../../packages/daedalus/src/testing/cli.ts#L71-L79) is a hand-written `if` per command, the only surface the kit has today, and there is no table behind it.
 - `AddCapability` and `Publish`: not built. No capability table and no contract document exist, so nothing renders a binding from either.
