@@ -19,7 +19,7 @@ import { MANIFEST, ModuleManifest, partitionViewOf, ZONE_ROOT } from "./manifest
 import { moduleState, type ModuleFacts, type ModuleState } from "./kinds.ts";
 import { outsideGraph, ROOT_LIST, RootList, rootErrors } from "./root.ts";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../kernel/src/ports/fs.ts";
+import { readJson, Files, writeJson } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 
@@ -154,9 +154,9 @@ export function lowerList(placements: readonly Placement[], listed: Listed): Lis
   return { ...listed, failing };
 }
 
-/** The repository at `root` as the walk reads it: git's file list (tracked and untracked, less what git ignores), the manifests through VentureFs, the views of docs/master. */
-export const readRepository = Effect.fn("daedalus.readRepository")(function* (root: string): Effect.fn.Return<Repository, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
-  const fs = yield* VentureFs;
+/** The repository at `root` as the walk reads it: git's file list (tracked and untracked, less what git ignores), the manifests through Files, the views of docs/master. */
+export const readRepository = Effect.fn("daedalus.readRepository")(function* (root: string): Effect.fn.Return<Repository, CannotRun, "kernel/Files" | "kernel/Process"> {
+  const fs = yield* Files;
   const git = yield* runProcess({ feature: "daedalus placement", command: "git", args: ["ls-files", "--cached", "--others", "--exclude-standard"], cwd: root }).pipe(Effect.mapError(cannot("git ls-files")));
   if (git.status !== 0) return yield* new CannotRun({ message: `git ls-files at ${root}: ${git.stderr.trim()}` });
   const files = [...new Set(git.stdout.split("\n").filter(Boolean))].sort();
@@ -176,9 +176,9 @@ export const readRepository = Effect.fn("daedalus.readRepository")(function* (ro
 });
 
 /** The check at `root`: every placement and the errors against the list and the root's fixed list. A checkout with no root list (one that predates it) gets no root rule. */
-export const checkPlacement = Effect.fn("daedalus.checkPlacement")(function* (root: string): Effect.fn.Return<{ readonly placements: readonly Placement[]; readonly listed: Listed; readonly errors: readonly string[] }, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
+export const checkPlacement = Effect.fn("daedalus.checkPlacement")(function* (root: string): Effect.fn.Return<{ readonly placements: readonly Placement[]; readonly listed: Listed; readonly errors: readonly string[] }, CannotRun, "kernel/Files" | "kernel/Process"> {
   const repo = yield* readRepository(root);
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const text = yield* fs.readText(join(root, ROOT_LIST)).pipe(Effect.option);
   const rootList = text._tag === "None" ? undefined : yield* Schema.decodeUnknownEffect(Schema.fromJsonString(RootList))(text.value).pipe(Effect.mapError((e) => new CannotRun({ message: `${ROOT_LIST}: ${e.message}`, cause: e })));
   const placements = place(repo, rootList);

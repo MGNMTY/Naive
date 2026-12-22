@@ -3,8 +3,8 @@
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
 import { CannotRun, type Refused } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
-import { NaiveProcess } from "../../../kernel/src/ports/process.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
+import { Process } from "../../../kernel/src/ports/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
 import { dispatchRule, type RuleRunReport } from "../rules/dispatch.ts";
 import { listRules, type RuleFilter } from "../rules/registry.ts";
@@ -39,7 +39,7 @@ export type DaedalusKitShape = {
 export const DaedalusKit = Context.Service<"daedalus/Kit", DaedalusKitShape>("daedalus/Kit");
 
 const readJsonOptional = Effect.fnUntraced(function* (path: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   if (!(yield* fs.exists(path))) return null;
   return yield* readJson(path).pipe(Effect.catch(() => Effect.succeed(null)));
 });
@@ -47,15 +47,15 @@ const readJsonOptional = Effect.fnUntraced(function* (path: string) {
 export const DaedalusKitLive: Layer.Layer<
   "daedalus/Kit",
   never,
-  "naive/VentureFs" | "daedalus/GitRepoPort" | "naive/NaiveProcess"
+  "kernel/Files" | "daedalus/GitRepoPort" | "kernel/Process"
 > = Layer.effect(
   DaedalusKit,
   Effect.gen(function* () {
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     const git = yield* GitRepoPort;
-    const proc = yield* NaiveProcess;
-    const fsLayer = Layer.succeed(VentureFs, fs);
-    const procLayer = Layer.succeed(NaiveProcess, proc);
+    const proc = yield* Process;
+    const fsLayer = Layer.succeed(Files, fs);
+    const procLayer = Layer.succeed(Process, proc);
     const repoLayer = Layer.merge(fsLayer, procLayer);
 
     const readPinAt = (root: string): Effect.Effect<ResolvedPin, CannotRun> =>

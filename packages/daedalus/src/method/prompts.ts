@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { NotFound, Refused, type IoError } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import type { LiveMethodStage, WorkInstructionMeta, WorkInstructionStatus } from "./schema.ts";
 
 /** Canonical declaration of a shipped work instruction before its content hash is computed. */
@@ -135,7 +135,7 @@ export function hasGapHuntConceptFamilies(text: string): boolean {
 }
 
 /**
- * Loads all registered work instructions from disk via VentureFs, verifies non-empty prompt text
+ * Loads all registered work instructions from disk via Files, verifies non-empty prompt text
  * and gap-hunt's concept-families coverage, computes sha256 versions, and builds an immutable PromptBundle.
  */
 export const loadPromptBundle = (
@@ -145,9 +145,9 @@ export const loadPromptBundle = (
     readonly daedalusVersion?: string;
     readonly pstackVersion?: string;
   },
-): Effect.Effect<PromptBundle, IoError | NotFound | Refused, "naive/VentureFs"> =>
+): Effect.Effect<PromptBundle, IoError | NotFound | Refused, "kernel/Files"> =>
   Effect.gen(function* () {
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     const specs = options?.specs ?? WORK_INSTRUCTION_SPECS;
     const daedalusVersion = options?.daedalusVersion ?? DEFAULT_DAEDALUS_VERSION;
     const pstackVersion = options?.pstackVersion ?? DEFAULT_PSTACK_VERSION;

@@ -28,7 +28,7 @@ for (const id of readdirSync(phasesDir())) {
   try { phases[file] = readFileSync(file, "utf8"); } catch { /* a folder with no phase.json is not a phase */ }
 }
 
-const on = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "naive/VentureFs">): A =>
+const on = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "kernel/Files">): A =>
   Effect.runSync(e.pipe(Effect.provide(MemoryFs({ ...phases, ...Object.fromEntries(Object.entries(files).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)])) }))));
 const ctx = (workflow: string, step: string, run = "r2"): StepContext => ({ dir: "/v", workflow: `customer-service/${workflow}`, run, step });
 

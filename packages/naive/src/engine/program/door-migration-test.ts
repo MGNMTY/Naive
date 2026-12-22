@@ -126,7 +126,7 @@ const inRun = async (dir: string, opts: Parameters<typeof runProgram>[2] = {}): 
   try { return await rt.runPromise(runProgram(confirmBudget, dir, opts)); } finally { await rt.dispose(); }
 };
 
-const onDisk = <A, E>(e: Effect.Effect<A, E, "naive/VentureFs">) =>
+const onDisk = <A, E>(e: Effect.Effect<A, E, "kernel/Files">) =>
   Effect.runPromiseExit(e.pipe(Effect.provideService(VentureFs, nodeFs)));
 
 type Answer = { ok: boolean; error?: string };

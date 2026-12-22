@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { MemoryFs, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { MemoryFs, Files } from "../../../kernel/src/ports/fs.ts";
 import { MANIFEST_PATH } from "./check-config-manifest.ts";
 import { checkGeneratedBlocks, renderBlock, ROOT_README_BLOCKS } from "./check-generated-blocks.ts";
 
@@ -62,7 +62,7 @@ test("hand-edited block fails in check mode with diff, and --fix regenerates onl
     Effect.provide(
       Effect.gen(function* () {
         const res = yield* checkGeneratedBlocks("/r", { fix: true });
-        const fs = yield* VentureFs;
+        const fs = yield* Files;
         // The generator (packages/daedalus/scripts/generate-blocks.ts) writes what fix mode returns; the check never writes.
         for (const w of res.rewrites) yield* fs.writeText(`/r/${w.file}`, w.content);
         const after = yield* fs.readText("/r/docs/guide.md");

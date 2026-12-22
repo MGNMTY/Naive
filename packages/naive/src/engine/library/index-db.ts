@@ -162,7 +162,7 @@ function documentText(db: DatabaseSync, company: string, id: string): { document
  * The store on the SQLite file in `dir`. Writable, it makes the file and its tables when they are missing; read-only, a
  * folder with no index fails NotFound, so a caller can say no library was imported there.
  */
-export const SqliteLibrary = (dir: string, opts: { readOnly?: boolean } = {}): Layer.Layer<"naive/LibraryStore", IoError | NotFound, "naive/VentureFs"> => {
+export const SqliteLibrary = (dir: string, opts: { readOnly?: boolean } = {}): Layer.Layer<"naive/LibraryStore", IoError | NotFound, "kernel/Files"> => {
   const file = join(dir, INDEX_FILE);
   const readOnly = opts.readOnly ?? false;
   const open = Effect.gen(function* () {

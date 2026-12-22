@@ -76,7 +76,7 @@ const routeOf = Effect.fnUntraced(function* (path: string): Effect.fn.Return<Rou
 });
 
 /** The venture's catalog, or null when it has none, as an Effect. The catalog is the file this module wrote. */
-export const loadEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Catalog | null, NaiveError, "naive/VentureFs"> {
+export const loadEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Catalog | null, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const f = ventureFile(dir, FILE);
   return (yield* fs.exists(f)) ? yield* readTyped<Catalog>(f) : null;
@@ -86,7 +86,7 @@ export const loadEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.R
 export type BuildOptions = { write?: boolean; sources?: CatalogSource[] };
 
 /** build as an Effect. */
-export const buildEffect = Effect.fnUntraced(function* (dir: string, { write = true, sources }: BuildOptions = {}): Effect.fn.Return<{ catalog: Catalog; stats: BuildStats }, NaiveError, "naive/VentureFs"> {
+export const buildEffect = Effect.fnUntraced(function* (dir: string, { write = true, sources }: BuildOptions = {}): Effect.fn.Return<{ catalog: Catalog; stats: BuildStats }, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const prior = new Map(((yield* loadEffect(dir))?.items ?? []).map((x) => [x.address, x]));
   const conns: CatalogSource[] = sources ?? (yield* connectAllEffect(dir));
@@ -127,7 +127,7 @@ export function search(catalog: Catalog, query: string, { limit = 20 }: { limit?
 }
 
 /** searchLive as an Effect: a source whose search fails gives an entry with its error. */
-export const searchLiveEffect = Effect.fnUntraced(function* (dir: string, query: string, { limit = 20 }: { limit?: number } = {}): Effect.fn.Return<LiveHit[], NaiveError, "naive/VentureFs"> {
+export const searchLiveEffect = Effect.fnUntraced(function* (dir: string, query: string, { limit = 20 }: { limit?: number } = {}): Effect.fn.Return<LiveHit[], NaiveError, "kernel/Files"> {
   const out: LiveHit[] = [];
   for (const { source, connector } of yield* connectAllEffect(dir)) {
     const got = yield* Effect.result(call(() => connector.search(query, { limit })));

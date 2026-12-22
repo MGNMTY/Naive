@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import type { MachineTable, RegisteredKind } from "../../../naive/src/platform/graph/machine.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
-import { VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";
 import { MASTER, root, viewId } from "./check-design-docs-baseline.ts";
 
@@ -248,7 +248,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!kind) { console.log(`no registered kind ${id}`); process.exitCode = 2; return; }
     const generated = BLOCK_KINDS.some((k) => k.id === id);
     const path = `${MASTER}/${folder}/kinds/${id}.json`;
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     if (yield* fs.exists(join(root, path))) { console.log(`${path} exists; edit it`); process.exitCode = 2; return; }
     yield* writeJson(join(root, path), skeletonOf(kind, generated ? id : null));
     console.log(`wrote ${path}`);

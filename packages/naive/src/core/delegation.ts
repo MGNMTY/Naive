@@ -18,7 +18,7 @@ import type { Delegation } from "../records/types/records.d.ts";
  * founder had handed out nothing. `readDelegation` in venture-paths.ts is the synchronous reader, which throws for the same
  * reasons; both bind by `bindDelegation`.
  */
-export const readVentureDelegation = Effect.fnUntraced(function* (dir: string | null | undefined): Effect.fn.Return<Delegation | null, IoError | ParseError | Refused, "naive/VentureFs"> {
+export const readVentureDelegation = Effect.fnUntraced(function* (dir: string | null | undefined): Effect.fn.Return<Delegation | null, IoError | ParseError | Refused, "kernel/Files"> {
   if (!dir) return null;
   const fs = yield* VentureFs;
   const file = delegationFile(dir);

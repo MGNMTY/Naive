@@ -4,7 +4,7 @@
 import { join } from "node:path";
 import { Effect, Graph, Schema } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { type ArchEdge, type ArchNode, architectureGraph, moduleNode, viewNode } from "../graph.ts";
 import type { ModuleState } from "../kinds.ts";
 import { place, readRepository } from "../placement.ts";
@@ -361,12 +361,12 @@ export function executeGraphQuery(
   }
 }
 
-/** Loads the repository architecture graph from a checkout root using VentureFs and NaiveProcess. */
+/** Loads the repository architecture graph from a checkout root using Files and Process. */
 export const loadArchitectureGraph = Effect.fnUntraced(function* (
   root: string,
-): Effect.fn.Return<Graph.DirectedGraph<ArchNode, ArchEdge>, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
+): Effect.fn.Return<Graph.DirectedGraph<ArchNode, ArchEdge>, CannotRun, "kernel/Files" | "kernel/Process"> {
   const repo = yield* readRepository(root);
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const text = yield* fs.readText(join(root, ROOT_LIST)).pipe(Effect.option);
   const rootList =
     text._tag === "None"

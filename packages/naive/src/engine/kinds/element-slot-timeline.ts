@@ -96,7 +96,7 @@ export const emitSlotTransition = Effect.fn("elementSlot.emitSlotTransition")(fu
 ): Effect.fn.Return<
   EmittedSlotTransition,
   SlotTransitionRefused | SlotTransitionHeld | IoError | ParseError | ChainBroken | Refused,
-  "naive/VentureFs"
+  "kernel/Files"
 > {
   const payload = input.payload ?? {};
   const step = transitionActor(input.from, input.event, input.actor, payload);
@@ -148,5 +148,5 @@ export const proposeSlot = (
 ): Effect.Effect<
   EmittedSlotTransition,
   SlotTransitionRefused | SlotTransitionHeld | IoError | ParseError | ChainBroken | Refused,
-  "naive/VentureFs"
+  "kernel/Files"
 > => emitSlotTransition({ ...input, event: "propose" });

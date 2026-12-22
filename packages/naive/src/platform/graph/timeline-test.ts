@@ -16,7 +16,7 @@ import {
 } from "./timeline.ts";
 
 const DIR = "/v";
-const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "naive/VentureFs">) => {
+const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "kernel/Files">) => {
   const exit = Effect.runSyncExit(Effect.provideService(effect, VentureFs, fs));
   if (exit._tag === "Failure") throw exit.cause;
   return exit.value;
@@ -126,7 +126,7 @@ test("record and a run line take the next numbers from the one counter", () => {
   assert.equal((JSON.parse(fs.files.get("/v/.naive/timeline.json") ?? "{}") as { next: number }).next, 3);
 });
 
-const refusedRule = (fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<unknown, { readonly _tag: string }, "naive/VentureFs">): string => {
+const refusedRule = (fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<unknown, { readonly _tag: string }, "kernel/Files">): string => {
   const exit = Effect.runSyncExit(Effect.provideService(Effect.flip(effect), VentureFs, fs));
   if (exit._tag === "Failure") throw exit.cause;
   const e = exit.value as { _tag: string; rule?: string };

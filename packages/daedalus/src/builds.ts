@@ -12,7 +12,7 @@
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 
 /** The product's build records. */
@@ -84,8 +84,8 @@ export interface Found {
 }
 
 /** Every build record under `root`, the product's folder first and each folder by name. A folder that is not there holds none. */
-export const buildRecords = Effect.fn("daedalus.buildRecords")(function* (root: string): Effect.fn.Return<readonly Found[], CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const buildRecords = Effect.fn("daedalus.buildRecords")(function* (root: string): Effect.fn.Return<readonly Found[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const out: Found[] = [];
   for (const dir of BUILD_DIRS) {
     const entries = yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot(dir)));
@@ -98,8 +98,8 @@ export const buildRecords = Effect.fn("daedalus.buildRecords")(function* (root: 
 });
 
 /** Every build record's placement, with the views it realizes read from the file. */
-export const placedOnDisk = Effect.fn("daedalus.placedBuilds")(function* (root: string): Effect.fn.Return<readonly Placed[], CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const placedOnDisk = Effect.fn("daedalus.placedBuilds")(function* (root: string): Effect.fn.Return<readonly Placed[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const out: Placed[] = [];
   for (const r of yield* buildRecords(root)) {
     const text = yield* fs.readText(join(root, r.path)).pipe(Effect.mapError(cannot(r.path)));

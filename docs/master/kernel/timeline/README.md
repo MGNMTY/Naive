@@ -8,7 +8,7 @@ An executable model has one timeline: an append-only log of every admitted event
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Storage and history |
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
-| Platform (MDA, relative) | Port independent of any store; adapters specific to files (`VentureFs`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
+| Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
 | Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
@@ -109,7 +109,7 @@ Bound to `packages/naive/src/platform/graph/timeline.ts` (`TimelineLine`). The e
 
 ### Effects
 
-Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `VentureFs`) and `packages/kernel/src/ports/errors.ts`. The SQLite and Postgres adapters are not built; their Effect sources are the vendored `@effect/sql` packages under `tools/repos/effect`.
+Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`) and `packages/kernel/src/ports/errors.ts`. The SQLite and Postgres adapters are not built; their Effect sources are the vendored `@effect/sql` packages under `tools/repos/effect`.
 
 ### Observation
 

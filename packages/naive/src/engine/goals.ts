@@ -140,7 +140,7 @@ const isRequirement = (v: unknown): v is Requirement => hasId(v);
 const fileOf = (id: string) => `${GOALS}/${id}.json`;
 
 /** Every JSON record in one of a venture's record folders, by file name. A folder that is not there holds none. */
-const collection = Effect.fnUntraced(function*<T>(dir: string, rel: string, is: (v: unknown) => v is T): Effect.fn.Return<{ rec: T, file: string }[], NaiveError, "naive/VentureFs"> {
+const collection = Effect.fnUntraced(function*<T>(dir: string, rel: string, is: (v: unknown) => v is T): Effect.fn.Return<{ rec: T, file: string }[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, rel);
   if (!(yield* fs.isDirectory(folder))) return [];
@@ -153,18 +153,18 @@ const collection = Effect.fnUntraced(function*<T>(dir: string, rel: string, is: 
 });
 
 /** A venture's live goals, by file name. A venture with no goals folder has none. */
-export const readGoals = (dir: string): Effect.Effect<GoalRecord[], NaiveError, "naive/VentureFs"> =>
+export const readGoals = (dir: string): Effect.Effect<GoalRecord[], NaiveError, "kernel/Files"> =>
   Effect.map(collection(dir, GOALS, isGoal), (found) => found.map(({ rec, file }) => ({ goal: rec, file, draft: false })));
 
 /** A venture's requirements, by file name. Each one derives from goals or their measures. */
-export const readRequirements = (dir: string): Effect.Effect<{ rec: Requirement, file: string }[], NaiveError, "naive/VentureFs"> => collection(dir, REQUIREMENTS, isRequirement);
+export const readRequirements = (dir: string): Effect.Effect<{ rec: Requirement, file: string }[], NaiveError, "kernel/Files"> => collection(dir, REQUIREMENTS, isRequirement);
 
 /**
  * The goals waiting as held drafts (the gate's _drafts/, packages/naive/src/engine/gate-drafts.ts). A list read of
  * strategy/goals shows only live records, so a reader is told "no goals yet" while an agent's drafts wait; `naive
  * goals list` shows these too, marked as drafts. Only variant a is read: the others are the same goal's alternatives.
  */
-export const readDraftGoals = Effect.fn("readDraftGoals")(function* (dir: string): Effect.fn.Return<GoalRecord[], NaiveError, "naive/VentureFs"> {
+export const readDraftGoals = Effect.fn("readDraftGoals")(function* (dir: string): Effect.fn.Return<GoalRecord[], NaiveError, "kernel/Files"> {
   const held = (yield* Effect.sync(() => inbox(dir))).filter((d) => d.file.startsWith(`${GOALS}/`) && d.file.endsWith(".json"));
   const out: GoalRecord[] = [];
   for (const d of held) {
@@ -175,7 +175,7 @@ export const readDraftGoals = Effect.fn("readDraftGoals")(function* (dir: string
 });
 
 /** Every goal a venture has, live first and then the held drafts of goals that have no live record. */
-export const allGoals = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<GoalRecord[], NaiveError, "naive/VentureFs"> {
+export const allGoals = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<GoalRecord[], NaiveError, "kernel/Files"> {
   const live = yield* readGoals(dir);
   const ids = new Set(live.map((g) => g.goal.id));
   return [...live, ...(yield* readDraftGoals(dir)).filter((d) => !ids.has(d.goal.id))];
@@ -216,7 +216,7 @@ const whoOf = (e: Entry): string => e.agent?.id ?? e.agent?.kind ?? "unknown";
  * hold. Drafts are versions too, marked by their activity, because a held draft is part of the goal's history even
  * though it was never live.
  */
-export const historyOf = Effect.fn("historyOf")(function* (dir: string, id: string): Effect.fn.Return<GoalVersion[], NaiveError, "naive/VentureFs"> {
+export const historyOf = Effect.fn("historyOf")(function* (dir: string, id: string): Effect.fn.Return<GoalVersion[], NaiveError, "kernel/Files"> {
   const path = fileOf(id);
   const out: GoalVersion[] = [];
   for (const e of (yield* entriesEffect(dir)).filter((x) => x.entity === path || x.entity.endsWith(`://${path}`))) {
@@ -240,7 +240,7 @@ export interface StatusInput {
  * that does not name an existing successor. On success the goal is written and the change is in provenance, with its
  * bytes in the blob store, so `naive goals history` can read this version back.
  */
-export const setStatus = Effect.fn("setStatus")(function* (dir: string, id: string, status: GoalStatus, input: StatusInput = {}): Effect.fn.Return<{ goal: Goal, from: GoalStatus, provenance: string }, NaiveError, "naive/VentureFs"> {
+export const setStatus = Effect.fn("setStatus")(function* (dir: string, id: string, status: GoalStatus, input: StatusInput = {}): Effect.fn.Return<{ goal: Goal, from: GoalStatus, provenance: string }, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!isStatus(status)) return yield* new Refused({ rule: "goal-status", message: `${String(status)} is not a goal status`, hint: `one of ${STATUSES.join(", ")}` });
   const by = input.by;
@@ -300,7 +300,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     + "       node packages/naive/src/engine/goals.ts <venture dir> show <id> [--at <iso>] [--json]\n"
     + "       node packages/naive/src/engine/goals.ts <venture dir> history <id> [--json]\n"
     + "       node packages/naive/src/engine/goals.ts <venture dir> status <id> <status> --by <person> [--note <text>] [--measure <id>=<value>]... [--superseded-by <id>] [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || !["list", "show", "history", "status"].includes(cmd) || (cmd !== "list" && !id) || (cmd === "status" && !isStatus(status))) return yield* new CannotRun({ message: usage });
     if (cmd === "list") {
       const nodes = goalTree(yield* allGoals(dir));

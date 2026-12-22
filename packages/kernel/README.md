@@ -11,8 +11,8 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | Path | Holds |
 |---|---|
 | [`src/ports/errors.ts`](./src/ports/errors.ts) | The tagged errors: `IoError`, `ParseError`, `NotFound`, `SchemaInvalid`, `Refused`, `CannotRun`, `DeployFailed`, `VersionConflict` |
-| [`src/ports/fs.ts`](./src/ports/fs.ts) | The `VentureFs` service, `NodeFs` over `node:fs/promises`, `MemoryFs` for tests, `readJson` and `writeJson` |
-| [`src/ports/process.ts`](./src/ports/process.ts) | The `NaiveProcess` service, `NodeProcessLive`, `ProcessFake` and `runProcess` |
+| [`src/ports/fs.ts`](./src/ports/fs.ts) | The `Files` service, `NodeFs` over `node:fs/promises`, `MemoryFs` for tests, `readJson` and `writeJson` |
+| [`src/ports/process.ts`](./src/ports/process.ts) | The `Process` service, `NodeProcessLive`, `ProcessFake` and `runProcess` |
 | [`src/ports/tracer.ts`](./src/ports/tracer.ts) | Span attribute helpers (`inSession`, `asKind`) and `memoryTracer` for tests |
 | [`src/ports/run.ts`](./src/ports/run.ts) | `CoreServices`, `CoreLive`, `exitCode`, `describe`, `runIn`, `unwrapExit`, `runPromise`, `runMain` and `runCliEffect`, for entry points only |
 | [`src/ports/index.ts`](./src/ports/index.ts) | The ports' barrel export |

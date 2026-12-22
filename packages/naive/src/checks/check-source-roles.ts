@@ -53,7 +53,7 @@ export const sourceRoleProblems = (records: readonly ModelEntry[], baseline: Bas
   return problems;
 };
 
-const check = Effect.fnUntraced(function* (): Effect.fn.Return<void, CannotRun | Refused, "naive/VentureFs"> {
+const check = Effect.fnUntraced(function* (): Effect.fn.Return<void, CannotRun | Refused, "kernel/Files"> {
   const fs = yield* VentureFs;
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
   const model = JSON.parse(yield* io(fs.readText(join(ROOT, DATA_MODEL)))) as { records: ModelEntry[] };

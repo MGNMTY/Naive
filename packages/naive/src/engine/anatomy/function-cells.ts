@@ -42,17 +42,17 @@ const isParts = (v: unknown): v is AnatomyParts => {
   return v.parts.every((part) => isRecord(part) && typeof part.id === "string" && Array.isArray(part.edges));
 };
 
-const readCatalog = Effect.fnUntraced(function*<T>(path: string, ok: (v: unknown) => v is T): Effect.fn.Return<T, NaiveError, "naive/VentureFs"> {
+const readCatalog = Effect.fnUntraced(function*<T>(path: string, ok: (v: unknown) => v is T): Effect.fn.Return<T, NaiveError, "kernel/Files"> {
   const value = yield* readJson(path);
   if (!ok(value)) return yield* new ParseError({ path, cause: "the file is not the anatomy catalog" });
   return value;
 });
 
 /** The shipped profiles, through VentureFs. */
-export const readProfiles = (): Effect.Effect<AnatomyProfiles, NaiveError, "naive/VentureFs"> => readCatalog(profilesPath, isProfiles);
+export const readProfiles = (): Effect.Effect<AnatomyProfiles, NaiveError, "kernel/Files"> => readCatalog(profilesPath, isProfiles);
 
 /** The shipped parts, through VentureFs. */
-export const readParts = (): Effect.Effect<AnatomyParts, NaiveError, "naive/VentureFs"> => readCatalog(partsPath, isParts);
+export const readParts = (): Effect.Effect<AnatomyParts, NaiveError, "kernel/Files"> => readCatalog(partsPath, isParts);
 
 /** Hierarchy ids in numeric order, then other ids by name. The same order the element graph uses. */
 const byElement = (a: string, b: string): number => {
@@ -201,7 +201,7 @@ export function anatomyOf(graph: ElementGraph, profiles: AnatomyProfiles, parts:
 }
 
 /** The framework cells of one function. Reads the profiles, the parts and the element graph through VentureFs. */
-export const functionAnatomy = Effect.fnUntraced(function* (functionId: string, performer: AnatomyProfilesPerformer = "agent"): Effect.fn.Return<FunctionCells, NaiveError, "naive/VentureFs"> {
+export const functionAnatomy = Effect.fnUntraced(function* (functionId: string, performer: AnatomyProfilesPerformer = "agent"): Effect.fn.Return<FunctionCells, NaiveError, "kernel/Files"> {
   const profiles = yield* readProfiles();
   const parts = yield* readParts();
   const graph = buildGraph(yield* shippedInput());
@@ -237,7 +237,7 @@ export function formatRollup(cells: FunctionCells): string {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const usage = "usage: node packages/naive/src/engine/anatomy/function-cells.ts rollup <function> [--person] [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     const [what, fn, ...rest] = args;
     const stray = rest.filter((a) => a !== "--json" && a !== "--person");
     if (what !== "rollup" || !fn || fn.startsWith("--") || stray.length) return yield* new CannotRun({ message: usage });

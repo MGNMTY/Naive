@@ -107,7 +107,7 @@ export const rewrittenProblems = (elements: readonly Element[], ontology: readon
   return [...elements.flatMap(rewriteProblems), ...headNounProblems([...new Set([...HEAD_NOUNS, ...used])], ontology)];
 };
 
-const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
+const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const read = <T>(p: string) => fs.readText(join(ROOT, p)).pipe(
     Effect.flatMap((t) => Effect.try({ try: () => JSON.parse(t) as T, catch: () => new CannotRun({ message: `${p}: not JSON` }) })),

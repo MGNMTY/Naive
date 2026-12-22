@@ -49,19 +49,19 @@ export const recordAt = Effect.fnUntraced(function* <T>(dir: string, path: strin
 });
 
 /** Every connection the business holds, whatever its status. */
-export const connectionsOf = (dir: string): Effect.Effect<Connection[], IoError, "naive/VentureFs"> =>
+export const connectionsOf = (dir: string): Effect.Effect<Connection[], IoError, "kernel/Files"> =>
   Effect.map(recordsIn<Connection>(dir, "it/connections"), (all) => all.map((c) => c.record));
 
 /** The connections a person has not revoked: declared, connected or failing. */
-export const liveConnections = (dir: string): Effect.Effect<Connection[], IoError, "naive/VentureFs"> =>
+export const liveConnections = (dir: string): Effect.Effect<Connection[], IoError, "kernel/Files"> =>
   Effect.map(connectionsOf(dir), (all) => all.filter((c) => (c.status ?? "declared") !== "revoked"));
 
 /** Every spend line the business has not cancelled. */
-export const activeSpend = (dir: string): Effect.Effect<SpendRegister[], IoError, "naive/VentureFs"> =>
+export const activeSpend = (dir: string): Effect.Effect<SpendRegister[], IoError, "kernel/Files"> =>
   Effect.map(recordsIn<SpendRegister>(dir, "finance/spend"), (all) => all.map((s) => s.record).filter((s) => s.status !== "cancelled"));
 
 /** Every support case the business holds. */
-export const casesOf = (dir: string): Effect.Effect<SupportCase[], IoError, "naive/VentureFs"> =>
+export const casesOf = (dir: string): Effect.Effect<SupportCase[], IoError, "kernel/Files"> =>
   Effect.map(recordsIn<SupportCase>(dir, "support/cases"), (all) => all.map((c) => c.record));
 
 /** When this workflow last finished a run before this one, or null. */

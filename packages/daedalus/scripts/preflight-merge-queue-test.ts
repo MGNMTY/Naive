@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runPromise } from "../../kernel/src/ports/run.ts";
 import { lands, resolveSkeleton, type BuildSpec } from "./preflight.ts";
@@ -21,7 +21,7 @@ const git = (repo: string, ...args: readonly string[]) =>
 
 /** main, a pull request with a skeleton and a body, and squashes onto newer main (whole, shared-file concurrent hunk, altered, dropped). */
 const history = Effect.fn("preflight-merge-queue-test.history")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const repo = yield* fs.makeTempDirectory("naive-queue-");
   const write = (path: string, text: string) => fs.writeText(join(repo, path), text);
   const commit = (message: string) => git(repo, "add", "-A").pipe(
@@ -67,7 +67,7 @@ const history = Effect.fn("preflight-merge-queue-test.history")(function* () {
 
 /** Rebased PR branch: spec.skeleton still holds the pre-rebase SHA, while the branch carries the rebased skeleton commit. */
 const rebaseHistory = Effect.fn("preflight-merge-queue-test.rebaseHistory")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const repo = yield* fs.makeTempDirectory("naive-rebase-");
   const write = (path: string, text: string) => fs.writeText(join(repo, path), text);
   const commit = (message: string) => git(repo, "add", "-A").pipe(

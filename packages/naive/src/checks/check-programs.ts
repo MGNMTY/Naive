@@ -222,7 +222,7 @@ export const programProblems = (programs: readonly Program[], elements: readonly
   return problems;
 };
 
-const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
+const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const load = <T>(what: string, f: () => Promise<T>) => Effect.tryPromise({ try: f, catch: (e) => new CannotRun({ message: `${what}: ${String(e)}` }) });
   const { pcfElements } = yield* load("pcf-elements.ts", () => import("../functions/metamodel/pcf-elements.ts"));

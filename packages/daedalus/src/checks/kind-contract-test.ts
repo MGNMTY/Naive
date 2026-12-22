@@ -28,7 +28,7 @@ const full = (over: Partial<KindContract> = {}): KindContract => ({
   events: [{ kind: "close", payload: "thing", sender: "person" }, { kind: "touch", payload: "thing", sender: "code" }],
   invariants: [{ name: "safe", tla: "Safe", predicate: "safe()" }],
   operations: [{ name: "close", effect: "write", failures: [], idempotency_key: "act id", span: "thing.close", attributes: [] }],
-  services: [{ service: "VentureFs", methods: ["readText"], test_layer: "MemoryFs" }],
+  services: [{ service: "Files", methods: ["readText"], test_layer: "MemoryFs" }],
   records: [{ type: "thing", route: "r", writer: "1.1", owner: "1.1", version: 1, migration_from: null }],
   derived: [{ value: "v", formula: "f", examples: [{ inputs: 1, output: 2 }] }],
   fixtures: [{ path: "p", scenario: "s", end_state: "done" }],

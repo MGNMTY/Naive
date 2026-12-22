@@ -151,7 +151,7 @@ const departmentsOf = Effect.fnUntraced(function* (dir: string) {
  * worker written as proposed. Refused, naming what is missing, while the gate before staffing is not reached; refused
  * when anyone but the drafting lead is acting; and a rerun leaves a plan already filed as it is.
  */
-export const draft = Effect.fn("draft")(function* (dir: string, opts: { by?: string; sponsor?: string; at?: string } = {}, def: SpecGates = loadGates()): Effect.fn.Return<{ filed: boolean; decision: string; drafted_by?: string; candidates: CandidatePlan[]; workers: string[] }, NaiveError, "naive/VentureFs"> {
+export const draft = Effect.fn("draft")(function* (dir: string, opts: { by?: string; sponsor?: string; at?: string } = {}, def: SpecGates = loadGates()): Effect.fn.Return<{ filed: boolean; decision: string; drafted_by?: string; candidates: CandidatePlan[]; workers: string[] }, NaiveError, "kernel/Files"> {
   const { staffing } = def;
   const { report, decision, reached } = yield* gatesAndDecision(dir, staffing);
   if (!reached) return yield* new Refused({ rule: "staffing-gate", message: `the staffing plan waits until ${staffing.after} is reached, and these are missing:\n${missingFor(report, staffing.after).join("\n")}`, hint: "naive staffing status shows each gate by its question and where its answers live." });
@@ -201,7 +201,7 @@ export const draft = Effect.fn("draft")(function* (dir: string, opts: { by?: str
  * candidate whose workers have all ended is deployed afresh. Refused for an
  * acting agent, while the decision is not decided on a candidate, and while the gate is no longer reached.
  */
-export const apply = Effect.fn("apply")(function* (dir: string, opts: { by?: string; at?: string } = {}, def: SpecGates = loadGates()): Effect.fn.Return<{ decision: string; candidate: string; activated: string[]; ended: string[]; unchanged: string[] }, NaiveError, "naive/VentureFs"> {
+export const apply = Effect.fn("apply")(function* (dir: string, opts: { by?: string; at?: string } = {}, def: SpecGates = loadGates()): Effect.fn.Return<{ decision: string; candidate: string; activated: string[]; ended: string[]; unchanged: string[] }, NaiveError, "kernel/Files"> {
   const { staffing } = def;
   const by = opts.by?.trim() ?? "";
   const refused = refusedPerson(dir, by || undefined) ?? (by ? null : "name the person (--by)");

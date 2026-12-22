@@ -90,10 +90,10 @@ A refusal is information, not a failure. These are the ones worth knowing.
 | `it sits in a nested function or a callback, which cannot yield for its caller` | Hoist the read out of the callback into a `for` loop in the function body, then run it again. |
 | `N file(s) outside the unit call it` | Widen the unit with another `--unit`, naming that file, or stop. |
 | `its name is used as a value, and the value is an Effect now` | Call it instead of passing it, or stop. |
-| `its entries leave the chain, so a Dirent method could be called on them` | `VentureFs.listEntries` gives `{ name, isDirectory }` and not a `Dirent`. Read it where it is built. |
-| `<f> is already an Effect, and this codemod does not add const fs = yield* VentureFs to one` | Add that line by hand and run it again. |
+| `its entries leave the chain, so a Dirent method could be called on them` | `Files.listEntries` gives `{ name, isDirectory }` and not a `Dirent`. Read it where it is built. |
+| `<f> is already an Effect, and this codemod does not add const fs = yield* Files to one` | Add that line by hand and run it again. |
 | `it already declares <name>, which the import would shadow` | Rename the local binding. |
-| `only readFileSync(p) and readFileSync(p, "utf8") map onto VentureFs` | Say which of `readText` and `readBytes` is meant. |
+| `only readFileSync(p) and readFileSync(p, "utf8") map onto Files` | Say which of `readText` and `readBytes` is meant. |
 
 Two notes it always prints, because the meaning changes a little and a reviewer has to agree: `readdirSync` becomes
 a list that sorts and gives nothing for a folder that is not there, where `node:fs` throws; and `rmSync` becomes a
@@ -120,7 +120,7 @@ one, whatever unit it is pointed at. Drop a line once that thread's change has l
 
 ## Not built
 
-- The codemods do not add `const fs = yield* VentureFs` to a function that is already an Effect, so an `fs` call
+- The codemods do not add `const fs = yield* Files` to a function that is already an Effect, so an `fs` call
   inside one is refused rather than rewritten.
 - `run-effect` lifts a run only when its caller is already an Effect. Otherwise it lists the run with the chain of
   callers that would have to move, and a person moves them.

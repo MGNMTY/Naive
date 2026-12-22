@@ -331,7 +331,7 @@ export function checkPackages(root = join(repo, PACKAGES)): Report & { types_loa
 
 /** Every installed kit's listeners, as the packages' are checked: the rules a venture's merge applies to a kit, a listener
  *  id two kits define, and each listener against Naive's types. None without NAIVE_KITS. */
-export const checkKits = Effect.fn("checkKits")(function* (types: readonly SignalType[], root: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<Report, IoError, "naive/VentureFs"> {
+export const checkKits = Effect.fn("checkKits")(function* (types: readonly SignalType[], root: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<Report, IoError, "kernel/Files"> {
   let r = empty();
   const installed = yield* kitsEffect(root).pipe(Effect.catchTag("ParseError", (e) => { r.errors.push(`kits: ${e.message}`); return Effect.succeed([]); }));
   const seen = new Map<string, string>();

@@ -14,7 +14,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { readGatedCounts, writeGatedCounts } from "../baseline-shards.ts";
 import { describe } from "../../../kernel/src/ports/run.ts";
 
@@ -95,7 +95,7 @@ export function viewId(folder: string): string | null {
 }
 
 export const readViews = Effect.fn("readViews")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const folders = (yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).filter((e) => e.isDirectory).map((e) => e.name).sort();
   const views: View[] = [];
   for (const folder of folders) {

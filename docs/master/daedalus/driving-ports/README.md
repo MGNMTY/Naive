@@ -50,7 +50,7 @@ flowchart TB
     TS["the testing phase"]
   end
   subgraph outside["Driven ports and the outside"]
-    GIT["git, through NaiveProcess"]
+    GIT["git, through Process"]
     GH["GitHub and TLC, through gh and the pinned jar"]
     REL["the pinned release"]
   end
@@ -152,7 +152,7 @@ flowchart TB
     checks["placement.ts, deletions.ts, root.ts"]
     testing["testing/"]
   end
-  services["Effect services: VentureFs, NaiveProcess, the clock, the tracer"]
+  services["Effect services: Files, Process, the clock, the tracer"]
   cli --> cat
   mcp --> cat
   http --> cat

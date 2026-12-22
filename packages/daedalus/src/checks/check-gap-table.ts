@@ -34,7 +34,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
@@ -127,7 +127,7 @@ export function gapErrors(subjects: readonly Subject[], kinds: readonly string[]
 
 /** The subjects, the tables and the ledger as the repository holds them now. */
 export const checkGapTable = Effect.gen(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
   const listed: Missing = { missing: yield* readMembers(root, MISSING, "missing") };
   const kinds = KINDS.map((k) => k.id as string);

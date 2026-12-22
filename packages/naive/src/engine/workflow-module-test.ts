@@ -13,7 +13,7 @@ let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
 // The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
 process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
-const on = <A>(e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(MemoryFs({}))));
+const on = <A>(e: Effect.Effect<A, unknown, "kernel/Files">): A => Effect.runSync(e.pipe(Effect.provide(MemoryFs({}))));
 const ctx = (step: string): StepContext => ({ dir: "/v", workflow: "strategy/w", run: "r1", step });
 
 // ---- The builders.

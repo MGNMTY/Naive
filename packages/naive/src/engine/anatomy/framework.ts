@@ -227,7 +227,7 @@ const isProfiles = (v: unknown): v is AnatomyProfiles => isRecord(v) && Array.is
 const repoRoot = new URL("../../../../../", import.meta.url).pathname;
 
 /** The shipped graph and the shipped parts and profiles, read through VentureFs. */
-export const loadFramework = Effect.fn("loadFramework")(function* (ref: string): Effect.fn.Return<FrameworkReport, NaiveError, "naive/VentureFs"> {
+export const loadFramework = Effect.fn("loadFramework")(function* (ref: string): Effect.fn.Return<FrameworkReport, NaiveError, "kernel/Files"> {
   const parts = yield* readJson(join(repoRoot, "packages/naive/src/functions/anatomy-parts.json"));
   const profiles = yield* readJson(join(repoRoot, "packages/naive/src/functions/anatomy-profiles.json"));
   if (!isParts(parts) || !isProfiles(profiles)) return yield* new CannotRun({ message: "anatomy-parts.json or anatomy-profiles.json is not the catalog" });
@@ -239,7 +239,7 @@ export const loadFramework = Effect.fn("loadFramework")(function* (ref: string):
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const usage = "usage: node packages/naive/src/engine/anatomy/framework.ts show <element> [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     const [what, element, ...rest] = args;
     const stray = rest.filter((a) => a !== "--json");
     if (what !== "show" || !element || element.startsWith("--") || stray.length) return yield* new CannotRun({ message: usage });

@@ -88,7 +88,7 @@ const pinsFromState = (state: VersionPinState): RecordSchemaPins => {
 export const pinRunSchemaVersion = Effect.fn("door-migration.pinRunSchemaVersion")(function* (
   dir: string,
   runId: string,
-): Effect.fn.Return<number, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<number, IoError | ParseError, "kernel/Files"> {
   const pins = yield* readRecordSchemaPins(dir);
   if (Object.hasOwn(pins, runId)) return pins[runId]!;
   const versions = yield* readRecordSchemaVersions(dir);
@@ -104,7 +104,7 @@ export const pinRunSchemaVersion = Effect.fn("door-migration.pinRunSchemaVersion
 export const unpinRunSchemaVersion = Effect.fn("door-migration.unpinRunSchemaVersion")(function* (
   dir: string,
   runId: string,
-): Effect.fn.Return<void, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<void, IoError | ParseError, "kernel/Files"> {
   const pins = yield* readRecordSchemaPins(dir);
   if (!Object.hasOwn(pins, runId)) return;
   const versions = yield* readRecordSchemaVersions(dir);
@@ -119,7 +119,7 @@ export const unpinRunSchemaVersion = Effect.fn("door-migration.unpinRunSchemaVer
 export const retireRecordSchemaVersion = Effect.fn("door-migration.retireRecordSchemaVersion")(function* (
   dir: string,
   version: number,
-): Effect.fn.Return<readonly number[], VersionInUse | IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<readonly number[], VersionInUse | IoError | ParseError, "kernel/Files"> {
   const [versions, pins] = yield* Effect.all([readRecordSchemaVersions(dir), readRecordSchemaPins(dir)]);
   const next = yield* retireVersion(toVersionPinState(versions, pins), version);
   const loaded = [...next.loaded].sort((a, b) => a - b);

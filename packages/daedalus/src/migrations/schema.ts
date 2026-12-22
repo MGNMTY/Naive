@@ -51,5 +51,5 @@ export interface MigrationDefinition {
   readonly run: (
     _root: string,
     _mode: MigrationMode,
-  ) => Effect.Effect<MigrationStepResult, CannotRun, "naive/VentureFs">;
+  ) => Effect.Effect<MigrationStepResult, CannotRun, "kernel/Files">;
 }

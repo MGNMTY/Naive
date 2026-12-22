@@ -281,7 +281,7 @@ export const waitsForPerson = (step: Step, prior: Handoff | null, wait: boolean)
  * module holds a rule for is settled by it (`ruledStep`): a test that does not hold makes it not needed, and a code
  * body makes it nothing to record or fails it, with no agent and no judge.
  */
-export const runEngineStep = Effect.fn("runEngineStep")(function* (dir: string, flow: DueWorkflow, step: Step, run: string, role: string, harness: string | null, prior: Handoff | null, about?: string | null, subject?: string, began?: string, rules?: WorkflowModule | null, call?: RouterCall): Effect.fn.Return<StepOutcome, Effect.Error<ReturnType<typeof ruledStep>> | Effect.Error<ReturnType<typeof stepEffect>>, Effect.Services<ReturnType<typeof ruledStep>> | Effect.Services<ReturnType<typeof stepEffect>> | "naive/VentureFs" | "naive/Judge"> {
+export const runEngineStep = Effect.fn("runEngineStep")(function* (dir: string, flow: DueWorkflow, step: Step, run: string, role: string, harness: string | null, prior: Handoff | null, about?: string | null, subject?: string, began?: string, rules?: WorkflowModule | null, call?: RouterCall): Effect.fn.Return<StepOutcome, Effect.Error<ReturnType<typeof ruledStep>> | Effect.Error<ReturnType<typeof stepEffect>>, Effect.Services<ReturnType<typeof ruledStep>> | Effect.Services<ReturnType<typeof stepEffect>> | "kernel/Files" | "naive/Judge"> {
   const session = sessionOf(run, step.id);
   const engine = step.engine ?? "generate";
   const takes = takenBy(prior, step.id);
@@ -494,7 +494,7 @@ export async function runWorkflow(dir: string, key: string, { role, harness = en
  * command, so an acting agent is refused, and it refuses a run no step of which waits on an answered decision,
  * naming the question to answer first. The run then carries on from that step, running no finished step again.
  */
-export const resumeWorkflow = Effect.fnUntraced(function* (dir: string, which?: string, { by, ...opts }: WorkflowRunOptions & { by?: string } = {}): Effect.fn.Return<WorkflowRunResult, NaiveError, "naive/VentureFs"> {
+export const resumeWorkflow = Effect.fnUntraced(function* (dir: string, which?: string, { by, ...opts }: WorkflowRunOptions & { by?: string } = {}): Effect.fn.Return<WorkflowRunResult, NaiveError, "kernel/Files"> {
   dir = resolve(dir);
   const acting = actingAgent(by?.trim());
   if (acting) {
@@ -551,7 +551,7 @@ export const resumeWorkflow = Effect.fnUntraced(function* (dir: string, which?: 
  * it was proven by before and nothing is claimed twice; a result the old run recorded with no session is given the
  * old run's, because the session is derived from the run and the step and the new run's would name the wrong one.
  */
-export const rerunWorkflow = Effect.fnUntraced(function* (dir: string, which: string, { from, by, ...opts }: WorkflowRunOptions & { from?: string; by?: string } = {}): Effect.fn.Return<WorkflowRunResult, NaiveError, "naive/VentureFs"> {
+export const rerunWorkflow = Effect.fnUntraced(function* (dir: string, which: string, { from, by, ...opts }: WorkflowRunOptions & { from?: string; by?: string } = {}): Effect.fn.Return<WorkflowRunResult, NaiveError, "kernel/Files"> {
   dir = resolve(dir);
   const acting = actingAgent(by?.trim());
   if (acting) {

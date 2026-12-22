@@ -23,7 +23,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATTERNS, sourceFiles, totalOf } from "../../src/checks/check-effect-foundation.ts";
 import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { type Codemod, type Outcome, type Refusal } from "./ast.ts";
 import { asyncFn } from "./async-fn.ts";
@@ -65,8 +65,8 @@ const CALLER = /\.(ts|mts|mjs|cjs|js|tsx)$/;
  * tests included. The foundation check skips a test, because a test is not the debt it counts, but a test still calls
  * what a codemod would change, so a converted function a test names has to be refused like any other caller's.
  */
-const callers = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+const callers = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], never, "kernel/Files"> {
+  const fs = yield* Files;
   const out: string[] = [];
   const todo = ["packages", "scripts", "frameworks", "company"];
   for (let i = 0; i < todo.length; i++) {
@@ -81,8 +81,8 @@ const callers = Effect.fnUntraced(function* (root: string): Effect.fn.Return<str
 });
 
 /** Every file the codemods may read, as text, by repository path: the ones the check reads, and every other caller. */
-const readAll = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Record<string, string>, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+const readAll = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Record<string, string>, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const out: Record<string, string> = {};
   for (const file of [...new Set([...(yield* sourceFiles(root)), ...(yield* callers(root))])].sort()) {
     out[file] = yield* fs.readText(join(root, file)).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${describe(e)}`, cause: e })));
@@ -104,7 +104,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const only = flag(args, "--pattern");
   const dry = args.includes("--dry-run");
   const list = args.includes("--list");
-  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const chosen = codemods(args.includes("--entry-points")).filter((c) => only === undefined || c.id === only);
     if (list) { for (const c of chosen) console.log(`${c.id}: ${c.says}`); return; }
     if (units.length === 0) return yield* new CannotRun({ message: "say which unit to run on: --unit <path>, a folder or a file under packages/naive/src, scripts or frameworks; give it again to add a file another unit blocks on" });
@@ -129,7 +129,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     if (changed.size === 0) { console.log("nothing to rewrite"); return; }
     if (dry) { console.log(`--dry-run: ${changed.size} file(s) would change: ${[...changed].sort().join(", ")}`); return; }
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     for (const file of [...changed].sort()) yield* fs.writeText(join(root, file), current[file]);
     console.log(`wrote ${changed.size} file(s): ${[...changed].sort().join(", ")}`);
     const after = yield* checkEffectFoundation(root);

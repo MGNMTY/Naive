@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runPromise } from "../../kernel/src/ports/run.ts";
 import { builderEdited, frozenChanged } from "./preflight.ts";
@@ -45,7 +45,7 @@ const git = (repo: string, ...args: readonly string[]) =>
  * `own-edit` weakens it without ever merging main.
  */
 const repository = Effect.fn("preflight-frozen-test.repository")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const repo = yield* fs.makeTempDirectory("naive-frozen-");
   const write = (path: string, text: string) => fs.writeText(join(repo, path), text);
   const commit = (message: string) => git(repo, "add", "-A").pipe(
@@ -73,7 +73,7 @@ const repository = Effect.fn("preflight-frozen-test.repository")(function* () {
 
 /** Gate 6's answer for each head of that repository, with the repository removed whatever the reads did. */
 const heads = Effect.fn("preflight-frozen-test.heads")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const { repo, skeleton } = yield* repository();
   const read = Effect.fn("preflight-frozen-test.read")(function* () {
     const out: Record<string, readonly string[]> = {};

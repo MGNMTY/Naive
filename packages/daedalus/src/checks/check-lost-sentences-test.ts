@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Cause, Effect, Exit } from "effect";
-import { NodeFs, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { NodeFs, Files } from "../../../kernel/src/ports/fs.ts";
 import { ProcessFake, runProcess } from "../../../kernel/src/ports/process.ts";
 import { exitCode, runPromise } from "../../../kernel/src/ports/run.ts";
 import { declaredIn, gateOf, hashOf, lostSentences, lostSentencesGate, pairsOf, sentencesOf, verdictLines, viewOfPage, type Facts } from "./check-lost-sentences.ts";
@@ -142,7 +142,7 @@ const git = (repo: string, ...args: readonly string[]) =>
 
 test("the gate over a repository: a page moved between views, a decision and a page read at the head, and what main added since is not owed", async () => {
   await runPromise(Effect.gen(function* () {
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     const repo = yield* fs.makeTempDirectory("naive-lost-");
     const write = (path: string, text: string) => fs.makeDirectory(dirname(join(repo, path))).pipe(Effect.andThen(fs.writeText(join(repo, path), text)));
     const commit = (message: string) => git(repo, "add", "-A").pipe(Effect.andThen(git(repo, "commit", "-q", "-m", message)), Effect.andThen(git(repo, "rev-parse", "HEAD")));

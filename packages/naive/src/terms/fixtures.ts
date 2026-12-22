@@ -18,7 +18,7 @@ const stack = (parts: string[]): [string, string][] => parts.slice(1).map((p, i)
 
 /** The layers as built: one part per manifest, and a reader depends on the layer that owns a record type it
  *  reads (the rule packages/naive/src/checks/check-data-model.ts uses for its layer relationships). */
-const manifests = Effect.fnUntraced(function* (repo: string): Effect.fn.Return<Fixture<Arrangement>, IoError | NotFound, "naive/VentureFs"> {
+const manifests = Effect.fnUntraced(function* (repo: string): Effect.fn.Return<Fixture<Arrangement>, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const model: { layers: string[]; records: { id: string; layer: string }[] } = recordsIn(repo).readDataModel();
   const owner = new Map(model.records.map((r) => [r.id, r.layer]));
@@ -43,7 +43,7 @@ const ee001 = ["purpose", "knowledge", "operations", "execution", "evidence", "g
 const osi = ["physical", "data link", "network", "transport", "session", "presentation", "application"];
 const ontology = ["metamodel", "upper ontology", "catalog"];
 
-export const arrangementFixtures = Effect.fnUntraced(function* (repo: string): Effect.fn.Return<Fixture<Arrangement>[], IoError | NotFound, "naive/VentureFs"> {
+export const arrangementFixtures = Effect.fnUntraced(function* (repo: string): Effect.fn.Return<Fixture<Arrangement>[], IoError | NotFound, "kernel/Files"> {
   return [
     {
       id: "naive-seven-ee-001", says: "Naive's seven groupings as EE-001 decided them: five that form a loop, each taking from the one before, and governance and interface cutting across (EE-001 states no dependency for those two)",

@@ -19,8 +19,8 @@
 // last traced run.
 import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
-import { NaiveProcess } from "../../../kernel/src/ports/process.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
+import { Process } from "../../../kernel/src/ports/process.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { FILE, folderOf, REF, type ReadsMap } from "./step-reads-map.ts";
 
@@ -51,7 +51,7 @@ export const fold = (lines: readonly TraceLine[], trackedFiles: ReadonlySet<stri
 const fail = (message: string) => (e: { message: string }) => new CannotRun({ message: `${message}: ${e.message}` });
 
 const git = Effect.fnUntraced(function* (root: string, args: readonly string[], input?: string) {
-  const r = yield* (yield* NaiveProcess).run({ feature: "step-reads", command: "git", args, cwd: root, ...(input === undefined ? {} : { input }) });
+  const r = yield* (yield* Process).run({ feature: "step-reads", command: "git", args, cwd: root, ...(input === undefined ? {} : { input }) });
   if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
   return r.stdout;
 });
@@ -64,7 +64,7 @@ const tracked = Effect.fnUntraced(function* (root: string) {
 });
 
 const readTrace = Effect.fnUntraced(function* (path: string) {
-  const text = yield* (yield* VentureFs).readText(path).pipe(Effect.mapError(fail(path)));
+  const text = yield* (yield* Files).readText(path).pipe(Effect.mapError(fail(path)));
   const lines: TraceLine[] = [];
   for (const raw of text.split("\n").filter(Boolean)) lines.push(yield* Schema.decodeUnknownEffect(Schema.fromJsonString(TraceLine))(raw).pipe(Effect.mapError(fail(`${path} holds a line that is not a trace line`))));
   return lines;
@@ -93,7 +93,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   await runMain(Effect.gen(function* () {
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     if (args[0] === "--fold") {
       const outAt = args.indexOf("--out");
       const out = arg("--out");

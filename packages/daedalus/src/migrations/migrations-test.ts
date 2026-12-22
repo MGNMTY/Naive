@@ -10,7 +10,7 @@ import { NodeFs } from "../../../kernel/src/ports/fs.ts";
 import { compareSemver, MIGRATIONS, runMigrations, selectMigrations } from "./registry.ts";
 import type { MigrationPlan } from "./schema.ts";
 
-const run = <A, E>(eff: Effect.Effect<A, E, "naive/VentureFs">) =>
+const run = <A, E>(eff: Effect.Effect<A, E, "kernel/Files">) =>
   Effect.runPromise(eff.pipe(Effect.provide(NodeFs)));
 
 const makeFixtureRepo = (): string => {

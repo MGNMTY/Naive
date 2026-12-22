@@ -107,7 +107,7 @@ const PCF = "packages/naive/src/functions/pcf.json";
  * The scope is a venture folder (its roles over the library's), "naive" (company/agents/ over the library's), or neither.
  * Null for a role the scope does not hold.
  */
-export const roleInstructions = Effect.fn("roleInstructions")(function* (id: string, scope?: string, root: string = REPO): Effect.fn.Return<{ readonly path: string, readonly text: string } | null, IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const roleInstructions = Effect.fn("roleInstructions")(function* (id: string, scope?: string, root: string = REPO): Effect.fn.Return<{ readonly path: string, readonly text: string } | null, IoError | NotFound | ParseError, "kernel/Files"> {
   const role = (scope === "naive" ? naiveRoles(root) : loadRoles(scope, root)).get(id);
   if (!role) return null;
   const fs = yield* VentureFs;

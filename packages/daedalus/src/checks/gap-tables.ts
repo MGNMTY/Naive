@@ -5,7 +5,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe } from "../../../kernel/src/ports/run.ts";
 
 /** The folder that holds one folder per view. */
@@ -107,8 +107,8 @@ export function pageOf(file: string, view: string, text: string): Page {
 }
 
 /** The view folders of docs/master/ with the id each names, sorted by folder. */
-export const viewFolders = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ folder: string; id: string }[], CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const viewFolders = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ folder: string; id: string }[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const entries = yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError((e) => new CannotRun({ message: `${MASTER}: ${describe(e)}`, cause: e })));
   return entries.filter((e) => e.isDirectory).map((e) => e.name).sort().flatMap((folder) => {
     const id = viewId(folder);
@@ -117,8 +117,8 @@ export const viewFolders = Effect.fnUntraced(function* (root: string): Effect.fn
 });
 
 /** Every page under a view: a Markdown file beside the view's README, in folder and file order. */
-export const designPages = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Page[], CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const designPages = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Page[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const out: Page[] = [];
   for (const { folder, id } of yield* viewFolders(root)) {
     const dir = `${MASTER}/${folder}`;

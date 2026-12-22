@@ -24,7 +24,7 @@ export function programProblems(fn: string, text: string): { methods: string[] |
 }
 
 /** Every research program in one venture, each with what is wrong with it. */
-export const checkPrograms = Effect.fn("checkPrograms")(function* (dir: string): Effect.fn.Return<ProgramReport[], IoError | NotFound, "naive/VentureFs"> {
+export const checkPrograms = Effect.fn("checkPrograms")(function* (dir: string): Effect.fn.Return<ProgramReport[], IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, PROGRAMS);
   const out: ProgramReport[] = [];

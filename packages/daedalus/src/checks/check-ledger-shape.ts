@@ -10,7 +10,7 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { entryId, LEDGER } from "./check-not-built.ts";
 import { SHARDED } from "../baseline-shards.ts";
@@ -57,8 +57,8 @@ export function ledgerShapeErrors(
 }
 
 /** The layout of the ledgers in this repository. */
-export const checkLedgerShape = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const checkLedgerShape = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const present: string[] = [];
   // A directory is not the old file: exists() is true for a folder that holds files, so ask for the file itself.
   for (const file of SPLIT_FILES) { const st = yield* fs.stat(join(root, file)); if (st !== null && !st.isDirectory) present.push(file); }
@@ -79,7 +79,7 @@ export const checkLedgerShape = Effect.fnUntraced(function* (root: string): Effe
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../../..", import.meta.url).pathname;
-  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const errors = yield* checkLedgerShape(root);
     for (const e of errors) console.log(`FAIL  ${e}`);
     if (errors.length) process.exitCode = 1;

@@ -80,18 +80,18 @@ import {
   scaffoldRoadmap,
 } from "../src/lifecycle-roadmap.ts";
 import { Item as ItemSchema, criticalPath, planChanges } from "./roadmap-state.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { NotFound } from "../../kernel/src/ports/errors.ts";
 
 const memFs = (files: Map<string, string>) =>
-  Layer.succeed(VentureFs, {
+  Layer.succeed(Files, {
     exists: (p: string) => Effect.succeed(files.has(p)),
     readText: (p: string) =>
       files.has(p) ? Effect.succeed(files.get(p)!) : Effect.fail(new NotFound({ what: p, path: p })),
     writeText: (p: string, text: string) => Effect.sync(() => { files.set(p, text); }),
     makeDirectory: () => Effect.void,
     list: () => Effect.succeed([]),
-  } as unknown as typeof VentureFs.Service);
+  } as unknown as typeof Files.Service);
 
 test("lifecycle_phase and verification_level accept canonical values and reject invalid ones like hardening", () => {
   for (const lp of LIFECYCLE_PHASES) {

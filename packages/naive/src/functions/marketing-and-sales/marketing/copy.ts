@@ -481,7 +481,7 @@ const drafterLine = (c: Drafted, line: string): Drafted => ({ ...c, why: [c.why,
  * answer that does not parse is the draft's error.
  */
 const runCascade = Effect.fnUntraced(function* (dir: string, plan: CascadeResult["plan"], elements: readonly Element[], prompt: string,
-  run: (variable: string, prompt: string) => Effect.Effect<string | null, CannotRun | Refused, "naive/HostRuntime" | "naive/NaiveProcess">, judgeOpts: DraftOptions["judge"]) {
+  run: (variable: string, prompt: string) => Effect.Effect<string | null, CannotRun | Refused, "naive/HostRuntime" | "kernel/Process">, judgeOpts: DraftOptions["judge"]) {
   const cheapSaid = yield* run(plan.draft, prompt).pipe(Effect.catchTag("CannotRun", (c) => Effect.succeed(c)));
   const cheap = typeof cheapSaid === "string" ? parseAnswer(cheapSaid) : null;
   const allEscalate = cheapSaid instanceof CannotRun ? `the cheap model failed (${cheapSaid.message})`

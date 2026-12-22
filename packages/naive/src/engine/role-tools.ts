@@ -88,7 +88,7 @@ export function vocabFrom(catalog: unknown, rubric: unknown): ToolVocab {
 }
 
 /** The vocabularies, read from a copy of the repository (`root`, this one by default). */
-export const readToolVocab = Effect.fnUntraced(function* (root: string = naiveRoot): Effect.fn.Return<ToolVocab, IoError | ParseError, "naive/VentureFs"> {
+export const readToolVocab = Effect.fnUntraced(function* (root: string = naiveRoot): Effect.fn.Return<ToolVocab, IoError | ParseError, "kernel/Files"> {
   // A shipped catalog that is missing is a broken copy of Naive, not an empty vocabulary, so it fails as I/O.
   const shipped = (file: string) => readJson(join(root, file)).pipe(Effect.catchTag("NotFound", (e) =>
     Effect.fail(new IoError({ path: file, op: "read", cause: e }))));
@@ -154,7 +154,7 @@ const declared = (r: Role | undefined): RoleTools | null => {
 };
 
 /** The clusters one function module relies on, from its manifest. A module with no manifest names none; a manifest that does not parse fails with ParseError. */
-export const functionClusters = Effect.fnUntraced(function* (fn: string, root: string = naiveRoot): Effect.fn.Return<string[], IoError | ParseError, "naive/VentureFs"> {
+export const functionClusters = Effect.fnUntraced(function* (fn: string, root: string = naiveRoot): Effect.fn.Return<string[], IoError | ParseError, "kernel/Files"> {
   if (!/^[a-z][a-z-]*$/.test(fn)) return [];
   const read = yield* Effect.result(readJson(join(root, "packages/naive/src/functions", fn, "function.json")));
   if (read._tag === "Failure") {
@@ -166,7 +166,7 @@ export const functionClusters = Effect.fnUntraced(function* (fn: string, root: s
 });
 
 /** The function a role is the agent of, by its id alone: `<function>-agent` with a module on disk. */
-const agentFunction = Effect.fnUntraced(function* (role: string, root: string): Effect.fn.Return<string | null, IoError, "naive/VentureFs"> {
+const agentFunction = Effect.fnUntraced(function* (role: string, root: string): Effect.fn.Return<string | null, IoError, "kernel/Files"> {
   const fn = /^(.+)-agent$/.exec(role)?.[1] ?? null;
   if (!fn || !/^[a-z][a-z-]*$/.test(fn)) return null;
   const fs = yield* VentureFs;
@@ -178,7 +178,7 @@ const agentFunction = Effect.fnUntraced(function* (role: string, root: string): 
  * `<function>-agent`, else every cluster its portfolio's functions rely on as preferred for a lead, else none.
  * `dir` reads a business's own role overlay beside the library. `root` names another copy of the repository.
  */
-export const toolsOf = Effect.fnUntraced(function* (role: string, dir?: string | null, { root = naiveRoot }: { root?: string } = {}): Effect.fn.Return<DeclaredTools, IoError | ParseError, "naive/VentureFs"> {
+export const toolsOf = Effect.fnUntraced(function* (role: string, dir?: string | null, { root = naiveRoot }: { root?: string } = {}): Effect.fn.Return<DeclaredTools, IoError | ParseError, "kernel/Files"> {
   const r = loadRoles(dir ?? undefined).get(role);
   const own = declared(r);
   if (own) return { source: "role", from: `packages/naive/src/roles/${role}/role.json`, ...own };
@@ -209,7 +209,7 @@ export interface ConnectionFacts {
 /** A business's connections as the cap and the fill read them. A file that does not read is left out, as the
  *  sandbox readers leave one out: check-connections.ts is where a broken connection is reported, and a cap that
  *  names one still fails closed, because a connection the business has no readable record for is reported. */
-export const readConnections = Effect.fnUntraced(function* (dir: string | null | undefined): Effect.fn.Return<ConnectionFacts[], IoError, "naive/VentureFs"> {
+export const readConnections = Effect.fnUntraced(function* (dir: string | null | undefined): Effect.fn.Return<ConnectionFacts[], IoError, "kernel/Files"> {
   if (!dir) return [];
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, "it/connections");

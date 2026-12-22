@@ -17,7 +17,7 @@ import { checkAssets } from "../engine/assets.ts";
 import { isVentureDirEffect } from "../core/venture-paths-effect.ts";
 
 /** Every venture at or under d, the nearest one in each branch, skipping dot folders and node_modules. */
-const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (yield* isVentureDirEffect(d)) return [d];
   const out: string[] = [];
@@ -29,7 +29,7 @@ const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<
 });
 
 /** The assets register of every venture under dir: one line per finding, and how many ventures fail. */
-export const checkAssetsUnder = Effect.fn("checkAssetsUnder")(function* (dir: string): Effect.fn.Return<{ lines: string[], failed: number }, never, "naive/VentureFs"> {
+export const checkAssetsUnder = Effect.fn("checkAssetsUnder")(function* (dir: string): Effect.fn.Return<{ lines: string[], failed: number }, never, "kernel/Files"> {
   const lines: string[] = [];
   let failed = 0;
   for (const v of yield* venturesUnder(dir)) {

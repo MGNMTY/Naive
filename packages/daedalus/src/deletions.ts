@@ -12,7 +12,7 @@
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs, writeJson } from "../../kernel/src/ports/fs.ts";
+import { Files, writeJson } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
@@ -78,7 +78,7 @@ export function lowerList(undone: readonly Undone[], list: Pending): Pending {
 }
 
 /** The check at `root`: every undone delete line of an entry a build cites, and the errors against the list. */
-export const checkDeletions = Effect.fn("daedalus.checkDeletions")(function* (root: string): Effect.fn.Return<{ readonly undone: readonly Undone[]; readonly list: Pending; readonly errors: readonly string[] }, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
+export const checkDeletions = Effect.fn("daedalus.checkDeletions")(function* (root: string): Effect.fn.Return<{ readonly undone: readonly Undone[]; readonly list: Pending; readonly errors: readonly string[] }, CannotRun, "kernel/Files" | "kernel/Process"> {
   const git = yield* runProcess({ feature: "daedalus deletions", command: "git", args: ["ls-files", "--cached", "--others", "--exclude-standard"], cwd: root }).pipe(Effect.mapError(cannot("git ls-files")));
   if (git.status !== 0) return yield* new CannotRun({ message: `git ls-files at ${root}: ${git.stderr.trim()}` });
   const files = git.stdout.split("\n").filter(Boolean);
@@ -95,14 +95,14 @@ export const checkDeletions = Effect.fn("daedalus.checkDeletions")(function* (ro
 });
 
 const jsonIn = Effect.fnUntraced(function* (root: string, dir: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   return (yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot(dir)))).filter((e) => !e.isDirectory && e.name.endsWith(".json")).map((e) => e.name).sort();
 });
 
 const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
 
 const readAs = Effect.fnUntraced(function* <A>(schema: Schema.Codec<A, unknown>, path: string, what: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(what)));
   return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(schema))(text).pipe(Effect.mapError((e) => new CannotRun({ message: `${what}: ${e.message}`, cause: e })));
 });

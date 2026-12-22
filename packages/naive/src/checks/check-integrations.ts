@@ -21,7 +21,7 @@ const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..",
 export const MIN_REACH = 3;
 
 /** Every layer's integrations, with what is wrong across the entries one schema cannot see. */
-export const checkIntegrations = Effect.fn("checkIntegrations")(function* (dir: string): Effect.fn.Return<{ errors: string[], count: number }, IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const checkIntegrations = Effect.fn("checkIntegrations")(function* (dir: string): Effect.fn.Return<{ errors: string[], count: number }, IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const errors: string[] = [];
   let count = 0;

@@ -6,7 +6,7 @@
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { edgesOf, readFaces, type Edge } from "../checks/check-view-interfaces.ts";
 import { RULES } from "../rules/registry.ts";
@@ -48,9 +48,9 @@ const cannot = (what: string) => (e: Parameters<typeof describe>[0]) =>
 function readOptionalJson<A>(
   path: string,
   schema: Schema.Decoder<A, never>,
-): Effect.Effect<A | null, CannotRun, "naive/VentureFs"> {
+): Effect.Effect<A | null, CannotRun, "kernel/Files"> {
   return Effect.gen(function* () {
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     if (!(yield* fs.exists(path))) return null;
     const raw = yield* readJson(path).pipe(Effect.mapError(cannot(path)));
     return yield* Schema.decodeUnknownEffect(schema)(raw).pipe(
@@ -61,9 +61,9 @@ function readOptionalJson<A>(
 
 function readRealUseRecords(
   rootDir: string,
-): Effect.Effect<readonly RealUse[], CannotRun, "naive/VentureFs"> {
+): Effect.Effect<readonly RealUse[], CannotRun, "kernel/Files"> {
   return Effect.gen(function* () {
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     const dir = join(rootDir, "docs/master/daedalus/consumer-readiness/uses");
     if (!(yield* fs.exists(dir))) return [];
     const entries = yield* fs.listEntries(dir).pipe(Effect.mapError(cannot(dir)));
@@ -83,9 +83,9 @@ function readRealUseRecords(
 
 function readCapabilityUses(
   rootDir: string,
-): Effect.Effect<readonly Edge[], CannotRun, "naive/VentureFs"> {
+): Effect.Effect<readonly Edge[], CannotRun, "kernel/Files"> {
   return Effect.gen(function* () {
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     const edges: Edge[] = [];
     // Include view-interface uses edges when running against the repository root.
     if (rootDir === process.cwd()) {
@@ -123,7 +123,7 @@ export const checkConsumerReadiness = Effect.fn("daedalus.checkConsumerReadiness
 ): Effect.fn.Return<
   { readonly report: ConsumerReadinessReport; readonly listed: ListedUnused },
   CannotRun,
-  "naive/VentureFs"
+  "kernel/Files"
 > {
   const maxN = options.maxReleasesWithoutConsumer ?? DEFAULT_MAX_RELEASES;
   const listAbs = join(options.root, LIST);
