@@ -11,6 +11,7 @@
   "builds": [
     "daedalus-preflight-merge-group-hardening",
     "open-designs-gate",
-    "no-new-notes"
+    "no-new-notes",
+    "proved-answers"
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "id": "proved-answers",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/effect-core/src/process.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-513",
+        "case": "a row that numbers a question of its own, answered or not applicable, fails",
+        "test": "packages/daedalus/src/checks/proved-answers-test.ts"
+      },
+      {
+        "source": "EE-513",
+        "case": "an answer that links only a section, or code with no test, fails",
+        "test": "packages/daedalus/src/checks/proved-answers-test.ts"
+      },
+      {
+        "source": "EE-513",
+        "case": "a test that test.ts does not run, and a file that does not exist, are not proof",
+        "test": "packages/daedalus/src/checks/proved-answers-test.ts"
+      },
+      {
+        "source": "EE-513",
+        "case": "an answer the base holds word for word is not judged again, and a reworded one is",
+        "test": "packages/daedalus/src/checks/proved-answers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/proved-answers-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/checks/proved-answers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"
+  }
+}
