@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-22-roadmap-tested-gate",
+  "date": "2026-12-22",
+  "about": "Five-step pass for the tested-build gate (roadmap item roadmap-state, the Roadmap state view's gate 7). Question: the roadmap read built for items whose only builds were design-only plans, because gate 7 asked only that every listed build had merged; 126 of 257 build records list no acceptance test. Delete: nothing is stored; the gate reads the build records on the ref. Simplify: one more node on the existing requires edge (tested/<item>) and one optional field on the build record (plan: true), checked by the preflight's existing spec gate, rather than a new kind or edge.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/kinds/roadmap-item*.ts",
+      "verdict": "keep",
+      "why": "The building gate also reads tested/<item>, open until a listed build with an acceptance test is merged."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "roadmap-state.ts reads which merged builds list no acceptance test and adds tested/<item>; preflight.ts gains the plan field and fails a non-plan build with no acceptance test and a plan with one; their tests and the model's corpus case follow."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/*.json",
+      "verdict": "add",
+      "why": "The build record of roadmap-tested-gate."
+    }
+  ]
+}
