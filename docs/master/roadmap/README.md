@@ -131,7 +131,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `maintenance`: Maintenance: bug fixes, and builds other items drop (standing, never ends)
 - `repo-transfer`: The repository moves to the MGNMTY organization, keeping the name naive (done)
-- `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `repo-intake`: Bringing a repository in: a Daedalus program with its own node kind (waiting, until every item it comes after is done)
 - `five-step-nts`: A five-step pass over NTS: what moves into its package and what is deleted (waiting, until every item it comes after is done)
 - `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (waiting, until every item it comes after is done)
