@@ -32,6 +32,7 @@ import type { EdgeKind, Effective, NodeId } from "../../../packages/naive/src/pl
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 
 /** Where five-step entries live on main. */
@@ -126,9 +127,12 @@ export function kindOf(files: readonly string[]): Kind {
   return "build";
 }
 
-/** The view folder for an id: `D11` is `D11-...`, `C2.1` is `C2-1-...`. */
-export const viewFolder = (folders: readonly string[], id: string): string | undefined =>
-  folders.find((f) => f.startsWith(`${id.replaceAll(".", "-")}-`));
+/** The view folder for an id: `D11` is `D11-...`, `C2.1` is `C2-1-...`, and a partition's view is its own folder, `kernel/timeline`. */
+export const viewFolder = (folders: readonly string[], id: string): string | undefined => {
+  const partition = PARTITIONS.find((p) => id.startsWith(`${p}/`));
+  if (partition !== undefined) return folders.includes(partition) ? id : undefined;
+  return folders.find((f) => f.startsWith(`${id.replaceAll(".", "-")}-`));
+};
 
 /** True when a view's README header says a person verified it. */
 export const verified = (readme: string): boolean =>

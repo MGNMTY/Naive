@@ -634,7 +634,7 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
     if (!folder) continue;
     const readme = yield* git(root, ["show", `${ref}:docs/master/${folder}/README.md`]).pipe(Effect.option);
     if (readme._tag === "None") continue;
-    const open = ledger.filter((f) => f.includes(`--docs__master__${folder}__`)).length;
+    const open = ledger.filter((f) => f.includes(`--docs__master__${folder.replaceAll("/", "__")}__`)).length;
     views.set(v, factsOf(v, readme.value, missing, open));
   }
   const decisions = new Map<string, string>();

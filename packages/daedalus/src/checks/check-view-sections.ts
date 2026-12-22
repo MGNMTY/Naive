@@ -35,10 +35,8 @@ import { CannotRun } from "../../../effect-core/src/errors.ts";
 import { VentureFs } from "../../../effect-core/src/fs.ts";
 import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
+import { NOT_VIEWS, PARTITIONS, type Partition } from "../manifest.ts";
 import { headerOf } from "./check-view-header.ts";
-
-/** Folders of docs/master/daedalus/ that hold records or models, not a view. */
-const NOT_VIEWS = new Set(["builds", "models", "whole-system-verification"]);
 
 /** The 13 sections, in order (EE-406). `heading` is the text a view's heading starts with; null is the header table. */
 export const SECTIONS = [
@@ -224,11 +222,6 @@ export function bindingRefs(text: string): Array<{ ref: string; kind: "link" | "
   }
   return out;
 }
-
-/** The partitions of docs/master/ that hold views of their own beside the A to D views: Daedalus's (EE-392) and the
- *  shared kernel's (EE-497). */
-export const PARTITIONS = ["daedalus", "kernel"] as const;
-export type Partition = typeof PARTITIONS[number];
 
 /** One partition's views: every folder of docs/master/<partition>/ with a README.md, but builds and models. Each id is
  *  `<partition>/<folder>`, so it never collides with a Naive view's id. */

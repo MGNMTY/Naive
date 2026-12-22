@@ -15,6 +15,7 @@
     "verifier-notes",
     "verifier-pass-or-fail",
     "verifier-evidence",
+    "verifier-settled-by",
     "verifier-bots"
   ],
   "scope": "Everything an outside builder (Hermes, Cursor, a local model) needs to take checkable work without a person: the queue ranked by uses-edge dependents, claims with their CI and expiry, the gates that refuse incomplete specs and keep builders from designing, the judgment-or-checkable work list, the builder inbox (issue 853), a verifier that passes or fails with no notes (EE-507), and the verifier for outside bots. New builder tooling joins this item.",
