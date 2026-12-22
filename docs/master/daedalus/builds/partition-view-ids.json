@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/daedalus/scripts/partition-view-ids-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b3db3798207e1e9d43ed247696991859c167d038",
     "frozen": [
       "packages/daedalus/scripts/partition-view-ids-test.ts"
     ],

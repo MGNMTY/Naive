@@ -26,7 +26,7 @@ import { CannotRun, Refused } from "../../../effect-core/src/errors.ts";
 import { VentureFs } from "../../../effect-core/src/fs.ts";
 import { runProcess } from "../../../effect-core/src/process.ts";
 import { runMain } from "../../../effect-core/src/run.ts";
-import { NOT_VIEWS } from "./check-view-interfaces.ts";
+import { NOT_VIEWS } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 
 /** The reasons a line gives for a lost sentence. */
