@@ -117,6 +117,9 @@ export type WaitAnswer =
 
 const Facts$ = Schema.Unknown;
 
+/** A record's id, as its file is named. */
+const idOfFile = (path: string): string => path.replace(/^.*\//, "").replace(/\.json$/, "");
+
 /** The records of one type, read from the files its route names. */
 const readType = Effect.fnUntraced(function* (dir: string, type: string) {
   const fs = yield* VentureFs;
@@ -128,7 +131,7 @@ const readType = Effect.fnUntraced(function* (dir: string, type: string) {
       const at = `${dir}/${pattern}`;
       if (!(yield* fs.exists(at))) continue;
       const v = yield* readJson(at).pipe(Effect.orElseSucceed((): unknown => null));
-      if (v !== null && typeof v === "object") out.push({ id: pattern.replace(/^.*\//, "").replace(/\.json$/, ""), value: v as Record<string, unknown> });
+      if (v !== null && typeof v === "object") out.push({ id: idOfFile(pattern), value: v as Record<string, unknown> });
       break;
     }
     const folder = `${dir}/${pattern.slice(0, star)}`;
@@ -141,6 +144,15 @@ const readType = Effect.fnUntraced(function* (dir: string, type: string) {
   }
   return out;
 });
+
+/**
+ * The id of the one record a type keeps in a single file (strategy/swot, its file's name), or null for a type kept one
+ * file per record. The door writes the first at the place itself and the second at the place and the id (`patternOf`).
+ */
+const onlyIdOf = (type: string): string | null => {
+  const files = (() => { try { return resolveRoute(type).r?.files ?? []; } catch { return []; } })();
+  return files.length > 0 && files.every((f) => !f.includes("/*")) ? idOfFile(files[0]!) : null;
+};
 
 /** The run's state the loop carries: activities met, tries, the last failure, judge verdicts and the trace. */
 type Carried = {
@@ -267,7 +279,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const call = theRouter();
         if (!call) return { ok: false, error: NO_ROUTER };
         const a = yield* call({
-          venture: `./${basename(dir)}`, workspace: dirname(dir), route: `${type}/${rec.id}`, action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
+          venture: `./${basename(dir)}`, workspace: dirname(dir), route: onlyIdOf(type) === null ? `${type}/${rec.id}` : type, action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
           provenance: { agent: { id: person ?? actor, session: `run:${run}/${task}` }, derived_from: [...basedOn] },
         }).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
         return a.ok ? { ok: true } : { ok: false, error: a.error ?? "the door refused the write" };
@@ -296,15 +308,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.lines.push(lineOf(aid, tid, stepAt(t, "generate"), `asked the model with ${t.prompt.id}${i > 1 ? ` (draft ${i})` : ""}`));
       const parsed = parseReply(text);
       const given = parsed.ok ? (Array.isArray(parsed.value) ? parsed.value : [parsed.value]) : [];
-      const current = records.get(t.writes) ?? [];
+      const current = records.get(t.writes) ?? [], only = onlyIdOf(t.writes);
       // Code takes from each draft only the fields the task owns, into the record as it stands.
       const drafts = given.map((d): Rec => {
         const v = (d !== null && typeof d === "object" ? d : {}) as Record<string, unknown>;
-        const id = typeof v.id === "string" ? v.id : "";
+        const id = only ?? (typeof v.id === "string" ? v.id : "");
         const was = current.find((r) => r.id === id);
         return { id, value: t.owns && was ? mergeOwned(was.value, v, t.owns) : v };
       });
-      const bad = "why" in parsed ? parsed.why : drafts.flatMap((d, n) => {
+      const bad = "why" in parsed ? parsed.why : only !== null && drafts.length > 1 ? `${drafts.length} drafts of ${t.writes}, which holds one record` : drafts.flatMap((d, n) => {
         if (!d.id) return [`draft ${n + 1}: no id`];
         const r = validateValue(t.schema, d.value);
         return r.status === 0 ? [] : [`draft ${n + 1}: ${(r.stdout || r.stderr).trim().split("\n")[0]}`];
