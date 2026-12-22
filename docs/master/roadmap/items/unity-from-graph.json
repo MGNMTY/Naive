@@ -1,0 +1,21 @@
+{
+  "id": "unity-from-graph",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "Unity and emergence read off the architecture graph",
+  "after": [
+    "root-readme-generated"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the classifier's rules, its model and the generated description of Daedalus, read before the build"
+  },
+  "decisions": [
+    "EE-493"
+  ],
+  "builds": [
+    "unity-plan"
+  ],
+  "scope": "Build the unity classifier on the architecture graph (fragments, aggregate, integral whole, system of systems and its four types, holon, enabling system), the generated system description, and the gap between a signed goal and the derived class. It extends the subsystem detection candidate check (EE-493).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JTH5WNQCPjrkJzQRagS2aW"
+}

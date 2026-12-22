@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/README.md",
+  "anchor": "58a6acc85d0f8456",
+  "owner": "F-master",
+  "text": "The description is generated in that order: the class, the emergent node if there is one, then the parts and what each realizes. The one thing a person may declare is a goal, a signed record under the Purpose aspect saying what the system should become. A goal never feeds the description. When the class differs from the goal, the difference is a gap on the roadmap, so a system that is still fragments is shown as fragments with a goal, and never as a whole it is not yet. The classifier and the generated description are not built; they extend the subsystem detection candidate check (above). [The unity model](models/unity/README.md) holds on every combination of the facts and breaks when a person writes the class or a goal writes the description."
+}
