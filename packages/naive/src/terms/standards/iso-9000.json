@@ -1,0 +1,27 @@
+{
+  "id": "iso-9000",
+  "name": "Quality management: Fundamentals and vocabulary",
+  "issuer": "ISO/TC 176/SC 1",
+  "identifier": "ISO 9000:2026",
+  "version": "2026",
+  "url": "https://www.iso.org/standard/88465.html",
+  "status": "mapped",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The established meaning of four words: the context of an organization, which we call the business environment; vision; competence; and interested party or stakeholder. Our nouns map onto them in our own words.",
+  "used_by": {
+    "nouns": [
+      "business environment",
+      "vision",
+      "competence",
+      "stakeholder"
+    ],
+    "record_types": []
+  },
+  "gaps": [
+    "Our business environment is the description a business keeps of its conditions, each with a direction, an effect and evidence; the standard's term names the conditions themselves.",
+    "The standard's competence is a person's or an organization's ability; it has no word for a core competence, which follows Prahalad and Hamel.",
+    "Our vision states the date it is meant for; the free sources do not say that the standard asks for one."
+  ],
+  "note": "Added 2026-12-22 (EE-495). Coverage unproven: source text not held. Torian decided on 2026-12-17 not to buy standards' text until the company has capital, so this record rests on free sources only. Read on 2026-12-22: ISO's committee page for the current edition (https://committee.iso.org/standard/88465.html: edition 5, published 2026-05) and for the withdrawn one (https://committee.iso.org/standard/45481.html: ISO 9000:2015, edition 4), and the free sample of the marked-up text of both editions (https://cdn.standards.iteh.ai/samples/iso/iso-9000-2026/7ffe413a8c9d49c39fd71c7e23df02d2/redline-iso-9000-2026.pdf). The sample holds the 2026 contents, which keep terms in clause 3 and move the fundamental concepts to clause 4 (4.4.1 context of an organization, 4.4.2 interested parties), and part of the 2015 clause 2, where the context is internal and external factors and a vision is one way to express an organization's purpose. It stops before the terms and definitions, and says that some definitions changed in 2026. The meanings of the four terms, and the 2015 numbers our nouns cite (3.2.2, 3.2.3, 3.5.10, 3.10.4), are from memory; nobody has confirmed them, or their numbers in the 2026 edition. The url above refused an automated check on 2026-12-22 (HTTP 403). ISO text is restricted: cite clause numbers and paraphrase."
+}

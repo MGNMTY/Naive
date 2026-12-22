@@ -65,7 +65,7 @@ Requests raised by section 6b and still open:
 
 ### 2. The noun catalog
 
-The ontology (`packages/naive/src/terms/ontology.json`, canonical for nouns) grows into the noun catalog. A frame ([B16 section 4.2](../B16-plans-verbs-and-requirements/README.md#42-frames-a-verb-is-classified-with-its-object)) joins one verb class to one noun class. Today the ontology holds 159 nouns and covers 44 of APQC's 548 head nouns.
+The ontology (`packages/naive/src/terms/ontology.json`, canonical for nouns) grows into the noun catalog. A frame ([B16 section 4.2](../B16-plans-verbs-and-requirements/README.md#42-frames-a-verb-is-classified-with-its-object)) joins one verb class to one noun class. On 2026-12-16 the ontology held 159 nouns and covered 44 of APQC's 548 head nouns. The nouns a person has admitted are listed in [noun-kind.md](noun-kind.md#nouns-admitted-so-far).
 
 Every noun declares:
 
@@ -195,7 +195,7 @@ The white-box view: how each face above is met, taken from the same kind contrac
 
 Noun admission is the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json), and build `noun-kind` built its statechart, guards and catalog rules. Noun files, the catalog check that reads them and the door sending the kind's events are not built.
 
-**What it replaces.** `ontology.json` stores a `status` on each of its 160 nouns: new 69, proposed 54, kept 23, retired 14. Only retired changes what code does ([models/noun](models/noun/README.md)). New and kept say where a word came from, and proposed and retired say where it is in its life, so one field answers two questions. Proposed means nothing today: the four function nouns the gate types handoffs with and all 13 nouns that name a term are proposed. Six of 11 `replaced_by` values name no noun.
+**What it replaces.** `ontology.json` stores a `status` on each of its nouns, 160 on 2026-12-17: new 69, proposed 54, kept 23, retired 14. Only retired changes what code does ([models/noun](models/noun/README.md)). New and kept say where a word came from, and proposed and retired say where it is in its life, so one field answers two questions. Proposed means nothing today: the four function nouns the gate types handoffs with and all 13 nouns that name a term are proposed. Six of 11 `replaced_by` values name no noun.
 
 **States.** Each state has one meaning. No state is stored.
 
@@ -310,6 +310,7 @@ Each condition this view states, with its test ([the conditions rule](../daedalu
 | 2026-12-16 03:10Z | Top down declaration by level, and the 6.0 worked example. | Torian (cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ) |
 | EE-346 | Rigidity, the false-friends list and the three template metrics. | in force |
 | EE-382, EE-404 | The noun kind: admission on the graph, state derived from decision ids. | in force; taken on Torian's delegation of 2026-12-17 10:26Z |
+| EE-488, EE-495 | Thirteen nouns admitted. | in force; Torian's answers |
 
 ## 9. Gap table
 
