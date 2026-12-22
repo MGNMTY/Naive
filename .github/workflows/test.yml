@@ -197,10 +197,48 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/kit" "$tag"
           (cd "$RUNNER_TEMP/kit" && npm ci --ignore-scripts)
           echo "dir=$RUNNER_TEMP/kit" >> "$GITHUB_OUTPUT"
-      - run: node test.ts --shard ${{ matrix.shard }}/8
+      # On main the suite runs with the read trace, so the step-reads job below can publish what each step reads for
+      # the quick check (EE-504, packages/daedalus/src/testing/step-reads.ts). A pull request runs it untraced.
+      - run: node test.ts --shard ${{ matrix.shard }}/8 ${{ github.event_name == 'push' && format('--trace-reads {0}/step-reads.jsonl', runner.temp) || '' }}
         env:
           DAEDALUS_KIT: ${{ steps.kit.outputs.dir }}
           DAEDALUS_BRANCH_CANARY: ${{ needs.classify.outputs.daedalus }}
+      - if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-reads-${{ matrix.shard }}
+          path: ${{ runner.temp }}/step-reads.jsonl
+          retention-days: 2
+          if-no-files-found: ignore
+
+  # What each step of main's suite read, folded from the eight shards' traces and published as refs/daedalus/step-reads,
+  # a commit with no parent, which the quick check fetches (EE-504). A red shard still traced the steps it ran.
+  step-reads:
+    needs: shard
+    if: always() && github.event_name == 'push' && needs.shard.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: step-reads-*
+          path: ${{ runner.temp }}/traces
+      - env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          node packages/daedalus/src/testing/step-reads.ts --fold $(find "$RUNNER_TEMP/traces" -name '*.jsonl') --out "$RUNNER_TEMP/step-reads.json"
+          node packages/daedalus/src/testing/step-reads.ts --publish "$RUNNER_TEMP/step-reads.json"
 
   # One check named test, whatever the number of shards, so a rule that requires `test` keeps working.
   # On a docs-only pull request the shards are skipped and this check passes from the docs job.
