@@ -136,6 +136,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-nts`: A five-step pass over NTS: what moves into its package and what is deleted (waiting, until every item it comes after is done)
 - `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (waiting, until every item it comes after is done)
 - `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (waiting, until every item it comes after is done)
+- `unity-from-graph`: Unity and emergence read off the architecture graph (waiting, until every item it comes after is done)
 
 ## Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)
 
@@ -163,3 +164,4 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `root-readme-generated` waits on Torian to accept the generated root README, read in the thread before it merges
 - `shared-kernel` waits on Torian to accept the kernel package's boundary, read before the move
 - `standard-texts` waits on Torian for capital to buy `ISO/IEC/IEEE 15288`, 42010, 15289, 12207, 29148 and 42020
+- `unity-from-graph` waits on Torian to accept the classifier's rules, its model and the generated description of Daedalus, read before the build
