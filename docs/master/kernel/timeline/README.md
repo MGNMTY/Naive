@@ -49,7 +49,7 @@ Provided, the port:
 
 | Operation | Does |
 |---|---|
-| `append(line, expected)` | Compare and append: refused with `HeadMoved` when the node's last sequence is not `expected`; else takes the next box sequence, chains the line and returns its receipt |
+| `append(line, expected)` | Compare and append: `expected` maps every node the judgment read and every node the line writes to the sequence the writer saw; refused with `HeadMoved`, naming each node whose last sequence differs ([compare-append.ts](../../../../packages/naive/src/platform/graph/compare-append.ts)); else takes the next box sequence, chains the line and returns its receipt |
 | `read(from)` | The lines from a sequence, in order, upcast on read |
 | `head()` | The box's sequence and Merkle root |
 | `checkpoint()` | A signed tree head, handed outside the box |
@@ -67,7 +67,7 @@ Provided: the log only grows. A crash between line and counter is repaired on th
 
 ### Structure
 
-Provided: one line = one envelope ([door view](../door-and-entry-classes/README.md#structure)) + box sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (encrypted under the subject person's key when it carries their data) + chain position. Required: none.
+Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, ([door view](../door-and-entry-classes/README.md#structure)) + box sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (encrypted under the subject person's key when it carries their data) + chain position. Required: none.
 
 ### Derivation
 

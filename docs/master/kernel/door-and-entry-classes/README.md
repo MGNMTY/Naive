@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-Every event enters a box through one door. The door authenticates the event, sorts it into its entry class, finds its kind in the box's registry, judges it against the node's configuration at the head the writer read, and appends it with compare and append. It answers with one of three outcomes (moved, held, refused with a named rule) and a signed receipt. The door takes events, never record diffs: turning a record write into events is the product's adapter, outside the kernel. This view refines the Authority and Function faces of [Purpose and context](../purpose-and-context/README.md) and builds on [EE-300](../../../decisions/EE-300.json) and [EE-387](../../../decisions/EE-387.json).
+Every event enters a box through one door. The door authenticates the event, sorts it into its entry class, finds its kind in the box's registry, judges it against the configuration of every node it reads at the sequences the writer read, and appends it with compare and append. It answers with one of three outcomes (moved, held, refused with a named rule) and a signed receipt. The door takes events, never record diffs: turning a record write into events is the product's adapter, outside the kernel. This view refines the Authority and Function faces of [Purpose and context](../purpose-and-context/README.md) and builds on [EE-300](../../../decisions/EE-300.json) and [EE-387](../../../decisions/EE-387.json).
 
 | Field | Value |
 |---|---|
@@ -48,7 +48,7 @@ Provided: one place where every write is judged, so no product, route or script 
 
 ### Function
 
-Provided: `admit(envelope, expected head) -> Receipt`. Inputs: an envelope (event, target node, entry class, signature) and the head the writer read. Controls: the box's vocabulary and registry, the authority port, the table version. Outputs: a receipt (moved at sequence n with head h', or held with a draft id, or refused with a rule), one timeline line when moved or held. Mechanism: Effect.
+Provided: `admit(envelope, expected) -> Receipt`. Inputs: an envelope (events, target nodes, entry class, signature) and `expected`, the last sequence the writer read of every node the judgment reads or the line writes. Controls: the box's vocabulary and registry, the authority port, the table version. Outputs: a receipt (moved at sequence n with chain head h', or held with a draft id, or refused with a rule), one timeline line when moved or held: a held line moves no state and records the draft. Mechanism: Effect.
 
 ### Authority
 
@@ -72,7 +72,7 @@ Provided: the judgment order: authenticate, class, kind known and enabled, trans
 
 ### Structure
 
-Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (box), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `entryclass`, `expectedhead`, `tableversion`, `vocabulary`, `actor`, `signature`, `traceparent`. Required: none.
+Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (box), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `entryclass`, `expected`, `tableversion`, `vocabulary`, `actor`, `signature`, `traceparent`. The signature covers every field but `expected` (`signedFields` in `packages/naive/src/platform/graph/compare-append.ts`), so an act refused with `HeadMoved` is judged again at the new sequences without the person signing again. Required: none.
 
 ### Derivation
 
@@ -104,9 +104,13 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (`authorityTable`, the fou
 
 A connector key is a node with a statechart: `issued -> active -> retired | revoked`. Rotation overlaps: the successor is active before the old key retires, so the connector is never without a key. Revoking names `compromised_from`, which may be earlier than the revocation. No line is deleted: every line the key signed at or after that time gets a `suspect` cause, and the connector's reconcile program reads the originals again. With no live key the connector is stopped: its observations are refused and its node carries a cause until a person issues a new key. Model: [models/connector-key](../models/connector-key/ConnectorKey.tla).
 
+#### Compare and append names what was read
+
+A guard can read other nodes (`ctx.depends`), so a judgment is only good while every node it read stays where it was. `expected` maps each node the judgment read, and each node the line writes, to the last sequence the writer saw; the timeline refuses the append with `HeadMoved` naming every node that moved (`packages/naive/src/platform/graph/compare-append.ts`, `expectedFor` and `moved`, four cases in `compare-append-test.ts`). One line can write several nodes, and one map covers them. "Head" names only the chain head a receipt returns. Model: [models/guard-read](../models/guard-read/GuardRead.tla).
+
 #### Rate and size limits
 
-The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`packages/naive/src/platform/graph/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it.
+The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`packages/naive/src/platform/graph/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it. Because a refusal is never a line, a sender whose envelopes are all refused never fills the window; the host therefore also limits attempts before the door, per signer and per connection, counting in its own memory and never on the timeline.
 
 ### Behavior
 
@@ -155,16 +159,20 @@ sequenceDiagram
   Auth-->>Door: yes
   Door->>M: step(cfg {required, passing}, observed-failure)
   M-->>Door: moved to {required, failing}; raises cause daedalus:check-failing
-  Door->>TL: compare and append at head h
+  Door->>TL: compare and append, expected {check/docs-required: 7}
   TL-->>Door: seq n, head h'
   Door-->>Host: receipt
 ```
 
 The node is `daedalus:check/docs-required`; its configuration moves from `{required, passing}` to `{required, failing}`. No person decides here; the healer's draft that follows is held for one.
 
-### Failure scenario: the head moved (TLC bug path of models/admit)
+### Failure scenario: the node moved (TLC bug path of models/admit)
 
-Two writers read the node at head `h` and are both judged against `open`. The first appends; the head moves to `h'`. The second append names `h`, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered.
+Two writers read the node at sequence 7 and are both judged against `open`. The first appends; the node moves to 8. The second append expects 7, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered.
+
+### Failure scenario: a dependency moved (TLC bug path of models/guard-read)
+
+Writer A's guard reads node b, which is open, and A is judged legal. Writer B then closes b. A's append names only its own node (`ownnode.cfg`, 5 states), so it lands, and replay meets a move whose guard was false where it landed. With `expected` covering b, the append is refused with `HeadMoved` naming b, and the door judges A again and refuses it with the guard's rule. End state: b closed, A answered.
 
 ### Failure scenarios (TLC bug paths of models/connector-key)
 
@@ -176,6 +184,7 @@ Two writers read the node at head `h` and are both judged against `open`. The fi
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
 | [models/admit](../models/admit/Admit.tla) | every line is a move the node could make where replay meets it | `design.cfg` | `nocas.cfg`, 4 steps |
+| [models/guard-read](../models/guard-read/GuardRead.tla) | every line is legal where it lands, though its guard read another node | `design.cfg` | `ownnode.cfg`, 5 states |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
 
 ## Quality

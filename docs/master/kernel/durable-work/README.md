@@ -53,7 +53,7 @@ Provided: a program acts through the door like any actor: as a system actor for 
 
 ### Behavior
 
-Provided: a timer stays a virtual event of replay and is never logged, as today; what it starts is a program keyed by `(node, timer, sequence of the state's entry)`. A reaction is raised in replay and starts a program keyed the same way. Required: none.
+Provided: a timer stays a virtual event of replay and is never logged, as today; what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. Required: none.
 
 ### Structure
 
@@ -91,10 +91,11 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`Replayed.owed`, reacti
 
 ### Structure
 
-A program run is keyed by the line that started it, so a crash and a replay find the same run:
+A program run is keyed by what started it, a line or a timer owed since a state's entry, so a crash and a replay find the same run:
 
 ```ts
-interface RunKey { readonly box: BoxId; readonly node: NodeId; readonly envelope: EnvelopeId; readonly table: TableVersion }
+type Cause = { readonly _tag: "Line"; readonly envelope: EnvelopeId } | { readonly _tag: "Timer"; readonly timer: TimerId; readonly entry: Sequence }
+interface RunKey { readonly box: BoxId; readonly node: NodeId; readonly cause: Cause; readonly table: TableVersion }
 ```
 
 `table` is the kind's table version when the run started; the run keeps it to the end ([models/kind](../models/kind/KindVersion.tla)).
@@ -113,11 +114,11 @@ A kind declares its side effects in its contract (`packages/naive/src/platform/g
 
 #### Held drafts
 
-An agent's act that only a person may make is held: the door writes no line and the host opens a `DurableDeferred` named by the draft's `RunKey`. Only a person's signed accept or reject through the door completes it, and an accept is judged again against the node as it then is.
+An agent's act that only a person may make is held: the door writes one held line, which moves no state and records the draft, and the host opens a `DurableDeferred` named by that line's `RunKey`. Only a person's signed accept or reject through the door completes it, and an accept is judged again against the node as it then is.
 
 #### Timer wake-ups
 
-Replay gives each node's earliest owed timer (`Replayed.owed`). The host keeps one alarm per box at the earliest of them; when it fires, the host sends the timer event to the door keyed by node, timer and the sequence of the state's entry, so a second firing is the same line ([models/timer](../models/timer/Timer.tla)).
+Replay gives each node's earliest owed timer (`Replayed.owed`). The host keeps one alarm per box at the earliest of them; when it fires, the host replays the node, which raises the timer as a virtual event (never a line), and starts the program the timer starts under the `RunKey` with cause `Timer`, so a second firing finds the first run ([models/timer](../models/timer/Timer.tla)).
 
 #### Cancelling
 
@@ -158,7 +159,7 @@ sequenceDiagram
 
 ### Failure scenario: the host crashes after the work starts (TLC bug path of models/timer)
 
-The alarm fires and the work starts; the host crashes before clearing the alarm, and the alarm fires again. Without a key the work starts twice (`unkeyed.cfg`, 4 steps). With the key `(node, timer, entry sequence)` the second start finds the first and does nothing (`design.cfg`).
+The alarm fires and the work starts; the host crashes before clearing the alarm, and the alarm fires again. Without a key the work starts twice (`unkeyed.cfg`, 4 steps). With the `RunKey` whose cause is the timer and its entry sequence the second start finds the first and does nothing (`design.cfg`).
 
 ### Failure scenarios (TLC bug paths of models/side-effect and models/cancel)
 

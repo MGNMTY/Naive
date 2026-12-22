@@ -162,8 +162,8 @@ sequenceDiagram
   Clerk->>DP: act: polity:ruling/77 issued, message to box A
   DP->>TP: append at seq 310
   Rel->>TP: read lines after the last acknowledged
-  Rel->>DA: observation (box P, seq 310, receipt)
-  DA->>DA: seen (P, 310)? no
+  Rel->>DA: observation (box P, seq 310, prev none, receipt)
+  DA->>DA: seen (P, 310)? no. prev on A's timeline? none: P's first message to A
   DA->>TA: append observation citing P::polity:ruling/77
   DA-->>Rel: acknowledged
   Owner->>DA: act in box A in response (the ruling decided nothing in A by itself)

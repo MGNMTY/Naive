@@ -160,7 +160,7 @@ Bound to `packages/effect-core/src/errors.ts`: an illegal tree is a tagged `Kind
 - **refines:** the Behavior face of [Purpose and context](../purpose-and-context/README.md).
 - **realizes:** [EE-300](../../../decisions/EE-300.json)'s "one total step interprets every kind", now over statecharts.
 - **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (not built); the conformance kind's generated cases (not built).
-- **derive:** every product's kinds; the 112 registered kinds today are flat statecharts and need no change.
+- **derive:** every product's kinds; the 112 registered kinds today are flat kinds, the atomic case, which `fromFlat` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
 
 ## Runtime view
 

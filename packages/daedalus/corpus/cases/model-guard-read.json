@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-guard-read-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "guard-read",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/guard-read",
+      "design.cfg"
+    ],
+    "about": "guard-read/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-guard-read-ownnode",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "guard-read",
+      "cfg": "ownnode.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/guard-read",
+      "ownnode.cfg"
+    ],
+    "about": "guard-read/ownnode.cfg is a bug config: TLC must find LegalWhereItLands broken.",
+    "expect": "fail",
+    "says": "breaks LegalWhereItLands"
+  }
+]

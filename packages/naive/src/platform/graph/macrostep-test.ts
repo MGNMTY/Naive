@@ -52,3 +52,15 @@ let f = initialConfig(fc);
 for (const ev of ["hold", "hold", "close"] as const) { const m = macrostep(fc, f, ev); assert.equal(m._tag, "Moved"); if (m._tag === "Moved") f = m.cfg; }
 assert.deepEqual([...f.active].sort(), ["closed", "kind"]);
 console.log("fromFlat: replay matches the flat table");
+// Deep history remembers a leaf below a child compound: work > review > r2, pause, resume brings back r2 with review.
+type D = "root" | "work" | "drafting" | "review" | "r1" | "r2" | "paused";
+const deep: Chart<D, "go" | "next" | "pause" | "resume"> = { root: "root", states: {
+  root: { type: "compound", parent: null, initial: "work" }, work: { type: "compound", parent: "root", initial: "drafting", history: "deep" },
+  drafting: { type: "atomic", parent: "work" }, review: { type: "compound", parent: "work", initial: "r1" },
+  r1: { type: "atomic", parent: "review" }, r2: { type: "atomic", parent: "review" }, paused: { type: "atomic", parent: "root" } },
+  transitions: [{ from: "drafting", on: "go", to: "review" }, { from: "r1", on: "next", to: "r2" }, { from: "work", on: "pause", to: "paused" }, { from: "paused", on: "resume", to: "work", history: true }] };
+let d = initialConfig(deep);
+for (const ev of ["go", "next", "pause", "resume"] as const) { const m = macrostep(deep, d, ev); assert.equal(m._tag, "Moved"); if (m._tag === "Moved") d = m.cfg; }
+assert.deepEqual([...d.active].sort(), ["r2", "review", "root", "work"]);
+assert.ok(legal(deep, d.active));
+console.log("deep history: a grandchild comes back with its parent");

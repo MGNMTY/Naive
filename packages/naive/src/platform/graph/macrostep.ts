@@ -43,7 +43,10 @@ const entrySet = <S extends string>(c: Chart<S, string>, t: S, useHistory: boole
   const n = c.states[t];
   if (n.type === "compound") {
     const remembered = useHistory || n.history ? h.get(t) : undefined;
-    if (remembered && remembered.size) for (const r of remembered) { if (c.states[r].parent === t) entrySet(c, r, n.history === "deep", h, into); }
+    if (remembered && remembered.size && n.history === "deep") {
+      // Deep history remembers active leaves at any depth: enter each leaf with every state between it and t.
+      for (const r of remembered) for (const a of [r, ...ancestors(c, r)]) { if (a === t) break; into.add(a); }
+    } else if (remembered && remembered.size) for (const r of remembered) { if (c.states[r].parent === t) entrySet(c, r, false, h, into); }
     else entrySet(c, n.initial, false, h, into);
   }
   if (n.type === "parallel") for (const k of children(c, t)) entrySet(c, k, useHistory, h, into);

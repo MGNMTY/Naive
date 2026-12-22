@@ -106,15 +106,20 @@ Bound to `packages/naive/src/platform/graph/propagate-test.ts` and `checkpoints-
 
 ### The model over configurations
 
-The Lean model of the machine mirrors `packages/naive/src/platform/graph/macrostep.ts` and states three theorems. Their statements are the design; the build proves them in core Lean, with no `sorry`.
+The Lean model of the machine mirrors `packages/naive/src/platform/graph/macrostep.ts` and states four theorems in core Lean: a configuration is a `List Name`, never Mathlib's `Finset`. Their statements are the design; the build proves them, with no `sorry`.
 
 ```lean
 structure Chart where states : List Node ; trans : List Trans ; root : Name
-def Legal (c : Chart) (a : Finset Name) : Prop        -- SCXML 3.11, as `legal`
+def Legal (c : Chart) (a : List Name) : Prop          -- SCXML 3.11, as `legal`
+def replayFrom (c : Chart) (k : Config) : List Name → Config := List.foldl (macrostep c) k
+def replay (c : Chart) : List Name → Config := replayFrom c (initialConfig c)
 theorem init_legal (c : Chart) (h : c.WellFormed) : Legal c (initialConfig c).active
 theorem micro_legal (c : Chart) (h : c.WellFormed) (k : Config) (e : Name)
     (hk : Legal c k.active) : ∀ k', microstep c k e = some k' → Legal c k'.active
-theorem replay_det (c : Chart) (t : List Name) : replay c t = replay c t.reverse.reverse  -- replay is a fold: one timeline, one configuration
+theorem replay_prefix (c : Chart) (t u : List Name) :      -- a checkpoint after any prefix is sound
+    replay c (t ++ u) = replayFrom c (replay c t) u
+theorem done_when_final (c : Chart) (h : c.WellFormed) (k : Config) (e : Name) (s : Name) :
+    ∀ k', microstep c k e = some k' → s ∈ (doneRaised c k k') → AllRegionsFinal c k'.active s
 ```
 
 The generated cases (`GraphCases.lean`) become pairs of a configuration and an event with the expected configuration, and `lake build` checks every case against `microstep`.
@@ -186,7 +191,7 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | A table changes without new cases: `--check` fails ([Failure scenario](#failure-scenario-a-table-changes-without-regenerating)) |
-| 2 | answered | The model over configurations: three theorems over legal configurations ([the model over configurations](#the-model-over-configurations)) |
+| 2 | answered | The model over configurations: four theorems over legal configurations ([the model over configurations](#the-model-over-configurations)) |
 | 3 | answered | Cases for products other than Naive: one generator over any product's kernel kinds ([Function](#function-1)) |
 | 4 | answered | The kernel's own Lean project and toolchain: packages/kernel/lean, v4.35.0, core Lean only ([Structure](#structure-1)) |
 | 5 | answered | Guards and data are not in the model: they are tested in the machine's tests; the model covers control ([the model over configurations](#the-model-over-configurations)) |

@@ -118,7 +118,7 @@ After each admitted line the host's graph is one Effect `Graph` (`tools/repos/ef
 
 #### Incremental propagation
 
-After a line on node n, only n and the nodes that reach n against the edges are recomputed, in the same order the full pass uses; the result must equal the full pass on every fixture timeline (a property test over `propagate`).
+After a line on node n, only n and the nodes that depend on n (those that reach n against the edges) are recomputed; when n is a relation node, its line changes an edge between two other nodes, so the pass also starts from that edge's dependent end. Both sets are recomputed in the same order the full pass uses; the result must equal the full pass on every fixture timeline (a property test over `propagate`).
 
 ### Structure
 

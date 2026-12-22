@@ -54,7 +54,7 @@ Provided: a product's words enter a box only when that product is enabled in the
 
 ### Behavior
 
-Provided: a word, once in a box, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none: words have no lifecycle beyond that.
+Provided: a word, once in a box, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none. A word's life is active, deprecated, retired (`packages/naive/src/platform/graph/kernel-word.ts`); retired is the last state.
 
 ### Structure
 
@@ -76,7 +76,7 @@ A word shared by two products stays with the product that declared it first, and
 
 ### Derivation
 
-Provided: the box's vocabulary is derived from the kernel plus the enabled products; it is never stored. Required: none.
+Provided: the box's vocabulary is derived from the kernel plus the enabled products. Each distinct vocabulary it has had is stored once in the box, keyed by its hash, the first time a line carries that hash, so replay can read a line with the words it had; the current one is never stored apart from that. Required: none.
 
 ### Effects
 

@@ -82,7 +82,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf
 
 #### The whole box as of a time
 
-`asOf(recorded, valid)` gives the box's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest box checkpoint at or before `recorded`, folds the lines after it up to that time whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
+`asOf(recorded, valid)` gives the box's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest box checkpoint at or before `recorded` whose folded lines are all valid by `valid` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it; with none, it starts from the box's first line. It folds the lines after it up to `recorded` whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
 
 ### Authority
 
