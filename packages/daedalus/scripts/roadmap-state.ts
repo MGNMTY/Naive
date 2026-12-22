@@ -399,9 +399,6 @@ export function planChanges(base: Roadmap | undefined, head: Roadmap, added: rea
         ? `${h.id} no longer comes after ${lost.join(", ")}: rewire it onto what the removed item came after, or give it a new agreed_by`
         : `${h.id} changes what was agreed and keeps agreed_by ${b.agreed_by}: cite the person's message or EE id that agreed the change`);
     }
-    if (h.closed_by !== undefined && h.closed_by === b.closed_by && covers(h) !== covers(b)) {
-      out.push(`${h.id} covers something else than when closed_by ${h.closed_by} said it was built: drop closed_by, or cite the person's message or EE id that closes it again`);
-    }
   }
   const addedItems = head.items.filter((i) => !both.has(i.id)).map((i) => i.id);
   const removed = base.items.filter((i) => !both.has(i.id)).map((i) => i.id);
@@ -409,6 +406,11 @@ export function planChanges(base: Roadmap | undefined, head: Roadmap, added: rea
   if ((addedItems.length > 0 || removed.length > 0 || phasesChanged) && base.plan.agreed_by === head.plan.agreed_by) {
     const what = [addedItems.length ? `adds ${addedItems.join(", ")}` : "", removed.length ? `removes ${removed.join(", ")}` : "", phasesChanged ? "changes the phases" : ""].filter(Boolean).join(", and ");
     out.push(`the plan ${what} and keeps plan.json agreed_by ${base.plan.agreed_by}: cite the person's message or EE id that agreed it`);
+  }
+  for (const h of head.items) {
+    const b = base.items.find((i) => i.id === h.id);
+    if (b?.closed_by === undefined || h.closed_by !== b.closed_by || covers(h) === covers(b)) continue;
+    out.push(`${h.id} covers something else than when closed_by ${b.closed_by} said it was built: drop closed_by, or cite the person's message or EE id that closes it again`);
   }
   return out;
 }
