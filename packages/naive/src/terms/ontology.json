@@ -2015,14 +2015,17 @@
     {
       "noun": "competitor",
       "level": "purpose",
-      "meaning": "A company serving the same customers with an offering that can replace the venture's. Its master record (competitors/<id>.json) is a person's: a projection may create it once and writes only competitors/<id>/signals.json beside it",
+      "meaning": "What a customer can choose in place of the venture's offering: a company serving the same customers, or an alternative such as a spreadsheet, hiring someone or doing nothing. A role, so a company stays the same company when it stops being one. Its master record (competitors/<id>.json) is a person's: a projection may create it once and writes only competitors/<id>/signals.json beside it",
       "standard": "established",
-      "usage": "Porter 1980",
-      "status": "proposed",
+      "usage": "Porter 1980 (competitor); Porter 1979 (threat of substitutes), for the alternative (EE-495)",
+      "status": "new",
+      "references": [
+        "porter-1979-five-forces"
+      ],
       "function": null,
       "handoff_type": false,
       "broader": [
-        "party"
+        "capacity"
       ]
     },
     {
@@ -2273,6 +2276,119 @@
       "handoff_type": false,
       "broader": [
         "process"
+      ]
+    },
+    {
+      "noun": "business environment",
+      "level": "purpose",
+      "meaning": "The description a business keeps of the conditions, outside and inside it, that can help or hinder its objectives, each with its direction, its effect and its evidence",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: context of the organization (3.2.2 in the 2015 edition); meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "vision",
+      "level": "purpose",
+      "meaning": "The statement of what a business, or one named part of it, means to become: the end state and the date it is meant for, settled by a person",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: vision (3.5.10 in the 2015 edition); meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "competence",
+      "level": "venture",
+      "meaning": "The ability of a party to reach an intended result by applying what it knows and can do, shown by results; a core competence is one the business's offerings rest on and others cannot easily copy",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: competence (3.10.4 in the 2015 edition), taken wider here, to any party; core competence after Prahalad and Hamel; meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "references": [
+        "prahalad-hamel-1990-core-competence"
+      ],
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
+      ]
+    },
+    {
+      "noun": "stakeholder",
+      "level": "venture",
+      "meaning": "The relationship of a party to a decision, an activity or a business that it can affect, is affected by, or believes it is affected by",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: interested party or stakeholder (3.2.3 in the 2015 edition); a role here, so a party stays the same party when it stops being one; meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "relationship"
+      ]
+    },
+    {
+      "noun": "need",
+      "level": "purpose",
+      "meaning": "What a party requires and does not yet have in full, whether or not it has asked for it, and which something can meet",
+      "standard": "established",
+      "usage": "Kotler (need, want and demand): a want is a kind of need here, the form a need takes; coverage unproven (EE-495)",
+      "status": "new",
+      "references": [
+        "kotler-core-product"
+      ],
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
+      ]
+    },
+    {
+      "noun": "business concept",
+      "level": "purpose",
+      "meaning": "The description of what a business does: which customers it serves, which of their needs it meets and how it meets them",
+      "standard": "apqc-pcf",
+      "usage": "APQC PCF 8.0 1.1 element 17040 Define the business concept and long-term vision; the three questions are Abell's (customer groups, customer functions, technologies); coverage unproven (EE-495)",
+      "status": "new",
+      "references": [
+        "abell-1980-defining-the-business"
+      ],
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "metric",
+      "level": "evidence",
+      "meaning": "A defined business calculation over records, with its formula, unit, direction, minimum count and roll-up, worked out by code and never stored by hand",
+      "standard": "established",
+      "usage": "business performance measurement (Neely; Kaplan and Norton's Balanced Scorecard), as docs/master/B17-nouns-definitions-and-metrics/README.md section 6 defines it, agreed 2026-12-16; a baseline is the reading of a metric that later readings are compared with; coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "characteristic"
+      ]
+    },
+    {
+      "noun": "intellectual property",
+      "level": "governance",
+      "meaning": "A legal right over a creation of the mind or a sign used in trade, held by a party, for a scope, a place and a term",
+      "standard": "wipo-convention",
+      "usage": "WIPO Convention, article 2(viii): the rights it lists; the holder, scope, place and term are ours; coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
       ]
     }
   ]

@@ -1,0 +1,35 @@
+{
+  "id": "EE-495",
+  "date": "2026-12-22",
+  "decision": "Twelve nouns are admitted: code may cite them (EE-404). Each is admitted in the text packages/naive/src/terms/ontology.json holds, whose text hash, as the noun kind computes it, follows its name here; other words need a new decision. What the person answered: (1) Business environment, vision, competence and stakeholder enter the ontology with ISO 9000's meaning, coverage unproven, and ISO 9000 enters the standards catalog from free sources, as ISO 37000 did: business environment 8ad71b8407d663a2abca759c97510a4d6b48c94d4f183361fd3dd22f2210ddaa; vision 6faf206418f0ba9da84844600c5be134aa80eb853806cd06ced90919adea1899; competence 840e8cf2d8ff64386235905f0e79d7497d905e91193f36a212a71e60cc0f7db7; stakeholder 317ed2092d29421497547a24b77d18764daf1db3e1064d5bd5b5f3f68effe121. (2) Decision, market, technology and competitor, which the ontology already held, are admitted, and option, opportunity, alternative, research and due diligence resolve to them: decision 3b17c26ce8469a1b14051c0cdb548f19e0f0e86bbcf2179298e280fdb079e9a3; market cf03b7120fc540f38ee5874ba340c25570540df9deb0c3eff075e2c47bf75c3d; technology fd1871c6862d16a943ea17380de80ad1c34715454345918a4dff52c6501fc2b9; competitor 23da0c6fcec09ea0eaf060df2f7c0da733aebc00fb51452877d742daba9bbdbd. (3) Need, business concept, metric and intellectual property each enter on their own named source, coverage unproven, wants become a kind of need and baseline resolves to metric: need de10d46a8024534a20cd168a864564e8b5e83ea86b11cfd6e355553bb0c6d82b; business concept 5c34933d9b06ba9217e4888702184cb4461ccbbf9952729a20d274eb98647402; metric b09994d776ed17215ebf5165743d2b5b8e4991ca651abb3f5e896f45694b4b4c; intellectual property 865b3f78fbc1e4328be40de1543e9d41b1301137cec496c80227f2d23bf34bb3. What follows from rules already in force, read by an agent and not put to the person word by word: (4) Which noun each word of answer 2 resolves to, for the elements of 1.1: option and opportunity to decision, because each is what a decision chooses between only while it is open, so it is a part of the decision and not a thing of its own (EE-346, rigid nouns); alternative to competitor, for the same reason; due diligence to decision and research to market, because each is work, work is an element and not a noun (the Nouns view, section 3), and the noun is what the work is about. (5) Competitor is reworded and moves from party to capacity, because alternative resolves to it and a spreadsheet or doing nothing is not a party: it is now the role of whatever a customer can choose in place of the offering. (6) Trend, factor, change, demographics, operation and financial health, where 1.1 uses them, are parts of the business environment: a condition in it, or the direction a condition moves. (7) Research, assessment and due diligence are not nouns, because they are work. Characteristic and system are not nouns: the first is the name of a top category, which the term engine refuses, and the second is too vague to say what a thing is; in 1.1 both are read as parts of the business environment. (8) Opportunity, change and system are settled for 1.1 only. Other functions use them in other senses, and those stay open. The ontology has no field for a word that resolves to another, so these mappings stand in this decision only.",
+  "why": "Torian answered three decision cards on 2026-12-22, 03:33Z to 03:34Z, each with \"Yes, admit all four\": cmsg_01TRojivaFzywKqAKrsycdv833pCR9JtYiZyarJZimMUwi (\"Admit four nouns with ISO 9000's meaning?\"), cmsg_01TRojivaFzywKqAKrsycdv8Usan9m19qQFGyhAsUe4BW8 (\"Admit four nouns the ontology already holds as proposals?\") and cmsg_01TRojivaFzywKqAKrsycdv8W3YfkZ77BpvLmSoEV35foi (\"Admit need, business concept, metric and intellectual property?\"). Each card named its nouns and their source and offered to show the definitions first; he admitted them without asking for them, so the exact words are ours. 32 of the 35 elements of process group 1.1 waited on a head noun, and merged Strategy code already cited competitor, which was only proposed (EE-404). The checks passed on every text before it was admitted: the EE-095 term top-category puts each under one top category, and each standard is in the catalog, or the noun names the established usage it follows. ISO 9000:2015, whose term numbers the nouns cite, was replaced by ISO 9000:2026 in 2026-05, so the catalog records the 2026 edition; the meanings of its terms are from memory in both. Need and metric stay established: Kotler, Neely, and Kaplan and Norton are books and practice, not standards of the catalog, and metric's meaning was agreed on 2026-12-16 in the Nouns view, section 6.",
+  "status": "in-force",
+  "related": [
+    "EE-014",
+    "EE-095",
+    "EE-150",
+    "EE-346",
+    "EE-382",
+    "EE-404",
+    "EE-483",
+    "EE-488"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/terms/standards/iso-9000.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/terms/standards/wipo-convention.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+  }
+}
