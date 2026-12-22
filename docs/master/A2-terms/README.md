@@ -114,7 +114,7 @@ Open design for `R-N1` (requested by Nouns, definitions and metrics):
 
 ### 5.3 Terms with teeth
 
-A load-bearing word means the same thing wherever it is used ([EE-497](../../decisions/EE-497.json)). A term with teeth is an EE-095 term plus three things: the words that claim it, the words that declare a narrower thing, and a reader that computes the term's facts from the thing a claim names. A label is never a fact, so the check reads the thing, never the text about it.
+A load-bearing word means the same thing wherever it is used ([EE-503](../../decisions/EE-503.json)). A term with teeth is an EE-095 term plus three things: the words that claim it, the words that declare a narrower thing, and a reader that computes the term's facts from the thing a claim names. A label is never a fact, so the check reads the thing, never the text about it.
 
 Every claim finds its subject in this order: a structured field is its own subject (`"status": "adopted"` in a standard record, `Implemented` in a view header); a comment in code is about the kind or record type its file exports; a line in a doc is about the code path, kind id or record type named in the same table row or paragraph. A claim with no subject fails until it names one or declares a narrowing. A claim fails when its subject fails a property of the term and the text does not declare the narrowing. The words `not built` in the sentence are the declaration.
 
@@ -265,7 +265,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 - [EE-095](../../decisions/EE-095.json): the term engine admission pipeline (valid test, cross-runs, Lean theorems, no bypass).
 - [EE-382](../../decisions/EE-382.json) and [EE-404](../../decisions/EE-404.json): the `noun` kind, whose admission needs the term engine to pass on the noun's current text (the reason for `R-N1`).
 - [EE-383](../../decisions/EE-383.json): `box` defined as a digital twin of one organization, system of record kept by event sourcing, and hosted tenant; IDEF0 diagrams always write "IDEF0 box".
-- [EE-497](../../decisions/EE-497.json): terms with teeth; the first three terms; `not built` as the declaration of a narrower thing, taken on the thread's recommendation while Torian was away, for his review.
+- [EE-503](../../decisions/EE-503.json): terms with teeth; the first three terms; `not built` as the declaration of a narrower thing, taken on the thread's recommendation while Torian was away, for his review.
 - [EE-406](../../decisions/EE-406.json): 13-section complete view standard applied to this rewrite.
 
 ## 12. Gap table
