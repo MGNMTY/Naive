@@ -1,0 +1,38 @@
+{
+  "id": "verifier-settled-by",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-507",
+        "case": "a claim only a required check can settle does not fail the change, which cannot merge until that check is green",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      },
+      {
+        "source": "EE-507",
+        "case": "a claim no required check settles, or one that names no check, fails the change",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      },
+      {
+        "source": "EE-507",
+        "case": "a branch that edits the verifier's instructions is judged by main's",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"
+  }
+}
