@@ -9,9 +9,19 @@
       "why": "The building gate also reads tested/<item>, open until a listed build with an acceptance test is merged."
     },
     {
+      "paths": "packages/naive/src/engine/kinds/README.md",
+      "verdict": "keep",
+      "why": "Says the roadmap-item building gate reads tested/<item>."
+    },
+    {
       "paths": "packages/daedalus/**",
       "verdict": "keep",
       "why": "roadmap-state.ts reads which merged builds list no acceptance test and adds tested/<item>; preflight.ts gains the plan field and fails a non-plan build with no acceptance test and a plan with one; their tests and the model's corpus case follow."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the two new acceptance tests as steps, so CI runs them."
     },
     {
       "paths": "docs/master/daedalus/builds/*.json",
