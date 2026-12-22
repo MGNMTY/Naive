@@ -15,7 +15,7 @@
 //     highest_rung is not reachable, or one of its formats sits on a rung off that climb;
 //   - a kind's section reads a path no venture record type in the data model matches (a hole section reads nothing);
 //   - a bound section names a field, an items path or a column field that is not a field path (EE-300) or that the
-//     schema of no record type it reads defines, a table names no columns, a list or entries name no field, a ^
+//     schema of no record type it reads defines, a table names no columns, any other bound section names no field, a ^
 //     column (the parent record) sits in a table with no items, or a written section or a hole says how to show
 //     records it does not read (EE-282);
 //   - a section's `requires` names a record it does not bind, a status no record type it binds lists, or a decision
@@ -186,6 +186,7 @@ export function sectionErrors(s: Section, known: Known): string[] {
   if (as === "table" && !s.columns?.length) out.push("is a table with no columns: name each column's title and field");
   if (as !== "table" && s.columns !== undefined) out.push(`names columns but shows its records as ${as}, not a table`);
   if (as === "list" && !s.field) out.push("is a list with no field: name the string or list of strings each bullet reads");
+  if (as === "text" && s.from !== undefined && !s.field) out.push(`reads ${s.from} and names no field: name the field, or show it as a list or a table`);
   if (as === "entries" && !s.field) out.push("shows entries with no field: name the map of key to value it reads");
   if (as === "entries" && s.items !== undefined) out.push("shows entries and names items: entries read one map in each record");
   for (const c of s.columns ?? []) if (c.field.startsWith("^") && s.items === undefined) out.push(`has the column ${c.title} reading ${c.field}, but a ^ field reads the record an item sits in and the table names no items`);

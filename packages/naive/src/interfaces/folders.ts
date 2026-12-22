@@ -49,7 +49,8 @@ import { entriesEffect } from "../core/provenance.ts";
 import { nowIso } from "../platform/clock.ts";
 import { HIDDEN, layoutOf, ventureFile } from "../core/venture-paths.ts";
 import { catalog as documentCatalog, humanize, renderMarkdown, renderSections, type Kind, type Read } from "../engine/documents.ts";
-import { passagePath, readsOf } from "../engine/document-sources.ts";
+import { passagePath } from "../engine/document-sources.ts";
+import { pathsOf } from "../engine/render-document.ts";
 import { decisionFiles, recordOf } from "../engine/decisions.ts";
 import { ownerOf, rankingContextEffect, VENTURE, type OwnerContext } from "../engine/decision-queue.ts";
 import { bullets, cleanName, documentsFor, tableFor, type Json, type Obj } from "./harness/obsidian.ts";
@@ -321,7 +322,7 @@ export const readFolders = Effect.fnUntraced(function* (dir: string, { at = nowI
 });
 
 /**
- * Every record one section's `from` reads: one for a plain path, every name the folder holds for a path with *. A
+ * Every record one section's `from` reads: one for a plain path, all of them for a path with *. A
  * record that is missing, or whose words are not the JSON its type is written as, is a record the section does not
  * find, which the renderer shows as a hole; one that cannot be read fails the run, because a page that left a fact
  * out for an unreadable file would read as a business that has not written it.
@@ -338,10 +339,8 @@ const readSection = Effect.fnUntraced(function* (dir: string, from: string): Eff
     const body = yield* held(file);
     return body === null ? [] : [{ path: from, body }];
   }
-  const folder = from.replace(/\/[^/]*$/, "");
-  const names = yield* fs.list(ventureFile(dir, folder));
   const out: { path: string; body: unknown }[] = [];
-  for (const path of readsOf(from, names.map((n) => `${folder}/${n}`))) {
+  for (const path of yield* pathsOf(dir, from)) {
     const body = yield* held(ventureFile(dir, path));
     if (body !== null) out.push({ path, body });
   }

@@ -3145,9 +3145,9 @@ export type DocumentCatalog = {
     sections: ({
       id: string;
       title: string;
-      /** The logical path of the record it reads, such as strategy/problem.json. A path with * reads every record it matches, one block each. */
+      /** The logical path of the record it reads, such as strategy/problem.json. A path with * reads every record it matches, one block each; the * may stand for a file or for a folder. */
       from?: string;
-      /** A field path (EE-300) to a string or a list of strings in that record, or in each item at items for a list. Without it the section names the record and leaves the words to the writer. A table reads its columns instead. */
+      /** A field path (EE-300) to a string or a list of strings in that record, or in each item at items for a list. A bound section names it, or, for a table, its columns; packages/naive/src/checks/check-documents.ts fails one that names neither. */
       field?: string;
       /** True when a hole is left out instead of shown: a missing record, or a record with nothing in the field, leaves the section out rather than printing what is not recorded. */
       optional?: boolean;
@@ -3177,7 +3177,7 @@ export type DocumentCatalog = {
         status?: string[];
       };
     } & ({
-      /** The logical path of the record it reads, such as strategy/problem.json. A path with * reads every record it matches, one block each. */
+      /** The logical path of the record it reads, such as strategy/problem.json. A path with * reads every record it matches, one block each; the * may stand for a file or for a folder. */
       from: string;
     } | {
       /** In place of from: a fact the document needs that no record type holds yet, said in one plain sentence with the record that would hold it (EE-230). The reading copy shows it as a hole, so the gap stays visible until a record type is added and the section reads it, unless the document's own record (documents/<kind>.md) holds a passage for the section, which the copy shows and cites instead (EE-282). */

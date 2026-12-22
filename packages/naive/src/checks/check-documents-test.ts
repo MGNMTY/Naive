@@ -267,8 +267,8 @@ t("the stakeholder requirements specification cites the business goals, the stak
   && /Source: `strategy\/goals\/scale\.json` \(`statement`\)/.test(strs.md)
   && /Source: `strategy\/icp\/maintainers\.json` \(`who`\)/.test(strs.md)
   && /Source: `strategy\/requirements\/one-step-install\.json` \(`statement`\)/.test(strs.md), strs.md.slice(0, 1200));
-t("a record whose field is structured is named for the writer, never invented",
-  /_To be written from the constraints\._ \[\^\d+\]/.test(strs.md) && /\]: Source: `strategy\/constraints\.json`/.test(strs.md), strs.md);
+t("a structured field is shown item by item, cited at the field inside the items",
+  /- Never phone home from the installer \[\^\d+\]/.test(strs.md) && /\]: Source: `strategy\/constraints\.json` \(`must_not\.statement`\)/.test(strs.md), strs.md);
 
 const syrs = render("system-requirements-spec");
 t("the system requirements specification cites the system's functions and each requirement",
@@ -289,7 +289,7 @@ const plan = render("test-plan");
 t("the test plan cites what is under test, what must hold and the evidence so far",
   plan.status === 0 && /Source: `product\/capabilities\/changelog\.json` \(`name`\)/.test(plan.md)
   && /Source: `strategy\/requirements\/one-step-install\.json` \(`statement`\)/.test(plan.md)
-  && /Source: `evidence\/results\/flag-fixes-20261101090000\.json`/.test(plan.md), plan.md.slice(0, 1200));
+  && /Source: .*`evidence\/results\/flag-fixes-20261101090000\.json`.* \(`subject\.id`, `results\.criterion`, `results\.passed`\)/.test(plan.md), plan.md.slice(0, 1200));
 t("the test environment and the schedule are holes, because no record type holds either",
   /## The environment each check runs in\n\n_Still to prepare: Which machine, data and credentials/.test(plan.md)
   && /## When the testing happens\n\n_Still to prepare: The dates the testing is planned for/.test(plan.md), plan.md);
