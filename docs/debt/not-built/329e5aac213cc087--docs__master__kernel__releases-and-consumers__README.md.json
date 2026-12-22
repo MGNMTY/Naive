@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/releases-and-consumers/README.md",
-  "anchor": "329e5aac213cc087",
-  "owner": "F-master",
-  "text": "Bound to `packages/effect-core/package.json` (the pattern the kernel package follows). The kernel package is not built."
-}

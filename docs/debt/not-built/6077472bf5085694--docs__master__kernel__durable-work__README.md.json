@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/durable-work/README.md",
-  "anchor": "6077472bf5085694",
-  "owner": "F-master",
-  "text": "| 8 | open | A program outlives its kind's table version: it carries the version it started under (not built) |"
-}

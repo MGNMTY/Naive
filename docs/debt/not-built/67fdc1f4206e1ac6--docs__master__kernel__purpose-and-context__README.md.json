@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/purpose-and-context/README.md",
-  "anchor": "67fdc1f4206e1ac6",
-  "owner": "F-master",
-  "text": "| 8 | open | A product not written in TypeScript (NTS in Python, SPCT in Lean): the contract across languages is not built ([releases view](../releases-and-consumers/README.md)) |"
-}

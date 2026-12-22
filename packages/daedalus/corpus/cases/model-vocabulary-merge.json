@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-vocabulary-merge-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "vocabulary-merge",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/vocabulary-merge",
+      "design.cfg"
+    ],
+    "about": "vocabulary-merge/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-vocabulary-merge-nostore",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "vocabulary-merge",
+      "cfg": "nostore.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/vocabulary-merge",
+      "nostore.cfg"
+    ],
+    "about": "vocabulary-merge/nostore.cfg is a bug config: TLC must find Readable broken.",
+    "expect": "fail",
+    "says": "breaks Readable"
+  },
+  {
+    "id": "model-vocabulary-merge-noprefix",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "vocabulary-merge",
+      "cfg": "noprefix.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/vocabulary-merge",
+      "noprefix.cfg"
+    ],
+    "about": "vocabulary-merge/noprefix.cfg is a bug config: TLC must find OneMeaning broken.",
+    "expect": "fail",
+    "says": "breaks OneMeaning"
+  }
+]
