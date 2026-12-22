@@ -1,12 +1,12 @@
 {
   "id": "2026-12-22-kernel-design-closed",
   "date": "2026-12-22",
-  "about": "Five-step pass for closing the shared kernel's design (Torian, 2026-12-22 07:43Z: design the kernel first, then build it; 07:54Z: go on the node aspects sketch). Question: every file is design written as the code it is, a test of that code, or a list that registers it; none is wired into production. Delete: nothing; machine.ts keeps the flat table until the kernel build. Simplify: each design file holds one rule and is held to one TLA model or the machine view's table. Accelerate: pure functions tested by node, no I/O. Automate: test.ts runs every test, and the canary runs every model config.",
+  "about": "Five-step pass that PLANS the next pull request, the build kernel-design-closed (branch kernel-design-2), which closes the shared kernel's design by writing it as code (Torian, 2026-12-22 07:43Z: design the kernel first, then build it; 07:54Z: go on the node aspects sketch). Preflight reads a build's five-step lines from main, so a change cannot approve its own paths (EE-339, EE-359); this entry lands first and none of the files it lists exists yet. Each line is a verdict on a path that pull request will add or change. Question: every listed file is design written as code, a test of it, or a list that registers it; none is wired into production. Delete: nothing; machine.ts keeps the flat table until the kernel build. Simplify: each design file holds one rule and is held to one TLA model or the machine view's table. Accelerate: pure functions tested by node, no I/O. Automate: test.ts will run every test, and the canary every model config.",
   "lines": [
     {
       "paths": "packages/naive/src/platform/graph/macrostep.ts",
       "verdict": "add",
-      "why": "kernel-design-closed (EE-499): the Harel statechart machine with SCXML's algorithm, pure, which the machine view binds as its Function and Behavior; machine.ts keeps the flat table until the kernel build swaps it in."
+      "why": "kernel-design-closed, realizing EE-499: the Harel statechart machine with SCXML's algorithm, pure, which the machine view binds as its Function and Behavior; machine.ts keeps the flat table until the kernel build swaps it in."
     },
     {
       "paths": "packages/naive/src/platform/graph/macrostep-test.ts",
@@ -76,17 +76,17 @@
     {
       "paths": "packages/naive/src/platform/graph/README.md",
       "verdict": "keep",
-      "why": "Lists the kernel's design files in a section of their own."
+      "why": "Will list the kernel's design files in a section of their own."
     },
     {
       "paths": "test.ts",
       "verdict": "keep",
-      "why": "Registers the five kernel design tests."
+      "why": "Will register the five kernel design tests."
     },
     {
       "paths": "packages/daedalus/src/checks/models-placed-test.ts",
       "verdict": "keep",
-      "why": "Places the five new kernel models (archive, cancel, causal-order, connector-key, side-effect) in the kernel partition."
+      "why": "Will place the five new kernel models (archive, cancel, causal-order, connector-key, side-effect) in the kernel partition."
     },
     {
       "paths": "packages/daedalus/corpus/cases/model-archive.json",
