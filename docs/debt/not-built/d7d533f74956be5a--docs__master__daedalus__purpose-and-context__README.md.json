@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/purpose-and-context/README.md",
+  "anchor": "d7d533f74956be5a",
+  "owner": "F-master",
+  "text": "- **Monorepo management ([EE-491](../../../decisions/EE-491.json)).** One view of Daedalus, beside Configuration management: Daedalus owns the manifest of packages and zones, the placement and dependency rules, the toolchains each package builds with, the root README (generated from the manifest and each package's `module.json`) and the intake of another repository as a program with its own node kind. The Monorepo management view itself, the root README generator and the intake program are not built."
+}
