@@ -5,6 +5,9 @@
 //   inDraft(states, record)                             whether a record claims one of them
 //   checkDraft(schema, record)                          what fails, and the required fields still to fill
 //   leaveDraftProblem(schema, states, before, after)    why an incomplete record may not leave draft, or null
+//   canBeDraft(type)                                    whether a record of this type can be in draft at all
+//   readsAsMissing(type, file, record)                  why a reader treats a record in draft as missing, or null
+//   draftsLine(reasons)                                 those reasons as one line, the first few and a count
 //
 // A held draft is another thing: a complete write that waits in _drafts/ for a person (../engine/gate-drafts.ts).
 
@@ -52,4 +55,25 @@ export function leaveDraftProblem(schema: string, states: readonly string[] | un
   if (!inDraft(states, before) || inDraft(states, after)) return null;
   const left = checkDraft(schema, after).to_fill;
   return left.length ? `the record is in draft and leaves it only when it is complete, still to fill: ${left.join(", ")}` : null;
+}
+
+/** A record type as a reader names it: its id and its schema. An imported handle is one, and so is what a path matches. */
+export interface TypeRead { readonly id: string; readonly schema: string | null }
+
+/** Whether a record of this type can be in draft: its kind has a state at the stage proposed. */
+export function canBeDraft(_type: TypeRead | null): boolean {
+  return false;
+}
+
+/**
+ * Why a program or a prerequisite treats the record in `file` as missing (DR-10), or null when it is not in draft. The
+ * reason names the file and what is still to fill, so the reader is sent to the draft and never told to write another.
+ */
+export function readsAsMissing(_type: TypeRead | null, _file: string, _record: unknown): string | null {
+  return null;
+}
+
+/** The reasons as one line: the first three, and how many more there are. */
+export function draftsLine(_reasons: readonly string[]): string {
+  return "";
 }

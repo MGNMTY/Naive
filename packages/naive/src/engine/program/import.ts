@@ -44,11 +44,13 @@ export interface ImportOptions {
 
 /**
  * A required input is missing. It names the record type, the request it wrote or joined, and the function that holds
- * the type in the data model (null for a record of the venture).
+ * the type in the data model (null for a record of the venture). When the type exists only in draft (EE-496, DR-10),
+ * `drafts` says why each draft does not count and there is no request, because nobody needs to write the record again.
  */
 export class RecordMissing extends Data.TaggedError("RecordMissing")<{
   readonly record_type: string;
-  readonly request: string;
+  readonly request: string | null;
+  readonly drafts: readonly string[];
   readonly owner: string | null;
   readonly message: string;
 }> {}
@@ -107,7 +109,7 @@ export const importRecord = Effect.fn("importRecord")(function* (
 
   const request = requestIdFor(type);
   const who = `${importer.element}@${importer.run}`;
-  const gone = (why: string) => new RecordMissing({ record_type: type.id, request, owner: type.function, message: `${type.id} is missing for ${who}: ${why}` });
+  const gone = (why: string) => new RecordMissing({ record_type: type.id, request, owner: type.function, drafts: [], message: `${type.id} is missing for ${who}: ${why}` });
   const existing = (yield* readOf(dir, Request)).find((r) => r.id === request)?.value;
   const basis = strings(existing?.["basis"]);
   if (existing && basis.includes(who)) return yield* gone(`request ${request} already names this importer`);
