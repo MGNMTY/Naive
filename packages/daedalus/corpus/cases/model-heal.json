@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-heal-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "heal",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/heal",
+      "design.cfg"
+    ],
+    "about": "heal/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-heal-unverified",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "heal",
+      "cfg": "unverified.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/heal",
+      "unverified.cfg"
+    ],
+    "about": "heal/unverified.cfg is a bug config: TLC must find VerifiedFirst broken.",
+    "expect": "fail",
+    "says": "breaks VerifiedFirst"
+  },
+  {
+    "id": "model-heal-frozen",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "heal",
+      "cfg": "frozen.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/heal",
+      "frozen.cfg"
+    ],
+    "about": "heal/frozen.cfg is a bug config: TLC must find NeverJudges broken.",
+    "expect": "fail",
+    "says": "breaks NeverJudges"
+  },
+  {
+    "id": "model-heal-rerunloop",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "heal",
+      "cfg": "rerunloop.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/heal",
+      "rerunloop.cfg"
+    ],
+    "about": "heal/rerunloop.cfg is a bug config: TLC must find OneRerun broken.",
+    "expect": "fail",
+    "says": "breaks OneRerun"
+  },
+  {
+    "id": "model-heal-modelfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "heal",
+      "cfg": "modelfirst.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/heal",
+      "modelfirst.cfg"
+    ],
+    "about": "heal/modelfirst.cfg is a bug config: TLC must find CodeFirst broken.",
+    "expect": "fail",
+    "says": "breaks CodeFirst"
+  },
+  {
+    "id": "model-heal-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "heal",
+      "cfg": "stale.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/heal",
+      "stale.cfg"
+    ],
+    "about": "heal/stale.cfg is a bug config: TLC must find NeverStale broken.",
+    "expect": "fail",
+    "says": "breaks NeverStale"
+  },
+  {
+    "id": "model-heal-agentpromotes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "heal",
+      "cfg": "agentpromotes.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/heal",
+      "agentpromotes.cfg"
+    ],
+    "about": "heal/agentpromotes.cfg is a bug config: TLC must find PersonPromotes broken.",
+    "expect": "fail",
+    "says": "breaks PersonPromotes"
+  }
+]
