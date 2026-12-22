@@ -229,7 +229,8 @@
       "informs": [
         "field:product.market",
         "field:product.job",
-        "field:product.technology"
+        "field:product.technology",
+        "noun:business-concept"
       ],
       "stance": {
         "is": "adopted",
@@ -358,7 +359,8 @@
       "summary": "A core competence is collective learning that gives access to many markets, adds to perceived customer benefit and is hard to imitate; core products embody it.",
       "informs": [
         "field:venture.core.competence",
-        "noun:core-product"
+        "noun:core-product",
+        "noun:competence"
       ],
       "stance": {
         "is": "adopted",
@@ -375,10 +377,11 @@
       "year": 1980,
       "kind": "book",
       "method": "practitioner",
-      "summary": "A product has levels: the core customer benefit, the actual product, and the augmented product.",
+      "summary": "A product has levels: the core customer benefit, the actual product, and the augmented product. It also tells apart a need (a felt lack), a want (the form a need takes) and a demand (a want with the means to buy); that part is written from memory and not confirmed against the book.",
       "informs": [
         "noun:core-product",
-        "field:venture.core.promise"
+        "field:venture.core.promise",
+        "noun:need"
       ],
       "stance": {
         "is": "adapted",
@@ -628,7 +631,8 @@
       "url": "https://hbr.org/1979/03/how-competitive-forces-shape-strategy",
       "checked": "2026-11-22",
       "informs": [
-        "noun:industry-anatomy"
+        "noun:industry-anatomy",
+        "noun:competitor"
       ],
       "stance": {
         "is": "adopted",

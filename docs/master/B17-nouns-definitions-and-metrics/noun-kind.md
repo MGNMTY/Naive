@@ -44,6 +44,22 @@ stateDiagram-v2
 
 The chart is drawn from noun a's side by TLC over two nouns ([chart.mmd](models/noun/chart.mmd)). It hides 418 steps that leave noun a's label unchanged.
 
+## Nouns admitted so far
+
+A decision admits a noun in one exact text: it holds the hash of the noun's words, and a test runs the kind over them and fails when they change. Until noun files exist, `ontology.json` stores no `admitted_by`, so this table and the decisions are where an admission is read.
+
+| Decision | Nouns | Meaning from |
+|---|---|---|
+| EE-488 | governance | [ISO 37000](ref:iso-37000), coverage unproven |
+| EE-495 | business environment, vision, competence, stakeholder | [ISO 9000](ref:iso-9000), wording ours, coverage unproven |
+| EE-495 | decision, market, technology, competitor | the established usage each names; competitor is reworded to cover an alternative that is not a company |
+| EE-495 | need | Kotler, coverage unproven |
+| EE-495 | business concept | [APQC's framework](ref:apqc-pcf) and Abell, coverage unproven |
+| EE-495 | metric | [section 6 of the view](README.md#6-business-performance-measurement) |
+| EE-495 | intellectual property | [the WIPO Convention](ref:wipo-convention), coverage unproven |
+
+EE-495 also settles which noun each other head word of Strategy's process group 1.1 resolves to. The catalog has no place for a synonym or for a false friend yet (sections 2 and 6a, not built), so those mappings are in the decision only. Tests: [noun-governance-test.ts](../../../packages/naive/src/engine/kinds/noun-governance-test.ts) and [strategy-nouns-test.ts](../../../packages/naive/src/functions/metamodel/strategy-nouns-test.ts).
+
 ## The twelve gap questions for the noun kind
 
 The rows answer the twelve gap questions (EE-341) for the planned `noun` kind. They become the kind's gap table when the kind is registered in the build.
