@@ -93,7 +93,7 @@
       "packages/naive/src/engine/draft-missing-test.ts",
       "packages/naive/src/engine/program/draft-input-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "9787a53445b542b972af16b24cd12b69dfcea742",
     "frozen": [
       "packages/naive/src/engine/draft-missing-test.ts",
       "packages/naive/src/engine/program/draft-input-test.ts"
