@@ -1,0 +1,18 @@
+{
+  "id": "process-gaps",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "The eight 15288 processes no view realizes",
+  "after": [
+    "process-realization"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "for each process, a view that realizes it or a reason it is set aside"
+  },
+  "decisions": [
+    "EE-492"
+  ],
+  "scope": "Risk management, information management, measurement, system analysis, validation, operation, maintenance and disposal: for each, a person decides whether Daedalus realizes it (and in which view) or it is set aside with a reason, such as being the product's own process (EE-492, point 6).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UzQ9G1jba4Zjk3jThhznVz"
+}
