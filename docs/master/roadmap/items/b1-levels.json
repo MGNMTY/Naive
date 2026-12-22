@@ -18,7 +18,8 @@
     "b1-wire-timeline-versions",
     "b1-wire-door-migration",
     "b1-wire-schema-check",
-    "program-run-crash"
+    "program-run-crash",
+    "runner-reads-by-layout"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt"
 }
