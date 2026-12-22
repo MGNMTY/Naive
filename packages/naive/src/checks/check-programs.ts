@@ -20,6 +20,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
+import type { AsWritten } from "../engine/action-controls.ts";
 import { causeEdges, type CauseEdge, type ProgramRecords } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/element-code/types.ts";
 import { holesOf, stepsOf, type Program } from "../engine/program/program.ts";
@@ -118,6 +119,9 @@ const recordsOfPrograms = (programs: readonly Program[], typeOf: TypeOf): Map<st
     listens: new Set((p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [t.type.id] : [])),
   }];
 }));
+
+/** Every program as the controls over what one action sets off read it (../engine/action-controls.ts). `typeOf` names the record type at a place. Pure. */
+export const asWritten = (_programs: readonly Program[], _typeOf: TypeOf = (place) => place): AsWritten => new Map();
 
 /** The programs with a step only a person takes. Pure. */
 const withPerson = (programs: readonly Program[]): Set<string> =>

@@ -1,0 +1,5 @@
+{
+  "says": "The cap on fan-out (EE-484 condition AE-2, docs/master/B15-programs/what-an-action-sets-off.md part 4 rule 2): the most runs one action may start with no person in between, read by packages/naive/src/checks/check-programs.ts and `naive sets-off`. `cap` is a number a person sets; 20 is the design's proposal. `exceptions` lists the actions a person agreed may pass the cap, each with why. This file may only shrink: raising the cap or adding an exception needs a decision a person signed (packages/daedalus/scripts/preflight-baselines.ts).",
+  "cap": 20,
+  "exceptions": []
+}

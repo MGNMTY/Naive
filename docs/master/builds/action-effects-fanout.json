@@ -1,0 +1,110 @@
+{
+  "id": "action-effects-fanout",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-490",
+    "EE-217"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "fo-design: an action over the cap fails with the action, the runs, the cap and the programs; at the cap it passes",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "fo-direct: the count runs down the whole chain, not only to what the action's own program starts",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "requests and stale re-runs count as well as triggers, and the write that answers a request makes nothing stale on the record that was missing (EE-490)",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a person step ends the count, and a program that starts only on a schedule is started by no action but its own",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program reached two ways counts once",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an agreed exception passes the cap, and one no longer over it must come off the list",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "fo-fork: two programs one action starts that write one record type with no order between them fail, reported once",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "fo-after: one that requires the other, directly or through a third program, is ordered",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "fo-listens: a program that listens for a record the other writes is ordered after it, down the chain",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a read is no declared order, so a stale re-run races with the writer",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "fo-keys: writers of different keys of one record pass; the same key, a key inside the other's, or a whole record fails",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two writers no one action starts together pass, and so does one started only after a person acts",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the programs in another order give the same answer",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "one action's answer says the runs, the cap and each unordered pair",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a cap that is no whole number of at least one is refused",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "no shipped program breaks either control",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-fan-out-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-fan-out-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}
