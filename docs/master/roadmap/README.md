@@ -93,7 +93,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `bm-5-extension-sdk`: Build method 5: the extension SDK (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
-- `check-parity`: Check parity: a local pass means what CI's pass means (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
+- `check-parity`: Check parity: a local pass means what CI's pass means (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `healing-and-learning`: Healing and learning: the build kit repairs a failed check and learns from it (waiting, until every item it comes after is done)
