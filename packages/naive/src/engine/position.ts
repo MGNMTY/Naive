@@ -6,8 +6,8 @@
 //
 // It is `naive position` and the route system/position. Nothing is stored and nothing is written, so a position
 // cannot drift from the records: it is worked out on each call from which records exist, which meetings closed with
-// their goal reached and which decisions a person decided. A draft the gate holds is not live, so it does not count
-// (packages/naive/src/engine/prerequisites.ts, liveAt).
+// their goal reached and which decisions a person decided. A draft the gate holds is not live and neither is a record in draft
+// (packages/naive/src/engine/prerequisites.ts, standingAt).
 //
 // The phase is the one Naive already keeps, venture.json's `phase`, read as packages/naive/src/engine/phase-gate.ts
 // reads it, and the phases themselves come from the one loader, packages/naive/src/phases/phases.ts. A recycle

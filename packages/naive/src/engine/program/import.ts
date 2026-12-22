@@ -4,7 +4,8 @@
 // of the same missing type joins that request by adding itself to `basis`, so there is one request per missing type
 // (models/import-request/ImportRequest.tla, OneRequest; NoDedupe.cfg is the bug). The same importer asking again
 // writes nothing. A missing optional input returns Option.none, and the caller lowers its output's grade with the
-// input named. The owner is never written into the request: it is read from the record type when the request is read.
+// input named. A record in draft reads as missing, and its importer is sent to the draft with no request (EE-496).
+// The owner is never written into the request: it is read from the record type when the request is read.
 //
 // Not built: the run calling this for each task's reads; escalating an ownerless request into a need; resolving the
 // owner again when a record type's owner moves; closing a request whose input was removed; a decision card for a
@@ -19,6 +20,7 @@ import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import type { Owed, RecordRef } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
+import { draftsLine, readsAsMissing } from "../record-draft.ts";
 
 /** A record type as code names it: the handle its module exports. An owed name has no records to import. */
 export type Handle = Exclude<RecordRef, Owed<string>>;
@@ -69,27 +71,29 @@ const INSTANCE = "instance/**/";
 export const versionOf = (value: unknown): string => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 12);
 
 type Rec = Versioned<Record<string, unknown>>;
+/** A record and the file it was read from, inside the business's folder. */
+type Found = { readonly file: string; readonly rec: Rec };
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const byId = (a: Rec, b: Rec): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** Every record of a type in the business at `dir`, sorted by id. A file that is not a JSON object is not a record. */
+/** Every record of a type in the business at `dir` with its file, sorted by id. A file that is not a JSON object is not a record. */
 const readOf = Effect.fnUntraced(function* (dir: string, type: Handle) {
   const fs = yield* VentureFs;
-  const out: Rec[] = [];
-  const take = Effect.fnUntraced(function* (at: string) {
-    const v = yield* readJson(at).pipe(Effect.orElseSucceed((): unknown => null));
-    if (isRecord(v)) out.push({ id: basename(at).replace(/\.json$/, ""), value: v, version: versionOf(v) });
+  const out: Found[] = [];
+  const take = Effect.fnUntraced(function* (file: string) {
+    const v = yield* readJson(`${dir}/${file}`).pipe(Effect.orElseSucceed((): unknown => null));
+    if (isRecord(v)) out.push({ file, rec: { id: basename(file).replace(/\.json$/, ""), value: v, version: versionOf(v) } });
   });
   for (const place of placesOf(type)) {
     if (!place.endsWith("/*.json")) {
-      if (!place.includes("*") && (yield* fs.exists(`${dir}/${place}`))) yield* take(`${dir}/${place}`);
+      if (!place.includes("*") && (yield* fs.exists(`${dir}/${place}`))) yield* take(place);
       continue;
     }
-    const folder = `${dir}/${place.slice(0, -"/*.json".length)}`;
-    if (folder.includes("*") || !(yield* fs.exists(folder))) continue;
-    for (const name of yield* fs.list(folder)) if (name.endsWith(".json")) yield* take(`${folder}/${name}`);
+    const folder = place.slice(0, -"/*.json".length);
+    if (folder.includes("*") || !(yield* fs.exists(`${dir}/${folder}`))) continue;
+    for (const name of yield* fs.list(`${dir}/${folder}`)) if (name.endsWith(".json")) yield* take(`${folder}/${name}`);
   }
-  return out.sort(byId);
+  return out.sort((a, b) => byId(a.rec, b.rec));
 });
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -99,18 +103,26 @@ const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is
  * its version. Missing and optional: Option.none, writing nothing. Missing and required: writes or joins the request
  * `wants-<type>` through the door (actor agent, via program) and fails with RecordMissing. A door that refuses the
  * request write fails with RecordMissing whose message says why, and nothing is retried here.
+ *
+ * A record in draft is left out, so a type that exists only in draft is missing (EE-496, DR-10). When it is required
+ * this fails naming each draft and raises no request: the record is there, and it counts once it is moved out of draft.
  */
 export const importRecord = Effect.fn("importRecord")(function* (
   dir: string, type: Handle, importer: Importer, opts: ImportOptions,
 ): Effect.fn.Return<Option.Option<readonly Versioned<Record<string, unknown>>[]>, RecordMissing | NaiveError, VentureServices> {
-  const found = yield* readOf(dir, type);
+  const drafts: string[] = [], found: Rec[] = [];
+  for (const { file, rec } of yield* readOf(dir, type)) {
+    const why = readsAsMissing(type, file, rec.value);
+    if (why === null) found.push(rec); else drafts.push(why);
+  }
   if (found.length > 0) return Option.some(found);
   if (!opts.required) return Option.none();
 
-  const request = requestIdFor(type);
   const who = `${importer.element}@${importer.run}`;
+  if (drafts.length > 0) return yield* new RecordMissing({ record_type: type.id, request: null, owner: type.function, drafts, message: `${type.id} is missing for ${who}: ${draftsLine(drafts)}` });
+  const request = requestIdFor(type);
   const gone = (why: string) => new RecordMissing({ record_type: type.id, request, owner: type.function, drafts: [], message: `${type.id} is missing for ${who}: ${why}` });
-  const existing = (yield* readOf(dir, Request)).find((r) => r.id === request)?.value;
+  const existing = (yield* readOf(dir, Request)).find((r) => r.rec.id === request)?.rec.value;
   const basis = strings(existing?.["basis"]);
   if (existing && basis.includes(who)) return yield* gone(`request ${request} already names this importer`);
 

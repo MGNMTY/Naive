@@ -31,6 +31,7 @@
 
 import type { CodeBody, Test } from "../workflow-module.ts";
 import type { CodeStep } from "../element-code/types.ts";
+import { draftsLine } from "../record-draft.ts";
 import { Refused } from "../../core/effect/errors.ts";
 import type { ElementId } from "../../core/element-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
@@ -402,17 +403,28 @@ export const typesOf = (p: Program): readonly string[] => [...new Set(Object.val
 ]))].toSorted();
 
 /** The record types the program's tasks write. Every other type it reads is an input. Pure. */
-export const writtenTypes = (_p: Program): ReadonlySet<string> => new Set();
+export const writtenTypes = (p: Program): ReadonlySet<string> => new Set(Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) =>
+  t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : t.kind === "sources" ? t.of : [])));
 
 /**
  * What a program sees of what was read. A draft of an input is left out, so guards, checks and tasks find it missing. A
  * draft of a type the program writes is its own work and stays, because its tasks fill it, a person confirms it and its
  * checks say which state they want. Pure.
  */
-export const seenBy = (_p: Program, read: ReadonlyMap<string, readonly ReadRec[]>): Seen => ({ records: read, drafts: new Map() });
+export const seenBy = (p: Program, read: ReadonlyMap<string, readonly ReadRec[]>): Seen => {
+  const own = writtenTypes(p);
+  const inputs = [...read].filter(([type]) => !own.has(type));
+  return {
+    records: new Map([...read, ...inputs.map(([type, rs]) => [type, rs.filter((r) => r.draft === undefined)] as const)]),
+    drafts: new Map(inputs.map(([type, rs]) => [type, rs.flatMap((r) => r.draft ?? [])] as const)),
+  };
+};
 
 /** The drafts left out of these record types, as the end of a reason: empty when there are none. Pure. */
-export const leftOut = (_seen: Seen, _types: readonly string[]): string => "";
+export const leftOut = (seen: Seen, types: readonly string[]): string => {
+  const line = draftsLine(types.flatMap((t) => seen.drafts.get(t) ?? []));
+  return line && `; ${line}`;
+};
 
 /** Where a program is still open. Every kind is counted until it is zero (B15 rule 2). */
 export type ProgramHole =

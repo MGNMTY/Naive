@@ -15,7 +15,8 @@
 // process and is picked up by the next one. Each wait on a person has its own name, `end-or-retry/<activity>/<n>` for
 // the activity's n-th wait in the run, because a DurableDeferred answers once and keeps its answer: one name per
 // activity would read an earlier "retry" as the answer to every later wait and call the model without end
-// (docs/master/D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla, onewait.cfg). Every write goes
+// (docs/master/D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla, onewait.cfg). An input in draft reads
+// as missing and the reason names it (EE-496; ./program.ts, `seenBy`). Every write goes
 // through the door (the router port, ../../core/effect/router-port.ts) under the session `run:<run>/<task>`, so the
 // gate and provenance see it, and carries the versions of the inputs it was worked out from (`derived_from`,
 // the run lifecycle's basedOn seam). A model never calls a connector and never writes: a worker step's answer is
@@ -43,9 +44,11 @@ import { VentureLayer, type VentureOverrides, type VentureServices } from "../..
 import { now } from "../../platform/clock.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { validateValue } from "../../records/validate.ts";
+import { recordTypeOfPattern } from "../folder-files.ts";
+import { readsAsMissing } from "../record-draft.ts";
 import {
-  DEFAULT_TRIES, activityState, mergeOwned, stepsOf, typesOf,
-  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type PersonTask, type Program, type Rec, type SourcesTask, type Step, type Task,
+  DEFAULT_TRIES, activityState, leftOut, mergeOwned, seenBy, stepsOf, typesOf,
+  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type PersonTask, type Program, type ReadRec, type Rec, type SourcesTask, type Step, type Task,
 } from "./program.ts";
 import { SourceReader, SourceReaderLive, citedUrls, rehash, type PageRead } from "./sources.ts";
 
@@ -120,26 +123,29 @@ const Facts$ = Schema.Unknown;
 /** A record's id, as its file is named. */
 const idOfFile = (path: string): string => path.replace(/^.*\//, "").replace(/\.json$/, "");
 
-/** The records of one type, read from the files its route names. */
+/** The records of one type, read from the files its route names, each in draft marked with why it reads as missing (EE-496). */
 const readType = Effect.fnUntraced(function* (dir: string, type: string) {
   const fs = yield* VentureFs;
   const files = (() => { try { return resolveRoute(type).r?.files ?? []; } catch { return []; } })();
-  const out: Rec[] = [];
+  const out: ReadRec[] = [];
   for (const pattern of files) {
-    const star = pattern.lastIndexOf("/*");
+    const star = pattern.lastIndexOf("/*"), claimed = recordTypeOfPattern(pattern);
+    const take = (file: string, v: unknown) => {
+      if (v === null || typeof v !== "object") return;
+      const draft = readsAsMissing(claimed, file, v);
+      out.push({ id: idOfFile(file), value: v as Record<string, unknown>, ...(draft === null ? {} : { draft }) });
+    };
     if (star < 0) {
       const at = `${dir}/${pattern}`;
       if (!(yield* fs.exists(at))) continue;
-      const v = yield* readJson(at).pipe(Effect.orElseSucceed((): unknown => null));
-      if (v !== null && typeof v === "object") out.push({ id: idOfFile(pattern), value: v as Record<string, unknown> });
+      take(pattern, yield* readJson(at).pipe(Effect.orElseSucceed((): unknown => null)));
       break;
     }
     const folder = `${dir}/${pattern.slice(0, star)}`;
     if (!(yield* fs.exists(folder))) continue;
     for (const name of (yield* fs.list(folder)).toSorted()) {
       if (!name.endsWith(".json")) continue;
-      const v = yield* readJson(`${folder}/${name}`).pipe(Effect.orElseSucceed((): unknown => null));
-      if (v !== null && typeof v === "object") out.push({ id: name.replace(/\.json$/, ""), value: v as Record<string, unknown> });
+      take(`${pattern.slice(0, star)}/${name}`, yield* readJson(`${folder}/${name}`).pipe(Effect.orElseSucceed((): unknown => null)));
     }
   }
   return out;
@@ -260,7 +266,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       execute: Effect.forEach(types, (t) => Effect.map(readType(dir, t), (rs) => [t, rs] as const)).pipe(
         Effect.mapError((e) => e.message)),
     });
-    return new Map(got as readonly (readonly [string, readonly Rec[]])[]);
+    // The journal keeps each record with its draft mark, so a run picked up again sees what it saw.
+    return seenBy(p, new Map(got as readonly (readonly [string, readonly ReadRec[]])[]));
   });
 
   const ask = Effect.fnUntraced(function* (prompt: string) {
@@ -398,7 +405,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const tasksOnce = Effect.fnUntraced(function* (aid: string, a: ProgramActivity, reason: string | null) {
     const ruleFails: string[] = [];
     for (const [tid, t] of Object.entries(a.tasks)) {
-      const records = yield* readAll();
+      const { records } = yield* readAll();
       switch (t.kind) {
         case "generate": yield* generate(aid, tid, t, records, reason); break;
         case "judge": yield* judge(aid, tid, t, records); break;
@@ -449,8 +456,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.tries.set(aid, tries);
       c.lines.push({ activity: aid, state: "open", note: tries === 1 ? `entry guard holds: ${a.entry.says}` : `back to its tasks, try ${tries}: ${c.failed.get(aid)}` });
       const ruleFails = yield* tasksOnce(aid, a, c.failed.get(aid) ?? null);
-      const v = a.exit.check(factsOf(yield* readAll(), c));
-      const why = [...ruleFails, ...(v.ok ? [] : [v.why])].join("; ");
+      const seen = yield* readAll();
+      const v = a.exit.check(factsOf(seen.records, c));
+      const why = [...ruleFails, ...(v.ok ? [] : [v.why + leftOut(seen, a.exit.reads)])].join("; ");
       if (!why) {
         c.met.add(aid); c.failed.delete(aid);
         if (v.lowers) c.lowered.push(`${aid}: ${v.lowers}`);
@@ -472,7 +480,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 
   const ids = Object.keys(p.activities);
   while (true) {
-    const facts = factsOf(yield* readAll(), c);
+    const seen = yield* readAll(), facts = factsOf(seen.records, c);
     const states = ids.map((id) => [id, activityState(p.activities[id]!, facts, id, { tries: c.tries.get(id) ?? 0, failed: false, ended: c.ended.has(id) })] as const);
     if (c.ended.size) {
       const t: RunTrace = { process: p.id, version, outcome: "ended", why: `a person ended it at ${[...c.ended].join(", ")}`, lines: c.lines };
@@ -484,7 +492,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     }
     const open = states.find(([, s]) => s === "open");
     if (!open) {
-      const missing = states.filter(([, s]) => s === "waiting").map(([id]) => `${id} waits on ${p.activities[id]!.entry.says}`);
+      const missing = states.filter(([, s]) => s === "waiting").map(([id]) => {
+        const { says, reads } = p.activities[id]!.entry;
+        return `${id} waits on ${says}${leftOut(seen, reads.filter((r) => !seen.records.get(r)?.length))}`;
+      });
       const t: RunTrace = { process: p.id, version, outcome: "waiting", why: missing.join("; ") || "no activity is written", ...gradeOf(c), lines: c.lines };
       return JSON.stringify(t);
     }

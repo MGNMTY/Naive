@@ -2,7 +2,7 @@
 
 Up: [B7 Ownership and master records](README.md)
 
-State: design, with its first slice built. Torian agreed one rule on 2026-12-22 ([EE-496](../../decisions/EE-496.json)): a draft may leave required fields empty, the checker lists them as still to fill, and only leaving the draft state requires a complete record. Everything else on this page is a proposal, and [section 12](#12-choices-for-a-person-to-confirm) lists each one. [Section 13](#13-open-builds-in-order) says what is built.
+State: design, with its first two slices built. Torian agreed one rule on 2026-12-22 ([EE-496](../../decisions/EE-496.json)): a draft may leave required fields empty, the checker lists them as still to fill, and only leaving the draft state requires a complete record. Everything else on this page is a proposal, and [section 12](#12-choices-for-a-person-to-confirm) lists each one. [Section 13](#13-open-builds-in-order) says what is built.
 
 ## 1. The defect it closes
 
@@ -98,13 +98,46 @@ Code computes the list from the type's schema. No model is asked.
 
 | Reader | What it does |
 |---|---|
-| A program's input, a prerequisite, an unlocked element | treats the record as missing. The program raises its one request ([B8](../B8-inputs-import-fail-request/README.md)), as for a record that does not exist. |
+| A program's input, a prerequisite, an unlocked element | treats the record as missing, and says which draft it is and what is still to fill. It raises no request ([B8](../B8-inputs-import-fail-request/README.md)), because the record is there ([choice 12](#12-choices-for-a-person-to-confirm)). |
 | A computed output | leaves the record out and says how many drafts it left out. |
 | A document | may show the record, marked as a draft. A document with a draft section is itself not ready for approval. |
 | A decision | never rests on a draft as a fact. It may name a draft as what is being decided. |
 | An answer to "what has the business decided" | reads decision records alone. That kind has no draft state, so a draft is never quoted as a decision. |
 
-Today a record in draft counts as live. [`prerequisites.ts`](../../../packages/naive/src/engine/prerequisites.ts) calls a record live when a file is at its route, and [`import.ts`](../../../packages/naive/src/engine/program/import.ts) gives a program any record it finds. [EE-217](../../decisions/EE-217.json) closed this for held drafts only. It is the first open build, and the door does not accept an incomplete draft before it lands.
+The first row is built. [EE-217](../../decisions/EE-217.json) closed this for held drafts only, and now a record in draft reads the same way in the three places that ask whether a record exists: a prerequisite and its lock ([`prerequisites.ts`](../../../packages/naive/src/engine/prerequisites.ts)), a program's guards, exit checks and tasks ([`program.ts`](../../../packages/naive/src/engine/program/program.ts), `seenBy`) and an import ([`import.ts`](../../../packages/naive/src/engine/program/import.ts)). The other rows are not built, except the last, which needs nothing.
+
+### 7.1 A draft read by a program
+
+The reason a reader gives is one sentence, such as "strategy/goals/first.json is in draft, so it does not count yet, still to fill: statement, kind". It names the file, so a person is sent to the draft and is not told to write another.
+
+```mermaid
+flowchart TD
+  R["a program or a prerequisite reads a record type"] --> K{"does the program write this type?"}
+  K -->|"yes: its own work"| S["the draft is seen, and the check says which state it wants"]
+  K -->|"no: an input"| L{"is any record of it out of draft?"}
+  L -->|yes| G["those records are read, and the drafts are left out"]
+  L -->|"no, and one is in draft"| M["missing: the reason names the draft and what is still to fill; no request"]
+  L -->|"no record at all"| N["missing: an import raises its one request (B8)"]
+```
+
+An input is a record type the program reads and no task of it writes. A type a task writes is the program's own work: its tasks fill the draft, a person confirms it there, and its exit check says which state it wants. Strategy 1.1.1 needs this, because it is met once it has raised a request, and a request starts in draft and only a person moves it.
+
+The twelve questions of the [gap table](../README.md#gap-table), for a draft read by a program:
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | The definition changes | The stage is read from the kind and the gaps from the schema on every read, so a release can put a record in draft or lengthen its list. A read already in a run's journal stays as it was. |
+| 2 | Something it read changes | An activity already met stays met when its record goes back to draft. The next activity that reads the record finds it missing, and so does the next run. The write it made names the version it read, so it can be told to be stale. |
+| 3 | What starts it | Nothing starts when a draft is filled or moved out. A run that ended waiting is asked again. |
+| 4 | An input is missing | This is the case. A file that cannot be read, of a type that can be in draft, does not meet a prerequisite either, because nothing says it is live. |
+| 5 | A person answers late | Nobody is asked, so nothing expires. The program stays shut and `naive blocked` keeps the reason. |
+| 6 | The same event twice | Reading twice gives one answer, and an import that meets a draft writes nothing. |
+| 7 | A wrong answer | Code decides from the claimed state. A draft with a wrong value says its schema fails, and is never called ready. |
+| 8 | The cost | One more file read per record at a prerequisite, only for a type that can be in draft, and no model call. |
+| 9 | What cannot be taken back | Nothing leaves, and nothing is written. |
+| 10 | Two at once | Each check reads again, so a record moved out of draft during a run opens the next activity that reads it. |
+| 11 | Cancelled part way | The journal keeps each record with its mark, so a run picked up again sees what it saw. |
+| 12 | Who may act | Whoever the kind lets move the record out of draft. A person may also pass the lock on one write ([EE-217](../../decisions/EE-217.json)). |
 
 ## 8. A folder, and its upload
 
@@ -185,7 +218,7 @@ sequenceDiagram
 2. An agent or a person writes the draft at the route of its type. State after: in draft.
 3. The checker computes the list and passes the folder. Nothing is written.
 4. The upload enters the record in the state it claims.
-5. A program that needs the policy reads now, before it is approved. It finds no live policy and raises its request.
+5. A program that needs the policy reads now, before it is approved. It finds no live policy, names the draft and what is still to fill, and raises no request.
 6. The person's act arrives. The door checks the record as it is at that moment against the full schema.
 7. End state: the policy is live and complete, or it is still a draft and the person has the names of the fields.
 
@@ -195,7 +228,7 @@ Failure paths, one per breaking config:
 - `rd-early.cfg`: the form was complete when it opened, and someone emptied a field before the person signed. The door checks again when the act lands and refuses.
 - `rd-silent.cfg`: a later write drops a field of a live policy without moving it. The door holds a live record to the full schema and refuses the write.
 - `rd-replay.cfg`: the upload enters every record as live. The replay takes the claimed state, and a record that claims to be live and is incomplete stops the upload.
-- `rd-anyread.cfg`: a program works from a policy nobody approved. The program must be given live records only. This path is open today ([section 7](#7-what-a-reader-does-with-a-draft)).
+- `rd-anyread.cfg`: a program works from a policy nobody approved. The program is given live records only ([section 7.1](#71-a-draft-read-by-a-program)).
 - `rd-agent.cfg`: an agent fills the last field and approves the policy itself. The kind gives that move to a person, so the door holds or refuses it.
 
 ### Conditions
@@ -213,13 +246,15 @@ Each condition with its test ([the conditions rule](../daedalus/architecture-sta
 | DR-7 | If the only gaps in a folder are fields still to fill, then the folder passes and each record's list is printed. | code predicate | [`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts) `folderToFill` |
 | DR-8 | A record may leave draft only when nothing is still to fill, checked when the act lands. | model invariant, code predicate | [rd-design.cfg](models/record-draft/rd-design.cfg) (`LiveIsComplete`), [`record-draft.ts`](../../../packages/naive/src/engine/record-draft.ts) `leaveDraftProblem` |
 | DR-9 | If the kind gives a move out of draft to a person, then only a person's signed act makes it. | model invariant, code predicate | [rd-design.cfg](models/record-draft/rd-design.cfg) (`LiveIsAccepted`), [`record-kind.ts`](../../../packages/naive/src/engine/kinds/record-kind.ts) `recordAdmission` |
-| DR-10 | If a record is in draft, then a program or a prerequisite treats it as missing. | model invariant | [rd-design.cfg](models/record-draft/rd-design.cfg) (`ReadIsLive`); in code `none: not built` |
+| DR-10 | If a record is in draft, then a program or a prerequisite treats it as missing. | model invariant, code predicate | [rd-design.cfg](models/record-draft/rd-design.cfg) (`ReadIsLive`), [`record-draft.ts`](../../../packages/naive/src/engine/record-draft.ts) `readsAsMissing` |
 | DR-11 | If a computed output or a document meets a draft, then it leaves the draft out and counts it, or marks it. | code predicate | `none: not built` |
 | DR-12 | If an uploaded folder holds a record in draft, then the box holds it in draft. | model invariant | [rd-design.cfg](models/record-draft/rd-design.cfg) (`LiveIsComplete`); in code `none: not built` |
 | DR-13 | If a record is a decision, then it is never in draft. | code predicate | [`record-draft.ts`](../../../packages/naive/src/engine/record-draft.ts) `inDraft` |
 | DR-14 | If a draft came from a raw idea, then its provenance names the raw text, and the text is unchanged. | code predicate | `none: not built` |
 | DR-15 | If a type has no `status`, then its draft state is a line of the acts log or the timeline. | code predicate | `none: not built` |
 | DR-16 | If a draft is ended, then nothing need be complete. | code predicate | `none: open decision` |
+| DR-17 | If a task of a program writes a record type, then that program sees its drafts; a draft of any other type it reads is left out. | code predicate | [`program.ts`](../../../packages/naive/src/engine/program/program.ts) `seenBy` |
+| DR-18 | If a type exists only in draft, then an import of it fails naming each draft and raises no request. | code predicate | [`import.ts`](../../../packages/naive/src/engine/program/import.ts) `importRecord` |
 
 ## 12. Choices for a person to confirm
 
@@ -236,17 +271,20 @@ The agreed rule does not settle these. Each states what this page proposes.
 9. A promoted idea is copied into typed fields and the raw text is never edited.
 10. The ontology's noun `draft` means the held write today. It should be renamed "held draft", and `draft` should mean the record's state.
 11. The door begins to take incomplete drafts only after DR-10 is built.
+12. A program that meets only a draft raises no request. The page first proposed that it raises one, as for a record that does not exist. A request asks for a record to be written, and this one is written; what it lacks is a person's move out of draft. The cost: nobody is notified, and the reason stands only where the program or the lock is read.
+13. A program sees the drafts of a type its own tasks write. The stricter reading, that no check ever counts a draft, would leave Strategy 1.1.1 unmet until a person answers each request it raised.
+14. An activity that was met stays met when the record it read goes back to draft. The other reading reopens it, and would run its tasks again in the middle of a run.
+15. A file of a type that can be in draft, and that cannot be read, does not meet a prerequisite. Before, any file at the route did.
 
 ## 13. Open builds, in order
 
-Built in the first slice: the draft mode of the validator, the rule that says a record is in draft, the folder checker's list, and the function that refuses an incomplete record that leaves draft. The door still holds every write to the full schema, so an incomplete draft can sit in a folder and cannot yet be written to a box.
+Built in the second slice: a program and a prerequisite read live records only (DR-10, DR-17, DR-18). Built in the first slice: the draft mode of the validator, the rule that says a record is in draft, the folder checker's list, and the function that refuses an incomplete record that leaves draft. The door still holds every write to the full schema, so an incomplete draft can sit in a folder and cannot yet be written to a box.
 
-1. A program and a prerequisite read live records only (DR-10).
-2. The door takes an incomplete record that stays in draft, and the upload keeps it there (DR-12).
-3. A lifecycle for the 30 types that have a status and no kind.
-4. The shared lifecycle for the types with no status, with its acts log line (DR-15).
-5. Computed outputs and documents mark or leave out drafts (DR-11).
-6. Promotion from the inbox, with the pointer (DR-14).
+1. The door takes an incomplete record that stays in draft, and the upload keeps it there (DR-12).
+2. A lifecycle for the 30 types that have a status and no kind.
+3. The shared lifecycle for the types with no status, with its acts log line (DR-15).
+4. Computed outputs and documents mark or leave out drafts (DR-11).
+5. Promotion from the inbox, with the pointer (DR-14).
 
 ## 14. Gap table
 

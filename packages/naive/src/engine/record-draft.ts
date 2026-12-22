@@ -60,20 +60,30 @@ export function leaveDraftProblem(schema: string, states: readonly string[] | un
 /** A record type as a reader names it: its id and its schema. An imported handle is one, and so is what a path matches. */
 export interface TypeRead { readonly id: string; readonly schema: string | null }
 
+let known: ReadonlyMap<string, readonly string[]> | undefined;
+/** The draft states of one record type. The kinds do not change while a process runs, so they are read once. */
+const statesOf = (type: TypeRead | null): readonly string[] | undefined => type ? (known ??= draftStates()).get(type.id) : undefined;
+
 /** Whether a record of this type can be in draft: its kind has a state at the stage proposed. */
-export function canBeDraft(_type: TypeRead | null): boolean {
-  return false;
+export function canBeDraft(type: TypeRead | null): boolean {
+  return (statesOf(type)?.length ?? 0) > 0;
 }
 
 /**
  * Why a program or a prerequisite treats the record in `file` as missing (DR-10), or null when it is not in draft. The
  * reason names the file and what is still to fill, so the reader is sent to the draft and never told to write another.
  */
-export function readsAsMissing(_type: TypeRead | null, _file: string, _record: unknown): string | null {
-  return null;
+export function readsAsMissing(type: TypeRead | null, file: string, record: unknown): string | null {
+  if (!inDraft(statesOf(type), record)) return null;
+  const { status, stdout, stderr, to_fill } = type?.schema ? checkDraft(type.schema, record) : { status: 0, stdout: "", stderr: "", to_fill: [] };
+  const left = [
+    ...(status === 0 ? [] : [`it fails its schema: ${(stdout || stderr).trim().split("\n")[0]}`]),
+    ...(to_fill.length ? [`still to fill: ${to_fill.join(", ")}`] : []),
+  ];
+  return `${file} is in draft, so it does not count yet, ${left.join(", ") || "and nothing is still to fill: it counts once it is moved out of draft"}`;
 }
 
 /** The reasons as one line: the first three, and how many more there are. */
-export function draftsLine(_reasons: readonly string[]): string {
-  return "";
+export function draftsLine(reasons: readonly string[]): string {
+  return [...reasons.slice(0, 3), ...(reasons.length > 3 ? [`and ${reasons.length - 3} more in draft`] : [])].join("; ");
 }
