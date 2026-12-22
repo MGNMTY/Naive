@@ -2397,7 +2397,7 @@
       "meaning": "Rules the business binds itself to on one topic, approved by a person, so that the same case is decided the same way",
       "standard": "established",
       "usage": "ISO 9000 and ISO 37301 (policy); coverage unproven",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2410,7 +2410,7 @@
       "meaning": "How a result is to be reached: the work, who does it, by when and for how much, settled before the work starts",
       "standard": "established",
       "usage": "established management usage (PMI, PMBOK Guide)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2423,7 +2423,7 @@
       "meaning": "Something that must hold, stated so that it can be checked",
       "standard": "established",
       "usage": "ISO 9000 and ISO/IEC/IEEE 29148 (requirement); coverage unproven",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2436,7 +2436,7 @@
       "meaning": "The approach chosen to reach a goal past what stands in the way, and what is given up for it; the function that settles it is the noun strategy",
       "standard": "established",
       "usage": "Rumelt (diagnosis, guiding policy, coherent action); Porter (trade-offs)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2449,7 +2449,7 @@
       "meaning": "How something did against what was expected of it",
       "standard": "established",
       "usage": "ISO 9000 (performance: a measurable result), taken wider here; coverage unproven",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2462,7 +2462,7 @@
       "meaning": "Work repeated the same way to turn what comes in into a result someone uses, whoever does it",
       "standard": "established",
       "usage": "IDEF0 (activity with inputs, controls, outputs and mechanisms); a method, a procedure, an operation and an approach are read as one",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2475,7 +2475,7 @@
       "meaning": "Several pieces of work run together over time because they serve one lasting benefit none of them reaches alone",
       "standard": "established",
       "usage": "PMI, The Standard for Program Management",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2488,7 +2488,7 @@
       "meaning": "Work with a start and an end that makes one thing that was not there before",
       "standard": "established",
       "usage": "PMI, PMBOK Guide (project: a temporary endeavour)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2501,7 +2501,7 @@
       "meaning": "What could happen that would move the business off its objectives, how likely it is and what it would do",
       "standard": "established",
       "usage": "ISO 31000 (effect of uncertainty on objectives); coverage unproven",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2514,7 +2514,7 @@
       "meaning": "Something that has already gone wrong and is not yet put right",
       "standard": "established",
       "usage": "ITIL (incident and problem) and ISO 9001 clause 10.2 (nonconformity and corrective action); a problem, an incident, a failure and a violation are read as one",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2527,7 +2527,7 @@
       "meaning": "Something one party asks another to do, give or answer, waiting until it is settled",
       "standard": "established",
       "usage": "ITIL (service request); an inquiry, a claim, a complaint, an application and a requisition are kinds of request",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2540,7 +2540,7 @@
       "meaning": "What the business is able to do, seen apart from how it is organized to do it",
       "standard": "established",
       "usage": "TOGAF (business capability); a person's or the business's proven ability is a competence",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2553,7 +2553,7 @@
       "meaning": "What happens when, and who or what it uses, set out so nothing is booked twice",
       "standard": "established",
       "usage": "iCalendar (RFC 5545) for one entry; a calendar and a sequence are read as schedules",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2566,7 +2566,7 @@
       "meaning": "What the business has on record about something, kept so that others can rely on it",
       "standard": "established",
       "usage": "DAMA-DMBOK (data stewardship, quality and retention); a datum, a record and a file are read as information",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2579,7 +2579,7 @@
       "meaning": "Something said to someone so that they know, think or do something they would not have otherwise",
       "standard": "established",
       "usage": "Lasswell (who says what, in which channel, to whom, with what effect); a message, a piece of content, a campaign and a promotion are read as communication",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2592,7 +2592,7 @@
       "meaning": "What the business has learned that someone else could use to do better",
       "standard": "established",
       "usage": "ISO 30401 (knowledge management systems); coverage unproven; a lesson and an insight are read as knowledge",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2605,7 +2605,7 @@
       "meaning": "A named customer who may buy a named offering, not yet won or lost",
       "standard": "established",
       "usage": "CRM usage (opportunity, lead); an opportunity the business chooses whether to take is part of a decision (EE-495)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2618,7 +2618,7 @@
       "meaning": "Parts that work together to do something none of them does alone, with a boundary, users and a state",
       "standard": "established",
       "usage": "ISO/IEC/IEEE 15288 (system); an application, a tool, a component, a network and an infrastructure are read as systems",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2631,7 +2631,7 @@
       "meaning": "Something the business means to make true, stated so that anyone can tell whether it is",
       "standard": "established",
       "usage": "Doran's SMART goals (1981); an objective and a target are read as goals",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2644,7 +2644,7 @@
       "meaning": "Something work needs and uses: people's time, money, equipment, material or space",
       "standard": "established",
       "usage": "ISA-95 (personnel, equipment, material); material, equipment and workforce are read as resources",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2657,7 +2657,7 @@
       "meaning": "Something the business owns or controls that keeps its worth for more than one period: a building, a machine, a licence",
       "standard": "established",
       "usage": "ISO 55000 (asset: an item that has value to an organization); coverage unproven; property, plant and facility are read as assets",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2670,7 +2670,7 @@
       "meaning": "A check or a limit that holds a risk down or keeps a rule from being broken",
       "standard": "established",
       "usage": "COSO, Internal Control: Integrated Framework (control activities)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2683,7 +2683,7 @@
       "meaning": "A finished account of what happened over a period, put together for named readers",
       "standard": "established",
       "usage": "established business usage; a statement, a return and a filing are read as reports",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2696,7 +2696,7 @@
       "meaning": "Something that is one way today and is meant to be another way by a date",
       "standard": "established",
       "usage": "ITIL (change enablement); a release, a deployment, an adjustment and a transition are read as changes",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2709,7 +2709,7 @@
       "meaning": "One line in the business's books where amounts of one kind add up to a balance",
       "standard": "established",
       "usage": "double entry bookkeeping; a named party the business keeps a record for is the noun account",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2722,7 +2722,7 @@
       "meaning": "What two or more parties have promised each other and can hold each other to",
       "standard": "established",
       "usage": "contract law (parties, promises, consideration); a contract and a licence are read as agreements",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2735,7 +2735,7 @@
       "meaning": "One party's firm instruction to supply named things or work, at a price, by a date",
       "standard": "established",
       "usage": "UBL (Order: buyer, seller, lines, price, delivery); a delivery, a shipment and a return are followed on the order they come from",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2748,7 +2748,7 @@
       "meaning": "One movement of money, or of what is owed, between two parties or two accounts",
       "standard": "established",
       "usage": "double entry bookkeeping; a payment, an invoice, a reimbursement and a journal entry are read as transactions",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2761,7 +2761,7 @@
       "meaning": "What the business expects a figure to be at a later date, with how sure it is",
       "standard": "established",
       "usage": "established planning usage; an estimate and expected demand are read as forecasts",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2774,7 +2774,7 @@
       "meaning": "How much the business allows itself to spend on something in a period",
       "standard": "established",
       "usage": "established management accounting usage",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2787,7 +2787,7 @@
       "meaning": "What the business gives up to do or have something, in money",
       "standard": "established",
       "usage": "activity based costing (Cooper and Kaplan)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2800,7 +2800,7 @@
       "meaning": "How something is meant to be made or arranged, settled before it is made",
       "standard": "established",
       "usage": "Gero (function, behaviour, structure); a specification, an architecture, a framework, a prototype and a layout are read as designs",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2813,7 +2813,7 @@
       "meaning": "Work that leaves a person able to do something they could not do before",
       "standard": "established",
       "usage": "ISO 10015 and Kirkpatrick's four levels; coverage unproven",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2826,7 +2826,7 @@
       "meaning": "Looking at something against stated criteria and saying what was found",
       "standard": "established",
       "usage": "ISO 19011 (audit criteria, evidence, findings, conclusion); coverage unproven; a review, a test, an audit, an analysis and an inspection are read as assessments",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2839,7 +2839,7 @@
       "meaning": "A party that buys, or has bought, what the business offers",
       "standard": "established",
       "usage": "ISO 9000 (customer); coverage unproven; the function senses of the word are customer@finance and customer@marketing-and-sales",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2852,7 +2852,7 @@
       "meaning": "A person who works for the business, or may come to",
       "standard": "established",
       "usage": "ILO usage (worker); an employee, a candidate, a contractor and a leaver are the stages a worker goes through",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2865,7 +2865,7 @@
       "meaning": "A party the business buys from",
       "standard": "established",
       "usage": "ISO 9000 (provider); coverage unproven; a vendor and a contractor firm are read as suppliers",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2878,7 +2878,7 @@
       "meaning": "What the business wants its customers to think of first when they compare it with others",
       "standard": "established",
       "usage": "Ries and Trout; Moore's positioning statement; a value proposition and a brand are read through it",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2891,7 +2891,7 @@
       "meaning": "How the people of a business are grouped, and who answers to whom",
       "standard": "established",
       "usage": "Mintzberg; Galbraith's Star Model (structure)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2904,7 +2904,7 @@
       "meaning": "What the business must pay a government on what it earns, owns, pays or sells",
       "standard": "established",
       "usage": "tax law (taxpayer, base, rate, period)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2917,7 +2917,7 @@
       "meaning": "What the business gives a person for their work: pay, a share, a benefit or a reward",
       "standard": "established",
       "usage": "WorldatWork (total rewards); pay, reward, benefit and incentive are kinds of compensation",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2930,7 +2930,7 @@
       "meaning": "What a customer pays for one unit of what the business sells, on stated terms",
       "standard": "established",
       "usage": "established marketing usage (list price, discount)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2943,7 +2943,7 @@
       "meaning": "Leave for one person or program to see or change one thing",
       "standard": "established",
       "usage": "NIST role based access control (user, role, permission); an identity, an authorization and a permission are read through it",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2956,7 +2956,7 @@
       "meaning": "A set of named groups, with the rule that says which group a thing belongs to",
       "standard": "established",
       "usage": "ISO 704 and SKOS (concept systems); a taxonomy, a category set and a code list are read as classifications",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2969,7 +2969,7 @@
       "meaning": "The set of products, projects or holdings the business puts money into, chosen against each other",
       "standard": "established",
       "usage": "PMI, The Standard for Portfolio Management; the functions one lead plans for are the noun portfolio",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2982,7 +2982,7 @@
       "meaning": "What someone who used or did something says about it",
       "standard": "established",
       "usage": "established usage (voice of the customer); a survey answer, a suggestion and a rating are read as feedback",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -2995,7 +2995,7 @@
       "meaning": "Something the business must do or must not do because a law, a contract or a promise says so",
       "standard": "established",
       "usage": "ISO 37301 (compliance obligation); coverage unproven; compliance is how far the obligations are kept",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -3008,7 +3008,7 @@
       "meaning": "A gathering of people at one time for one purpose",
       "standard": "established",
       "usage": "schema.org (Event); a meeting, a workshop and a call are read as events",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -3021,7 +3021,7 @@
       "meaning": "What the business is there to do, for whom, for as long as it exists",
       "standard": "established",
       "usage": "ISO 9000 (mission: the purpose for existing); coverage unproven",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -3034,7 +3034,7 @@
       "meaning": "What the business holds and owes in money at one moment, and how that could move",
       "standard": "established",
       "usage": "IAS 1 (statement of financial position) and treasury usage; cash, debt, an exposure, a hedge and an investment are read as positions",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -3047,7 +3047,7 @@
       "meaning": "Something the business could do or make that nobody has yet decided to",
       "standard": "established",
       "usage": "established innovation usage (idea funnel); a concept for a new product is read as an idea until it is chosen",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -3060,7 +3060,7 @@
       "meaning": "The goods the business holds, waiting to be used or sold",
       "standard": "established",
       "usage": "established supply chain usage (APICS)",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -3073,7 +3073,7 @@
       "meaning": "What dealing with the business is like, from the side of the person dealing with it",
       "standard": "established",
       "usage": "customer journey mapping (Shostack's service blueprint); an employee's experience is read the same way",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
@@ -3086,7 +3086,7 @@
       "meaning": "How the business keeps its vital work going through a disruption, and gets the rest back",
       "standard": "established",
       "usage": "ISO 22301 (business continuity); coverage unproven; resilience, recovery and backup are read through it",
-      "status": "proposed",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
