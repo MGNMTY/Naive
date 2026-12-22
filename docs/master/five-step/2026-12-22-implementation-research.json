@@ -1,7 +1,7 @@
 {
   "id": "2026-12-22-implementation-research",
   "date": "2026-12-22",
-  "about": "Five-step pass for implementation research in Daedalus (EE-517). Question: every rule comes from EE-517, which Torian agreed on 2026-12-22. Delete: no new section is added to a view, because the table of practices sits in the Standards section every view has; no second list format, because the list of views that owe research is an ordinary shrink-only baseline. Simplify: whether a practice is kept is worked out by running our code, so no status is stored. Accelerate and automate: one check runs every research module, in the suite and in the quick check.",
+  "about": "Five-step pass for implementation research in Daedalus (EE-517). Question: every rule comes from EE-517. Delete: no new section is added to a view, because the table of practices sits in the Standards section every view has; no second list format, because the list of views that owe research is an ordinary shrink-only baseline. Simplify: whether a practice is kept is worked out by running our code, so no status is stored. Accelerate and automate: one check runs every research module, in the suite and in the quick check.",
   "lines": [
     {
       "paths": "packages/daedalus/src/research/**",
