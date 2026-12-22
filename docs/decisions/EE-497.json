@@ -1,0 +1,36 @@
+{
+  "id": "EE-497",
+  "date": "2026-12-22",
+  "decision": "A load-bearing word means the same thing wherever code or a doc uses it. (1) A term with teeth is an EE-095 term plus the words that claim it, the words that declare a narrower thing, and a reader that computes the term's facts from the thing a claim names; a label or a status field is never a fact. (2) A claim finds its subject in order: a structured field is its own subject, a comment in code is about the kind or record type its file exports, a line in a doc is about the code path, kind id or record type named in the same table row or paragraph; a claim with no subject fails until it names one or declares a narrowing. (3) A claim fails when its subject fails a property of the term and the sentence does not declare the narrowing; the words \"not built\" in the sentence are the declaration. (4) Failing claims go on a list keyed per claim (term, file, subject); a head merges only when every failing claim is on main's list and the head's list is a subset of main's, so a new narrowing can never swap in for a fixed one. Every shrink-only list in the repository is compared per key, not by count. (5) A term's definition is frozen by hash; changing what a term means is a person's act through admission. (6) The first three terms are statechart (Harel 1987, W3C SCXML: compound states, parallel regions, history, entry and exit actions, done events), adopted (something uses the standard's terms and its record is confirmed against the published text) and shrink-only (subset per key). (7) No standard is demoted: all 19 adopted standards have a user, and the 18 whose record is unconfirmed go on the adopted term's list until each is confirmed.",
+  "why": "On 2026-12-22 at 04:06Z Torian asked why the graph machine was built as a flat state table when he had said stateful and statechart many times; no check held the word. At 04:10Z (message cmsg_01TRojivaFzywKqAKrsycdv8SLbpVyesBHZiubVDBinmKw) he asked to learn from it and encode it in structure, because the same mistake may have spread through every system of interest. An audit of 90 claim sites across Naive, Daedalus, Reflect, NTS, SPCT and Virtu found 46 narrowed without saying so. The model docs/master/A2-terms/models/baseline/Baseline.tla holds under the subset rule and breaks in 3 steps under today's count rule (countrule.cfg). Points 3 and 7 were taken on the thread's recommendation while Torian was away (coordinator relay 04:40Z) and wait for his review.",
+  "status": "in-force",
+  "related": [
+    "EE-095",
+    "EE-300",
+    "EE-409"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/A2-terms/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/A2-terms/models/baseline/Baseline.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/A2-terms/models/baseline/countrule.cfg",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/A2-terms/models/baseline/countrule.cfg"
+  }
+}
