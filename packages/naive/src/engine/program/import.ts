@@ -17,6 +17,7 @@ import type { NaiveError } from "../../core/effect/errors.ts";
 import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
+import { physical } from "../../core/venture-paths.ts";
 import type { Owed, RecordRef } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
 
@@ -78,7 +79,7 @@ const readOf = Effect.fnUntraced(function* (dir: string, type: Handle) {
     const v = yield* readJson(at).pipe(Effect.orElseSucceed((): unknown => null));
     if (isRecord(v)) out.push({ id: basename(at).replace(/\.json$/, ""), value: v, version: versionOf(v) });
   });
-  for (const place of placesOf(type)) {
+  for (const place of placesOf(type).map((p) => physical(dir, p))) {
     if (!place.endsWith("/*.json")) {
       if (!place.includes("*") && (yield* fs.exists(`${dir}/${place}`))) yield* take(`${dir}/${place}`);
       continue;

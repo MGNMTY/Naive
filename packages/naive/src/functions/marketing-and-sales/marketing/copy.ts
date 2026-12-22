@@ -62,7 +62,7 @@ import { inheritedConfig } from "../../../engine/naive-config.ts";
 import { agentPrompt } from "../../../engine/agents/run.ts";
 import { isHosted } from "../../../core/runtime.ts";
 import { isVentureDirEffect } from "../../../core/venture-paths-effect.ts";
-import { ventureFile } from "../../../core/venture-paths.ts";
+import { configFile, ventureFile } from "../../../core/venture-paths.ts";
 import { elementId } from "../../../core/message-element.ts";
 import { validateValue } from "../../../records/validate.ts";
 import { routes } from "../../../records/routes/routes.ts";
@@ -538,7 +538,7 @@ export const draft = Effect.fnUntraced(function* (dir: string, opts: DraftOption
   const run = (variable: string, p: string) => ask && variable === AGENT_CMD
     ? Effect.try({ try: () => ask(p), catch: (cause) => new CannotRun({ message: `the harness failed: ${String(cause)}`, cause }) })
     : askHarness(dir, p, variable);
-  const config = yield* Effect.try({ try: () => inheritedConfig(dir), catch: (cause) => new ParseError({ path: join(dir, "naive.config.json"), cause }) });
+  const config = yield* Effect.try({ try: () => inheritedConfig(dir), catch: (cause) => new ParseError({ path: configFile(dir), cause }) });
   const plan = cascadePlan(config, "copy-draft", isHosted() ? {} : process.env);
   const drafting = !opts.print && elements.length > 0;
   const cascaded = drafting && plan.kind === "cascade" ? yield* runCascade(dir, plan, elements, prompt, run, opts.judge) : null;

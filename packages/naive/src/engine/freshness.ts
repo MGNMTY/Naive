@@ -171,7 +171,7 @@ function phaseChange(dir: string, venture: { phase: string }, evs: FreshnessLog[
   if (last && last.to === venture.phase) return { at: Date.parse(last.at), from: last.from, to: last.to, basis: "freshness log" };
   if (last) {
     warnings.push(`venture.json says ${venture.phase} but the last recorded phase change was to ${last.to}: record it with mentura phase ${venture.phase}`);
-    return { at: statSync(join(dir, "venture.json")).mtimeMs, from: last.to, to: venture.phase, basis: "venture.json file time" };
+    return { at: statSync(ventureFile(dir, "venture.json")).mtimeMs, from: last.to, to: venture.phase, basis: "venture.json file time" };
   }
   return null;
 }

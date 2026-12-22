@@ -18,7 +18,6 @@
 //   node packages/naive/src/engine/anatomy/overlap.ts <venture dir> [--propose] [--json]
 
 import { Effect, Graph, Option } from "effect";
-import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { readJson } from "../../core/effect/fs.ts";
 import { CannotRun, Refused } from "../../core/effect/errors.ts";
@@ -194,7 +193,7 @@ export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecis
   const input = narrowTo(yield* shippedInput(), listed);
   const graph = buildGraph(input);
   const categoryOf = new Map(input.functions.map((f) => [f.id, f.category]));
-  const map = sourceMapOf(yield* readJson(join(dir, "knowledge/sources.json")).pipe(Effect.catchTag("NotFound", () => Effect.succeed({}))));
+  const map = sourceMapOf(yield* readJson(ventureFile(dir, "knowledge/sources.json")).pipe(Effect.catchTag("NotFound", () => Effect.succeed({}))));
   const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? null }));
   const found = classify(claimsOf(graph), types, categoryOf, map, phase, accountableOf(graph));
   const filed: string[] = [];

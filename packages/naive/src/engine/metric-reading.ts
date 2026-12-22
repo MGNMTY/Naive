@@ -17,6 +17,7 @@ import { CannotRun, NotFound, ParseError, Refused } from "../core/effect/errors.
 import type { IoError, NaiveError } from "../core/effect/errors.ts";
 import { VentureFs, type VentureFsShape } from "../core/effect/fs.ts";
 import { NO_ROUTER, theRouter, type RouterAnswer, type RouterArgs } from "../core/effect/router-port.ts";
+import { ventureFile } from "../core/venture-paths.ts";
 import { localDate, now, zoneOf } from "../platform/clock.ts";
 
 /** A source record the metric names is not there. Nothing is written. */
@@ -45,7 +46,7 @@ const versionOf = (bytes: Buffer): string => createHash("sha256").update(bytes).
  * Empty when neither is there, which is the caller's SourceMissing. The folder's direct children only.
  */
 const recordFiles = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, route: string): Effect.fn.Return<{ path: string; isRoot: boolean }[], IoError, "naive/VentureFs"> {
-  const full = join(dir, ...splitRoute(route));
+  const full = ventureFile(dir, splitRoute(route).join("/"));
   if (yield* fs.isDirectory(full)) {
     const entries = yield* fs.listEntries(full);
     return entries.filter((e) => !e.isDirectory && e.name.endsWith(".json")).map((e) => ({ path: join(full, e.name), isRoot: false }));
@@ -78,7 +79,7 @@ export const computeReading = Effect.fn("metric/computeReading")(function* (
   dir: string, metric: string, figure: Figure,
 ): Effect.fn.Return<string, SourceMissing | Refused | CannotRun | IoError | NotFound | ParseError, "naive/VentureFs"> {
   const fs = yield* VentureFs;
-  const metricPath = join(dir, "capabilities", "metrics", `${metric}.json`);
+  const metricPath = ventureFile(dir, `capabilities/metrics/${metric}.json`);
   const metricBytes = yield* fs.readBytes(metricPath);
   let metricRaw: unknown;
   try { metricRaw = JSON.parse(metricBytes.toString("utf8")); } catch (cause) { return yield* new ParseError({ path: metricPath, cause }); }

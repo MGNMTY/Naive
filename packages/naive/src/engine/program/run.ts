@@ -40,6 +40,7 @@ import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { Model } from "../../core/effect/model.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { VentureLayer, type VentureOverrides, type VentureServices } from "../../core/effect/runtime.ts";
+import { ventureFile } from "../../core/venture-paths.ts";
 import { now } from "../../platform/clock.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { validateValue } from "../../records/validate.ts";
@@ -128,13 +129,13 @@ const readType = Effect.fnUntraced(function* (dir: string, type: string) {
   for (const pattern of files) {
     const star = pattern.lastIndexOf("/*");
     if (star < 0) {
-      const at = `${dir}/${pattern}`;
+      const at = ventureFile(dir, pattern);
       if (!(yield* fs.exists(at))) continue;
       const v = yield* readJson(at).pipe(Effect.orElseSucceed((): unknown => null));
       if (v !== null && typeof v === "object") out.push({ id: idOfFile(pattern), value: v as Record<string, unknown> });
       break;
     }
-    const folder = `${dir}/${pattern.slice(0, star)}`;
+    const folder = ventureFile(dir, pattern.slice(0, star));
     if (!(yield* fs.exists(folder))) continue;
     for (const name of (yield* fs.list(folder)).toSorted()) {
       if (!name.endsWith(".json")) continue;

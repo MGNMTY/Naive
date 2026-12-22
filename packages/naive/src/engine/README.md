@@ -945,6 +945,7 @@ flowchart LR
 - `render-document.ts` judges the live rung's requirements. A required meeting is judged as a workflow's is (`prerequisites.ts`). A required decision class is met only by a decided decision of that class whose `applies_to` names one of the document's own artifacts (`artifacts/<kind>-...`). A decision about another document, or one still open, unlocks nothing.
 - A document section that names a record names the field it shows, and `check-documents.ts` refuses one that names none. `pathsOf` in `render-document.ts` finds the records behind a path with `*`, which may stand for a file or for a folder (`competitors/*/signals.json`); the business folder's pages read through it too. A section whose record or field is missing is on the document's "Still to prepare" list, or left out when it is optional ([`render-sections-test.ts`](../interfaces/render-sections-test.ts)).
 - `init-venture.ts --layout src` makes each layer folder's README where the folder's path resolves, so a venture can start on the src layout at any phase.
+- A reader of a business asks [`../core/venture-paths.ts`](../core/venture-paths.ts) where a record is (`ventureFile`, or `logicalFiles` for a walk). A logical path joined to the folder is right on the flat layout alone, and on the others the reader finds nothing and says nothing. [`layout-readers-test.ts`](./layout-readers-test.ts) runs each reader that had this fault on every layout, and `check-record-paths.ts` refuses the join.
 
 ## What a proposal may not change
 

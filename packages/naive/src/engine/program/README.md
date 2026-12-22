@@ -55,7 +55,7 @@ Each program is its own `effect/workflow` `Workflow.make`, named `naive/program/
 ## How it connects
 
 - Called by: [`packages/naive/importers/run-program.ts`](../../../../../packages/naive/importers/run-program.ts), which the loop spawns, and the program modules in `functions/<function>/programs/`. Read as data by due, the loop, prerequisites, skipped work, phase proof and the function agents' briefs, through `functions/programs-facts.json`.
-- Calls: the router port ([`../../core/effect/router-port.ts`](../../core/effect/router-port.ts)) for every write, the `naive/Model` service for every worker step, the `naive/SourceReader` service for every cited page, `VentureFs` for every read, the route table for where a record type's files are, and the business clock.
+- Calls: the router port ([`../../core/effect/router-port.ts`](../../core/effect/router-port.ts)) for every write, the `naive/Model` service for every worker step, the `naive/SourceReader` service for every cited page, `VentureFs` for every read, the route table for a record type's logical files, [`../../core/venture-paths.ts`](../../core/venture-paths.ts) for where the business's layout keeps them, and the business clock. [`program-layout-test.ts`](../../interfaces/tests/program-layout-test.ts) runs a program on every layout.
 - Reads and writes the record types a program names, by route (`purpose/competitor`, `industries`).
 
 ## Not built
