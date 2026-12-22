@@ -12,7 +12,6 @@ import { Effect } from "effect";
 import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
 import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
 import { runMain } from "../../effect-core/src/run.ts";
-import type { RoadmapState } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { PhaseRead } from "./roadmap-exit.ts";
 import { openText, roadmapState, type Item, type ItemState, type PhaseState, type Roadmap } from "./roadmap-state.ts";
 
@@ -22,7 +21,7 @@ export const INDEX = "docs/master/roadmap/README.md";
 export type Shown<S extends string> = S | "in progress";
 
 /** The state the index shows for an item. Pure. */
-export function shownItem(i: ItemState): Shown<RoadmapState> {
+export function shownItem(i: ItemState): Shown<ItemState["state"]> {
   return i.state === "done" && i.unclosed !== null ? "in progress" : i.state;
 }
 
