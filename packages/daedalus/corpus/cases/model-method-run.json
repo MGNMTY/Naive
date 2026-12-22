@@ -77,5 +77,53 @@
     "about": "method-run/selfverify.cfg lets a builder verify its own build, and IndependentVerifier breaks, as its README says.",
     "expect": "fail",
     "says": "breaks IndependentVerifier"
+  },
+  {
+    "id": "model-method-run-unresearched",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "unresearched.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "unresearched.cfg"
+    ],
+    "about": "method-run/unresearched.cfg asks a person about a sketch nobody researched, and ResearchBeforeAgreement breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks ResearchBeforeAgreement"
+  },
+  {
+    "id": "model-method-run-openexperiment",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "openexperiment.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "openexperiment.cfg"
+    ],
+    "about": "method-run/openexperiment.cfg asks a person while an experiment is open, and ResearchBeforeAgreement breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks ResearchBeforeAgreement"
+  },
+  {
+    "id": "model-method-run-staleresearch",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "method-run",
+      "cfg": "staleresearch.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/method-run",
+      "staleresearch.cfg"
+    ],
+    "about": "method-run/staleresearch.cfg asks a person on research an older sketch had, and ResearchBeforeAgreement breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks ResearchBeforeAgreement"
   }
 ]

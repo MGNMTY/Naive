@@ -89,7 +89,7 @@ stateDiagram-v2
   ground --> ground: classify-and-route (survey / gap-hunt / disputation)
   ground --> sketch: advance-sketch
   sketch --> sketch: record-research (what our code did)
-  sketch --> agree: request-agreement (research clean and current, suspend for person)
+  sketch --> agree: request-agreement (research clean, suspend for person)
   agree --> build: person-agree (person only)
   build --> verify: advance-verify
   verify --> ship: verifier-pass (verifier != builder)
@@ -107,7 +107,7 @@ Five invariants hold on every reachable state (checked in [MethodRun.tla](../mod
 2. `DisputationRequiresSurvey`: `methodUsed = "disputation"` implies `surveyPositions >= 2`.
 3. `PinnedInstructionsImmutable`: every step reads the work instruction version pinned at `start`, never a newer version promoted mid-run.
 4. `IndependentVerifier`: reaching `ship` or `done` requires `verifier != "none"` and `verifier != builder`.
-5. `ResearchBeforeAgreement`: a person is asked to agree only when how the sketch is best built has been researched on the sketch as it stands, every practice it breaks has a designed fix, and no experiment is open ([EE-517](../../../decisions/EE-517.json)).
+5. `ResearchBeforeAgreement`: a person is asked to agree only on clean research that covers the sketch as it stands ([EE-517](../../../decisions/EE-517.json)).
 
 A sixth condition holds at phase level, outside the six stages (EE-475): a feature build enters `build` only on a passing whole-system verdict for the specs at one `main` commit, and that verdict goes stale when any checked view changes on `main` ([EE-448](../../../decisions/EE-448.json)'s stale-base pattern). The spec-level gate passes before Build #1, and Build #1 passes before feature Build #2 ([EE-477](../../../decisions/EE-477.json)).
 
@@ -123,7 +123,7 @@ A sixth condition holds at phase level, outside the six stages (EE-475): a featu
 ### Derivation
 
 - **Routed method** is a pure function of `(classifiedType, surveyPositions)`: `selection` -> `standards-survey`; `missing` -> `gap-hunt`; `implementation` -> `implementation-research`; `contested` with `surveyPositions >= 2` -> `scholastic-disputation`, else `standards-survey`.
-- **Whether a practice is kept** is worked out by running our code, on every run of [`check-practices.ts`](../../../../packages/daedalus/src/research/check-practices.ts), and is never typed in ([EE-517](../../../decisions/EE-517.json)). The table in a view's Standards section is printed from the same run.
+- **Whether a practice is kept** is worked out by running our code ([research before agreement](./research.md)).
 - **Instruction bundle hash** is the sha256 over the sorted `(id, version)` pairs of all `in-force` work instructions plus the pinned pstack tree hash at `start`.
 - **Run readiness for next stage** is derived from the graph's artifacts (grounding record, TLC model result, person agreement id, local checks, independent verifier verdict, merged commit), never from a hand-set flag.
 
@@ -242,15 +242,7 @@ sequenceDiagram
 
 ### Failure scenarios (from TLC bug configs)
 
-Each bug config of [MethodRun.tla](../models/method-run/MethodRun.tla) produces a shortest counterexample that the design closes:
-
-1. **Agent skips person agreement (`skipagree.cfg`).** `skipagree.cfg` breaks `BuildRequiresPersonAgreement` in 5 states: `Start` -> `RunSurvey` -> `AdvanceSketch` -> `AgentSkipAgree` enters `build` while `agreedByPerson = FALSE`. The design closes this by exposing no transition from `sketch` to `build` and checking `wellFormedAgreement` on `person-agree`.
-2. **Uncontested disputation (`uncontested.cfg`).** `uncontested.cfg` breaks `DisputationRequiresSurvey` in 3 states: `Start` -> `RunDisputation` runs a scholastic disputation with `surveyPositions = 0`. The design closes this in the pure code router: `contested` routes to `standards-survey` unless `surveyPositions >= 2`.
-3. **Mid-run instruction drift (`midrundrift.cfg`).** `midrundrift.cfg` breaks `PinnedInstructionsImmutable` in 4 states: `Start` (pins v1) -> `UpgradeInstruction` (v2 enters force) -> `RunSurvey` reads v2 instead of pinned v1. The design closes this by pinning the bundle hash in the `method-run` node at `Start` and resolving every step's prompt strictly by its pinned hash.
-4. **Builder self-verifies (`selfverify.cfg`).** `selfverify.cfg` breaks `IndependentVerifier` in 8 states: `Start` -> `RunSurvey` -> `AdvanceSketch` -> `RequestAgree` -> `PersonAgree` (`builder = agentA`) -> `AdvanceVerify` -> `VerifierPass` with `verifier = agentA`. The design closes this by rejecting `verifier-pass` in code whenever `verifier === builder`.
-5. **No research before agreement (`unresearched.cfg`).** `unresearched.cfg` breaks `ResearchBeforeAgreement` in 5 states: a person is asked to agree to a sketch nobody checked against how such a thing is best built. `requestAgreement` in `packages/daedalus/src/method/run.ts` refuses until the practices have been run on our code.
-6. **An experiment left for the builder (`openexperiment.cfg`).** `openexperiment.cfg` breaks `ResearchBeforeAgreement` in 5 states: the research found a question only running code can settle, and the sketch goes to a person with it open. `requestAgreement` refuses while an experiment is open, because a builder never designs.
-7. **Research on an older sketch (`staleresearch.cfg`).** `staleresearch.cfg` breaks `ResearchBeforeAgreement` in 6 states: the sketch changes after its research and is agreed on the old findings. Every completed `sketch` step clears the research, so `requestAgreement` refuses until it is run again.
+[Failure scenarios](./failure-scenarios.md) walks each bug config step by step: an agent skips a person's agreement (`skipagree.cfg`), a disputation runs with no survey (`uncontested.cfg`), instructions change mid-run (`midrundrift.cfg`), a builder verifies itself (`selfverify.cfg`), a person is asked with no research (`unresearched.cfg`), an experiment open (`openexperiment.cfg`) or on stale research (`staleresearch.cfg`).
 
 ## Models
 

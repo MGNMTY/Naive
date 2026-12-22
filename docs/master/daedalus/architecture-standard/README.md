@@ -159,8 +159,6 @@ Every view of an architecture description holds these 13 sections in this order.
 | 12 | Gap table | unchanged |
 | 13 | Open work | unchanged |
 
-The Standards section also shows the practices a view's research found, with what our code did when it was run against each ([EE-517](../../../decisions/EE-517.json)). [`check-practices.ts`](../../../../packages/daedalus/src/research/check-practices.ts) prints that table and fails a view whose table differs from it. A view with no research is named in `practices.json`, which may only shrink.
-
 The view index gains the columns view, viewpoint, context, black box, white box and built.
 
 Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and fails every view until it is rewritten, because a renamed section reads as a miss. [EE-406](../../../decisions/EE-406.json) approved one shrink-only list for that; it reached zero and is retired, so any miss now fails. The check reads this list, and the eight aspects inside the black box and the white box: an aspect is answered by a table row or a deeper heading naming it, with text, and each unanswered aspect is its own miss (`black-box:structure`).
