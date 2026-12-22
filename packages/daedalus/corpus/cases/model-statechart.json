@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-statechart-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "statechart",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/statechart",
+      "design.cfg"
+    ],
+    "about": "statechart/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-statechart-earlydone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "statechart",
+      "cfg": "earlydone.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/statechart",
+      "earlydone.cfg"
+    ],
+    "about": "statechart/earlydone.cfg is a bug config: TLC must find DoneOnlyWhenAllFinal broken.",
+    "expect": "fail",
+    "says": "breaks DoneOnlyWhenAllFinal"
+  },
+  {
+    "id": "model-statechart-noexit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "statechart",
+      "cfg": "noexit.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/statechart",
+      "noexit.cfg"
+    ],
+    "about": "statechart/noexit.cfg is a bug config: TLC must find Legal broken.",
+    "expect": "fail",
+    "says": "breaks Legal"
+  },
+  {
+    "id": "model-statechart-nohistory",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "statechart",
+      "cfg": "nohistory.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/statechart",
+      "nohistory.cfg"
+    ],
+    "about": "statechart/nohistory.cfg is a bug config: TLC must find NoLostWork broken.",
+    "expect": "fail",
+    "says": "breaks NoLostWork"
+  }
+]

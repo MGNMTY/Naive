@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "dea7c7d232f15de0",
+  "owner": "F-master",
+  "text": "| Implemented | partial: the pure core runs inside `packages/naive/src/platform/graph/`; the kernel package is not built |"
+}

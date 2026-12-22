@@ -52,6 +52,7 @@ import { describe } from "../../../effect-core/src/run.ts";
 import { MASTER, readViews, root, type Finding, type View } from "./check-design-docs-baseline.ts";
 import { tablesIn } from "./check-gap-table.ts";
 import { findPins } from "./doc-pins.ts";
+import { readAllPartitionViews } from "./check-view-sections.ts";
 
 export const MODEL_GATES = ["runtime-view", "bug-paths", "model-pins"] as const;
 /** The folder a model folder sits in, inside its view's folder. */
@@ -258,6 +259,9 @@ export const modelFolders = Effect.fn("modelFolders")(function* () {
 export const modelFindings = Effect.fn("modelFindings")(function* () {
   const fs = yield* VentureFs;
   const views = yield* readViews();
+  // A partition's view (Daedalus's, the kernel's) names the configs of its own models, so it counts for the bug-path
+  // gate; the other gates read the A to D views only.
+  const named = [...views, ...(yield* readAllPartitionViews())];
   const cfgs: string[] = [];
   const models: Model[] = [];
   for (const dir of yield* modelFolders()) {
@@ -268,5 +272,5 @@ export const modelFindings = Effect.fn("modelFindings")(function* () {
     models.push({ model, dir, readme });
   }
   const dirs = new Map(models.map((m) => [m.model, m.dir]));
-  return [...runtimeViewFindings(views), ...bugPathFindings(views, cfgs, dirs), ...modelPinFindings(models)];
+  return [...runtimeViewFindings(views), ...bugPathFindings(named, cfgs, dirs), ...modelPinFindings(models)];
 });

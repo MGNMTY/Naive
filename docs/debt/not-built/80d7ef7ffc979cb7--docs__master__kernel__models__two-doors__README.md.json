@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/models/two-doors/README.md",
+  "anchor": "80d7ef7ffc979cb7",
+  "owner": "F-master",
+  "text": "- [The append that puts a line on a box's timeline](../../../../../packages/naive/src/platform/graph/timeline.ts#L166-L168), the action `AppendA` an outbox reads after; the relay and keyed admission of EE-502 are not built."
+}
