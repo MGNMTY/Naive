@@ -497,11 +497,6 @@
       "paths": "packages/naive/src/checks/owed-names.json",
       "verdict": "add",
       "why": "The committed report of check-owed-names.ts: how many names each function owes, per kind. The counts grow as element holes fill, so it is a report the check compares with the code and not a list that only goes down."
-    },
-    {
-      "paths": "packages/daedalus/scripts/quick-check*.ts",
-      "verdict": "keep",
-      "why": "The quick check picks a step by the files its script names, and check-owed-names.ts names no element module, so a filled element would leave the report stale until CI. One selection rule and its test case are added beside the others of the same kind; nothing else changes."
     }
   ]
 }
