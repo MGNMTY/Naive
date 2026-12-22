@@ -82,7 +82,7 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 | **Effects** | The andon is one Effect program at the merge queue's entry point: while main is red, the queue holds. |
 | **Derivation** | Every measure is computed, never stored, as of a valid time and a record time. |
 | **Authority** | The policy and objectives are goal records; a person moves them through the goal lifecycle. Only a person makes a rule required or moves its station later. |
-| **Observation** | Bitemporal, as decided for the box's timeline in [the Hosted Naive platform view](../../D13-hosted-platform/README.md) and checked by its [box-history model](../../D13-hosted-platform/models/box-history/README.md): a nonconformity's valid time is the commit that made it, its record time is when a station found it, and a correction is a new line, so a past week's review never changes. Until Daedalus's records live in the box, git commit time is the record time and the valid time is stated on the line. |
+| **Observation** | Bitemporal, on the kernel's timeline; the rule was first decided in [the Hosted Naive platform view](../../D13-hosted-platform/README.md) and is checked by its [box-history model](../../D13-hosted-platform/models/box-history/README.md), and it belongs to the kernel, which every product's timeline shares: a nonconformity's valid time is the commit that made it, its record time is when a station found it, and a correction is a new line, so a past week's review never changes. Until Daedalus's records live on the kernel's timeline, git commit time is the record time and the valid time is stated on the line. |
 | **Purpose** | The policy and objectives are read by the review and by nothing that decides. |
 
 ### The criteria of perfect, and their stations
@@ -96,7 +96,7 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 | Every symbolic claim proved | Lean | pull request |
 | Every edge case enumerated | each build spec edge case names a test (preflight) | local |
 | Traced to a signed intent | `agreed_by` on items and builds (preflight) | local |
-| Docs true | docs claims, not built, docs required | local |
+| Docs true | docs claims, the not-built ledger, docs required | local |
 | Caught up with main | the catch-up gate, lost sentences | local |
 | Fits the newest main | the merge group | queue |
 | Validated | no rule: each system's goals settled by a person from measures taken in real use | main, in use |
@@ -117,7 +117,7 @@ Parent: quality management ([ISO 9001](ref:iso-9001)). It takes Crosby's Zero De
 |---|---|
 | adds `criterion` and `station` to the rule record | [the rule registry](../rule-registry/README.md) |
 | hands each nonconformity to the healer and learner, with its criterion, station and two times | [healing and learning](../healing-and-learning/README.md) |
-| reads its time model from the box's bitemporal timeline | [the Hosted Naive platform](../../D13-hosted-platform/README.md) |
+| reads its time model, bitemporal, from the kernel's timeline, decided first for Naive's hosted platform | [the Hosted Naive platform](../../D13-hosted-platform/README.md) |
 | validates a system only from real use, as readiness does | [named first consumer, and readiness from real use](../consumer-readiness/README.md) |
 | realizes 15288 quality management, quality assurance, measurement, verification and validation | [standards coverage](../standards-coverage/README.md) |
 
