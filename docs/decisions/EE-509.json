@@ -1,0 +1,36 @@
+{
+  "id": "EE-509",
+  "date": "2026-12-22",
+  "decision": "A merged build makes a roadmap item built only when its spec lists an acceptance test. (1) The Roadmap state view's gate 7 (fails as building) adds the node tested/<item>: done when one of the builds the item lists is merged and its spec lists at least one acceptance test; an item that lists no build is not held by it. (2) A build record may say plan: true. A plan ships a design, a model or a plan and no code that does what its item asks; its spec lists no acceptance test. (3) The preflight fails spec/<id>/acceptance for a build that is not a plan and whose spec lists no acceptance test, and spec/<id>/plan for a plan whose spec lists one. (4) The roadmap model RoadmapPlan.tla gains the set Tested and the bug config plan-counts.cfg, which breaks DoneMeansShown in 4 steps when a plan build counts.",
+  "why": "At 07:3xZ the roadmap index read built for 10 items, among them quality management and terms with teeth, whose only builds were design-only plans: gate 7 asked only that every listed build had merged. Of the 257 build records on main, 126 list no acceptance test. Torian at 07:35Z (message cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt): incomplete work should not be able to pass its pull request; it must be encoded in structure. Rejected: closing items only by a person's closed_by, which leaves the state to be written by hand; and a plan field without the preflight rule, which would let a code build with no tests mark itself a plan and say nothing.",
+  "status": "in-force",
+  "related": [
+    "EE-360",
+    "EE-361",
+    "EE-505"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/preflight-plan-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/roadmap-state-tested-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/roadmap-plan/plan-counts.cfg",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/preflight-plan-test.ts"
+  }
+}
