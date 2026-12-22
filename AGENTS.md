@@ -7,7 +7,7 @@ It does not restate the READMEs: read the README beside the code before you chan
 ## What this is
 
 Naive is a venture in a box: one live model of a business, written as code, in which everything the business is and does is a stateful object on one graph, driven by one timeline.
-[`packages/naive/README.md`](./packages/naive/README.md) sets out the master design: the box, its three zones, levels 0 to 6, the people outside it and the graph machine.
+[Naive's README](./packages/naive/README.md) sets out the master design: the box, its zones, levels 0 to 6, the people outside and the graph machine.
 In short:
 
 - The business is level 0, the root.

@@ -18,8 +18,8 @@
     "edits": [
       {
         "replace": "docs/master/daedalus/configuration-management/README.md",
-        "from": "CLI scaffolder for creating a new Naive venture.",
-        "to": "CLI scaffolder for creating Naive ventures."
+        "from": "the generator that starts a business on Naive (npx create-venture).",
+        "to": "the generator that starts a business (npx create-venture)."
       }
     ],
     "expect": "fail",
