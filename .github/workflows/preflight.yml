@@ -94,7 +94,7 @@ jobs:
       # The no new notes gate (EE-510): this pull request adds no line that says a thing is not built.
       - name: Check it adds no note in place of work
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node packages/daedalus/src/checks/check-no-new-notes.ts --base "$BASE" --head "$HEAD"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
