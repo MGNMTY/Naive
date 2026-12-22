@@ -6,12 +6,15 @@ A TLA+ model of a build method run for [the build method as a program](../../bui
 
 | File | Holds |
 |---|---|
-| [`MethodRun.tla`](MethodRun.tla) | The model: stage, in-force and pinned work instruction versions, version read by the last step, survey surviving positions, routed method, person agreement, builder and verifier |
-| [`design.cfg`](design.cfg) | Clean design: `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` all hold across 128 distinct states (262 generated, depth 8) |
+| [`MethodRun.tla`](MethodRun.tla) | The model: stage, in-force and pinned work instruction versions, version read by the last step, survey surviving positions, routed method, person agreement, the research and whether it covers the sketch, builder and verifier |
+| [`design.cfg`](design.cfg) | Clean design: `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable`, `IndependentVerifier` and `ResearchBeforeAgreement` all hold across 374 distinct states (1046 generated) |
 | [`skipagree.cfg`](skipagree.cfg) | Agent skips person agreement: `BuildRequiresPersonAgreement` breaks in 5 states |
 | [`uncontested.cfg`](uncontested.cfg) | Disputation without a prior survey leaving two or more positions: `DisputationRequiresSurvey` breaks in 3 states |
 | [`midrundrift.cfg`](midrundrift.cfg) | Live run reads an upgraded work instruction mid-run: `PinnedInstructionsImmutable` breaks in 4 states |
 | [`selfverify.cfg`](selfverify.cfg) | Builder verifies its own build: `IndependentVerifier` breaks in 8 states |
+| [`unresearched.cfg`](unresearched.cfg) | A person is asked to agree with no research on how the sketch is best built: `ResearchBeforeAgreement` breaks in 5 states |
+| [`openexperiment.cfg`](openexperiment.cfg) | An experiment is left for the builder: `ResearchBeforeAgreement` breaks in 5 states |
+| [`staleresearch.cfg`](staleresearch.cfg) | The sketch changes after its research and is agreed anyway: `ResearchBeforeAgreement` breaks in 6 states |
 
 Run one config:
 

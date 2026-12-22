@@ -1,0 +1,13 @@
+# Failure scenarios of the build method
+
+Up: [The build method as a program](./README.md)
+
+Each bug config of [MethodRun.tla](../models/method-run/MethodRun.tla) produces a shortest counterexample that the design closes:
+
+1. **Agent skips person agreement (`skipagree.cfg`).** `skipagree.cfg` breaks `BuildRequiresPersonAgreement` in 5 states: `Start` -> `RunSurvey` -> `AdvanceSketch` -> `AgentSkipAgree` enters `build` while `agreedByPerson = FALSE`. The design closes this by exposing no transition from `sketch` to `build` and checking `wellFormedAgreement` on `person-agree`.
+2. **Uncontested disputation (`uncontested.cfg`).** `uncontested.cfg` breaks `DisputationRequiresSurvey` in 3 states: `Start` -> `RunDisputation` runs a scholastic disputation with `surveyPositions = 0`. The design closes this in the pure code router: `contested` routes to `standards-survey` unless `surveyPositions >= 2`.
+3. **Mid-run instruction drift (`midrundrift.cfg`).** `midrundrift.cfg` breaks `PinnedInstructionsImmutable` in 4 states: `Start` (pins v1) -> `UpgradeInstruction` (v2 enters force) -> `RunSurvey` reads v2 instead of pinned v1. The design closes this by pinning the bundle hash in the `method-run` node at `Start` and resolving every step's prompt strictly by its pinned hash.
+4. **Builder self-verifies (`selfverify.cfg`).** `selfverify.cfg` breaks `IndependentVerifier` in 8 states: `Start` -> `RunSurvey` -> `AdvanceSketch` -> `RequestAgree` -> `PersonAgree` (`builder = agentA`) -> `AdvanceVerify` -> `VerifierPass` with `verifier = agentA`. The design closes this by rejecting `verifier-pass` in code whenever `verifier === builder`.
+5. **No research before agreement (`unresearched.cfg`).** `unresearched.cfg` breaks `ResearchBeforeAgreement` in 5 states: a person is asked to agree to a sketch nobody checked against how such a thing is best built. `requestAgreement` in `packages/daedalus/src/method/run.ts` refuses until the practices have been run on our code.
+6. **An experiment left for the builder (`openexperiment.cfg`).** `openexperiment.cfg` breaks `ResearchBeforeAgreement` in 5 states: the research found a question only running code can settle, and the sketch goes to a person with it open. `requestAgreement` refuses while an experiment is open, because a builder never designs.
+7. **Research on an older sketch (`staleresearch.cfg`).** `staleresearch.cfg` breaks `ResearchBeforeAgreement` in 6 states: the sketch changes after its research and is agreed on the old findings. Every completed `sketch` step clears the research, so `requestAgreement` refuses until it is run again.

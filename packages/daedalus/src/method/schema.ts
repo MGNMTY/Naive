@@ -25,12 +25,12 @@ export type StepEngine = typeof StepEngine.Type;
 export const ActorKind = Schema.Literals(["system", "agent", "person", "verifier"]);
 export type ActorKind = typeof ActorKind.Type;
 
-/** Question type classified by a model before the pure code router picks a method (EE-393). */
-export const QuestionType = Schema.Literals(["selection", "missing", "contested"]);
+/** Question type classified by a model before the pure code router picks a method (EE-393, EE-517). */
+export const QuestionType = Schema.Literals(["selection", "missing", "contested", "implementation"]);
 export type QuestionType = typeof QuestionType.Type;
 
 /** Inquiry methods selected by the pure code router inside ground (EE-393). */
-export const InquiryMethod = Schema.Literals(["standards-survey", "gap-hunt", "scholastic-disputation"]);
+export const InquiryMethod = Schema.Literals(["standards-survey", "gap-hunt", "scholastic-disputation", "implementation-research"]);
 export type InquiryMethod = typeof InquiryMethod.Type;
 
 /** Lifecycle status of a work instruction configuration item (ISO 10007, EE-413, EE-447). */
@@ -62,6 +62,7 @@ export type StageBudget = typeof StageBudget.Type;
 export const MethodRunEventType = Schema.Literals([
   "started",
   "routed",
+  "researched",
   "step-done",
   "waiting-person",
   "agreed",
@@ -85,6 +86,10 @@ export const MethodRunEvent = Schema.Struct({
 });
 export type MethodRunEvent = typeof MethodRunEvent.Type;
 
+/** What running our code against the practices for this target showed (EE-517). `none` until it has been run. */
+export const ResearchState = Schema.Literals(["none", "clean", "broken", "experiment"]);
+export type ResearchState = typeof ResearchState.Type;
+
 /** Persistent per-run record for one method-run (EE-445, MethodRun.tla). */
 export const MethodRunRecord = Schema.Struct({
   id: Schema.String,
@@ -97,6 +102,9 @@ export const MethodRunRecord = Schema.Struct({
   pinnedInstructions: Schema.Record(Schema.String, Schema.String),
   surveyPositions: Schema.Number,
   methodUsed: Schema.NullOr(InquiryMethod),
+  research: ResearchState,
+  /** False once the sketch changes after its research, so old findings never carry a new sketch. */
+  researchCovers: Schema.Boolean,
   agreedByPerson: Schema.Boolean,
   agreementId: Schema.optional(Schema.String),
   builder: Schema.optional(Schema.String),
@@ -119,8 +127,8 @@ export function wellFormedAgreement(id: string): boolean {
 }
 
 /**
- * Checks the four MethodRun.tla invariants against a MethodRunRecord. Pure.
- * Returns an empty array when all four invariants hold.
+ * Checks the five MethodRun.tla invariants against a MethodRunRecord. Pure.
+ * Returns an empty array when all five invariants hold.
  */
 export function checkMethodRunInvariants(run: MethodRunRecord): readonly string[] {
   const violations: string[] = [];
@@ -155,6 +163,15 @@ export function checkMethodRunInvariants(run: MethodRunRecord): readonly string[
     if (!run.verifier || run.verifier === "none" || run.verifier === run.builder) {
       violations.push(
         `IndependentVerifier violated: stage ${run.stage} requires verifier distinct from builder (builder=${run.builder ?? "none"}, verifier=${run.verifier ?? "none"})`,
+      );
+    }
+  }
+
+  // 5. ResearchBeforeAgreement
+  if (run.stage === "agree" || run.stage === "build" || run.stage === "verify" || run.stage === "ship" || run.stage === "done") {
+    if (run.research !== "clean" || !run.researchCovers) {
+      violations.push(
+        `ResearchBeforeAgreement violated: stage ${run.stage} requires clean research on the sketch as it stands (research=${run.research}, covers=${run.researchCovers})`,
       );
     }
   }

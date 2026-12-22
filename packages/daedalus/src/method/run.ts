@@ -6,6 +6,7 @@ import { CannotRun, NotFound, Refused, type IoError, type ParseError } from "../
 import { readJson, VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
 import { NaiveProcess, runProcess } from "../../../kernel/src/ports/process.ts";
 import { DEFAULT_STAGE_BUDGETS, validateStageBudgets, type StageBudgetConfig } from "./config.ts";
+import type { Finding } from "../research/practice.ts";
 import { resolvePinnedPrompt, type PromptBundle } from "./prompts.ts";
 import { routeInquiry, type InquiryRouteDecision } from "./router.ts";
 import {
@@ -18,6 +19,7 @@ import {
   type MethodRunEvent,
   type MethodRunEventType,
   type QuestionType,
+  type ResearchState,
   type StepEngine,
 } from "./schema.ts";
 
@@ -323,6 +325,8 @@ export const startMethodRun = (input: {
       pinnedInstructions,
       surveyPositions: 0,
       methodUsed: null,
+      research: "none",
+      researchCovers: false,
       agreedByPerson: false,
       tokensUsedByStage: {},
       startedAt: at,
@@ -524,6 +528,8 @@ export const executeStageStep = <A, E>(
       },
       {
         tokensUsedByStage: { ...run.tokensUsedByStage, [options.stage]: totalTokens },
+        // A step that writes the sketch leaves its research behind (MethodRun.tla SketchChanges).
+        ...(options.stage === "sketch" ? { researchCovers: false } : {}),
       },
     );
 
@@ -553,7 +559,45 @@ export const advanceToSketch = (
     return yield* persistRun(updated);
   });
 
-/** Checks EE-448 stale-base guard and suspends sketch -> agree waiting on a person. */
+/** What a view's findings leave open: an experiment first, because only running it shows whether the practice is kept. Pure. */
+export function researchStateOf(findings: readonly Finding[]): ResearchState {
+  if (findings.some((f) => f.rule === "experiment-open")) return "experiment";
+  return findings.length > 0 ? "broken" : "clean";
+}
+
+/** Records what the target's research found on the sketch as it stands (EE-517). */
+export const recordResearch = (
+  run: MethodRunRecord,
+  input: { readonly findings: readonly Finding[]; readonly actor: string },
+): Effect.Effect<MethodRunRecord, IoError | Refused, MethodRunStore> =>
+  Effect.gen(function* () {
+    if (run.stage !== "sketch") {
+      return yield* Effect.fail(
+        new Refused({
+          rule: "MethodRun:stage-order",
+          message: `recordResearch requires stage sketch (current stage: ${run.stage})`,
+        }),
+      );
+    }
+    const research = researchStateOf(input.findings);
+    const updated = yield* appendEvent(
+      run,
+      { type: "researched", stage: "sketch", actor: input.actor, detail: [research, ...input.findings.map((f) => f.message)].join("; ") },
+      { research, researchCovers: true },
+    );
+    return yield* persistRun(updated);
+  });
+
+/** Why a sketch may not go to a person yet, or null. One reason per bug config of MethodRun.tla. Pure. */
+export function researchRefusal(run: MethodRunRecord): string | null {
+  if (run.research === "none") return "nobody has researched how the sketch is best built";
+  if (!run.researchCovers) return "the sketch changed after its research";
+  if (run.research === "experiment") return "an experiment the research asked for has not been run";
+  if (run.research === "broken") return "the research found something with no designed answer";
+  return null;
+}
+
+/** Checks the EE-517 research guard and the EE-448 stale-base guard, then suspends sketch -> agree waiting on a person. */
 export const requestAgreement = (
   run: MethodRunRecord,
   actor: string,
@@ -566,6 +610,10 @@ export const requestAgreement = (
           message: `requestAgreement requires stage sketch (current stage: ${run.stage})`,
         }),
       );
+    }
+    const refusal = researchRefusal(run);
+    if (refusal !== null) {
+      return yield* Effect.fail(new Refused({ rule: "EE-517:research-before-agreement", message: `A person is not asked yet: ${refusal}` }));
     }
     const fresh = yield* checkStaleBase(run, actor);
     const updated = yield* appendEvent(
@@ -769,6 +817,8 @@ export interface FullMethodProgramInput<G, S, B, V, L> {
   };
   readonly groundStep: (promptText: string, attempt: number) => Effect.Effect<StageStepResult<G>, CannotRun | Refused>;
   readonly sketchStep: (promptText: string, attempt: number) => Effect.Effect<StageStepResult<S>, CannotRun | Refused>;
+  /** Runs the target's practices against our code and returns every finding (EE-517). */
+  readonly researchStep: (run: MethodRunRecord) => Effect.Effect<readonly Finding[], CannotRun | Refused>;
   readonly awaitAgreement: (run: MethodRunRecord) => Effect.Effect<{
     readonly agreementId: string;
     readonly actor: string;
@@ -838,7 +888,8 @@ export const runFullMethodProgram = <G, S, B, V, L>(
       budgets: input.budgets,
       step: input.sketchStep,
     });
-    run = yield* requestAgreement(sketchRes.run, input.actor);
+    run = yield* recordResearch(sketchRes.run, { findings: yield* input.researchStep(sketchRes.run), actor: input.actor });
+    run = yield* requestAgreement(run, input.actor);
 
     const agreement = yield* input.awaitAgreement(run);
     run = yield* recordPersonAgreement(run, agreement);

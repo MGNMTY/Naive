@@ -7912,6 +7912,10 @@
       "reason": "Per view, the standards of packages/naive/src/terms/standards/ that the view cites, one shard per view so two view specs write different files (standards-view-shards, EE-403); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/research/practices.json",
+      "reason": "The views with no research yet on how they are best built, by name, a list that may only shrink, read by packages/daedalus/src/research/check-practices.ts (EE-517); not a business record."
+    },
+    {
       "path": "packages/daedalus/src/citations/*.json",
       "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
     },
