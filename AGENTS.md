@@ -245,9 +245,9 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - The ruleset on main requires `test`, `docs-required`, `verifier` and `preflight`; a pull request never merges with any of them red.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   It also runs on heads that Cursor's bot pushes (`allowed_bots: cursor`); any other bot's push gets no verdict until a person pushes.
-  `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
+  `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
-  `.github/workflows/verifier-notes.yml` files a PASS+NOTES verdict from the verifier agent as an issue labelled `verifier-notes` and assigned to the author, who owns each note until it is fixed or answered.
+  There is no pass with notes: a doubt the verifier cannot settle from the change and its check results is a FAIL, and nothing files a finding as an issue.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
   A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry, and decisions on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
