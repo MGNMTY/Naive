@@ -116,7 +116,7 @@
     {
       "paths": "packages/naive/src/platform/graph/compare-append.ts",
       "verdict": "add",
-      "why": "kernel-design-closed, realizing EE-500 as amended: append at the executable model's last sequence, SubjectMoved, the signed fields, the line's outcome replay steps by, one answer per envelope id and record time, held to models/judge-at-head and models/seen-by-signer."
+      "why": "kernel-design-closed: append at the executable model's last sequence, SubjectMoved, the signed fields, the line's outcome replay steps by, one answer per envelope id and record time, held to models/judge-at-head and models/seen-by-signer."
     },
     {
       "paths": "packages/naive/src/platform/graph/compare-append-test.ts",
@@ -141,7 +141,7 @@
     {
       "paths": "packages/naive/src/platform/graph/vocabulary-merge.ts",
       "verdict": "add",
-      "why": "kernel-design-closed, realizing EE-512: one executable model's vocabulary, own prefixes and a store by hash, held to models/vocabulary-merge."
+      "why": "kernel-design-closed: one executable model's vocabulary, own prefixes and a store by hash, held to models/vocabulary-merge."
     },
     {
       "paths": "packages/naive/src/platform/graph/vocabulary-merge-test.ts",
