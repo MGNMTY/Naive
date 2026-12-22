@@ -42,13 +42,13 @@ t("the MCP server runs from the plugin's own copy and answers outside a venture"
   ok(tools.some((x) => x.name === "mentura_setup"), `tools: ${tools.map((x) => x.name).join(", ")} ${r.stderr}`);
 });
 
-t("one marketplace in the repo, for a clone; the README names it and the public naive-plugins one", () => {
+t("one marketplace in the repo, for a clone; the Naive README names it and the public naive-plugins one", () => {
   ok(load(".claude-plugin/marketplace.json").plugins.some((p: { name: string, source: string }) => p.name === "naive" && p.source === "./"));
   const r = spawnSync("git", ["ls-files", "*marketplace*.json"], { cwd: repo, encoding: "utf8" });
   const listed = r.stdout.split("\n").filter(Boolean);
   ok(listed.length === 1 && listed[0] === ".claude-plugin/marketplace.json", `marketplaces: ${listed.join(", ")}`);
-  const docs = readFileSync(join(repo, "README.md"), "utf8");
-  ok(docs.includes("/plugin marketplace add tchjhnsn/naive-plugins") && docs.includes(".claude-plugin/marketplace.json"), "README.md");
+  const docs = readFileSync(join(repo, "packages/naive/README.md"), "utf8");
+  ok(docs.includes("/plugin marketplace add tchjhnsn/naive-plugins") && docs.includes(".claude-plugin/marketplace.json"), "packages/naive/README.md");
 });
 
 // The plugin a user installs is the npm package, so validate what npm packs: a clone also holds this
