@@ -301,6 +301,15 @@ These record types are defined as data in each function's `record-types.json` an
 
 [`folder-files.ts`](./folder-files.ts) reads a business folder one way (B18): which paths belong to it, each record's bytes, and the record type and schema a path takes, the most specific path pattern winning when two types match (`recordTypeMatch`). It also names the conventions file and the acts log that `naive folder check` ([`check-folder.ts`](../checks/check-folder.ts)) reads.
 
+[`record-draft.ts`](./record-draft.ts) says which records are in draft, what a draft may lack and what stops one leaving draft (EE-492, [a record in draft](../../../../docs/master/B7-ownership-and-master-records/record-draft.md)). A record is in draft when it writes a `status` its kind gives the stage proposed. `checkDraft` lists the required fields still to fill and fails on everything else, a missing `id` included. `leaveDraftProblem` names the fields that stop a record leaving draft, and the router puts them in its refusal. It is not the held draft of [`gate-drafts.ts`](./gate-drafts.ts), which is a complete write waiting for a person. [`record-draft-test.ts`](./record-draft-test.ts) tests it. What it does not reach yet:
+
+- A program's input and a prerequisite still count a record in draft as live, because they look for a file at its route (not built: DR-10).
+- The door holds every write to the full schema, so an incomplete draft can sit in a folder and cannot be written to a box or uploaded to one (not built: DR-12).
+- A record type with a `status` and no kind, such as a service offer, is never in draft, so it must be complete whatever its status says (not built).
+- A record type with no status, such as the mission, cannot claim to be a draft through the acts log (not built: DR-15).
+- A computed output and a rendered document do not mark or leave out a record in draft (not built: DR-11).
+- Turning a raw idea from the inbox into a draft that names its text has no command (not built: DR-14).
+
 ```mermaid
 flowchart LR
   records[Venture records]

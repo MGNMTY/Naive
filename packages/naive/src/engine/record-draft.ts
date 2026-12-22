@@ -9,22 +9,28 @@
 // A held draft is another thing: a complete write that waits in _drafts/ for a person (../engine/gate-drafts.ts).
 
 import { validateDraft, type DraftResult } from "../records/validate.ts";
+import { KINDS } from "./kinds/index.ts";
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** The states of a kind that mean its record is not official yet: every state at the stage proposed. */
 export function proposedStates(states: Readonly<Record<string, { readonly stage: string }>>): readonly string[] {
-  void states;
-  return [];
+  return Object.entries(states).flatMap(([s, spec]) => (spec.stage === "proposed" ? [s] : []));
 }
 
 /** Each record type whose whole record is a node, with its draft states. A type that is absent here is never in draft. */
 export function draftStates(): ReadonlyMap<string, readonly string[]> {
-  return new Map();
+  const out = new Map<string, readonly string[]>();
+  for (const kind of KINDS) {
+    if (kind.source !== "events" || !kind.stored || kind.stored.parts !== undefined) continue;
+    out.set(kind.stored.record, proposedStates(kind.states));
+  }
+  return out;
 }
 
 /** Whether a record is in draft: it writes a status, and its kind gives that state the stage proposed. */
 export function inDraft(states: readonly string[] | undefined, record: unknown): boolean {
-  void states; void record;
-  return false;
+  return isObj(record) && typeof record.status === "string" && (states?.includes(record.status) ?? false);
 }
 
 /**
@@ -32,7 +38,10 @@ export function inDraft(states: readonly string[] | undefined, record: unknown):
  * missing `id` stays a failure, because a draft is a draft of something.
  */
 export function checkDraft(schema: string, record: unknown): DraftResult {
-  return validateDraft(schema, record);
+  const r = validateDraft(schema, record);
+  if (!r.to_fill.includes("id")) return r;
+  const line = "(root): 'id' is a required property, in a draft too\n";
+  return { status: r.status === 2 ? 2 : 1, stdout: r.status === 0 ? line : r.stdout + line, stderr: r.stderr, to_fill: r.to_fill.filter((f) => f !== "id") };
 }
 
 /**
@@ -40,6 +49,7 @@ export function checkDraft(schema: string, record: unknown): DraftResult {
  * `after` is not, and required fields of `after` are still to fill. Read when the write lands, never when a form opened.
  */
 export function leaveDraftProblem(schema: string, states: readonly string[] | undefined, before: unknown, after: unknown): string | null {
-  void schema; void states; void before; void after;
-  return null;
+  if (!inDraft(states, before) || inDraft(states, after)) return null;
+  const left = checkDraft(schema, after).to_fill;
+  return left.length ? `the record is in draft and leaves it only when it is complete, still to fill: ${left.join(", ")}` : null;
 }
