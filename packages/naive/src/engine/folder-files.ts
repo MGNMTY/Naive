@@ -15,9 +15,10 @@
 import { Effect } from "effect";
 import { IoError } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
-import { logicalFiles, ventureFile, type FunctionId } from "../core/venture-paths.ts";
+import { FUNCTIONS, logicalFiles, PACKAGE_FUNCTION, ventureFile, type FunctionId } from "../core/venture-paths.ts";
 import { globRegExp, pathKind, schemaNameOf, VENTURE_PREFIX, venturePaths, readDataModel } from "../records/index.ts";
 import { glob as routeGlob, routes, type RecordRoute } from "../records/routes/routes.ts";
+import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import type { Json } from "../platform/merge.ts";
 
 const ENV = /(^|\/)\.env($|\.)/;
@@ -43,13 +44,14 @@ function routeTakes(path: string): boolean {
  * any depth beside what the decision decides. A folder whose name starts with `_` or `.` holds drafts, private files
  * or machinery, so a decision under one is in no such place.
  */
-export function decisionPlace(_path: string): boolean {
-  return false;
+export function decisionPlace(path: string): boolean {
+  return recordTypeForPath(path) === DecisionRecord.id && !path.split("/").some((s) => /^[_.]/.test(s));
 }
 
 /** The function whose folder a path is in (`strategy/decisions/...` is strategy's), or null when no function owns its top folder. */
-export function functionOfFolder(_path: string): FunctionId | null {
-  return null;
+export function functionOfFolder(path: string): FunctionId | null {
+  const top = path.split("/")[0] ?? "";
+  return Object.hasOwn(PACKAGE_FUNCTION, top) ? PACKAGE_FUNCTION[top] ?? null : FUNCTIONS.find((f) => f === top) ?? null;
 }
 
 /** Is this record kept as JSON? Every other record a route writes is text (form markdown, a brief). */
@@ -61,8 +63,8 @@ export const bytesOf = (content: Json, path?: string): Buffer =>
 
 /**
  * Is this logical path one of the folder's records? A record the data model owns that a record route takes writes
- * for, JSON or text, or a decision in any of its places, and nothing else. `content` is checked too when it is given, so a record marked private or
- * sensitive never leaves the folder.
+ * for, JSON or text, or a decision in any of its places, and nothing else. `content` is checked too when it is given,
+ * so a record marked private or sensitive never leaves the folder.
  */
 export function inFolder(path: string, content?: Json): boolean {
   if (!path || path.startsWith("/") || path.split("/").includes("..")) return false;
