@@ -580,6 +580,65 @@
         "is": "adopted",
         "why": "The unity classifier reads a system of systems from parts that are wholes, run without each other and have different owners, and its type from the shared purpose node and its authority (EE-493)."
       }
+    },
+    {
+      "id": "kephart-chess-2003-vision-autonomic-computing",
+      "title": "The Vision of Autonomic Computing",
+      "authors": [
+        "Jeffrey O. Kephart",
+        "David M. Chess"
+      ],
+      "year": 2003,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "Autonomic systems manage themselves through four self properties (configuring, healing, optimizing, protecting), each a control loop that monitors, analyzes, plans and executes over shared knowledge (MAPE-K).",
+      "url": "https://doi.org/10.1109/MC.2003.1160055",
+      "informs": [
+        "view:daedalus/healing-and-learning"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The healing and learning loop is one MAPE-K loop: a failed check is monitored, a rule analyzes it, the healer plans and executes the repair, and the graph is the knowledge (EE-494)."
+      }
+    },
+    {
+      "id": "deming-1986-out-of-the-crisis",
+      "title": "Out of the Crisis",
+      "authors": [
+        "W. Edwards Deming"
+      ],
+      "year": 1986,
+      "kind": "book",
+      "method": "scientific",
+      "summary": "Continual improvement of a process through the plan, do, study, act cycle Deming credited to Shewhart, and building quality into the process instead of inspecting it in.",
+      "url": "https://openlibrary.org/isbn/0911379010",
+      "informs": [
+        "view:daedalus/healing-and-learning"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "A lesson climbs from a written rule to a check and a coded fixer, so quality is built into the build kit instead of repaired by hand each time (EE-494)."
+      }
+    },
+    {
+      "id": "argyris-schon-1978-organizational-learning",
+      "title": "Organizational Learning: A Theory of Action Perspective",
+      "authors": [
+        "Chris Argyris",
+        "Donald A. Schön"
+      ],
+      "year": 1978,
+      "kind": "book",
+      "method": "scientific",
+      "summary": "Single-loop learning corrects an action against a fixed rule; double-loop learning changes the rule itself when the same error recurs.",
+      "url": "https://openlibrary.org/isbn/0201001748",
+      "informs": [
+        "view:daedalus/healing-and-learning"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The healer is the single loop (fix this failure); the learner is the double loop (turn a recurring failure into a rule and a fixer) (EE-494)."
+      }
     }
   ]
 }
