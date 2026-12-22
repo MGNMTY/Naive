@@ -44,6 +44,7 @@ Each program is its own `effect/workflow` `Workflow.make`, named `naive/program/
 | [`run-test.ts`](./run-test.ts) | The runner on an in-memory business with a stand-in model and door: TLC's `NeverOpenWithoutInputs` and `UnmetCanRetry`, a refused draft asked for again, and a person ending a run whose tries are used up. On the SQLite engine, TLC's `DurableRun` paths: a run picked up by a new runtime asks no model, a second wait asks the person again, and an ended run closes |
 | [`door-migration.ts`](./door-migration.ts) | Durable B1 R5 wiring for one venture: `.naive/record-schema-versions.json` (published record schema versions) and `.naive/record-schema-pins.json` (each live run's pinned record schema version). `pinRunSchemaVersion` and `unpinRunSchemaVersion` are called by `runProgram` at run start and close, `migrateDoorWrite` is called by `writeRecordEffect` in `router/router.ts` before gating so writes from runs pinned to an older version migrate to current without touching provenance, and `retireRecordSchemaVersion` refuses with `VersionInUse` while any live run pins the version |
 | [`door-migration-test.ts`](./door-migration-test.ts) | Frozen acceptance tests for `b1-wire-door-migration` through the real router and `runProgram` |
+| [`run-crash-test.ts`](./run-crash-test.ts) | A run whose workflow fails drops its record schema pin and closes, and the next request starts a new run |
 
 ## Run and test
 

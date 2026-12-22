@@ -4,7 +4,9 @@
 // edited a different hunk of a shared file. Rebased branches whose skeleton SHA was rewritten also resolve safely.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { VentureFs } from "../../effect-core/src/fs.ts";
@@ -180,4 +182,37 @@ test("the preflight workflow runs state, baselines, claims and decision ids on m
   assert.doesNotMatch(decisionIds!, /if: github\.event_name == 'pull_request'/);
   assert.match(decisionIds!, /merge_group\.base_sha/);
   assert.match(decisionIds!, /merge_group\.head_ref/);
+});
+
+test("a branch that merged main in is judged against the main it holds, not the base GitHub first saw", () => {
+  const yml = readFileSync(`${root}.github/workflows/preflight.yml`, "utf8");
+  const [find, ...rest] = yml.split("\n      - ").filter((s) => s.includes("{ github.event.pull_request.base.sha"));
+  assert.match(find!, /^name: Find the newest commit of the base[^]*\n {8}id: base\n/);
+  assert.deepEqual(rest.map((s) => s.split("\n")[0]), []);
+  const script = find!.slice(find!.indexOf("run: |") + "run: |".length).split("\n      #")[0]!;
+  const dir = mkdtempSync(join(tmpdir(), "preflight-base-"));
+  try {
+    const git = (...args: string[]) => {
+      const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    const commit = (name: string) => { git("commit", "-q", "--allow-empty", "-m", name); return git("rev-parse", "HEAD"); };
+    const baseOf = (event: string, head: string) => {
+      const r = spawnSync("bash", ["-c", `GITHUB_OUTPUT=$PWD/.git/out; : > "$GITHUB_OUTPUT"\n${script}\ncat "$GITHUB_OUTPUT"`], { cwd: dir, encoding: "utf8", env: { ...process.env, EVENT_BASE: event, BASE_REF: "main", HEAD: head } });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    git("init", "-q", "-b", "main");
+    const first = commit("main 1");
+    git("checkout", "-q", "-b", "work");
+    const alone = commit("work");
+    git("checkout", "-q", "main");
+    const second = commit("main 2");
+    git("update-ref", "refs/remotes/origin/main", second);
+    git("checkout", "-q", "work");
+    git("merge", "-q", "--no-edit", "main");
+    assert.equal(baseOf(first, git("rev-parse", "HEAD")), `sha=${second}`, "main merged in after the pull request opened");
+    assert.equal(baseOf(second, alone), `sha=${second}`, "a branch behind main keeps the base GitHub names");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
