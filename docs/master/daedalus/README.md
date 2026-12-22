@@ -72,7 +72,7 @@ Every part sits in one of three tiers:
 | Decisions and their rationale | general | the same |
 | The architecture graph and the roadmap, as ideas | general | parts and assemblies as nodes |
 | ISO/IEC/IEEE 42010 views and ISO/IEC/IEEE 15288 stages | general | the same standards |
-| Git as the one event stream | information-realizable | a PLM change order as the event |
+| Git as an outside system whose merges are observed ([EE-520](../../decisions/EE-520.json)) | information-realizable | a PLM change order as the event |
 | Placement: every folder realizes a view | information-realizable | a bill of materials ([ISO 10303](ref:iso-10303) STEP): every part realizes a design element |
 | Build specs and the preflight | information-realizable | a work order and its release gate |
 | CI checks, the canary corpus and the health run | information-realizable | inspection and statistical process control with known-bad samples |

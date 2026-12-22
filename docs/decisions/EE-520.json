@@ -1,0 +1,36 @@
+{
+  "id": "EE-520",
+  "date": "2026-12-22",
+  "decision": "Git is an outside system that holds the code, and it is never the source of a node's state. A merge enters Daedalus through the door as an observation that carries its commit id, and Daedalus's states replay from its own timeline, like every other product's. A regular comparison of the timeline with git's main branch admits a merge that was never reported, and the commit id refuses a second admission of the same one. This replaces the sentence of EE-354 that says git is the only event stream; the rest of EE-354 stands, including that no state is stored. The checks that read the repository's files today keep doing so until roadmap item git-observed moves them.",
+  "why": "EE-354 wants every state derived and none stored. A timeline meets that too: it stores what happened, and states are replayed from it. Keeping git as the stream gives Daedalus a second kind of history that the kernel's replay, timers and causes cannot read, and it treats an outside system as our own record. EE-390 already gives the rule for a fact an outside system is authoritative for: it is mirrored and changes only by an observation. Keeping git as the stream was rejected, because it needs a replay of its own.",
+  "status": "in-force",
+  "related": [
+    "EE-354",
+    "EE-390",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-354",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/build-method-extension.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/physical-realization-ports/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A node kind in Daedalus whose state is computed from a git log, or a view that calls git the event stream.",
+    "owner": "F-master"
+  }
+}
