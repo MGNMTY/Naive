@@ -1,0 +1,46 @@
+{
+  "id": "page-open-rows",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-485",
+    "EE-341"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "PG-5: an open row of a page's own gap table with a not-built ledger entry passes the gap table check and the not-built check",
+        "test": "packages/daedalus/src/checks/check-not-built-pages-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "PG-5: an open row of a page's own gap table with no ledger entry fails both checks, and each names the page",
+        "test": "packages/daedalus/src/checks/check-not-built-pages-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "PG-5: a ledger entry whose page row is gone is stale, and --fix drops it and keeps the entry whose row stands",
+        "test": "packages/daedalus/src/checks/check-not-built-pages-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "Only the open rows of a page's own table are read: another sentence of the page, an answered row, a kind's table and a file outside a view folder are not items",
+        "test": "packages/daedalus/src/checks/check-not-built-pages-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-not-built-pages-test.ts"
+    ],
+    "skeleton": "8c7c783e07370824c3af55c174cd5e526e805ac2",
+    "frozen": [
+      "packages/daedalus/src/checks/check-not-built-pages-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}

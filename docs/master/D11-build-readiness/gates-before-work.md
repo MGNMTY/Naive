@@ -123,7 +123,7 @@ Until this part was built, [the gap table check](../README.md#gap-table) read a 
 
 Every page under a view (a Markdown file beside the README) is a subject of the check, named by its view and file. A kind's table stays in the view's README, where the check reads it today, and a heading on a page that names a kind is not the page's table. A page meets the rule in one of two ways.
 
-1. It has its own table, in the shape the check already holds views to: a heading that holds "Gap table", the three columns, rows 1 to 12, and each row answered with a link, not applicable with a reason, or open with an owner in the not-built ledger.
+1. It has its own table, in the shape the check already holds views to: a heading that holds "Gap table", the three columns, rows 1 to 12, and each row answered with a link, not applicable with a reason, or open with an owner in the not-built ledger. The ledger's check, [`check-not-built.ts`](../../../packages/daedalus/src/checks/check-not-built.ts), reads the open rows of these tables and no other line of a page.
 2. It carries one line that says the view's table covers it, with a link to that table.
 
 The second way is refused for a page that describes behavior. Code decides that from the page itself: it holds a sequence diagram, a state diagram, a link to a model file, or a conditions table. Such a page states things that can go wrong in time, so it answers the twelve questions itself. On main today 18 of the 46 pages describe behavior and 28 do not.
@@ -136,7 +136,7 @@ The 63 pages without a readable table (46 when measured, 17 more once the 21 rem
 
 ## 3. Conditions
 
-Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). Every row is bound; the test of the four page rows is `packages/daedalus/src/checks/check-gap-table-pages-test.ts`.
+Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). Every row is bound; the test of PG-1 to PG-4 is `packages/daedalus/src/checks/check-gap-table-pages-test.ts`, and the test of PG-5 is `packages/daedalus/src/checks/check-not-built-pages-test.ts`.
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
@@ -152,6 +152,7 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 | PG-2 | If a page holds a sequence diagram, a state diagram, a model link or a conditions table, then a covering line does not meet the rule. | code predicate | `packages/daedalus/src/checks/check-gap-table.ts` `pageErrors` |
 | PG-3 | If a page's covering line points at a view with no table, then the page is not covered. | code predicate | `packages/daedalus/src/checks/check-gap-table.ts` `pageErrors` |
 | PG-4 | If a page's own table breaks the shape, then the check reports it the way it reports a view's. | code predicate | `packages/daedalus/src/checks/check-gap-table.ts` `pageErrors` |
+| PG-5 | If a page's own table has an open row, then both checks fail until the ledger holds an entry for it and pass once it does, and an entry whose row is gone fails as stale. | code predicate | `packages/daedalus/src/checks/check-not-built.ts` `openRowItems` |
 
 ## 4. Gap table
 
@@ -174,7 +175,7 @@ The twelve questions, for the catch-up gate. The page gap table of part 2 is a c
 
 ## 5. Open builds, in order
 
-Built: the page gap table of part 2, with 63 pages listed (build `page-gap-table`).
+Built: the page gap table of part 2, with 63 pages listed (build `page-gap-table`), and the ledger entry of a page's open row (build `page-open-rows`).
 
 1. The overlap list as a command, from views or from a pull request (CU-1, CU-2, CU-7). Built: build `catch-up-overlap-list`.
 2. The gate in the preflight job, with the body edit as a trigger and the list of today's open work (CU-3 to CU-6, CU-8). Built: build `catch-up-gate`, the list in [`catch-up-excused.json`](../../../packages/daedalus/scripts/catch-up-excused.json).

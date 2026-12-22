@@ -425,6 +425,7 @@ export const steps: Step[] = [
   ["gap tables: every master design view and node kind answers the 12 gap questions, or is listed as missing, and the list only shrinks (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table.ts"]],
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table-test.ts"]],
   ["page gap table: each rule for a page under a view breaks on a copy (EE-485)", "node", ["packages/daedalus/src/checks/check-gap-table-pages-test.ts"]],
+  ["page gap table: an open row on a page is owned in the not-built ledger and passes both checks (EE-485)", "node", ["packages/daedalus/src/checks/check-not-built-pages-test.ts"]],
   ["view header: every master design view has the header rows, a Serves row citing an A0 driver, resolving Evidence links and no old section numbers, or is listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header.ts"]],
   ["view header check: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header-test.ts"]],
   ["view sections: every master design view has EE-406's 13 sections with text under each and the eight aspects on its black box and white box (EE-406)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
