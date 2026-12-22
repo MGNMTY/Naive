@@ -3,7 +3,7 @@
   "known_cycles": [],
   "leaves": {
     "packages/naive/src/records/index.ts": "the record types' resolver, read by every unit (monorepo rebuild step 5a, design in pull request #243)",
-    "packages/effect-core": "neutral shared Effect primitives (EE-479); imports neither packages/naive nor packages/daedalus"
+    "packages/kernel": "neutral shared Effect primitives (EE-479); imports neither packages/naive nor packages/daedalus"
   },
   "imports_only": {
     "packages/naive/src/platform": {
@@ -21,7 +21,7 @@
   "forbidden": {
     "packages/daedalus -> packages/naive": {
       "baseline": "packages/daedalus/scripts/daedalus-naive-boundary.json",
-      "why": "Daedalus is self-contained and must not import Naive surfaces; shared low-level Effect primitives live in packages/effect-core (EE-479)"
+      "why": "Daedalus is self-contained and must not import Naive surfaces; shared low-level Effect primitives live in packages/kernel (EE-479)"
     }
   }
 }

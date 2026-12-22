@@ -34,9 +34,9 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
-import { readJson, VentureFs } from "../../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../../effect-core/src/run.ts";
+import { CannotRun, type NaiveError } from "../../../kernel/src/ports/errors.ts";
+import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { designPages, type Page } from "./gap-tables.ts";
 
 /** The ledger: one file per line, under this directory. */

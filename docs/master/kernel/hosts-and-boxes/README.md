@@ -84,7 +84,7 @@ Provided: the receiving line cites the sender's executable model, sequence and r
 
 ### Function
 
-Bound to `packages/effect-core/src/fs.ts` (the file host). Each host is an adapter of the timeline port and runs the same conformance suite ([Conformance across adapters](../proofs-and-conformance/README.md#conformance-across-adapters)). An executable model moves between hosts by export, then replay through the new host's door ([the business folder](../../B18-the-business-folder/README.md)).
+Bound to `packages/kernel/src/ports/fs.ts` (the file host). Each host is an adapter of the timeline port and runs the same conformance suite ([Conformance across adapters](../proofs-and-conformance/README.md#conformance-across-adapters)). An executable model moves between hosts by export, then replay through the new host's door ([the business folder](../../B18-the-business-folder/README.md)).
 
 #### The Durable Object host
 

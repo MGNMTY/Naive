@@ -1,7 +1,7 @@
 // Typed schemas for Daedalus release migrations and codemods (EE-371, daedalus-release-migrations).
-// Imports only Effect and packages/effect-core; zero packages/naive imports (EE-479).
+// Imports only Effect and packages/kernel; zero packages/naive imports (EE-479).
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 
 /** Strict major.minor.patch semver string. */
 export const Semver = Schema.String.check(Schema.isPattern(/^\d+\.\d+\.\d+$/));

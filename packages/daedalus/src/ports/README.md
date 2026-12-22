@@ -4,7 +4,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 
 ## Boundary
 
-- Zero imports from `packages/naive`; all low-level Effect primitives come from `packages/effect-core`.
+- Zero imports from `packages/naive`; all low-level Effect primitives come from `packages/kernel`.
 - Registered as a port home in `packages/daedalus/scripts/stack-rules.ts` (`HOMES`), `stack-layers.json` (`harness`), and `layers.json` (`C`).
 - `OnlyPersonWrites` and `WriteNeverOverTheWire` hold structurally: `renderMcpTools`, `renderHttpRoutes`, and `renderOpenApiDocument` drop every `person` or `writes` capability by absence, the MCP server exposes no write tools, and the local HTTP server rejects non-GET methods with `405 Method Not Allowed`.
 

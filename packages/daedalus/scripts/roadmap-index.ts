@@ -10,8 +10,8 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
-import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { NodeFs, VentureFs } from "../../kernel/src/ports/fs.ts";
+import { runMain } from "../../kernel/src/ports/run.ts";
 import type { PhaseRead } from "./roadmap-exit.ts";
 import { openText, roadmapState, type Item, type ItemState, type PhaseState, type Roadmap } from "./roadmap-state.ts";
 

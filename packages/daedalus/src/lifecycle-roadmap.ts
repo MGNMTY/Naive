@@ -1,10 +1,10 @@
 // Lifecycle-phase roadmap schema, V-Model exit gates, and consumer starter scaffolding (D12, groundwork-and-who-runs-it,
 // testing-and-releases). Ships with Daedalus so every consumer repository gets the lifecycle roadmap model out of the box.
-// Imports only Effect and packages/effect-core; zero packages/naive imports (EE-479).
+// Imports only Effect and packages/kernel; zero packages/naive imports (EE-479).
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { Refused, type IoError } from "../../effect-core/src/errors.ts";
-import { VentureFs } from "../../effect-core/src/fs.ts";
+import { Refused, type IoError } from "../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../kernel/src/ports/fs.ts";
 
 /** Canonical iterative lifecycle phases mapped onto ISO/IEC/IEEE 15288 technical processes. */
 export const LIFECYCLE_PHASES = ["inception", "elaboration", "construction", "transition"] as const;

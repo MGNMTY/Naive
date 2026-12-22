@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/the-machine/README.md",
-  "anchor": "f6bb28702f290907",
-  "owner": "F-master",
-  "text": "Bound to `packages/effect-core/src/errors.ts`: an illegal tree is a tagged `KindInvalid` from `register`, replacing the five throws. Not built."
-}

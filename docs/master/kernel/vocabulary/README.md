@@ -126,7 +126,7 @@ Bound to `packages/naive/src/platform/extensions/extension.ts` (`qualify`, the p
 
 ### Effects
 
-Bound to `packages/effect-core/src/errors.ts`. The two errors are not built.
+Bound to `packages/kernel/src/ports/errors.ts`. The two errors are not built.
 
 ### Observation
 

@@ -109,7 +109,7 @@ Bound to `packages/naive/src/platform/graph/timeline.ts` (`TimelineLine`). The e
 
 ### Effects
 
-Bound to `packages/effect-core/src/fs.ts` (the file adapter's `VentureFs`) and `packages/effect-core/src/errors.ts`. The SQLite and Postgres adapters are not built; their Effect sources are the vendored `@effect/sql` packages under `tools/repos/effect`.
+Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `VentureFs`) and `packages/kernel/src/ports/errors.ts`. The SQLite and Postgres adapters are not built; their Effect sources are the vendored `@effect/sql` packages under `tools/repos/effect`.
 
 ### Observation
 

@@ -1,10 +1,10 @@
 // Versioned work-instruction registry and loader for packages/daedalus/work-instructions/ (EE-413, EE-447).
-// Imports Effect and neutral primitives from packages/effect-core only; zero packages/naive imports.
+// Imports Effect and neutral primitives from packages/kernel only; zero packages/naive imports.
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { NotFound, Refused, type IoError } from "../../../effect-core/src/errors.ts";
-import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { NotFound, Refused, type IoError } from "../../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../../kernel/src/ports/fs.ts";
 import type { LiveMethodStage, WorkInstructionMeta, WorkInstructionStatus } from "./schema.ts";
 
 /** Canonical declaration of a shipped work instruction before its content hash is computed. */

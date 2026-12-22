@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Schema } from "effect";
-import { ProcessFake } from "../../../effect-core/src/process.ts";
+import { ProcessFake } from "../../../kernel/src/ports/process.ts";
 import { dispatchRule } from "./dispatch.ts";
 import { findRule, formatRulesHuman, formatRulesJson, listRules, RULES, shrinkOnlyBaselines } from "./registry.ts";
 import { moveForSubject, Rule, ruleState, validateRegistry } from "./schema.ts";

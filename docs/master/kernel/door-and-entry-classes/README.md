@@ -138,11 +138,11 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`EventSpec.why`).
 
 ### Effects
 
-Bound to `packages/effect-core/src/errors.ts` (`Refused` exists). `HeadMoved`, `UnknownKind`, `KeyInactive` and `Unsigned` are not built.
+Bound to `packages/kernel/src/ports/errors.ts` (`Refused` exists). `HeadMoved`, `UnknownKind`, `KeyInactive` and `Unsigned` are not built.
 
 ### Observation
 
-Bound to `packages/effect-core/src/tracer.ts`. The span per admission and the signed receipt are not built.
+Bound to `packages/kernel/src/ports/tracer.ts`. The span per admission and the signed receipt are not built.
 
 ## Relationships
 

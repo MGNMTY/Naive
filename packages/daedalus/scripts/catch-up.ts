@@ -22,10 +22,10 @@ import { buildIdOf, Realizes } from "../src/builds.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
 import { edgesOf, NOT_VIEWS, readFaces, type Edge } from "../src/checks/check-view-interfaces.ts";
 import { repoOf } from "./claims.ts";
-import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
-import { NaiveProcess } from "../../effect-core/src/process.ts";
-import { VentureFs } from "../../effect-core/src/fs.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
+import { NaiveProcess } from "../../kernel/src/ports/process.ts";
+import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** Open work, named by its pull request number or, for a branch with no pull request, its branch name. */
 export type WorkRef = { readonly pr: number } | { readonly branch: string };

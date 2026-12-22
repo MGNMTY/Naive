@@ -1,5 +1,5 @@
 // Naive's HostRuntime-aware process service (EE-125, EE-479).
-// Shared types, NaiveProcess Context.Service tag, ProcessFake, and NodeSpawner live in packages/effect-core/src/process.ts.
+// Shared types, NaiveProcess Context.Service tag, ProcessFake, and NodeSpawner live in packages/kernel/src/ports/process.ts.
 import { Effect, Layer } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import {
@@ -8,7 +8,7 @@ import {
   NodeSpawner,
   type ProcessRun,
   spawnedRun,
-} from "../../../../effect-core/src/process.ts";
+} from "../../../../kernel/src/ports/process.ts";
 import { HostRuntime } from "./host-runtime.ts";
 
 export {
@@ -24,7 +24,7 @@ export {
   runProcess,
   type Scripted,
   type Stdio,
-} from "../../../../effect-core/src/process.ts";
+} from "../../../../kernel/src/ports/process.ts";
 
 /**
  * The default layer: a hosted run is refused, and a laptop run goes to Node's spawner. It is built over whichever

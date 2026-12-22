@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-The kernel is a package of the monorepo, named kernel under the packages folder (not built), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only `packages/effect-core` and the vendored Effect. It has a version, and that version is part of what a box pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
+The kernel is a package of the monorepo, named kernel under the packages folder (`packages/kernel`), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only the vendored Effect. It has a version, and that version is part of what a box pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
 
 | Field | Value |
 |---|---|
@@ -28,7 +28,7 @@ The kernel is a package of the monorepo, named kernel under the packages folder 
 
 ```mermaid
 flowchart TD
-  EC[packages/effect-core] --> K[packages/kernel]
+  EC[packages/kernel] --> K[packages/kernel]
   K --> D[packages/daedalus: first consumer]
   K --> N[packages/naive]
   K --> S[packages/polity: SPCT first, later]
@@ -87,7 +87,7 @@ Bound to `packages/naive/src/checks/check-graph-coverage.ts` (Naive's count toda
 
 ### Function
 
-Bound to `packages/effect-core/package.json` (the pattern the kernel package follows).
+Bound to `packages/kernel/package.json` (the pattern the kernel package follows).
 
 #### The kernel package
 
@@ -138,7 +138,7 @@ Each line carries the kernel version it was admitted under ([the timeline](../ti
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md); the monorepo, managed by Daedalus.
-- **uses:** `packages/effect-core` ([EE-479](../../../decisions/EE-479.json)).
+- **uses:** `packages/kernel` ([EE-479](../../../decisions/EE-479.json)).
 - **satisfy:** the 2026-12-06 decision that every project uses one graph machine.
 
 ## Runtime view

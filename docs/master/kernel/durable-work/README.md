@@ -126,7 +126,7 @@ A cancel admitted on a node moves its running program's run to `cancelling`. The
 
 ### Observation
 
-Bound to `packages/effect-core/src/tracer.ts`.
+Bound to `packages/kernel/src/ports/tracer.ts`.
 
 ## Relationships
 

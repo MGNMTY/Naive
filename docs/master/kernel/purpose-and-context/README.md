@@ -136,17 +136,17 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` and `packages/naive/
 
 ### Effects
 
-Bound to `packages/effect-core/src/errors.ts` and `packages/naive/src/platform/graph/timeline.ts`. The five plain throws in `machine.ts` are not tagged yet.
+Bound to `packages/kernel/src/ports/errors.ts` and `packages/naive/src/platform/graph/timeline.ts`. The five plain throws in `machine.ts` are not tagged yet.
 
 ### Observation
 
-Bound to `packages/naive/src/platform/graph/timeline.ts` (hash chain) and `packages/effect-core/src/tracer.ts`. The envelope, Merkle checkpoints, receipts and spans per event are not built.
+Bound to `packages/naive/src/platform/graph/timeline.ts` (hash chain) and `packages/kernel/src/ports/tracer.ts`. The envelope, Merkle checkpoints, receipts and spans per event are not built.
 
 ## Relationships
 
 - **part-of:** the monorepo, managed by Daedalus's Monorepo management view ([EE-491](../../../decisions/EE-491.json)).
 - **realizes:** [EE-300](../../../decisions/EE-300.json) (one graph, one event stream), [EE-384](../../../decisions/EE-384.json) (the executable model's history), [EE-387](../../../decisions/EE-387.json) (entry classes).
-- **uses:** `packages/effect-core` ([EE-479](../../../decisions/EE-479.json)); the vendored Effect source at `tools/repos/effect`.
+- **uses:** `packages/kernel` ([EE-479](../../../decisions/EE-479.json)); the vendored Effect source at `tools/repos/effect`.
 - **allocation:** the pure core to every host; the SQLite adapter to the hosted Naive platform ([the view of the hosted Naive platform](../../D13-hosted-platform/README.md)); the file adapter to tests and the laptop.
 - **satisfy:** FD1, FD2 and FD3 of [the architecture drivers view](../../A0-architecture-drivers/README.md).
 - **verify:** the Lean model `packages/naive/lean/Naive/Graph/` (white-box, machine and propagation); the two TLA models here (gray-box, door with timeline).
