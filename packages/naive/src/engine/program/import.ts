@@ -100,7 +100,7 @@ const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is
 
 /**
  * Reads every record of `type` in the business at `dir`. Present: Option.some of the records, sorted by id, each with
- * its version. Missing and optional: Option.none, writing nothing. Missing and required: writes or joins the request
+ * its version. Missing and optional: Option.none, writing nothing, with a warning that names each draft left out. Missing and required: writes or joins the request
  * `wants-<type>` through the door (actor agent, via program) and fails with RecordMissing. A door that refuses the
  * request write fails with RecordMissing whose message says why, and nothing is retried here.
  *
@@ -116,9 +116,11 @@ export const importRecord = Effect.fn("importRecord")(function* (
     if (why === null) found.push(rec); else drafts.push(why);
   }
   if (found.length > 0) return Option.some(found);
-  if (!opts.required) return Option.none();
-
   const who = `${importer.element}@${importer.run}`;
+  if (!opts.required) {
+    if (drafts.length > 0) yield* Effect.logWarning(`${type.id} is left out for ${who}: ${draftsLine(drafts)}`);
+    return Option.none();
+  }
   if (drafts.length > 0) return yield* new RecordMissing({ record_type: type.id, request: null, owner: type.function, drafts, message: `${type.id} is missing for ${who}: ${draftsLine(drafts)}` });
   const request = requestIdFor(type);
   const gone = (why: string) => new RecordMissing({ record_type: type.id, request, owner: type.function, drafts: [], message: `${type.id} is missing for ${who}: ${why}` });

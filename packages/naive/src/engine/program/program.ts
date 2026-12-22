@@ -423,11 +423,10 @@ export const seenBy = (p: Program, read: ReadonlyMap<string, readonly ReadRec[]>
   };
 };
 
+/** Why each draft was left out, as the end of a reason: empty when there are none. Pure. */
+export const endOf = (drafts: readonly string[]): string => drafts.length ? `; ${draftsLine(drafts)}` : "";
 /** The drafts left out of these record types, as the end of a reason: empty when there are none. Pure. */
-export const leftOut = (seen: Seen, types: readonly string[]): string => {
-  const line = draftsLine(types.flatMap((t) => seen.drafts.get(t) ?? []).flatMap((r) => r.draft ?? []));
-  return line && `; ${line}`;
-};
+export const leftOut = (seen: Seen, types: readonly string[]): string => endOf(types.flatMap((t) => seen.drafts.get(t) ?? []).flatMap((r) => r.draft ?? []));
 
 /** The records an activity was met by: each input it read since it opened, as `type/id`, with the version it read. */
 export type MetBy = ReadonlyMap<string, string>;
