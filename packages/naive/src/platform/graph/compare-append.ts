@@ -12,10 +12,14 @@
 export const appendAt = (last: number, expected: number): { readonly _tag: "Appended"; readonly seq: number } | { readonly _tag: "HeadMoved"; readonly last: number } =>
   last === expected ? { _tag: "Appended", seq: last + 1 } : { _tag: "HeadMoved", last };
 
-/** After HeadMoved: if the subject the person signed for moved since they saw it, the act goes back to them; if only
- * something else moved, the door judges the same signed act again (seen-by-signer: judgedagain.cfg breaks without this). */
-export const afterHeadMoved = (seen: number, subjectNow: number): "judge-again" | "back-to-signer" =>
-  seen === subjectNow ? "judge-again" : "back-to-signer";
+/** For an act, every event's `seen` must equal its node's sequence now, checked on every append whatever the head
+ * did: a draft amended before the door first reads the model would otherwise be approved unread. A mismatch is
+ * refused with SubjectMoved and goes back to the person; HeadMoved then always means "judge again"
+ * (seen-by-signer: judgedagain.cfg breaks without this). */
+export const subjectMoved = (events: readonly { readonly node: string; readonly seen: number }[], seqOf: (node: string) => number): { readonly node: string; readonly seen: number; readonly now: number } | null => {
+  for (const e of events) { const now = seqOf(e.node); if (now !== e.seen) return { node: e.node, seen: e.seen, now }; }
+  return null;
+};
 
 /** What the signer signs. The table version, vocabulary hash, sequence and record time are stamped by the door and
  * covered by the receipt's signature, because a release can land between signing and judging. `seen` is the

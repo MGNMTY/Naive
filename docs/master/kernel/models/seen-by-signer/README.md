@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-A person signs an act naming `seen`, the sequence of the subject they read. When the subject moved before the act is admitted, the act goes back to the person; the door judges again on its own only when something else moved. Its design is in [the door](../../door-and-entry-classes/README.md#compare-and-append-at-the-models-head).
+A person signs an act naming `seen`, the sequence of the subject they read. Every append of an act compares `seen` with the subject's sequence now; when it moved, the act is refused `SubjectMoved` and goes back to the person, and the door judges again on its own only when something else moved. Its design is in [the door](../../door-and-entry-classes/README.md#compare-and-append-at-the-models-head).
 
 | File | Holds |
 |---|---|
@@ -16,4 +16,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [A moved subject goes back to the signer](../../../../../packages/naive/src/platform/graph/compare-append.ts#L17-L18), the choice in `Admit`.
+- [An act whose subject moved since its signer read it is refused](../../../../../packages/naive/src/platform/graph/compare-append.ts#L19-L22), the choice in `Admit`.

@@ -1,15 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { afterHeadMoved, answersFrom, appendAt, duplicateOf, judgeAll, recordTime, signedFields, stepsOnReplay } from "./compare-append.ts";
+import { subjectMoved, answersFrom, appendAt, duplicateOf, judgeAll, recordTime, signedFields, stepsOnReplay } from "./compare-append.ts";
 
 test("an append lands only at the model's last sequence the writer read (models/judge-at-head)", () => {
   assert.deepEqual(appendAt(7, 7), { _tag: "Appended", seq: 8 });
   assert.deepEqual(appendAt(8, 7), { _tag: "HeadMoved", last: 8 });
 });
 
-test("after HeadMoved, a moved subject goes back to the signer; anything else is judged again (models/seen-by-signer)", () => {
-  assert.equal(afterHeadMoved(3, 3), "judge-again");
-  assert.equal(afterHeadMoved(3, 4), "back-to-signer");
+test("an act whose subject moved since the signer read it is refused SubjectMoved, on every append (models/seen-by-signer)", () => {
+  const seqs = new Map([["draft/1", 2]]);
+  const seqOf = (n: string) => seqs.get(n) ?? 0;
+  assert.equal(subjectMoved([{ node: "draft/1", seen: 2 }], seqOf), null);
+  assert.deepEqual(subjectMoved([{ node: "draft/1", seen: 1 }], seqOf), { node: "draft/1", seen: 1, now: 2 });
 });
 
 test("the door stamps table version and vocabulary; the signer signs what it saw and a digest of the payload", () => {

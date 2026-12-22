@@ -104,13 +104,15 @@ A connector key is a node with a statechart: `issued -> active -> retired | revo
 
 #### Compare and append at the model's head
 
-`expected` is the executable model's last sequence the writer read, not a sequence per node: harm can reach a node a guard reads through a second node whose own sequence does not move, a new edge can add a node the judgment never saw, and a derived node has no sequence at all. One writer per executable model appends; the timeline refuses the append with `HeadMoved` when any line landed since (`appendAt` in `packages/naive/src/platform/graph/compare-append.ts`, tested in `compare-append-test.ts`). The door then judges the same signed act again itself, unless the subject node moved since the signer's `seen`: then the act goes back to the person, who reads again, so nobody approves a version they never read (`afterHeadMoved`). Models: [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) and [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla).
+`expected` is the executable model's last sequence the writer read, not a sequence per node: harm can reach a node a guard reads through a second node whose own sequence does not move, a new edge can add a node the judgment never saw, and a derived node has no sequence at all. One writer per executable model appends; the timeline refuses the append with `HeadMoved` when any line landed since (`appendAt` in `packages/naive/src/platform/graph/compare-append.ts`, tested in `compare-append-test.ts`). On every append of an act, whatever the head did, each event's `seen` is compared with its node's sequence now; a mismatch is refused with `SubjectMoved` (node, seen, now) and goes back to the person, who reads again, so nobody approves a version they never read, even one amended before the door first read the model (`subjectMoved`). `HeadMoved` then always means the door judges the same signed act again itself.
+
+One pure function, `planAppend`, holds every append rule in a fixed order: the same act again (`duplicateOf`), what the signer read (`subjectMoved`), the head (`appendAt`), then the draft (`accept`). Each store's adapter (files, SQLite, Postgres) only runs it inside its own transaction, so no adapter can order the rules differently, and one contract suite tests every adapter. Models: [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) and [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla).
 
 #### What a line says it did
 
 Every line carries an outcome: moved (per event, the guards that held and the guards a person overrode with their signed reason), held (with the draft) or refused (with its rule). Replay steps only moved lines (`stepsOnReplay`). It takes each guard's answer from the line (`answersFrom`), so an overridden move replays the row it allowed, and it runs the row's `reduce`, `raises` and `clears` as the live step did: unlike `stepByGuards`, which leaves them out because the Lean model covers control only, the replay step drops only the guard calls. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge; their guards read only the configuration and can run again.
 
-Several events in one line are judged in order, each against the state the one before left, and the line is all or nothing: one refusal refuses the line (`judgeAll`). After `HeadMoved` the act goes back to the person when any event's node moved since that event's `seen`.
+Several events in one line are judged in order, each against the state the one before left, and the line is all or nothing: one refusal refuses the line (`judgeAll`). An act goes back to the person when any event's node moved since that event's `seen`.
 
 An accept names the held line it answers (`accepts`). Once a line accepts or rejects a draft, the door refuses any further answer with `draft-answered` (`accept` in `packages/naive/src/platform/graph/held-draft.ts`), so one held payment is never paid twice.
 
@@ -194,7 +196,7 @@ Node a requires b, and b requires c. Writer A is judged to start a while nothing
 
 ### Failure scenario: approving a version never read (TLC bug path of models/seen-by-signer)
 
-A person reads version 1 of a draft and signs an approval. An editor amends the draft to version 2 before the approval is admitted. If the door judged the signed act again on its own (`judgedagain.cfg`), version 2 would be approved though nobody read it. The act names `seen`; the subject moved, so it goes back to the person (`afterHeadMoved`). End state: the approval names the version that was read.
+A person reads version 1 of a draft and signs an approval. An editor amends the draft to version 2 before the approval is admitted. If the door judged the signed act again on its own (`judgedagain.cfg`), version 2 would be approved though nobody read it. The act names `seen`; the subject moved, so the append is refused with `SubjectMoved` and the act goes back to the person (`subjectMoved`). End state: the approval names the version that was read.
 
 ### Failure scenarios (TLC bug paths of models/connector-key)
 
