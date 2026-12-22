@@ -641,12 +641,13 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
       const polled = yield* flow.poll(id);
       if (Option.isNone(polled)) { yield* Effect.sleep(2); continue; }
       if (polled.value._tag === "Complete") {
+        // The engine keeps a finished workflow's result, a crash included, so its run closes whatever the outcome and
+        // the next request is a new run that reads the records afresh. The pin goes first: a process that dies between
+        // the two leaves an open run, which the next request finishes, and never a pin no run will drop.
+        yield* unpinRunSchemaVersion(dir, run);
+        yield* closeRunEffect(dir, "programs", name);
         const text = yield* polled.value.exit.pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
         const trace = JSON.parse(text) as RunTrace;
-        // A finished workflow keeps its result, so its run closes whatever the outcome: a run that ended waiting on
-        // records no activity could read is asked again as a new run, which reads them afresh.
-        yield* closeRunEffect(dir, "programs", name);
-        yield* unpinRunSchemaVersion(dir, run);
         return trace;
       }
       const c = live.get(run), lines = c?.lines ?? [];

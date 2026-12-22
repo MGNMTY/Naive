@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/edges-and-propagation/README.md",
+  "anchor": "5f788fdfcfb19010",
+  "owner": "F-master",
+  "text": "Performance after [ISO/IEC 25010](ref:iso-iec-25010): building the graph and propagating over a box of 10,000 nodes is measured when producers land; incremental propagation is the planned answer if it misses its budget (not built)."
+}

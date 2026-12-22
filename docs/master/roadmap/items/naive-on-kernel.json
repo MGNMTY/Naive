@@ -1,0 +1,18 @@
+{
+  "id": "naive-on-kernel",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "Naive runs on the kernel: its words and kinds move out of the machine in one wave",
+  "after": [
+    "shared-kernel"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "Naive runs on the kernel: its words and kinds move out of the machine in one wave"
+  },
+  "decisions": [
+    "EE-497"
+  ],
+  "scope": "Naive's words (naive:) and kinds leave the kernel, its importers of platform/graph move to the kernel package by codemod in one wave, and its record-to-event adapters sit in Naive (EE-497, EE-498, EE-500).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/hosts-and-boxes/README.md",
+  "anchor": "24df22a35facb245",
+  "owner": "F-master",
+  "text": "| 12 | open | Messages out of order: each sender's sequence orders its own messages; ordering across senders is not built |"
+}

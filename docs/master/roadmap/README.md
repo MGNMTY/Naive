@@ -99,7 +99,8 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `healing-and-learning`: Healing and learning: the build kit repairs a failed check and learns from it (waiting, until every item it comes after is done)
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (in progress, 6 builds merged, until a person's `closed_by` says its scope is built)
+- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier (in progress, 7 builds merged, until a person's `closed_by` says its scope is built)
+- `quality-management`: Quality management: Daedalus ships code right the first time (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
 - `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 
@@ -143,6 +144,8 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-nts`: A five-step pass over NTS: what moves into its package and what is deleted (waiting, until every item it comes after is done)
 - `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (waiting, until every item it comes after is done)
 - `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (waiting, until every item it comes after is done)
+- `daedalus-on-kernel`: Daedalus is the kernel's first consumer: failed checks, lessons and healing runs as event-driven statechart kinds (waiting, until every item it comes after is done)
+- `naive-on-kernel`: Naive runs on the kernel: its words and kinds move out of the machine in one wave (waiting, until every item it comes after is done)
 - `unity-from-graph`: Unity and emergence read off the architecture graph (waiting, until every item it comes after is done)
 
 ## Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)
@@ -160,6 +163,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - owed read EE-419: the six core views, accepted on Claude's recommendation (2026-12-18 02:34Z)
 - owed read EE-420: the core reaching bundled extensions through its Bundled port, taken on recommendation (2026-12-18 02:34Z)
 - `check-parity` waits on Torian to accept first-pass yield (pull requests green on their first CI run with no rework push) measured weekly against the 16% of 2026-12-21, rising toward 80%, and the quick check selecting the view sections test for a new Daedalus view
+- `daedalus-on-kernel` waits on Torian to accept Daedalus is the kernel's first consumer: failed checks, lessons and healing runs as event-driven statechart kinds
 - `daedalus-views-move` waits on Torian to accept the three views in Daedalus's partition with their links and checks passing
 - `ecosystem-phase-rename` waits on Torian to accept the phase id reads ecosystem everywhere, a business already in the phase is migrated, and the old phase word has no lint exception left
 - `five-step-dogfood` waits on Torian to accept the five-step verdicts for Dogfood, one keep, move or delete line per artifact
@@ -171,8 +175,10 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `hosted-platform` waits on Torian for a Cloudflare account
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
 - `monorepo-management-view` waits on Torian to accept the view, read before anything it describes is built
+- `naive-on-kernel` waits on Torian to accept Naive runs on the kernel: its words and kinds move out of the machine in one wave
 - `process-gaps` waits on Torian to accept for each process, a view that realizes it or a reason it is set aside
 - `process-realization` waits on Torian to accept the element-coverage kind, the realizes claims in interface.json and the generated description of Daedalus, read before the build
+- `quality-management` waits on Torian to accept 50 of the last 50 merged pull requests passing on their first CI run, with every escape counted at its station and the queue holding while main is red
 - `repo-intake` waits on Torian to accept the intake kind's statechart and runtime view, read before the build
 - `root-readme-generated` waits on Torian to accept the generated root README, read in the thread before it merges
 - `shared-kernel` waits on Torian to accept the kernel package's boundary, read before the move

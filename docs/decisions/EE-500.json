@@ -1,0 +1,45 @@
+{
+  "id": "EE-500",
+  "date": "2026-12-22",
+  "decision": "The door takes events, never record diffs, and admits by compare and append: the writer names the node's last sequence it read, and the timeline refuses the append with HeadMoved when the node moved, after which the door judges the event again. Every timeline line carries the table version of its kind it was judged under and the box's vocabulary hash, and replay reads each line with that table version, or through an upcaster (EE-391). Accepting a held draft is a new act judged against the configuration at acceptance. Turning a record write into events is each product's adapter, outside the kernel. Not built.",
+  "why": "The model docs/master/kernel/models/admit breaks without compare and append in 4 steps (two writers judged on one state both land), and router.ts has the same shape. The model docs/master/kernel/models/kind breaks without the table version in 3 steps (a release that drops a row turns old history into anomalies), and replay in machine.ts reads every line with the current kind. Torian agreed on 2026-12-22 at 04:34Z (cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ).",
+  "status": "in-force",
+  "related": [
+    "EE-300",
+    "EE-384",
+    "EE-387",
+    "EE-391",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/door-and-entry-classes/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/timeline/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/models/admit/Admit.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/models/kind/KindVersion.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A line appended without an expected head, or a line without its table version. Frozen tests replaying both bug paths replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

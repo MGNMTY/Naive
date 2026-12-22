@@ -1,0 +1,32 @@
+{
+  "id": "qms-plan",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-22-root-readme",
+  "decisions": [
+    "EE-494",
+    "EE-431"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "qms",
+        "model": "docs/master/daedalus/models/qms",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "noparity.cfg",
+          "stalemain.cfg",
+          "noandon.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "9c1d91939326720ef7901fdb2fca6f0bf4016d17",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88sqgVNT8FHKq8DqoVPN7eh"
+  }
+}

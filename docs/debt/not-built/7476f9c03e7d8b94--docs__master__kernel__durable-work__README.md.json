@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/durable-work/README.md",
+  "anchor": "7476f9c03e7d8b94",
+  "owner": "F-master",
+  "text": "Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doubled across a host restart, measured by a restart test against each host (not built)."
+}

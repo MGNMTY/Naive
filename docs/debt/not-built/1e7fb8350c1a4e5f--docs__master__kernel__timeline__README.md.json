@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "1e7fb8350c1a4e5f",
+  "owner": "F-master",
+  "text": "| 6 | open | A store other than files: the port and the SQLite and Postgres adapters are not built |"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/hosts-and-boxes/README.md",
+  "anchor": "e7a8a0c77aa46bd3",
+  "owner": "F-master",
+  "text": "Bound to `packages/effect-core/src/fs.ts` (the file host). The Durable Object host is spiked in draft PR 638; the Postgres host is not built."
+}

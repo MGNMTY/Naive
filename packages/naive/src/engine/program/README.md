@@ -45,6 +45,7 @@ Each program is its own `effect/workflow` `Workflow.make`, named `naive/program/
 | [`draft-input-test.ts`](./draft-input-test.ts) | An input in draft, on the runner and on an import: no guard, check, task or model sees it, the reason names the draft and what is still to fill, and a draft the program writes itself is seen (EE-496, [a draft read by a program](../../../../../docs/master/B7-ownership-and-master-records/record-draft.md#71-a-draft-read-by-a-program)) |
 | [`door-migration.ts`](./door-migration.ts) | Durable B1 R5 wiring for one venture: `.naive/record-schema-versions.json` (published record schema versions) and `.naive/record-schema-pins.json` (each live run's pinned record schema version). `pinRunSchemaVersion` and `unpinRunSchemaVersion` are called by `runProgram` at run start and close, `migrateDoorWrite` is called by `writeRecordEffect` in `router/router.ts` before gating so writes from runs pinned to an older version migrate to current without touching provenance, and `retireRecordSchemaVersion` refuses with `VersionInUse` while any live run pins the version |
 | [`door-migration-test.ts`](./door-migration-test.ts) | Frozen acceptance tests for `b1-wire-door-migration` through the real router and `runProgram` |
+| [`run-crash-test.ts`](./run-crash-test.ts) | A run whose workflow fails drops its record schema pin and closes, and the next request starts a new run |
 
 ## Run and test
 

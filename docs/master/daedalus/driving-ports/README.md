@@ -266,15 +266,17 @@ Trigger: a repository that pins Daedalus asks which modules realize one of its v
 
 **Failure path, from `port-contract/removepinned.cfg`.** A capability is added and published, the consumer pins that version, and the capability is then retired under it, so the consumer's next call is refused for something its own pinned contract promises. The rule that a capability goes only once no live pin names it refuses that, and it is the deprecate-before-remove shape [the Interfaces standard](../interfaces/README.md) already models. Its enforcer is not built: no check reads which versions other repositories pin.
 
+**Failure paths, from `port-contract/handwritten.cfg` and `nogate.cfg`.** A hand-written binding or stale document breaks a promise of the pinned contract; rendering both from the table refuses it.
+
 ## Models
 
-Two models, ten configs, ten TLC runs, all executed.
+Two models, ten configs, all run in TLC.
 
-[check-run](../models/check-run/README.md) models one long-running check run through any binding, holding in 147 distinct states at depth 9; `nopin.cfg`, `nodurable.cfg`, `nodedup.cfg` and `agentfix.cfg` each break one rule. [port-contract](../models/port-contract/README.md) models the table, its three bindings, the document and a consumer's pin, holding in 20 distinct states at depth 6; `handwritten.cfg`, `nogate.cfg`, `writeoverwire.cfg` and `removepinned.cfg` each break one rule. Each model's README gives counts, step lengths and what each guard leaves out.
+[check-run](../models/check-run/README.md) models one long-running check run through any binding, holding in 147 distinct states at depth 9; `nopin.cfg`, `nodurable.cfg`, `nodedup.cfg` and `agentfix.cfg` each break one rule. [port-contract](../models/port-contract/README.md) models the table, its three bindings, the document and a consumer's pin, holding in 20 distinct states at depth 6; `handwritten.cfg`, `nogate.cfg`, `writeoverwire.cfg` and `removepinned.cfg` each break one rule.
 
-Each config turns off exactly one guard and exactly one rule breaks, so each rule earns its place. The hand-written shape, the architect pass's main alternative, breaks in two steps, so the table was chosen over three hand-written adapters.
+Each config drops one guard and breaks one rule. The hand-written shape, the architect pass's alternative, breaks in two steps, so the table won over three hand-written adapters.
 
-**Replay against the real code.** A model of code is wrong until its bug paths are replayed, and none can be yet: no run exists in the kit. Once the ports are built, each of the eight bug paths becomes a known-bad corpus case, and the pin path a test moving the head between start and finish that asserts the verdict names the pinned commit. The cases running these ten configs on every pull request are in [`packages/daedalus/corpus/cases`](../../../../packages/daedalus/corpus/cases).
+**Replay against the real code.** No bug path can be replayed yet: no run exists in the kit. Once the ports are built, each of the eight bug paths becomes a known-bad corpus case, and the pin path a test moving the head between start and finish that asserts the verdict names the pinned commit. The cases running these ten configs on every pull request are in [`packages/daedalus/corpus/cases`](../../../../packages/daedalus/corpus/cases).
 
 ## Quality
 

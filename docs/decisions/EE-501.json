@@ -1,0 +1,32 @@
+{
+  "id": "EE-501",
+  "date": "2026-12-22",
+  "decision": "Edges have one source of truth. An edge a node's own state implies is derived by a pure producer the kind declares, which reads only that node's own configuration and data (stratum 1), and is never stored (EE-493). An edge no state implies is asserted as a node of the kernel's relation kind, with its own statechart (proposed, active with a validity window, retracted), through the door. On every read the box's graph is built in Effect Graph (EE-188) from the producers and live relations, and propagation runs over it in EE-300's three strata. Not built.",
+  "why": "Edges were passed in by callers and nothing produced them, so propagation was only as right as each caller. The model docs/master/kernel/models/edges shows a producer that reads harm never settles (2 steps). Torian agreed on 2026-12-22 at 04:34Z (cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ).",
+  "status": "in-force",
+  "related": [
+    "EE-188",
+    "EE-300",
+    "EE-354",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/edges-and-propagation/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/models/edges/Edges.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A producer that reads effective state, or an edge written outside a producer or a relation node. A kindProblems rule replaces this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

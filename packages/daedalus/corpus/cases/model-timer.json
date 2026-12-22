@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-timer-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "timer",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/timer",
+      "design.cfg"
+    ],
+    "about": "timer/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-timer-unkeyed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "timer",
+      "cfg": "unkeyed.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/timer",
+      "unkeyed.cfg"
+    ],
+    "about": "timer/unkeyed.cfg is a bug config: TLC must find AtMostOnce broken.",
+    "expect": "fail",
+    "says": "breaks AtMostOnce"
+  }
+]
