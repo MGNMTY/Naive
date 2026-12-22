@@ -58,7 +58,7 @@
     "acceptance": [
       "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "31f56b88e00c27e97dc7531f6030a0258671c9fc",
     "frozen": [
       "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
     ],
