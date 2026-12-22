@@ -1,0 +1,46 @@
+{
+  "id": "watchdog-silent-stalls",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-333",
+    "EE-347"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-347",
+        "case": "stall 1: a pull request GitHub keeps blocked because the run of a required check with the higher id was cancelled, after a run with a lower id passed, names the cancelled run and re-runs it once; cancelled again, it is reported and not re-run",
+        "test": "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
+      },
+      {
+        "source": "EE-347",
+        "case": "near misses of stall 1: the cancelled run is the older one, no run passed beside it, its re-run is in progress, GitHub does not block, the check already reads as stopped, or the pull request is a draft or labelled hold",
+        "test": "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
+      },
+      {
+        "source": "EE-347",
+        "case": "stall 2: a pull request GitHub counts as clean, with test, docs-required and the verifier green, auto-merge off and no merge queue run since its push, is named after the grace, counted from its last required result, with the action to set auto-merge again",
+        "test": "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
+      },
+      {
+        "source": "EE-347",
+        "case": "near misses of stall 2: the queue is testing it, the queue tested it and let it go, GitHub blocks it, a result is missing or red, the grace has not passed, or it is a draft or labelled hold",
+        "test": "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
+    ],
+    "skeleton": "2fecffb5cf070c54a57cede019ef47b0b9657b70",
+    "frozen": [
+      "packages/daedalus/scripts/ship/pr-watchdog-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}
