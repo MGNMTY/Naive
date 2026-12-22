@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/healing-and-learning/README.md",
+  "anchor": "e3c9df7bcb28540f",
+  "owner": "F-master",
+  "text": "| Implemented | no. Five pieces it reuses are built: the PR watchdog (re-runs a stopped check), the ship steward (merges, pinned to a sha), the verifier, the self-improve ledger (as prose) and the canary corpus. The rule registry it extends is designed and not built |"
+}
