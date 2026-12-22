@@ -26,7 +26,7 @@
     "acceptance": [
       "packages/naive/src/engine/program/run-crash-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0114f06f105fcdf07646b55106c101b91aafa14d",
     "frozen": [
       "packages/naive/src/engine/program/run-crash-test.ts"
     ],
