@@ -187,7 +187,7 @@ Semantic Versioning 2.0.0 for the kernel's version.
 | 6 | open | A product in Python (NTS): the language contract is not built and is a person's decision |
 | 7 | answered | Daedalus imports Naive to reach the machine: the boundary list shrinks as imports move ([Runtime view](#runtime-view)) |
 | 8 | answered | The kernel version in a box's pin: one per box, product ranges checked at enable ([The kernel version a box pins](#the-kernel-version-a-box-pins)) |
-| 9 | answered | EE-479's effect core: folded into the kernel as driven ports ([EE-509](../../../decisions/EE-509.json)) |
+| 9 | answered | EE-479's effect core: folded into the kernel as driven ports ([EE-511](../../../decisions/EE-511.json)) |
 | 10 | not applicable | The kernel imports Daedalus: forbidden by EE-491 |
 | 11 | answered | Mentura3's second interpreter and Polity's act log: deleted and re-registered, and moved onto the Postgres host, at intake ([Behavior](#behavior-1)) |
 | 12 | answered | Two products pinned to different kernel versions in one box: one box pins one kernel ([The kernel version a box pins](#the-kernel-version-a-box-pins)) |
