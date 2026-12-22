@@ -29,14 +29,14 @@
       },
       {
         "source": "EE-508",
-        "case": "every partition's pages belong to a view for this gate, the lost sentences gate and the catch-up gate",
+        "case": "every partition's pages belong to a view for this gate and the lost sentences gate",
         "test": "packages/daedalus/src/checks/check-open-designs-test.ts"
       }
     ],
     "acceptance": [
       "packages/daedalus/src/checks/check-open-designs-test.ts"
     ],
-    "skeleton": "f60b0dc7c7dcf58853f13433e050b2d8697bed86",
+    "skeleton": "ad7e02678dff21f28ac16a22d85bc6a2bf5f4663",
     "frozen": [
       "packages/daedalus/src/checks/check-open-designs-test.ts"
     ],

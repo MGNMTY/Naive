@@ -61,7 +61,7 @@ export const Governance = headNoun({
  */
 export const CompetitorTemplate = headNoun({
   noun: "competitor",
-  purpose: "{subject} sees whom its customers could choose in its place, and why they would",
+  purpose: "the business sees whom its customers could choose in its place, and why they would",
   phrase: "each competitor of {subject}",
   parts: {
     customers: { states: "the customers both serve", says: "The customers both serve are stated by {x}." },
@@ -94,7 +94,7 @@ export const TechnologyTemplate = headNoun({
 /**
  * The nine templates below are drafted for the nouns EE-495 admits, for the elements of Strategy 1.1 that wait on them. A
  * person admitted the nouns; no person has read these templates. Each is a suggestion until one does, as is every object
- * built from it. Market has no template: nothing yet says what a market must state.
+ * built from it. The template for market, the twelfth noun, is the last one below.
  */
 
 /**
@@ -113,8 +113,8 @@ export const BusinessEnvironment = headNoun({
     conditions: { states: "what is true now", says: "The conditions now are stated by {x}." },
     direction: { states: "which way each condition moves: the trends and the changes", says: "Which way each condition moves is stated by {x}." },
     effect: { states: "what each condition could do to the business", says: "What each could do to the business is stated by {x}." },
-    evidence: { states: "what shows that it is so", says: "What shows that it is so is {x}." },
-    answer: { states: "what the business does about it", says: "What the business does about it is {x}." },
+    evidence: { states: "what shows that it is so", says: "What shows that it is so is stated by {x}." },
+    answer: { states: "what the business does about it", says: "What the business does about it is stated by {x}." },
     review: { states: "when it is read again", says: "When it is read again is stated by {x}." },
   },
 });
@@ -166,7 +166,8 @@ export const CompetenceTemplate = headNoun({
  * state which party, in which role, what it stands to gain or lose, how much it can do, where it stands today and what the
  * business owes it. Held against an example afterwards: the project stakeholder register holds a party or person, a role,
  * an interest, an influence, an attitude and an engagement, which are the six parts, for one project and not for the whole
- * business. Its needs and frequency say how to work with a stakeholder, so they are read under what it is owed.
+ * business. Its needs and frequency say how to work with a stakeholder, so they are read under what it is owed. The role is
+ * the part role_held, because the key role is taken: it names who performs an element.
  */
 export const StakeholderTemplate = headNoun({
   noun: "stakeholder",
@@ -174,7 +175,7 @@ export const StakeholderTemplate = headNoun({
   phrase: "each stakeholder of {subject}",
   parts: {
     party: { states: "the person or organization", says: "Who it is is stated by {x}." },
-    role: { states: "the role it holds, such as investor, customer or employee", says: "The role it holds is stated by {x}." },
+    role_held: { states: "the role it holds, such as investor, customer or employee", says: "The role it holds is stated by {x}." },
     interest: { states: "what it stands to gain or lose", says: "What it stands to gain or lose is stated by {x}." },
     influence: { states: "how much it can do", says: "How much it can do is stated by {x}." },
     position: { states: "how far it agrees today", says: "How far it agrees today is {x}." },
@@ -291,10 +292,32 @@ export const IntellectualProperty = headNoun({
   },
 });
 
+/**
+ * A market, drafted for Strategy 1.1.2 and 1.1.2.1: a suggestion until a person reads it, as is every object built from it.
+ * The ontology's market is who a product serves (Abell's customer groups, 1980). Derived from what looking at one is for: the
+ * business chooses whom to serve, and can tell whether there are enough of them to live on. To do that it must state who is
+ * in it, how many they are and what they spend, which way it moves, what they choose between today and what shows all of it.
+ * Held against an example afterwards: the market analysis record holds sizes, segments and trends, which are the first three
+ * parts. It holds no choices, and its sizes may stand with no source. Both parts are kept on purpose: a market where nobody
+ * chooses anything today may be no market, and a size nobody can trace is a guess.
+ */
+export const MarketTemplate = headNoun({
+  noun: "market",
+  purpose: "the business can choose whom {subject} serves, and tell whether there are enough of them to live on",
+  phrase: "the market of {subject}",
+  parts: {
+    customers: { states: "the types of customer in it, and where they are", says: "Who is in it is stated by {x}." },
+    size: { states: "how many they are and what they spend", says: "How many they are, and what they spend, is stated by {x}." },
+    movement: { states: "which way it moves: what grows, shrinks or changes", says: "Which way it moves is stated by {x}." },
+    choices: { states: "what its customers choose between today", says: "What its customers choose between today is stated by {x}." },
+    evidence: { states: "what shows that it is so", says: "What shows that it is so is stated by {x}." },
+  },
+});
+
 /** Every head noun template, the catalog an element's object picks from. */
 export const HEAD_NOUNS: readonly AnyHeadNoun[] = [
   Governance, CompetitorTemplate, TechnologyTemplate, BusinessEnvironment, VisionTemplate, CompetenceTemplate, StakeholderTemplate,
-  DecisionTemplate, NeedTemplate, BusinessConcept, MetricTemplate, IntellectualProperty,
+  DecisionTemplate, NeedTemplate, BusinessConcept, MetricTemplate, IntellectualProperty, MarketTemplate,
 ];
 
 /** One noun of the ontology as this check reads it: its word and its status. */

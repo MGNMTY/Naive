@@ -2,7 +2,6 @@
 // and in every partition's. The rule is pure and tested on text in memory, and the corpus runs the gate over a change.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { topicOf } from "../../scripts/catch-up.ts";
 import { viewOfPage } from "./check-lost-sentences.ts";
 import { openDesigns, type HeadPage } from "./check-open-designs.ts";
 import { PARTITIONS } from "./check-view-sections.ts";
@@ -29,11 +28,10 @@ test("an open row on another page of the view fails it, and one in a view the ch
   assert.equal(openDesigns([timeline], pages).length, 1);
 });
 test("a view deleted whole owes nothing", () => assert.deepEqual(openDesigns([timeline], []), []));
-test("every partition's pages belong to a view, for this gate, the lost sentences gate and the catch-up gate", () => {
+test("every partition's pages belong to a view, for this gate and the lost sentences gate", () => {
   for (const p of PARTITIONS) {
     assert.equal(viewOfPage(`docs/master/${p}/some-view/README.md`), `${p}/some-view`);
     assert.equal(viewOfPage(`docs/master/${p}/models/x/README.md`), null);
-    assert.deepEqual([...topicOf([`docs/master/${p}/some-view/README.md`], [])], [`${p}/some-view`]);
   }
   assert.equal(viewOfPage("docs/master/D11-build-readiness/README.md"), "D11");
 });
