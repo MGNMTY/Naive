@@ -18,7 +18,7 @@ import { Role } from "../../../records/types/role.record.ts";
 import { owed } from "../../../records/record-type.ts";
 
 // The things this module names that have no module of their own yet: each is owed, with its kind and the reason.
-const NoPersonalDataBeyondWhatTheWorkNeedsControl = owed("no-personal-data-beyond-what-the-work-needs", "control", "a rule the function views name, with no module yet", "no personal data beyond what the work needs");
+const NoPersonalDataBeyondWhatTheWorkNeedsControl = owed("no-personal-data-beyond-what-the-work-needs", "control", "a rule the function views name, with no module yet", "rule that no personal data goes beyond what the work needs");
 const HumanCapitalAgent = owed("human-capital-agent", "role", "the role library sits above the functions, so no role module can be imported here yet");
 const HireSigned = owed("hire-signed", "trigger", "an event with no module yet", "a hire is signed");
 const IntakeFinished = owed("intake-finished", "trigger", "an event with no module yet", "the intake of a new business is finished");
@@ -28,7 +28,7 @@ const RetentionDatePassed = owed("retention-date-passed", "trigger", "a schedule
 // APQC PCF 8.0, element 10524, name: "Manage and maintain employee data"
 // APQC PCF 8.0, element 10524, definition: "Capturing and updating employee information and data and information on the employees."
 // Ours, printed from the slots below, name: "Keep up to date the information about each person who works for the business"
-// Ours, printed from the slots below, definition: "Keep up to date the information about each person who works for the business, so that anyone who may see it can rely on what is on record about each person who works for the business. What it says is stated by the people record. Where it comes from is stated by the people record. What it is used for is stated by the role record and the pay run record. That it is right is shown by the people record. Who may see and change it is stated by the permission record. How long it is kept is stated by the obligation record. It starts when the intake of a new business is finished, a hire is signed, a person changes seat or a retention date passes. It reads the people, obligation and connection records. It is held to the no personal data beyond what the work needs record. The human capital agent performs it. It writes the people record."
+// Ours, printed from the slots below, definition: "Keep up to date the information about each person who works for the business, so that anyone who may see it can rely on what is on record about each person who works for the business. What it says is stated by the people record. Where it comes from is stated by the people record. What it is used for is stated by the role record and the pay run record. That it is right is shown by the people record. Who may see and change it is stated by the permission record. How long it is kept is stated by the obligation record. It starts when the intake of a new business is finished, a hire is signed, a person changes seat or a retention date passes. It reads the people, obligation and connection records. It is held to the rule that no personal data goes beyond what the work needs. The human capital agent performs it. It writes the people record."
 export const e7_7_3: Element = {
   id: "7.7.3", level: 3, parent: E7_7,
   pcf_id: 10524,

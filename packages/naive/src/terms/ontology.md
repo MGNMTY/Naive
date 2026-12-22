@@ -24,6 +24,7 @@
 | provenance | Who or what produced a record, by which activity, from what, and under which decision: explicit in the provenance log for writes through the router, implicit in git history for everything else (EE-031) | prov-o: W3C PROV (PROV-DM: entity, activity, agent) |  |  |  |
 | provenance log | A venture's append-only record of writes, <venture>/provenance.jsonl: one line per write naming the file, the activity (write, draft, accept, baseline), the person or agent and the interface, what it was derived from and the decision; each line carries the previous line's hash (EE-031) | prov-o: W3C PROV; hash-chained append-only log (common audit usage) |  |  |  |
 | as-of view | The venture as known at one transaction time: each record as provenance and the blob store held it then, and only the signals observed by then. Nothing written later changes it (as_of_no_lookahead in packages/naive/lean/Naive/Recipes.lean) | established: SQL:2011 system time; Snodgrass 1999 |  |  |  |
+| system | Parts that work together to do something none of them does alone, with a boundary, users and a state | established: ISO/IEC/IEEE 15288 (system); an application, a tool, a component, a network and an infrastructure are read as systems |  |  |  |
 
 ### Venture
 
@@ -52,6 +53,8 @@
 | maker | Anyone who likes making things and has an idea of a thing to make, whether or not they would call themselves a founder. Naive's audience. A founder is a maker who starts a business; the word sits beside founder and never replaces it (EE-265) | ours: ours (plain English: one who makes things), beside founder |  |  |  |
 | competence | The ability of a party to reach an intended result by applying what it knows and can do, shown by results; a core competence is one the business's offerings rest on and others cannot easily copy | iso-9000: ISO 9000: competence (3.10.4 in the 2015 edition), taken wider here, to any party; core competence after Prahalad and Hamel; meaning follows ISO 9000, wording ours, coverage unproven (EE-495) | prahalad-hamel-1990-core-competence |  |  |
 | stakeholder | The relationship of a party to a decision, an activity or a business that it can affect, is affected by, or believes it is affected by | iso-9000: ISO 9000: interested party or stakeholder (3.2.3 in the 2015 edition); a role here, so a party stays the same party when it stops being one; meaning follows ISO 9000, wording ours, coverage unproven (EE-495) |  |  |  |
+| capability | What the business is able to do, seen apart from how it is organized to do it | established: TOGAF (business capability); a person's or the business's proven ability is a competence |  |  |  |
+| customer (party) | A party that buys, or has bought, what the business offers | established: ISO 9000 (customer); coverage unproven; the function senses of the word are customer@finance and customer@marketing-and-sales |  |  |  |
 
 ### Purpose
 
@@ -83,6 +86,13 @@
 | vision | The statement of what a business, or one named part of it, means to become: the end state and the date it is meant for, settled by a person | iso-9000: ISO 9000: vision (3.5.10 in the 2015 edition); meaning follows ISO 9000, wording ours, coverage unproven (EE-495) |  |  |  |
 | need | What a party requires and does not yet have in full, whether or not it has asked for it, and which something can meet | established: Kotler (need, want and demand): a want is a kind of need here, the form a need takes; coverage unproven (EE-495) | kotler-core-product |  |  |
 | business concept | The description of what a business does: which customers it serves, which of their needs it meets and how it meets them | apqc-pcf: APQC PCF 8.0 1.1 element 17040 Define the business concept and long-term vision; the three questions are Abell's (customer groups, customer functions, technologies); coverage unproven (EE-495) | abell-1980-defining-the-business |  |  |
+| strategy (choice) | The approach chosen to reach a goal past what stands in the way, and what is given up for it; the function that settles it is the noun strategy | established: Rumelt (diagnosis, guiding policy, coherent action); Porter (trade-offs) |  |  |  |
+| goal | Something the business means to make true, stated so that anyone can tell whether it is | established: Doran's SMART goals (1981); an objective and a target are read as goals |  |  |  |
+| design | How something is meant to be made or arranged, settled before it is made | established: Gero (function, behaviour, structure); a specification, an architecture, a framework, a prototype and a layout are read as designs |  |  |  |
+| positioning | What the business wants its customers to think of first when they compare it with others | established: Ries and Trout; Moore's positioning statement; a value proposition and a brand are read through it |  |  |  |
+| price | What a customer pays for one unit of what the business sells, on stated terms | established: established marketing usage (list price, discount) |  |  |  |
+| mission | What the business is there to do, for whom, for as long as it exists | established: ISO 9000 (mission: the purpose for existing); coverage unproven |  |  |  |
+| customer experience | What dealing with the business is like, from the side of the person dealing with it | established: customer journey mapping (Shostack's service blueprint); an employee's experience is read the same way |  |  |  |
 
 ### Knowledge
 
@@ -102,6 +112,10 @@
 | access matrix | The source map's rules (EE-042) filled in for one shared record field by field: for each field, the system of record it is read from and written to, and the role that owns it. The spend register's is the first: the bank statement sync masters amounts and dates, finance owns status, IT's tool record masters approval | established: access matrix (Lampson 1971), with fields as the objects; data ownership matrix in master data management (DAMA-DMBOK 2017) |  |  |  |
 | building block | A reusable part a target can adopt instead of inventing, such as a business model pattern: its slot, what it requires, what it conflicts with, and the companies that use it as evidence. Companies are instances, never building blocks (EE-268) | togaf: The Open Group, TOGAF Standard, 10th Edition (2022): architecture building block |  |  |  |
 | pattern catalog | A catalog of building blocks written in Naive's own words, each pointing to the source's own entry, such as the St. Gallen Business Model Navigator's 55 patterns (EE-268) | togaf: The Open Group, TOGAF Standard, 10th Edition (2022): Architecture Repository, reference library |  |  |  |
+| information | What the business has on record about something, kept so that others can rely on it | established: DAMA-DMBOK (data stewardship, quality and retention); a datum, a record and a file are read as information |  |  |  |
+| knowledge | What the business has learned that someone else could use to do better | established: ISO 30401 (knowledge management systems); coverage unproven; a lesson and an insight are read as knowledge |  |  |  |
+| classification | A set of named groups, with the rule that says which group a thing belongs to | established: ISO 704 and SKOS (concept systems); a taxonomy, a category set and a code list are read as classifications |  |  |  |
+| idea | Something the business could do or make that nobody has yet decided to | established: established innovation usage (idea funnel); a concept for a new product is read as an idea until it is chosen |  |  |  |
 
 ### Operations
 
@@ -117,6 +131,26 @@
 | pricing decision | A decision that sets or approves a price. Marketing and sales owns the decision. Every package of this type lists finance in touches, and the founder approves. | apqc-pcf: APQC PCF 8.0 3.2.3 element 10123 Define pricing strategy; 3.2.3.4 element 10125 Approve pricing strategies/policies and targets |  | marketing-and-sales | yes |
 | product decision | A decision that changes what the venture offers. The products function owns it. | apqc-pcf: APQC PCF 8.0 2.0 element 10003 Develop and Manage Products and Services |  | products | yes |
 | research program | A function's person-edited instructions for its researcher (programs/<function>.md), one section per route pattern; the gate refuses an agent's write to it | established: program.md (autoresearch); research programme (Lakatos 1970) |  |  |  |
+| plan | How a result is to be reached: the work, who does it, by when and for how much, settled before the work starts | established: established management usage (PMI, PMBOK Guide) |  |  |  |
+| process (repeated work) | Work repeated the same way to turn what comes in into a result someone uses, whoever does it | established: IDEF0 (activity with inputs, controls, outputs and mechanisms); a method, a procedure, an operation and an approach are read as one |  |  |  |
+| program | Several pieces of work run together over time because they serve one lasting benefit none of them reaches alone | established: PMI, The Standard for Program Management |  |  |  |
+| project | Work with a start and an end that makes one thing that was not there before | established: PMI, PMBOK Guide (project: a temporary endeavour) |  |  |  |
+| issue | Something that has already gone wrong and is not yet put right | established: ITIL (incident and problem) and ISO 9001 clause 10.2 (nonconformity and corrective action); a problem, an incident, a failure and a violation are read as one |  |  |  |
+| request | Something one party asks another to do, give or answer, waiting until it is settled | established: ITIL (service request); an inquiry, a claim, a complaint, an application and a requisition are kinds of request |  |  |  |
+| schedule | What happens when, and who or what it uses, set out so nothing is booked twice | established: iCalendar (RFC 5545) for one entry; a calendar and a sequence are read as schedules |  |  |  |
+| communication | Something said to someone so that they know, think or do something they would not have otherwise | established: Lasswell (who says what, in which channel, to whom, with what effect); a message, a piece of content, a campaign and a promotion are read as communication |  |  |  |
+| sales opportunity | A named customer who may buy a named offering, not yet won or lost | established: CRM usage (opportunity, lead); an opportunity the business chooses whether to take is part of a decision (EE-495) |  |  |  |
+| resource | Something work needs and uses: people's time, money, equipment, material or space | established: ISA-95 (personnel, equipment, material); material, equipment and workforce are read as resources |  |  |  |
+| asset | Something the business owns or controls that keeps its worth for more than one period: a building, a machine, a licence | established: ISO 55000 (asset: an item that has value to an organization); coverage unproven; property, plant and facility are read as assets |  |  |  |
+| report | A finished account of what happened over a period, put together for named readers | established: established business usage; a statement, a return and a filing are read as reports |  |  |  |
+| change | Something that is one way today and is meant to be another way by a date | established: ITIL (change enablement); a release, a deployment, an adjustment and a transition are read as changes |  |  |  |
+| account (ledger) | One line in the business's books where amounts of one kind add up to a balance | established: double entry bookkeeping; a named party the business keeps a record for is the noun account |  |  |  |
+| order | One party's firm instruction to supply named things or work, at a price, by a date | established: UBL (Order: buyer, seller, lines, price, delivery); a delivery, a shipment and a return are followed on the order they come from |  |  |  |
+| transaction | One movement of money, or of what is owed, between two parties or two accounts | established: double entry bookkeeping; a payment, an invoice, a reimbursement and a journal entry are read as transactions |  |  |  |
+| training | Work that leaves a person able to do something they could not do before | established: ISO 10015 and Kirkpatrick's four levels; coverage unproven |  |  |  |
+| supplier | A party the business buys from | established: ISO 9000 (provider); coverage unproven; a vendor and a contractor firm are read as suppliers |  |  |  |
+| event | A gathering of people at one time for one purpose | established: schema.org (Event); a meeting, a workshop and a call are read as events |  |  |  |
+| inventory | The goods the business holds, waiting to be used or sold | established: established supply chain usage (APICS) |  |  |  |
 
 ### Evidence
 
@@ -131,6 +165,12 @@
 | eval window | One of an eval plan's training, dev, holdout or forward sets of as-of points, each separated from the next by the horizon, so no outcome in one settles inside the next | established: dev and test sets; purged cross-validation (Lopez de Prado 2018) |  |  |  |
 | settled record | What people and producers established about valid times up to one as-of point once the horizon has passed, folded by Naive's reference fold. An outcome counts once a person states it or two distinct producers confirm it; an agent's write never resolves one (agent_never_resolves in packages/naive/lean/Naive/Recipes.lean) | established: bitemporal data (Snodgrass 1999); forecast verification (Murphy and Winkler 1987) |  |  |  |
 | metric | A defined business calculation over records, with its formula, unit, direction, minimum count and roll-up, worked out by code and never stored by hand | established: business performance measurement (Neely; Kaplan and Norton's Balanced Scorecard), as docs/master/B17-nouns-definitions-and-metrics/README.md section 6 defines it, agreed 2026-12-16; a baseline is the reading of a metric that later readings are compared with; coverage unproven (EE-495) |  |  |  |
+| performance | How something did against what was expected of it | established: ISO 9000 (performance: a measurable result), taken wider here; coverage unproven |  |  |  |
+| forecast | What the business expects a figure to be at a later date, with how sure it is | established: established planning usage; an estimate and expected demand are read as forecasts |  |  |  |
+| cost | What the business gives up to do or have something, in money | established: activity based costing (Cooper and Kaplan) |  |  |  |
+| assessment | Looking at something against stated criteria and saying what was found | established: ISO 19011 (audit criteria, evidence, findings, conclusion); coverage unproven; a review, a test, an audit, an analysis and an inspection are read as assessments |  |  |  |
+| feedback | What someone who used or did something says about it | established: established usage (voice of the customer); a survey answer, a suggestion and a rating are read as feedback |  |  |  |
+| financial position | What the business holds and owes in money at one moment, and how that could move | established: IAS 1 (statement of financial position) and treasury usage; cash, debt, an exposure, a hedge and an investment are read as positions |  |  |  |
 
 ### Governance
 
@@ -171,6 +211,20 @@
 | ROC curve | Hit rate against false alarm rate as the criterion moves. Its area equals the two-alternative proportion correct on the same scores (auc_eq_2afc in packages/naive/lean/Naive/Detection.lean) | established: Peterson, Birdsall and Fox 1954 |  |  |  |
 | governance | The system by which decisions about a subject are directed, overseen and held to account: which decisions exist, who holds each, the rules each is held to, how it is seen whether the rules are kept, what follows when one is broken, and how the governance itself changes. The head noun of an element's object such as 5.1.1's, whose template is packages/naive/src/functions/metamodel/head-nouns.ts (EE-483) | iso-37000: ISO 37000:2021: governance of organizations, directed, overseen and held to account; taken wider here, to any subject, and what follows a broken rule and how the governance changes are ours (EE-488) |  |  |  |
 | intellectual property | A legal right over a creation of the mind or a sign used in trade, held by a party, for a scope, a place and a term | wipo-convention: WIPO Convention, article 2(viii): the rights it lists; the holder, scope, place and term are ours; coverage unproven (EE-495) |  |  |  |
+| policy | Rules the business binds itself to on one topic, approved by a person, so that the same case is decided the same way | established: ISO 9000 and ISO 37301 (policy); coverage unproven |  |  |  |
+| requirement | Something that must hold, stated so that it can be checked | established: ISO 9000 and ISO/IEC/IEEE 29148 (requirement); coverage unproven |  |  |  |
+| risk | What could happen that would move the business off its objectives, how likely it is and what it would do | established: ISO 31000 (effect of uncertainty on objectives); coverage unproven |  |  |  |
+| control | A check or a limit that holds a risk down or keeps a rule from being broken | established: COSO, Internal Control: Integrated Framework (control activities) |  |  |  |
+| agreement | What two or more parties have promised each other and can hold each other to | established: contract law (parties, promises, consideration); a contract and a licence are read as agreements |  |  |  |
+| budget | How much the business allows itself to spend on something in a period | established: established management accounting usage |  |  |  |
+| worker | A person who works for the business, or may come to | established: ILO usage (worker); an employee, a candidate, a contractor and a leaver are the stages a worker goes through |  |  |  |
+| organization structure | How the people of a business are grouped, and who answers to whom | established: Mintzberg; Galbraith's Star Model (structure) |  |  |  |
+| tax | What the business must pay a government on what it earns, owns, pays or sells | established: tax law (taxpayer, base, rate, period) |  |  |  |
+| compensation | What the business gives a person for their work: pay, a share, a benefit or a reward | established: WorldatWork (total rewards); pay, reward, benefit and incentive are kinds of compensation |  |  |  |
+| access right | Leave for one person or program to see or change one thing | established: NIST role based access control (user, role, permission); an identity, an authorization and a permission are read through it |  |  |  |
+| portfolio (investments) | The set of products, projects or holdings the business puts money into, chosen against each other | established: PMI, The Standard for Portfolio Management; the functions one lead plans for are the noun portfolio |  |  |  |
+| obligation | Something the business must do or must not do because a law, a contract or a promise says so | established: ISO 37301 (compliance obligation); coverage unproven; compliance is how far the obligations are kept |  |  |  |
+| continuity | How the business keeps its vital work going through a disruption, and gets the rest back | established: ISO 22301 (business continuity); coverage unproven; resilience, recovery and backup are read through it |  |  |  |
 
 ### Interface
 

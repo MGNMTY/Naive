@@ -100,12 +100,19 @@ export const definitionPieces = (e: Element): readonly Piece[] | undefined => {
     if (xs !== undefined && xs.length > 0) out.push({ text: lead }, ...listed(xs.map((x) => [{ thing: x }]), join), { text: tail });
   };
   const records = (lead: string, xs: readonly RecordRef[] | undefined) => things(lead, xs, xs?.length === 1 ? " record." : " records.");
-  // A rule or a line that holds the work is not a record, so a list that ends in one ends there.
-  const held = (xs: readonly RecordRef[] | undefined) => things(" It is held to the ", xs, xs === undefined || xs.length === 0 || /\brecord$/.test(thingWords(xs[xs.length - 1] as RecordRef)) ? "." : xs.length === 1 ? " record." : " records.");
+  // A control that says a whole rule is read out as the rule, after the records and named lines that hold the work.
+  const held = (xs: readonly RecordRef[]) => {
+    const rules = xs.filter((x) => /^rule that /.test(thingWords(x))), named = xs.filter((x) => !rules.includes(x));
+    if (xs.length === 0) return;
+    out.push({ text: " It is held to the " }, ...listed([
+      ...(named.length === 0 ? [] : [[...listed(named.map((x) => [{ thing: x }])), { text: named.length === 1 ? " record" : " records" }]]),
+      ...rules.map((x, i): Piece[] => [...(i > 0 || named.length > 0 ? [{ text: "the " }] : []), { thing: x }]),
+    ]), { text: "." });
+  };
   const starts = valueOf(e.trigger) ?? [];
   if (starts.length > 0) out.push({ text: " It starts when " }, ...listed(starts.map((t) => startPieces(t.ref)), "or"), { text: "." });
   records(" It reads the ", valueOf(e.inputs)?.map((i) => i.record));
-  held(valueOf(e.controls)?.map((c) => c.ref));
+  held((valueOf(e.controls) ?? []).map((c) => c.ref));
   const m = valueOf(e.mechanism);
   if (m !== undefined) things(" The ", [m.role], " performs it.");
   const made = valueOf(e.outputs) ?? [];
