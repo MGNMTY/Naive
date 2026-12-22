@@ -1,0 +1,18 @@
+{
+  "id": "five-step-nts",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "A five-step pass over NTS: what moves into its package and what is deleted",
+  "after": [
+    "repo-intake"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the five-step verdicts for NTS, one keep, move or delete line per artifact"
+  },
+  "decisions": [
+    "EE-491"
+  ],
+  "scope": "Plan only until Torian starts it. Covers tchjhnsn/NTS: the Lean model, the Python element model and tests, and TypeScript that still imports Reflect. Delete by default; Python is ported to TypeScript or deleted. Open draft PRs there (formal ethics, README) land or close first.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HPGa4jpsLK9JF4ZsAUTpam"
+}
