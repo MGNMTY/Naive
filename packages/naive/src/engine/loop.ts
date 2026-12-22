@@ -69,6 +69,7 @@ import { ventureFile } from "../core/venture-paths.ts";
 import { decisionFile, propose } from "./decisions.ts";
 import { dueFor, programKey, programsOf, readRuns, recordRun, underPrograms } from "./due.ts";
 import type { CoveringBox, DueEntry } from "./due.ts";
+import { workerRefusal } from "./tool-lock.ts";
 import { EMPTY, beginStart, dueIn, endStart, noteTick, readJournal, recoverStarts } from "./loop-journal.ts";
 import type { Recovered } from "./loop-journal.ts";
 import { CONFIG, writeConfigEffect } from "./naive-config.ts";
@@ -161,6 +162,9 @@ export function plan(entries: readonly DueEntry[], cfg: LoopConfig | undefined, 
     const base = { workflow: e.workflow, role: e.role, mode, from, due: e.why };
     // Prerequisites (EE-217): a blocked workflow is never started, in any mode. Nothing here opens a lock.
     if (e.status === "blocked") return { ...base, action: "blocked", decision: null, why: `Its prerequisites are not met, so nothing was started: ${e.missing.map((m) => m.why).join("; ")}. Run naive blocked.` };
+    // The tool lock (EE-487): the loop starts workers, and a worker is not started on work its role has no tool for.
+    const held = workerRefusal(e.workflow, e.tools);
+    if (held) return { ...base, action: "blocked", decision: null, why: `${held}, so nothing was started.` };
     const where = from === "default" ? "no mode is set" : from === "time-box" && e.time_box ? `set by ${e.time_box.set_by ?? "a person"} for the ${e.time_box.kind} ${e.time_box.id}` : `set for the ${from}`;
     if (!e.in_phase && from !== "workflow" && from !== "time-box") return { ...base, action: "leave", decision: null, why: "The venture's phase does not list it as active, and no mode is set for this workflow by name or by an open time box." };
     const decision = askId(e);

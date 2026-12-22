@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "a96d74b05b3f595a",
+  "owner": "F-sandbox-mcp",
+  "text": "- A worker's policy read again during a run is not built: the bridge reads it once, when it creates the sandbox, so a connection that fails or is revoked in the middle of a run is not seen, and the run does not park and ask a person."
+}

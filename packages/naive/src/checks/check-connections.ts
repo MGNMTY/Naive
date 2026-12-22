@@ -31,7 +31,7 @@
 // business keeps a permission record for, and the role of each of its digital workers, so a role that does no work
 // here is not reported. The sentences are `toolGaps` in packages/naive/src/engine/role-tools.ts, the same ones an
 // agent's brief carries. They are a report because a business works in records until it connects a tool: the gate
-// that refuses the work is the capability registry and the prerequisites lock, not this check.
+// that refuses the work is the capability registry, the prerequisites lock and the tool lock (EE-487), not this check.
 //
 // It reads files through VentureFs (EE-125). Findings exit 1; a folder that does not exist, or a departments.json that
 // cannot be read, exits 2.

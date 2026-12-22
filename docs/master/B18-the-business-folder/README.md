@@ -120,6 +120,7 @@ One command checks a folder against the conventions with no part of the Naive pl
 - the data model claims every file: a record type's path, or a file it allows beside records;
 - every record decodes against its type's schema, the most specific path winning when two types match;
 - every claimed state is reachable in its kind's machine from the kind's first state, guards left out, because a guard reads what the box holds when the act lands;
+- a decision that claims decided names the person who decided it, in `provenance.approved_by` or the older `decided_by`, because only a person decides ([B6 section 5](../B6-decisions/README.md#5-the-decision-node-who-moves-a-decision)); the agent that drafted it is no person, and a signer marked `unverified` passes, because nothing in a folder is signed (section 3);
 - the acts log, when present, replays through each record's kind without a refused move, in date order, and ends in the state the record claims. A line is `{ "at", "who", "as": "person" | "agent", "event", "record" }`, with `record` the record's path.
 
 That every reference names a record in the folder is not checked (not built). The data model declares 522 references (`refs`), each a field and the record type it names, but not how a value names its target: by the target's `id`, its file name, an item of a list record, or an entry of a catalog the Naive platform ships. Reading every value as a folder record's `id` or file name gave false findings on all five examples.

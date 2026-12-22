@@ -86,7 +86,7 @@ import { agentBrief } from "./agents/brief.ts";
 import { agentPrompt } from "./agents/run.ts";
 import { readRuns, recordRun, type WorkflowRun } from "./due.ts";
 import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
-import { prerequisitesOf } from "./prerequisites.ts";
+import { mayStartWorkerEffect } from "./prerequisites.ts";
 import { judgeStepEffect, type Handoff } from "./step-judge.ts";
 import { subjectKey, subjectLine, subjectRefusal, subjectsOf } from "./workflow-subject.ts";
 import { moduleOf, ruledStep, type WorkflowModule } from "./workflow-module.ts";
@@ -339,9 +339,7 @@ export function callChild(dir: string, step: Step, run: string, opts: { role?: s
 /** Runs one workflow of the venture step by step through the harness, records the run with its package, and checks it. */
 export async function runWorkflow(dir: string, key: string, { role, harness = envCommand("NAIVE_AGENT_CMD"), engine, log = console.log, for: given, wait = false, onWait, child: childOf, rerun: reranFrom, call = theRouter() ?? undefined }: WorkflowRunOptions = {}): Promise<WorkflowRunResult> {
   dir = resolve(dir);
-  const { flow, about, module: rules } = await runPromise(planRun(dir, key, given));
-  const prereq = prerequisitesOf(dir, key);
-  if (!prereq.met) throw new Error(`${key} is blocked, so it was not run: ${prereq.missing.map((m) => m.why).join("; ")}. Run naive blocked to see what unblocks it first.`);
+  const { flow, about, module: rules } = await runPromise(planRun(dir, key, given).pipe(Effect.tap(() => mayStartWorkerEffect(dir, key))));
   // With no harness the steps run through Naive's own reasoning loop, and only when the host registered the `agent`
   // hook as the loop (packages/naive/src/engine/agents/loop.ts). NAIVE_AGENT_CMD is unchanged: where it is set, the
   // harness runs the steps as before, and the loop is not consulted.

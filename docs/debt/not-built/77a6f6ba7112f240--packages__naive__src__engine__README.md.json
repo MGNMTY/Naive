@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "77a6f6ba7112f240",
+  "owner": "F-master",
+  "text": "- Anything that marks a connection failing or recovered when calls to it fail or succeed is not built, so a tool is degraded only when that status is written on its record."
+}
