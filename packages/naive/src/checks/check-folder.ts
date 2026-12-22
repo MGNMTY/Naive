@@ -11,6 +11,8 @@
 //   schema        every record decodes against its record type's schema. A record in draft may lack required fields
 //                 (EE-496): they are listed as still to fill (`folderToFill`), and every other error fails
 //   state         every state a record claims is reachable in its kind's machine from the kind's first state
+//   decision      a decision under a function's folder decides something that function owns, when the record names
+//                 what it decides, and no two files hold one decision id
 //   decider       a decision that claims decided names the person who decided it: only a person decides (B6 section 5).
 //                 Nothing in a folder is signed, so the signer may be unverified (B18 section 3)
 //   acts          the acts log, when present, replays through each record's kind without a refused move, and ends
@@ -41,16 +43,16 @@ import { CannotRun } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { logicalFiles, ventureFile } from "../core/venture-paths.ts";
-import { ACTS_FILE, CONVENTIONS_FILE, CONVENTIONS_VERSIONS, inFolder, readRecord, recordTypeForPath, schemaForPath } from "../engine/folder-files.ts";
+import { ACTS_FILE, CONVENTIONS_FILE, CONVENTIONS_VERSIONS, decisionPlace, functionOfFolder, inFolder, readRecord, recordTypeForPath, schemaForPath } from "../engine/folder-files.ts";
 import { decision } from "../engine/kinds/decision.ts";
 import { KINDS } from "../engine/kinds/index.ts";
 import { checkDraft, inDraft, proposedStates } from "../engine/record-draft.ts";
-import { pathKind } from "../records/index.ts";
+import { pathKind, readDataModel, venturePaths } from "../records/index.ts";
 import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { validateValue } from "../records/validate.ts";
 import { namedApprover } from "./lint-money.ts";
 
-export type Rule = "conventions" | "route" | "schema" | "state" | "decider" | "acts";
+export type Rule = "conventions" | "route" | "schema" | "state" | "decision" | "decider" | "acts";
 export interface Finding { readonly file: string; readonly line: number | null; readonly rule: Rule; readonly why: string }
 
 /** One file of a folder as the checker sees it: its logical path and its parsed content (undefined when unreadable). */
@@ -178,6 +180,45 @@ export function stateProblem(path: string, content: unknown, kinds: readonly Kin
   return { file: path, line: null, rule: "state", why: `claims ${claimed}, which the ${kind.id} kind never reaches from ${kind.initial}` };
 }
 
+const topOf = (path: string): string => path.split("/")[0] ?? "";
+
+/** What a decision names in `decides`, the function that owns that record type and the folders the type is kept in; null when it names no owned type. */
+function decidedOf(decision: Record<string, unknown>): { readonly what: string; readonly owner: string; readonly folders: readonly string[] } | null {
+  const decides = isObj(decision.decides) ? decision.decides : {};
+  const path = typeof decides.path === "string" ? decides.path : null;
+  const record = typeof decides.record === "string" ? decides.record : null;
+  const id = (path === null ? null : recordTypeForPath(path)) ?? record;
+  const type = readDataModel().records.find((r) => r.id === id);
+  if (!type?.function) return null;
+  return { what: path ?? type.id, owner: type.function, folders: venturePaths(type).map(topOf) };
+}
+
+/**
+ * The decision rule, over a folder's records. A decision lives at the top of the folder or beside what it decides
+ * (EE-054). Beside, the folder's function must own the record type it names in `decides`, unless the folder keeps
+ * records of that type itself; a decision that names no owned type is held to nothing. One id has one file, as the
+ * router holds a decision's write to; a draft or a private copy is in no place and is not compared. Pure.
+ */
+export function decisionProblems(files: readonly FolderFile[]): Finding[] {
+  const out: Finding[] = [];
+  const holder = new Map<string, string>();
+  const byPath = [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  for (const { path, content } of byPath) {
+    if (!decisionPlace(path) || !isObj(content)) continue;
+    const at = (why: string): Finding => ({ file: path, line: null, rule: "decision", why });
+    if (typeof content.id === "string") {
+      const first = holder.get(content.id);
+      if (first === undefined) holder.set(content.id, path);
+      else out.push(at(`holds decision ${content.id}, which ${first} already holds; one id has one file`));
+    }
+    const folder = functionOfFolder(path);
+    const decided = decidedOf(content);
+    if (folder === null || decided === null || decided.owner === folder || decided.folders.includes(topOf(path))) continue;
+    out.push(at(`decides ${decided.what}, which ${decided.owner} owns, but ${topOf(path)}/ is ${folder}'s folder; move it beside what it decides, or to decisions/`));
+  }
+  return out;
+}
+
 /** The decider rule for one record: a decision that claims decided names the person who decided it. */
 export function deciderProblem(path: string, content: unknown): Finding | null {
   if (recordTypeForPath(path) !== DecisionRecord.id || decision.stored?.read(content)?.s !== "decided") return null;
@@ -253,6 +294,7 @@ export function folderProblems(folder: Folder, kinds: readonly KindView[] = kind
     const decider = deciderProblem(f.path, f.content);
     if (decider) out.push(decider);
   }
+  out.push(...decisionProblems(records));
   if (folder.acts) out.push(...actsProblems(folder.acts, records, kinds));
   return out;
 }
