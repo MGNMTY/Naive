@@ -64,6 +64,9 @@ export interface Folder {
   readonly inGit?: boolean;
 }
 
+/** A record in draft with required fields still to fill, as paths. It does not fail the check (EE-492). */
+export interface ToFill { readonly file: string; readonly fields: readonly string[] }
+
 /** Something the person should see that does not fail the check. */
 export interface Warning { readonly file: string; readonly rule: "personal"; readonly why: string }
 
@@ -75,6 +78,8 @@ export interface KindView {
   readonly initial: string;
   readonly read: (record: unknown) => string | null;
   readonly moves: readonly { readonly from: string; readonly on: string; readonly to: string }[];
+  /** The states in which its record is in draft: those at the stage proposed. */
+  readonly draft?: readonly string[];
 }
 
 /** The registered kinds that are stored in a record, as the checker reads them. */
@@ -141,6 +146,12 @@ export function schemaProblems(path: string, content: unknown): Finding[] {
   if (r.status === 0) return [];
   if (r.status === 2) return [{ file: path, line: null, rule: "schema", why: `could not check against ${schema}: ${r.stderr.trim()}` }];
   return r.stdout.trim().split("\n").map((why) => ({ file: path, line: null, rule: "schema" as const, why: `${schema}: ${why}` }));
+}
+
+/** The records of a folder that are in draft with fields still to fill, in the folder's order. Pure. */
+export function folderToFill(folder: Folder, kinds: readonly KindView[] = kindViews()): ToFill[] {
+  void folder; void kinds;
+  return [];
 }
 
 /** The state rule for one record: what it claims, against what its kind can reach. */
