@@ -1,7 +1,9 @@
 // Runs every test and check in the repository and reports each one (EE-017).
 //
 //   node test.ts
-//   node test.ts --shard 2/8    # one eighth of the steps, as CI runs them
+//   node test.ts --shard 2/8    # one eighth of the steps, as CI runs them in the merge queue
+//   node test.ts --shard 1/2 --plan <file>   # half of the steps a pull request touches, as CI runs them on a push (EE-515)
+//   node test.ts --shard 2/8 --list          # print the steps, and run nothing
 //
 // Needs Node 22.19 or later (EE-158), npm install (typescript), and python3 with the jsonschema package. Exit code 1 if any fails.
 // Generated files are checked for staleness by regenerating them into memory and comparing.
@@ -808,6 +810,12 @@ export function planShards(list: readonly Step[], shards: number, preload: reado
   return { assigned, makespan: loads.map((pair) => Math.max(pair[0], pair[1])) };
 }
 
+/** How many shards these steps fill, one to eight, at about five minutes of steps a shard. */
+export function shardsFor(list: readonly Step[]): number {
+  const seconds = list.reduce((sum, step) => sum + stepSeconds(step), 0);
+  return Math.min(8, Math.max(1, Math.ceil(seconds / (WORKERS_PER_SHARD * 300))));
+}
+
 // packages/daedalus/scripts/quick-check.ts imports the lists above and runs only the steps a change touches; the whole suite runs when this file is run.
 // `trace` names a read trace file: the step then runs with packages/daedalus/src/testing/read-trace.ts preloaded, which
 // appends what each of its Node processes read, under the step's name (step reads, packages/daedalus/src/testing/step-reads.ts).
@@ -867,6 +875,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(failed ? `\n${failed} failing` : "\nall passing");
     process.exit(failed ? 1 : 0);
   }
+  // --plan <file> keeps only the steps the plan names, which packages/daedalus/scripts/quick-check.ts --plan wrote for a pull request
+  // (EE-515). dist/ is built when any step is left, because the packed install tests need it and none of them names it.
+  const planArg = process.argv.indexOf("--plan");
+  const planned: Set<string> | null = planArg >= 0 ? new Set((JSON.parse(readFileSync(process.argv[planArg + 1] ?? "", "utf8")) as { steps: string[] }).steps) : null;
+  const inPlan = ([name]: Step) => planned === null || planned.has(name);
   const shardArg = process.argv.indexOf("--shard");
   const [shard, shards] = shardArg >= 0 ? (process.argv[shardArg + 1] ?? "").split("/").map(Number) : [1, 1];
   if (!(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 1 && shard <= shards)) {
@@ -874,7 +887,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   const build = cheap.filter(([name]) => name.startsWith("the compiled package"));
-  const open = steps.filter(([name]) => !exclusive.has(name));
+  const open = steps.filter((step) => !exclusive.has(step[0]) && inPlan(step));
   // Shard 1 also runs the cheap checks before these steps. The other shards only build.
   const preload = Array.from({ length: shards }, (_, s) => s === 0 ? SHARD_SECONDS.cheapSeconds : 0);
   const { assigned } = planShards(open, shards, preload);
@@ -883,13 +896,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary]) {
     console.log(`daedalus ${r.check}: from the ${r.from}${r.why === "" ? ` kit at ${kit}` : ` (${r.why})`}`);
   }
-  await runAll(shard === 1 ? cheap : build, workers);
+  const first = shard === 1 ? cheap.filter((step) => inPlan(step) || build.includes(step)) : build;
+  const last = shard === shards ? steps.filter((step) => exclusive.has(step[0]) && inPlan(step)) : [];
+  if (process.argv.includes("--list")) {
+    for (const [name] of [...first, ...mine, ...last]) console.log(`  ${name}`);
+    process.exit(0);
+  }
+  await runAll(first, workers);
   if (failed && process.env.CI) {
     console.log(`\n${failed} failing (cheap checks; the remaining steps did not run)`);
     process.exit(1);
   }
   await runAll(mine, workers);
-  if (shard === shards) await runAll(steps.filter(([name]) => exclusive.has(name)), 1);
+  await runAll(last, 1);
   console.log(failed ? `\n${failed} failing` : "\nall passing");
   process.exit(failed ? 1 : 0);
 }
