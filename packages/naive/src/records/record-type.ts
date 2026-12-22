@@ -38,8 +38,9 @@ export const recordType = <T>() => <const Id extends string>(spec: RecordTypeSpe
 
 /**
  * A name an element uses for a thing that has no module yet: a record type a view names that was never created, or a
- * document kind or computation whose own module is not built. It compiles, and it is counted: every owed name is on
- * a list a check holds, and the list only shrinks.
+ * document kind or computation whose own module is not built. It compiles, and it is counted: check-owed-names.ts
+ * reads every owed name from the modules' values, holds the counts per function and kind to a committed report, and
+ * fails a name whose thing has a module now and one owed as two kinds. The counts may go up as element holes fill.
  */
 export interface Owed<Id extends string> {
   readonly id: Id;

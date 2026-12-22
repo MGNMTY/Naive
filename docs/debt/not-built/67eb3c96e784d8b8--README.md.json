@@ -1,0 +1,6 @@
+{
+  "file": "README.md",
+  "anchor": "67eb3c96e784d8b8",
+  "owner": "F-master",
+  "text": "The root `package.json` is still Naive's installable package, `naive-framework`, because a git dependency installs the repository root. Giving the root its own workspace manifest and moving Naive's package into `packages/naive/` is not built."
+}

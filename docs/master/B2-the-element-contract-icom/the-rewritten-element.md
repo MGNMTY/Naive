@@ -150,7 +150,7 @@ Torian agreed this split on 2026-12-21 (message cmsg_01TRojivaFzywKqAKrsycdv8Usy
 
 ## 6. The worked element
 
-Process 5.1.1, as it is rewritten in the element shape build. The names it uses are imports: `Governance` is the head noun's template, `ServiceLevel` and the other record types are record type modules, and `E5_1_1_2` and `E5_3_4` are element handles. A name with no module of its own yet is declared above the element as owed, with its kind and the reason, and counted on a list that only shrinks.
+Process 5.1.1, as it is rewritten in the element shape build. The names it uses are imports: `Governance` is the head noun's template, `ServiceLevel` and the other record types are record type modules, and `E5_1_1_2` and `E5_3_4` are element handles. A name with no module of its own yet is declared above the element as owed, with its kind and the reason, and [check-owed-names.ts](../../../packages/naive/src/checks/check-owed-names.ts) counts it in a report it holds to the code.
 
 ```ts
 // APQC PCF 8.0, element 20027, name: "Establish service delivery governance"

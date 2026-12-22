@@ -1,0 +1,18 @@
+{
+  "id": "monorepo-management-view",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "The Monorepo management view: infrastructure management for the monorepo",
+  "after": [
+    "process-realization"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the view, read before anything it describes is built"
+  },
+  "decisions": [
+    "EE-492"
+  ],
+  "scope": "Write the Monorepo management view in the 13 sections. It realizes 15288 infrastructure management (6.2.2): zones, the package list, the generated root README, toolchains per package and repository intake (EE-491, EE-492).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UzQ9G1jba4Zjk3jThhznVz"
+}
