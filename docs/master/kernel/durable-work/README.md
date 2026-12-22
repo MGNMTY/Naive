@@ -15,7 +15,7 @@ The machine is pure, so anything that touches the world happens beside it, as du
 | Encoded as schema | partial: Naive's workflow-run kind and durable runner |
 | Implemented | partial: durable runs in Naive; held drafts as `DurableDeferred`, timer wake-ups and reaction work are not built |
 | Sources | [EE-300](../../../decisions/EE-300.json) (reactions, the relate loop); project rule: durable work uses `effect/workflow` and waiting on a person uses `DurableDeferred` |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`) |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
 | Serves | FD2 (work as Effect programs), FD3 (only a person decides) |
 
 ## Stakeholders and concerns

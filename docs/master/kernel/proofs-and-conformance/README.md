@@ -15,7 +15,7 @@ The kernel's TypeScript machine and its Lean model are one machine. The kernel o
 | Encoded as schema | yes for the flat model |
 | Implemented | partial: the flat machine is modeled and case-checked |
 | Sources | [EE-300](../../../decisions/EE-300.json) (one generic Lean model, one generated table and cases file per kind), [EE-491](../../../decisions/EE-491.json) (the Lean proofs of the machine are kernel) |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`) |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
 | Serves | FD1; the claim that the code and the proofs are one machine |
 
 ## Stakeholders and concerns
