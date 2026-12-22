@@ -165,7 +165,7 @@ A defect that appears only because main moved after the push is caught by the me
 
 [ISO 9000](ref:iso-9000) for the terms, [ISO 9001](ref:iso-9001) for the clauses, and [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) for the processes. The clauses, mapped:
 
-| ISO 9001 clause | Here |
+| [ISO 9001](ref:iso-9001) clause | Here |
 |---|---|
 | 4 Context | this view |
 | 5 Leadership, the policy | the BASED goal, signed by Torian |
