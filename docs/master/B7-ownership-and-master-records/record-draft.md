@@ -164,7 +164,7 @@ stateDiagram-v2
 ```
 
 1. The runner reads the records before each step, and each read is one line of the run's journal. The first read that shows the record in draft takes the activity out of met, and its line says `not met` and names the draft. Nothing already in the journal is rewritten, so a replay reopens the activity at the same place.
-2. The activity cannot open while the record is in draft. Other activities go on. When nothing else can open, the run waits on a person and stays open.
+2. The activity cannot open while the record is in draft. Other activities go on, and so does one that is already open, even when its entry guard asked for the reopened activity. When nothing else can open, the run waits on a person and stays open.
 3. The person answers retry. If each record it was met by is back exactly as it was read, and the exit check passes, the activity is met again: no task runs, no model is asked and nothing is written. If any of them changed, its tasks run again.
 4. A run that waits on a person reads nothing. Asking for its state reads the records once and shows `not met` for that answer, and the run itself reopens the activity on its next read.
 
