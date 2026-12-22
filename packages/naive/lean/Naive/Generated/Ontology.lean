@@ -604,7 +604,7 @@ def «projection» : Concept Placement := ⟨[
 def «admiraltyRating» : Concept Placement := ⟨[
   ("level knowledge", fun f => Decidable.decide (f.level = Level.«knowledge»))]⟩
 
-/-- [D] competitor (proposed). A company serving the same customers with an offering that can replace the venture's. Its master record (competitors/<id>.json) is a person's: a projection may create it once and writes only competitors/<id>/signals.json beside it. Standard: established. Fields: broader ["party"]; handoff_type false; usage "Porter 1980". -/
+/-- [D] competitor (new). What a customer can choose in place of the venture's offering: a company serving the same customers, or an alternative such as a spreadsheet, hiring someone or doing nothing. A role, so a company stays the same company when it stops being one. Its master record (competitors/<id>.json) is a person's: a projection may create it once and writes only competitors/<id>/signals.json beside it. Standard: established. Fields: broader ["capacity"]; handoff_type false; references ["porter-1979-five-forces"]; usage "Porter 1980 (competitor); Porter 1979 (threat of substitutes), for the alternative (EE-495)". -/
 def «competitor» : Concept Placement := ⟨[
   ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
 
@@ -687,6 +687,38 @@ def «conceptOfOperations» : Concept Placement := ⟨[
 
 /-- [D] governance (new). The system by which decisions about a subject are directed, overseen and held to account: which decisions exist, who holds each, the rules each is held to, how it is seen whether the rules are kept, what follows when one is broken, and how the governance itself changes. The head noun of an element's object such as 5.1.1's, whose template is packages/naive/src/functions/metamodel/head-nouns.ts (EE-483). Standard: iso-37000. Fields: broader ["process"]; handoff_type false; usage "ISO 37000:2021: governance of organizations, directed, overseen and held to account; taken wider here, to any subject, and what follows a broken rule and how the governance changes are ours (EE-488)". -/
 def «governance» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] business environment (new). The description a business keeps of the conditions, outside and inside it, that can help or hinder its objectives, each with its direction, its effect and its evidence. Standard: iso-9000. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 9000: context of the organization (3.2.2 in the 2015 edition); meaning follows ISO 9000, wording ours, coverage unproven (EE-495)". -/
+def «businessEnvironment» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] vision (new). The statement of what a business, or one named part of it, means to become: the end state and the date it is meant for, settled by a person. Standard: iso-9000. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 9000: vision (3.5.10 in the 2015 edition); meaning follows ISO 9000, wording ours, coverage unproven (EE-495)". -/
+def «vision» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] competence (new). The ability of a party to reach an intended result by applying what it knows and can do, shown by results; a core competence is one the business's offerings rest on and others cannot easily copy. Standard: iso-9000. Fields: broader ["capacity"]; handoff_type false; references ["prahalad-hamel-1990-core-competence"]; usage "ISO 9000: competence (3.10.4 in the 2015 edition), taken wider here, to any party; core competence after Prahalad and Hamel; meaning follows ISO 9000, wording ours, coverage unproven (EE-495)". -/
+def «competence» : Concept Placement := ⟨[
+  ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
+
+/-- [D] stakeholder (new). The relationship of a party to a decision, an activity or a business that it can affect, is affected by, or believes it is affected by. Standard: iso-9000. Fields: broader ["relationship"]; handoff_type false; usage "ISO 9000: interested party or stakeholder (3.2.3 in the 2015 edition); a role here, so a party stays the same party when it stops being one; meaning follows ISO 9000, wording ours, coverage unproven (EE-495)". -/
+def «stakeholder» : Concept Placement := ⟨[
+  ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
+
+/-- [D] need (new). What a party requires and does not yet have in full, whether or not it has asked for it, and which something can meet. Standard: established. Fields: broader ["capacity"]; handoff_type false; references ["kotler-core-product"]; usage "Kotler (need, want and demand): a want is a kind of need here, the form a need takes; coverage unproven (EE-495)". -/
+def «need» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] business concept (new). The description of what a business does: which customers it serves, which of their needs it meets and how it meets them. Standard: apqc-pcf. Fields: broader ["information artifact"]; handoff_type false; references ["abell-1980-defining-the-business"]; usage "APQC PCF 8.0 1.1 element 17040 Define the business concept and long-term vision; the three questions are Abell's (customer groups, customer functions, technologies); coverage unproven (EE-495)". -/
+def «businessConcept» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] metric (new). A defined business calculation over records, with its formula, unit, direction, minimum count and roll-up, worked out by code and never stored by hand. Standard: established. Fields: broader ["characteristic"]; handoff_type false; usage "business performance measurement (Neely; Kaplan and Norton's Balanced Scorecard), as docs/master/B17-nouns-definitions-and-metrics/README.md section 6 defines it, agreed 2026-12-16; a baseline is the reading of a metric that later readings are compared with; coverage unproven (EE-495)". -/
+def «metric» : Concept Placement := ⟨[
+  ("level evidence", fun f => Decidable.decide (f.level = Level.«evidence»))]⟩
+
+/-- [D] intellectual property (new). A legal right over a creation of the mind or a sign used in trade, held by a party, for a scope, a place and a term. Standard: wipo-convention. Fields: broader ["capacity"]; handoff_type false; usage "WIPO Convention, article 2(viii): the rights it lists; the holder, scope, place and term are ours; coverage unproven (EE-495)". -/
+def «intellectualProperty» : Concept Placement := ⟨[
   ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
 
 end Ontology
