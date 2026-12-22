@@ -88,7 +88,7 @@
       "packages/naive/src/checks/check-folder-draft-test.ts",
       "packages/naive/src/router/leave-draft-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "710afa78f67b1f6e6e0f463e3aa91e97a86e10c9",
     "frozen": [
       "packages/naive/src/records/validate-draft-test.ts",
       "packages/naive/src/engine/record-draft-test.ts",
