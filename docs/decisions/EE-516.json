@@ -22,5 +22,9 @@
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/importers/record-kinds-test.ts"
+  }
 }
