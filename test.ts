@@ -170,6 +170,7 @@ export const steps: Step[] = [
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
   ["the overlap list of the catch-up gate: open work that shares a view or changes a kind contract a view uses, never a file alone (EE-485, CU-1, CU-2, CU-7)", "node", ["packages/daedalus/scripts/catch-up-test.ts"]],
+  ["a partition's view has one id, `kernel/timeline`, that a build record, a manifest, the preflight, a context pack and the overlap list all read", "node", ["packages/daedalus/scripts/partition-view-ids-test.ts"]],
   ["the catch-up gate: every overlapping open pull request answered under Caught up with a reason, after and replaces wait, today's open work excused, a failed read exits 2 (EE-485, CU-3 to CU-6, CU-8)", "node", ["packages/daedalus/scripts/catch-up-gate-test.ts"]],
   ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
   ["the lost sentences gate: a sentence a pull request takes out of a view is named under Lost sentences with a reason that holds, a page split word for word owes nothing, a failed read exits 2 (D11, LS-1 to LS-8)", "node", ["packages/daedalus/src/checks/check-lost-sentences-test.ts"]],
