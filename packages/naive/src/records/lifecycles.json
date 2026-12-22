@@ -48,7 +48,7 @@
     "request": {
       "says": "A thing asked for, then granted or refused: a change to an engagement, a seat on a team, a line of a budget. Anyone asks; only a person answers, because an answer commits the business.",
       "states": {
-        "requested": { "stage": "proposed", "says": "Asked for, and nobody has answered" },
+        "requested": { "stage": "open", "says": "Asked for in full, and nobody has answered" },
         "approved": { "stage": "done", "says": "Granted" },
         "rejected": { "stage": "gone", "absorbing": true, "says": "Refused; asking again is a new request" },
         "withdrawn": { "stage": "gone", "absorbing": true, "says": "Taken back by whoever asked" }

@@ -1578,7 +1578,7 @@ def marketing_plan : Table := {
 def meeting : Table := {
   states := [
     { name := "absent", stage := .absent, absorbing := false },
-    { name := "planned", stage := .proposed, absorbing := false },
+    { name := "planned", stage := .«open», absorbing := false },
     { name := "open", stage := .«open», absorbing := false },
     { name := "closed", stage := .done, absorbing := true },
     { name := "abandoned", stage := .gone, absorbing := true }
@@ -2245,7 +2245,7 @@ def recipe : Table := {
 def request : Table := {
   states := [
     { name := "absent", stage := .absent, absorbing := false },
-    { name := "requested", stage := .proposed, absorbing := false },
+    { name := "requested", stage := .«open», absorbing := false },
     { name := "approved", stage := .done, absorbing := false },
     { name := "rejected", stage := .gone, absorbing := true },
     { name := "withdrawn", stage := .gone, absorbing := true }

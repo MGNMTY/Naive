@@ -17,6 +17,7 @@ import { Data, Effect, Option } from "effect";
 import type { NaiveError } from "../../core/effect/errors.ts";
 import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
+import { logical } from "../../core/venture-paths.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import type { Owed, RecordRef } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -112,7 +113,7 @@ export const importRecord = Effect.fn("importRecord")(function* (
 ): Effect.fn.Return<Option.Option<readonly Versioned<Record<string, unknown>>[]>, RecordMissing | NaiveError, VentureServices> {
   const drafts: string[] = [], found: Rec[] = [];
   for (const { file, rec } of yield* readOf(dir, type)) {
-    const why = readsAsMissing(type, file, rec.value);
+    const why = readsAsMissing(type, logical(dir, file), rec.value);
     if (why === null) found.push(rec); else drafts.push(why);
   }
   if (found.length > 0) return Option.some(found);

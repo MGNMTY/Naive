@@ -40,7 +40,7 @@ import type { VentureFsShape } from "../core/effect/fs.ts";
 import { CannotRun } from "../core/effect/errors.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { runMain, runSync } from "../core/effect/run.ts";
-import { ventureFile } from "../core/venture-paths.ts";
+import { logical, ventureFile } from "../core/venture-paths.ts";
 import { PHASES, resolve } from "../records/routes/routes.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { decisionFile } from "./decisions.ts";
@@ -293,7 +293,7 @@ const standingAt = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string,
   for (const p of patterns) {
     const type = recordTypeOfPattern(p), reads = canBeDraft(type);
     for (const at of yield* filesAt(fs, dir, relative(dir, ventureFile(dir, p)).split(sep))) {
-      const file = relative(dir, at).split(sep).join("/");
+      const file = logical(dir, relative(dir, at));
       const why = reads && at.endsWith(".json")
         ? yield* Effect.match(readJson(at), { onFailure: () => `${file} cannot be read, so nothing says it is live`, onSuccess: (v) => readsAsMissing(type, file, v) })
         : null;
