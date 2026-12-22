@@ -39,11 +39,13 @@ import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
+import { designPages, MASTER, tablesIn, viewFolders, type Page, type Subject, type Table } from "./gap-tables.ts";
+
+export { coveringLine, describesBehavior, pageOf, tablesIn, viewId, type Page, type Row, type Subject, type Table } from "./gap-tables.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 /** The shrink-only list of subjects with no gap table, one shard per subject under this directory (baseline-shards.ts). */
 export const MISSING = "packages/daedalus/src/checks/gap-table";
-const MASTER = "docs/master";
 
 /** The 12 questions, fixed for every subject (docs/master/README.md). A new one is added for all at once. */
 export const QUESTIONS = 12;
@@ -51,52 +53,14 @@ export const STATES = ["answered", "not applicable", "open"] as const;
 export type RowState = typeof STATES[number];
 export const HEADER = ["#", "State", "Answer"] as const;
 
-/** A view is `view:<id>`, a kind `kind:<id>`, a page under a view `page:<view id>/<file>`. */
-export type Subject = `view:${string}` | `kind:${string}` | `page:${string}`;
 /** The shrink-only list of pages that do not meet the page rule yet, one shard per page (EE-485). */
 export const PAGES_MISSING = "packages/daedalus/src/checks/gap-table-pages";
 
-export interface Row { readonly n: number; readonly state: string; readonly answer: string; readonly line: string }
-export interface Table { readonly subject: Subject; readonly file: string; readonly heading: string; readonly header: readonly string[]; readonly rows: readonly Row[] }
 export interface Missing { readonly says?: string; readonly missing: readonly string[] }
 
-/** The view id of a docs/master folder, or null when the folder is not a view: `C2-1-strategy-...` is `C2.1`. */
-export function viewId(folder: string): string | null {
-  const m = /^([A-D]\d+(?:-\d+)?)-/.exec(folder);
-  return m ? m[1]!.replace("-", ".") : null;
-}
-
-const cells = (line: string): string[] => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
-const isRule = (line: string): boolean => /^\|?\s*:?-{3,}/.test(line.trim());
 /** True when the line says `not built` outside a code span, which is what check-not-built.ts counts. */
 const saysNotBuilt = (line: string): boolean => /\bnot built\b/i.test(line.replace(/`[^`]*`/g, ""));
 const hasLink = (text: string): boolean => /\[[^\]]+\]\([^)\s]+\)/.test(text);
-
-/** Every gap table in one view's README. Pure. */
-export function tablesIn(file: string, view: string, text: string): Table[] {
-  const out: Table[] = [];
-  const lines = text.split("\n");
-  let fenced = false;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (line.trimStart().startsWith("```")) fenced = !fenced;
-    const h = fenced ? null : /^#{1,6}\s+(.*)$/.exec(line);
-    if (!h || !/gap table/i.test(h[1]!)) continue;
-    const kind = /`([^`]+)`/.exec(h[1]!)?.[1];
-    const subject: Subject = kind ? `kind:${kind}` : `view:${view}`;
-    let j = i + 1;
-    while (j < lines.length && !lines[j]!.trim().startsWith("|") && !/^#{1,6}\s/.test(lines[j]!)) j++;
-    const isTable = j + 1 < lines.length && lines[j]!.trim().startsWith("|") && isRule(lines[j + 1]!);
-    const header = isTable ? cells(lines[j]!) : [];
-    const rows: Row[] = [];
-    if (isTable) for (j += 2; j < lines.length && lines[j]!.trim().startsWith("|"); j++) {
-      const [n = "", state = "", ...rest] = cells(lines[j]!);
-      rows.push({ n: Number(n), state, answer: rest.join(" | "), line: lines[j]! });
-    }
-    out.push({ subject, file, heading: h[1]!.trim(), header, rows });
-  }
-  return out;
-}
 
 /** What one table breaks. `ledger` holds the entry ids of the not-built ledger. Pure. */
 export function tableErrors(t: Table, ledger: ReadonlySet<string>): string[] {
@@ -113,59 +77,6 @@ export function tableErrors(t: Table, ledger: ReadonlySet<string>): string[] {
     else if (r.state === "open" && !ledger.has(entryId({ file: t.file, anchor: anchorOf(r.line) }))) out.push(`${row}: open, but ${LEDGER}/ has no entry for this line; add one with its owner (check-not-built.ts says how)`);
   }
   return out;
-}
-
-/** One page under a view (a Markdown file beside the README), as the page rule reads it (EE-485). */
-export interface Page {
-  readonly subject: Subject;
-  readonly file: string;
-  /** The id of the view the page sits under. */
-  readonly view: string;
-  /** True when the page describes behavior, so the view's table cannot cover it. */
-  readonly behavior: boolean;
-  /** The anchor in the view's README the page's covering line links, or null when it has no such line. */
-  readonly covering: string | null;
-  /** The page's own tables: every "Gap table" heading that names no kind. More than one is a finding. */
-  readonly tables: readonly Table[];
-}
-
-/**
- * True when a page describes behavior: a mermaid sequence or state diagram, a link to a TLA+ model file, or a
- * conditions table (a table whose header starts `| Id | Condition |`). Pure.
- */
-export function describesBehavior(text: string): boolean {
-  let fence: string | null = null;
-  for (const line of text.split("\n")) {
-    const l = line.trim();
-    if (l.startsWith("```")) { fence = fence === null ? l.slice(3).trim() : null; continue; }
-    if (fence === "mermaid" && /^(sequenceDiagram|stateDiagram)/.test(l)) return true;
-    if (fence !== null) continue;
-    if (/\]\([^)\s]*\.tla\)/.test(line)) return true;
-    const [first, second] = cells(line);
-    if (l.startsWith("|") && first === "Id" && second === "Condition") return true;
-  }
-  return false;
-}
-
-/**
- * The covering line of a page, `Gap table: covered by [the view's table](README.md#<anchor>)`, as the anchor it
- * links; null when the page has none. A line inside a fenced block does not count. Pure.
- */
-export function coveringLine(text: string): string | null {
-  let fenced = false;
-  for (const line of text.split("\n")) {
-    if (line.trimStart().startsWith("```")) { fenced = !fenced; continue; }
-    const m = fenced ? null : /^Gap table: covered by \[[^\]]+\]\(README\.md#([^)\s]+)\)\.?$/.exec(line.trim());
-    if (m) return m[1]!;
-  }
-  return null;
-}
-
-/** One page as the rule reads it. A heading that names a kind in backticks is not the page's table. Pure. */
-export function pageOf(file: string, view: string, text: string): Page {
-  const subject: Subject = `page:${view}/${file.split("/").pop()!}`;
-  const tables = tablesIn(file, view, text).filter((t) => t.subject.startsWith("view:")).map((t) => ({ ...t, subject }));
-  return { subject, file, view, behavior: describesBehavior(text), covering: coveringLine(text), tables };
 }
 
 /**
@@ -219,25 +130,16 @@ export const checkGapTable = Effect.gen(function* () {
   const fs = yield* VentureFs;
   const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
   const listed: Missing = { missing: yield* readMembers(root, MISSING, "missing") };
-  const folders = (yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).filter((e) => e.isDirectory).map((e) => e.name).sort();
   const kinds = KINDS.map((k) => k.id as string);
   const pagesListed: Missing = { missing: yield* readMembers(root, PAGES_MISSING, "missing") };
   const subjects: Subject[] = [];
   const tables: Table[] = [];
-  const pages: Page[] = [];
-  for (const folder of folders) {
-    const id = viewId(folder);
-    if (!id) continue;
+  for (const { folder, id } of yield* viewFolders(root)) {
     subjects.push(`view:${id}`);
     const file = `${MASTER}/${folder}/README.md`;
-    const text = yield* fs.readText(join(root, file)).pipe(Effect.mapError(cannot(file)));
-    tables.push(...tablesIn(file, id, text));
-    const names = (yield* fs.listEntries(join(root, MASTER, folder)).pipe(Effect.mapError(cannot(`${MASTER}/${folder}`)))).filter((e) => !e.isDirectory && e.name.endsWith(".md") && e.name !== "README.md").map((e) => e.name).sort();
-    for (const name of names) {
-      const page = `${MASTER}/${folder}/${name}`;
-      pages.push(pageOf(page, id, yield* fs.readText(join(root, page)).pipe(Effect.mapError(cannot(page)))));
-    }
+    tables.push(...tablesIn(file, id, yield* fs.readText(join(root, file)).pipe(Effect.mapError(cannot(file)))));
   }
+  const pages = yield* designPages(root);
   subjects.push(...kinds.map((k): Subject => `kind:${k}`));
   const ledger = new Set((yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError(cannot(LEDGER)))).map((f) => f.replace(/\.json$/, "")));
   const viewsWithTable = new Set(tables.filter((t) => t.subject.startsWith("view:")).map((t) => t.subject.slice(5)));
