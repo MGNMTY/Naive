@@ -14,8 +14,7 @@
     "EE-493"
   ],
   "builds": [
-    "unity-plan",
-    "unity-references"
+    "unity-plan"
   ],
   "scope": "Build the unity classifier on the architecture graph (fragments, aggregate, integral whole, system of systems and its four types, holon, enabling system), the generated system description, and the gap between a signed goal and the derived class. It extends the subsystem detection candidate check (EE-493).",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JTH5WNQCPjrkJzQRagS2aW"
