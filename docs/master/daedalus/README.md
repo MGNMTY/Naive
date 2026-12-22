@@ -119,8 +119,6 @@ Agreed as design only by Torian on 2026-12-17 at 09:55Z (cmsg_01TRojivaFzywKqAKr
 | Leaky view | outsiders reach a view's internals past its black box (gray-box use) | the view's black box is incomplete |
 | Split candidate | a subsystem whose outside links all go through its contract | evidence for EE-368's split triggers |
 
-The same analysis also classifies what it finds: fragments, aggregate, integral whole or system of systems, with the emergent node named ([unity and emergence](architecture-standard/README.md#unity-and-emergence-read-off-the-graph-never-written-ee-493), EE-493).
-
 It starts advisory. A person sets the thresholds, and only then does it become a failing check, with a shrink-only list of known leaks. How each of the five lands, and what each owes before it may be promoted, is in [the rule registry](rule-registry/README.md#how-the-candidate-rules-register) ([EE-431](../../decisions/EE-431.json)).
 
 **Every condition names its test**, agreed by Torian on 2026-12-21 at 05:43Z (cmsg_01TRojivaFzywKqAKrsycdv81AZBcAuF6gTMWPpRH2YcLi), is designed in [every condition names its test](architecture-standard/conditions.md): each view holds a conditions table whose rows bind each if-then sentence to a code predicate, a model invariant or a person's act. Its check, `check-conditions`, is not built.
@@ -128,3 +126,18 @@ It starts advisory. A person sets the thresholds, and only then does it become a
 **Named first consumer** and **readiness counts only real use**, agreed by Torian on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA), are designed in their own view, [named first consumer, and readiness from real use](consumer-readiness/README.md), with their two models and the eight decisions that settle them ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)). Neither is built.
 
 Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every pull request and in the nightly health run (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368), Naive's legacy alias of the canonical pin, `daedalusVersion` in root `daedalus.manifest.json` (EE-478).
+
+### Unity and emergence: read off the graph, never written ([EE-493](../../decisions/EE-493.json))
+
+A system is described twice, and both readings are generated: first as a whole, then as the sum of its parts. Holism and reductionism are complementary readings of one hierarchy, as Koestler's holon has it. What kind of whole a system is, and its emergent property, are classified from the graph on every read. Nobody writes or declares them.
+
+| Class | Read off the graph as |
+|---|---|
+| Fragments | no node contains the parts: there is no whole yet |
+| Aggregate | a whole contains the parts, and no derived node reads two or more of them: a list, a catalog, an index |
+| Integral whole | a derived node (a computed output, a check or a query) reads two or more parts. That node is the emergent property, and the description names it |
+| System of systems | an integral whole whose parts are wholes themselves, whose own derivations run without each other, and whose parts have different owners (Maier's operational and managerial independence) |
+
+A system of systems is directed when a shared purpose node has authority over the parts, acknowledged when the shared purpose node has none, collaborative when there is no shared purpose and the parts use each other, and virtual when there is neither. A holon is any node that is both contained and containing. An enabling system, in ISO/IEC/IEEE 15288's sense, is one whose nodes act on another system's life cycle nodes (checks, builds, `realizes`) while that system's runtime has no edge back.
+
+The description is generated in that order: the class, the emergent node if there is one, then the parts and what each realizes. The one thing a person may declare is a goal, a signed record under the Purpose aspect saying what the system should become. A goal never feeds the description. When the class differs from the goal, the difference is a gap on the roadmap, so a system that is still fragments is shown as fragments with a goal, and never as a whole it is not yet. The classifier and the generated description are not built; they extend the subsystem detection candidate check (above). [The unity model](models/unity/README.md) holds on every combination of the facts and breaks when a person writes the class or a goal writes the description.

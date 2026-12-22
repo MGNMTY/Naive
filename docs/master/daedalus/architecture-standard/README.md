@@ -172,20 +172,9 @@ Two aspects were defined by their software binding. The general definitions are 
 - **Effects.** An effect is what crosses into the environment and cannot be undone. The software binding maps an effect to an Effect program that runs only at an entry point. A physical binding maps it to a machine step or a shipment.
 - **Quality.** Every element has a quality slot. [ISO/IEC 25010](ref:iso-iec-25010) fills it for software. Reliability standards, such as [IEC 60300](ref:iec-60300-1), and [ISO 9001](ref:iso-9001) fill it for physical systems.
 
-### Unity and emergence: read off the graph, never written ([EE-493](../../../decisions/EE-493.json))
+### Unity and emergence
 
-A system is described twice, and both readings are generated: first as a whole, then as the sum of its parts. Holism and reductionism are complementary readings of one hierarchy, as Koestler's holon has it. What kind of whole a system is, and its emergent property, are classified from the graph on every read. Nobody writes or declares them.
-
-| Class | Read off the graph as |
-|---|---|
-| Fragments | no node contains the parts: there is no whole yet |
-| Aggregate | a whole contains the parts, and no derived node reads two or more of them: a list, a catalog, an index |
-| Integral whole | a derived node (a computed output, a check or a query) reads two or more parts. That node is the emergent property, and the description names it |
-| System of systems | an integral whole whose parts are wholes themselves, whose own derivations run without each other, and whose parts have different owners (Maier's operational and managerial independence) |
-
-A system of systems is directed when a shared purpose node has authority over the parts, acknowledged when the shared purpose node has none, collaborative when there is no shared purpose and the parts use each other, and virtual when there is neither. A holon is any node that is both contained and containing. An enabling system, in [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s sense, is one whose nodes act on another system's life cycle nodes (checks, builds, `realizes`) while that system's runtime has no edge back.
-
-The description is generated in that order: the class, the emergent node if there is one, then the parts and what each realizes. The one thing a person may declare is a goal, a signed record under the Purpose aspect saying what the system should become. A goal never feeds the description. When the class differs from the goal, the difference is a gap on the roadmap, so a system that is still fragments is shown as fragments with a goal, and never as a whole it is not yet. The classifier and the generated description are not built; they extend the subsystem detection candidate check ([Daedalus](../README.md#candidate-checks)). [The unity model](../models/unity/README.md) holds on every combination of the facts and breaks when a person writes the class or a goal writes the description.
+What kind of whole a system is, and its emergent property, are read off the graph and never written; see [unity and emergence](../README.md#unity-and-emergence-read-off-the-graph-never-written-ee-493) (EE-493).
 
 ### The checks that encode the standard
 
