@@ -15,7 +15,7 @@ Every event enters a box through one door. The door authenticates the event, sor
 | Encoded as schema | partial: `Authority`, `RefuseRule`, `EventSpec` exist; the envelope, entry class and receipt schemas are not built |
 | Implemented | partial: the act and draft classes, for six record types |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json), [EE-384](../../../decisions/EE-384.json), [EE-387](../../../decisions/EE-387.json), [EE-389](../../../decisions/EE-389.json), [EE-390](../../../decisions/EE-390.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`) |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
 | Serves | FD3 (only a person decides) |
 
 ## Stakeholders and concerns

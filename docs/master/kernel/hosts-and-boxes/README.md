@@ -15,7 +15,7 @@ A box is one organization: one door, one timeline, one key set, one kind registr
 | Encoded as schema | no |
 | Implemented | partial: the file host |
 | Sources | [EE-344](../../../decisions/EE-344.json), [EE-383](../../../decisions/EE-383.json), [EE-389](../../../decisions/EE-389.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`) |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
 | Serves | the box as tenant ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns

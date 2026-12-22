@@ -15,7 +15,7 @@ The vocabulary is the set of words a box's kinds may use: stages, standing, caus
 | Encoded as schema | no: the `Vocabulary` value and its schema are not built |
 | Implemented | no |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json) (extension ids `<extension>:<id>`), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 04:02Z |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`) |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
 | Serves | FD1 (stateful objects on one graph) |
 
 ## Stakeholders and concerns

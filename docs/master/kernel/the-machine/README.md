@@ -15,7 +15,7 @@ Every node kind is a statechart in Harel's sense: states nest inside states, par
 | Encoded as schema | no: the state tree, configuration and transition types are not built |
 | Implemented | no (flat rows are built) |
 | Sources | [EE-300](../../../decisions/EE-300.json); Torian 2026-12-22 04:06Z and 04:10Z; W3C SCXML 1.0 (2015) |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`) |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
 | Serves | FD1 (stateful objects on one graph) |
 
 ## Stakeholders and concerns

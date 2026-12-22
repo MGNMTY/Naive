@@ -15,7 +15,7 @@ Edges have one source of truth. An edge that a node's own state already implies 
 | Encoded as schema | partial: `Edge`, `EdgeRule`, `EDGE_RULES` in `propagate.ts`; producers and the relation kind are not built |
 | Implemented | partial: propagation, `whatIf` and `graphStates` over caller-given edges |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-354](../../../decisions/EE-354.json); EE-493 (open PR 1484) |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`). Takes over `A1-the-box-and-its-zones/models/graph-propagation` by the five-step pass |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing). Takes over `A1-the-box-and-its-zones/models/graph-propagation` by the five-step pass |
 | Serves | FD1 (edges carry state) |
 
 ## Stakeholders and concerns

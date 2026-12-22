@@ -2,7 +2,7 @@
 
 Up: [the master design](../README.md)
 
-The shared kernel is the runtime every product runs on: a statechart machine of stateful nodes, one door, one timeline per box, edges and propagation, projections and reads, durable work, the hosts, and the proofs that the code and the model are one machine ([EE-491](../../decisions/EE-491.json), [EE-300](../../decisions/EE-300.json)). Daedalus builds and manages it; Naive, Daedalus, Polity and NTS run on it. Its shape is a pure core plus ports, chosen by Torian on 2026-12-22 at 03:40Z. Every view below follows Daedalus's 13-section standard; Torian verified the partition on 2026-12-22 at 04:34Z, and the decisions it took are [EE-497](../../decisions/EE-497.json) to [EE-502](../../decisions/EE-502.json).
+The shared kernel is the runtime every product runs on: a statechart machine of stateful nodes, one door, one timeline per box, edges and propagation, projections and reads, durable work, the hosts, and the proofs that the code and the model are one machine ([EE-491](../../decisions/EE-491.json), [EE-300](../../decisions/EE-300.json)). Daedalus builds and manages it; Naive, Daedalus, Polity and NTS run on it. Its shape is a pure core plus ports, chosen by Torian on 2026-12-22 at 03:40Z. Every view below follows Daedalus's 13-section standard. The partition is not verified: its views still have open gap rows, and a node kind does not yet carry all eight aspects. The decisions it took are [EE-497](../../decisions/EE-497.json) to [EE-502](../../decisions/EE-502.json).
 
 ```mermaid
 flowchart TD

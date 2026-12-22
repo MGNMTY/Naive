@@ -15,7 +15,7 @@ Every read of a box is computed from its timeline: a node's configuration by rep
 | Encoded as schema | partial: `Checkpoint`, `Keys` in `checkpoints.ts` |
 | Implemented | partial: replay, the cache, `checkState`; one record as of a date (`store/as-of.ts`) |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-384](../../../decisions/EE-384.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian on 2026-12-22 at 04:34Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ`) |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
 | Serves | FD1; the rule that no status is ever a source of truth |
 
 ## Stakeholders and concerns
