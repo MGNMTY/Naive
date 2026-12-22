@@ -101,6 +101,8 @@ How each of the eight aspects above is met inside this view.
 | working copy | an editable copy of a rendered document kept inside the box, whose bound passages track their records ([Documents and snapshots](../B9-documents-and-snapshots/README.md)) | decided 2026-12-15 13:45Z |
 | business folder | a business's records at rest, outside any box, in the layout and schemas the conventions set; its states are claims until a replay into a box (The business folder) | decided 2026-12-16 17:26Z |
 
+A kernel word is described in the kernel's own view. A **node** is a stateful thing's position in the graph: one id over time, at least two conditions, and a reader of which one it is in ([what a node is](../kernel/vocabulary/what-a-node-is.md), [EE-519](../../decisions/EE-519.json)).
+
 ### 5.2 Built term engine versus open `R-N1` verdict surface
 
 Built today in `packages/naive/src/terms/`:
