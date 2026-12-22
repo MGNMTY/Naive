@@ -526,6 +526,7 @@ export const steps: Step[] = [
   ["kernel design: the macrostep runs compound, parallel, history, child-wins and done events, and a flat kind replays the same", "node", ["packages/naive/src/platform/graph/macrostep-test.ts"]],
   ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/naive/src/platform/graph/door-limits-test.ts"]],
+  ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],
   ["kernel design: a side effect starts once and reads an unknown back, a cancel stops at the boundary and compensates newest first, a sealed checkpoint loses no line", "node", ["packages/naive/src/platform/graph/durable-design-test.ts"]],
   ["kernel design: a product word carries its own prefix, and a vocabulary is stored once by hash so every line reads with its own words (models/vocabulary-merge)", "node", ["packages/naive/src/platform/graph/vocabulary-merge-test.ts"]],
   ["kernel design: a held draft moves no state, and an accept judges the drafted event again (models/held-draft)", "node", ["packages/naive/src/platform/graph/held-draft-test.ts"]],
