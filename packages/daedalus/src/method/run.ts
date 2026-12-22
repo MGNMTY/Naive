@@ -561,7 +561,8 @@ export const advanceToSketch = (
 
 /** What a view's findings leave open: an experiment first, because only running it shows whether the practice is kept. Pure. */
 export function researchStateOf(findings: readonly Finding[]): ResearchState {
-  throw new Error("not built: researchStateOf");
+  if (findings.some((f) => f.rule === "experiment-open")) return "experiment";
+  return findings.length > 0 ? "broken" : "clean";
 }
 
 /** Records what the target's research found on the sketch as it stands (EE-517). */
@@ -589,7 +590,11 @@ export const recordResearch = (
 
 /** Why a sketch may not go to a person yet, or null. One reason per bug config of MethodRun.tla. Pure. */
 export function researchRefusal(run: MethodRunRecord): string | null {
-  throw new Error("not built: researchRefusal");
+  if (run.research === "none") return "nobody has researched how the sketch is best built";
+  if (!run.researchCovers) return "the sketch changed after its research";
+  if (run.research === "experiment") return "an experiment the research asked for has not been run";
+  if (run.research === "broken") return "the research found something with no designed answer";
+  return null;
 }
 
 /** Checks the EE-517 research guard and the EE-448 stale-base guard, then suspends sketch -> agree waiting on a person. */

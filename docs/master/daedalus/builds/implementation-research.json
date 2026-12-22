@@ -46,7 +46,7 @@
       "packages/daedalus/src/research/practice-test.ts",
       "packages/daedalus/src/method/research-guard-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e38a5fab484691ba42f6ac83386b54e3ecd790b1",
     "frozen": [
       "packages/daedalus/src/research/practice-test.ts",
       "packages/daedalus/src/method/research-guard-test.ts"
