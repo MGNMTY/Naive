@@ -22,7 +22,7 @@ Supply chain is function 4.0 of the 13. It gets physical products to customers: 
 
 This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 4 process groups, 22 processes and 121 activities, each with our definition and APQC's text word for word, and the rules of the switch.
+- [The element tree, definitions and processes](processes.md): 4 process groups, 22 processes and 121 activities, each with our definition and APQC's text word for word, and the rules of the switch. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned, the inputs, the inbound and outbound requests, the 3 needs, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.

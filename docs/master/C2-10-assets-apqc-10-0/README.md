@@ -22,7 +22,7 @@ Assets is function 10.0 of the 13. It knows every physical thing and place the b
 
 This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 4 process groups, 22 processes and 64 activities, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 4 process groups, 22 processes and 64 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 14 record types is owned, the inputs, the inbound and outbound requests, the 5 needs, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. Physical access is an access grant here; logical access is IT's permission, and both stay, because they are two concepts. Money is never written here: a sale asks Finance to record the proceeds, and financing a capital plan is Finance's.

@@ -22,7 +22,7 @@ Finance is function 9.0 of the 13. It plans the business's money, accounts for i
 
 This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 11 process groups, 47 processes and 190 activities, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 11 process groups, 47 processes and 190 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 22 record types is owned and kept, the 28 inputs, the 7 inbound and 23 outbound requests, the one need, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. The equity element that an earlier draft added under 9.7.4 is replaced by two widenings: 9.7.4.5 also processes equity issuances, grants, SAFEs and notes, and 9.7.4.7 also produces the capitalization table, which cites every instrument by id.

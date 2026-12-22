@@ -22,7 +22,7 @@ IT is function 8.0 of the 13. It is the business's own information technology, n
 
 This view is the function's contract. The detail sits on three pages:
 
-- [The element tree, definitions and processes](processes.md): 7 process groups and 44 processes, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 7 process groups and 44 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 13 record types is owned, the inputs, the inbound and outbound requests, the 2 needs, the reads deleted, and one contract row per process.
 - [The build-method extension](build-method-extension.md): how a business that builds software develops and maintains it, kept word for word from the earlier view.
 
