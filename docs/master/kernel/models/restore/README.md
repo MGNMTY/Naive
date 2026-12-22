@@ -17,5 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Nothing about a line leaves before the line is shipped](../../../../../packages/naive/src/platform/graph/compare-append.ts#L111), the constant `SHIPFIRST`.
-- [A restore starts from every shipped line and refuses a gap](../../../../../packages/naive/src/platform/graph/compare-append.ts#L115-L119), the constant `FROMSHIPPED`.
+- [Nothing about a line leaves before the line is shipped](../../../../../packages/naive/src/platform/graph/compare-append.ts#L126), the constant `SHIPFIRST`.
+- [A restore starts from every shipped line and refuses a gap](../../../../../packages/naive/src/platform/graph/compare-append.ts#L130-L134), the constant `FROMSHIPPED`.

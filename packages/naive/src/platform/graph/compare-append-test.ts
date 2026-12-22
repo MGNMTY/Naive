@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { admitRelease, answersFrom, appendAt, compareReplays, dueOnReplay, duplicateOf, judgeAll, recordTime, signedFields, startTimer, stepsOnReplay, subjectMoved, mayLeave, restoreFrom } from "./compare-append.ts";
+import { admitRelease, answersFrom, appendAt, compareReplays, dueOnReplay, duplicateOf, judgeAll, recordTime, signedFields, startTimer, stepsOnReplay, subjectMoved, mayLeave, pinMove, restoreFrom } from "./compare-append.ts";
 
 test("an append lands only at the model's last sequence the writer read (models/judge-at-head)", () => {
   assert.deepEqual(appendAt(7, 7), { _tag: "Appended", seq: 8 });
@@ -80,4 +80,11 @@ test("a line's receipt, message and reads wait until the line is shipped outside
 test("a restore starts from every shipped line, and refuses a gap", () => {
   assert.deepEqual(restoreFrom([{ seq: 2 }, { seq: 1 }]), { _tag: "Restored", lines: [{ seq: 1 }, { seq: 2 }] });
   assert.deepEqual(restoreFrom([{ seq: 1 }, { seq: 3 }]), { _tag: "Gap", missing: 2 });
+});
+
+test("the door moves a pin itself only when the whole history replays the same and no new version is declared", () => {
+  assert.deepEqual(pinMove({ _tag: "Same" }, 7, 7, false), { _tag: "DoorMoves" });
+  assert.deepEqual(pinMove({ _tag: "Same" }, 7, 9, false), { _tag: "CheckAgain", from: 8 });
+  assert.deepEqual(pinMove({ _tag: "Same" }, 7, 7, true), { _tag: "PersonDecides", why: "new-table-version" });
+  assert.deepEqual(pinMove({ _tag: "Differs", history: "run/42", seq: 3 }, 7, 7, false), { _tag: "PersonDecides", why: "replay-differs" });
 });

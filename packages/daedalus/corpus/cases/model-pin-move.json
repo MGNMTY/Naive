@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-pin-move-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "pin-move",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/pin-move",
+      "design.cfg"
+    ],
+    "about": "pin-move/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-pin-move-nocheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "pin-move",
+      "cfg": "nocheck.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/pin-move",
+      "nocheck.cfg"
+    ],
+    "about": "pin-move/nocheck.cfg is a bug config: TLC must find QuietMoveChangesNothing broken.",
+    "expect": "fail",
+    "says": "breaks QuietMoveChangesNothing"
+  },
+  {
+    "id": "model-pin-move-stalecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "pin-move",
+      "cfg": "stalecheck.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/pin-move",
+      "stalecheck.cfg"
+    ],
+    "about": "pin-move/stalecheck.cfg is a bug config: TLC must find QuietMoveChangesNothing broken.",
+    "expect": "fail",
+    "says": "breaks QuietMoveChangesNothing"
+  },
+  {
+    "id": "model-pin-move-versioned",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "pin-move",
+      "cfg": "versioned.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/pin-move",
+      "versioned.cfg"
+    ],
+    "about": "pin-move/versioned.cfg is a bug config: TLC must find VersionWaitsForPerson broken.",
+    "expect": "fail",
+    "says": "breaks VersionWaitsForPerson"
+  }
+]

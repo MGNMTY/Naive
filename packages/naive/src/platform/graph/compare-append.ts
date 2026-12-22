@@ -104,6 +104,21 @@ export const admitRelease = (check: ReleaseCheck, versionChanged: boolean): { re
   check._tag === "Same" || versionChanged ? { _tag: "Release" } : { _tag: "Refused", rule: "replay-differs-same-version" };
 
 /**
+ * Who moves one executable model's pin to a release (EE-518). The door moves it with no person only when the model's
+ * whole history replays the same under both and the release declares no new table version. The check names the last
+ * sequence it read, so a line that landed since sends it back to check again. Held to models/pin-move.
+ */
+export type PinMove =
+  | { readonly _tag: "DoorMoves" }
+  | { readonly _tag: "CheckAgain"; readonly from: number }
+  | { readonly _tag: "PersonDecides"; readonly why: "new-table-version" | "replay-differs" };
+export const pinMove = (check: ReleaseCheck, checkedThrough: number, head: number, versionChanged: boolean): PinMove =>
+  versionChanged ? { _tag: "PersonDecides", why: "new-table-version" }
+  : check._tag === "Differs" ? { _tag: "PersonDecides", why: "replay-differs" }
+  : checkedThrough !== head ? { _tag: "CheckAgain", from: checkedThrough + 1 }
+  : { _tag: "DoorMoves" };
+
+/**
  * A host can be restored to an earlier point, so a line is safe only once it is shipped to storage outside the host.
  * Until then nothing about it leaves: no receipt, no message, no read that shows it. A restore replays every shipped
  * line. A sequence is then reused only for a line nobody outside ever saw. Held to models/restore.
