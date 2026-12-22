@@ -7,6 +7,3 @@ _catalog/
 /dist/
 /.dist-tmp-*/
 /.dist-old-*/
-
-# TLC run state, written by a model check and never committed
-docs/master/**/models/**/states/
