@@ -1,0 +1,14 @@
+{
+  "id": "five-step-spct",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "A five-step pass over SPCT: what moves into Polity's package and what is deleted",
+  "after": [
+    "repo-intake"
+  ],
+  "decisions": [
+    "EE-491"
+  ],
+  "scope": "Plan only until Torian starts it. Covers tchjhnsn/spct-lean (private): the Lean Layer 0 encoding, its two Python scripts and its governance documents in the vault. Delete by default. SPCT is the first part of Polity, the formal verification of law and ethics; the repository is private, so publishing it here is a person's act.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HPGa4jpsLK9JF4ZsAUTpam"
+}

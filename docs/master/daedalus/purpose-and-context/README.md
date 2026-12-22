@@ -2,7 +2,7 @@
 
 Up: [Daedalus](../README.md)
 
-Daedalus is the general architecture framework and build kit used to design, verify and ship software and physical systems ([EE-359](../../../decisions/EE-359.json), [EE-392](../../../decisions/EE-392.json)). This view defines who uses Daedalus, what sits outside its boundary, how Daedalus bootstraps itself through pinned releases ([EE-368](../../../decisions/EE-368.json)), and how its names and boundaries stay separate from the Naive platform ([EE-353](../../../decisions/EE-353.json), [EE-361](../../../decisions/EE-361.json)).
+Daedalus is the general architecture framework and build kit used to design, verify and ship software and physical systems ([EE-359](../../../decisions/EE-359.json), [EE-392](../../../decisions/EE-392.json)). It is the tool we build everything else with, and it manages a repository as a whole; its first job is to manage our monorepo ([EE-491](../../../decisions/EE-491.json)). This view defines who uses Daedalus, what sits outside its boundary, how Daedalus bootstraps itself through pinned releases ([EE-368](../../../decisions/EE-368.json)), and how its names and boundaries stay separate from the Naive platform ([EE-353](../../../decisions/EE-353.json), [EE-361](../../../decisions/EE-361.json)).
 
 | Field | Value |
 |---|---|
@@ -14,13 +14,13 @@ Daedalus is the general architecture framework and build kit used to design, ver
 | Evidence | [Extension.tla](../models/extension/Extension.tla), [Inherit.tla](../models/inherit/Inherit.tla), [Consumer.tla](../models/consumer/Consumer.tla), [`company/daedalus.json`](../../../../company/daedalus.json), [`packages/daedalus/src/extension.ts`](../../../../packages/daedalus/src/extension.ts) |
 | Encoded as schema | yes (`Pin` in [`release.ts`](../../../../packages/daedalus/src/testing/release.ts), `DAEDALUS` via `Extension.make` in [`extension.ts`](../../../../packages/daedalus/src/extension.ts)) |
 | Implemented | mostly built (`company/daedalus.json`, `packages/daedalus/src/extension.ts`, `packages/daedalus/scripts/check-extensions.ts`, `packages/daedalus/src/placement.ts`). Per-PR bootstrapping from a `>=0.3.0` tag and external repository package publishing are not built |
-| Sources | [EE-353](../../../decisions/EE-353.json), [EE-358](../../../decisions/EE-358.json), [EE-359](../../../decisions/EE-359.json), [EE-361](../../../decisions/EE-361.json), [EE-368](../../../decisions/EE-368.json), [EE-392](../../../decisions/EE-392.json), [EE-406](../../../decisions/EE-406.json), [EE-420](../../../decisions/EE-420.json), [EE-451](../../../decisions/EE-451.json), [EE-452](../../../decisions/EE-452.json) |
+| Sources | [EE-353](../../../decisions/EE-353.json), [EE-358](../../../decisions/EE-358.json), [EE-359](../../../decisions/EE-359.json), [EE-361](../../../decisions/EE-361.json), [EE-368](../../../decisions/EE-368.json), [EE-392](../../../decisions/EE-392.json), [EE-406](../../../decisions/EE-406.json), [EE-420](../../../decisions/EE-420.json), [EE-451](../../../decisions/EE-451.json), [EE-452](../../../decisions/EE-452.json), [EE-491](../../../decisions/EE-491.json) |
 | Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-451 and EE-452 |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
 
-- **Torian (founder and owner).** Daedalus must stay a distinct build kit with clear naming, never conflated with the monorepo or the Naive platform, and must never approve its own rule changes without a pinned prior release.
+- **Torian (founder and owner).** Daedalus must stay a distinct build kit with clear naming, never conflated with the monorepo or the Naive platform, and must never approve its own rule changes without a pinned prior release. It must own the monorepo as a whole, so that the root README, the package list and every repository brought in stay current without a person asking ([EE-491](../../../decisions/EE-491.json)).
 - **Our own repositories.** Each repository needs one pinned Daedalus release (`daedalusVersion` in root `daedalus.manifest.json`, [EE-478](../../../decisions/EE-478.json)) that it upgrades in its own pull request so builds stay deterministic and decoupled from unreleased kit edits.
 - **Software-building businesses on the Naive platform.** A business box must be able to switch the Daedalus build-method extension on or off per box through Naive's extension SDK without the Naive platform core importing Daedalus.
 - **Agents that build and write specs.** Agents need unambiguous boundaries on what Daedalus checks (designs, decisions, specs, claims, roadmap) versus what external compilers and caches do, and must never cross the boundary into approving work.
@@ -55,7 +55,7 @@ flowchart LR
 
 ### Names
 
-- **Daedalus** names the build kit only; it no longer names the monorepo ([EE-359](../../../decisions/EE-359.json) narrowed [EE-358](../../../decisions/EE-358.json)).
+- **Daedalus** names the build kit only; it no longer names the monorepo ([EE-359](../../../decisions/EE-359.json) narrowed [EE-358](../../../decisions/EE-358.json)). It manages the monorepo and does not contain it ([EE-491](../../../decisions/EE-491.json)).
 - **The monorepo** has no code name yet ([EE-361](../../../decisions/EE-361.json)).
 - **Not information engineering.** Daedalus is never called "[information engineering](ref:martin-1989-information-engineering)", because that term already names James Martin's database method ([EE-392](../../../decisions/EE-392.json)).
 
@@ -63,13 +63,15 @@ flowchart LR
 
 ### Purpose
 
-Give every consumer (our repositories, software-building Naive businesses and agents) one clearly bounded architecture framework and build kit, consumed strictly through pinned releases or the Naive platform's extension boundary, where a prior release checks the kit itself so no check approves its own change.
+Manage a repository as a whole, our monorepo first, and give every consumer (our repositories, software-building Naive businesses and agents) one clearly bounded architecture framework and build kit, consumed strictly through pinned releases or the Naive platform's extension boundary, where a prior release checks the kit itself so no check approves its own change.
 
 ### Function
 
 - **Consumer onboarding (repositories).** A repository declares its Daedalus version in `daedalusVersion` of root `daedalus.manifest.json` ([EE-478](../../../decisions/EE-478.json); `company/daedalus.json` is Naive's legacy alias) and upgrades in a dedicated pull request ([EE-368](../../../decisions/EE-368.json)).
 - **Consumer onboarding (Naive business boxes).** A Naive business switches the `daedalus` extension on per box through the extension SDK, registering Daedalus's kinds, checks and programs without modifying the Naive platform core ([EE-353](../../../decisions/EE-353.json), [EE-420](../../../decisions/EE-420.json)).
 - **Agent constraint enforcement.** Daedalus exposes deterministic checks and specs that guide agents and reject non-conforming changes; agents never judge whether work is good.
+- **Monorepo management ([EE-491](../../../decisions/EE-491.json)).** Daedalus owns the manifest of packages and zones, the placement and dependency rules, the toolchains each package builds with, the root README (generated from the manifest and each package's `module.json`) and the intake of another repository as a program with its own node kind. The root README generator and the intake program are not built.
+- **The shared kernel is not Daedalus ([EE-491](../../../decisions/EE-491.json)).** The graph machine, the timeline, the shared Effect primitives and the machine's Lean proofs are a separate runtime package that every product runs on. Daedalus uses it for its own kinds and manages it like any other package; no running product imports Daedalus. The kernel package is not built beyond `packages/effect-core`.
 - **Self-checking bootstrap.** The previous released Daedalus tag checks Daedalus's own design and code, just as Rust compiles each compiler with the prior released compiler ([EE-368](../../../decisions/EE-368.json)).
 
 ### Authority

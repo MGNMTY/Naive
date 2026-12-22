@@ -1,0 +1,14 @@
+{
+  "id": "shared-kernel",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "The shared kernel: the graph machine, the timeline and the Effect primitives in their own package",
+  "after": [
+    "root-readme-generated"
+  ],
+  "decisions": [
+    "EE-491"
+  ],
+  "scope": "Move the graph machine, propagation, admission, the timeline behind a port and the Lean proofs of the machine out of packages/naive into a kernel package beside packages/effect-core (or folded into it), turn machine.ts's thrown errors into tagged errors at the parse boundary, and shrink the daedalus-naive-boundary list by the edges that now point at the kernel. Products and Daedalus import the kernel; no product imports Daedalus.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HPGa4jpsLK9JF4ZsAUTpam"
+}
