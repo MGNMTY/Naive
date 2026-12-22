@@ -5,8 +5,8 @@
   ],
   "five_step": "2026-12-20-daedalus-build-1",
   "decisions": [
-    "EE-494",
-    "EE-504"
+    "EE-361",
+    "EE-494"
   ],
   "spec": {
     "version": 1,
