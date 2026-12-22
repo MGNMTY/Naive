@@ -42,7 +42,7 @@ flowchart LR
 
   person -- "agrees decisions, cancels run" --> program
   agent -- "runs generate or judge steps" --> program
-  verifier -- "posts PASS or PASS+NOTES" --> program
+  verifier -- "posts PASS or FAIL" --> program
   program -- "pins at start" --> pstack
   program -- "pins at start" --> wi
   program -- "calls code gates" --> checks

@@ -1,7 +1,7 @@
 # The ship steward (.claude/skills/ship-loop/SKILL.md). It moves PRs to main and learns from each run, so that
 # PRs ship faster and use fewer Actions minutes. Its three jobs run only on events, never on a poll:
 #   merge     When the test workflow finishes, or someone comments PASS, it squash-merges a PR that has every check
-#             green and a PASS from the repo owner naming that exact head commit (`PASS <sha>` or `PASS+NOTES <sha>`
+#             green and a PASS from the repo owner naming that exact head commit (`PASS <sha>`
 #             on the comment's first line). A push to a pull request runs the suite, and so does a push to main.
 #             When every other guard passes and the head has no green test check, the steward starts test.yml on the
 #             head branch and stops, and that run's completion brings it back here to merge. It merges with sha pinned
@@ -134,13 +134,13 @@ jobs:
               return null;
             }
 
-            // The first line of a verifier's verdict is `PASS <sha>` or `PASS+NOTES <sha>`, with at
+            // The first line of a verifier's verdict is `PASS <sha>`, with at
             // least 7 hex characters that prefix the sha it verified. Bold and backticks are
             // tolerated; anything after the sha is free text.
             function namesHead(body, sha) {
               const first = (body ?? "").split("\n", 1)[0].trim().replace(/^\*\*/, "");
-              const named = /^PASS(\+NOTES)?\s+`?([0-9a-fA-F]{7,40})`?/.exec(first);
-              return Boolean(named) && sha.startsWith(named[2].toLowerCase());
+              const named = /^PASS\s+`?([0-9a-fA-F]{7,40})`?/.exec(first);
+              return Boolean(named) && sha.startsWith(named[1].toLowerCase());
             }
 
             // Events raised by GITHUB_TOKEN start no workflow, so the retarget job below never sees
