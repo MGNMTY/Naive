@@ -76,14 +76,14 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 
 | Aspect | How it is made |
 |---|---|
-| **Structure** | A rule in the registry gains `criterion`, the part of perfect it checks, and `station`, the earliest station that must run it. Nothing else stores them. The policy is a root goal, the objectives its children. |
+| **Structure** | A rule in the registry gains `criterion`, the part of perfect it checks, and `station`, the earliest station that must run it. Nothing else stores them. The policy is a root goal, the objectives its children. The rule record is designed in [the rule registry](../rule-registry/README.md#the-record-shape); a goal is `packages/naive/src/records/goal.schema.json`. |
 | **Behavior** | The change moves editing, in CI, queued, main; each station can send it back to editing. The andon is two states of main, green and red; the queue merges only while main is green. Checked in [`models/qms`](../models/qms/README.md). |
-| **Function** | An escape is a nonconformity whose station is later than its rule's station. First-pass yield counts the last 50 merged pull requests that needed no push after their first CI run. The review lists each objective's measures, the open nonconformities and the lessons that climbed a rung. |
-| **Effects** | The andon is one Effect program at the merge queue's entry point: while main is red, the queue holds. |
-| **Derivation** | Every measure is computed, never stored, as of a valid time and a record time. |
-| **Authority** | The policy and objectives are goal records; a person moves them through the goal lifecycle. Only a person makes a rule required or moves its station later. |
+| **Function** | An escape is a nonconformity whose station is later than its rule's station. First-pass yield counts the last 50 merged pull requests that needed no push after their first CI run. The review lists each objective's measures, the open nonconformities and the lessons that climbed a rung. The pull requests are read the way `packages/daedalus/scripts/ship/pr-watchdog.ts` reads them. |
+| **Effects** | The andon is one Effect program at the merge queue's entry point: while main is red, the queue holds. Processes start through `packages/naive/src/core/effect/process.ts`. |
+| **Derivation** | Every measure is computed, never stored, as of a valid time and a record time. A rule's state is derived beside `checkState` in `packages/daedalus/src/kinds.ts`. |
+| **Authority** | The policy and objectives are goal records; a person moves them through the goal lifecycle. Only a person makes a rule required or moves its station later. The goal lifecycle is `packages/naive/src/engine/goals.ts`. |
 | **Observation** | Bitemporal, on the kernel's timeline; the rule was first decided in [the Hosted Naive platform view](../../D13-hosted-platform/README.md) and is checked by its [box-history model](../../D13-hosted-platform/models/box-history/README.md), and it belongs to the kernel, which every product's timeline shares: a nonconformity's valid time is the commit that made it, its record time is when a station found it, and a correction is a new line, so a past week's review never changes. Until Daedalus's records live on the kernel's timeline, git commit time is the record time and the valid time is stated on the line. |
-| **Purpose** | The policy and objectives are read by the review and by nothing that decides. |
+| **Purpose** | The policy and objectives are read by the review and by nothing that decides. The goals are read through `packages/naive/src/engine/goals.ts`. |
 
 ### The criteria of perfect, and their stations
 
