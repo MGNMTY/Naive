@@ -14,8 +14,6 @@ import { e1_1_3 } from "../pcf/p1-1-3.ts";
 import { E1_1_1 } from "../pcf/handles.ts";
 import { activity, both, every, has, judged, met, process, task, unchecked, unwritten, type Check } from "../../../engine/program/program.ts";
 import { Constraints } from "../../../records/types/constraints.record.ts";
-import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../records/types/handoff.record.ts";
 import { PreRegistration } from "../../../records/types/pre-registration.record.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -131,5 +129,5 @@ export const program = process(e1_1_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E1_1_1], records: [PreRegistration] },
-  writes: [DecisionRecord, Constraints, Handoff],
+  writes: [Constraints],
 });

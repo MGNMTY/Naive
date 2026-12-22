@@ -172,8 +172,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
         "purpose/competitor/[id]",
         "strategy/pre-registration",
         "strategy/pre-registration/[id]",
@@ -250,8 +248,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
         "strategy/constraints",
         "strategy/swot"
       ]
