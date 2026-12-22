@@ -78,7 +78,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 ## Daedalus, the build kit and architecture framework
 
-### 0. The build kit gates every build: building
+### 0. The build kit gates every build: waiting
 
 - exit: the build kit gates every pull request of this repository, level 7 (CI runs the pinned released kit (company/daedalus.json)), unmet
 
@@ -95,6 +95,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (done)
 - `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (done)
+- `healing-and-learning`: Healing and learning: the build kit repairs a failed check and learns from it (waiting, until every item it comes after is done)
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (done)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (done)
@@ -157,6 +158,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact
 - `five-step-nts` waits on Torian to accept the five-step verdicts for NTS, one keep, move or delete line per artifact
 - `five-step-spct` waits on Torian to accept the five-step verdicts for SPCT, one keep, move or delete line per artifact, and his act on publishing a private repository
+- `healing-and-learning` waits on Torian to accept a red check from a stale generated file fixed with no model and no person, and a lesson's rung read off the graph
 - `hosted-platform` waits on Torian for a Cloudflare account
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
 - `repo-intake` waits on Torian to accept the intake kind's statechart and runtime view, read before the build
