@@ -17,7 +17,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `core-view-1-box-and-zones`: Core view 1: the box and its zones, and the hosted Naive platform (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `core-view-2-authority`: Core view 2: authority and the threat model (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
-- `core-view-3-programs`: Core view 3: programs (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
+- `core-view-3-programs`: Core view 3: programs (in progress, 6 builds merged, until a person's `closed_by` says its scope is built)
 - `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `b1-levels`: B1: each element owns its program (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
