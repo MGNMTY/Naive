@@ -60,7 +60,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-lost-sentences-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "d73e589f0884cf5e047f4475bf444c69e7fe4816",
     "frozen": [
       "packages/daedalus/src/checks/check-lost-sentences-test.ts"
     ],
