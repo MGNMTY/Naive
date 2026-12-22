@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B18-the-business-folder/README.md",
+  "anchor": "bb4ad0f14ddf282c",
+  "owner": "F-master",
+  "text": "The router's `decisions/[id]` route names only the top-level folder's files, so writing or reading a decision beside its function by that route is not built ([section 11](#11-open-work))."
+}

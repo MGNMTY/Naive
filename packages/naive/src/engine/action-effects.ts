@@ -8,27 +8,24 @@
 //   personPrograms(workflows)   the programs with a person step, for `world.person`
 //   documentSections(catalog)   each document kind's sections with the record types they read, for `world.documents`
 //
-//   node packages/naive/src/engine/action-effects.ts <function>/<process> | --write <record type> [--json]
-//     the answer for the shipped programs over an empty store: no record exists and no program has run
+// `naive sets-off` (../interfaces/cli/sets-off.ts) prints the answer for the shipped programs over an empty store.
 //
 // Three causes start a program:
 //
 //   record-state   it listens for a record type a started program writes
-//   request        a started program reads a record type that does not exist yet, so each program that writes it is asked
+//   request        a started program reads a record type that does not exist yet, so its owner's program is asked: the one
+//                  program that writes it, and none when several write it or none does
 //   stale          it has run before and reads a record type a started program writes, so it runs again
 //
 // A program with a person step is a break: the programs it sets off are listed with `after_person`, and they are not
-// counted in `runs`. The two edge rules (what a write starts, whom a missing read asks) also make `causeEdges`, which the loop
-// check over the programs reads (`unionCycles` in ../checks/check-programs.ts, condition AE-1). The fan-out cap, the
-// document completion event and emphasis are later builds.
+// counted in `runs`. The two edge rules (what a write starts, whom a missing read asks) also make `causeEdges`, which the
+// controls over the programs read: the loop check (`unionCycles` in ../checks/check-programs.ts, condition AE-1), the
+// fan-out cap and the unordered writers check (./action-controls.ts, AE-2 and AE-3). The document completion event and
+// emphasis are later builds.
 
-import { Effect } from "effect";
-import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
-import { runMain } from "../core/effect/run.ts";
-import { catalog } from "./documents.ts";
 import { recordPaths, recordTypesOf } from "./document-sources.ts";
 import type { RecordPaths } from "./document-sources.ts";
-import { buildGraph, shippedInput, toJson } from "./element-graph.ts";
+import { toJson } from "./element-graph.ts";
 import type { ElementGraph, GraphWorkflow } from "./element-graph.ts";
 import type { DocumentCatalog } from "../records/types/records.d.ts";
 
@@ -91,10 +88,18 @@ export interface ProgramRecords { readonly writes: ReadonlySet<string>, readonly
 export interface CauseEdge { readonly from: string, readonly to: string, readonly cause: Cause, readonly record: string }
 
 /** The programs a write of one record type may start: each that listens for it, and each other that reads it. Pure. */
-const startedBy = (facts: ReadonlyMap<string, ProgramRecords>, record: string): { readonly program: string, readonly cause: Cause }[] =>
+export const startedBy = (facts: ReadonlyMap<string, ProgramRecords>, record: string): { readonly program: string, readonly cause: Cause }[] =>
   [...facts].flatMap(([program, f]) => (f.listens.has(record) || f.reads.has(record) ? [{ program, cause: f.listens.has(record) ? "record-state" : "stale" }] : []));
-/** The programs asked for a missing record of one type: each that writes it. Pure. */
-const askedFor = (facts: ReadonlyMap<string, ProgramRecords>, record: string): string[] => [...facts].flatMap(([program, f]) => (f.writes.has(record) ? [program] : []));
+/**
+ * The program asked for a missing record of one type, or none. A request goes to the type's owner, the lowest common
+ * ancestor of its writers (T8), and the owner's program answers it. With one writer that is the writer. Two writers meet
+ * above level 3, at an element with no program of its own, so the request waits there and starts nothing. A type no
+ * program writes has no owner, so its request becomes a need (the inputs view, 4.1) and starts nothing either. Pure.
+ */
+const askedFor = (facts: ReadonlyMap<string, ProgramRecords>, record: string): readonly string[] => {
+  const writers = [...facts].flatMap(([program, f]) => (f.writes.has(record) ? [program] : []));
+  return writers.length === 1 ? writers : [];
+};
 
 /**
  * Every edge by which one program may start another, over the programs as written: a write starts what listens for the
@@ -192,10 +197,12 @@ export function documentSections(c: Pick<DocumentCatalog, "kinds">, types: reado
   }));
 }
 
+/** An action as a sentence starts with it. Pure. */
+export const titleOf = (a: Action): string => (a.kind === "start" ? `Starting ${a.program}` : `Writing a ${a.record} record`);
+
 /** The answer as lines a person reads. Pure. */
 export function lines(r: SetsOff): string[] {
-  const what = r.action.kind === "start" ? `Starting ${r.action.program}` : `Writing a ${r.action.record} record`;
-  const out = [`${what} sets off ${r.runs} run${r.runs === 1 ? "" : "s"}, and ${r.runs_after_person} more after a person acts; depth ${r.depth}, widest step ${r.width}.`];
+  const out = [`${titleOf(r.action)} sets off ${r.runs} run${r.runs === 1 ? "" : "s"}, and ${r.runs_after_person} more after a person acts; depth ${r.depth}, widest step ${r.width}.`];
   for (const s of r.started) out.push(`  ${"  ".repeat(s.depth)}${s.program}${s.cause === "action" ? "" : `  ${s.cause}, ${s.record} from ${s.by ?? "the action"}`}${s.after_person ? "  (after a person)" : ""}`);
   out.push(`Loops (${r.loops.length}):${r.loops.map((l) => ` ${l.join(" -> ")}`).join(";")}`);
   out.push(`Record types two started programs write (${r.races.length}):${r.races.map((x) => ` ${x.record} by ${x.writers.join(" and ")}`).join(";")}`);
@@ -203,20 +210,4 @@ export function lines(r: SetsOff): string[] {
   out.push(`Documents moved (${r.documents.length}):`);
   for (const d of r.documents) out.push(`  ${d.document}: ${d.before} of ${d.sections} sections filled becomes ${d.after} of ${d.sections}${d.completes ? ", complete" : ""}`);
   return out;
-}
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const args = process.argv.slice(2);
-  const usage = "usage: node packages/naive/src/engine/action-effects.ts <function>/<process> | --write <record type> [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
-    const json = args.includes("--json"), rest = args.filter((a) => a !== "--json");
-    const action: Action | null = rest.length === 2 && rest[0] === "--write" ? { kind: "write", record: rest[1] } : rest.length === 1 && !rest[0].startsWith("--") ? { kind: "start", program: rest[0] } : null;
-    if (!action) return yield* new CannotRun({ message: usage });
-    const input = yield* shippedInput();
-    const world: World = { graph: buildGraph({ ...input, roles: [], documents: {} }), documents: documentSections(catalog()), person: personPrograms(input.workflows), existing: new Set(), ran: new Set() };
-    if (action.kind === "start" && !input.workflows.some((w) => `${w.function}/${w.id}` === action.program)) return yield* new CannotRun({ message: `no program ${action.program}: name one as <function>/<process>, such as strategy/1.1.1` });
-    const r = setsOff(world, action);
-    console.log(json ? JSON.stringify(r, null, 2) : lines(r).join("\n"));
-  });
-  await runMain(program);
 }

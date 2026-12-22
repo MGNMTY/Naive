@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "d413a84eeefc0bc9",
+  "owner": "F-master",
+  "text": "| Operations | What one action sets off (EE-484) | [`action-effects.ts`](./action-effects.ts): one pure query, `setsOff`, over the element graph and the document kinds' sections. For a program starting or a record type written it gives the programs started by cause (record state, request, stale), the runs, depth and width, the chains behind a person step, loops, record types two started programs write, the record types written and the document kinds moved. Its two edge rules, what a write starts and whom a missing read asks, also make `causeEdges`, the edges the controls read. A missing record asks the one program that writes its type, and nobody when several write it (the request waits at their owner) or none does (it becomes a need). Tested by [`action-effects-test.ts`](./action-effects-test.ts) and [`request-owner-test.ts`](./request-owner-test.ts). The completion event and emphasis are not built |"
+}

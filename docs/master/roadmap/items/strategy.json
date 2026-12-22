@@ -10,7 +10,8 @@
     "C2.1"
   ],
   "builds": [
-    "strategy-1-1-elements"
+    "strategy-1-1-elements",
+    "strategy-nouns-admitted"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

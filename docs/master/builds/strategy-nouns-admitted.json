@@ -1,0 +1,67 @@
+{
+  "id": "strategy-nouns-admitted",
+  "realizes": [
+    "B17",
+    "B2"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-014",
+    "EE-095",
+    "EE-150",
+    "EE-382",
+    "EE-404",
+    "EE-483",
+    "EE-488"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B17",
+        "case": "each of the twelve nouns is live and no longer proposed, rests on its named standard or an established usage it names, and the EE-095 term top-category puts it under one top category",
+        "test": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "the noun kind takes each noun from absent through proposed and a passing check to admitted by EE-495; an agent's admit is held, and an admit with no check is refused by engine-passes",
+        "test": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "EE-495 is in force, names the card that admitted each noun and holds the hash of the text it admits, so a reworded noun fails until a person decides again",
+        "test": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "the standards catalog holds iso-9000 and wipo-convention as mapped, each listing the nouns of the twelve that rest on it and saying its coverage is unproven",
+        "test": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "competitor covers what a customer does in place of the offering when that is not a company, as the competitor record's kind alternative already does",
+        "test": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "a noun is admitted when a decided decision holds the hash of its current text; the five rules of models/noun find nothing over every head noun the templates and the elements cite, with an empty exception list; take EE-495 away and CodeUsesAdmitted names competitor and the elements that cite it; take the person's message away and OnlyPersonAdmits names all twelve",
+        "test": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "EL-4: nine of the twelve nouns have a head noun template, each part with one sentence that holds the place its value goes",
+        "test": "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+    ],
+    "skeleton": "b524bbb0f69f4eaae71fe0600e99f0d6536a4608",
+    "frozen": [
+      "packages/naive/src/functions/metamodel/strategy-nouns-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv833pCR9JtYiZyarJZimMUwi"
+  }
+}

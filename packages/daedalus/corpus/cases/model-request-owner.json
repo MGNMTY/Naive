@@ -1,0 +1,95 @@
+[
+  {
+    "id": "model-request-owner-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "request-owner",
+      "cfg": "ro-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/request-owner",
+      "ro-design.cfg"
+    ],
+    "about": "request-owner/ro-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-request-owner-one",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "request-owner",
+      "cfg": "ro-one.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/request-owner",
+      "ro-one.cfg"
+    ],
+    "about": "request-owner/ro-one.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-request-owner-unowned",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "request-owner",
+      "cfg": "ro-unowned.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/request-owner",
+      "ro-unowned.cfg"
+    ],
+    "about": "request-owner/ro-unowned.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-request-owner-every",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "request-owner",
+      "cfg": "ro-every.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/request-owner",
+      "ro-every.cfg"
+    ],
+    "about": "request-owner/ro-every.cfg breaks RunsCapped, as its README says.",
+    "expect": "fail",
+    "says": "breaks RunsCapped"
+  },
+  {
+    "id": "model-request-owner-race",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "request-owner",
+      "cfg": "ro-race.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/request-owner",
+      "ro-race.cfg"
+    ],
+    "about": "request-owner/ro-race.cfg breaks OneWriter, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneWriter"
+  },
+  {
+    "id": "model-request-owner-silent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "request-owner",
+      "cfg": "ro-silent.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/request-owner",
+      "ro-silent.cfg"
+    ],
+    "about": "request-owner/ro-silent.cfg breaks NeverSilent, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverSilent"
+  }
+]
