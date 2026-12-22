@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/hosts-and-boxes/README.md",
-  "anchor": "2dad341444e4a050",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/machine.ts` (`nodeId`, `parseNodeId`). Box-qualified ids are not built."
-}
