@@ -102,3 +102,18 @@ export const compareReplays = <S>(histories: ReadonlyMap<string, number>, before
 };
 export const admitRelease = (check: ReleaseCheck, versionChanged: boolean): { readonly _tag: "Release" } | { readonly _tag: "Refused"; readonly rule: string } =>
   check._tag === "Same" || versionChanged ? { _tag: "Release" } : { _tag: "Refused", rule: "replay-differs-same-version" };
+
+/**
+ * A host can be restored to an earlier point, so a line is safe only once it is shipped to storage outside the host.
+ * Until then nothing about it leaves: no receipt, no message, no read that shows it. A restore replays every shipped
+ * line. A sequence is then reused only for a line nobody outside ever saw. Held to models/restore.
+ */
+export const mayLeave = (seq: number, shippedThrough: number): boolean => seq <= shippedThrough;
+
+/** The lines a restored host starts from: the shipped lines from the first, with no gap. A gap is refused, because
+ * the lines after it were judged against the missing one. */
+export const restoreFrom = <L extends { readonly seq: number }>(shipped: readonly L[]): { readonly _tag: "Restored"; readonly lines: readonly L[] } | { readonly _tag: "Gap"; readonly missing: number } => {
+  const lines = [...shipped].sort((a, b) => a.seq - b.seq);
+  const at = lines.findIndex((l, i) => l.seq !== i + 1);
+  return at === -1 ? { _tag: "Restored", lines } : { _tag: "Gap", missing: at + 1 };
+};

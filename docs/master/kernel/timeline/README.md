@@ -15,7 +15,7 @@ An executable model has one timeline: an append-only log of every admitted event
 | Encoded as schema | partial: the line and counter in `timeline.ts`; the envelope and port are not built |
 | Implemented | partial: the file adapter, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
-| Fold pass | new view of 2026-12-22, not verified: two replay faults were found on 2026-12-22, and the fixes he agreed at 11:09Z are designed here and wait for his read. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
+| Fold pass | new view of 2026-12-22, not verified: replay and restore faults were found on 2026-12-22, and their fixes are designed here and wait for Torian's read. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns
@@ -138,6 +138,16 @@ export const admitRelease = (check: ReleaseCheck, versionChanged: boolean) =>
 
 Both are in `packages/naive/src/platform/graph/compare-append.ts`, with tests in `compare-append-test.ts`. The check compares what replay produces, never a hash of code, so a change to a fold, a raise or a clear is caught the same way as a change to a row. It replays every history, because a fold change can show on one history and not on another (`onehistory.cfg`).
 
+#### A restore loses nothing anyone was told
+
+A host can be put back to an earlier point, for example by a Durable Object's point-in-time recovery. If a line's receipt or message had already left, the restored timeline lacks a line someone was told about, and the next new line takes its sequence, so a receiver drops the new message as a copy of the old one ([models/restore](../models/restore/Restore.tla)). So each line is shipped, in order, to storage outside the host, and nothing about it leaves before that: no receipt, no message, no read that shows it. A restore replays the shipped lines and refuses a gap in them:
+
+```ts
+export const mayLeave = (seq: number, shippedThrough: number): boolean => seq <= shippedThrough;
+```
+
+A sequence is then reused only for a line nobody outside ever saw, so message ids stay `(box, sequence)`. Shipped lines carry the same encrypted payloads, and the keys are never shipped with them, so an erased person's data stays unreadable after a restore ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla), `Erasure-archkeys.cfg`). `mayLeave` and `restoreFrom` are in `packages/naive/src/platform/graph/compare-append.ts`, with tests in `compare-append-test.ts`.
+
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md).
@@ -154,11 +164,13 @@ sequenceDiagram
   participant Door
   participant TL as Timeline port
   participant A as Adapter (SQLite in the executable model's Durable Object)
-  participant Out as Checkpoint store outside the executable model
+  participant Out as Storage outside the host
   actor Auditor
   Door->>TL: append(line for node run/42, expected model seq 41)
   TL->>A: in one transaction: node seq still 7? next executable model seq, chain, insert
   A-->>TL: executable model seq 1040, root r
+  TL->>Out: ship line 1040
+  Out-->>TL: shipped through 1040
   TL-->>Door: signed receipt (1040, r, inclusion proof)
   TL->>Out: every N lines, a signed checkpoint (size, root)
   Auditor->>TL: consistency proof from checkpoint k to now
@@ -177,6 +189,10 @@ A node opened with a deadline one tick away and closed when the tick passed. A r
 
 A release doubles a value a kind folds, under the same table version. With no replay check the past values change silently (`nogate.cfg`, `PastHolds`). With a check that replays only the first history, the change hides on a history whose value is zero and still ships (`onehistory.cfg`). With every history replayed, the release is refused or takes a new version.
 
+### Failure scenario: a restore reuses a sequence (TLC bug path of models/restore)
+
+A line is admitted, shipped, and its message is sent; the receiver admits it under sequence 1. The host is then restored from its last backup, taken before that line, so the timeline is empty again. The next act takes sequence 1, and the receiver drops its message as a duplicate (`frombackup.cfg`, 8 states). When a receipt may leave before its line is shipped, even a restore from the shipped lines loses a line the caller was told was kept (`leavefirst.cfg`, 4 states). End state in the design: the restore replays every shipped line, and only lines nobody saw are gone.
+
 ### Failure scenario: a checkpoint one line short (TLC bug path of models/archive)
 
 Two lines are appended and the host seals both, but folds only the first into the checkpoint (`offbyone.cfg`, 3 states). The second line is in the archive and not in the checkpoint, so replay from the checkpoint loses it. The design folds every line up to and including the segment's last.
@@ -191,10 +207,11 @@ Two lines are appended and the host seals both, but folds only the first into th
 | [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla) | a correction never changes what a past as-of read said | `Bitemporal-design.cfg` | `Bitemporal-callertime.cfg`, `Bitemporal-inplace.cfg` |
 | [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla) | erased data is unreadable and the log is intact | `Erasure-design.cfg` | `Erasure-plain.cfg`, `Erasure-rewrite.cfg`, `Erasure-archkeys.cfg` |
 | [models/replay-fix](../models/replay-fix/ReplayFix.tla) | a release never changes what a node was read as, and a closed node never reopens because of one | `design.cfg`, 3,015 states | `norecord.cfg`, `nogate.cfg`, `gateonly.cfg`, `onehistory.cfg` |
+| [models/restore](../models/restore/Restore.tla) | a restore keeps every line anyone was told about, and no new message is dropped as an old one | `design.cfg` | `leavefirst.cfg`, `frombackup.cfg` |
 
 ## Quality
 
-Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no acknowledged line is lost (the adapter commits before the receipt). Portability: one conformance suite passes on all three adapters. Performance: append latency in a Durable Object is measured when the adapter is built.
+Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no acknowledged line is lost (the line is shipped outside the host before the receipt). Portability: one conformance suite passes on all three adapters. Performance: append latency in a Durable Object is measured when the adapter is built.
 
 ## Standards
 
@@ -220,9 +237,9 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 | 6 | answered | The same event arrives twice: a retry under the same key returns the line already written and takes no new sequence ([`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
 | 7 | answered | An answer is wrong, and how that is caught: a line edited after it was chained fails the chain, a sequence number two journals share fails `check-timeline.ts`, a tampered snapshot fails its signature, and a rewritten log is caught against checkpoints held outside the executable model ([`check-timeline-test.ts`](../../../../packages/naive/src/platform/check-timeline-test.ts), [`upcasters-test.ts`](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)) |
 | 8 | answered | What bounds its cost and time: the live timeline is cut by sealing old segments into the archive, so replay starts from the newest checkpoint and folds only the live tail; a repeated read comes from the checkpoint cache; and the door limits each signer's lines in a window and each envelope's size ([Archive.tla](../models/archive/Archive.tla), [`durable-design-test.ts`](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [`door-limits-test.ts`](../../../../packages/naive/src/platform/graph/door-limits-test.ts)) |
-| 9 | answered | What leaves the box and cannot be undone: the signed receipt given at admission and the signed checkpoints handed outside; they cannot be called back, which is why no line is ever removed and erasure deletes a person's key and appends a tombstone instead ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
+| 9 | answered | What leaves the box and cannot be undone: the signed receipt given at admission and the signed checkpoints handed outside; they cannot be called back, which is why nothing about a line leaves before it is shipped outside the host, no line is ever removed and erasure deletes a person's key and appends a tombstone instead ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
 | 10 | answered | Two of it run at once on the same thing: two writers on one node race at compare and append and the second is refused and judged again; two journals take their numbers from one counter under one lock ([Admit.tla](../models/admit/Admit.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
-| 11 | answered | It is ended, cancelled or retired part way: a crash after the line and before the counter is repaired from the journal's tail on the next append, a ledger crash leaves a gap and never a number twice, and a seal folds every line up to and including the segment's last, so a seal cut short loses nothing ([Archive.tla](../models/archive/Archive.tla), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a crash after the line and before the counter is repaired from the journal's tail on the next append, a ledger crash leaves a gap and never a number twice, and a seal folds every line up to and including the segment's last, so a seal cut short loses nothing; a host restored to an earlier point replays every shipped line ([Archive.tla](../models/archive/Archive.tla), [Restore.tla](../models/restore/Restore.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
 | 12 | answered | Who may act on it, and who decides: only the door appends; only a person's act moves the release pin that decides which table versions are read; erasure is a person's signed act ([`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
 
 ## Open work

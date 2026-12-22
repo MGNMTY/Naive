@@ -29,3 +29,12 @@ export const relayNext = (firstSentAt: number, now: number, attempts: number): {
   const delay = Math.min(MINUTE * 2 ** Math.min(attempts, 6), 60 * MINUTE);
   return { _tag: "Retry", at: Math.min(now + delay, firstSentAt + RELAY_GIVE_UP_MS) };
 };
+
+/**
+ * What a receiver's door answers before it reads a message, by the state of the receiver's host. Held to
+ * models/closing-receiver. A paused receiver can be resumed and a closing one can be reopened, so both answer NotNow,
+ * which the relay treats as no acknowledgement and retries. Only a deleted receiver refuses, because only it is gone.
+ */
+export type ReceiverState = "active" | "paused" | "closing" | "deleted";
+export const receiverAnswer = (state: ReceiverState): "Judge" | "NotNow" | "Refuse" =>
+  state === "active" ? "Judge" : state === "deleted" ? "Refuse" : "NotNow";
