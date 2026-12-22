@@ -83,7 +83,7 @@ How each of the eight aspects above is met inside this view.
 | business | the word users see | decided earlier |
 | venture | level 0, the versioned model of one enterprise | decided 2026-12-15 02:06Z |
 | element | any of levels 1 to 6 ([Levels 0 to 6](../B1-levels-0-to-6/README.md)) | decided 2026-12-14 |
-| box | a proper name, not a class term: Naive's name for its own digital twin of an organization, which also serves as its system of record, kept by [event sourcing](ref:fowler-2005-event-sourcing). On the hosted Naive platform Naive's box is a tenant (The box and its zones). Outside Naive, and for the class, write digital twin of an organization. A box on an IDEF0 diagram is always written "IDEF0 box"; a business's A-0 IDEF0 box is its venture | decided by Torian 2026-12-17 08:54Z (EE-383); a proper name since 2026-12-22 06:45Z ([EE-505](../../decisions/EE-505.json)) |
+| box | a proper name, not a class term: Naive's name for its own digital twin of an organization, which also serves as its system of record, kept by [event sourcing](ref:fowler-2005-event-sourcing). On the hosted Naive platform Naive's box is a tenant (The box and its zones). Outside Naive, and for the class, write digital twin of an organization. A box on an IDEF0 diagram is always written "IDEF0 box"; a business's A-0 IDEF0 box is its venture | decided by Torian 2026-12-17 08:54Z (EE-383); a proper name since 2026-12-22 06:45Z ([EE-506](../../decisions/EE-506.json)) |
 | digital twin of an organization | a live software model of an organization, kept in step with it, used to see and change how it runs | Gartner, "digital twin of an organization" (DTO) |
 | system of record | the authoritative source for a set of facts; other copies defer to it | common usage in enterprise architecture |
 | event sourcing | every change to state is stored as an event in an append-only log, and current state is derived by replaying that log | [Martin Fowler, "Event Sourcing" (2005)](ref:fowler-2005-event-sourcing) |
@@ -122,7 +122,7 @@ The claims that fail today go on a list keyed per claim (term, file and subject)
 
 The first three terms are statechart, adopted and shrink-only.
 
-A name is either a class term or a proper name (ISO 1087:2019) ([EE-505](../../decisions/EE-505.json)). Every noun and every system node carries a class term and may carry a proper name, which has one referent and names its class. A proper name used generically or outside the thing it names is a failing claim, and the fix is its class term. Box is a proper name of a digital twin of an organization. Designations on the ontology's nouns are not built.
+A name is either a class term or a proper name (ISO 1087:2019) ([EE-506](../../decisions/EE-506.json)). Every noun and every system node carries a class term and may carry a proper name, which has one referent and names its class. A proper name used generically or outside the thing it names is a failing claim, and the fix is its class term. Box is a proper name of a digital twin of an organization. Designations on the ontology's nouns are not built.
 
 | Term | Facts, computed from the thing | Today |
 |---|---|---|
