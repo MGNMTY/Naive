@@ -13,7 +13,8 @@
 // Three causes start a program:
 //
 //   record-state   it listens for a record type a started program writes
-//   request        a started program reads a record type that does not exist yet, so each program that writes it is asked
+//   request        a started program reads a record type that does not exist yet, so its owner's program is asked: the one
+//                  program that writes it, and none when several write it or none does
 //   stale          it has run before and reads a record type a started program writes, so it runs again
 //
 // A program with a person step is a break: the programs it sets off are listed with `after_person`, and they are not
@@ -89,8 +90,16 @@ export interface CauseEdge { readonly from: string, readonly to: string, readonl
 /** The programs a write of one record type may start: each that listens for it, and each other that reads it. Pure. */
 export const startedBy = (facts: ReadonlyMap<string, ProgramRecords>, record: string): { readonly program: string, readonly cause: Cause }[] =>
   [...facts].flatMap(([program, f]) => (f.listens.has(record) || f.reads.has(record) ? [{ program, cause: f.listens.has(record) ? "record-state" : "stale" }] : []));
-/** The programs asked for a missing record of one type: each that writes it. Pure. */
-const askedFor = (facts: ReadonlyMap<string, ProgramRecords>, record: string): string[] => [...facts].flatMap(([program, f]) => (f.writes.has(record) ? [program] : []));
+/**
+ * The program asked for a missing record of one type, or none. A request goes to the type's owner, the lowest common
+ * ancestor of its writers (T8), and the owner's program answers it. With one writer that is the writer. Two writers meet
+ * above level 3, at an element with no program of its own, so the request waits there and starts nothing. A type no
+ * program writes has no owner, so its request becomes a need (the inputs view, 4.1) and starts nothing either. Pure.
+ */
+const askedFor = (facts: ReadonlyMap<string, ProgramRecords>, record: string): readonly string[] => {
+  const writers = [...facts].flatMap(([program, f]) => (f.writes.has(record) ? [program] : []));
+  return writers.length === 1 ? writers : [];
+};
 
 /**
  * Every edge by which one program may start another, over the programs as written: a write starts what listens for the

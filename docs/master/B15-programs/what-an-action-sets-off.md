@@ -66,7 +66,7 @@ The query is a read with no lifecycle of its own, so each row is answered by a q
 | 1 | answered | A definition change is itself an action (1.1), and the answer is computed from the definitions as they are at the read. |
 | 2 | answered | Nothing is stored, so nothing it read can go stale; question 15 lists what the action makes stale. |
 | 3 | answered | A person or the ranking asks; the query starts nothing. |
-| 4 | answered | Questions 10 and 25: missing inputs are listed, and what cannot be seen is said. |
+| 4 | answered | Questions 10 and 25: missing inputs are listed, and what cannot be seen is said. A missing record several programs write starts none of them ([part 2](#whom-a-request-asks), proposed: the views name its owner and not which of the owner's programs answers). |
 | 5 | answered | Question 17 lists each wait on a person with its deadline and delegate. |
 | 6 | answered | Question 7; and asking twice gives the same answer (AE-5). |
 | 7 | answered | Question 26 compares the prediction with the timeline. |
@@ -81,10 +81,22 @@ The query is a read with no lifecycle of its own, so each row is answered by a q
 | Cause | Edge it is read from | Designed in |
 |---|---|---|
 | Record state: program B listens for a record that program A writes | A writes a record type, B listens for it | [run lifecycle 8.3](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles) |
-| Request: program B needs a record that does not exist, so the owner's program C is asked | B reads a record type, C writes it | [the inputs view](../B8-inputs-import-fail-request/README.md) |
+| Request: program B needs a record that does not exist, so the owner's program C is asked | B reads a record type, C is the one program that writes it ([below](#whom-a-request-asks)) | [the inputs view](../B8-inputs-import-fail-request/README.md) |
 | Stale re-run: program A computed from a record that program C then rewrites | A reads a record type, C writes it, A has run | [run lifecycle 8.2](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from) |
 
 Each cause has its own loop rule: the trigger cycle check of 8.3, the requirement cycle check of the inputs view, and the derived pass of the machine. None of them covers a loop that crosses two causes. Part 4 rule 1 closes that.
+
+### Whom a request asks
+
+A missing record raises one request, and the request goes to the record type's owner, not to every program that writes the type ([the inputs view, 4.1](../B8-inputs-import-fail-request/README.md#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z)). The owner is the lowest common ancestor of the writers, raised to the process group ([T8](../B3-theorems-t1-to-t8/README.md#t8-placement-stated)), so it is never a process and never a program. What starts depends on how many programs under it write the type:
+
+| Programs that write the type | Its owner | What the request starts |
+|---|---|---|
+| one | that program's process group | that program, the only one under the owner that can write the record. The Effect view's worked case asks 1.2.8 for the stakeholder profile this way ([its runtime view](../D2-element-and-record-type-modules-in-effect/README.md)). |
+| several | a process group, a function or the business, above all of them | nothing. The request waits at the owner until a person starts one of them, and that is a new action. Proposed on 2026-12-22: the views name the owner and not which of its programs answers, and this reading starts the fewest runs. |
+| none | none | nothing. The request becomes a need ([the needs view](../B5-needs-amendments-and-the-membership-test/README.md)). |
+
+The writers are read from the programs as written: what a task writes, and what a program still carries from the workflow it replaced. Built: `askedFor` in [`action-effects.ts`](../../../packages/naive/src/engine/action-effects.ts), for the query and the controls alike, tested by [`request-owner-test.ts`](../../../packages/naive/src/engine/request-owner-test.ts). `ro-every.cfg` of part 6 is the rule before it, which asked every writer.
 
 ## 3. Shape
 
@@ -178,6 +190,17 @@ Worked case, from main on 2026-12-21. Strategy process 1.1.1 writes the competit
 | `fo-direct.cfg` (only what the action's own program starts is counted) | `RunsCapped` breaks in 7 steps: the chain installs, and d is the fourth run |
 | `fo-noorder.cfg` (no unordered writers check) | `OneWriter` breaks in 5 steps: b and c write one record at once |
 
+[`RequestOwner.tla`](models/request-owner/RequestOwner.tla) is the model of [whom a request asks](#whom-a-request-asks): a program misses a record, and its request finds the owner. The cap is two runs. Checked with TLC 1.7.4 on 2026-12-22.
+
+| Config | Result |
+|---|---|
+| `ro-design.cfg` (three programs write the record type) | holds, 11 distinct states: none starts until a person starts one, and the request is met |
+| `ro-one.cfg` (one program writes it) | holds, 4 distinct states: that program starts and the request is met |
+| `ro-unowned.cfg` (none writes it) | holds, 2 distinct states: the request is a need |
+| `ro-every.cfg` (every writer is asked) | `RunsCapped` breaks in 1 step: one missing record starts three programs |
+| `ro-race.cfg` (every writer is asked, with a higher cap) | `OneWriter` breaks in 3 steps: two of them write the record at once |
+| `ro-silent.cfg` (a request with no single program to answer is dropped) | `NeverSilent` breaks in 1 step: the program waits and nothing says why |
+
 ```mermaid
 stateDiagram-v2
   [*] --> Idle
@@ -204,6 +227,7 @@ stateDiagram-v2
 10. Fourth failure path (`ae-loose.cfg`): a rule that counts no stale edge after a request passes the set of step 7. b asks c, c also rewrites the shared record a computed from, a runs again and starts b for the next subject, without end. The design leaves out only the edge that carries the record asked for, so this set is refused.
 11. Fifth failure path (`fo-direct.cfg`): a pull request adds a listener at the end of a chain. A count of what the first program starts directly stays small, and the chain passes the cap one program at a time. The design counts down the whole chain and refuses the pull request.
 12. Sixth failure path (`fo-noorder.cfg`): one write starts two programs that both write the same record type. Whichever ends last wins, and nothing says which that is. The design refuses the pair until one is declared to run after the other or each owns different keys.
+13. Seventh failure path (`ro-every.cfg`): a program misses the budget, which ten programs write. Asking every writer starts all ten for one missing record, past the cap, and any two of them may write it at once. The design asks the owner. No single program answers for it, so the request waits there and the founder sees it. End state: the founder starts one of the ten, its write meets the request, and the waiting program goes on.
 
 ```mermaid
 sequenceDiagram
@@ -234,7 +258,7 @@ sequenceDiagram
 
 ## 8. Conditions
 
-Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). AE-1, AE-2, AE-3 and AE-10 are bound.
+Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). AE-1, AE-2, AE-3, AE-10 and AE-11 are bound.
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
@@ -248,12 +272,13 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 | AE-8 | If an action has run, then its prediction is compared with the timeline, and each difference is listed as a finding. | code predicate | `none: not built` |
 | AE-9 | If the graph holds unwritten programs or owed inputs on a path, then the answer says so and is marked incomplete. | code predicate | `none: not built` |
 | AE-10 | If one program feeds two others one record type and the first one's write starts the second, or a program reads two record types from one writer, then the loop check passes. | code predicate, model invariant `OrdinaryPasses` | the same check and test as AE-1; [`ae-feeds.cfg`](models/action-effects/ae-feeds.cfg), [`ae-two.cfg`](models/action-effects/ae-two.cfg), [`ae-strict.cfg`](models/action-effects/ae-strict.cfg) |
+| AE-11 | If a program misses a record, then its request starts the one program that writes the record type, and starts nothing when several write it or none does. | code predicate, model invariant `RunsCapped`, `NeverSilent` | `askedFor` in [`action-effects.ts`](../../../packages/naive/src/engine/action-effects.ts), tested by [`request-owner-test.ts`](../../../packages/naive/src/engine/request-owner-test.ts); [`ro-design.cfg`](models/request-owner/ro-design.cfg), [`ro-every.cfg`](models/request-owner/ro-every.cfg), [`ro-silent.cfg`](models/request-owner/ro-silent.cfg) |
 
 ## 9. Open builds, in order
 
 1. The query on today's edges: questions 1 to 5, 8, 13, 14 and 25, for a program starting or a record written.
 2. The answers main already computes, joined in: questions 10, 11, 12, 16 and 23.
-3. The union loop check (AE-1). Built (`union-loop-check`), on the typed triggers of 8.3. A request edge runs to every program that writes the record type, as in the query, because the door does not resolve a request's owner yet.
+3. The union loop check (AE-1). Built (`union-loop-check`), on the typed triggers of 8.3. A request edge runs to the program [part 2](#whom-a-request-asks) names, as in the query. At run time the door resolving a request's owner, and showing a person the request that waits there, are not built (owner F-master).
 4. The fan-out cap and the unordered writers check (AE-2, AE-3). Built (`action-effects-fanout`), for the two kinds of action the query answers.
 5. The document completion event on the document node (AE-4).
 6. Emphasis, the reverse question and the ranking's read of them (questions 22 and 24, AE-6).
@@ -264,4 +289,6 @@ Findings from main that these builds meet. Only one of 363 programs has written 
 
 The loop check met a third. As first built it refused two ordinary shapes whose runs end: c feeding both a and b one record type while a's write starts b, and a program reading two record types from one writer. Torian agreed on 2026-12-21 that both pass ([EE-490](../../decisions/EE-490.json)), and part 4 rule 1 says how. No shipped program meets either rule yet: the only one with written steps, 1.1.1, has a person step.
 
-The fan-out check found the shipped programs far under the cap on 2026-12-22. The most runs one action may start is 3, for 22 of the 409 actions, such as starting 1.1.2 or 6.1.1. Most chains end at 13.3.3, which listens for a handoff that 167 other programs write. No pair of writers is unordered, and that rests on both declared orders: every program carries a write of a decision record, so with the record-state triggers left out 395 pairs would fail, and with `requires` left out 26 would. Only one program has written steps, so these numbers grow as programs are written.
+The fan-out check first ran on programs that hardly read anything, and the most runs one action started was 3. Then programs 1.1.2 and 1.1.3 were written. 1.1.3 reads the budget, the products, the goals and the connections, which 10, 8, 8 and 34 programs write, so asking every writer made starting it 67 runs. With the request at the owner, the most runs one action may start is 5, for 8 of the 412 actions, such as starting 2.1.1: its product makes 1.1.1, 1.1.2 and 1.1.3 stale, and its handoff starts 13.3.3.
+
+The unordered writers check found the two new programs still carrying a decision record and a handoff from their old workflows. Their contracts name neither ([Strategy 1.1](../C2-1-strategy-apqc-1-0/processes-1-1.md)), and no task of theirs writes one, so both were taken off. Before that, 150 pairs failed, all on those two record types. Every other program still carries a decision record, so each new program that reads a shared record type meets this until it drops what its contract does not name. That no pair is unordered today also rests on `requires`: with it left out, 26 pairs would fail.
