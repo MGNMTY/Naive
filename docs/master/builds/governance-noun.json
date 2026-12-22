@@ -1,0 +1,53 @@
+{
+  "id": "governance-noun",
+  "realizes": [
+    "B17"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-014",
+    "EE-095",
+    "EE-382",
+    "EE-404"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B17",
+        "case": "governance is a live noun that is no longer proposed, rests on iso-37000, and the EE-095 term top-category puts it under process alone",
+        "test": "packages/naive/src/engine/kinds/noun-governance-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "the standards catalog holds iso-37000 as mapped, lists governance as its user, and says its coverage is unproven and nobody has read the text",
+        "test": "packages/naive/src/engine/kinds/noun-governance-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "the noun kind takes governance from absent through proposed and a passing check to admitted by EE-488; an agent's admit is held, and an admit with no check is refused by engine-passes",
+        "test": "packages/naive/src/engine/kinds/noun-governance-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "EE-488 is in force, names the message a person agreed in and holds the hash of the text it admits, so a reworded governance fails until a person decides again",
+        "test": "packages/naive/src/engine/kinds/noun-governance-test.ts"
+      },
+      {
+        "source": "B17",
+        "case": "the five rules of models/noun find nothing on governance cited by the head noun template; take the decision away and OnlyPersonAdmits names it",
+        "test": "packages/naive/src/engine/kinds/noun-governance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/noun-governance-test.ts"
+    ],
+    "skeleton": "36dffc4dcd0fa5df1d77423c1021674483702937",
+    "frozen": [
+      "packages/naive/src/engine/kinds/noun-governance-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}

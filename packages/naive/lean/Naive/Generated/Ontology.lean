@@ -685,7 +685,7 @@ def «conceptOfOperations» : Concept Placement := ⟨[
   ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»)),
   ("function strategy", fun f => Decidable.decide (f.department = Option.some Department.«strategy»))]⟩
 
-/-- [D] governance (proposed). The system by which decisions about a subject are directed, overseen and held to account: which decisions exist, who holds each, the rules each is held to, how it is seen whether the rules are kept, what follows when one is broken, and how the governance itself changes. The head noun of an element's object such as 5.1.1's, whose template is packages/naive/src/functions/metamodel/head-nouns.ts (EE-483). Standard: established. Fields: broader ["process"]; handoff_type false; usage "governance of organizations, ISO 37000:2021 (not in the standards catalog yet)". -/
+/-- [D] governance (new). The system by which decisions about a subject are directed, overseen and held to account: which decisions exist, who holds each, the rules each is held to, how it is seen whether the rules are kept, what follows when one is broken, and how the governance itself changes. The head noun of an element's object such as 5.1.1's, whose template is packages/naive/src/functions/metamodel/head-nouns.ts (EE-483). Standard: iso-37000. Fields: broader ["process"]; handoff_type false; usage "ISO 37000:2021: governance of organizations, directed, overseen and held to account; taken wider here, to any subject, and what follows a broken rule and how the governance changes are ours (EE-488)". -/
 def «governance» : Concept Placement := ⟨[
   ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
 

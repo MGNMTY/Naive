@@ -1,0 +1,23 @@
+{
+  "id": "iso-37000",
+  "name": "Governance of organizations: Guidance",
+  "issuer": "ISO/TC 309",
+  "identifier": "ISO 37000:2021",
+  "version": "2021",
+  "url": "https://www.iso.org/standard/65036.html",
+  "status": "mapped",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "What governance is for: an organization is directed, overseen and held to account so that it fulfils its purpose. Our noun governance maps onto it and is wider, because it governs any subject, such as service delivery, and not only a whole organization.",
+  "used_by": {
+    "nouns": [
+      "governance"
+    ],
+    "record_types": []
+  },
+  "gaps": [
+    "The free sources describe the governing body of a whole organization, not the governance of one subject inside it.",
+    "The free sources do not name what follows when a rule is broken, or how the governance itself changes; our governance template has both."
+  ],
+  "note": "Added 2026-12-21 (EE-488). Coverage unproven: source text not held. Torian decided on 2026-12-17 not to buy standards' text until the company has capital, so this record rests on free sources only. Read on 2026-12-21: ISO's public abstract, as served by ISO's committee site (https://committee.iso.org/standard/65036.html: edition 1, published 2021-09, confirmed in 2026), and ISO/TC 309's page on the standard with its highlights slides (https://committee.iso.org/ISO_37000_Governance). ISO's Online Browsing Platform previews its introduction and its terms and definitions (https://www.iso.org/obp/ui/en/#iso:std:iso:37000:ed-1:v1:en); that preview and the url above refused an automated check on 2026-12-21 (HTTP 403), so nobody has yet confirmed our meaning against ISO's definition. ISO text is restricted: cite clause numbers and paraphrase."
+}
