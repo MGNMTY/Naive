@@ -7,8 +7,9 @@
   "views": [
     "D11"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA",
   "builds": [
-    "daedalus-preflight-merge-group-hardening"
+    "daedalus-preflight-merge-group-hardening",
+    "open-designs-gate"
   ]
 }

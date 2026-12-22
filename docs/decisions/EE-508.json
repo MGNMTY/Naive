@@ -1,0 +1,24 @@
+{
+  "id": "EE-508",
+  "date": "2026-12-22",
+  "decision": "A design with an open gap question does not merge. A pull request that touches a page of any view of the master design, Naive's or a partition's, fails while that view's gap table is missing, lacks a question, holds an answered row with no link to its answer, or holds an open row. No list of exceptions, ledger entry or line in the pull request's body excuses one.",
+  "why": "Torian, 2026-12-22: an incomplete design should not have passed its pull request (message cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt), and yes to the rule (message cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA). The kernel's design merged that day with 67 open rows: the gap table check read only Naive's 55 views and none of the 25 in the Daedalus and kernel partitions, and it accepted an open row that said it was not built. Run over that merge, this gate reports 75 findings.",
+  "status": "in-force",
+  "related": [
+    "EE-341",
+    "EE-485",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-open-designs.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-open-designs.ts"
+  }
+}
