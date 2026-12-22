@@ -1,0 +1,40 @@
+{
+  "id": "no-new-notes",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/effect-core/src/process.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-510",
+        "case": "a line the base does not hold fails, whatever owner it names",
+        "test": "packages/daedalus/src/checks/check-no-new-notes-test.ts"
+      },
+      {
+        "source": "EE-510",
+        "case": "clearing a line does not pay for a new one",
+        "test": "packages/daedalus/src/checks/check-no-new-notes-test.ts"
+      },
+      {
+        "source": "EE-510",
+        "case": "a line moved word for word to another file is not new, and a copy is",
+        "test": "packages/daedalus/src/checks/check-no-new-notes-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-no-new-notes-test.ts"
+    ],
+    "skeleton": "3f29799bdc226cf2907bdfd13fc989f9602ad668",
+    "frozen": [
+      "packages/daedalus/src/checks/check-no-new-notes-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WUjEfBtFkwYtTegbd13ne4"
+  }
+}

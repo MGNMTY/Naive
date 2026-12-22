@@ -198,5 +198,21 @@
         "{head}"
       ]
     }
+  },
+  {
+    "id": "daedalus:no-new-notes",
+    "file": "packages/daedalus/src/checks/check-no-new-notes.ts",
+    "about": "A change adds no line that says a thing is not built (EE-510).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-no-new-notes.ts",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}"
+      ]
+    }
   }
 ]
