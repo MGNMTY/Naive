@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "3ab42805011dc32d",
+  "owner": "F-master",
+  "text": "- A role that an element module imports by handle is not built, so a declared mechanism names its role as an owed name."
+}

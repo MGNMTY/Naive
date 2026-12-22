@@ -28,6 +28,8 @@ export type ProgramFact = {
   /** What must exist first: `meetings` as program keys, worked out from the element handles the program names. */
   readonly requires: { readonly meetings?: readonly string[]; readonly records?: readonly string[] };
   readonly activities: readonly ActivityFact[];
+  /** The role the element's mechanism names, once it is declared. Left out while the slot is a hole or a proposal (EE-487). */
+  readonly mechanism?: string;
   /** The record routes its tasks write and those it carries from the workflow it replaced, sorted. */
   readonly writes: readonly string[];
 };
@@ -36,7 +38,7 @@ export type ProgramFact = {
 export type ProgramFacts = { readonly programs: readonly ProgramFact[]; readonly renamed: Readonly<Record<string, string>> };
 
 /** How the facts turn a handle into the name the readers use: the route a record type is written at, the place its records are read from, and a process's program key. */
-export type Names = { readonly routeOf: (type: RecordHandle) => string; readonly placeOf: (type: RecordHandle) => string; readonly keyOf: (process: ElementId) => string };
+export type Names = { readonly routeOf: (type: RecordHandle) => string; readonly placeOf: (type: RecordHandle) => string; readonly keyOf: (process: ElementId) => string; readonly roleOf?: (process: string) => string | null };
 
 /** One record route as the route table lists it; only these fields are read here. */
 export type RouteRow = { readonly kind: string; readonly route: string; readonly record?: string; readonly collection?: "list" | "item"; readonly view_of?: string };
@@ -69,16 +71,20 @@ const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind =
  * One program's facts, given the function it belongs to and how handles are named (the caller knows both, so nothing
  * here imports the runner or reads the route table). A program that names no trigger starts on request. Pure.
  */
-export const factOf = (p: Program, fn: string, names: Names): ProgramFact => ({
-  key: `${fn}/${p.id}`,
-  function: fn,
-  process: p.id,
-  title: p.title ?? p.id,
-  triggers: p.triggers?.length ? p.triggers.map((t) => triggerFactOf(t, names)) : [{ kind: "request" }],
-  requires: p.requires ? { ...(p.requires.meetings ? { meetings: p.requires.meetings.map(names.keyOf) } : {}), ...(p.requires.records ? { records: p.requires.records.map(names.placeOf) } : {}) } : {},
-  activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),
-  writes: writesOf(p, names),
-});
+export const factOf = (p: Program, fn: string, names: Names): ProgramFact => {
+  const mechanism = names.roleOf?.(p.id) ?? null;
+  return {
+    key: `${fn}/${p.id}`,
+    function: fn,
+    process: p.id,
+    title: p.title ?? p.id,
+    triggers: p.triggers?.length ? p.triggers.map((t) => triggerFactOf(t, names)) : [{ kind: "request" }],
+    requires: p.requires ? { ...(p.requires.meetings ? { meetings: p.requires.meetings.map(names.keyOf) } : {}), ...(p.requires.records ? { records: p.requires.records.map(names.placeOf) } : {}) } : {},
+    activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),
+    ...(mechanism === null ? {} : { mechanism }),
+    writes: writesOf(p, names),
+  };
+};
 
 /**
  * A key as a program key: an old workflow key the run log, a meeting, a time box or a config still names is read
