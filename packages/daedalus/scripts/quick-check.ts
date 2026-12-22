@@ -3,6 +3,7 @@
 //   node packages/daedalus/scripts/quick-check.ts            # run what the change touches
 //   node packages/daedalus/scripts/quick-check.ts --list     # print what it would run, and run nothing
 //   node packages/daedalus/scripts/quick-check.ts --base <ref>   # compare with <ref> instead of origin/main
+//   node packages/daedalus/scripts/quick-check.ts --body <file>  # the draft pull request body, for the gates that read it
 //
 // The change is every file that differs from the base (committed, staged, unstaged or untracked). A step of `node test.ts` runs when
 // one of its paths changed or its script names a changed file (an import, or a path it starts or reads), so a test runs when the code
@@ -15,13 +16,15 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { basename, dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { FILE, readsOf, REF, selects, type ReadsMap } from "../src/testing/step-reads-map.ts";
 import { cheap, run, steps, type Step } from "../../../test.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "../../..");
 const args = process.argv.slice(2);
 const listOnly = args.includes("--list");
 const baseArg = args.indexOf("--base");
+const bodyArg = args.indexOf("--body");
 
 // The output of a command run at the root.
 const output = (cmd: string, a: string[]) => spawnSync(cmd, a, { cwd: root, encoding: "utf8" });
@@ -98,6 +101,35 @@ for (const step of cheap) if (needed(step)) add(step);
 
 // The steps of `node test.ts` that touch the change.
 for (const step of steps) if (touches(step)) add(step);
+
+// The steps whose traced reads cover the change (step reads, EE-504): a step that lists a folder or builds a path names
+// no file a step could match, so the map CI derives by tracing main's suite selects it. eslint and the type gate are left
+// to the rules above, which run them on what changed. With no map (offline, or none published yet) only the names select.
+git("fetch", "--quiet", "--no-tags", "--force", "origin", `${REF}:refs/remotes/origin/daedalus/step-reads`);
+const mapText = git("show", `refs/remotes/origin/daedalus/step-reads:${FILE}`);
+const parsed = (text: string): ReadsMap | null => {
+  try {
+    const m: unknown = JSON.parse(text);
+    return m !== null && typeof m === "object" && "sha" in m && "paths" in m && "steps" in m ? m as ReadsMap : null;
+  } catch { return null; }
+};
+// A map that is not one (a bad publish) selects nothing, so the quick check falls back to names and says so.
+const stepReads: ReadsMap | null = mapText ? parsed(mapText.join("\n")) : null;
+if (stepReads) {
+  const knownDirs = new Set(git("ls-tree", "-r", "-d", "--name-only", stepReads.sha) ?? []);
+  const readsBy = readsOf(stepReads);
+  for (const step of [...cheap, ...steps]) {
+    const reads = readsBy.get(step[0]);
+    if (reads && !/^(eslint|types \(tsc)/.test(step[0]) && changed.some((f) => selects(f, reads, (d) => knownDirs.has(d)))) add(step);
+  }
+}
+
+// The lost sentences gate (packages/daedalus/src/checks/check-lost-sentences.ts) reads the pull request's body. A change
+// to a view runs it here against the draft body that --body names, or against none, which lists every sentence still owed a line.
+if (changed.some((f) => under(f, "docs/master") && /\.md$/.test(f))) {
+  add(["lost sentences: every sentence taken out of a view has a line under Lost sentences in the draft body (check-lost-sentences.ts)", "node",
+    ["packages/daedalus/src/checks/check-lost-sentences.ts", "--base", base, ...(bodyArg >= 0 ? ["--body", resolve(args[bodyArg + 1] ?? "")] : [])]]);
+}
 
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
 // reads SCOPE in packages/daedalus/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
@@ -211,7 +243,7 @@ if (leanChanged && spawnSync("lake", ["--version"]).status === 0) add(["lean: la
 const covered = (f: string) => plan.some(({ step, cwd }) => step[2].some((a) => (cwd === site ? `company/site/${a}` : a) === f) || (code(f) && names(cwd === site ? `company/site/${step[2][0]}` : step[2][0], f)));
 const unnamed = changed.filter((f) => code(f) && isFile(f) && !covered(f) && !/-test\.|\/test\.ts$/.test(f));
 
-console.log(`quick check: ${changed.length} changed file${changed.length === 1 ? "" : "s"} since ${base}, ${plan.length} step${plan.length === 1 ? "" : "s"}`);
+console.log(`quick check: ${changed.length} changed file${changed.length === 1 ? "" : "s"} since ${base}, ${plan.length} step${plan.length === 1 ? "" : "s"}${stepReads ? `, by names and by the step reads traced at ${stepReads.sha.slice(0, 8)}` : `, by names only (no step reads map at ${REF})`}`);
 if (listOnly) {
   for (const { name } of plan) console.log(`  ${name}`);
   if (unnamed.length) console.log(`no test names: ${unnamed.join(", ")}`);
