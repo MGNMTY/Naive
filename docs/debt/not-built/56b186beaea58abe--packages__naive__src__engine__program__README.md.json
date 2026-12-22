@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/engine/program/README.md",
-  "anchor": "56b186beaea58abe",
-  "owner": "F-master",
-  "text": "- A record that only a code step reads, and that the activity does not name in its reads, does not reopen the activity when it goes back to draft (not built)."
-}

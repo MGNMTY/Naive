@@ -1,8 +1,8 @@
 {
   "id": "EE-514",
   "date": "2026-12-22",
-  "decision": "What a program does with a record in draft, five answers. (1) A program that finds only a draft of an input raises no request and points at the draft. (2) A program sees the drafts of the record types its own tasks write, and no others. (3) An activity already met reopens when a record it was met by goes back to draft. (4) A file that cannot be read, of a type that can be in draft, does not meet a prerequisite, and the reason names the file. (5) This holds from the day it lands: a business whose prerequisite records are all still drafts finds the programs that wait on them locked, and the lock says why.",
-  "why": "EE-496 left who reads a draft to the design page, and its second slice reached five questions the page only proposed answers to. Torian answered them on 2026-12-22: the first and the second on decision cards (cmsg_01TRojivaFzywKqAKrsycdv8VFvJe1guF4jRzfb9KNDiEX, cmsg_01TRojivaFzywKqAKrsycdv81nu3jnyWVMmAGQuuchhpkq), and the third, the fourth and the fifth in one message (cmsg_01TRojivaFzywKqAKrsycdv8UsDXRX6uurGLaxjoJu2L3R): for the third \"it should reopen\", for the fourth the recommendation, for the fifth yes. The page had proposed the opposite of the third, that a met activity stays met. How an activity reopens (what runs again, who resumes the run, what a finished run does) was not asked, so it stays a proposal of the design page.",
+  "decision": "What a program does with a record in draft. Five answers came first. (1) A program that finds only a draft of an input raises no request and points at the draft. (2) A program sees the drafts of the record types its own tasks write, and no others. (3) An activity already met reopens when a record it was met by goes back to draft. (4) A file that cannot be read, of a type that can be in draft, does not meet a prerequisite, and the reason names the file. (5) This holds from the day it lands: a business whose prerequisite records are all still drafts finds the programs that wait on them locked, and the lock says why. Six more followed, by the number of the question each answers on the design page. (Q1) When the record comes back out of draft unchanged, the activity is met again and does no work twice. (Q2) When it comes back changed, the activity does its work again. (Q3) A later activity that is met and did not read the record stays met. (Q4) A run that waits goes on only when a person says try again. (Q5) A finished run does not open again. (Q15) A request just raised and a planned meeting are not drafts, because they are complete and only wait; a declared connection is a draft.",
+  "why": "EE-496 left who reads a draft to the design page, and its second slice reached five questions the page only proposed answers to. Torian answered them on 2026-12-22: the first and the second on decision cards (cmsg_01TRojivaFzywKqAKrsycdv8VFvJe1guF4jRzfb9KNDiEX, cmsg_01TRojivaFzywKqAKrsycdv81nu3jnyWVMmAGQuuchhpkq), and the third, the fourth and the fifth in one message (cmsg_01TRojivaFzywKqAKrsycdv8UsDXRX6uurGLaxjoJu2L3R): for the third \"it should reopen\", for the fourth the recommendation, for the fifth yes. The page had proposed the opposite of the third, that a met activity stays met. How an activity reopens was not asked then. He later asked what a draft does in its own node and the nodes around it (cmsg_01TRojivaFzywKqAKrsycdv8RZ8MqimMdcdx92CoRLj9kP), sixteen questions were put to him (cmsg_01TRojivaFzywKqAKrsycdv8HTa6Ai1gnFfB6QWfzdCiZp), and he answered all of them as recommended (cmsg_01TRojivaFzywKqAKrsycdv8PEPPaQXnbEpMpV8FNK6joX). The six this decision holds are built with it. The other ten are EE-516.",
   "status": "in-force",
   "enforcer": {
     "kind": "test",
@@ -11,7 +11,8 @@
   "related": [
     "EE-496",
     "EE-217",
-    "EE-300"
+    "EE-300",
+    "EE-516"
   ],
   "affects": [
     {
@@ -23,6 +24,12 @@
     {
       "kind": "path",
       "target": "packages/naive/src/engine/program/reopen-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/code-step-draft-test.ts",
       "root": "repo",
       "expect": "exists"
     }

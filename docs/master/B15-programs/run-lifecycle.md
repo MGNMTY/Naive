@@ -263,7 +263,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](models/run-lifecycle/RunVersion.tla) |
-| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla); an input that goes back to draft reopens its activity: [8.12](#812-runtime-view-a-record-goes-back-to-draft-under-a-met-activity) |
+| 2 | answered | Something it read changes: [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla). An input that goes back to draft reopens its activity: [8.12](#812-runtime-view-a-record-goes-back-to-draft-under-a-met-activity), model [Activity](models/activity/Activity.tla) |
 | 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](models/trigger-cycle/TriggerCycle.tla) |
 | 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
 | 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
