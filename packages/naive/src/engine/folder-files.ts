@@ -5,8 +5,9 @@
 //
 // What is never part of the folder's records: anything the data model does not call a record (so `.naive/`, every
 // derived path, `provenance.jsonl` and every other log, `_private/`, `package.json` and code), any path no record
-// route takes writes for (`venture.json`, and a decision beside a record in a subfolder), `.env` files, git
-// internals, a record marked private or sensitive, and a nested venture's files.
+// route takes writes for (`venture.json`), `.env` files, git internals, a record marked private or sensitive, and a
+// nested venture's files. A decision is the one record whose place is not its route's: it lives in the top-level
+// `decisions/` folder or in a `decisions/` folder beside what it decides (EE-054), such as `strategy/decisions/`.
 //
 // This module was cut from the offline sync client (engine/sync.ts), deleted by EE-350 when the one-way folder
 // replaced the laptop working copy.
@@ -14,9 +15,10 @@
 import { Effect } from "effect";
 import { IoError } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
-import { logicalFiles, ventureFile } from "../core/venture-paths.ts";
+import { FUNCTIONS, logicalFiles, PACKAGE_FUNCTION, ventureFile, type FunctionId } from "../core/venture-paths.ts";
 import { globRegExp, pathKind, schemaNameOf, VENTURE_PREFIX, venturePaths, readDataModel } from "../records/index.ts";
 import { glob as routeGlob, routes, type RecordRoute } from "../records/routes/routes.ts";
+import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import type { Json } from "../platform/merge.ts";
 
 const ENV = /(^|\/)\.env($|\.)/;
@@ -37,6 +39,21 @@ function routeTakes(path: string): boolean {
   return writable.some((re) => re.test(path));
 }
 
+/**
+ * Is this path a place a decision may live (EE-054)? The top-level `decisions/` folder, or a `decisions/` folder at
+ * any depth beside what the decision decides. A folder whose name starts with `_` or `.` holds drafts, private files
+ * or machinery, so a decision under one is in no such place.
+ */
+export function decisionPlace(path: string): boolean {
+  return recordTypeForPath(path) === DecisionRecord.id && !path.split("/").some((s) => /^[_.]/.test(s));
+}
+
+/** The function whose folder a path is in (`strategy/decisions/...` is strategy's), or null when no function owns its top folder. */
+export function functionOfFolder(path: string): FunctionId | null {
+  const top = path.split("/")[0] ?? "";
+  return Object.hasOwn(PACKAGE_FUNCTION, top) ? PACKAGE_FUNCTION[top] ?? null : FUNCTIONS.find((f) => f === top) ?? null;
+}
+
 /** Is this record kept as JSON? Every other record a route writes is text (form markdown, a brief). */
 export const isJsonPath = (path: string): boolean => path.endsWith(".json");
 
@@ -46,8 +63,8 @@ export const bytesOf = (content: Json, path?: string): Buffer =>
 
 /**
  * Is this logical path one of the folder's records? A record the data model owns that a record route takes writes
- * for, JSON or text, and nothing else. `content` is checked too when it is given, so a record marked private or
- * sensitive never leaves the folder.
+ * for, JSON or text, or a decision in any of its places, and nothing else. `content` is checked too when it is given,
+ * so a record marked private or sensitive never leaves the folder.
  */
 export function inFolder(path: string, content?: Json): boolean {
   if (!path || path.startsWith("/") || path.split("/").includes("..")) return false;
@@ -55,7 +72,7 @@ export function inFolder(path: string, content?: Json): boolean {
   let kind: string | null = null;
   try { kind = pathKind(path); } catch { return false; }
   if (kind !== "record") return false;
-  if (!routeTakes(path)) return false;
+  if (!routeTakes(path) && !decisionPlace(path)) return false;
   if (isObj(content) && (content.private === true || content.sensitive === true)) return false;
   return true;
 }
@@ -83,7 +100,10 @@ export const readRecord = Effect.fnUntraced(function* (dir: string, path: string
   try { return JSON.parse(bytes.toString("utf8")) as Json; } catch { return undefined; }
 });
 
-/** Every record of a folder, by logical path, in a stable order. */
+/**
+ * Every record of a folder, by logical path, in the order of the paths' characters, so the order is the same on every
+ * machine and never the disk's. A decision comes where its path sorts, whichever place it lives in.
+ */
 export const folderPaths = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
   const out: string[] = [];
   for (const p of yield* pathsOf(dir)) if (inFolder(p, yield* readRecord(dir, p))) out.push(p);

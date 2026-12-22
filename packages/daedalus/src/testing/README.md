@@ -24,6 +24,9 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 | [`kit.ts`](./kit.ts) | Which check runs from the released kit and which from the branch under test (EE-371): the three checks, the first release that may judge a repository with each, and the argv for one run. Pure |
 | [`cli.ts`](./cli.ts) | The entry point: `canary`, `health`, `due` |
 | [`shard-seconds.ts`](./shard-seconds.ts) | `SHARD_SECONDS`: the seconds each step of `node test.ts` took on one measured GitHub Actions run, which the runner packs its eight shards with. Data, no code. It sits here, not beside the kit's command-line tools, so that the root test runner reading it does not make the top-level `test.ts` an importer of `packages/daedalus/scripts` (EE-361) |
+| [`read-trace.ts`](./read-trace.ts) | The read trace (EE-504): a preload that records the repository files a Node process reads and the folders it lists, under the step that started it. It patches `node:fs`, the one place outside Effect by necessity |
+| [`step-reads-map.ts`](./step-reads-map.ts) | The map's pure part (EE-504): its shape, `readsOf` and `selects`, the rule the quick check selects steps by. It imports nothing |
+| [`step-reads.ts`](./step-reads.ts) | Step reads (EE-504): `fold` turns read traces into a map (each path once, each step's read files and listed folders as indexes), `selects` says whether a change selects a step, and the entry point folds, publishes to `refs/daedalus/step-reads` and fetches. CI on main publishes the map after its traced run; the quick check fetches it and selects by it beside its naming rule |
 | [`../../corpus/`](../../corpus/checks.json) | The check entries, the cases (one file per pull request, model or seed) and the baseline |
 
 ## Run and test
@@ -34,6 +37,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/release-pin-test.ts` holds the pin to a released version, no newer than the package.
 - `node packages/daedalus/src/testing/kit-test.ts` tests which check runs from the released kit and which from the branch; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/step-reads-test.ts` tests the selection and the fold, and traces a real run of the view sections test to show a new Daedalus view selects it; `node test.ts` runs it. `node test.ts --trace-reads <file> [--only <text>]` writes a trace, and `node packages/daedalus/src/testing/step-reads.ts --fold <file> --out <map>` folds it.
 
 Each case with edits runs in its own git worktree under `.git/daedalus/`, so the checkout under test is never written. Node does not strip types under `node_modules`, so the worktrees live under `.git`, where node still finds the checkout's `node_modules`.
 
