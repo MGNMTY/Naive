@@ -11,7 +11,8 @@
   ],
   "builds": [
     "strategy-1-1-elements",
-    "strategy-nouns-admitted"
+    "strategy-nouns-admitted",
+    "strategy-1-1-rest"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

@@ -1,0 +1,21 @@
+{
+  "id": "quality-management",
+  "product": "daedalus",
+  "phase": 0,
+  "title": "Quality management: Daedalus ships code right the first time",
+  "after": [
+    "daedalus-rule-registry"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "50 of the last 50 merged pull requests passing on their first CI run, with every escape counted at its station and the queue holding while main is red"
+  },
+  "decisions": [
+    "EE-505"
+  ],
+  "builds": [
+    "qms-plan"
+  ],
+  "scope": "The criterion and station fields on the rule record, the escape count, the andon on the merge queue, the yield reader and the weekly management review, bitemporal; then designs for the three criteria with no rule: validation from use, code matching its model, tests that can fail (EE-505).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88sqgVNT8FHKq8DqoVPN7eh"
+}
