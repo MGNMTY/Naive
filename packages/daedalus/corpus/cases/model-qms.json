@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-qms-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "qms",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/qms",
+      "design.cfg"
+    ],
+    "about": "qms/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-qms-noparity",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "qms",
+      "cfg": "noparity.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/qms",
+      "noparity.cfg"
+    ],
+    "about": "qms/noparity.cfg is a bug config: TLC must find RightFirstTime broken.",
+    "expect": "fail",
+    "says": "breaks RightFirstTime"
+  },
+  {
+    "id": "model-qms-stalemain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "qms",
+      "cfg": "stalemain.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/qms",
+      "stalemain.cfg"
+    ],
+    "about": "qms/stalemain.cfg is a bug config: TLC must find RightFirstTime broken.",
+    "expect": "fail",
+    "says": "breaks RightFirstTime"
+  },
+  {
+    "id": "model-qms-noandon",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "qms",
+      "cfg": "noandon.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/qms",
+      "noandon.cfg"
+    ],
+    "about": "qms/noandon.cfg is a bug config: TLC must find NoMergeWhileRed broken.",
+    "expect": "fail",
+    "says": "breaks NoMergeWhileRed"
+  }
+]

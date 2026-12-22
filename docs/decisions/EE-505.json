@@ -1,0 +1,36 @@
+{
+  "id": "EE-505",
+  "date": "2026-12-22",
+  "decision": "Daedalus's quality management system. (1) Its class term is quality management system (ISO 9000 3.5.4), scoped to how Daedalus builds software (ISO/IEC/IEEE 15288 6.2.5 and 6.3.8); it has no proper name. Every system node carries a required class term, admitted through the term engine, and an optional proper name; absent means none. (2) It is an umbrella over parts that exist: the rule registry keeps rules, healing and learning keeps nonconformities and corrective action. It owns the quality policy and objectives (goal records), the criteria of perfect, the andon and the management review. (3) A rule gains a criterion, the part of perfect it checks, and a station, the earliest of local, pull request, queue and main that must run it. An escape, a nonconformity found at a later station than its rule's, is counted and turned into a lesson, never gated. (4) The merge queue holds while main is red. (5) Validation is what ISO 9000 3.8.13 and ISO/IEC/IEEE 15288 6.4.11 say: objective evidence that the system, in use, meets its objectives and its stakeholders' needs; here a system's goals, settled by a person from measures taken in real use, and every stakeholder concern maps to a goal or is listed unmapped. (6) Its measures are bitemporal, as the kernel's timeline is (first decided for Naive's hosted platform): a nonconformity's valid time is the commit that made it, its record time is when a station found it, and a correction is a new line.",
+  "why": "Torian asked at 05:06Z why pull requests fail after they open (8 of 49 passed first time on 2026-12-21), at 05:29Z whether 100% first-pass yield is possible and what its concept family is, and at 06:29Z to design this part as a quality management system with pstack, with an optional proper name for every system (message cmsg_01TRojivaFzywKqAKrsycdv8RN25YrGZz4pzdhojGRmKpn). At 06:34Z he rejected a coined definition of validation (\"what Torian meant\", which is requirements traceability, a verification check); at 06:37Z he proposed goals for validation; at 06:39Z he asked why bitemporal time was not used, which the hosted platform's timeline already decides, a kernel rule (message cmsg_01TRojivaFzywKqAKrsycdv88sqgVNT8FHKq8DqoVPN7eh). A quality engine owning every check, its failures and its lessons was rejected: two kinds would own a rule's state, and the decided rule registry and healing designs would be redone.",
+  "status": "in-force",
+  "related": [
+    "EE-494",
+    "EE-504",
+    "EE-493"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/quality-management/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/qms/QMS.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/quality-management.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/src/checks/models-placed-test.ts"
+  }
+}
