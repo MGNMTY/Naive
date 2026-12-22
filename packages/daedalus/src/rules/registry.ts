@@ -336,7 +336,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:open-designs",
-    about: "A pull request that touches a view of the master design leaves every one of its 12 gap questions answered.",
+    about: "A pull request that touches a view of the master design leaves every one of its 12 gap questions answered, and links proof for each answer it writes.",
     subject: "binding",
     move: "in-kit",
     file: "packages/daedalus/src/checks/check-open-designs.ts",
@@ -345,7 +345,7 @@ export const RULES: readonly Rule[] = [
     lands: "required",
     severity: "error",
     before_required: [],
-    decisions: ["EE-508"],
+    decisions: ["EE-508", "EE-513"],
   },
   {
     id: "daedalus:owed-names",

@@ -10,7 +10,7 @@
     "edits": [
       {
         "write": "docs/master/kernel/canary-view/README.md",
-        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | [Behavior](#behavior) |\n| 2 | answered | [Behavior](#behavior) |\n| 3 | answered | [Behavior](#behavior) |\n| 4 | answered | [Behavior](#behavior) |\n| 5 | answered | [Behavior](#behavior) |\n| 6 | answered | [Behavior](#behavior) |\n| 7 | answered | [Behavior](#behavior) |\n| 8 | answered | [Behavior](#behavior) |\n| 9 | answered | [Behavior](#behavior) |\n| 10 | answered | [Behavior](#behavior) |\n| 11 | answered | [Behavior](#behavior) |\n| 12 | answered | [Behavior](#behavior) |\n"
+        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | The definition changes while an instance is live: [the model](../models/admit/Admit.tla) |\n| 2 | answered | Something it read changes: [the model](../models/admit/Admit.tla) |\n| 3 | answered | What starts it, and can it start itself: [the model](../models/admit/Admit.tla) |\n| 4 | answered | An input is missing: [the model](../models/admit/Admit.tla) |\n| 5 | answered | A person or outside party answers late or never: [the model](../models/admit/Admit.tla) |\n| 6 | answered | The same event arrives twice: [the model](../models/admit/Admit.tla) |\n| 7 | answered | An answer is wrong, and how that is caught: [the model](../models/admit/Admit.tla) |\n| 8 | answered | What bounds its cost and time: [the model](../models/admit/Admit.tla) |\n| 9 | answered | What leaves the box and cannot be undone: [the model](../models/admit/Admit.tla) |\n| 10 | answered | Two of it run at once on the same thing: [the model](../models/admit/Admit.tla) |\n| 11 | answered | It is ended, cancelled or retired part way: [the model](../models/admit/Admit.tla) |\n| 12 | answered | Who may act on it, and who decides: [the model](../models/admit/Admit.tla) |\n"
       }
     ],
     "expect": "pass"
@@ -26,10 +26,44 @@
     "edits": [
       {
         "write": "docs/master/kernel/canary-view/README.md",
-        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | [Behavior](#behavior) |\n| 2 | answered | [Behavior](#behavior) |\n| 3 | answered | [Behavior](#behavior) |\n| 4 | answered | [Behavior](#behavior) |\n| 5 | answered | [Behavior](#behavior) |\n| 6 | answered | [Behavior](#behavior) |\n| 7 | open | a canary leaves this open |\n| 8 | answered | [Behavior](#behavior) |\n| 9 | answered | [Behavior](#behavior) |\n| 10 | answered | [Behavior](#behavior) |\n| 11 | answered | [Behavior](#behavior) |\n| 12 | answered | [Behavior](#behavior) |\n"
+        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | The definition changes while an instance is live: [the model](../models/admit/Admit.tla) |\n| 2 | answered | Something it read changes: [the model](../models/admit/Admit.tla) |\n| 3 | answered | What starts it, and can it start itself: [the model](../models/admit/Admit.tla) |\n| 4 | answered | An input is missing: [the model](../models/admit/Admit.tla) |\n| 5 | answered | A person or outside party answers late or never: [the model](../models/admit/Admit.tla) |\n| 6 | answered | The same event arrives twice: [the model](../models/admit/Admit.tla) |\n| 7 | open | a canary leaves this open |\n| 8 | answered | What bounds its cost and time: [the model](../models/admit/Admit.tla) |\n| 9 | answered | What leaves the box and cannot be undone: [the model](../models/admit/Admit.tla) |\n| 10 | answered | Two of it run at once on the same thing: [the model](../models/admit/Admit.tla) |\n| 11 | answered | It is ended, cancelled or retired part way: [the model](../models/admit/Admit.tla) |\n| 12 | answered | Who may act on it, and who decides: [the model](../models/admit/Admit.tla) |\n"
       }
     ],
     "expect": "fail",
     "says": "row 7 is open"
+  },
+  {
+    "id": "open-designs-unproved-answer",
+    "check": "daedalus:open-designs",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A kernel view that answers a gap question with only its own section does not merge.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/master/kernel/canary-view/README.md",
+        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | The definition changes while an instance is live: [the model](../models/admit/Admit.tla) |\n| 2 | answered | Something it read changes: [the model](../models/admit/Admit.tla) |\n| 3 | answered | What starts it, and can it start itself: [the model](../models/admit/Admit.tla) |\n| 4 | answered | An input is missing: [the model](../models/admit/Admit.tla) |\n| 5 | answered | A person or outside party answers late or never: [the model](../models/admit/Admit.tla) |\n| 6 | answered | The same event arrives twice: [the model](../models/admit/Admit.tla) |\n| 7 | answered | An answer is wrong, and how that is caught: [Behavior](#behavior) |\n| 8 | answered | What bounds its cost and time: [the model](../models/admit/Admit.tla) |\n| 9 | answered | What leaves the box and cannot be undone: [the model](../models/admit/Admit.tla) |\n| 10 | answered | Two of it run at once on the same thing: [the model](../models/admit/Admit.tla) |\n| 11 | answered | It is ended, cancelled or retired part way: [the model](../models/admit/Admit.tla) |\n| 12 | answered | Who may act on it, and who decides: [the model](../models/admit/Admit.tla) |\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "row 7 is answered with no test, model or proof"
+  },
+  {
+    "id": "open-designs-own-question",
+    "check": "daedalus:open-designs",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A kernel view that numbers a question of its own as one of the 12 does not merge.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/master/kernel/canary-view/README.md",
+        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | The definition changes while an instance is live: [the model](../models/admit/Admit.tla) |\n| 2 | answered | Something it read changes: [the model](../models/admit/Admit.tla) |\n| 3 | answered | What starts it, and can it start itself: [the model](../models/admit/Admit.tla) |\n| 4 | answered | An input is missing: [the model](../models/admit/Admit.tla) |\n| 5 | answered | A person or outside party answers late or never: [the model](../models/admit/Admit.tla) |\n| 6 | answered | The same event arrives twice: [the model](../models/admit/Admit.tla) |\n| 7 | answered | An answer is wrong, and how that is caught: [the model](../models/admit/Admit.tla) |\n| 8 | answered | The envelope after CloudEvents: [the model](../models/admit/Admit.tla) |\n| 9 | answered | What leaves the box and cannot be undone: [the model](../models/admit/Admit.tla) |\n| 10 | answered | Two of it run at once on the same thing: [the model](../models/admit/Admit.tla) |\n| 11 | answered | It is ended, cancelled or retired part way: [the model](../models/admit/Admit.tla) |\n| 12 | answered | Who may act on it, and who decides: [the model](../models/admit/Admit.tla) |\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "row 8 does not start with its question"
   }
 ]

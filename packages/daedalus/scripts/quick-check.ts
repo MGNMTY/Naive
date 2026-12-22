@@ -129,7 +129,7 @@ if (stepReads) {
 if (changed.some((f) => under(f, "docs/master") && /\.md$/.test(f))) {
   add(["lost sentences: every sentence taken out of a view has a line under Lost sentences in the draft body (check-lost-sentences.ts)", "node",
     ["packages/daedalus/src/checks/check-lost-sentences.ts", "--base", base, ...(bodyArg >= 0 ? ["--body", resolve(args[bodyArg + 1] ?? "")] : [])]]);
-  add(["open designs: every view this change touches answers all 12 gap questions (EE-508)", "node", ["packages/daedalus/src/checks/check-open-designs.ts", "--base", base]]);
+  add(["open designs: every view this change touches answers all 12 gap questions (EE-508), and links proof for each answer it writes (EE-513)", "node", ["packages/daedalus/src/checks/check-open-designs.ts", "--base", base]]);
 }
 
 // The no new notes gate reads the ledger, which every change to a `not built` line changes.

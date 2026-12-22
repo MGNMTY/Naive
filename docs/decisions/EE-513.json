@@ -1,0 +1,23 @@
+{
+  "id": "EE-513",
+  "date": "2026-12-22",
+  "decision": "A gap row a pull request writes or rewords starts with the words of its fixed question (EE-341), then a colon, and an answered row links proof: a test that test.ts runs, a TLA+ model or a Lean file that exists at the head. A link to a section of the design, or to code with no test, is not proof. An answer main already holds word for word is not judged again. Which test answers the question stays a reader's judgment.",
+  "why": "Torian, 2026-12-22, agreed that the structure must refuse an incomplete design (message cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA). The kernel's design branch then answered every open question, which the open designs gate accepts, and writing tests from those answers found 14 that were wrong, contradictory or missing a part: a guard's read not covered by compare and append (5 states in TLC), deep history leaving an illegal configuration, a first message held forever, a theorem true of any function. Of its 120 answers, 23 linked a test, model or proof. Its 11 tables also numbered questions of their own, so the 12 fixed ones were never asked, and the check that counts rows 1 to 12 passed them.",
+  "status": "in-force",
+  "related": [
+    "EE-341",
+    "EE-508"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-open-designs.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-open-designs.ts"
+  }
+}

@@ -186,7 +186,7 @@
   {
     "id": "daedalus:open-designs",
     "file": "packages/daedalus/src/checks/check-open-designs.ts",
-    "about": "Every view a change touches answers all 12 gap questions, with no open row (EE-508).",
+    "about": "Every view a change touches answers all 12 gap questions, with no open row (EE-508, and each answer it writes links a test, model or proof (EE-513).",
     "run": {
       "_tag": "command",
       "argv": [
