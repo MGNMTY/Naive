@@ -1,0 +1,35 @@
+{
+  "id": "healing-plan",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-22-root-readme",
+  "decisions": [
+    "EE-347",
+    "EE-431"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "heal",
+        "model": "docs/master/daedalus/models/heal",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "unverified.cfg",
+          "frozen.cfg",
+          "rerunloop.cfg",
+          "modelfirst.cfg",
+          "stale.cfg",
+          "agentpromotes.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XctiihHpTsFW3GETmzLGnr"
+  }
+}

@@ -226,6 +226,10 @@ sequenceDiagram
 
 Built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), which the preflight runs: [two gates before work starts](gates-before-work.md#16-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run. Failure path (`cu-open-only.cfg`, `cu-newer-only.cfg`): an older pull request on another topic pushes a change that reaches a view a newer one already holds. With the gate run only at opening, or owed only by the newer one, both merge and neither read the other. The catch-up gate runs on every push of either, so the older one's push fails until its body answers the newer one.
 
+### Flow 5: the healer repairs a red check on a build's pull request
+
+Not built. Designed in [Healing and learning](../daedalus/healing-and-learning/README.md) (EE-494), model [models/heal](../daedalus/models/heal/README.md): a rule routes the failure, a fixer or a model writes a patch, the failing check runs on it, and the healer pushes it pinned to that head; the preflight, the verifier and the required checks then judge it like any push. A frozen file is never patched. Failure paths: `heal/stale.cfg` breaks when the branch moves after verify and the fix lands on a head it never ran on; `heal/frozen.cfg` breaks when a patch edits a frozen test; `heal/unverified.cfg`, `heal/rerunloop.cfg`, `heal/modelfirst.cfg` and `heal/agentpromotes.cfg` each break one guard.
+
 ## Models
 
 | Model | Configs and results |
@@ -234,6 +238,7 @@ Built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), which 
 | [`models/claim/Claim.tla`](../daedalus/models/claim/Claim.tla) | `design.cfg` holds (108 states); `noatomic.cfg` breaks mutual exclusion; `noguard.cfg` breaks branch-to-claim match |
 | [`models/build-spec/BuildSpec.tla`](../daedalus/models/build-spec/BuildSpec.tla) | `BuildSpec.cfg` holds (14 states: `MergedMeetsSpec`); `BuildSpecNoFreeze.cfg` breaks in 5 steps; `BuildSpecNoVersion.cfg` breaks in 6 steps |
 | [`models/catch-up/CatchUp.tla`](../daedalus/models/catch-up/CatchUp.tla) | `cu-design.cfg` holds (154 states: `NoBlindPair`); `cu-open-only.cfg` and `cu-newer-only.cfg` break in 5 steps. The gate it models is designed on [two gates before work starts](gates-before-work.md) |
+| [`models/heal/Heal.tla`](../daedalus/models/heal/Heal.tla) | `heal/design.cfg` holds (3,603 states); `heal/unverified.cfg`, `heal/frozen.cfg`, `heal/rerunloop.cfg`, `heal/modelfirst.cfg`, `heal/stale.cfg` and `heal/agentpromotes.cfg` each break one rule. Designed in [Healing and learning](../daedalus/healing-and-learning/README.md) |
 
 ## Quality
 
