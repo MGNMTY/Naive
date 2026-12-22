@@ -1,0 +1,56 @@
+{
+  "id": "implementation-research",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-22-implementation-research",
+  "decisions": [
+    "EE-517",
+    "EE-393"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/daedalus/models/method-run/unresearched.cfg",
+        "case": "a person is asked about a sketch nobody researched",
+        "test": "packages/daedalus/src/method/research-guard-test.ts"
+      },
+      {
+        "source": "docs/master/daedalus/models/method-run/openexperiment.cfg",
+        "case": "an experiment is still open when a person is asked",
+        "test": "packages/daedalus/src/method/research-guard-test.ts"
+      },
+      {
+        "source": "docs/master/daedalus/models/method-run/staleresearch.cfg",
+        "case": "the sketch changes after its research",
+        "test": "packages/daedalus/src/method/research-guard-test.ts"
+      },
+      {
+        "source": "EE-517",
+        "case": "our code throws while a practice runs, so it never reads as kept",
+        "test": "packages/daedalus/src/research/practice-test.ts"
+      },
+      {
+        "source": "EE-517",
+        "case": "a new view with no research cannot take the place of one that was cleared",
+        "test": "packages/daedalus/src/research/practice-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/research/practice-test.ts",
+      "packages/daedalus/src/method/research-guard-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/research/practice-test.ts",
+      "packages/daedalus/src/method/research-guard-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WuuR7jcNXcqwBZpKS2T6HC"
+  }
+}

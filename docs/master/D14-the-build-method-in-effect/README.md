@@ -189,7 +189,7 @@ Models: [models/consumer](../daedalus/models/consumer/README.md) and [models/rea
 
 ### 7.9 Build method run: six stages
 
-View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch`, waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
+View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch` once how the sketch is best built is researched and run against our code ([EE-517](../../decisions/EE-517.json)), waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
 
 TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` on method-run/design.cfg (128 states).
 
