@@ -1,0 +1,29 @@
+{
+  "id": "EE-515",
+  "date": "2026-12-22",
+  "decision": "A push to a ready pull request runs the steps of node test.ts its change touches, and the merge queue runs every step before the change lands. (1) The classify job writes the plan with quick-check.ts --reads --plan: the steps that name a changed file, the steps main's traced run saw read a changed file or list its folder (EE-504), the steps new to test.ts, and every step when a package manifest, the lockfile or a tsconfig changed. (2) The plan is packed onto one to eight shards by the seconds its steps take, so a small change takes one runner. (3) The merge queue and main still run every step on eight shards, so nothing reaches main that a step refused. (4) On a laptop the quick check selects by names, and by reads only with --reads, because many steps read the whole tree. This changes part 3 of EE-504, which had the local check select by reads.",
+  "why": "Torian at 09:21Z (message cmsg_01TRojivaFzywKqAKrsycdv86EhPWupKbq7vu6ZtnGpFzk): this is taking an extremely long time. Every push ran the whole suite on eight runners, and the merge queue then ran it again on the same change. The local check never used the reads map: the map is over 3 MB and the quick check read it through a buffer of 1 MB, so it always fell back to names. Rejected: running only what names select on a pull request, because the steps that list a folder are the ones it misses (EE-504); and dropping the run on main, because it publishes the reads map.",
+  "status": "in-force",
+  "related": [
+    "EE-504",
+    "EE-371"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/quick-check.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": ".github/workflows/test.yml",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/quick-check-test.ts"
+  }
+}

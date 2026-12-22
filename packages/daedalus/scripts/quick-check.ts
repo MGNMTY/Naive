@@ -4,30 +4,33 @@
 //   node packages/daedalus/scripts/quick-check.ts --list     # print what it would run, and run nothing
 //   node packages/daedalus/scripts/quick-check.ts --base <ref>   # compare with <ref> instead of origin/main
 //   node packages/daedalus/scripts/quick-check.ts --body <file>  # the draft pull request body, for the gates that read it
+//   node packages/daedalus/scripts/quick-check.ts --reads    # also run the steps that read a changed file, as CI does (EE-515)
+//   node packages/daedalus/scripts/quick-check.ts --reads --plan   # print CI's plan for the change as JSON, and run nothing
 //
 // The change is every file that differs from the base (committed, staged, unstaged or untracked). A step of `node test.ts` runs when
 // one of its paths changed or its script names a changed file (an import, or a path it starts or reads), so a test runs when the code
 // under it changes. ESLint runs on the changed files, the type gate when a .ts or .mjs file outside company/site/ changed, the docs claims check
 // when a Markdown file changed, and a generated doc's stale check when the files it is rendered from changed. A checker, lint or gate
 // that is added, renamed or removed runs every step that lists the checkers, which names no new file. A change under company/site/
-// runs the site test that names it, the content check when the content changed, and the site build. CI runs the whole suite once,
-// when a pull request is marked ready.
+// runs the site test that names it, the content check when the content changed, and the site build. CI runs the steps --plan names on
+// each push to a ready pull request, and the whole suite once, in the merge queue, before the change lands (EE-515).
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { FILE, readsOf, REF, selects, type ReadsMap } from "../src/testing/step-reads-map.ts";
-import { cheap, run, steps, type Step } from "../../../test.ts";
+import { cheap, run, shardsFor, steps, type Step } from "../../../test.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "../../..");
 const args = process.argv.slice(2);
 const listOnly = args.includes("--list");
 const baseArg = args.indexOf("--base");
 const bodyArg = args.indexOf("--body");
+const planOnly = args.includes("--plan");
 
-// The output of a command run at the root.
-const output = (cmd: string, a: string[]) => spawnSync(cmd, a, { cwd: root, encoding: "utf8" });
+// The output of a command run at the root. The reads map is over 3 MB, past spawnSync's default buffer of 1 MB.
+const output = (cmd: string, a: string[]) => spawnSync(cmd, a, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const git = (...a: string[]) => {
   const r = output("git", a);
   return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null;
@@ -46,7 +49,7 @@ const changed = [...new Set([
   ...untracked,
 ])].filter((f) => !f.startsWith("tools/repos/")).sort();
 
-if (!changed.length) { console.log(`quick check: nothing differs from ${base}`); process.exit(0); }
+if (!changed.length && !planOnly) { console.log(`quick check: nothing differs from ${base}`); process.exit(0); }
 
 const isFile = (p: string) => { try { return statSync(join(root, p)).isFile(); } catch { return false; } };
 const isDir = (p: string) => { try { return statSync(join(root, p)).isDirectory(); } catch { return false; } };
@@ -105,8 +108,10 @@ for (const step of steps) if (touches(step)) add(step);
 // The steps whose traced reads cover the change (step reads, EE-504): a step that lists a folder or builds a path names
 // no file a step could match, so the map CI derives by tracing main's suite selects it. eslint and the type gate are left
 // to the rules above, which run them on what changed. With no map (offline, or none published yet) only the names select.
-git("fetch", "--quiet", "--no-tags", "--force", "origin", `${REF}:refs/remotes/origin/daedalus/step-reads`);
-const mapText = git("show", `refs/remotes/origin/daedalus/step-reads:${FILE}`);
+// Many steps read the whole tree, so this selects far more than the names do: CI asks for it with --reads and packs it onto shards.
+const byReads = args.includes("--reads");
+if (byReads) git("fetch", "--quiet", "--no-tags", "--force", "origin", `${REF}:refs/remotes/origin/daedalus/step-reads`);
+const mapText = byReads ? git("show", `refs/remotes/origin/daedalus/step-reads:${FILE}`) : null;
 const parsed = (text: string): ReadsMap | null => {
   try {
     const m: unknown = JSON.parse(text);
@@ -243,7 +248,23 @@ if (leanChanged && spawnSync("lake", ["--version"]).status === 0) add(["lean: la
 const covered = (f: string) => plan.some(({ step, cwd }) => step[2].some((a) => (cwd === site ? `company/site/${a}` : a) === f) || (code(f) && names(cwd === site ? `company/site/${step[2][0]}` : step[2][0], f)));
 const unnamed = changed.filter((f) => code(f) && isFile(f) && !covered(f) && !/-test\.|\/test\.ts$/.test(f));
 
-console.log(`quick check: ${changed.length} changed file${changed.length === 1 ? "" : "s"} since ${base}, ${plan.length} step${plan.length === 1 ? "" : "s"}${stepReads ? `, by names and by the step reads traced at ${stepReads.sha.slice(0, 8)}` : `, by names only (no step reads map at ${REF})`}`);
+(planOnly ? console.error : console.log)(`quick check: ${changed.length} changed file${changed.length === 1 ? "" : "s"} since ${base}, ${plan.length} step${plan.length === 1 ? "" : "s"}${stepReads ? `, by names and by the step reads traced at ${stepReads.sha.slice(0, 8)}` : byReads ? `, by names only (no step reads map at ${REF})` : ", by names"}`);
+
+// CI's plan for a pull request: the steps of `node test.ts` the change touches, by name, and how many shards they fill.
+if (planOnly) {
+  const chosen = new Set(plan.filter(({ cwd }) => cwd === root).map(({ name }) => name.startsWith("eslint on ") ? "eslint (npm run lint)" : name));
+  // A step whose line in test.ts is new or reworded may name no changed file.
+  if (changed.includes("test.ts")) {
+    const before = (git("show", `${base}:test.ts`) ?? []).join("\n");
+    for (const [name] of steps) if (!before.includes(name)) chosen.add(name);
+  }
+  // Node resolves a package without the file reads the trace sees, so a change to what is installed, or to how it compiles, runs every step.
+  const all = changed.some((f) => /(^|\/)(package(-lock)?\.json|tsconfig[^/]*\.json)$/.test(f) && !under(f, "company/site"));
+  const picked = [...cheap, ...steps].filter(([name]) => all || chosen.has(name));
+  console.log(JSON.stringify({ shards: shardsFor(picked), steps: picked.map(([name]) => name) }));
+  console.error(`${picked.length} of ${cheap.length + steps.length} steps of node test.ts, on ${shardsFor(picked)} shards`);
+  process.exit(0);
+}
 if (listOnly) {
   for (const { name } of plan) console.log(`  ${name}`);
   if (unnamed.length) console.log(`no test names: ${unnamed.join(", ")}`);
