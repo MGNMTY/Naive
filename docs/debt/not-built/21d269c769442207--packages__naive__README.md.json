@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/README.md",
+  "anchor": "21d269c769442207",
+  "owner": "F-operator-console",
+  "text": "Our own harness is designed in three stages: the reasoning loop that runs workflow steps when no `NAIVE_AGENT_CMD` is set (built, [`engine/agents/loop.ts`](./src/engine/agents/loop.ts)); an object-first web app in this monorepo, released on Torian's judgment (not built); and a session-based harness for business work, released when the bet on cost per verified outcome is supported (not built)."
+}
