@@ -107,7 +107,14 @@ for (const step of steps) if (touches(step)) add(step);
 // to the rules above, which run them on what changed. With no map (offline, or none published yet) only the names select.
 git("fetch", "--quiet", "--no-tags", "--force", "origin", `${REF}:refs/remotes/origin/daedalus/step-reads`);
 const mapText = git("show", `refs/remotes/origin/daedalus/step-reads:${FILE}`);
-const stepReads: ReadsMap | null = mapText ? JSON.parse(mapText.join("\n")) : null;
+const parsed = (text: string): ReadsMap | null => {
+  try {
+    const m: unknown = JSON.parse(text);
+    return m !== null && typeof m === "object" && "sha" in m && "paths" in m && "steps" in m ? m as ReadsMap : null;
+  } catch { return null; }
+};
+// A map that is not one (a bad publish) selects nothing, so the quick check falls back to names and says so.
+const stepReads: ReadsMap | null = mapText ? parsed(mapText.join("\n")) : null;
 if (stepReads) {
   const knownDirs = new Set(git("ls-tree", "-r", "-d", "--name-only", stepReads.sha) ?? []);
   const readsBy = readsOf(stepReads);
