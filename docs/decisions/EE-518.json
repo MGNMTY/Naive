@@ -1,0 +1,23 @@
+{
+  "id": "EE-518",
+  "date": "2026-12-22",
+  "decision": "An executable model's pin moves to a release with no person when replaying its whole history gives the same state on every line under the pinned code and the new code, and the release declares no new table version. The host records that move as an observation on the executable model's own node, naming the release and the last sequence the check read; a line that landed since sends it back to check. Every other move is a person's signed act, and an agent never moves a pin. EE-391's rule stands for every move: it is refused while any line has no upcaster chain or table version to read it. This narrows EE-391 only where it calls every move a person's.",
+  "why": "Torian on 2026-12-22 at 12:09Z answered \"Go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv83NQ9XjshNSHWysZv54Gdyf) to: must a person approve every update? The recommendation was no: updates that change no result go out on their own, and the rest wait for a person. TLC on docs/master/kernel/models/pin-move: without the check (nocheck.cfg), or with a line landing after it (stalecheck.cfg), a move with no person changes a recorded result.",
+  "status": "in-force",
+  "related": [
+    "EE-391",
+    "EE-500"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/releases-and-consumers/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/kernel/models/pin-move/stalecheck.cfg"
+  }
+}

@@ -109,7 +109,7 @@ Gates are read in order, and the item is in the state of the first gate that fai
 | 4 | every design and covered view is on main and verified | `requires` (`design/`, `view/`) | undesigned |
 | 5 | every decision it lists is in force | `requires` (`decision/`) | undecided |
 | 6 | every covered view has its gap table | `requires` (`view/`) | gapped |
-| 7 | every listed build is merged, and every covered view reads Implemented: yes | `requires` (`build/`, `view/`) | building |
+| 7 | every listed build is merged, one of them has acceptance tests, and every covered view reads Implemented: yes | `requires` (`build/`, `tested/`, `view/`) | building |
 | 8 | the covered views' not-built ledger entries are closed, their stage reads "implemented and verified", and every output it names is accepted | `requires` (`view/`, `acceptance/`) | built |
 | none fail | | | done |
 
@@ -147,11 +147,11 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 
 ## What TLC checked when the plan changes
 
-[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules: no dangling follow, no cycle, the agreed order kept when an item is removed, done means something was built, a person gate holds, every started build belongs to an item, nothing follows the standing item, the standing item never ends, and every change is cited. [Its README](../daedalus/models/roadmap-plan/README.md) gives each bug config's shortest path.
+[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules (done means something was built and tested) and each bug config's shortest path are in [its README](../daedalus/models/roadmap-plan/README.md).
 
 | Config | Result |
 |---|---|
-| `roadmap-plan/design.cfg` | holds in 22,300 distinct states |
+| `roadmap-plan/design.cfg` | holds in 135,898 distinct states |
 | `roadmap-plan/no-rewire.cfg` | breaks `OrderKept` |
 | `roadmap-plan/drop-builds.cfg` | breaks `NoOrphanBuild` |
 | `roadmap-plan/no-list-check.cfg` | breaks `NoOrphanBuild` |
@@ -160,6 +160,7 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 | `roadmap-plan/gate-ignored.cfg` | breaks `PersonGateHolds` |
 | `roadmap-plan/vacuous-done.cfg` | breaks `DoneMeansShown` |
 | `roadmap-plan/accept-unanswered.cfg` | breaks `DoneMeansShown` |
+| `roadmap-plan/plan-counts.cfg` | breaks `DoneMeansShown` |
 | `roadmap-plan/uncited.cfg` | breaks `AllCited` |
 
 The first design let a rescope drop a merged build; TLC broke `NoOrphanBuild` when the build was later reverted, so a listed build is now never unlisted, only moved.
@@ -233,7 +234,7 @@ End state: the order a before c holds, the open pull request for w is still on t
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg` and `accept-unanswered.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../packages/daedalus/scripts/roadmap-state-plan-test.ts) or [`roadmap-state-accept-test.ts`](../../../packages/daedalus/scripts/roadmap-state-accept-test.ts).
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg` and `plan-counts.cfg` get wrong. Each failure is a seeded bad input in the plan, accept or tested test of [`packages/daedalus/scripts/`](../../../packages/daedalus/scripts/).
 
 ```mermaid
 sequenceDiagram
@@ -254,6 +255,7 @@ sequenceDiagram
   Note over M: gate-ignored.cfg: an item that waits on Torian reads waiting-on-person, whatever its builds
   Note over M: vacuous-done.cfg: an item that lists nothing reads unplanned, never done
   Note over M: accept-unanswered.cfg: an item whose output Torian has not yet accepted reads built, not done
+  Note over M: plan-counts.cfg: an item whose only merged build lists no acceptance test reads building
 ```
 
 End state: only a plan that keeps every rule reaches main, and every read derives states from it.
