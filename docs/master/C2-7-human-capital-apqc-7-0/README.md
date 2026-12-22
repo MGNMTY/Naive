@@ -22,7 +22,7 @@ Human capital is function 7.0 of the 13. It knows who works on the business, per
 
 This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 8 process groups, 38 processes and 100 activities, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 8 process groups, 38 processes and 100 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 21 record types is owned, the inputs, the inbound and outbound requests, the 10 needs, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. Payroll's record is Finance's pay run. A founder is a person entry with the role founder. One-on-one meeting obligations are Human capital's.

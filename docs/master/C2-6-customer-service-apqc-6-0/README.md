@@ -22,7 +22,7 @@ Customer service is function 6.0 of the 13. It looks after customers once they h
 
 This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 5 process groups, 26 processes and 49 activities, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 5 process groups, 26 processes and 49 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 7 record types is owned and kept, the 20 inputs, the 21 inbound and 20 outbound requests, the 3 needs, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. The frequent-questions loop runs on elements APQC already has: 6.2.2 receives, matches and answers, 6.5.1.2 finds a frequent cluster and files the decision, and 6.5.1.3 routes the choice. Money is never written here: a refund, a redress or a warranty payment is a request to Finance. A report owed to a regulator is compiled here and filed by Risk and compliance.
