@@ -1,0 +1,45 @@
+{
+  "id": "open-designs-gate",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/effect-core/src/process.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-508",
+        "case": "an open row fails the view it is in, on its README or any page of it, whether or not it says not built",
+        "test": "packages/daedalus/src/checks/check-open-designs-test.ts"
+      },
+      {
+        "source": "EE-508",
+        "case": "an answered row with no link, or a view with no gap table, fails",
+        "test": "packages/daedalus/src/checks/check-open-designs-test.ts"
+      },
+      {
+        "source": "EE-508",
+        "case": "a view the change does not touch, and one deleted whole, owe nothing",
+        "test": "packages/daedalus/src/checks/check-open-designs-test.ts"
+      },
+      {
+        "source": "EE-508",
+        "case": "every partition's pages belong to a view for this gate, the lost sentences gate and the catch-up gate",
+        "test": "packages/daedalus/src/checks/check-open-designs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-open-designs-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/checks/check-open-designs-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"
+  }
+}
