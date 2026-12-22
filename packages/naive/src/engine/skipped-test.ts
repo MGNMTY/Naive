@@ -89,10 +89,10 @@ try {
   const v = by(found);
   expect("the venture's ledger holds the program's unmet activity and the skipped occurrence",
     found.length === 2 && "strategy/1.1.1#1.1.1.3" in v && "strategy/1.3.6" in v, found.map((i) => i.id));
-  // The element graph's work is the programs (B4): no program reads competitor yet (3.5.1.6's tasks are holes), so the
-  // graph knows of nothing downstream of 1.1.1.3 until one does.
-  expect("an item says what its element feeds downstream, from the element graph, and nothing while no program reads its records",
-    v["strategy/1.1.1#1.1.1.3"].blocks.length === 0, v["strategy/1.1.1#1.1.1.3"].blocks);
+  // The element graph's work is the programs (B4): program 1.1.5 reads competitor, so the graph knows the activities of
+  // 1.1.5 are downstream of 1.1.1.3, and it names no element whose program does not read the record.
+  expect("an item says what its element feeds downstream, from the element graph: the activities whose program reads its records, and no other",
+    v["strategy/1.1.1#1.1.1.3"].blocks.length > 0 && v["strategy/1.1.1#1.1.1.3"].blocks.every((b) => b.element.startsWith("1.1.5.") && b.records.join() === "competitor"), v["strategy/1.1.1#1.1.1.3"].blocks);
   expect("--function narrows to one function", runSync(skippedFor(dir, now, "strategy")).every((i) => i.function === "strategy"));
 
   const listed = cli("--at", now, "--json");
@@ -107,7 +107,7 @@ try {
   const d = JSON.parse(readFileSync(file, "utf8")) as { status: string; assigned_to: string; options: string[]; note: string; question: string; answer?: string };
   expect("handback files one open decision for the owning function agent with the three recommendations",
     handed.status === 0 && d.status === "open" && d.assigned_to === "strategy-agent" && d.options.join() === "do-now,defer,drop" && /A person decides\.$/.test(d.note) && /activity 1\.1\.1\.3 of strategy\/1\.1\.1/.test(d.question), d);
-  expect("the note carries why it is skipped and what it blocks, nothing yet", /did not meet this activity/.test(d.note) && /The element graph knows of nothing downstream of it\./.test(d.note), d.note);
+  expect("the note carries why it is skipped and what it blocks", /did not meet this activity/.test(d.note) && /It blocks 1\.1\.5\.1 Identify restructuring opportunities/.test(d.note), d.note);
   expect("the decision has no answer: the agent recommends and a person decides", d.answer === undefined);
   const again = cli("handback", "strategy/1.1.1#1.1.1.3", "--at", now);
   expect("a rerun leaves the decision as it is", again.status === 0 && /already asks strategy-agent/.test(again.stdout), again.stdout + again.stderr);

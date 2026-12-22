@@ -4,7 +4,7 @@
     "strategy": {
       "record-type": 17,
       "control": 5,
-      "computation": 6,
+      "computation": 3,
       "document-kind": 4,
       "role": 2,
       "trigger": 8,

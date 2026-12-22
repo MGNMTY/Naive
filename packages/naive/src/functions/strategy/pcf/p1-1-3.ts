@@ -5,9 +5,9 @@ import { E1_1, E1_1_3, E1_1_3_1, E1_1_3_2, E1_1_3_3, E1_1_3_6, E1_1_5, E1_2_2, E
 import { E3_3_8 } from "../../marketing-and-sales/pcf/handles.ts";
 import { E5_2_2 } from "../../service-delivery/pcf/handles.ts";
 import { E7_1_1 } from "../../human-capital/pcf/handles.ts";
-import { E8_2_4, E8_7_6 } from "../../it/pcf/handles.ts";
+import { E8_2_4 } from "../../it/pcf/handles.ts";
 import { E11_4_1 } from "../../risk-and-compliance/pcf/handles.ts";
-import { E13_4_1, E13_5_1, E13_7_3_4, E13_7_3_5 } from "../../capabilities/pcf/handles.ts";
+import { E13_4_1, E13_5_1 } from "../../capabilities/pcf/handles.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS, VIEW_DRAFT, VIEW_AND_PROGRAM, PROGRAM_SLOTS, TEMPLATE_DRAFT } from "../../metamodel/sources.ts";
 import { BusinessEnvironment, CompetenceTemplate, MetricTemplate } from "../../metamodel/head-nouns.ts";
 import { Budget } from "../../../records/types/budget.record.ts";
@@ -37,9 +37,6 @@ import { fromParent } from "./p1-1.ts";
 
 // The things this process names that have no module of their own yet: each is owed, with its kind and the reason.
 const ReadRecordChanged = owed("read-record-changed", "trigger", "an event with no module yet", "Finance or IT changes a record this process reads");
-const PerformanceTrends = owed("performance-trends", "computation", "the Capabilities view names it as computed by 13.7.3; a computation with no module yet");
-const OperationsHealth = owed("operations-health", "computation", "the IT view names it as computed by 8.7.6; a computation with no module yet");
-const MetricCalculation = owed("metric-calculation", "computation", "each metric states its own function in words, and no computation module holds one yet", "the calculation the metric states");
 const ProcessBaseline = owed("process-baseline", "record-type", "the Strategy view has 1.1.3.3 write process baselines; no record type says which reading of a metric is its baseline");
 
 // The part of the business each environment below is about. APQC's characteristics, operations, systems and financial
@@ -53,7 +50,7 @@ const TheFinances = { of: BUSINESS, words: "the finances of the business" };
 // APQC PCF 8.0, element 10019, name: "Assess the internal environment"
 // APQC PCF 8.0, element 10019, definition: "Undertaking a review of the organization's in-house skills and resources in order to create a big-picture understanding of internal capacities. Assess the organization's capabilities in order to advance the advantageous and weed out the detrimental aspects. Identify synergic associations within the backdrop of the forces and players active in the market, and take into account all externalities."
 // Ours, printed from the slots below, name: "Assess the business environment in the business itself"
-// Ours, printed from the slots below, definition: "Assess the business environment in the business itself, so that the business sees what in the business itself can help or hinder its objectives, early enough to act on it. The conditions now are stated by the team plan record, the product record, the connection record and the money summary record. Which way each condition moves is stated by the team plan record, the forecast record and performance trends, which activity 13.7.3.5 computes. What each could do to the business is stated by the swot record that activity 1.1.3.6 writes. What shows that it is so is stated by the swot record that activity 1.1.3.6 writes. What the business does about it is stated by the constraints record that process 1.1.3 writes. When it is read again is stated by the freshness profiles record. It starts when the intake of a new business is finished or Finance or IT changes a record this process reads. It reads the goal, budget, money summary, connection, team plan and product records. It is held to the venture phase record. The strategy lead performs it. It writes the constraints and swot records."
+// Ours, printed from the slots below, definition: "Assess the business environment in the business itself, so that the business sees what in the business itself can help or hinder its objectives, early enough to act on it. The conditions now are stated by the team plan record, the product record, the connection record and the money summary record. Which way each condition moves is stated by the team plan record, the forecast record and the metric reading record. What each could do to the business is stated by the swot record that activity 1.1.3.6 writes. What shows that it is so is stated by the swot record that activity 1.1.3.6 writes. What the business does about it is stated by the constraints record that process 1.1.3 writes. When it is read again is stated by the freshness profiles record. It starts when the intake of a new business is finished or Finance or IT changes a record this process reads. It reads the goal, budget, money summary, connection, team plan and product records. It is held to the venture phase record. The strategy lead performs it. It writes the constraints and swot records."
 export const e1_1_3: Element = {
   id: "1.1.3", level: 3, parent: E1_1,
   pcf_id: 10019,
@@ -62,7 +59,7 @@ export const e1_1_3: Element = {
     // The roles filled and open, what each product is and where it stands, whether each connection works, and the cash.
     conditions: [{ record: TeamPlan }, { record: Product }, { record: Connection }, { record: MoneySummary }],
     // The roles planned by phase, the cash expected by period, and the trend of each metric.
-    direction: [{ record: TeamPlan }, { record: Forecast }, { computed: PerformanceTrends, from: E13_7_3_5 }],
+    direction: [{ record: TeamPlan }, { record: Forecast }, { record: MetricReading }],
     // A strength is something to build on and a weakness holds the business back; each names the records that show it.
     effect: { record: Swot, writer: E1_1_3_6 },
     evidence: { record: Swot, writer: E1_1_3_6 },
@@ -129,7 +126,7 @@ export const e1_1_3_1: Element = {
 // APQC PCF 8.0, element 19948, name: "Analyze internal operations"
 // APQC PCF 8.0, element 19948, definition: "Identify key elements of operations and measure effectiveness of these elements within internal operations."
 // Ours, printed from the slots below, name: "Analyze the business environment in the operations of the business"
-// Ours, printed from the slots below, definition: "Analyze the business environment in the operations of the business, so that the business sees what in the operations of the business can help or hinder its objectives, early enough to act on it. The conditions now are stated by the product record and the process record. Which way each condition moves is stated by performance trends, which activity 13.7.3.5 computes. What each could do to the business is stated by the swot record that activity 1.1.3.6 writes. What shows that it is so is stated by the metric reading record. What the business does about it is stated by the constraints record that activity 1.1.3.2 writes. When it is read again is stated by the freshness profiles record. It reads the product, budget, goal and constraints records. It writes the constraints record."
+// Ours, printed from the slots below, definition: "Analyze the business environment in the operations of the business, so that the business sees what in the operations of the business can help or hinder its objectives, early enough to act on it. The conditions now are stated by the product record and the process record. Which way each condition moves is stated by the metric reading record. What each could do to the business is stated by the swot record that activity 1.1.3.6 writes. What shows that it is so is stated by the metric reading record. What the business does about it is stated by the constraints record that activity 1.1.3.2 writes. When it is read again is stated by the freshness profiles record. It reads the product, budget, goal and constraints records. It writes the constraints record."
 export const e1_1_3_2: Element = {
   id: "1.1.3.2", level: 4, parent: E1_1_3,
   pcf_id: 19948,
@@ -137,7 +134,7 @@ export const e1_1_3_2: Element = {
   object: proposed(objectOf(BusinessEnvironment, TheOperations, {
     // What the business makes and where each product stands; each recurring process, its owner, its steps and how it runs.
     conditions: [{ record: Product }, { record: Process }],
-    direction: { computed: PerformanceTrends, from: E13_7_3_5 },
+    direction: { record: MetricReading },
     effect: { record: Swot, writer: E1_1_3_6 },
     // The figure read, the count behind it and where it came from.
     evidence: { record: MetricReading },
@@ -163,7 +160,7 @@ export const e1_1_3_2: Element = {
 // APQC PCF 8.0, element 10031, name: "Create baselines for current processes"
 // APQC PCF 8.0, element 10031, definition: "Establishing baselines that provide standards for assessing performance levels and allow for a relational benchmarking of current processes. Undertake a survey of archival performance records, conducted in conjunction by the management and the operations personnel. Take into account the organization's internal objectives, particularly for process improvement and enhancement. Understand industry best practices."
 // Ours, printed from the slots below, name: "Create each metric of each current process"
-// Ours, printed from the slots below, definition: "Create each metric of each current process, so that how each current process is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the metric record. It is worked out by the calculation the metric states, which activity 13.7.3.4 computes. The latest reading is the metric reading record. Later readings are compared with the process baseline record that activity 1.1.3.3 writes. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It writes the constraints record."
+// Ours, printed from the slots below, definition: "Create each metric of each current process, so that how each current process is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the metric record. It is worked out by the metric record. The latest reading is the metric reading record. Later readings are compared with the process baseline record that activity 1.1.3.3 writes. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It writes the constraints record."
 export const e1_1_3_3: Element = {
   id: "1.1.3.3", level: 4, parent: E1_1_3,
   pcf_id: 10031,
@@ -171,7 +168,7 @@ export const e1_1_3_3: Element = {
   object: proposed(objectOf(MetricTemplate, { of: Process, words: "each current process" }, {
     question: { record: Metric },
     measured: { record: Metric },
-    calculation: { computed: MetricCalculation, from: E13_7_3_4 },
+    calculation: { record: Metric },
     latest: { record: MetricReading },
     baseline: { record: ProcessBaseline, writer: E1_1_3_3 },
     target: { record: Metric },
@@ -191,7 +188,7 @@ export const e1_1_3_3: Element = {
 // APQC PCF 8.0, element 10032, name: "Analyze systems and technology"
 // APQC PCF 8.0, element 10032, definition: "Analyzing the capabilities of technology and process automation systems deployed within the organization in order to direct future associated processes. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI). Conduct a broad-based survey to examine various aspects associated with such systems and technologies, with the objective of identifying key facets that are of interest. Investigate the intended purpose, purpose served, utility, longevity, remaining service-life, repair or service requirements, etc."
 // Ours, printed from the slots below, name: "Analyze the business environment in the systems and technology of the business"
-// Ours, printed from the slots below, definition: "Analyze the business environment in the systems and technology of the business, so that the business sees what in the systems and technology of the business can help or hinder its objectives, early enough to act on it. The conditions now are stated by the connection record and the configuration item record. Which way each condition moves is stated by performance trends, which activity 13.7.3.5 computes. What each could do to the business is stated by the connection record and the configuration item record. What shows that it is so is stated by operations health, which process 8.7.6 computes. What the business does about it is stated by the change request record. When it is read again is stated by the freshness profiles record. It reads the connection record."
+// Ours, printed from the slots below, definition: "Analyze the business environment in the systems and technology of the business, so that the business sees what in the systems and technology of the business can help or hinder its objectives, early enough to act on it. The conditions now are stated by the connection record and the configuration item record. Which way each condition moves is stated by the metric reading record. What each could do to the business is stated by the connection record and the configuration item record. What shows that it is so is stated by the metric reading record. What the business does about it is stated by the change request record. When it is read again is stated by the freshness profiles record. It reads the connection record."
 export const e1_1_3_4: Element = {
   id: "1.1.3.4", level: 4, parent: E1_1_3,
   pcf_id: 10032,
@@ -199,10 +196,10 @@ export const e1_1_3_4: Element = {
   object: proposed(objectOf(BusinessEnvironment, TheSystems, {
     // Which outside systems are connected or failing and what each holds; what else the systems are made of, version and owner.
     conditions: [{ record: Connection }, { record: ConfigurationItem }],
-    direction: { computed: PerformanceTrends, from: E13_7_3_5 },
+    direction: { record: MetricReading },
     // What goes stale, blocks or degrades when a connection fails, and how much is lost while an item is down.
     effect: [{ record: Connection }, { record: ConfigurationItem }],
-    evidence: { computed: OperationsHealth, from: E8_7_6 },
+    evidence: { record: MetricReading },
     answer: { record: ChangeRequest },
     review: { record: FreshnessProfiles },
   }), TEMPLATE_DRAFT),
