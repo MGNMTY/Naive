@@ -1,8 +1,9 @@
 // An element's name and definition (EE-483), printed by code from its slots. Neither is stored in the element: we
 // write only the slots. The name is the verb and the object read out. The definition is the name and the head noun's
-// purpose, then each part of the object in the sentence the head noun's template gives for it, then what starts the
-// work, what it reads, what holds it, who performs it and what it writes or computes. A slot that is a hole adds no
-// sentence. No model takes part, so the same slots always print the same words.
+// purpose, then each part of the object in the sentence the head noun's template gives for it, then the same for each
+// other object of a name that joins two nouns, then what starts the work, what it reads, what holds it, who performs it
+// and what it writes or computes. A slot that is a hole adds no sentence. No model takes part, so the same slots always
+// print the same words.
 //
 // The generator (packages/naive/importers/generate-pcf-elements.ts) prints both into two comment lines above each
 // rewritten element, under APQC's two, and into one file of every definition by element id (our-definitions.ts).
@@ -10,7 +11,7 @@
 import type { ElementId } from "../../core/element-id.ts";
 import { isOwed, type RecordRef } from "../../records/record-type.ts";
 import type { ComputationRef } from "../../records/computation.ts";
-import { isHole, isProposed, isVerified, LEVELS, type Element, type PartRef, type Subject } from "./element.ts";
+import { isHole, isProposed, isVerified, LEVELS, type Element, type ElementObject, type PartRef, type Subject } from "./element.ts";
 import { isHeadNoun, type AnyHeadNoun } from "./head-nouns.ts";
 import { nameOf } from "./apqc-comment.ts";
 
@@ -55,20 +56,34 @@ const partPieces = (p: PartRef): Piece[] =>
 const around = (pattern: string, mark: string, inner: readonly Piece[]): Piece[] =>
   pattern.split(mark).flatMap((t, i) => [...(i === 0 ? [] : inner), { text: t }]);
 
-/** Our definition as pieces. Undefined while the name is. */
-export const definitionPieces = (e: Element): readonly Piece[] | undefined => {
-  const verb = valueOf(e.verb.content), o = valueOf(e.object);
-  if (verb === undefined || o === undefined) return undefined;
-  const subject: Piece[] = [{ thing: o.subject }];
-  const [before = "", after = ""] = o.head.phrase.split(o.head.noun);
-  const out: Piece[] = [{ text: `${verb} ` }, ...around(before, "{subject}", subject), { thing: o.head }, ...around(after, "{subject}", subject)];
-  out.push({ text: ", so that " }, ...around(o.head.purpose, "{subject}", subject), { text: "." });
+/** What an object is for, then each part of it in the sentence its template gives. */
+const objectPieces = (o: ElementObject, subject: readonly Piece[]): Piece[] => {
+  const out: Piece[] = [{ text: ", so that " }, ...around(o.head.purpose, "{subject}", subject), { text: "." }];
   for (const [part, spec] of Object.entries(o.head.parts)) {
     const slot = o.parts[part];
     const v = slot === undefined ? undefined : valueOf(slot);
     if (v === undefined) continue;
     const values: readonly PartRef[] = Array.isArray(v) ? v : [v as PartRef];
     out.push({ text: " " }, ...around(spec.says, "{x}", listed(values.map(partPieces))));
+  }
+  return out;
+};
+/** An object as its template names it: the phrase with the noun and the subject kept whole. */
+const phrasePieces = (o: ElementObject, subject: readonly Piece[]): Piece[] => {
+  const [before = "", after = ""] = o.head.phrase.split(o.head.noun);
+  return [...around(before, "{subject}", subject), { thing: o.head }, ...around(after, "{subject}", subject)];
+};
+
+/** Our definition as pieces. Undefined while the name is. */
+export const definitionPieces = (e: Element): readonly Piece[] | undefined => {
+  const verb = valueOf(e.verb.content), o = valueOf(e.object);
+  if (verb === undefined || o === undefined) return undefined;
+  const subject: Piece[] = [{ thing: o.subject }];
+  const out: Piece[] = [{ text: `${verb} ` }, ...phrasePieces(o, subject), ...objectPieces(o, subject)];
+  // A name that joins two nouns has a second object. The first gives the name; each other one is named here, then says its own parts.
+  for (const x of (e.also === undefined ? undefined : valueOf(e.also)) ?? []) {
+    const about: Piece[] = [{ thing: x.subject }];
+    out.push({ text: " Its other object is " }, ...phrasePieces(x, about), ...objectPieces(x, about));
   }
   const things = (lead: string, xs: readonly (RecordRef | ComputationRef)[] | undefined, tail: string, join: "and" | "or" = "and") => {
     if (xs !== undefined && xs.length > 0) out.push({ text: lead }, ...listed(xs.map((x) => [{ thing: x }]), join), { text: tail });

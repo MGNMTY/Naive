@@ -103,7 +103,7 @@ export const elementProblems = (elements: readonly unknown[], pcf: readonly PcfE
  * template, the catalog's and every one an element uses, keyed to a live noun of the ontology (EL-4). Pure.
  */
 export const rewrittenProblems = (elements: readonly Element[], ontology: readonly OntologyEntry[]): string[] => {
-  const used = elements.flatMap((e): AnyHeadNoun[] => { const o = valueOf(e.object); return o === undefined ? [] : [o.head]; });
+  const used = elements.flatMap((e): AnyHeadNoun[] => [valueOf(e.object) ?? [], (e.also === undefined ? undefined : valueOf(e.also)) ?? []].flat().map((o) => o.head));
   return [...elements.flatMap(rewriteProblems), ...headNounProblems([...new Set([...HEAD_NOUNS, ...used])], ontology)];
 };
 
