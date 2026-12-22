@@ -120,6 +120,29 @@ One element record carries:
 
 When the architecture graph holds Daedalus's standard, each element becomes a node of an `element-coverage` kind: not built.
 
+#### Realization: a view claims the elements it carries out ([EE-492](../../../decisions/EE-492.json))
+
+Daedalus is an enabling system in [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s sense, explained as the sum of its parts: its views are its parts, and each part carries out one or more 15288 processes. So the claim that a part carries out an element moves from the index to the part:
+
+- A view lists the elements it realizes in its `interface.json`, as `"realizes": ["iso15288:2023/6.3.5"]`, the way a module's `module.json` names the views it realizes ([EE-354](../../../decisions/EE-354.json)). Any number of views may realize one element, and a view outside Daedalus's partition may realize one for Daedalus (Decisions realizes decision management).
+- The index keeps each element and its tailoring reason and loses `home`: an element's homes are derived from the claims.
+- On the graph, the claim is a declared `realizes` edge from the view's node to the element's node, the edge [the realizes model](../models/realizes/README.md) already governs.
+- The element's realization is derived on every read: `tailored` (a reason sets it aside), `unrealized` (no live view claims it), `realized` (a designed or verified view claims it) or `built` (a built or done view claims it). It sits beside the text-read and sign-off lifecycle above, which does not change.
+- A node for Daedalus as an enabling system contains every view in `docs/master/daedalus/`, and Daedalus's description is generated from the walk from that node to its views to the elements they realize.
+
+The claims, the derived realization and the generated description are not built; today the index's `home` field is the only record.
+
+The coverage check gains four rules when this is built:
+
+| Rule | Fails when |
+|---|---|
+| R1 | A view claims an element no index holds |
+| R2 | An element is both set aside and realized |
+| R3 | An element is unrealized, not set aside and not on the shrink-only list in `coverage.json` |
+| R4 | A view in Daedalus's partition realizes no element and gives no reason |
+
+[element-realization](../models/element-realization/README.md) shows why the claim lives with the view and why R2 is needed.
+
 ### Derivation
 
 Coverage status and citation findings are derived purely from the repository files on each check run, never cached as separate truth:
@@ -237,9 +260,37 @@ Failure path: an agent adds the citation to `citations.json` instead of writing 
 
 Failure path (from [skipread.cfg](./model/skipread.cfg)): if sign-off does not wait for the text read, TLC breaks `SignedMeansTextRead` in three steps: a free source lists the element (`SourceAgrees`), we give it a home (`GiveHome`), and a person signs it off (`SignOff`) while `text = FALSE`. K4 in `coverage.ts` is the code guard that blocks this path.
 
+### Flow 3: a view claims an element, and Daedalus's description follows (EE-492, not built)
+
+```mermaid
+sequenceDiagram
+  actor Agent as Agent (a design thread)
+  participant IF as docs/master/<view>/interface.json
+  participant Graph as architecture graph (daedalus:view, element-coverage nodes)
+  participant Check as coverage.ts (R1 to R4)
+  participant Gen as generated block in Daedalus's README
+  actor Torian
+  Agent->>IF: adds "realizes": ["iso15288:2023/6.2.2"]
+  Agent->>Check: quick-check runs
+  Check->>Graph: reads the claims as realizes edges
+  Graph-->>Check: element 6.2.2 is realized (the view is designed)
+  Check-->>Agent: R1 to R4 pass; --fix drops 6.2.2 from coverage.json
+  Agent->>Gen: regenerates the description (view, elements)
+  Agent->>Torian: pull request
+  Torian-->>Agent: verifies the view; the element stays realized until the view is built
+```
+
+1. The agent adds the claim to the view's interface file. The element node `element-coverage/iso15288:2023/6.2.2` reads `unrealized`, and the view node reads `designed`.
+2. The check reads the claims as `realizes` edges. The element now reads `realized`. R1 passes because the index holds the element, R2 because no reason sets it aside.
+3. `coverage.ts --fix` lowers `coverage.json`, and the generated description of Daedalus gains the line for the view.
+4. When the view's builds land and it reads `built`, the element reads `built`. No file changes for that: it is derived.
+
+Failure path (from [index.cfg](../models/element-realization/index.cfg)): if the claim stayed in the index, a person sets the element aside, a view then claims it, and nobody edits the index. TLC breaks `Truthful` in three steps: the check passes on an element both set aside and realized. With the claim on the view and R2 in place ([design.cfg](../models/element-realization/design.cfg)), the check fails at step three. Without R2 ([bothrule.cfg](../models/element-realization/bothrule.cfg)) the same path passes. End state: every element is set aside, realized by a live view, or a listed gap.
+
 ## Models
 
 - [model/Coverage.tla](./model/Coverage.tla) with [design.cfg](./model/design.cfg) (holds, 17 states: `SignedMeansHomed`, `SignedMeansTextRead`, `HomeNeedsEvidence`) and [skipread.cfg](./model/skipread.cfg) (breaks `SignedMeansTextRead` in 3 steps). Visualized in [model/chart.mmd](./model/chart.mmd).
+- [element-realization](../models/element-realization/ElementRealization.tla) with [design.cfg](../models/element-realization/design.cfg) (holds, 400 states: `Truthful`), [index.cfg](../models/element-realization/index.cfg) and [bothrule.cfg](../models/element-realization/bothrule.cfg) (each breaks `Truthful` in 3 steps).
 
 ## Quality
 
@@ -263,6 +314,7 @@ Failure path (from [skipread.cfg](./model/skipread.cfg)): if sign-off does not w
 | [EE-337](../../../decisions/EE-337.json) | The APQC element-coverage rule that this view mirrors for Daedalus's own standards | `packages/naive/src/checks/check-pcf-elements.ts` |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus owns the standard for a complete architecture, so coverage indexes live in `packages/daedalus/src/standard/coverage/` | `needs-judgment` |
 | [EE-457](../../../decisions/EE-457.json) | Changing a coverage index's standard edition resets every element's `text` to `not-held` and clears `signed_off` until a person checks the new edition | `needs-judgment` until the edition-bump invalidation is built |
+| [EE-492](../../../decisions/EE-492.json) | Daedalus is an enabling system explained by its parts; a view claims the 15288 elements it realizes, the index keeps only the element and its tailoring, and Daedalus's description is generated from the claims | `needs-judgment` until the claims and R1 to R4 are built |
 | [EE-458](../../../decisions/EE-458.json) | A standard element removed or split across editions stays append-only as `retired` with a `superseded_by` link, never deleted | `needs-judgment` until the `element-coverage` node kind is built |
 
 Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #992.
@@ -289,5 +341,6 @@ Lifecycle audit for the proposed `element-coverage` node kind (not built):
 ## Open work
 
 - **Home the nine remaining 15288 processes and index 42010:2022 concepts:** Roadmap item `daedalus-standards-coverage`. The nine unhomed 15288 processes are risk management, configuration management, information management, measurement, system analysis, validation, operation, maintenance, and disposal.
+- **Realization on the graph:** Roadmap item `process-realization` (EE-492): the `realizes` claims, R1 to R4 and the generated description of Daedalus. Items `daedalus-views-move`, `monorepo-management-view` and `process-gaps` follow it.
 - **Encode `element-coverage` as a graph node kind with Effect Schema:** Build the `element-coverage` kind contract, migrate `coverage.ts` and `citations.ts` types to Effect `Schema`, and model edition-bump sign-off invalidation (not built).
 - **Buy the core standard texts (15288, 42010, 15289, 12207, 29148, 42020):** Roadmap item `standard-texts`, waiting on capital.

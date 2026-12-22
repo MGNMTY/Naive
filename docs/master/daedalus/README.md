@@ -129,14 +129,14 @@ Two pieces of this pull discipline already exist: the canary corpus runs known-g
 
 ### Unity and emergence: read off the graph, never written ([EE-493](../../decisions/EE-493.json))
 
-A system is described twice, and both readings are generated: first as a whole, then as the sum of its parts. Holism and reductionism are complementary readings of one hierarchy, as Koestler's holon has it. What kind of whole a system is, and its emergent property, are classified from the graph on every read. Nobody writes or declares them.
+A system is described twice, and both readings are generated: first as a whole, then as the sum of its parts. Holism and reductionism are complementary readings of one hierarchy, as [Koestler](ref:koestler-1967-ghost-in-the-machine)'s holon has it. What kind of whole a system is, and its emergent property, are classified from the graph on every read. Nobody writes or declares them.
 
 | Class | Read off the graph as |
 |---|---|
 | Fragments | no node contains the parts: there is no whole yet |
 | Aggregate | a whole contains the parts, and no derived node reads two or more of them: a list, a catalog, an index |
 | Integral whole | a derived node (a computed output, a check or a query) reads two or more parts. That node is the emergent property, and the description names it |
-| System of systems | an integral whole whose parts are wholes themselves, whose own derivations run without each other, and whose parts have different owners (Maier's operational and managerial independence) |
+| System of systems | an integral whole whose parts are wholes themselves, whose own derivations run without each other, and whose parts have different owners ([Maier](ref:maier-1998-architecting-principles-sos)'s operational and managerial independence) |
 
 A system of systems is directed when a shared purpose node has authority over the parts, acknowledged when the shared purpose node has none, collaborative when there is no shared purpose and the parts use each other, and virtual when there is neither. A holon is any node that is both contained and containing. An enabling system, in ISO/IEC/IEEE 15288's sense, is one whose nodes act on another system's life cycle nodes (checks, builds, `realizes`) while that system's runtime has no edge back.
 

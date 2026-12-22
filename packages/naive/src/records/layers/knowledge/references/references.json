@@ -542,6 +542,44 @@
         "is": "adapted",
         "why": "The use record is the pair's record, as a verification result is. The verification matrix is not taken, because the readiness rule counts real runs and not replayed recordings (EE-439)."
       }
+    },
+    {
+      "id": "koestler-1967-ghost-in-the-machine",
+      "title": "The Ghost in the Machine",
+      "authors": [
+        "Arthur Koestler"
+      ],
+      "year": 1967,
+      "kind": "book",
+      "method": "scientific",
+      "summary": "The holon: every part of a hierarchy is at once a whole to what it contains and a part of what contains it, so holism and reductionism are complementary readings of one hierarchy.",
+      "url": "https://archive.org/details/ghostinmachine00koes",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The unity classifier names a holon as any node both contained and containing, and describes a system first as a whole, then as its parts (EE-493)."
+      }
+    },
+    {
+      "id": "maier-1998-architecting-principles-sos",
+      "title": "Architecting Principles for Systems-of-Systems",
+      "authors": [
+        "Mark W. Maier"
+      ],
+      "year": 1998,
+      "kind": "paper",
+      "method": "scientific",
+      "summary": "A system of systems is one whose parts are operationally and managerially independent; its types (directed, acknowledged, collaborative, virtual) follow from how the shared purpose and authority are held.",
+      "url": "https://doi.org/10.1002/(SICI)1520-6858(1998)1:4%3C267::AID-SYS3%3E3.0.CO;2-D",
+      "informs": [
+        "view:daedalus"
+      ],
+      "stance": {
+        "is": "adopted",
+        "why": "The unity classifier reads a system of systems from parts that are wholes, run without each other and have different owners, and its type from the shared purpose node and its authority (EE-493)."
+      }
     }
   ]
 }
