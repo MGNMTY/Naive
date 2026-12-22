@@ -188,6 +188,11 @@ A release drops a row an executable model's lines used. The executable model's p
 
 The check replays the history and finds no difference. A line then lands that the new code reads differently, and the pin moves on the old answer (`stalecheck.cfg`, 3 states). In the design the move names the last sequence the check read, compare and append refuses it, and the check reads the new line first. End state: the check finds the difference and a person decides.
 
+### Failure scenario: an update moves the pin when a person should decide (TLC bug paths of models/pin-move)
+
+1. **No check** (`nocheck.cfg`, 4 states): the history holds a line the new code reads differently, and the door moves the pin anyway, so a recorded result changes and nobody was asked. In the design `replay-differs` sends the move to a person.
+2. **A new version ships quietly** (`versioned.cfg`, 2 states): a release changes a kind's rows and declares a new table version. The history replays the same, because old lines keep the old table, so a check of the history alone would let it through. In the design `new-table-version` sends it to a person. End state in both: the executable model stays on its pinned code until a person's act moves it.
+
 ## Models
 
 | Model | Role |
