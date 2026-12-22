@@ -1,7 +1,9 @@
 // The master roadmap index (D12 "The master roadmap" point 7, EE-418): docs/master/roadmap/README.md, generated, never
 // edited (its header says "Do not edit"). Per product in the plan's order (a "## <product title>" section), its phases
-// with their reads and exit rows, the items in the order derive gives with their states; then, last, "## Waits on a
-// person": items waiting on or accepting from a person with no answer, and every owed read in plan.json with no
+// with their reads and exit rows, and the items in the order derive gives with their states. An item reads done only when
+// it says itself that its scope is built (closed_by, its views, or an accepted output that is all it covers), and
+// otherwise in progress with its merged builds counted. Then, last, "## Waits on a person": items waiting on or
+// accepting from a person with no answer, and every owed read in plan.json with no
 // answer. Linked from the master design's README; test.ts runs `--check`.
 //
 //   node packages/daedalus/scripts/roadmap-index.ts [--check]
@@ -10,12 +12,30 @@ import { Effect } from "effect";
 import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
 import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
 import { runMain } from "../../effect-core/src/run.ts";
-import { roadmapState, type Item, type PhaseState, type Roadmap } from "./roadmap-state.ts";
+import type { PhaseRead } from "./roadmap-exit.ts";
+import { openText, roadmapState, type Item, type ItemState, type PhaseState, type Roadmap } from "./roadmap-state.ts";
 
 export const INDEX = "docs/master/roadmap/README.md";
 
-const itemLine = (i: PhaseState["items"][number]): string =>
-  i.state === "standing" ? `- \`${i.id}\`: ${quoted(i.title)} (standing, never ends)` : `- \`${i.id}\`: ${quoted(i.title)} (${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""})`;
+/** What the index calls a state: the gate state, or "in progress" for work that passes every gate and is not closed. */
+export type Shown<S extends string> = S | "in progress";
+
+/** The state the index shows for an item. Pure. */
+export function shownItem(i: ItemState): Shown<ItemState["state"]> {
+  return i.state === "done" && i.unclosed !== null ? "in progress" : i.state;
+}
+
+/** The state the index shows for a phase: in progress where it would read built, exit-unmet or done over an item in progress. Pure. */
+export function shownPhase(p: PhaseState): Shown<PhaseRead> {
+  const late = p.state === "built" || p.state === "exit-unmet" || p.state === "done";
+  return late && p.items.some((i) => shownItem(i) === "in progress") ? "in progress" : p.state;
+}
+
+const itemLine = (i: ItemState): string => {
+  const shown = shownItem(i);
+  const until = shown === "in progress" ? `, ${openText(i)}` : shown === "standing" ? ", never ends" : i.data.gate ? `, until ${i.data.gate}` : "";
+  return `- \`${i.id}\`: ${quoted(i.title)} (${shown}${until})`;
+};
 
 /** The items that wait on or accept from a person with no answer yet, in the items' order. Pure. */
 function waitingItems(items: readonly Item[]): string[] {
@@ -48,7 +68,7 @@ export function roadmapIndex(r: Roadmap, phases: readonly PhaseState[]): string 
   for (const product of products) {
     out.push(`## ${quoted(product.title)}`, "");
     for (const p of phases.filter((p) => p.product === product.id)) {
-      out.push(`### ${p.phase}. ${quoted(p.title)}: ${p.state}`, "");
+      out.push(`### ${p.phase}. ${quoted(p.title)}: ${shownPhase(p)}`, "");
       for (const e of p.exit) out.push(`- exit: ${quoted(e.capability)}, level ${e.level} (${quoted(e.evidence)}), ${e.met_by ? `met by ${e.met_by}` : "unmet"}`);
       if (p.exit.length) out.push("");
       for (const i of p.items) out.push(itemLine(i));

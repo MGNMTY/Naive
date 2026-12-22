@@ -6,6 +6,8 @@ State: part 2 is built. Part 1 is built in [`catch-up.ts`](../../../packages/dae
 
 This page adds two rules to the preflight. The catch-up gate (part 1) makes every pull request answer the other open work on its topic. The page gap table (part 2) carries the twelve gap questions from a view's README to every page under the view. Neither adds a node kind, a record type or a stored fact.
 
+A third gate reads the same body when a pull request rewrites a view: [no sentence of a view is lost in silence](lost-sentences.md).
+
 ## 1. The catch-up gate
 
 ### 1.1 The defect it closes

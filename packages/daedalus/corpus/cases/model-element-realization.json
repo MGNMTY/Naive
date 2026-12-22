@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-element-realization-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-realization",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/element-realization",
+      "design.cfg"
+    ],
+    "about": "element-realization/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-element-realization-index",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-realization",
+      "cfg": "index.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/element-realization",
+      "index.cfg"
+    ],
+    "about": "element-realization/index.cfg is a bug config: TLC must find Truthful broken.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  },
+  {
+    "id": "model-element-realization-bothrule",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "element-realization",
+      "cfg": "bothrule.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/element-realization",
+      "bothrule.cfg"
+    ],
+    "about": "element-realization/bothrule.cfg is a bug config: TLC must find Truthful broken.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  }
+]
