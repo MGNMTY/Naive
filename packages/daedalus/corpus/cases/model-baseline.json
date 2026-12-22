@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-baseline-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "baseline",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/A2-terms/models/baseline",
+      "design.cfg"
+    ],
+    "about": "baseline/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-baseline-countrule",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "baseline",
+      "cfg": "countrule.cfg"
+    },
+    "args": [
+      "docs/master/A2-terms/models/baseline",
+      "countrule.cfg"
+    ],
+    "about": "baseline/countrule.cfg breaks NoNewNarrowing, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoNewNarrowing"
+  }
+]
