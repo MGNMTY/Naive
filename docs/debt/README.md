@@ -30,7 +30,7 @@ The ledger only shrinks by itself. Three ways an entry leaves:
 - Torian decides not to build it, and the line says so in its own words, naming his decision; the entry then leaves
   with the line.
 
-A change that writes a new such line adds its entry by hand, with the owner that will build it.
+No change adds an entry (EE-510): `node packages/daedalus/src/checks/check-no-new-notes.ts --base origin/main` fails one that does. A line moved word for word to another file keeps its place in the ledger under the new file.
 
 ## The owners
 

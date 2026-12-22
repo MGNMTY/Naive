@@ -1,0 +1,22 @@
+{
+  "id": "EE-510",
+  "date": "2026-12-22",
+  "decision": "A pull request adds no line that says a thing is not built. The work is done in the pull request, or it is a build with acceptance tests on the roadmap. The ledger of the lines that already say so may only lose entries, compared entry by entry, so clearing one does not pay for another; a line moved word for word keeps its entry.",
+  "why": "Torian, 2026-12-22, banned notes as a stand-in for work and agreed this rule (message cmsg_01TRojivaFzywKqAKrsycdv8WUjEfBtFkwYtTegbd13ne4). The ledger check passed whenever a line named an owner: of 1,011 entries, 762 named the one label F-master, no owner was an item of the roadmap, and 3 lines linked a build. The kernel's design merged that day adding 172 such lines, and 23 of the last 40 merges to main added at least one.",
+  "status": "in-force",
+  "related": [
+    "EE-508"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-no-new-notes.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/check-no-new-notes.ts"
+  }
+}
