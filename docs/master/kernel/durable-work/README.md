@@ -53,7 +53,7 @@ Provided: a program acts through the door like any actor: as a system actor for 
 
 ### Behavior
 
-Provided: a timer stays a virtual event of replay and is never logged, as today; what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. One Durable Object per executable model owns its programs, so two hosts never run one executable model's programs (EE-344). Required: none.
+Provided: a timer stays a virtual event of replay and is never logged, as today, but its due date is: the line that enters the state records it once (`startTimer`), and replay reads it from there and never runs the deadline rule again ([models/replay-fix](../models/replay-fix/ReplayFix.tla)); what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. One Durable Object per executable model owns its programs, so two hosts never run one executable model's programs (EE-344). Required: none.
 
 ### Structure
 

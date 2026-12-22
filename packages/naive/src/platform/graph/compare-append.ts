@@ -74,3 +74,31 @@ export const judgeAll = <S, E>(start: S, events: readonly E[], step: (s: S, e: E
   }
   return { _tag: "Moved", end: s };
 };
+
+/**
+ * A deadline is a fact of when it was set (Torian, 2026-12-22 11:09Z). The line whose event starts a timer records the
+ * timer's due date, computed once by the door from the kind's rule as it was then. Replay reads the date from the line
+ * and never runs the rule again, so a later change to the rule cannot move a past deadline (models/replay-fix, norecord).
+ */
+export interface StartedTimer { readonly timer: string; readonly due: number }
+export const startTimer = (timer: string, rule: (at: number) => number, at: number): StartedTimer => ({ timer, due: rule(at) });
+export const dueOnReplay = (line: { readonly timers?: readonly StartedTimer[] }, timer: string): number | undefined =>
+  line.timers?.find((t) => t.timer === timer)?.due;
+
+/**
+ * A release replays recorded histories under the old and the new code (Torian, 2026-12-22 11:09Z). Where any line's
+ * state differs, the change changed what replay gives, so it may ship only with a new table version; a release whose
+ * versions match and whose states differ is refused (models/replay-fix, nogate and onehistory). Reduce, raises and clears are
+ * covered this way, because the check compares what they produce rather than hashing their code.
+ */
+export type ReleaseCheck = { readonly _tag: "Same" } | { readonly _tag: "Differs"; readonly history: string; readonly seq: number };
+export const compareReplays = <S>(histories: ReadonlyMap<string, number>, before: (history: string, seq: number) => S, after: (history: string, seq: number) => S, same: (a: S, b: S) => boolean): ReleaseCheck => {
+  for (const [history, length] of histories) {
+    for (let seq = 1; seq <= length; seq++) {
+      if (!same(before(history, seq), after(history, seq))) return { _tag: "Differs", history, seq };
+    }
+  }
+  return { _tag: "Same" };
+};
+export const admitRelease = (check: ReleaseCheck, versionChanged: boolean): { readonly _tag: "Release" } | { readonly _tag: "Refused"; readonly rule: string } =>
+  check._tag === "Same" || versionChanged ? { _tag: "Release" } : { _tag: "Refused", rule: "replay-differs-same-version" };

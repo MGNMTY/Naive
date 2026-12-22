@@ -15,7 +15,7 @@ An executable model has one timeline: an append-only log of every admitted event
 | Encoded as schema | partial: the line and counter in `timeline.ts`; the envelope and port are not built |
 | Implemented | partial: the file adapter, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
-| Fold pass | new view of 2026-12-22, not verified: two replay faults found after Torian's 10:58Z read (a kind's reduce, raises and clears are outside its table version, and timers are recomputed from current code) are not yet designed. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
+| Fold pass | new view of 2026-12-22, not verified: two replay faults were found after Torian's 10:58Z read, and the fixes he agreed at 11:09Z are designed here and wait for his read. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns
@@ -119,6 +119,25 @@ Bound to `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapsh
 
 When an executable model's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
 
+#### Releases replay the past
+
+A kind's table version names its states, events, rows and guards. It does not cover how the kind folds data, what it raises or clears, or how a deadline is computed, so two fixes hold the past still (Torian, 2026-12-22 11:09Z; [models/replay-fix](../models/replay-fix/ReplayFix.tla)). First, the line whose event starts a timer records the timer's due date, computed once by the door, and replay reads that date instead of running the rule again:
+
+```ts
+export const startTimer = (timer: string, rule: (at: number) => number, at: number): StartedTimer => ({ timer, due: rule(at) });
+export const dueOnReplay = (line: { readonly timers?: readonly StartedTimer[] }, timer: string): number | undefined =>
+  line.timers?.find((t) => t.timer === timer)?.due;
+```
+
+Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
+
+```ts
+export const admitRelease = (check: ReleaseCheck, versionChanged: boolean) =>
+  check._tag === "Same" || versionChanged ? { _tag: "Release" } : { _tag: "Refused", rule: "replay-differs-same-version" };
+```
+
+Both are in `packages/naive/src/platform/graph/compare-append.ts`, with tests in `compare-append-test.ts`. The check compares what replay produces, never a hash of code, so a change to a fold, a raise or a clear is caught the same way as a change to a row. It replays every history, because a fold change can show on one history and not on another (`onehistory.cfg`).
+
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md).
@@ -150,6 +169,14 @@ sequenceDiagram
 
 A line for `run/42` was admitted under table version 1. A release ships version 2 without that row. A replay that reads every line with the current table meets the old line with no row and records an anomaly (`nostamp.cfg`, 3 steps). Because the line carries version 1, replay reads it with version 1's table, or the release ships an upcaster for it; a release that does neither is refused by the executable model pin move (EE-391). End state: the old history replays as it was admitted.
 
+### Failure scenario: a changed deadline rule reopens a closed node (TLC bug path of models/replay-fix)
+
+A node opened with a deadline one tick away and closed when the tick passed. A release changes the deadline rule to three ticks and ships with a new version. Replay recomputes the deadline from the new rule, so the node reads open again (`gateonly.cfg`, `ClosedStays`). With the due date read from the line, the node stays closed under any rule.
+
+### Failure scenario: a fold change ships unseen (TLC bug path of models/replay-fix)
+
+A release doubles a value a kind folds, under the same table version. With no replay check the past values change silently (`nogate.cfg`, `PastHolds`). With a check that replays only the first history, the change hides on a history whose value is zero and still ships (`onehistory.cfg`). With every history replayed, the release is refused or takes a new version.
+
 ### Failure scenario: a checkpoint one line short (TLC bug path of models/archive)
 
 Two lines are appended and the host seals both, but folds only the first into the checkpoint (`offbyone.cfg`, 3 states). The second line is in the archive and not in the checkpoint, so replay from the checkpoint loses it. The design folds every line up to and including the segment's last.
@@ -163,6 +190,7 @@ Two lines are appended and the host seals both, but folds only the first into th
 | [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla) | a rewritten log is caught from outside checkpoints | `Checkpoints-design.cfg` | `Checkpoints-inside.cfg`, `Checkpoints-noreceipt.cfg` |
 | [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla) | a correction never changes what a past as-of read said | `Bitemporal-design.cfg` | `Bitemporal-callertime.cfg`, `Bitemporal-inplace.cfg` |
 | [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla) | erased data is unreadable and the log is intact | `Erasure-design.cfg` | `Erasure-plain.cfg`, `Erasure-rewrite.cfg`, `Erasure-archkeys.cfg` |
+| [models/replay-fix](../models/replay-fix/ReplayFix.tla) | a release never changes what a node was read as, and a closed node never reopens because of one | `design.cfg`, 3,015 states | `norecord.cfg`, `nogate.cfg`, `gateonly.cfg`, `onehistory.cfg` |
 
 ## Quality
 
@@ -184,7 +212,7 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The definition changes while an instance is live: a kind's table changes in a release while its nodes have lines; each line carries the table version it was admitted under, so replay reads it with that table or through an upcaster, and a pin move with no upcaster chain is refused ([KindVersion.tla](../models/kind/KindVersion.tla), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 1 | answered | The definition changes while an instance is live: a kind's table changes in a release while its nodes have lines; each line carries the table version it was admitted under, so replay reads it with that table or through an upcaster, and a pin move with no upcaster chain is refused; a change the table version does not name, to a fold, a raise, a clear or a deadline rule, is caught by replaying every history under old and new code, and deadlines are read from the line that started them ([KindVersion.tla](../models/kind/KindVersion.tla), [ReplayFix.tla](../models/replay-fix/ReplayFix.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
 | 2 | answered | Something it read changes: `append(line, expected)` refuses `HeadMoved` when any node the judgment read or the line writes moved since the writer read it, and the writer is judged again ([JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
 | 3 | answered | What starts it, and can it start itself: the door appends a line after it judges an event; the timeline never appends on its own, and a timer stays a virtual event of replay that is never logged ([Admit.tla](../models/admit/Admit.tla), [`machine-test.ts`](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 4 | answered | An input is missing: a line with no event version reads as version 1, an old line with no events reads as a baseline of its record, and a read with no upcaster chain to the release pin is refused ([`upcasters-test.ts`](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |

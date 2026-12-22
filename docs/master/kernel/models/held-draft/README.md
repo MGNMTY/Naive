@@ -7,7 +7,7 @@ An agent's draft of an act only a person may make is held: one held line that mo
 | File | Holds |
 |---|---|
 | [`HeldDraft.tla`](HeldDraft.tla) | The rules this model checks |
-| `design.cfg` | Holds: LegalWhereItLands, HeldMovesNothing and AnsweredOnce, 29 distinct states |
+| `design.cfg` | Holds: LegalWhereItLands, HeldMovesNothing and AnsweredOnce, 39 distinct states; a withdrawal answers the draft like a reject, and there is no expiry action |
 | `blind.cfg` | Breaks `LegalWhereItLands`: the accept applies the drafted move as it was drafted, after a person already closed the node |
 | `twice.cfg` | Breaks `AnsweredOnce`: an accept that names no held line can answer one draft twice |
 

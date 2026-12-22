@@ -4,7 +4,7 @@ Up: [the master design](../../../README.md)
 
 The model of the list a claim check keeps of the claims that fail today, which may only shrink ([the Terms view](../../README.md), section 5.3). Three claims, two of them failing at the start. A head may fix a failing claim or add a new one, and the gate decides whether the head merges.
 
-Today the preflight [counts a list's entries](../../../../../packages/daedalus/scripts/preflight-baselines.ts#L114-L122) and [compares the head's count with main's](../../../../../packages/daedalus/scripts/preflight-baselines.ts#L244-L244), not the entries themselves. The model's `Gate` with `SetRule = FALSE` is that comparison, and `Merge` is the merge it lets through. countrule.cfg is that behaviour: a head that fixes one listed claim and adds a new one keeps the count and merges.
+Today the preflight [counts a list's entries](../../../../../packages/daedalus/scripts/preflight-baselines.ts#L115-L123) and [compares the head's count with main's](../../../../../packages/daedalus/scripts/preflight-baselines.ts#L245), not the entries themselves. The model's `Gate` with `SetRule = FALSE` is that comparison, and `Merge` is the merge it lets through. countrule.cfg is that behaviour: a head that fixes one listed claim and adds a new one keeps the count and merges.
 
 | Config | Rule | Result |
 |---|---|---|

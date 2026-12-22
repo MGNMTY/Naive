@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { subjectMoved, answersFrom, appendAt, duplicateOf, judgeAll, recordTime, signedFields, stepsOnReplay } from "./compare-append.ts";
+import { admitRelease, answersFrom, appendAt, compareReplays, dueOnReplay, duplicateOf, judgeAll, recordTime, signedFields, startTimer, stepsOnReplay, subjectMoved } from "./compare-append.ts";
 
 test("an append lands only at the model's last sequence the writer read (models/judge-at-head)", () => {
   assert.deepEqual(appendAt(7, 7), { _tag: "Appended", seq: 8 });
@@ -50,4 +50,24 @@ test("events in one line are judged in order, all or nothing", () => {
   const step = (total: number, add: number) => (total + add > 10 ? { refused: "over-limit" } : total + add);
   assert.deepEqual(judgeAll(0, [3, 4], step), { _tag: "Moved", end: 7 });
   assert.deepEqual(judgeAll(0, [3, 9], step), { _tag: "Refused", at: 1, rule: "over-limit" });
+});
+
+test("a deadline is read from the line that started it, so a changed rule never moves a past deadline (models/replay-fix, norecord)", () => {
+  const line = { timers: [startTimer("review", (at) => at + 2, 10)] };
+  const newRule = (at: number) => at + 5;
+  assert.equal(dueOnReplay(line, "review"), 12);
+  assert.notEqual(dueOnReplay(line, "review"), newRule(10));
+  assert.equal(dueOnReplay({}, "review"), undefined);
+});
+
+test("a release whose replay differs needs a new version; the same version is refused (models/replay-fix, nogate and onehistory)", () => {
+  const histories = new Map([["a", 3]]);
+  const oldReduce = (_h: string, seq: number) => seq * 1;
+  const newReduce = (_h: string, seq: number) => seq * 2;
+  const differs = compareReplays(histories, oldReduce, newReduce, (x, y) => x === y);
+  assert.deepEqual(differs, { _tag: "Differs", history: "a", seq: 1 });
+  assert.deepEqual(admitRelease(differs, false), { _tag: "Refused", rule: "replay-differs-same-version" });
+  assert.deepEqual(admitRelease(differs, true), { _tag: "Release" });
+  const same = compareReplays(histories, oldReduce, oldReduce, (x, y) => x === y);
+  assert.deepEqual(admitRelease(same, false), { _tag: "Release" });
 });
