@@ -15,7 +15,7 @@ The kernel is a package of the monorepo, named kernel under the packages folder 
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | [EE-391](../../../decisions/EE-391.json), [EE-479](../../../decisions/EE-479.json), [EE-491](../../../decisions/EE-491.json); roadmap item `shared-kernel` |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-22 10:58Z, after reading what its tests and models do not prove |
 | Serves | the kernel's purpose ([Purpose and context](../purpose-and-context/README.md)) |
 
 ## Stakeholders and concerns

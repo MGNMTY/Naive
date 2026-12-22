@@ -14,3 +14,18 @@ export const admitMessage = (onTimeline: (id: MessageId) => boolean, m: Message)
   const waits = m.prev === null ? m.after : [m.prev, ...m.after];
   return waits.every(onTimeline) ? "admit" : "hold";
 };
+
+/**
+ * The sender's relay when the receiver does not acknowledge (Torian, 2026-12-22 10:58Z). It sends again with a
+ * backoff that doubles from one minute up to one hour, for seven days from the first send. After that it stops and
+ * the message goes stale: a stale cause on the sending node, and a person decides whether to send it again or drop it.
+ * A refusal is not a missing acknowledgement: it ends the message at once and is never retried.
+ */
+export const RELAY_GIVE_UP_MS = 7 * 24 * 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+
+export const relayNext = (firstSentAt: number, now: number, attempts: number): { readonly _tag: "Retry"; readonly at: number } | { readonly _tag: "Stale" } => {
+  if (now - firstSentAt >= RELAY_GIVE_UP_MS) return { _tag: "Stale" };
+  const delay = Math.min(MINUTE * 2 ** Math.min(attempts, 6), 60 * MINUTE);
+  return { _tag: "Retry", at: Math.min(now + delay, firstSentAt + RELAY_GIVE_UP_MS) };
+};

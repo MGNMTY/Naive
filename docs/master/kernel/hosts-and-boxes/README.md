@@ -103,7 +103,7 @@ Each executable model has its own key set (people's keys and connector keys), ch
 Bound to `packages/naive/src/platform/graph/macrostep.ts` (the chart) and `packages/naive/src/platform/graph/messages.ts` (the receiver's order rule). The outbox relay, per outbound line:
 
 ```ts
-const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused", "send" | "ack" | "lost" | "refuse"> = {
+const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused" | "stale", "send" | "ack" | "lost" | "refuse" | "giveup"> = {
   root: "msg",
   states: {
     msg: { type: "compound", parent: null, initial: "queued" },
@@ -111,17 +111,19 @@ const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused", "send
     sent: { type: "atomic", parent: "msg" },
     acknowledged: { type: "final", parent: "msg" },
     refused: { type: "final", parent: "msg" },
+    stale: { type: "final", parent: "msg" },
   },
   transitions: [
     { from: "queued", on: "send", to: "sent" },
     { from: "sent", on: "ack", to: "acknowledged" },
     { from: "sent", on: "lost", to: "queued" },
     { from: "sent", on: "refuse", to: "refused" },
+    { from: "queued", on: "giveup", to: "stale" },
   ],
 };
 ```
 
-`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `refused` is final, never retried, and raises a cause on the sending node. A receiver that is closed or deleted refuses at its door, so the relay's message goes `refused`. There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
+`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `relayNext` in `packages/naive/src/platform/graph/messages.ts` sets when: the wait doubles from one minute up to one hour, for seven days from the first send, and then `giveup` makes the message `stale`, raising the stale cause on the sending node so a person decides whether to send it again or drop it (Torian, 2026-12-22 10:58Z). `refused` is final, never retried, and raises a cause on the sending node. A receiver that is closed or deleted refuses at its door, so the relay's message goes `refused`. There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
 
 ### Structure
 

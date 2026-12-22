@@ -208,7 +208,7 @@ A person reads version 1 of a draft and signs an approval. An editor amends the 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
 | [models/admit](../models/admit/Admit.tla) | every line is a move the node could make where replay meets it | `design.cfg` | `nocas.cfg`, 4 steps |
-| [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands; a draft is answered once | `design.cfg`, 29 states | `blind.cfg`, `twice.cfg` |
+| [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands; a draft is answered once, by an accept, a reject or the agent withdrawing it | `design.cfg`, 39 states | `blind.cfg`, `twice.cfg` |
 | [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) | every line is legal where it lands, and every writer is answered | `design.cfg`, `designlink.cfg` | `twohops.cfg`, `newedge.cfg` |
 | [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla) | an approval names the version its signer read | `design.cfg` | `judgedagain.cfg` |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |

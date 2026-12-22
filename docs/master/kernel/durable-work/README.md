@@ -114,7 +114,7 @@ A kind declares its side effects in its contract (`packages/naive/src/platform/g
 
 #### Held drafts
 
-An agent's act that only a person may make is held: the door writes one held line, which moves no state and records the draft, and the host opens a `DurableDeferred` named by that line's `RunKey`. Only a person's signed accept or reject through the door completes it, and an accept is judged again against the node as it then is.
+An agent's act that only a person may make is held: the door writes one held line, which moves no state and records the draft, and the host opens a `DurableDeferred` named by that line's `RunKey`. A person's signed accept or reject through the door completes it, or the agent that drafted it withdraws it, which answers it like a reject (`withdraw` in `packages/naive/src/platform/graph/held-draft.ts`); an accept is judged again against the node as it then is. A held draft never expires: it waits under the held cause for as long as nobody answers it (Torian, 2026-12-22 10:58Z).
 
 #### Timer wake-ups
 

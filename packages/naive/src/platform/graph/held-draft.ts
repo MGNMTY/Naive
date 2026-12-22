@@ -17,3 +17,11 @@ export const accept = <E>(d: Draft<E>, judgeNow: (event: E) => Judged, answered:
   const j = judgeNow(d.event);
   return j._tag === "Legal" ? { kind: "moved", event: d.event } : { kind: "refused", rule: j.rule };
 };
+
+/**
+ * A held draft never expires (Torian, 2026-12-22 10:58Z): it waits under a held cause until a person accepts or
+ * rejects it, or the agent that drafted it withdraws it. A withdrawal answers the draft like a reject, so a later accept
+ * is refused, and a draft already answered cannot be withdrawn.
+ */
+export const withdraw = <E>(d: Draft<E>, answered: (heldLine: number) => boolean): { readonly kind: "withdrawn"; readonly event: E } | { readonly kind: "refused"; readonly rule: string } =>
+  answered(d.heldAt) ? { kind: "refused", rule: "draft-answered" } : { kind: "withdrawn", event: d.event };
