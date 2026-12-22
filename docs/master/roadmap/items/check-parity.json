@@ -9,11 +9,13 @@
     "output": "first-pass yield (pull requests green on their first CI run with no rework push) measured weekly against the 16% of 2026-12-21, rising toward 80%, and the quick check selecting the view sections test for a new Daedalus view"
   },
   "decisions": [
-    "EE-504"
+    "EE-504",
+    "EE-515"
   ],
   "builds": [
-    "check-parity"
+    "check-parity",
+    "touched-steps"
   ],
-  "scope": "Trace what each step of test.ts reads on main's CI run and publish the map to refs/daedalus/step-reads; the quick check fetches it and selects steps by it beside its naming rule, and runs the lost sentences gate against a draft body (EE-504). Later phases toward a goal of 100% first-pass yield: run against a freshly fetched main before the push, print the gates a diff faces up front, and share cached step results between local runs and CI.",
+  "scope": "Trace what each step of test.ts reads on main's CI run and publish the map to refs/daedalus/step-reads; the quick check's --reads fetches it and selects steps by it beside its naming rule, CI runs that selection on a pull request and every step in the merge queue (EE-515), and the quick check runs the lost sentences gate against a draft body (EE-504). Later phases toward a goal of 100% first-pass yield: run against a freshly fetched main before the push, print the gates a diff faces up front, and share cached step results between local runs and CI.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84oPZyfka7icCp2ATy6rAUT"
 }
