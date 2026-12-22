@@ -161,6 +161,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-program-contract-test.ts": plain("breaks each rule of the two-way check between a program and its element on a small copy"),
   "packages/naive/src/checks/check-programs-1-1-test.ts": plain("holds the elements of Strategy 1.1 to their pinned names, definitions and open slots, and its programs to their elements; it compares printed text and ids and reads no term"),
   "packages/naive/src/checks/check-strategy-1-1-rest-test.ts": plain("holds the 32 elements EE-495's nouns unblock to the noun each acts on, their printed words and their open slots, and programs 1.1.4 and 1.1.5 to their elements; it compares noun hashes, printed text and ids and reads no term"),
+  "packages/naive/src/checks/check-process-contracts-test.ts": plain("compares the names in each element's slots with the names in its process's table on the function view by exact match, so it decides no term"),
   "packages/naive/src/checks/check-programs-test.ts": plain("breaks each rule of check-programs.ts on copies of a small element tree and its programs"),
   "packages/naive/src/checks/check-programs-triggers-test.ts": plain("builds programs whose record-state triggers start each other and reads the trigger cycles back; it compares record type ids and reads no term"),
   "packages/naive/src/checks/check-programs-union-test.ts": plain("builds programs whose writes, reads and triggers start each other and reads back the loops with each edge's cause; it compares ids and reads no term"),
