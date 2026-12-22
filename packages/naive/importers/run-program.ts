@@ -61,7 +61,9 @@ export const UNDER_WAY = 5;
  */
 export const runLine = (p: Program, t: RunTrace, at: string): WorkflowRun | null => {
   if (t.outcome === "waiting" && t.waitsOn) return null;
-  const met = [...new Set(t.lines.filter((l) => l.state === "met").map((l) => l.activity))];
+  // An activity counts by its last state, because one that was met reads as not met again when its record goes back to draft.
+  const last = new Map(t.lines.flatMap((l) => l.state ? [[l.activity, l.state] as const] : []));
+  const met = [...last].flatMap(([id, state]) => state === "met" ? [id] : []);
   const done = t.outcome === "done" && Object.keys(p.activities).length > 0;
   return { workflow: `${functionOf(p)}/${p.id}`, at, outcome: done ? "done" : "failed", by: `${functionOf(p)}-agent`, steps: met, program: { version: t.version } };
 };

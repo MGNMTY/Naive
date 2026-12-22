@@ -16,7 +16,11 @@
 // the activity's n-th wait in the run, because a DurableDeferred answers once and keeps its answer: one name per
 // activity would read an earlier "retry" as the answer to every later wait and call the model without end
 // (docs/master/D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla, onewait.cfg). An input in draft reads
-// as missing and the reason names it (EE-496; ./program.ts, `seenBy`). Every write goes
+// as missing and the reason names it (EE-496; ./program.ts, `seenBy`). An activity that was met reopens on the first
+// read that shows a record it was met by back in draft (`backInDraft`): that read is in the journal, so a replay reopens
+// it at the same place and nothing already journaled is rewritten. When the record is back as it was read and the exit
+// check still passes, the activity is met again and its tasks do not run; else they run again. While nothing else can
+// open, the run waits on a person and stays open, so its other activities keep their work. Every write goes
 // through the door (the router port, ../../core/effect/router-port.ts) under the session `run:<run>/<task>`, so the
 // gate and provenance see it, and carries the versions of the inputs it was worked out from (`derived_from`,
 // the run lifecycle's basedOn seam). A model never calls a connector and never writes: a worker step's answer is
@@ -45,10 +49,10 @@ import { now } from "../../platform/clock.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { validateValue } from "../../records/validate.ts";
 import { recordTypeOfPattern } from "../folder-files.ts";
-import { readsAsMissing } from "../record-draft.ts";
+import { draftsLine, readsAsMissing } from "../record-draft.ts";
 import {
-  DEFAULT_TRIES, activityState, leftOut, mergeOwned, seenBy, stepsOf, typesOf,
-  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type PersonTask, type Program, type ReadRec, type Rec, type SourcesTask, type Step, type Task,
+  DEFAULT_TRIES, activityState, backInDraft, inputsRead, leftOut, mergeOwned, seenBy, stepsOf, typesOf,
+  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type PersonTask, type Program, type ReadRec, type Rec, type Seen, type SourcesTask, type Step, type Task,
 } from "./program.ts";
 import { SourceReader, SourceReaderLive, citedUrls, rehash, type PageRead } from "./sources.ts";
 
@@ -151,6 +155,9 @@ const readType = Effect.fnUntraced(function* (dir: string, type: string) {
   return out;
 });
 
+/** The records of every type named, read now. */
+const readTypes = (dir: string, types: readonly string[]) => Effect.forEach(types, (t) => Effect.map(readType(dir, t), (rs) => [t, rs] as const));
+
 /**
  * The id of the one record a type keeps in a single file (strategy/swot, its file's name), or null for a type kept one
  * file per record. The door writes the first at the place itself and the second at the place and the id (`patternOf`).
@@ -172,6 +179,12 @@ type Carried = {
   /** Why the run is graded lower: each activity met on a weaker footing. */
   lowered: string[];
   verdicts: Map<string, Map<string, string>>;
+  /** The inputs each activity read since it last opened, by `type/id`, with the version read: what it is met by. */
+  metBy: Map<string, Map<string, string>>;
+  /** The activities that were met, went back because a record they were met by is in draft, and are not open again. */
+  back: Set<string>;
+  /** How many times each activity opened, which names what its second opening asks again. */
+  opened: Map<string, number>;
   lines: TraceLine[];
 };
 
@@ -242,10 +255,13 @@ export const pinCheck = Effect.fn("program.pinCheck")(function* (p: Program, pay
 export const runName = (p: Program, subject: string): string => `${p.id}#${subject}`;
 
 /**
- * The lines of each run this process is driving, by run, so a run that suspends on a person still shows what it did.
+ * What each run this process is driving carries, by run, so a run that suspends on a person still shows what it did.
  * Process state only, rebuilt by the replay: the journal is what a run resumes from.
  */
-const live = new Map<string, TraceLine[]>();
+const live = new Map<string, Carried>();
+
+/** The line of an activity whose record is back in draft, so it reads as not met, and why. Pure. */
+const backLine = (activity: string, why: readonly string[]): TraceLine => ({ activity, state: "waiting", note: `not met: ${draftsLine(why)}` });
 
 /** The body of one program's workflow: the loop at the top of this file. Its result is the run's trace, as JSON. */
 const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: { readonly dir: string; readonly run: string; readonly subject: string }) {
@@ -255,19 +271,49 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const types = typesOf(p);
   const max = p.maxTries ?? DEFAULT_TRIES;
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
-  const lines: TraceLine[] = [];
-  live.set(run, lines);
-  const c: Carried = { today, met: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), lowered: [], verdicts: new Map(), lines };
+  const c: Carried = { today, met: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), lowered: [], verdicts: new Map(), metBy: new Map(), back: new Set(), opened: new Map(), lines: [] };
+  live.set(run, c);
   let reads = 0, asks = 0, writes = 0, fetches = 0;
 
   const readAll = Effect.fnUntraced(function* () {
     const got = yield* Activity.make({
       name: `read/${reads++}`, success: Facts$, error: Schema.String,
-      execute: Effect.forEach(types, (t) => Effect.map(readType(dir, t), (rs) => [t, rs] as const)).pipe(
-        Effect.mapError((e) => e.message)),
+      execute: readTypes(dir, types).pipe(Effect.mapError((e) => e.message)),
     });
-    // The journal keeps each record with its draft mark, so a run picked up again sees what it saw.
-    return seenBy(p, new Map(got as readonly (readonly [string, readonly ReadRec[]])[]));
+    // The journal keeps each record with its draft mark, so a run picked up again sees what it saw, and reopens an
+    // activity at the read that reopened it.
+    const seen = seenBy(p, new Map(got as readonly (readonly [string, readonly ReadRec[]])[]));
+    for (const id of [...c.met]) goBack(id, seen);
+    return seen;
+  });
+
+  /** Takes an activity back to waiting when a record it is met by is in draft on this read, and answers whether it did. */
+  const goBack = (id: string, seen: Seen): boolean => {
+    const why = backInDraft(seen, c.metBy.get(id) ?? new Map());
+    if (!why.length) return false;
+    c.met.delete(id); c.back.add(id); c.tries.delete(id);
+    c.lowered = c.lowered.filter((l) => !l.startsWith(`${id}: `));
+    c.lines.push(backLine(id, why));
+    return true;
+  };
+
+  /** Adds what an activity reads on this read to what this try read. The first version read stays, because the tasks worked from it. */
+  const keep = (aid: string, a: ProgramActivity, seen: Seen) => {
+    const by = c.metBy.get(aid);
+    for (const [at, r] of inputsRead(p, a, seen)) if (by?.has(at) === false) by.set(at, versionOfValue(r.value));
+  };
+  /** The end of a journal name for what an activity asks again after it reopened: empty the first time it opened. */
+  const nth = (aid: string): string => { const n = c.opened.get(aid) ?? 1; return n > 1 ? `/opening/${n}` : ""; };
+
+  /** Waits on a person to try an activity again or end the run, and answers which. */
+  const retryOrEnd = Effect.fnUntraced(function* (activity: string, state: string, note: string) {
+    const n = (c.waits.get(activity) ?? 0) + 1;
+    c.waits.set(activity, n);
+    const wait = waitName(activity, n);
+    c.lines.push({ activity, state, wait, note });
+    const answer = yield* DurableDeferred.await(waitPoint(wait));
+    if (answer === "end") { c.ended.add(activity); c.lines.push({ activity, state: "ended", note: "a person ended the run" }); }
+    return answer;
   });
 
   const ask = Effect.fnUntraced(function* (prompt: string) {
@@ -405,7 +451,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const tasksOnce = Effect.fnUntraced(function* (aid: string, a: ProgramActivity, reason: string | null) {
     const ruleFails: string[] = [];
     for (const [tid, t] of Object.entries(a.tasks)) {
-      const { records } = yield* readAll();
+      const seen = yield* readAll(), { records } = seen;
+      keep(aid, a, seen);
       switch (t.kind) {
         case "generate": yield* generate(aid, tid, t, records, reason); break;
         case "judge": yield* judge(aid, tid, t, records); break;
@@ -421,7 +468,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         case "rule": {
           const r = yield* Activity.make({
-            name: `rule/${tid}/${c.tries.get(aid) ?? 0}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,
+            name: `rule/${tid}/${c.tries.get(aid) ?? 0}${nth(aid)}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,
             execute: t.code.run({ dir, workflow: `program/${p.id}`, run, step: tid }).pipe(Effect.mapError((e) => e.message)),
           });
           c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `${t.code.from}#${t.code.step}: ${r.why}`));
@@ -439,10 +486,26 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** Runs one open activity to met, or to ended. */
-  const runActivity = Effect.fnUntraced(function* (aid: string, a: ProgramActivity) {
+  const runActivity = Effect.fnUntraced(function* (aid: string, a: ProgramActivity, opening: Seen) {
+    const before = c.metBy.get(aid);
+    c.opened.set(aid, (c.opened.get(aid) ?? 0) + 1);
+    let read = new Map<string, string>();
+    c.metBy.set(aid, read);
+    keep(aid, a, opening);
+    if (c.back.delete(aid) && before && [...before].every(([at, version]) => read.get(at) === version)) {
+      // Every record it was met by is out of draft as it was read, so what its tasks wrote still rests on them.
+      const v = a.exit.check(factsOf(opening.records, c));
+      if (v.ok) {
+        c.met.add(aid); c.metBy.set(aid, before);
+        if (v.lowers) c.lowered.push(`${aid}: ${v.lowers}`);
+        c.lines.push({ activity: aid, state: "open", note: `entry guard holds again: ${a.entry.says}` });
+        c.lines.push({ activity: aid, state: "met", note: `met again with nothing run or written, because every record it read is as it was: ${v.why}` });
+        return;
+      }
+    }
     for (const w of a.when ?? []) {
       const r = yield* Activity.make({
-        name: `when/${aid}/${w.step}`, success: Schema.Struct({ holds: Schema.Boolean, why: Schema.String }), error: Schema.String,
+        name: `when/${aid}/${w.step}${nth(aid)}`, success: Schema.Struct({ holds: Schema.Boolean, why: Schema.String }), error: Schema.String,
         execute: w.run({ dir, workflow: `program/${p.id}`, run, step: aid }).pipe(Effect.mapError((e) => e.message)),
       });
       if (!r.holds) {
@@ -454,13 +517,20 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     while (true) {
       const tries = (c.tries.get(aid) ?? 0) + 1;
       c.tries.set(aid, tries);
+      c.metBy.set(aid, new Map());
       c.lines.push({ activity: aid, state: "open", note: tries === 1 ? `entry guard holds: ${a.entry.says}` : `back to its tasks, try ${tries}: ${c.failed.get(aid)}` });
       const ruleFails = yield* tasksOnce(aid, a, c.failed.get(aid) ?? null);
       const seen = yield* readAll();
+      keep(aid, a, seen);
+      // What this try read, and what an earlier try or the opening read and this one did not.
+      read = new Map([...read, ...c.metBy.get(aid) ?? []]);
+      c.metBy.set(aid, read);
       const v = a.exit.check(factsOf(seen.records, c));
       const why = [...ruleFails, ...(v.ok ? [] : [v.why + leftOut(seen, a.exit.reads)])].join("; ");
       if (!why) {
-        c.met.add(aid); c.failed.delete(aid);
+        c.failed.delete(aid);
+        if (goBack(aid, seen)) return;
+        c.met.add(aid);
         if (v.lowers) c.lowered.push(`${aid}: ${v.lowers}`);
         c.lines.push({ activity: aid, state: "met", note: `exit check passes: ${v.why}${v.lowers ? ` (graded lower: ${v.lowers})` : ""}` });
         return;
@@ -468,12 +538,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.failed.set(aid, why);
       c.lines.push({ activity: aid, state: "unmet", note: `exit check fails: ${why}` });
       if (tries < max) continue;
-      const n = (c.waits.get(aid) ?? 0) + 1;
-      c.waits.set(aid, n);
-      const wait = waitName(aid, n);
-      c.lines.push({ activity: aid, state: "unmet", wait, note: `${max} tries used up: waiting on a person to try again or end the run` });
-      const answer = yield* DurableDeferred.await(waitPoint(wait));
-      if (answer === "end") { c.ended.add(aid); c.lines.push({ activity: aid, state: "ended", note: "a person ended the run" }); return; }
+      if ((yield* retryOrEnd(aid, "unmet", `${max} tries used up: waiting on a person to try again or end the run`)) === "end") return;
       c.tries.set(aid, 0);
     }
   });
@@ -496,10 +561,14 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const { says, reads } = p.activities[id]!.entry;
         return `${id} waits on ${says}${leftOut(seen, reads.filter((r) => !seen.records.get(r)?.length))}`;
       });
+      // An activity went back and nothing else can open. The run stays open, because a new run would do again, and write
+      // again, what the other activities have done.
+      const back = states.find(([id]) => c.back.has(id));
+      if (back) { yield* retryOrEnd(back[0], "waiting", `${missing.join("; ")}. Try again once it counts, or end the run`); continue; }
       const t: RunTrace = { process: p.id, version, outcome: "waiting", why: missing.join("; ") || "no activity is written", ...gradeOf(c), lines: c.lines };
       return JSON.stringify(t);
     }
-    yield* runActivity(open[0], p.activities[open[0]]!);
+    yield* runActivity(open[0], p.activities[open[0]]!, seen);
   }
 }, Effect.orDie);
 
@@ -544,7 +613,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     const payload = { dir, run, subject, ...(pinned === null ? {} : { version: pinned }) };
     const mismatch = yield* pinCheck(p, payload).pipe(Effect.catchTag("VersionMismatch", (m) => Effect.succeed(m)));
     if (mismatch) {
-      const lines = live.get(run) ?? [];
+      const lines = live.get(run)?.lines ?? [];
       return { process: p.id, version: mismatch.pinned, outcome: "waiting", why: `${mismatch.message} The person's answer is not taken; the run still waits on ${mismatch.pinned}.`, ...(opts.answer ? { waitsOn: opts.answer.wait } : {}), lines } satisfies RunTrace;
     }
     const a = opts.answer;
@@ -568,13 +637,17 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
         yield* unpinRunSchemaVersion(dir, run);
         return trace;
       }
-      const lines = live.get(run) ?? [];
+      const c = live.get(run), lines = c?.lines ?? [];
       const at = lines.findLast((l) => l.wait !== undefined);
       // A wait just answered resumes the run; until the replay has passed it, the engine still reports it suspended.
       if (opts.answer && (at === undefined || at.wait === opts.answer.wait)) { yield* Effect.sleep(2); continue; }
       const on = at?.task ?? at?.activity ?? "an activity";
       const words = at?.wait?.startsWith("confirm/") ? "confirm or reject" : "retry or end";
-      return { process: p.id, version: versionOf(p), outcome: "waiting", why: `waiting on a person at ${on}: answer ${words}`, ...(at?.wait ? { waitsOn: at.wait } : {}), lines } satisfies RunTrace;
+      // The run reads nothing while it waits, so what is back in draft since is read here, for this answer alone: the
+      // run reopens the activity itself, on its first read after the person answers.
+      const seen = seenBy(p, new Map(c?.met.size ? yield* readTypes(dir, typesOf(p)) : []));
+      const since = [...c?.met ?? []].flatMap((id) => { const why = backInDraft(seen, c?.metBy.get(id) ?? new Map()); return why.length ? [backLine(id, why)] : []; });
+      return { process: p.id, version: versionOf(p), outcome: "waiting", why: `waiting on a person at ${on}: answer ${words}${at?.state === "waiting" ? `; ${at.note}` : ""}`, ...(at?.wait ? { waitsOn: at.wait } : {}), lines: [...lines, ...since] } satisfies RunTrace;
     }
   }));
 });

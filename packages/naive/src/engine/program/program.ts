@@ -396,11 +396,14 @@ export type ActivityState = "waiting" | "open" | "met" | "unmet" | "ended";
 export const activityState = (a: Activity, f: Facts, id: string, seen: { readonly tries: number; readonly failed: boolean; readonly ended: boolean }): ActivityState =>
   f.met.has(id) ? "met" : seen.ended ? "ended" : seen.failed ? "unmet" : a.entry.holds(f) ? "open" : "waiting";
 
-/** Every record type a program reads or writes, for the runner to read before each activity. */
-export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap((a) => [
+/** Every record type one activity's guard, check and tasks name. Pure. */
+const typesIn = (a: Activity): readonly string[] => [
   ...a.entry.reads, ...a.exit.reads,
   ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : []),
-]))].toSorted();
+];
+
+/** Every record type a program reads or writes, for the runner to read before each activity. */
+export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap(typesIn))].toSorted();
 
 /** The record types the program's tasks write. Every other type it reads is an input. Pure. */
 export const writtenTypes = (p: Program): ReadonlySet<string> => new Set(Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) =>
@@ -430,14 +433,18 @@ export const leftOut = (seen: Seen, types: readonly string[]): string => {
 export type MetBy = ReadonlyMap<string, string>;
 
 /** The inputs an activity reads that count now, as `type/id` with the record: what it is met by if it is met on this read. Pure. */
-export const inputsRead = (_p: Program, _a: Activity, _seen: Seen): ReadonlyMap<string, Rec> => new Map();
+export const inputsRead = (p: Program, a: Activity, seen: Seen): ReadonlyMap<string, Rec> => {
+  const own = writtenTypes(p);
+  return new Map([...new Set(typesIn(a))].filter((t) => !own.has(t)).flatMap((t) => (seen.records.get(t) ?? []).map((r) => [`${t}/${r.id}`, r] as const)));
+};
 
 /**
  * Why an activity that was met reads as not met again: each record it was met by that is in draft on this read, with the
  * reason every reader of a draft gives (EE-496, DR-19). Empty while it stays met. A draft it never read, and a draft of
  * a type the program writes, reopen nothing. Pure.
  */
-export const backInDraft = (_seen: Seen, _metBy: MetBy): readonly string[] => [];
+export const backInDraft = (seen: Seen, metBy: MetBy): readonly string[] =>
+  [...seen.drafts].flatMap(([type, rs]) => rs.flatMap((r) => r.draft !== undefined && metBy.has(`${type}/${r.id}`) ? [r.draft] : []));
 
 /** Where a program is still open. Every kind is counted until it is zero (B15 rule 2). */
 export type ProgramHole =
