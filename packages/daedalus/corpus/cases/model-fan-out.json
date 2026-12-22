@@ -1,0 +1,109 @@
+[
+  {
+    "id": "model-fan-out-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-design.cfg"
+    ],
+    "about": "fan-out/fo-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-fan-out-fork",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-fork.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-fork.cfg"
+    ],
+    "about": "fan-out/fo-fork.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-fan-out-after",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-after.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-after.cfg"
+    ],
+    "about": "fan-out/fo-after.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-fan-out-keys",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-keys.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-keys.cfg"
+    ],
+    "about": "fan-out/fo-keys.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-fan-out-listens",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-listens.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-listens.cfg"
+    ],
+    "about": "fan-out/fo-listens.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-fan-out-direct",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-direct.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-direct.cfg"
+    ],
+    "about": "fan-out/fo-direct.cfg breaks RunsCapped, as its README says.",
+    "expect": "fail",
+    "says": "breaks RunsCapped"
+  },
+  {
+    "id": "model-fan-out-noorder",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-noorder.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-noorder.cfg"
+    ],
+    "about": "fan-out/fo-noorder.cfg breaks OneWriter, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneWriter"
+  }
+]

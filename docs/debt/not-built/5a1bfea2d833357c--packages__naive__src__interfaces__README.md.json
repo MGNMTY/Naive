@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/interfaces/README.md",
-  "anchor": "5a1bfea2d833357c",
-  "owner": "F-master",
-  "text": "- `naive sets-off <function>/<process> | --write <record type> [--json]` runs [`action-effects.ts`](../engine/action-effects.ts) on the shipped programs with an empty store (EE-484): the programs one action starts and by which cause, the runs, depth and width, loops, record types two started programs write, the record types written and each document kind they move. Reading a business's own store is not built."
-}
