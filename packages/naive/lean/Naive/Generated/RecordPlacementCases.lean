@@ -75,18 +75,44 @@ example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.
 example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.2"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"] : List String) ["venture", "1.0", "1.1", "1.1.1", "1.1.1.2"] = ["venture", "1.0", "1.1", "1.1.1"] := by decide
 
+-- record type constraints, written by 1.1.3.1, 1.1.3.2
+example : owner ([["venture", "1.0", "1.1", "1.1.3", "1.1.3.1"], ["venture", "1.0", "1.1", "1.1.3", "1.1.3.2"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.3"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.3", "1.1.3.1"], ["venture", "1.0", "1.1", "1.1.3", "1.1.3.2"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+example : lcp2 (["venture", "1.0", "1.1", "1.1.3", "1.1.3.1"] : List String) ["venture", "1.0", "1.1", "1.1.3", "1.1.3.2"] = ["venture", "1.0", "1.1", "1.1.3"] := by decide
+
 -- record type industry-anatomy, written by 1.1.1.10, 1.1.1.2, 1.1.1.4, 1.1.1.5, 1.1.1.8
 example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.2"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.4"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.8"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.1"] := by decide
 example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.2"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.4"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.8"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"] : List String) ["venture", "1.0", "1.1", "1.1.1", "1.1.1.2"] = ["venture", "1.0", "1.1", "1.1.1"] := by decide
+
+-- record type pre-registration, written by 1.1.2.1
+example : owner ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 
 -- record type request, written by 1.1.1.10, 1.1.1.5
 example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.1"] := by decide
 example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"] : List String) ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"] = ["venture", "1.0", "1.1", "1.1.1"] := by decide
 
--- record type research-synthesis, written by 1.1.1.1
-example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"] := by decide
-example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+-- record type research-synthesis, written by 1.1.1.1, 1.1.2.3
+example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"] : List String) ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"] = ["venture", "1.0", "1.1"] := by decide
+
+-- record type swot, written by 1.1.3.6
+example : owner ([["venture", "1.0", "1.1", "1.1.3", "1.1.3.6"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.3", "1.1.3.6"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.3", "1.1.3.6"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+
+-- record type validation-interview, written by 1.1.2.2
+example : owner ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.2"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.2", "1.1.2.2"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.2"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+
+-- record type validation-plan, written by 1.1.2.1
+example : owner ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+
+-- record type validation-problem, written by 1.1.2.2
+example : owner ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.2"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.2", "1.1.2.2"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.2"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 
 end RecordPlacement.Generated

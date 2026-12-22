@@ -50,8 +50,49 @@ export const Governance = headNoun({
   },
 });
 
+/**
+ * A competitor, drafted for Strategy 1.1.1.1 and 1.1.1.2: a suggestion until a person reads it, as is every object built
+ * from it. Derived from what naming competitors is for: the business sees whom its customers could choose in its place,
+ * and why they would. To see that, it must state whom both serve, what the other offers them, how that stands beside the
+ * business's own product, and what the other is likely to do next. Held against an example afterwards: Porter's competitor
+ * analysis (1980) asks for a competitor's goals, assumptions, strategy and capabilities, which are what the next move is
+ * read from, so they are not four parts of their own. It has no part for the customers, because it takes the market as
+ * given. That part is kept on purpose: the ontology's competitor is one that serves the same customers.
+ */
+export const CompetitorTemplate = headNoun({
+  noun: "competitor",
+  purpose: "{subject} sees whom its customers could choose in its place, and why they would",
+  phrase: "each competitor of {subject}",
+  parts: {
+    customers: { states: "the customers both serve", says: "The customers both serve are stated by {x}." },
+    offering: { states: "what it offers those customers", says: "What it offers them is stated by {x}." },
+    comparison: { states: "how its offering stands beside the business's own product", says: "What it does and does not do beside the product is stated by {x}." },
+    next_move: { states: "what it is likely to do next", says: "What it is likely to do next is stated by {x}." },
+  },
+});
+
+/**
+ * A technology, drafted for Strategy 1.1.1.8: a suggestion until a person reads it. The ontology's technology is how a
+ * product meets the need (Abell 1980). Derived from what assessing one is for: the business keeps meeting the need in the
+ * way that serves its customers best, and sees a better way coming. To see that, it must state the need, how the product
+ * meets it today, how fast that way of meeting it changes, and what could replace it. Held against an example afterwards:
+ * APQC's own text asks for the technologies in use, the new ones and the disruptive ones, which are the last three parts.
+ * It never names the need. That part is kept on purpose: a technology that meets no need of the customer is not one to assess.
+ */
+export const TechnologyTemplate = headNoun({
+  noun: "technology",
+  purpose: "{subject} keeps meeting its customers' need in the way that serves them best, and sees a better way coming",
+  phrase: "each technology open to {subject}",
+  parts: {
+    need: { states: "the need it meets", says: "The need it meets is stated by {x}." },
+    today: { states: "how the product meets that need today", says: "How the product meets that need today is stated by {x}." },
+    pace: { states: "how fast the technology changes", says: "How fast it changes is stated by {x}." },
+    replacement: { states: "what could replace the way the product meets the need", says: "What could replace it is stated by {x}." },
+  },
+});
+
 /** Every head noun template, the catalog an element's object picks from. */
-export const HEAD_NOUNS: readonly AnyHeadNoun[] = [Governance];
+export const HEAD_NOUNS: readonly AnyHeadNoun[] = [Governance, CompetitorTemplate, TechnologyTemplate];
 
 /** One noun of the ontology as this check reads it: its word and its status. */
 export interface OntologyEntry { readonly noun: string; readonly status: string }
