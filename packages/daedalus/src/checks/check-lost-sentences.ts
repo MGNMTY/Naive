@@ -27,6 +27,7 @@ import { VentureFs } from "../../../effect-core/src/fs.ts";
 import { runProcess } from "../../../effect-core/src/process.ts";
 import { runMain } from "../../../effect-core/src/run.ts";
 import { NOT_VIEWS } from "./check-view-interfaces.ts";
+import { PARTITIONS } from "./check-view-sections.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 
 /** The reasons a line gives for a lost sentence. */
@@ -54,8 +55,8 @@ export function viewOfPage(path: string): string | null {
   if (!path.startsWith(`${MASTER}/`) || !path.endsWith(".md")) return null;
   const [folder = "", ...rest] = path.slice(MASTER.length + 1).split("/");
   if (rest.length === 0) return null;
-  if (folder !== "daedalus") return viewId(folder);
-  return rest.length > 1 && !NOT_VIEWS.has(rest[0]!) ? `daedalus/${rest[0]}` : null;
+  if (!(PARTITIONS as readonly string[]).includes(folder)) return viewId(folder);
+  return rest.length > 1 && !NOT_VIEWS.has(rest[0]!) ? `${folder}/${rest[0]}` : null;
 }
 
 /** A sentence's name in a report and in a line: the first 12 characters of the sha256 of its key. Pure. */

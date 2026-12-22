@@ -33,9 +33,23 @@ jobs:
           node-version: "22.19"
           cache: npm
       - run: npm ci --ignore-scripts
+      # GitHub does not move pull_request.base.sha when a branch merges main in. A gate that reads it then counts main's
+      # own newer builds as this pull request's, so where the branch holds a newer commit of its base, that one is used.
+      - name: Find the newest commit of the base the branch is judged against
+        id: base
+        if: github.event_name == 'pull_request'
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          SHA=$(git merge-base "origin/$BASE_REF" "$HEAD")
+          if ! git merge-base --is-ancestor "$EVENT_BASE" "$SHA"; then SHA="$EVENT_BASE"; fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
       - name: Derive the build's state
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           GROUP_REF: ${{ github.event.merge_group.head_ref }}
         # The merge queue squashes, so a build's skeleton is not an ancestor of the group commit. On a merge group the
@@ -68,13 +82,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUM: ${{ github.event.pull_request.number }}
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ steps.base.outputs.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: node packages/daedalus/scripts/preflight.ts --lost-sentences "$PR_NUM" --repo "$REPO" --base "$BASE" --head "$HEAD"
+      # The open designs gate (EE-508): every view this pull request touches answers all 12 gap questions.
+      - name: Check the designs it touches are finished
+        env:
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node packages/daedalus/src/checks/check-open-designs.ts --base "$BASE" --head "$HEAD"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node packages/daedalus/scripts/preflight-baselines.ts --base "$BASE" --head "$HEAD"
       # Claims (D11, gaps-first item 6): a build published for any agent (label open-build) is held by one agent, and
@@ -85,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           REPO: ${{ github.repository }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           GROUP_REF: ${{ github.event.merge_group.head_ref }}
           HOLD: ${{ contains(github.event.pull_request.labels.*.name, 'hold') && '--hold' || '' }}
@@ -108,7 +128,7 @@ jobs:
       - name: Check the open build is claimable
         if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'open-build')
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ steps.base.outputs.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -122,7 +142,7 @@ jobs:
       - name: Check the decision ids
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           PR_NUM: ${{ github.event.pull_request.number }}
           GROUP_REF: ${{ github.event.merge_group.head_ref }}
@@ -140,12 +160,12 @@ jobs:
       # docs/master/daedalus/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
       - name: Check the roadmap plan
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node packages/daedalus/scripts/roadmap-state.ts --check-plan --base "$BASE" --head "$HEAD"
       - name: Show the roadmap's state
         if: always()
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ steps.base.outputs.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node packages/daedalus/scripts/roadmap-state.ts --mermaid --ref "$HEAD" --since "$BASE" >> "$GITHUB_STEP_SUMMARY"

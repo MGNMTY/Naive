@@ -21,6 +21,7 @@ import { Effect, Schema } from "effect";
 import { buildIdOf, Realizes } from "../src/builds.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
 import { edgesOf, NOT_VIEWS, readFaces, type Edge } from "../src/checks/check-view-interfaces.ts";
+import { PARTITIONS } from "../src/checks/check-view-sections.ts";
 import { repoOf } from "./claims.ts";
 import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
 import { NaiveProcess } from "../../effect-core/src/process.ts";
@@ -66,9 +67,9 @@ function placeOf(path: string): { readonly view: string; readonly rest: readonly
   if (rest.length === 0) return null;
   const id = viewId(folder);
   if (id) return { view: id, rest };
-  if (folder !== "daedalus") return null;
+  if (!(PARTITIONS as readonly string[]).includes(folder)) return null;
   const [sub = "", ...below] = rest;
-  return below.length > 0 && !NOT_VIEWS.has(sub) ? { view: `daedalus/${sub}`, rest: below } : null;
+  return below.length > 0 && !NOT_VIEWS.has(sub) ? { view: `${folder}/${sub}`, rest: below } : null;
 }
 
 /** The kind contract a path is, `<view>:<kind>`, or null: docs/master/<view folder>/kinds/<kind>.json. Pure. */
