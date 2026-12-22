@@ -1,0 +1,37 @@
+{
+  "id": "check-parity",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-22-root-readme",
+  "decisions": [
+    "EE-494",
+    "EE-504"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a step that lists a folder names no file in it, so a new view under docs/master/daedalus selected nothing and CI's view sections test failed after the push (PR 1501); the traced reads select it",
+        "test": "packages/daedalus/src/testing/step-reads-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a new folder below a folder a step listed selects the step, and a known folder below it does not",
+        "test": "packages/daedalus/src/testing/step-reads-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the quick check copied alone still lists its plan: the map's pure part imports nothing, and with no map it selects by names",
+        "test": "packages/daedalus/scripts/quick-check-test.ts"
+      }
+    ],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84oPZyfka7icCp2ATy6rAUT"
+  }
+}
