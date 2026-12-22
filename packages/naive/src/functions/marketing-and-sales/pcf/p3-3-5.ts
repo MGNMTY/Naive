@@ -1,14 +1,22 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E1_2_3, E1_2_7, E1_2_8, E1_3_1 } from "../../strategy/pcf/handles.ts";
-import { E2_1_1 } from "../../products/pcf/handles.ts";
-import { E3_2_3, E3_2_6, E3_2_7, E3_3, E3_3_5, E3_3_8 } from "./handles.ts";
-import { E5_1_2 } from "../../service-delivery/pcf/handles.ts";
-import { E6_1_5 } from "../../customer-service/pcf/handles.ts";
+import { E3, E3_2_3, E3_2_6, E3_2_7, E3_3, E3_3_5, E3_3_8 } from "./handles.ts";
 import { E13_7_3, E13_8_3, E13_8_6, E13_8_10 } from "../../capabilities/pcf/handles.ts";
-import { owed } from "../../../records/record-type.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E6_1_5 } from "../../customer-service/pcf/handles.ts";
+import { E2_1_1 } from "../../products/pcf/handles.ts";
+import { E5_1_2 } from "../../service-delivery/pcf/handles.ts";
+import { E1_2_3, E1_2_7, E1_2_8, E1_3_1 } from "../../strategy/pcf/handles.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { CustomerMeasuresComputation } from "../../metamodel/owed-computations.ts";
+import { CustomerManagementMeasuresDecision } from "../../metamodel/owed-decisions.ts";
+import { CustomerAccount, CustomerMeasures, ProductMarketFit, Relationship } from "../../metamodel/owed-records.ts";
+import { MarketingAndSalesAgent } from "../../metamodel/owed-roles.ts";
+import { CustomerRelationshipStateChanged, OrderStateChanged, PeriodEnded } from "../../metamodel/owed-triggers.ts";
+import { MarketingPlan } from "../../../records/types/marketing-plan.record.ts";
+import { MoneySummary } from "../../../records/types/money-summary.record.ts";
+import { SalesOrder } from "../../../records/types/sales-order.record.ts";
+import { SupportCase } from "../../../records/types/support-case.record.ts";
 
 // APQC PCF 8.0, element 10153, name: "Track customer management measures"
 // APQC PCF 8.0, element 10153, definition: "Collating all customer-centered metrics. The objective is to create a big-picture view of the customers' mindset and their behavior pertaining to the organization's offerings."
@@ -17,12 +25,27 @@ export const e3_3_5: Element = {
   pcf_id: 10153,
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("track", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: CustomerMeasures, type: "computed", place: "inside", by: CustomerMeasuresComputation },
+    { record: MarketingPlan, type: "stored", place: "inside" },
+    { record: CustomerAccount, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["computed","stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: SalesOrder, place: "inside" },
+    { record: Relationship, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+    { record: SupportCase, place: "inside" },
+    { record: ProductMarketFit, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([{ ref: CustomerManagementMeasuresDecision, source: E3 }], VIEW_DRAFT),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "schedule", ref: PeriodEnded },
+    { kind: "event", ref: OrderStateChanged },
+    { kind: "event", ref: CustomerRelationshipStateChanged },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: proposed("to create a big - picture view of the customers ' mindset and their behavior pertaining to the organization 's offerings", DEFINITION_CUE, 0.99),
   arrows: proposed([{"to":E1_2_8,"kind":"input"},{"to":E13_8_6,"kind":"input"},{"to":E1_2_7,"kind":"input"},{"to":E1_3_1,"kind":"input"},{"to":E2_1_1,"kind":"input"},{"to":E3_2_3,"kind":"input"},{"to":E3_2_6,"kind":"input"},{"to":E3_2_7,"kind":"input"},{"to":E3_3_8,"kind":"input"},{"to":E5_1_2,"kind":"input"},{"to":E6_1_5,"kind":"input"},{"to":E13_7_3,"kind":"input"},{"to":E13_8_3,"kind":"input"},{"to":E13_8_10,"kind":"input"},{"to":E1_2_3,"kind":"input"}], PAIRWISE_ARROWS, 0.98),
@@ -35,12 +58,16 @@ export const e3_3_5_1: Element = {
   pcf_id: 10173,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.53), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CustomerMeasures, type: "computed", place: "inside", by: CustomerMeasuresComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: SalesOrder, place: "inside" },
+    { record: Relationship, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: CustomerManagementMeasuresDecision, source: E3_3_5 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -53,12 +80,12 @@ export const e3_3_5_2: Element = {
   pcf_id: 10174,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.49), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CustomerMeasures, type: "computed", place: "inside", by: CustomerMeasuresComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: SalesOrder, place: "inside" }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: CustomerManagementMeasuresDecision, source: E3_3_5 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("identify trends therein", DEFINITION_CUE, 0.96, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -71,12 +98,12 @@ export const e3_3_5_3: Element = {
   pcf_id: 10175,
   verb: { generic: hole("not derived yet"), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CustomerMeasures, type: "computed", place: "inside", by: CustomerMeasuresComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: Relationship, place: "inside" }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: CustomerManagementMeasuresDecision, source: E3_3_5 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -89,12 +116,16 @@ export const e3_3_5_4: Element = {
   pcf_id: 10176,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.38), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CustomerMeasures, type: "computed", place: "inside", by: CustomerMeasuresComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: CustomerAccount, place: "inside" },
+    { record: SupportCase, place: "inside" },
+    { record: ProductMarketFit, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: CustomerManagementMeasuresDecision, source: E3_3_5 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("glean insight", DEFINITION_CUE, 0.92, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -107,12 +138,19 @@ export const e3_3_5_5: Element = {
   pcf_id: 10177,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("revise", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed([{ record: owed("metrics", "record-type", "a phrase of APQC's definition, not a record type", "metrics"), "place":"inside"}], DEFINITION_CUE, 0.9, ["grounded"]),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: MarketingPlan, type: "stored", place: "inside" },
+    { record: CustomerAccount, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: CustomerMeasures, place: "inside" },
+    { record: MarketingPlan, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: CustomerManagementMeasuresDecision, source: E3_3_5 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

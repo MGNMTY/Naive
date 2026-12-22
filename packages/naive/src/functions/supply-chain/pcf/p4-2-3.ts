@@ -1,9 +1,20 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E4_2, E4_2_3 } from "./handles.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
+import { E4, E4_2, E4_2_3 } from "./handles.ts";
 import { E12_4_9 } from "../../external-relationships/pcf/handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { FunctionSwitchControl, SourcingPolicyAndItsControlsControl } from "../../metamodel/owed-controls.ts";
+import { QualityStandard, SupplierContract, SupplierPerformance } from "../../metamodel/owed-records.ts";
+import { OpenObligationsRequest } from "../../metamodel/owed-requests.ts";
+import { Founder, SupplyChainAgent } from "../../metamodel/owed-roles.ts";
+import { DistributionPolicyReviewRelationshipRequested, LogisticsGovernanceRelationshipRequested, PlanNeedWithoutApprovedSupplier, RequestNeedWithoutApprovedSupplier, SupplierContractNoticeDue } from "../../metamodel/owed-triggers.ts";
+import { Budget } from "../../../records/types/budget.record.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { ProcurementPlan } from "../../../records/types/procurement-plan.record.ts";
+import { Risk } from "../../../records/types/risk.record.ts";
+import { Supplier } from "../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10278, name: "Select suppliers and develop/maintain contracts"
 // APQC PCF 8.0, element 10278, definition: "Evaluating supplier options to select the most effective and efficient suppliers. Validate selected suppliers. Establish and manage supplier contracts. Suggested KPI"
@@ -12,12 +23,32 @@ export const e4_2_3: Element = {
   pcf_id: 10278,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("select", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Supplier, type: "stored", place: "inside" },
+    { record: SupplierContract, type: "stored", place: "inside" },
+    { record: OpenObligationsRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: ProcurementPlan, place: "inside" },
+    { record: QualityStandard, place: "inside" },
+    { record: Risk, place: "inside" },
+    { record: Budget, place: "inside" },
+    { record: SupplierPerformance, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: FunctionSwitchControl, source: BUSINESS },
+    { ref: SourcingPolicyAndItsControlsControl, source: E4 },
+    { ref: DecisionRights, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: SupplyChainAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: PlanNeedWithoutApprovedSupplier },
+    { kind: "request", ref: RequestNeedWithoutApprovedSupplier },
+    { kind: "schedule", ref: SupplierContractNoticeDue },
+    { kind: "request", ref: DistributionPolicyReviewRelationshipRequested },
+    { kind: "request", ref: LogisticsGovernanceRelationshipRequested },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: proposed("to select the most effective and efficient suppliers", DEFINITION_CUE, 0.93, ["grounded"]),
   arrows: proposed([{"to":E12_4_9,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
@@ -30,12 +61,16 @@ export const e4_2_3_1: Element = {
   pcf_id: 10288,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("select", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Supplier, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: ProcurementPlan, place: "inside" },
+    { record: QualityStandard, place: "inside" },
+    { record: SupplierPerformance, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: SourcingPolicyAndItsControlsControl, source: E4_2_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: SupplyChainAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -48,12 +83,19 @@ export const e4_2_3_2: Element = {
   pcf_id: 10289,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("certify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Supplier, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Supplier, place: "inside" },
+    { record: QualityStandard, place: "inside" },
+    { record: Risk, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: SourcingPolicyAndItsControlsControl, source: E4_2_3 },
+    { ref: DecisionRights, source: E4_2_3 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -66,12 +108,22 @@ export const e4_2_3_3: Element = {
   pcf_id: 10290,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.83, ["stable"]), content: proposed("negotiate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: SupplierContract, type: "stored", place: "inside" },
+    { record: OpenObligationsRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Supplier, place: "inside" },
+    { record: ProcurementPlan, place: "inside" },
+    { record: Budget, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: SourcingPolicyAndItsControlsControl, source: E4_2_3 },
+    { ref: DecisionRights, source: E4_2_3 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -84,12 +136,15 @@ export const e4_2_3_4: Element = {
   pcf_id: 10291,
   verb: { generic: hole("not derived yet"), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: SupplierContract, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: SupplierContract, place: "inside" },
+    { record: SupplierPerformance, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E4_2_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("avoid any loss of information", DEFINITION_CUE, 1, ["grounded"]),
   arrows: hole("not derived yet"),

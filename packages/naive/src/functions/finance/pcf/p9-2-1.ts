@@ -1,10 +1,23 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E9_2, E9_2_1 } from "./handles.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
+import { E9, E9_2, E9_2_1 } from "./handles.ts";
 import { E13_8_5, E13_8_6 } from "../../capabilities/pcf/handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
-import { owed } from "../../../records/record-type.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { CreditScoreComputation } from "../../metamodel/owed-computations.ts";
+import { CreditPolicyControl } from "../../metamodel/owed-controls.ts";
+import { CreditDecision } from "../../metamodel/owed-decisions.ts";
+import { CreditAndCollectionReportDocument } from "../../metamodel/owed-documents.ts";
+import { CreditScore, CustomerAccount, Receivables } from "../../metamodel/owed-records.ts";
+import { AccountStatusRequest } from "../../metamodel/owed-requests.ts";
+import { FinanceAgent } from "../../metamodel/owed-roles.ts";
+import { CreditReviewDue, CustomerTermsRequested } from "../../metamodel/owed-triggers.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { Invoice } from "../../../records/types/invoice.record.ts";
+import { Opportunity } from "../../../records/types/opportunity.record.ts";
+import { Payment } from "../../../records/types/payment.record.ts";
+import { Policy } from "../../../records/types/policy.record.ts";
 
 // APQC PCF 8.0, element 10742, name: "Process customer credit"
 // APQC PCF 8.0, element 10742, definition: "Evaluating and processing requests for advances. Evaluate credit requests by customers requiring loans to buy products/services."
@@ -13,12 +26,30 @@ export const e9_2_1: Element = {
   pcf_id: 10742,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("process", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: CreditDecision, type: "stored", place: "inside" },
+    { record: Policy, type: "stored", place: "inside" },
+    { record: CreditScore, type: "computed", place: "inside", by: CreditScoreComputation },
+    { record: CreditAndCollectionReportDocument, type: "compiled", place: "inside" },
+    { record: AccountStatusRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","computed","compiled"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: Opportunity, place: "inside" },
+    { record: Invoice, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: Receivables, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: CreditPolicyControl, source: E9 },
+    { ref: DecisionRights, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "request", ref: CustomerTermsRequested },
+    { kind: "schedule", ref: CreditReviewDue },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E13_8_5,"kind":"input"},{"to":E13_8_6,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
@@ -31,12 +62,12 @@ export const e9_2_1_1: Element = {
   pcf_id: 10789,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("establish", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Policy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: Receivables, place: "inside" }], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -49,12 +80,19 @@ export const e9_2_1_2: Element = {
   pcf_id: 10790,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("approve", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: proposed([{"ref":owed("eligibility-criteria", "control", "a phrase of APQC's definition, not a control", "eligibility criteria"),"source":"APQC definition"},{"ref":owed("to-be-met-for-a-new-account", "control", "a phrase of APQC's definition, not a control", "to be met for a new account"),"source":"APQC definition"}], DEFINITION_CUE, 0.79, ["grounded"]),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CreditDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Opportunity, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+    { record: CreditScore, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: CreditPolicyControl, source: E9_2_1 },
+    { ref: DecisionRights, source: E9_2_1 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -67,12 +105,16 @@ export const e9_2_1_3: Element = {
   pcf_id: 14187,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.96, ["stable"]), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CreditScore, type: "computed", place: "inside", by: CreditScoreComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Invoice, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -85,12 +127,16 @@ export const e9_2_1_4: Element = {
   pcf_id: 14188,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.5), content: proposed("forecast", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CreditScore, type: "computed", place: "inside", by: CreditScoreComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Opportunity, place: "inside" },
+    { record: Receivables, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: CreditPolicyControl, source: E9_2_1 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -103,12 +149,20 @@ export const e9_2_1_5: Element = {
   pcf_id: 10791,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.64), content: proposed("review", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CreditDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Receivables, place: "inside" },
+    { record: CreditScore, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: CreditPolicyControl, source: E9_2_1 },
+    { ref: DecisionRights, source: E9_2_1 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to get the required information about the status at present", DEFINITION_CUE, 0.99, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -121,12 +175,16 @@ export const e9_2_1_6: Element = {
   pcf_id: 10792,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.96, ["stable"]), content: proposed("produce", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["compiled"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CreditAndCollectionReportDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Receivables, place: "inside" },
+    { record: CreditScore, place: "inside" },
+    { record: CreditDecision, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -139,12 +197,16 @@ export const e9_2_1_7: Element = {
   pcf_id: 10793,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.96, ["stable"]), content: proposed("reinstate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: proposed([{"ref":owed("credit-policies", "control", "a phrase of APQC's definition, not a control", "credit policies"),"source":"APQC definition"}], DEFINITION_CUE, 1, ["grounded"]),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: AccountStatusRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: CreditDecision, place: "inside" },
+    { record: Receivables, place: "inside" },
+    { record: CustomerAccount, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: CreditPolicyControl, source: E9_2_1 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

@@ -1,9 +1,23 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E10_3, E10_3_2 } from "./handles.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
+import { E10, E10_3, E10_3_2 } from "./handles.ts";
 import { E13_7_3 } from "../../capabilities/pcf/handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { MaintenancePerformanceComputation } from "../../metamodel/owed-computations.ts";
+import { OnlyAPersonSetsATargetControl } from "../../metamodel/owed-controls.ts";
+import { MaintenancePerformance, SupplierContract } from "../../metamodel/owed-records.ts";
+import { ReportHazardRequest } from "../../metamodel/owed-requests.ts";
+import { AssetsAgent, Founder } from "../../metamodel/owed-roles.ts";
+import { MaintenanceJobDue, WorkOrderFinished } from "../../metamodel/owed-triggers.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
+import { MaintenancePlan } from "../../../records/types/maintenance-plan.record.ts";
+import { People } from "../../../records/types/people.record.ts";
+import { Risk } from "../../../records/types/risk.record.ts";
+import { Supplier } from "../../../records/types/supplier.record.ts";
+import { WorkOrder } from "../../../records/types/work-order.record.ts";
 
 // APQC PCF 8.0, element 19245, name: "Manage asset maintenance"
 // APQC PCF 8.0, element 19245, definition: "Ensuring that asset maintenance is conducted in a timely manner and successfully. Schedule work with the required resources with an eye on quality control and safety. Verify that contracted maintenance meets performance targets."
@@ -12,12 +26,31 @@ export const e10_3_2: Element = {
   pcf_id: 19245,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("maintain", NAME_PARSE, null) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: WorkOrder, type: "stored", place: "inside" },
+    { record: FixedAsset, type: "stored", place: "inside" },
+    { record: MaintenancePlan, type: "stored", place: "inside" },
+    { record: MaintenancePerformance, type: "computed", place: "inside", by: MaintenancePerformanceComputation },
+    { record: ReportHazardRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: MaintenancePlan, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+    { record: Supplier, place: "inside" },
+    { record: SupplierContract, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Risk, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: DecisionRights, source: BUSINESS },
+    { ref: OnlyAPersonSetsATargetControl, source: E10 },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "schedule", ref: MaintenanceJobDue },
+    { kind: "event", ref: WorkOrderFinished },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E13_7_3,"kind":"input"}], PAIRWISE_ARROWS, 0.98),
@@ -30,12 +63,15 @@ export const e10_3_2_1: Element = {
   pcf_id: 19246,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("schedule", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: WorkOrder, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: MaintenancePlan, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: proposed([{ kind: "schedule", ref: MaintenanceJobDue }], CONTRACT_CHOICE),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -48,12 +84,18 @@ export const e10_3_2_2: Element = {
   pcf_id: 19247,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.73, ["stable"]), content: proposed("obtain", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: WorkOrder, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+    { record: Supplier, place: "inside" },
+    { record: SupplierContract, place: "inside" },
+    { record: People, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E10_3_2 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to complete all maintenance work", DEFINITION_CUE, 0.95, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -66,12 +108,15 @@ export const e10_3_2_3: Element = {
   pcf_id: 19248,
   verb: { generic: hole("not derived yet"), content: proposed("undertake", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: WorkOrder, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to verify", DEFINITION_CUE, 0.99, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -84,12 +129,15 @@ export const e10_3_2_4: Element = {
   pcf_id: 19249,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("update", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: FixedAsset, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: proposed([{ kind: "event", ref: WorkOrderFinished }], CONTRACT_CHOICE),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -102,12 +150,18 @@ export const e10_3_2_5: Element = {
   pcf_id: 19250,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.79, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: WorkOrder, type: "stored", place: "inside" },
+    { record: ReportHazardRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: Risk, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -120,12 +174,15 @@ export const e10_3_2_6: Element = {
   pcf_id: 19251,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.9, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: MaintenancePlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: MaintenancePlan, place: "inside" },
+    { record: MaintenancePerformance, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: OnlyAPersonSetsATargetControl, source: E10_3_2 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -138,12 +195,16 @@ export const e10_3_2_7: Element = {
   pcf_id: 19252,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.71, ["stable"]), content: proposed("monitor", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: MaintenancePerformance, type: "computed", place: "inside", by: MaintenancePerformanceComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
+    { record: SupplierContract, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

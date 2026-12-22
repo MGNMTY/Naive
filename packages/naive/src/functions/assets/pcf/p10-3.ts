@@ -2,8 +2,7 @@
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
 import { E10 } from "./handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
-import { owed } from "../../../records/record-type.ts";
+import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS } from "../../metamodel/sources.ts";
 
 // APQC PCF 8.0, element 19238, name: "Maintain assets"
 // APQC PCF 8.0, element 19238, definition: "Preserving assets through the planning, managing, and performance of preventative, routine, and critical maintenance work."
@@ -12,12 +11,12 @@ export const e10_3: Element = {
   pcf_id: 19238,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
+  outputs: hole("a process group's contract is computed from its processes and never written (B1)"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: proposed({"role":owed("the-planning", "role", "a phrase of APQC's definition, not a role", "the planning"),"place":"inside"}, DEFINITION_CUE, 0.73, ["grounded"]),
-  trigger: hole("not derived yet"),
+  inputs: hole("a process group's contract is computed from its processes and never written (B1)"),
+  controls: hole("a process group's contract is computed from its processes and never written (B1)"),
+  mechanism: hole("a process group's contract is computed from its processes and never written (B1)"),
+  trigger: hole("a process group's contract is computed from its processes and never written (B1)"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

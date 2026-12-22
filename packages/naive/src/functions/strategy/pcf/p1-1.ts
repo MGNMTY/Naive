@@ -18,7 +18,7 @@ import { BUSINESS } from "../../../core/element-id.ts";
 export const fromParent = {
   StakeholderProfile: owed("stakeholder-profile", "record-type", "the Strategy view names it; no record type exists"),
   VenturePhase: owed("venture-phase", "control", "the phase is a field of the venture record, not a record type of its own"),
-  StrategyLead: owed("strategy-lead", "role", "the role library sits above the functions, so no role module can be imported here yet"),
+  StrategyAgent: owed("strategy-agent", "role", "the role library sits above the functions, so no role module can be imported here yet"),
   IntakeFinished: owed("intake-finished", "trigger", "an event with no module yet", "the intake of a new business is finished"),
   VisionDecision: owed("vision", "decision", "a decision kind with no module yet"),
 } as const;

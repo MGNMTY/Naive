@@ -1,14 +1,26 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E3_3_9 } from "../../marketing-and-sales/pcf/handles.ts";
-import { E5_4_2 } from "../../service-delivery/pcf/handles.ts";
-import { E8_6_4 } from "../../it/pcf/handles.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
+import { E13_3_4, E13_4_3, E13_5_3, E13_6, E13_6_1, E13_6_2, E13_6_4, E13_6_5, E13_6_6, E13_6_7, E13_8_4 } from "./handles.ts";
 import { E10_2_4, E10_3_3 } from "../../assets/pcf/handles.ts";
 import { E12_5_4 } from "../../external-relationships/pcf/handles.ts";
-import { E13_3_4, E13_4_3, E13_5_3, E13_6, E13_6_1, E13_6_2, E13_6_4, E13_6_5, E13_6_6, E13_6_7, E13_8_4 } from "./handles.ts";
-import { owed } from "../../../records/record-type.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E8_6_4 } from "../../it/pcf/handles.ts";
+import { E3_3_9 } from "../../marketing-and-sales/pcf/handles.ts";
+import { E5_4_2 } from "../../service-delivery/pcf/handles.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VERB_CLASS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { ContentIntelligenceComputation } from "../../metamodel/owed-computations.ts";
+import { ContentStrategyDecision } from "../../metamodel/owed-decisions.ts";
+import { ContentIntelligence } from "../../metamodel/owed-records.ts";
+import { ContentFundingRequest, ContentItNeedsRequest } from "../../metamodel/owed-requests.ts";
+import { CapabilitiesAgent, Founder } from "../../metamodel/owed-roles.ts";
+import { ContentIntelligenceGapFound, IntakeFinished } from "../../metamodel/owed-triggers.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { KnowledgeArticle } from "../../../records/types/knowledge-article.record.ts";
+import { Metric } from "../../../records/types/metric.record.ts";
+import { PublicationPolicy } from "../../../records/types/publication-policy.record.ts";
+import { Publications } from "../../../records/types/publications.record.ts";
+import { SupportCase } from "../../../records/types/support-case.record.ts";
 
 // APQC PCF 8.0, element 21647, name: "Define content management strategy"
 // APQC PCF 8.0, element 21647, definition: "Establishing a foundational plan that guides how an organization manages its content through the content lifecycle. Outlining the strategy for organizing, delivering, and facilitating access to enterprise content."
@@ -17,12 +29,28 @@ export const e13_6_1: Element = {
   pcf_id: 21647,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: ContentStrategyDecision, type: "stored", place: "inside" },
+    { record: ContentIntelligence, type: "computed", place: "inside", by: ContentIntelligenceComputation },
+    { record: ContentFundingRequest, type: "stored", place: "inside" },
+    { record: ContentItNeedsRequest, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: KnowledgeArticle, place: "inside" },
+    { record: Publications, place: "inside" },
+    { record: SupportCase, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: PublicationPolicy, source: BUSINESS },
+    { ref: DecisionRights, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: IntakeFinished },
+    { kind: "event", ref: ContentIntelligenceGapFound },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E13_6_5,"kind":"control"},{"to":E3_3_9,"kind":"control"},{"to":E5_4_2,"kind":"control"},{"to":E13_6_4,"kind":"control"},{"to":E13_6_6,"kind":"control"},{"to":E13_6_7,"kind":"control"},{"to":E10_2_4,"kind":"control"},{"to":E10_3_3,"kind":"control"},{"to":E13_3_4,"kind":"control"},{"to":E13_4_3,"kind":"control"},{"to":E13_8_4,"kind":"control"},{"to":E8_6_4,"kind":"control"},{"to":E12_5_4,"kind":"control"},{"to":E13_5_3,"kind":"control"},{"to":E13_6_2,"kind":"control"}], PAIRWISE_ARROWS, 0.97),
@@ -35,12 +63,15 @@ export const e13_6_1_1: Element = {
   pcf_id: 21648,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("establish", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ContentStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: ContentIntelligence, place: "inside" },
+    { record: KnowledgeArticle, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E13_6_1 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -53,12 +84,18 @@ export const e13_6_1_2: Element = {
   pcf_id: 21649,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ContentStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: KnowledgeArticle, place: "inside" },
+    { record: Publications, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: DecisionRights, source: E13_6_1 },
+    { ref: PublicationPolicy, source: E13_6_1 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure content is managed consistently", DEFINITION_CUE, 1, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -71,12 +108,12 @@ export const e13_6_1_3: Element = {
   pcf_id: 21650,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ContentFundingRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: ContentStrategyDecision, place: "inside" }], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("support sustainable operations", DEFINITION_CUE, 1, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -89,12 +126,15 @@ export const e13_6_1_4: Element = {
   pcf_id: 21651,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ContentStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: KnowledgeArticle, place: "inside" },
+    { record: ContentIntelligence, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to effectively store , deliver , and facilitate access to enterprise content", DEFINITION_CUE, 1),
   arrows: hole("not derived yet"),
@@ -107,12 +147,12 @@ export const e13_6_1_5: Element = {
   pcf_id: 21652,
   verb: { generic: hole("not derived yet"), content: proposed("assess", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ContentItNeedsRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: ContentStrategyDecision, place: "inside" }], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -125,12 +165,12 @@ export const e13_6_1_6: Element = {
   pcf_id: 21653,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
+  outputs: hole("the design asks training and communication of Human Capital, and the process lists no request that carries it"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed([{ record: owed("feedback", "record-type", "a phrase of APQC's definition, not a record type", "feedback"), "place":"inside"}], DEFINITION_CUE, 0.93, ["grounded"]),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  inputs: proposed([{ record: ContentStrategyDecision, place: "inside" }], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure consistent understanding", DEFINITION_CUE, 1, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -143,12 +183,12 @@ export const e13_6_1_7: Element = {
   pcf_id: 21655,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Metric, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: ContentStrategyDecision, place: "inside" }], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to provide reliable insight into content quality , accessibility , utilization , and lifecycle compliance", DEFINITION_CUE, 0.99),
   arrows: hole("not derived yet"),
@@ -161,12 +201,16 @@ export const e13_6_1_8: Element = {
   pcf_id: 21711,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.65), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ContentIntelligence, type: "computed", place: "inside", by: ContentIntelligenceComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: KnowledgeArticle, place: "inside" },
+    { record: Publications, place: "inside" },
+    { record: SupportCase, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to understand search behavior", DEFINITION_CUE, 0.97, ["grounded"]),
   arrows: hole("not derived yet"),

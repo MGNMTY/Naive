@@ -13,7 +13,7 @@ export const e1: Element = {
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
   ...STRATEGY_LEVEL_1_CONTRACT,
-  trigger: hole("not derived yet"),
+  trigger: hole("a function's contract is its boundary, which a person writes and confirms (B2)"),
   conditions: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

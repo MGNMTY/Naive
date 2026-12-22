@@ -1,10 +1,23 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
 import { E4_4, E4_4_4 } from "./handles.ts";
-import { E9_1_3, E9_6_1 } from "../../finance/pcf/handles.ts";
 import { E13_1_4, E13_7_3, E13_8_6, E13_8_10 } from "../../capabilities/pcf/handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E9_1_3, E9_6_1 } from "../../finance/pcf/handles.ts";
+import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { CarrierPerformanceComputation, FreightAuditComputation } from "../../metamodel/owed-computations.ts";
+import { FunctionSwitchControl } from "../../metamodel/owed-controls.ts";
+import { CarrierPerformance, FreightAudit, Relationship } from "../../metamodel/owed-records.ts";
+import { CustomsDeclarationRequest, FleetRequest, InvoiceDiscrepancyRequest } from "../../metamodel/owed-requests.ts";
+import { SupplyChainAgent } from "../../metamodel/owed-roles.ts";
+import { CarrierInvoiceArrived, ShipmentPacked } from "../../metamodel/owed-triggers.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
+import { Invoice } from "../../../records/types/invoice.record.ts";
+import { ProcurementPlan } from "../../../records/types/procurement-plan.record.ts";
+import { SalesOrder } from "../../../records/types/sales-order.record.ts";
+import { Shipment } from "../../../records/types/shipment.record.ts";
+import { Supplier } from "../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10341, name: "Operate outbound transportation"
 // APQC PCF 8.0, element 10341, definition: "Creating a plan that specifies the schedule and system for transportation and delivery of the outbound products, as well as tracking the performance of the carrier delivery system. Conduct vehicle management and processing of all carrier-related documents. Suggested KPIs"
@@ -13,12 +26,29 @@ export const e4_4_4: Element = {
   pcf_id: 10341,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("operate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Shipment, type: "stored", place: "inside" },
+    { record: CarrierPerformance, type: "computed", place: "inside", by: CarrierPerformanceComputation },
+    { record: FreightAudit, type: "computed", place: "inside", by: FreightAuditComputation },
+    { record: CustomsDeclarationRequest, type: "stored", place: "inside" },
+    { record: FleetRequest, type: "stored", place: "inside" },
+    { record: InvoiceDiscrepancyRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: SalesOrder, place: "inside" },
+    { record: Invoice, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+    { record: Supplier, place: "inside" },
+    { record: ProcurementPlan, place: "inside" },
+    { record: Relationship, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([{ ref: FunctionSwitchControl, source: BUSINESS }], VIEW_DRAFT),
+  mechanism: proposed({ role: SupplyChainAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: ShipmentPacked },
+    { kind: "event", ref: CarrierInvoiceArrived },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E13_7_3,"kind":"input"},{"to":E13_8_6,"kind":"input"},{"to":E9_6_1,"kind":"input"},{"to":E13_8_10,"kind":"input"},{"to":E13_1_4,"kind":"input"},{"to":E9_1_3,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
@@ -31,12 +61,21 @@ export const e4_4_4_1: Element = {
   pcf_id: 10360,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("plan", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Shipment, type: "stored", place: "inside" },
+    { record: CustomsDeclarationRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Shipment, place: "inside" },
+    { record: SalesOrder, place: "inside" },
+    { record: Supplier, place: "inside" },
+    { record: ProcurementPlan, place: "inside" },
+    { record: Relationship, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: SupplyChainAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -49,12 +88,15 @@ export const e4_4_4_2: Element = {
   pcf_id: 10361,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.78, ["stable"]), content: proposed("track", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CarrierPerformance, type: "computed", place: "inside", by: CarrierPerformanceComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Shipment, place: "inside" },
+    { record: Supplier, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: SupplyChainAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -67,12 +109,15 @@ export const e4_4_4_3: Element = {
   pcf_id: 10362,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: FleetRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: FixedAsset, place: "inside" },
+    { record: Shipment, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: SupplyChainAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -85,12 +130,19 @@ export const e4_4_4_4: Element = {
   pcf_id: 10363,
   verb: { generic: hole("not derived yet"), content: proposed("process", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: FreightAudit, type: "computed", place: "inside", by: FreightAuditComputation },
+    { record: InvoiceDiscrepancyRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["computed","stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Invoice, place: "inside" },
+    { record: Shipment, place: "inside" },
+    { record: Supplier, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: SupplyChainAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

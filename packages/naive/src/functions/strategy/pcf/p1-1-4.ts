@@ -40,7 +40,7 @@ const TheVision = objectOf(VisionTemplate, TheBusiness, {
 // APQC PCF 8.0, element 10020, name: "Establish strategic vision"
 // APQC PCF 8.0, element 10020, definition: "Establishing the organization's long-term vision as a strategic positioning and engagement of stakeholders. Institute the vision by creating strategic orientations of all stakeholders. Understand the strategy development frameworks in this context."
 // Ours, printed from the slots below, name: "Establish the vision of the business"
-// Ours, printed from the slots below, definition: "Establish the vision of the business, so that anyone who chooses for the business can tell which choice brings the end it is meant to reach closer. What it means to become is stated by the vision record that activity 1.1.4.1 writes. The date it is meant for is stated by the vision record that activity 1.1.4.1 writes. Why this end was chosen is stated by the validation problem record. How it is seen to come closer is the goal record. It is settled, and changed, only by the vision decision. It starts when the intake of a new business is finished or the goal of the business changes. It reads the venture goal, validation problem, constraints, goal, people and stakeholder list records. It is held to the venture phase and decision rights records. The strategy lead performs it. It writes the vision, stakeholder profile and request records. It compiles alignment map."
+// Ours, printed from the slots below, definition: "Establish the vision of the business, so that anyone who chooses for the business can tell which choice brings the end it is meant to reach closer. What it means to become is stated by the vision record that activity 1.1.4.1 writes. The date it is meant for is stated by the vision record that activity 1.1.4.1 writes. Why this end was chosen is stated by the validation problem record. How it is seen to come closer is the goal record. It is settled, and changed, only by the vision decision. It starts when the intake of a new business is finished or the goal of the business changes. It reads the venture goal, validation problem, constraints, goal, people and stakeholder list records. It is held to the venture phase and decision rights records. The strategy agent performs it. It writes the vision, stakeholder profile and request records. It compiles alignment map."
 export const e1_1_4: Element = {
   id: "1.1.4", level: 3, parent: E1_1,
   pcf_id: 10020,
@@ -62,7 +62,7 @@ export const e1_1_4: Element = {
     { record: StakeholderList, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: fromParent.VenturePhase, source: BUSINESS }, { ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
-  mechanism: proposed({ role: fromParent.StrategyLead, place: "inside" }, VIEW_DRAFT),
+  mechanism: proposed({ role: fromParent.StrategyAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([{ kind: "event", ref: fromParent.IntakeFinished }, { kind: "event", ref: VentureGoalChanged }], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: proposed("to let anyone who chooses for the business tell which choice brings the end it is meant to reach closer", TEMPLATE_DRAFT),

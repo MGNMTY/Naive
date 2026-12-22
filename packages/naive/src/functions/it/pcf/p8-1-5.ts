@@ -1,10 +1,23 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E5_3_3, E5_4_2 } from "../../service-delivery/pcf/handles.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
 import { E8_1, E8_1_5 } from "./handles.ts";
-import { owed } from "../../../records/record-type.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E5_3_3, E5_4_2 } from "../../service-delivery/pcf/handles.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { ItDemandForecastComputation } from "../../metamodel/owed-computations.ts";
+import { ItDemandForecast, ItServiceLevel } from "../../metamodel/owed-records.ts";
+import { ContractRequest } from "../../metamodel/owed-requests.ts";
+import { Founder, ItAgent } from "../../metamodel/owed-roles.ts";
+import { ItServiceLevelReviewDue, ServiceBecameActive } from "../../metamodel/owed-triggers.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { Incident } from "../../../records/types/incident.record.ts";
+import { Obligation } from "../../../records/types/obligation.record.ts";
+import { ServiceRequest } from "../../../records/types/service-request.record.ts";
+import { Service } from "../../../records/types/service.record.ts";
+import { SpendRegister } from "../../../records/types/spend-register.record.ts";
+import { Supplier } from "../../../records/types/supplier.record.ts";
+import { TeamPlan } from "../../../records/types/team-plan.record.ts";
 
 // APQC PCF 8.0, element 20632, name: "Develop and manage IT service levels"
 // APQC PCF 8.0, element 20632, definition: "Establishing and maintaining service levels for the provision of IT services and solutions. Design and maintain the IT services and solution catalogue, as well as service level agreements. Evaluate the performance of IT service level agreements. Communicate the results to the management."
@@ -13,12 +26,28 @@ export const e8_1_5: Element = {
   pcf_id: 20632,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.59), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: ItServiceLevel, type: "stored", place: "inside" },
+    { record: Service, type: "stored", place: "inside" },
+    { record: ItDemandForecast, type: "computed", place: "inside", by: ItDemandForecastComputation },
+    { record: ContractRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: SpendRegister, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
+    { record: Incident, place: "inside" },
+    { record: Obligation, place: "inside" },
+    { record: Supplier, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: ServiceBecameActive },
+    { kind: "schedule", ref: ItServiceLevelReviewDue },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E5_3_3,"kind":"control"},{"to":E5_4_2,"kind":"control"}], PAIRWISE_ARROWS, 0.97),
@@ -31,12 +60,17 @@ export const e8_1_5_1: Element = {
   pcf_id: 20633,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.51), content: proposed("understand", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
+    { record: Obligation, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -49,12 +83,16 @@ export const e8_1_5_2: Element = {
   pcf_id: 20634,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("forecast", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed([{ record: owed("current-business-growth", "record-type", "a phrase of APQC's definition, not a record type", "current business growth"), "place":"inside"}], DEFINITION_CUE, 1, ["grounded"]),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ItDemandForecast, type: "computed", place: "inside", by: ItDemandForecastComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
+    { record: SpendRegister, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -67,12 +105,15 @@ export const e8_1_5_3: Element = {
   pcf_id: 20635,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Service, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: ItServiceLevel, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -85,12 +126,16 @@ export const e8_1_5_4: Element = {
   pcf_id: 20636,
   verb: { generic: hole("not derived yet"), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: Obligation, place: "inside" },
+    { record: ItDemandForecast, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -103,12 +148,17 @@ export const e8_1_5_5: Element = {
   pcf_id: 20637,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ContractRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: ItServiceLevel, place: "inside" },
+    { record: Supplier, place: "inside" },
+    { record: Obligation, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -121,12 +171,15 @@ export const e8_1_5_6: Element = {
   pcf_id: 20638,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("negotiate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: ItServiceLevel, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E8_1_5 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to create a common understanding about services , priorities , and responsibilities", DEFINITION_CUE, 0.99),
   arrows: hole("not derived yet"),
@@ -139,12 +192,16 @@ export const e8_1_5_7: Element = {
   pcf_id: 20640,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.9, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed([{ record: owed("the-performance-metrics-of-the-business", "record-type", "a phrase of APQC's definition, not a record type", "the performance metrics of the business"), "place":"inside"}], DEFINITION_CUE, 0.98, ["grounded"]),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: ItServiceLevel, place: "inside" },
+    { record: Incident, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to identify and recognize any opportunities that would improve or enhance the efficiency of the business and IT service - level structure", DEFINITION_CUE, 0.78),
   arrows: hole("not derived yet"),

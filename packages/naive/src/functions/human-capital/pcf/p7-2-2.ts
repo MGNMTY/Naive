@@ -1,10 +1,21 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E5_3_3, E5_4_2 } from "../../service-delivery/pcf/handles.ts";
-import { E6_2_1 } from "../../customer-service/pcf/handles.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
 import { E7_2, E7_2_2, E7_2_3, E7_2_4, E7_2_5 } from "./handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E6_2_1 } from "../../customer-service/pcf/handles.ts";
+import { E5_3_3, E5_4_2 } from "../../service-delivery/pcf/handles.ts";
+import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { ChannelYieldComputation } from "../../metamodel/owed-computations.ts";
+import { NoContactDetailsInAnyRecordControl } from "../../metamodel/owed-controls.ts";
+import { ChannelYield, JobRequisition, Relationship, StakeholderProfile } from "../../metamodel/owed-records.ts";
+import { RecruitmentVendorRequest } from "../../metamodel/owed-requests.ts";
+import { HumanCapitalAgent } from "../../metamodel/owed-roles.ts";
+import { CofounderSought, JobRequisitionApproved } from "../../metamodel/owed-triggers.ts";
+import { Budget } from "../../../records/types/budget.record.ts";
+import { MarketingBrand } from "../../../records/types/marketing-brand.record.ts";
+import { Party } from "../../../records/types/party.record.ts";
+import { PublicationPolicy } from "../../../records/types/publication-policy.record.ts";
 
 // APQC PCF 8.0, element 10440, name: "Recruit/Source candidates"
 // APQC PCF 8.0, element 10440, definition: "Recruiting new candidates for deployment across various functional areas inside the organization. Select methods for sourcing new employees. Manage relationships with third-party agencies. Stage recruitment fairs and drives. Manage employee referral programs."
@@ -13,12 +24,29 @@ export const e7_2_2: Element = {
   pcf_id: 10440,
   verb: { generic: hole("not derived yet"), content: proposed("recruit", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Relationship, type: "stored", place: "inside" },
+    { record: JobRequisition, type: "stored", place: "inside" },
+    { record: ChannelYield, type: "computed", place: "inside", by: ChannelYieldComputation },
+    { record: RecruitmentVendorRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: StakeholderProfile, place: "inside" },
+    { record: Party, place: "inside" },
+    { record: MarketingBrand, place: "inside" },
+    { record: Budget, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: PublicationPolicy, source: BUSINESS },
+    { ref: NoContactDetailsInAnyRecordControl, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: JobRequisitionApproved },
+    { kind: "event", ref: CofounderSought },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E5_3_3,"kind":"mechanism"},{"to":E7_2_3,"kind":"input"},{"to":E7_2_5,"kind":"input"},{"to":E5_4_2,"kind":"mechanism"},{"to":E7_2_4,"kind":"input"},{"to":E6_2_1,"kind":"mechanism"}], PAIRWISE_ARROWS, 0.95),
@@ -31,12 +59,16 @@ export const e7_2_2_1: Element = {
   pcf_id: 10453,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: JobRequisition, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: StakeholderProfile, place: "inside" },
+    { record: Budget, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -49,12 +81,19 @@ export const e7_2_2_2: Element = {
   pcf_id: 10454,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.76, ["stable"]), content: proposed("perform", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: StakeholderProfile, place: "inside" },
+    { record: MarketingBrand, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: PublicationPolicy, source: E7_2_2 },
+    { ref: NoContactDetailsInAnyRecordControl, source: E7_2_2 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -67,12 +106,16 @@ export const e7_2_2_3: Element = {
   pcf_id: 21699,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.81, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Relationship, place: "inside" },
+    { record: Party, place: "inside" },
+    { record: StakeholderProfile, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: NoContactDetailsInAnyRecordControl, source: E7_2_2 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -85,12 +128,15 @@ export const e7_2_2_4: Element = {
   pcf_id: 10455,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.85, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: RecruitmentVendorRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: Budget, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -103,12 +149,15 @@ export const e7_2_2_5: Element = {
   pcf_id: 17047,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.7, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Relationship, place: "inside" },
+    { record: Party, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: NoContactDetailsInAnyRecordControl, source: E7_2_2 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -121,12 +170,15 @@ export const e7_2_2_6: Element = {
   pcf_id: 17048,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: ChannelYield, type: "computed", place: "inside", by: ChannelYieldComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: Relationship, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

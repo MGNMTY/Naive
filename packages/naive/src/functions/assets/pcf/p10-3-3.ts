@@ -1,8 +1,17 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E10_3, E10_3_3 } from "./handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
+import { E10, E10_3, E10_3_3 } from "./handles.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { LicensedWorkOnlyByALicensedSupplierControl } from "../../metamodel/owed-controls.ts";
+import { RepairSpendDecision } from "../../metamodel/owed-decisions.ts";
+import { AssetsAgent } from "../../metamodel/owed-roles.ts";
+import { AssetFaultReported, WorkOrderScheduled } from "../../metamodel/owed-triggers.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
+import { MaintenancePlan } from "../../../records/types/maintenance-plan.record.ts";
+import { WorkOrder } from "../../../records/types/work-order.record.ts";
 
 // APQC PCF 8.0, element 19253, name: "Perform asset maintenance"
 // APQC PCF 8.0, element 19253, definition: "Engaging in all aspects of asset maintenance. Ensure that all assets are functioning properly and to all specified codes and regulations where applicable. Maintenance includes all preventative, routine, and corrective activates."
@@ -11,12 +20,25 @@ export const e10_3_3: Element = {
   pcf_id: 19253,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.93, ["stable"]), content: proposed("maintain", NAME_PARSE, null) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: WorkOrder, type: "stored", place: "inside" },
+    { record: RepairSpendDecision, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: DecisionRights, source: BUSINESS },
+    { ref: LicensedWorkOnlyByALicensedSupplierControl, source: E10 },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: WorkOrderScheduled },
+    { kind: "event", ref: AssetFaultReported },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -29,12 +51,15 @@ export const e10_3_3_1: Element = {
   pcf_id: 10947,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.96, ["stable"]), content: proposed("maintain", NAME_PARSE, null) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: WorkOrder, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: LicensedWorkOnlyByALicensedSupplierControl, source: E10_3_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -47,12 +72,15 @@ export const e10_3_3_2: Element = {
   pcf_id: 19254,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("maintain", NAME_PARSE, null) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: WorkOrder, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: LicensedWorkOnlyByALicensedSupplierControl, source: E10_3_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to continue upkeep of equipment or assets", DEFINITION_CUE, 1, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -65,12 +93,21 @@ export const e10_3_3_3: Element = {
   pcf_id: 19255,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.82, ["stable"]), content: proposed("maintain", NAME_PARSE, null) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: WorkOrder, type: "stored", place: "inside" },
+    { record: RepairSpendDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: DecisionRights, source: E10_3_3 },
+    { ref: LicensedWorkOnlyByALicensedSupplierControl, source: E10_3_3 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -83,12 +120,15 @@ export const e10_3_3_4: Element = {
   pcf_id: 19256,
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.44), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: WorkOrder, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: proposed([{ kind: "event", ref: AssetFaultReported }], CONTRACT_CHOICE),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -101,12 +141,21 @@ export const e10_3_3_5: Element = {
   pcf_id: 19257,
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.7, ["stable"]), content: proposed("maintain", NAME_PARSE, null) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: WorkOrder, type: "stored", place: "inside" },
+    { record: RepairSpendDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: WorkOrder, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: DecisionRights, source: E10_3_3 },
+    { ref: LicensedWorkOnlyByALicensedSupplierControl, source: E10_3_3 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

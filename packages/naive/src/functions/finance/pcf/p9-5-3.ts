@@ -1,11 +1,20 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E7_7_1 } from "../../human-capital/pcf/handles.ts";
-import { E9_3_2, E9_3_4, E9_5, E9_5_3 } from "./handles.ts";
+import { E9, E9_3_2, E9_3_4, E9_5, E9_5_3 } from "./handles.ts";
 import { E10_4_9 } from "../../assets/pcf/handles.ts";
-import { owed } from "../../../records/record-type.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E7_7_1 } from "../../human-capital/pcf/handles.ts";
+import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { PayrollTaxPlanDecision } from "../../metamodel/owed-decisions.ts";
+import { PayrollTaxFormsDocument } from "../../metamodel/owed-documents.ts";
+import { FileRequest } from "../../metamodel/owed-requests.ts";
+import { FinanceAgent, Founder } from "../../metamodel/owed-roles.ts";
+import { FilingDateNear, PayRunPaid } from "../../metamodel/owed-triggers.ts";
+import { Obligation } from "../../../records/types/obligation.record.ts";
+import { PayRun } from "../../../records/types/pay-run.record.ts";
+import { Payment } from "../../../records/types/payment.record.ts";
+import { People } from "../../../records/types/people.record.ts";
+import { TaxRegistration } from "../../../records/types/tax-registration.record.ts";
 
 // APQC PCF 8.0, element 10755, name: "Manage and process payroll taxes"
 // APQC PCF 8.0, element 10755, definition: "Deducting and paying taxes from employees' salaries."
@@ -14,12 +23,25 @@ export const e9_5_3: Element = {
   pcf_id: 10755,
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.79, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Payment, type: "stored", place: "inside" },
+    { record: PayrollTaxPlanDecision, type: "stored", place: "inside" },
+    { record: PayrollTaxFormsDocument, type: "compiled", place: "inside" },
+    { record: FileRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","compiled"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: PayRun, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
+    { record: Obligation, place: "inside" },
+    { record: People, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([{ ref: Obligation, source: E9 }], VIEW_DRAFT),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: PayRunPaid },
+    { kind: "schedule", ref: FilingDateNear },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E9_3_2,"kind":"input"},{"to":E9_3_4,"kind":"input"},{"to":E10_4_9,"kind":"input"},{"to":E7_7_1,"kind":"input"}], PAIRWISE_ARROWS, 0.96),
@@ -32,12 +54,16 @@ export const e9_5_3_1: Element = {
   pcf_id: 14075,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: proposed({"role":owed("allowances", "role", "a phrase of APQC's definition, not a role", "allowances"),"place":"inside"}, DEFINITION_CUE, 0.88, ["grounded"]),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: PayrollTaxPlanDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: People, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
+    { record: Obligation, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -50,12 +76,16 @@ export const e9_5_3_2: Element = {
   pcf_id: 14076,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: PayrollTaxPlanDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: PayrollTaxPlanDecision, place: "inside" },
+    { record: PayRun, place: "inside" },
+    { record: People, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -68,12 +98,17 @@ export const e9_5_3_3: Element = {
   pcf_id: 10866,
   verb: { generic: hole("not derived yet"), content: proposed("calculate", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed([{ record: owed("salaries", "record-type", "a phrase of APQC's definition, not a record type", "salaries"), "place":"inside"}], DEFINITION_CUE, 1, ["grounded"]),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Payment, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: PayrollTaxPlanDecision, place: "inside" },
+    { record: PayRun, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
+    { record: Obligation, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: Obligation, source: E9_5_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -86,12 +121,16 @@ export const e9_5_3_4: Element = {
   pcf_id: 10867,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.93, ["stable"]), content: proposed("produce", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["compiled"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: PayrollTaxFormsDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: PayRun, place: "inside" },
+    { record: People, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -104,12 +143,20 @@ export const e9_5_3_5: Element = {
   pcf_id: 10868,
   verb: { generic: hole("not derived yet"), content: proposed("file", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: PayrollTaxFormsDocument, type: "compiled", place: "inside" },
+    { record: FileRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: PayRun, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: TaxRegistration, place: "inside" },
+    { record: Obligation, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: Obligation, source: E9_5_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

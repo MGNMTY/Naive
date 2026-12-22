@@ -1,9 +1,24 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
 import { E3_2, E3_2_6 } from "./handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
-import { owed } from "../../../records/record-type.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { ConsentControl } from "../../metamodel/owed-controls.ts";
+import { CommunicationCalendarDocument, CommunicationStrategyDocument } from "../../metamodel/owed-documents.ts";
+import { InternalCommunicationRequest } from "../../metamodel/owed-requests.ts";
+import { MarketingAndSalesAgent } from "../../metamodel/owed-roles.ts";
+import { MarketingPlanApproved, MissionCommunicationRequested, StrategyBriefCommunicationRequested, VisionCommunicationRequested } from "../../metamodel/owed-triggers.ts";
+import { Campaign } from "../../../records/types/campaign.record.ts";
+import { Channel } from "../../../records/types/channel.record.ts";
+import { MarketingBrand } from "../../../records/types/marketing-brand.record.ts";
+import { MarketingMessage } from "../../../records/types/marketing-message.record.ts";
+import { MarketingPlan } from "../../../records/types/marketing-plan.record.ts";
+import { Mission } from "../../../records/types/mission.record.ts";
+import { PublicationPolicy } from "../../../records/types/publication-policy.record.ts";
+import { PublishTerms } from "../../../records/types/publish-terms.record.ts";
+import { StrategyBrief } from "../../../records/types/strategy-brief.record.ts";
+import { Vision } from "../../../records/types/vision.record.ts";
 
 // APQC PCF 8.0, element 16848, name: "Develop marketing communication strategy"
 // APQC PCF 8.0, element 16848, definition: "Establishing marketing communications that deliver promotional messages, in a coordinated way, through multiple marketing channels, such as print, radio, television, direct mail, online or mobile advertising, email, social media or personal selling."
@@ -12,12 +27,35 @@ export const e3_2_6: Element = {
   pcf_id: 16848,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: proposed({"role":owed("multiple-marketing-channels", "role", "a phrase of APQC's definition, not a role", "multiple marketing channels"),"place":"inside"}, DEFINITION_CUE, 0.85, ["grounded"]),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: CommunicationStrategyDocument, type: "compiled", place: "inside" },
+    { record: CommunicationCalendarDocument, type: "compiled", place: "inside" },
+    { record: Channel, type: "stored", place: "inside" },
+    { record: PublishTerms, type: "stored", place: "inside" },
+    { record: InternalCommunicationRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["compiled","stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: Channel, place: "inside" },
+    { record: MarketingPlan, place: "inside" },
+    { record: Campaign, place: "inside" },
+    { record: MarketingBrand, place: "inside" },
+    { record: MarketingMessage, place: "inside" },
+    { record: Mission, place: "inside" },
+    { record: Vision, place: "inside" },
+    { record: StrategyBrief, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: PublicationPolicy, source: BUSINESS },
+    { ref: ConsentControl, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: MarketingPlanApproved },
+    { kind: "request", ref: VisionCommunicationRequested },
+    { kind: "request", ref: MissionCommunicationRequested },
+    { kind: "request", ref: StrategyBriefCommunicationRequested },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -30,12 +68,15 @@ export const e3_2_6_1: Element = {
   pcf_id: 16849,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.65), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: CommunicationCalendarDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Campaign, place: "inside" },
+    { record: MarketingPlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("to maximize their impact on customer purchasing behavior", DEFINITION_CUE, 1, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -48,12 +89,22 @@ export const e3_2_6_2: Element = {
   pcf_id: 16850,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.72, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: proposed({"role":owed("publicity", "role", "a phrase of APQC's definition, not a role", "publicity"),"place":"inside"}, DEFINITION_CUE, 0.95, ["grounded"]),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Channel, type: "stored", place: "inside" },
+    { record: CommunicationStrategyDocument, type: "compiled", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored","compiled"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Channel, place: "inside" },
+    { record: Mission, place: "inside" },
+    { record: Vision, place: "inside" },
+    { record: StrategyBrief, place: "inside" },
+    { record: MarketingBrand, place: "inside" },
+    { record: MarketingMessage, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: PublicationPolicy, source: E3_2_6 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("how to promote and maintain a favorable public image of the company in the eyes of its employees , customers , investors , suppliers , politicians or the general public", DEFINITION_CUE, 0.92),
   arrows: hole("not derived yet"),
@@ -66,12 +117,22 @@ export const e3_2_6_3: Element = {
   pcf_id: 16851,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: proposed([{"ref":owed("to-take-into-account-that-personalizing-offers-and-contacting-customers-individually-is-an-effective-but-resource-intensive-marketing-technique-and-that-ill-targeted-offers-risk-at-angering-and-alienating-the-contactees", "control", "a phrase of APQC's definition, not a control", "to take into account that personalizing offers and contacting customers individually is an effective but resource - intensive marketing technique , and that ill - targeted offers risk at angering and alienating the contactees"),"source":"APQC definition"}], DEFINITION_CUE, 0.8),
-  mechanism: proposed({"role":owed("chat", "role", "a phrase of APQC's definition, not a role", "chat"),"place":"inside"}, DEFINITION_CUE, 0.93, ["grounded"]),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Channel, type: "stored", place: "inside" },
+    { record: CommunicationStrategyDocument, type: "compiled", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored","compiled"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Channel, place: "inside" },
+    { record: MarketingPlan, place: "inside" },
+    { record: MarketingMessage, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: PublicationPolicy, source: E3_2_6 },
+    { ref: ConsentControl, source: E3_2_6 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -84,12 +145,17 @@ export const e3_2_6_4: Element = {
   pcf_id: 16852,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: InternalCommunicationRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Mission, place: "inside" },
+    { record: Vision, place: "inside" },
+    { record: StrategyBrief, place: "inside" },
+    { record: MarketingMessage, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -102,12 +168,15 @@ export const e3_2_6_5: Element = {
   pcf_id: 16853,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.74, ["stable"]), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Channel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Channel, place: "inside" },
+    { record: MarketingPlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -120,12 +189,19 @@ export const e3_2_6_6: Element = {
   pcf_id: 16854,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Channel, type: "stored", place: "inside" },
+    { record: CommunicationStrategyDocument, type: "compiled", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored","compiled"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Channel, place: "inside" },
+    { record: MarketingBrand, place: "inside" },
+    { record: MarketingMessage, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: PublicationPolicy, source: E3_2_6 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -138,12 +214,19 @@ export const e3_2_6_7: Element = {
   pcf_id: 16855,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Channel, type: "stored", place: "inside" },
+    { record: CommunicationStrategyDocument, type: "compiled", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored","compiled"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Channel, place: "inside" },
+    { record: Campaign, place: "inside" },
+    { record: MarketingMessage, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: PublicationPolicy, source: E3_2_6 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -156,12 +239,15 @@ export const e3_2_6_8: Element = {
   pcf_id: 18627,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: PublishTerms, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: MarketingBrand, place: "inside" },
+    { record: MarketingMessage, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: PublicationPolicy, source: E3_2_6 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

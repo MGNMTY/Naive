@@ -1,9 +1,23 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
 import { E10_1, E10_1_1, E10_1_3, E10_1_4, E10_3_2, E10_3_3 } from "./handles.ts";
-import { owed } from "../../../records/record-type.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { VenturePhaseControl } from "../../metamodel/owed-controls.ts";
+import { BuildBuyOrLeaseDecision } from "../../metamodel/owed-decisions.ts";
+import { PropertyStrategy } from "../../metamodel/owed-records.ts";
+import { AssetsAgent, Founder } from "../../metamodel/owed-roles.ts";
+import { GoalChanged, InitiativeChanged, SpacePositionMissingAtIntake, TeamPlanChanged } from "../../metamodel/owed-triggers.ts";
+import { Budget } from "../../../records/types/budget.record.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
+import { Goal } from "../../../records/types/goal.record.ts";
+import { Lease } from "../../../records/types/lease.record.ts";
+import { PropertyOption } from "../../../records/types/property-option.record.ts";
+import { PublicationPolicy } from "../../../records/types/publication-policy.record.ts";
+import { StrategicInitiative } from "../../../records/types/strategic-initiative.record.ts";
+import { TeamPlan } from "../../../records/types/team-plan.record.ts";
 
 // APQC PCF 8.0, element 10941, name: "Develop property strategy and long term vision"
 // APQC PCF 8.0, element 10941, definition: "Strategizing a long-term vision for managing properties. Prepare strategies and a long- term vision for managing purchased/retained properties."
@@ -12,12 +26,32 @@ export const e10_1_1: Element = {
   pcf_id: 10941,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: PropertyStrategy, type: "stored", place: "inside" },
+    { record: PropertyOption, type: "stored", place: "inside" },
+    { record: BuildBuyOrLeaseDecision, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: Goal, place: "inside" },
+    { record: StrategicInitiative, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+    { record: Budget, place: "inside" },
+    { record: Lease, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: DecisionRights, source: BUSINESS },
+    { ref: PublicationPolicy, source: BUSINESS },
+    { ref: VenturePhaseControl, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: GoalChanged },
+    { kind: "event", ref: InitiativeChanged },
+    { kind: "event", ref: TeamPlanChanged },
+    { kind: "event", ref: SpacePositionMissingAtIntake },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E10_1_4,"kind":"control"},{"to":E10_1_3,"kind":"control"},{"to":E10_3_2,"kind":"control"},{"to":E10_3_3,"kind":"control"}], PAIRWISE_ARROWS, 0.95),
@@ -30,12 +64,16 @@ export const e10_1_1_1: Element = {
   pcf_id: 10955,
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("confirm", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: PropertyStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Goal, place: "inside" },
+    { record: StrategicInitiative, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -48,12 +86,12 @@ export const e10_1_1_2: Element = {
   pcf_id: 10956,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("appraise", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: PropertyStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: PropertyStrategy, place: "inside" }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: PublicationPolicy, source: E10_1_1 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -66,12 +104,20 @@ export const e10_1_1_3: Element = {
   pcf_id: 10957,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed([{ record: owed("the-market-research", "record-type", "a phrase of APQC's definition, not a record type", "the market research"), "place":"inside"}], DEFINITION_CUE, 0.81, ["grounded"]),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: PropertyOption, type: "stored", place: "inside" },
+    { record: BuildBuyOrLeaseDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: PropertyStrategy, place: "inside" },
+    { record: Budget, place: "inside" },
+    { record: Lease, place: "inside" },
+    { record: FixedAsset, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E10_1_1 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

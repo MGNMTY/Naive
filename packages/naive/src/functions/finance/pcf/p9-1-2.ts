@@ -1,8 +1,25 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E9_1, E9_1_2 } from "./handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
+import { E9, E9_1, E9_1_2 } from "./handles.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { BudgetVarianceComputation } from "../../metamodel/owed-computations.ts";
+import { BudgetPolicyControl, VenturePhaseControl } from "../../metamodel/owed-controls.ts";
+import { BudgetVariance } from "../../metamodel/owed-records.ts";
+import { FinanceAgent } from "../../metamodel/owed-roles.ts";
+import { GoalChanged, IntakeFinished, PeriodEnded } from "../../metamodel/owed-triggers.ts";
+import { Budget } from "../../../records/types/budget.record.ts";
+import { Forecast } from "../../../records/types/forecast.record.ts";
+import { Goal } from "../../../records/types/goal.record.ts";
+import { JournalEntry } from "../../../records/types/journal-entry.record.ts";
+import { MoneySummary } from "../../../records/types/money-summary.record.ts";
+import { Opportunity } from "../../../records/types/opportunity.record.ts";
+import { People } from "../../../records/types/people.record.ts";
+import { Policy } from "../../../records/types/policy.record.ts";
+import { Product } from "../../../records/types/product.record.ts";
+import { StrategicInitiative } from "../../../records/types/strategic-initiative.record.ts";
+import { ValidationPricing } from "../../../records/types/validation-pricing.record.ts";
 
 // APQC PCF 8.0, element 10738, name: "Perform planning/budgeting/forecasting"
 // APQC PCF 8.0, element 10738, definition: "Allocating funds to meet future and current financial goals. Led by the chief financial officer, have the finance function plan, budget, and forecast in order to determine and describe long and short-term financial goals."
@@ -11,12 +28,34 @@ export const e9_1_2: Element = {
   pcf_id: 10738,
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.68), content: proposed("forecast", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: Budget, type: "stored", place: "inside" },
+    { record: Forecast, type: "stored", place: "inside" },
+    { record: Policy, type: "stored", place: "inside" },
+    { record: BudgetVariance, type: "computed", place: "inside", by: BudgetVarianceComputation },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: Goal, place: "inside" },
+    { record: StrategicInitiative, place: "inside" },
+    { record: Product, place: "inside" },
+    { record: Opportunity, place: "inside" },
+    { record: ValidationPricing, place: "inside" },
+    { record: People, place: "inside" },
+    { record: JournalEntry, place: "inside" },
+    { record: Forecast, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: BudgetPolicyControl, source: E9 },
+    { ref: VenturePhaseControl, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: IntakeFinished },
+    { kind: "schedule", ref: PeriodEnded },
+    { kind: "event", ref: GoalChanged },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: proposed("meet future", DEFINITION_CUE, 0.97, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -29,12 +68,12 @@ export const e9_1_2_1: Element = {
   pcf_id: 10771,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Policy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: Goal, place: "inside" }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: VenturePhaseControl, source: E9_1_2 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -47,12 +86,24 @@ export const e9_1_2_2: Element = {
   pcf_id: 10772,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("prepare", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["compiled"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Budget, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Goal, place: "inside" },
+    { record: StrategicInitiative, place: "inside" },
+    { record: Product, place: "inside" },
+    { record: Opportunity, place: "inside" },
+    { record: ValidationPricing, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Forecast, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([
+    { ref: BudgetPolicyControl, source: E9_1_2 },
+    { ref: VenturePhaseControl, source: E9_1_2 },
+  ], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -65,12 +116,16 @@ export const e9_1_2_3: Element = {
   pcf_id: 20135,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("operationalize", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Budget, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Budget, place: "inside" },
+    { record: StrategicInitiative, place: "inside" },
+    { record: BudgetVariance, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: BudgetPolicyControl, source: E9_1_2 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("achieve budget", DEFINITION_CUE, 0.94, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -83,12 +138,20 @@ export const e9_1_2_4: Element = {
   pcf_id: 10773,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("prepare", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["compiled"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Forecast, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Budget, place: "inside" },
+    { record: JournalEntry, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+    { record: Opportunity, place: "inside" },
+    { record: Product, place: "inside" },
+    { record: ValidationPricing, place: "inside" },
+    { record: People, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -101,12 +164,16 @@ export const e9_1_2_5: Element = {
   pcf_id: 20136,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.42), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: BudgetVariance, type: "computed", place: "inside", by: BudgetVarianceComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Budget, place: "inside" },
+    { record: Forecast, place: "inside" },
+    { record: JournalEntry, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

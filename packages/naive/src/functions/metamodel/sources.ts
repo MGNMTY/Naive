@@ -19,3 +19,5 @@ export const VIEW_AND_PROGRAM = "drafted on the function view's contract page, w
 export const PROGRAM_SLOTS = "read off the element's written program, person confirms";
 /** An object written with a head noun template drafted for it, where neither APQC's text nor a view gives its parts: a suggestion until a person reads it. */
 export const TEMPLATE_DRAFT = "drafted with its head noun's template, person confirms";
+/** A slot of an activity or a task chosen by a model from a closed list: the outputs, inputs, controls and role its own process has on the function view, read against what the view says the activity adds. A suggestion until a person reads it. */
+export const CONTRACT_CHOICE = "chosen from its process's contract on the function view, person confirms";

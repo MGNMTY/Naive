@@ -1,12 +1,19 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { E7, E7_2, E7_2_3, E7_2_4, E7_7_3, E7_7_4, E7_7_7, E7_7_8 } from "./handles.ts";
+import { E6_2_1 } from "../../customer-service/pcf/handles.ts";
 import { E3_5_7 } from "../../marketing-and-sales/pcf/handles.ts";
 import { E5_3_3, E5_4_2 } from "../../service-delivery/pcf/handles.ts";
-import { E6_2_1 } from "../../customer-service/pcf/handles.ts";
-import { E7_2, E7_2_3, E7_2_4, E7_7_3, E7_7_4, E7_7_7, E7_7_8 } from "./handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
-import { owed } from "../../../records/record-type.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { SelectionToolsFixedBeforeTheFirstInterviewControl } from "../../metamodel/owed-controls.ts";
+import { SelectionDecision } from "../../metamodel/owed-decisions.ts";
+import { JobRequisition, Relationship } from "../../metamodel/owed-records.ts";
+import { Founder, HumanCapitalAgent } from "../../metamodel/owed-roles.ts";
+import { CandidateAcceptedIntoPool } from "../../metamodel/owed-triggers.ts";
+import { Meeting } from "../../../records/types/meeting.record.ts";
+import { Role } from "../../../records/types/role.record.ts";
+import { Skill } from "../../../records/types/skill.record.ts";
 
 // APQC PCF 8.0, element 20123, name: "Screen and select candidates"
 // APQC PCF 8.0, element 20123, definition: "Evaluating and selecting potential employees through interviews, tests, etc."
@@ -15,12 +22,22 @@ export const e7_2_3: Element = {
   pcf_id: 20123,
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.63), content: proposed("screen", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: proposed({"role":owed("interviews", "role", "a phrase of APQC's definition, not a role", "interviews"),"place":"inside"}, DEFINITION_CUE, 1, ["grounded"]),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: SelectionDecision, type: "stored", place: "inside" },
+    { record: Relationship, type: "stored", place: "inside" },
+    { record: JobRequisition, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: Relationship, place: "inside" },
+    { record: Role, place: "inside" },
+    { record: Skill, place: "inside" },
+    { record: Meeting, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([{ ref: SelectionToolsFixedBeforeTheFirstInterviewControl, source: E7 }], VIEW_DRAFT),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([{ kind: "event", ref: CandidateAcceptedIntoPool }], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E3_5_7,"kind":"mechanism"},{"to":E5_3_3,"kind":"mechanism"},{"to":E5_4_2,"kind":"mechanism"},{"to":E7_2_4,"kind":"input"},{"to":E7_7_7,"kind":"input"},{"to":E7_7_8,"kind":"input"},{"to":E6_2_1,"kind":"mechanism"},{"to":E7_7_3,"kind":"input"},{"to":E7_7_4,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
@@ -33,12 +50,16 @@ export const e7_2_3_1: Element = {
   pcf_id: 10456,
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.63), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: JobRequisition, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: Role, place: "inside" },
+    { record: Skill, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: SelectionToolsFixedBeforeTheFirstInterviewControl, source: E7_2_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure workplace safety", DEFINITION_CUE, 1, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -51,12 +72,16 @@ export const e7_2_3_2: Element = {
   pcf_id: 10457,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.81, ["stable"]), content: proposed("interview", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: Relationship, place: "inside" },
+    { record: Meeting, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: SelectionToolsFixedBeforeTheFirstInterviewControl, source: E7_2_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -69,12 +94,16 @@ export const e7_2_3_3: Element = {
   pcf_id: 10458,
   verb: { generic: hole("not derived yet"), content: proposed("test", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: proposed({"role":owed("a-written", "role", "a phrase of APQC's definition, not a role", "a written"),"place":"inside"}, DEFINITION_CUE, 0.84, ["grounded"]),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: JobRequisition, place: "inside" },
+    { record: Relationship, place: "inside" },
+    { record: Skill, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: SelectionToolsFixedBeforeTheFirstInterviewControl, source: E7_2_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -87,12 +116,19 @@ export const e7_2_3_4: Element = {
   pcf_id: 10459,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.69), content: proposed("select", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([
+    { record: SelectionDecision, type: "stored", place: "inside" },
+    { record: Relationship, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Relationship, place: "inside" },
+    { record: JobRequisition, place: "inside" },
+    { record: Role, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

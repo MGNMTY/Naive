@@ -1,12 +1,22 @@
 // Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { E3_5_4, E3_5_6 } from "../../marketing-and-sales/pcf/handles.ts";
-import { E4_3_2 } from "../../supply-chain/pcf/handles.ts";
-import { E5_4_2 } from "../../service-delivery/pcf/handles.ts";
+import { BUSINESS } from "../../../core/element-id.ts";
+import { E13, E13_1, E13_1_3, E13_1_3_2, E13_1_5 } from "./handles.ts";
 import { E8_2_1 } from "../../it/pcf/handles.ts";
-import { E13_1, E13_1_3, E13_1_3_2, E13_1_5 } from "./handles.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E3_5_4, E3_5_6 } from "../../marketing-and-sales/pcf/handles.ts";
+import { E5_4_2 } from "../../service-delivery/pcf/handles.ts";
+import { E4_3_2 } from "../../supply-chain/pcf/handles.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { GovernanceApproachDecision } from "../../metamodel/owed-decisions.ts";
+import { QualityPlan } from "../../metamodel/owed-records.ts";
+import { CapabilitiesAgent, Founder } from "../../metamodel/owed-roles.ts";
+import { FrameworkAmendmentAccepted, ProcessAdopted, ProcessRevisionRequested } from "../../metamodel/owed-triggers.ts";
+import { BenchmarkComparison } from "../../../records/types/benchmark-comparison.record.ts";
+import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { ElementRetirement } from "../../../records/types/element-retirement.record.ts";
+import { KnowledgeArticle } from "../../../records/types/knowledge-article.record.ts";
+import { Process } from "../../../records/types/process.record.ts";
 
 // APQC PCF 8.0, element 16387, name: "Define processes"
 // APQC PCF 8.0, element 16387, definition: "Outlining and establishing the business processes of the organization. Scope, analyze, map, and publish processes for the employees who may require it."
@@ -15,12 +25,25 @@ export const e13_1_3: Element = {
   pcf_id: 16387,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Process, type: "stored", place: "inside" }], VIEW_DRAFT),
+  output_types: proposed(["stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: Process, place: "inside" },
+    { record: ElementRetirement, place: "inside" },
+    { record: QualityPlan, place: "inside" },
+    { record: KnowledgeArticle, place: "inside" },
+    { record: BenchmarkComparison, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([
+    { ref: GovernanceApproachDecision, source: E13 },
+    { ref: DecisionRights, source: BUSINESS },
+  ], VIEW_DRAFT),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: ProcessAdopted },
+    { kind: "event", ref: FrameworkAmendmentAccepted },
+    { kind: "request", ref: ProcessRevisionRequested },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E4_3_2,"kind":"control"},{"to":E5_4_2,"kind":"control"},{"to":E3_5_4,"kind":"control"},{"to":E3_5_6,"kind":"control"},{"to":E8_2_1,"kind":"input"},{"to":E13_1_5,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
@@ -33,12 +56,15 @@ export const e13_1_3_1: Element = {
   pcf_id: 16388,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.37), content: proposed("scope", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Process, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Process, place: "inside" },
+    { record: ElementRetirement, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: GovernanceApproachDecision, source: E13_1_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -51,12 +77,16 @@ export const e13_1_3_2: Element = {
   pcf_id: 16389,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Process, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Process, place: "inside" },
+    { record: KnowledgeArticle, place: "inside" },
+    { record: BenchmarkComparison, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("achieve a business goal", DEFINITION_CUE, 0.94, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -69,12 +99,15 @@ export const e13_1_3_2_1: Element = {
   pcf_id: 20140,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.57), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Process, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: KnowledgeArticle, place: "inside" },
+    { record: BenchmarkComparison, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -87,12 +120,15 @@ export const e13_1_3_3: Element = {
   pcf_id: 21452,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.76, ["stable"]), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Process, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Process, place: "inside" },
+    { record: QualityPlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -105,12 +141,15 @@ export const e13_1_3_4: Element = {
   pcf_id: 16390,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.85, ["stable"]), content: proposed("model", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Process, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Process, place: "inside" },
+    { record: KnowledgeArticle, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -123,12 +162,12 @@ export const e13_1_3_5: Element = {
   pcf_id: 16391,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.37), content: proposed("publish", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["compiled"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: Process, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([{ record: Process, place: "inside" }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E13_1_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),

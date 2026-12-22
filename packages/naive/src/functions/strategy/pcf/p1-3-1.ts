@@ -2,10 +2,16 @@
 // APQC's name and definition are the comment above each element, printed from APQC's source by its id and checked against it (EE-483). APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
 import { hole, proposed, type Element } from "../../metamodel/element.ts";
 import { E1_3, E1_3_1, E1_3_2, E1_3_4, E1_3_6, E1_3_7 } from "./handles.ts";
-import { E9_4_1 } from "../../finance/pcf/handles.ts";
 import { E13_2_3 } from "../../capabilities/pcf/handles.ts";
-import { owed } from "../../../records/record-type.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+import { E9_4_1 } from "../../finance/pcf/handles.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, VIEW_DRAFT } from "../../metamodel/sources.ts";
+import { CustomerExperienceStrategy, LongTermStrategy } from "../../metamodel/owed-records.ts";
+import { Founder, StrategyAgent } from "../../metamodel/owed-roles.ts";
+import { CustomerExperienceRoadmapChanged, ObjectivesAccepted } from "../../metamodel/owed-triggers.ts";
+import { Goal } from "../../../records/types/goal.record.ts";
+import { MoneySummary } from "../../../records/types/money-summary.record.ts";
+import { StrategicInitiative } from "../../../records/types/strategic-initiative.record.ts";
+import { ValidationPlan } from "../../../records/types/validation-plan.record.ts";
 
 // APQC PCF 8.0, element 10057, name: "Develop strategic initiatives"
 // APQC PCF 8.0, element 10057, definition: "Developing strategic projects that help fulfill long-term goals. Develop time-bound projects that are discretionary in nature and lie beyond the scope of the organization's routine operations."
@@ -14,12 +20,21 @@ export const e1_3_1: Element = {
   pcf_id: 10057,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: StrategicInitiative, type: "stored", place: "inside" }], VIEW_DRAFT),
+  output_types: proposed(["stored"], VIEW_DRAFT),
+  inputs: proposed([
+    { record: Goal, place: "inside" },
+    { record: CustomerExperienceStrategy, place: "inside" },
+    { record: LongTermStrategy, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+    { record: ValidationPlan, place: "inside" },
+  ], VIEW_DRAFT),
+  controls: proposed([], VIEW_DRAFT),
+  mechanism: proposed({ role: StrategyAgent, place: "inside" }, VIEW_DRAFT),
+  trigger: proposed([
+    { kind: "event", ref: ObjectivesAccepted },
+    { kind: "event", ref: CustomerExperienceRoadmapChanged },
+  ], VIEW_DRAFT),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: proposed([{"to":E1_3_2,"kind":"input"},{"to":E1_3_7,"kind":"input"},{"to":E1_3_4,"kind":"input"},{"to":E1_3_6,"kind":"input"},{"to":E9_4_1,"kind":"input"},{"to":E13_2_3,"kind":"input"}], PAIRWISE_ARROWS, 0.95),
@@ -32,12 +47,15 @@ export const e1_3_1_1: Element = {
   pcf_id: 19975,
   verb: { generic: hole("not derived yet"), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: StrategicInitiative, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Goal, place: "inside" },
+    { record: LongTermStrategy, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: StrategyAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure coherent", DEFINITION_CUE, 0.99, ["grounded"]),
   arrows: hole("not derived yet"),
@@ -50,12 +68,18 @@ export const e1_3_1_2: Element = {
   pcf_id: 19976,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed([{ record: owed("business-customer-value", "record-type", "a phrase of APQC's definition, not a record type", "business / customer value"), "place":"inside"}], DEFINITION_CUE, 0.71),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: StrategicInitiative, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Goal, place: "inside" },
+    { record: CustomerExperienceStrategy, place: "inside" },
+    { record: LongTermStrategy, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+    { record: ValidationPlan, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: StrategyAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
@@ -68,12 +92,15 @@ export const e1_3_1_3: Element = {
   pcf_id: 19977,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.63), content: proposed("review", NAME_PARSE, null, ["grounded"]) },
   object: hole("not derived yet"),
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
+  outputs: proposed([{ record: StrategicInitiative, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: StrategicInitiative, place: "inside" },
+    { record: Goal, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: hole("the view names the controls of the process, not of its activities"),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: hole("the view names what starts the process, not what opens each activity"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
   arrows: hole("not derived yet"),
