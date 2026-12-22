@@ -1,0 +1,19 @@
+# Held draft model
+
+Up: [the shared kernel](../../README.md)
+
+An agent's draft of an act only a person may make is held: one held line that moves no state, and a person's accept is a new act judged against the node as it then is. Its design is in [the door](../../door-and-entry-classes/README.md#authority).
+
+| File | Holds |
+|---|---|
+| [`HeldDraft.tla`](HeldDraft.tla) | The rules this model checks |
+| `design.cfg` | Holds: LegalWhereItLands and HeldMovesNothing, 27 distinct states |
+| `blind.cfg` | Breaks `LegalWhereItLands`: the accept applies the drafted move as it was drafted, after a person already closed the node |
+
+```sh
+TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/kernel/models/held-draft design.cfg
+```
+
+## The code it is held to
+
+- [An accept judges the drafted event again](../../../../../packages/naive/src/platform/graph/held-draft.ts#L14-L17), the action `Accept`.

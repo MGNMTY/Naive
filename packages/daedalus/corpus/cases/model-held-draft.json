@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-held-draft-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-draft",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/held-draft",
+      "design.cfg"
+    ],
+    "about": "held-draft/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-held-draft-blind",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-draft",
+      "cfg": "blind.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/held-draft",
+      "blind.cfg"
+    ],
+    "about": "held-draft/blind.cfg is a bug config: TLC must find LegalWhereItLands broken.",
+    "expect": "fail",
+    "says": "breaks LegalWhereItLands"
+  }
+]

@@ -49,7 +49,7 @@ Provided, the port:
 
 | Operation | Does |
 |---|---|
-| `append(line, expected)` | Compare and append: `expected` maps every node the judgment read and every node the line writes to the sequence the writer saw; refused with `HeadMoved`, naming each node whose last sequence differs ([compare-append.ts](../../../../packages/naive/src/platform/graph/compare-append.ts)); else takes the next executable model sequence, chains the line and returns its receipt |
+| `append(line, expected)` | Compare and append: `expected` is the executable model's last sequence the writer read; refused with `HeadMoved` when any line landed since ([compare-append.ts](../../../../packages/naive/src/platform/graph/compare-append.ts)); else takes the next sequence, chains the line and returns its receipt |
 | `read(from)` | The lines from a sequence, in order, upcast on read |
 | `head()` | The executable model's sequence and Merkle root |
 | `checkpoint()` | A signed tree head, handed outside the executable model |
@@ -67,7 +67,7 @@ Provided: the log only grows. A crash between line and counter is repaired on th
 
 ### Structure
 
-Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (encrypted under the subject person's key when it carries their data) + chain position. Required: none.
+Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, with its outcome (moved with the guards that held, held, or refused with its rule) and the door's stamps (table version per event, vocabulary hash, record time), ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (encrypted under the subject person's key when it carries their data) + chain position. Required: none.
 
 ### Derivation
 
@@ -137,7 +137,7 @@ sequenceDiagram
   participant A as Adapter (SQLite in the executable model's Durable Object)
   participant Out as Checkpoint store outside the executable model
   actor Auditor
-  Door->>TL: append(line for node run/42, expected node seq 7)
+  Door->>TL: append(line for node run/42, expected model seq 41)
   TL->>A: in one transaction: node seq still 7? next executable model seq, chain, insert
   A-->>TL: executable model seq 1040, root r
   TL-->>Door: signed receipt (1040, r, inclusion proof)
@@ -185,7 +185,7 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | The definition changes while an instance is live: a kind's table changes in a release while its nodes have lines; each line carries the table version it was admitted under, so replay reads it with that table or through an upcaster, and a pin move with no upcaster chain is refused ([KindVersion.tla](../models/kind/KindVersion.tla), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
-| 2 | answered | Something it read changes: `append(line, expected)` refuses `HeadMoved` when any node the judgment read or the line writes moved since the writer read it, and the writer is judged again ([GuardRead.tla](../models/guard-read/GuardRead.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 2 | answered | Something it read changes: `append(line, expected)` refuses `HeadMoved` when any node the judgment read or the line writes moved since the writer read it, and the writer is judged again ([JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
 | 3 | answered | What starts it, and can it start itself: the door appends a line after it judges an event; the timeline never appends on its own, and a timer stays a virtual event of replay that is never logged ([Admit.tla](../models/admit/Admit.tla), [`machine-test.ts`](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 4 | answered | An input is missing: a line with no event version reads as version 1, an old line with no events reads as a baseline of its record, and a read with no upcaster chain to the release pin is refused ([`upcasters-test.ts`](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
 | 5 | answered | A person or outside party answers late or never: a fact that arrives late is a new line whose valid time the actor states and whose record time the door sets, so an answer already read for a past record time never changes; the append waits on no one, and the actor gets a signed receipt at admission instead of waiting for the next checkpoint ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla), [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)) |

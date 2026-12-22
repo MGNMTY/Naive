@@ -166,12 +166,12 @@ sequenceDiagram
   participant TL as Timeline port and adapter
   participant Proj as Projector port
   Person->>Host: signed act on node kind/key, having read head h
-  Host->>Door: admit(event, expected head h)
+  Host->>Door: admit(event, expected model sequence h)
   Door->>Auth: who signed, which grant
   Auth-->>Door: person, key active
   Door->>Core: step(state at h, event, table version v)
   Core-->>Door: moved to the new state
-  Door->>TL: compare and append(line stamped v, expected head h)
+  Door->>TL: compare and append(line stamped v, expected model sequence h)
   TL-->>Door: appended at seq n, new head h'
   Door->>Proj: project node kind/key at h'
   Door-->>Host: receipt (seq n, head h', signed)
@@ -217,7 +217,7 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | The definition changes while an instance is live: a release changes a kind's table while an executable model has lines under the old one; each line carries the table version it was judged under, and replay reads it with that version or through an upcaster ([KindVersion.tla](../models/kind/KindVersion.tla), [upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts)) |
-| 2 | answered | Something it read changes: the node, or a node a guard read, moved after the door judged the event; compare and append refuses the line and the door judges the event again against the state it would land on ([Admit.tla](../models/admit/Admit.tla), [GuardRead.tla](../models/guard-read/GuardRead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 2 | answered | Something it read changes: the node, or a node a guard read, moved after the door judged the event; compare and append refuses the line and the door judges the event again against the state it would land on ([Admit.tla](../models/admit/Admit.tla), [JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
 | 3 | answered | What starts it, and can it start itself: only an event at the door starts a move, in three classes (a person's act, a worker's draft, a connector's observation); the kernel never starts itself, because timers and reactions are raised by replay from lines already admitted, and the work a timer starts runs once per entry into its state ([Timer.tla](../models/timer/Timer.tla), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 4 | answered | An input is missing: an event its node's state has no row for, a failed guard or a signer the event's authority does not name is refused with the named rule and the state is unchanged; a kind whose table misses a rule is refused when it is registered (`kindProblems`) ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 5 | answered | A person or outside party answers late or never: nothing inside the kernel waits on them; an agent's act that needs a person is held and the node stays where it is, an irreversible side effect waits for a person's approval, and an outside call whose outcome never comes is read back, never retried blind ([SideEffect.tla](../models/side-effect/SideEffect.tla), [durable-design-test.ts](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
@@ -231,7 +231,6 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 
 ## Open work
 
-- Write the other ten views of the partition (not built).
 - Replay the two TLC bug paths against the real code as tests (not built).
 - Amend EE-479 to say effect-core is built (not built).
 

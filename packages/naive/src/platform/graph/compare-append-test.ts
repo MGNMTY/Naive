@@ -1,37 +1,38 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { duplicateOf, expectedFor, moved, signedFields } from "./compare-append.ts";
+import { afterHeadMoved, appendAt, duplicateOf, recordTime, signedFields, stepsOnReplay } from "./compare-append.ts";
 
-const seqs = new Map([["a", 3], ["b", 7]]);
-const last = (n: string) => seqs.get(n) ?? 0;
-
-test("the append names what the judgment read and what the line writes", () => {
-  const e = expectedFor(new Map([["b", 7]]), ["a"], last);
-  assert.deepEqual([...e].sort(), [["a", 3], ["b", 7]]);
+test("an append lands only at the model's last sequence the writer read (models/judge-at-head)", () => {
+  assert.deepEqual(appendAt(7, 7), { _tag: "Appended", seq: 8 });
+  assert.deepEqual(appendAt(8, 7), { _tag: "HeadMoved", last: 8 });
 });
 
-test("a dependency that moved after the judgment refuses the line (guard-read)", () => {
-  const e = expectedFor(new Map([["b", 7]]), ["a"], last);
-  seqs.set("b", 8);
-  assert.deepEqual(moved(e, last), ["b"]);
-  seqs.set("b", 7);
-  assert.deepEqual(moved(e, last), []);
+test("after HeadMoved, a moved subject goes back to the signer; anything else is judged again (models/seen-by-signer)", () => {
+  assert.equal(afterHeadMoved(3, 3), "judge-again");
+  assert.equal(afterHeadMoved(3, 4), "back-to-signer");
 });
 
-test("one line writing two nodes is compared on both", () => {
-  const e = expectedFor(new Map(), ["a", "c"], last);
-  assert.deepEqual(moved(e, last), []);
-  seqs.set("c", 1);
-  assert.deepEqual(moved(e, last), ["c"]);
+test("the door stamps table version and vocabulary; the signer signs what it saw and a digest of the payload", () => {
+  const f = signedFields as readonly string[];
+  assert.ok(!f.includes("tableversion") && !f.includes("vocabulary") && !f.includes("expected"));
+  assert.ok(f.includes("seen") && f.includes("payloadDigest") && !f.includes("data"));
 });
 
-test("expected is never signed, so a judged-again act needs no new signature", () => {
-  assert.ok(!(signedFields as readonly string[]).includes("expected"));
+test("held and refused lines are never stepped by replay", () => {
+  assert.equal(stepsOnReplay({ _tag: "moved", guardsHeld: [["funded"]] }), true);
+  assert.equal(stepsOnReplay({ _tag: "held", draft: "d1" }), false);
+  assert.equal(stepsOnReplay({ _tag: "refused", rule: "no-row" }), false);
 });
 
-test("the same envelope twice lands once: the door answers with the first line", () => {
-  const lines = new Map([["env-1", 12]]);
+test("the same envelope twice lands once; the same id over other bytes is refused", () => {
+  const lines = new Map([["env-1", { seq: 12, signed: "abc" }]]);
   const lineOf = (id: string) => lines.get(id) ?? null;
-  assert.equal(duplicateOf(lineOf, "env-1"), 12);
-  assert.equal(duplicateOf(lineOf, "env-2"), null);
+  assert.deepEqual(duplicateOf(lineOf, "env-1", "abc"), { _tag: "Same", seq: 12 });
+  assert.deepEqual(duplicateOf(lineOf, "env-1", "xyz"), { _tag: "IdReused" });
+  assert.deepEqual(duplicateOf(lineOf, "env-2", "abc"), { _tag: "New" });
+});
+
+test("record time never goes backwards", () => {
+  assert.equal(recordTime("2026-12-22T09:00:00Z", "2026-12-22T09:00:05Z"), "2026-12-22T09:00:05Z");
+  assert.equal(recordTime("2026-12-22T09:00:10Z", "2026-12-22T09:00:05Z"), "2026-12-22T09:00:10Z");
 });

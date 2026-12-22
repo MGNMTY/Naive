@@ -68,7 +68,8 @@ These files are the shared kernel's design written as the code it is ([the kerne
 | [`kernel-goal.ts`](./kernel-goal.ts) | The goal kind: measures that read kinds, the person's `life` region and the computed `progress` region, and which goals a kind serves |
 | [`side-effect-run.ts`](./side-effect-run.ts), [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | A side effect's run and a program's cancel, the receiver's order rule for messages, and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
 | [`vocabulary-merge.ts`](./vocabulary-merge.ts) | One executable model's vocabulary: `mergeVocabulary` refuses a word outside its product's prefix, `storeOnce` keeps each vocabulary under its hash, `wordsFor` reads a line with its own. Tested by [`vocabulary-merge-test.ts`](./vocabulary-merge-test.ts) |
-| [`compare-append.ts`](./compare-append.ts) | Compare and append: `expected` covers every node the judgment read and the line writes, `moved` names the ones that moved, and `signedFields` leaves `expected` unsigned. Tested by [`compare-append-test.ts`](./compare-append-test.ts) |
+| [`held-draft.ts`](./held-draft.ts) | An agent's held draft: `heldLine` moves nothing, and `accept` judges the drafted event again. Tested by [`held-draft-test.ts`](./held-draft-test.ts) |
+| [`compare-append.ts`](./compare-append.ts) | Compare and append and the envelope: `appendAt` at the executable model's last sequence, `afterHeadMoved` gives a moved subject back to its signer, `signedFields`, the line's `Outcome` that replay steps by, `duplicateOf` and `recordTime`. Tested by [`compare-append-test.ts`](./compare-append-test.ts) |
 | [`door-limits.ts`](./door-limits.ts), [`kernel-word.ts`](./kernel-word.ts) | Rate and size limits at the door, and a word's life. Tested by their `-test.ts` files |
 
 ## The three strata of a read

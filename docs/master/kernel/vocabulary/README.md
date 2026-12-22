@@ -206,4 +206,3 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 
 - Build the `Vocabulary` schema, the merge and the `kindProblems` rule (not built).
 - Move Naive's and Daedalus's words to their packages in one wave, with a codemod (not built).
-- Model two products merging words under existing lines (not built).

@@ -121,6 +121,8 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`EventSpec.by`, `mayFir
 
 Bound to `packages/naive/src/platform/graph/conformance.ts`, which gains one example of every feature in the table above (not built).
 
+Replay steps a moved line by the guard names the line recorded as held, the way `stepByGuards` and the Lean model step, and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency (`stepsOnReplay` in `packages/naive/src/platform/graph/compare-append.ts`). A timer has no line, so `kindProblems` refuses a timer row whose guard reads an edge.
+
 ### Structure
 
 Bound to `packages/naive/src/platform/graph/machine.ts` (`StateSpec`, `NodeState`). The data shape that replaces them:
@@ -220,7 +222,7 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | The definition changes while an instance is live: each line names the table version it was judged under, so replay never meets a line its table has no row for, and a kind rebuilt drops its checkpoints ([KindVersion.tla](../models/kind/KindVersion.tla), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
-| 2 | answered | Something it read changes: a guard that reads another node is good only while that node stays where it was, so the append names every node the judgment read and is refused with `HeadMoved` when one moved ([GuardRead.tla](../models/guard-read/GuardRead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 2 | answered | Something it read changes: a guard that reads another node is good only while nothing it reads has moved, so the append lands only at the executable model's last sequence the judgment read and is refused with `HeadMoved` otherwise; replay steps a line by the guard names it recorded, never by running a guard again ([JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
 | 3 | answered | What starts it, and can it start itself: an admitted external event starts one macrostep; the machine starts nothing else, except the done events it raises inside that macrostep and the timers the clock fires for the state it is in ([Statechart.tla](../models/statechart/Statechart.tla), [macrostep-test.ts](../../../../packages/naive/src/platform/graph/macrostep-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 4 | answered | An input is missing: an event the kind does not have, or a state with no row for it, is refused and the refusal names the state; a logged line with no row is an anomaly and replay goes on ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 5 | answered | A person or outside party answers late or never: the machine never waits, and a node rests in its configuration until an admitted event moves it, and a parallel state's done event is raised only when every region is final, so an approval never signed keeps `open` active ([Statechart.tla](../models/statechart/Statechart.tla), `earlydone.cfg`); a timer the state names fires from the clock ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
