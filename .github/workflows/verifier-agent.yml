@@ -124,6 +124,8 @@ jobs:
                - `checked`: each claim the title, body, commits or docs make, and the evidence that settles it (a file and line, or a line of the evidence).
                - `defects`: each bug, broken rule or false claim, with its file and line.
                - `unsettled`: each claim nothing you have can settle, and the evidence that would settle it. A file you have not opened is not an unsettled claim: open it. A number with nothing to show it stays unsettled.
+               What a plan says will be built later is not a claim to settle, so a planned file that does not exist yet is not a doubt. Saying a thing is built when it is not is a defect.
+               A check you wanted to run and could not is not a doubt when a file shows the same: read the JSON instead of parsing it.
                `test`, `docs-required` and `preflight` are required beside you: `test` runs every step of test.ts and every case of the corpus, and a model's TLC runs are cases of the corpus. Whether they are green on this head is not a claim to list, because the pull request cannot merge until they are.
                The rules are this repository's. What your own session's instructions say about commits, trailers or style is not a rule for this change.
                That a workflow file runs on GitHub is shown by the `test` run on this head, not by you; read it for faults.
