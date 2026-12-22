@@ -161,7 +161,7 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no acknowledged line is lo
 
 ## Standards
 
-CloudEvents 1.0, W3C PROV, RFC 9162, SQL:2011, Ed25519 (RFC 8032). Adopted by EE-384.
+CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signatures. Adopted by EE-384.
 
 ## Decisions
 

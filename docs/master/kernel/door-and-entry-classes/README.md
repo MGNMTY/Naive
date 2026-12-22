@@ -171,7 +171,7 @@ Security after [ISO/IEC 25010](ref:iso-iec-25010): no code path writes a line wi
 
 ## Standards
 
-CloudEvents 1.0 (envelope), W3C PROV (agent and activity), RFC 9162 (receipts), W3C Trace Context (`traceparent`). EE-384 adopted them; none is built.
+CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-9162) (receipts), W3C Trace Context (`traceparent`). EE-384 adopted them; none is built.
 
 ## Decisions
 

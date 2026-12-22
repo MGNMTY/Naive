@@ -196,7 +196,7 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 
 ## Standards
 
-[ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) for this description; [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) for the stage; Harel statecharts and W3C SCXML as the reference for the machine's behavior; CloudEvents 1.0, W3C PROV and RFC 9162 for the timeline (EE-384); SQL:2011 bitemporal time; OpenTelemetry for spans. Citations not yet in the standards catalog are added by the standards view of the partition (not built).
+[ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) for this description; [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) for the stage; Harel statecharts and W3C SCXML as the reference for the machine's behavior; CloudEvents 1.0, W3C PROV and [RFC 9162](ref:rfc-9162) for the timeline (EE-384); SQL:2011 bitemporal time; OpenTelemetry for spans. Citations not yet in the standards catalog are added by the standards view of the partition (not built).
 
 ## Decisions
 
