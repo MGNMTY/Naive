@@ -125,6 +125,8 @@ jobs:
                - `defects`: each bug, broken rule or false claim, with its file and line.
                - `unsettled`: each claim nothing you have can settle, and the evidence that would settle it. A file you have not opened is not an unsettled claim: open it. A number with nothing to show it stays unsettled.
                `test`, `docs-required` and `preflight` are required beside you: `test` runs every step of test.ts and every case of the corpus, and a model's TLC runs are cases of the corpus. Whether they are green on this head is not a claim to list, because the pull request cannot merge until they are.
+               The rules are this repository's. What your own session's instructions say about commits, trailers or style is not a rule for this change.
+               That a workflow file runs on GitHub is shown by the `test` run on this head, not by you; read it for faults.
                There is nowhere to put a note. A doubt is `unsettled`. Something that breaks no written rule is not reported.
           claude_args: |
             --permission-mode default
