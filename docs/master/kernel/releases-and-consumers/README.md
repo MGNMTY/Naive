@@ -99,7 +99,7 @@ Bound to `packages/naive/src/platform/graph/timeline-versions.ts` (`boxPinMove`)
 
 #### The kernel version a box pins
 
-A box pins one kernel version, a field of the box record. Each product declares the kernel range it runs on. Enabling a product whose range excludes the box's pin is refused (`kernel-mismatch`); moving the pin is a person's act, refused when replay of the box's history on the new kernel differs (`boxPinMove`). The hosted platform runs every kernel version any box pins.
+A box pins one kernel version, a field of the box record. Each product declares the kernel range it runs on. Enabling a product whose range excludes the box's pin is refused (`kernel-mismatch`); moving the pin is a person's act, refused when replay of the box's history on the new kernel differs (`boxPinMove`). The hosted Naive platform runs every kernel version any box pins.
 
 ### Behavior
 

@@ -18,4 +18,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The kind contract's `SideEffect`](../../code/kind-aspects.ts), whose type refuses an irreversible effect without a person's approval.
+- [A run starts once, and an irreversible one waits for a person](../../../../../packages/naive/src/platform/graph/side-effect-run.ts#L17-L17), the actions `Hold` and `Start`.
+- [An unknown outcome is read back, never retried](../../../../../packages/naive/src/platform/graph/side-effect-run.ts#L21-L21), the action `Reconcile`.

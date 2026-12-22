@@ -96,7 +96,7 @@ One table per kind of row, keyed by box and sequence. Compare and append is one 
 
 ### Authority
 
-Each box has its own key set (people's keys and connector keys), checked by the authority port at its door; the hosted platform keeps them per box ([the hosted platform](../../D13-hosted-platform/README.md)). A message never carries authority from another box: it is an observation.
+Each box has its own key set (people's keys and connector keys), checked by the authority port at its door; the hosted Naive platform keeps them per box ([the hosted Naive platform](../../D13-hosted-platform/README.md)). A message never carries authority from another box: it is an observation.
 
 ### Behavior
 
@@ -129,7 +129,7 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`nodeId`, `parseNodeId`
 
 ### Derivation
 
-A person's account reads each box through that box's own read port, filtered by the node's visibility slot (`docs/master/kernel/code/kind-aspects.ts`, `Visibility`). Nothing from two boxes is stored joined, and each answer is labelled with each box's sequence, because there is no as of across boxes.
+A person's account reads each box through that box's own read port, filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`). Nothing from two boxes is stored joined, and each answer is labelled with each box's sequence, because there is no as of across boxes.
 
 ### Effects
 
@@ -173,6 +173,10 @@ sequenceDiagram
 
 1. **Send before append** (`sendfirst.cfg`, rule Cited, 2 steps): box A sends, B admits, and A's append then fails: B holds a fact A never recorded. The relay sends only committed lines.
 2. **Retry without a key** (`unkeyed.cfg`, rule Once, 5 steps): A appends, the relay delivers, B admits, the acknowledgement is lost, the relay retries, and B admits it again. B keys each message by `(box, sequence)`.
+
+### Failure scenario: a reply before its cause (TLC bug path of models/causal-order)
+
+C sends c1 to A and to B. A admits c1 and replies a1 to B. The network brings a1 to B first. Without `after` (`noafter.cfg`, 3 states) B admits a1 before c1, the message that caused it. With `after = {c1}` B holds a1 until c1 is on its timeline.
 
 ## Models
 

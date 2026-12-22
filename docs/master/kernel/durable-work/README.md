@@ -109,7 +109,7 @@ Bound to `tools/repos/effect/packages/effect/src/workflow/Activity.ts` and `tool
 
 #### Side effects
 
-A kind declares its side effects in its contract (`docs/master/kernel/code/kind-aspects.ts`, `SideEffect`): the event that starts each one, the `effect/workflow` program by import, the program that reads an unknown outcome back, its bound in time and cost, and how it is undone. An irreversible one must name a person's approval, and tsc refuses it otherwise (`docs/master/kernel/code/kind-aspects-probe-test.ts`). After the line is admitted, the host's outbox starts the program under the line's `RunKey`; replay never starts it again. The run is a node: `pending -> held -> running -> done | failed | unknown`, and `unknown -> reconciling -> done | failed`; an unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)).
+A kind declares its side effects in its contract (`packages/naive/src/platform/graph/kind-aspects.ts`, `SideEffect`): the event that starts each one, the `effect/workflow` program by import, the program that reads an unknown outcome back, its bound in time and cost, and how it is undone. An irreversible one must name a person's approval, and tsc refuses it otherwise (`packages/naive/src/platform/graph/kind-aspects-probe-test.ts`). After the line is admitted, the host's outbox starts the program under the line's `RunKey`; replay never starts it again. The run is a node: `pending -> held -> running -> done | failed | unknown`, and `unknown -> reconciling -> done | failed`; an unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)).
 
 #### Held drafts
 
@@ -160,6 +160,14 @@ sequenceDiagram
 
 The alarm fires and the work starts; the host crashes before clearing the alarm, and the alarm fires again. Without a key the work starts twice (`unkeyed.cfg`, 4 steps). With the key `(node, timer, entry sequence)` the second start finds the first and does nothing (`design.cfg`).
 
+### Failure scenarios (TLC bug paths of models/side-effect and models/cancel)
+
+- **An unknown outcome retried** (`blind.cfg`, 7 states): a person approves a payment, the run starts, the bank takes the money but the answer is lost, so the run is `unknown`; retried blind, the second call takes the money again. The design reads the bank back (`reconciling`) and ends `done` without calling again.
+- **Replay starts the work again** (`unkeyed.cfg`, 8 states): the run finishes, the host crashes and replays, and a start not keyed by its line looks new, so the work runs twice. Keyed by `RunKey`, the second start finds the first.
+- **No person on an irreversible effect** (`noapproval.cfg`, 2 states): the run goes straight from `pending` to `running`. The kind contract makes this a type error before any run exists.
+- **No check at the step boundary** (`nocheck.cfg`, 3 states): a cancel is admitted, and the program starts its next step anyway because it never read its run's state.
+- **Cancel without compensation** (`nocomp.cfg`, 5 states): step 1 (reversible) finished, the cancel ends the run, and step 1's effect stays in the world.
+
 ## Models
 
 | Model | Rule | Holds | Breaks |
@@ -199,7 +207,7 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 | 9 | not applicable | Two hosts run one box's programs: one Durable Object per box owns them (EE-344) |
 | 10 | answered | Cancelling a running program: no step after the cancel, then compensation ([Cancelling](#cancelling)) |
 | 11 | answered | A held draft goes stale while waiting: acceptance is judged again ([the door](../door-and-entry-classes/README.md)) |
-| 12 | answered | Workflows in JSON: the kernel takes only `effect/workflow` values (`WorkflowRef` in `docs/master/kernel/code/kind-aspects.ts`), so a JSON workflow cannot be registered ([Side effects](#side-effects)) |
+| 12 | answered | Workflows in JSON: the kernel takes only `effect/workflow` values (`WorkflowRef` in `packages/naive/src/platform/graph/kind-aspects.ts`), so a JSON workflow cannot be registered ([Side effects](#side-effects)) |
 
 ## Open work
 

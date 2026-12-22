@@ -117,7 +117,7 @@ Bound to `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapsh
 
 #### Archiving old segments
 
-When a box's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
+When a box's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
 
 ## Relationships
 
@@ -149,6 +149,10 @@ sequenceDiagram
 ### Failure scenario: a release dropped a row (TLC bug path of models/kind)
 
 A line for `run/42` was admitted under table version 1. A release ships version 2 without that row. A replay that reads every line with the current table meets the old line with no row and records an anomaly (`nostamp.cfg`, 3 steps). Because the line carries version 1, replay reads it with version 1's table, or the release ships an upcaster for it; a release that does neither is refused by the box pin move (EE-391). End state: the old history replays as it was admitted.
+
+### Failure scenario: a checkpoint one line short (TLC bug path of models/archive)
+
+Two lines are appended and the host seals both, but folds only the first into the checkpoint (`offbyone.cfg`, 3 states). The second line is in the archive and not in the checkpoint, so replay from the checkpoint loses it. The design folds every line up to and including the segment's last.
 
 ## Models
 

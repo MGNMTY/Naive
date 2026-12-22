@@ -106,7 +106,7 @@ A connector key is a node with a statechart: `issued -> active -> retired | revo
 
 #### Rate and size limits
 
-The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`docs/master/kernel/code/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it.
+The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`packages/naive/src/platform/graph/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it.
 
 ### Behavior
 
@@ -165,6 +165,11 @@ The node is `daedalus:check/docs-required`; its configuration moves from `{requi
 ### Failure scenario: the head moved (TLC bug path of models/admit)
 
 Two writers read the node at head `h` and are both judged against `open`. The first appends; the head moves to `h'`. The second append names `h`, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered.
+
+### Failure scenarios (TLC bug paths of models/connector-key)
+
+- **The thief's lines left unmarked** (`nomark.cfg`, 5 states): a key is stolen, the thief signs a line the door admits, the owner revokes the key, and the thief's line still reads as fact. The design marks every line from `compromised_from` suspect and the connector reads the originals again.
+- **Retired before the successor is live** (`nooverlap.cfg`, 2 states): the old key retires while its successor is only issued, and the connector is left with no key while still running. The design retires the old key only after the successor is active.
 
 ## Models
 

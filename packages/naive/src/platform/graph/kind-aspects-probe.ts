@@ -1,7 +1,7 @@
 import * as Schema from "effect/Schema";
 import * as Workflow from "effect/workflow/Workflow";
 import { guard, none, type KernelKind } from "./kind-aspects.ts";
-import type { KindId } from "../../../../packages/naive/src/platform/graph/machine.ts";
+import type { KindId } from "./machine.ts";
 export const Transfer = Workflow.make("BankTransfer", {payload: { amount: Schema.Number }, idempotencyKey: (p) => String(p.amount) });
 export const ReadBack = Workflow.make("BankReadBack", {payload: { amount: Schema.Number }, idempotencyKey: (p) => String(p.amount) });
 export type M = { pay: { amount: number } };

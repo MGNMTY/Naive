@@ -16,4 +16,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The timeline's archiving](../../timeline/README.md#archiving-old-segments).
+- [The checkpoint folds every line up to and including the segment's last](../../../../../packages/naive/src/platform/graph/archive.ts#L7-L11), the action `Seal`.

@@ -111,7 +111,7 @@ Provided: a timeline line holds the external event only. Done events and the mic
 
 ### Function
 
-Bound to `docs/master/kernel/code/macrostep.ts` (`microstep`, `macrostep`, `initialConfig`, `legal`): SCXML 1.0 Appendix D's algorithm, pure. The deepest enabled source wins and document order breaks ties; exit runs deepest first and records history; entry runs shallowest first and completes each compound by its history or initial state, and each parallel by every region; done events are raised and run in the same macrostep. A macrostep whose done events outrun twice the chart's state count ends `NoEnd`, and the event is refused. `macrostep-test.ts` checks every feature in the table above. `machine.ts` (`step`, `replay`) runs on it once the build swaps it in.
+Bound to `packages/naive/src/platform/graph/macrostep.ts` (`microstep`, `macrostep`, `initialConfig`, `legal`): SCXML 1.0 Appendix D's algorithm, pure. The deepest enabled source wins and document order breaks ties; exit runs deepest first and records history; entry runs shallowest first and completes each compound by its history or initial state, and each parallel by every region; done events are raised and run in the same macrostep. A macrostep whose done events outrun twice the chart's state count ends `NoEnd`, and the event is refused. `macrostep-test.ts` checks every feature in the table above. `machine.ts` (`step`, `replay`) runs on it once the build swaps it in.
 
 ### Authority
 
@@ -227,7 +227,7 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 | 6 | answered | Two transitions match one event at different levels: the child wins ([Behavior](#behavior)) |
 | 7 | answered | An entry action wants to call the world: refused, it is a durable program instead ([Effects](#effects)) |
 | 8 | answered | The Lean model proves over single states: the model over configurations states that a microstep keeps a configuration legal and that one timeline replays to one configuration ([Proofs and conformance](../proofs-and-conformance/README.md#the-model-over-configurations)) |
-| 9 | answered | Existing kinds change meaning: `fromFlat` puts each flat kind on the new machine as atomic children of one compound, and every fixture timeline must replay to the same status on both before the flat machine goes ([`macrostep.ts`](../code/macrostep.ts), `fromFlat`) |
+| 9 | answered | Existing kinds change meaning: `fromFlat` puts each flat kind on the new machine as atomic children of one compound, and every fixture timeline must replay to the same status on both before the flat machine goes ([`macrostep.ts`](../../../../packages/naive/src/platform/graph/macrostep.ts), `fromFlat`) |
 | 10 | answered | A doc calls something a statechart that is not one: the statechart-claim check fails any kind, model or doc line that says statechart for something whose chart has no compound or parallel state and is not a flat kind passed through `fromFlat` ([Proofs and conformance](../proofs-and-conformance/README.md#the-statechart-claim-check)) |
 | 11 | answered | The node's stage with many states active: the stage of the top-level state ([Structure](#structure)) |
 | 12 | not applicable | A done event needs an actor: it is raised by the machine inside the macrostep of an admitted event |

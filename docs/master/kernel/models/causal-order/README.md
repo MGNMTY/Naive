@@ -16,4 +16,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The outbox relay's chart](../../hosts-and-boxes/README.md#behavior-1).
+- [A message waits for its sender's earlier messages and for every message in `after`](../../../../../packages/naive/src/platform/graph/messages.ts#L9-L13), the guard on `DeliverB`.

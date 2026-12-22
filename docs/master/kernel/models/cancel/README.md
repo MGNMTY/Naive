@@ -17,4 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Durable work's cancelling](../../durable-work/README.md#cancelling).
+- [Only a running program starts the next step](../../../../../packages/naive/src/platform/graph/side-effect-run.ts#L28-L28), the guard `CHECK` puts on `Start`.
+- [Finished reversible steps are undone, newest first](../../../../../packages/naive/src/platform/graph/side-effect-run.ts#L31-L34), the action `Compensate`.

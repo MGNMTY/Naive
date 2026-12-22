@@ -87,7 +87,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` for asserted edges. The `r
 
 ### Behavior
 
-The `relation` kind, as a kernel chart (`docs/master/kernel/code/macrostep.ts`):
+The `relation` kind, as a kernel chart (`packages/naive/src/platform/graph/macrostep.ts`):
 
 ```ts
 const relation: Chart<"relation" | "proposed" | "active" | "retracted", "assert" | "reject" | "retract"> = {

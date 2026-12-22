@@ -106,7 +106,7 @@ Bound to `packages/naive/src/platform/graph/propagate-test.ts` and `checkpoints-
 
 ### The model over configurations
 
-The Lean model of the machine mirrors `docs/master/kernel/code/macrostep.ts` and states three theorems. Their statements are the design; the build proves them in core Lean, with no `sorry`.
+The Lean model of the machine mirrors `packages/naive/src/platform/graph/macrostep.ts` and states three theorems. Their statements are the design; the build proves them in core Lean, with no `sorry`.
 
 ```lean
 structure Chart where states : List Node ; trans : List Trans ; root : Name
