@@ -73,7 +73,7 @@ flowchart TB
 Git is the one event stream; every state a port serves derives from it. Only the health run reaches GitHub, and only the canary runs TLC.
 **Not a dependency.** Naive's own command line, server and HTTP interface are siblings, conventions to follow and never to import: Naive's three surfaces pass through one router enforcing schema, gate, reach and provenance over a record store; Daedalus has none. Confusing the two is the largest risk here, so the authority face says what stands in place of the gate.
 
-**Shared Effect core ([EE-479](../../../decisions/EE-479.json)).** The low-level Effect primitives (`Errors`, `Fs`, `Process`, `Tracer`) belong in `packages/kernel` (`not built`), a neutral workspace package both `packages/daedalus` and `packages/naive` depend on. It is the only shared core `packages/daedalus` may import; every other `packages/naive` surface, Naive's domain and app surfaces included, stays forbidden. Existing `packages/naive/src/core/effect/*` imports are the tracked migration target, and builders add no new import into `packages/naive`.
+**The kernel's driven ports ([EE-511](../../../decisions/EE-511.json)).** The low-level Effect primitives (`Errors`, `Fs`, `Process`, `Tracer`) are in `packages/kernel/src/ports`, the kernel's driven ports, which both `packages/daedalus` and `packages/naive` depend on. It is the only shared core `packages/daedalus` may import; every other `packages/naive` surface, Naive's domain and app surfaces included, stays forbidden. Existing `packages/naive/src/core/effect/*` imports are the tracked migration target, and builders add no new import into `packages/naive`.
 
 ## Black box
 

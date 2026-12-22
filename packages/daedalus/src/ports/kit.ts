@@ -1,4 +1,4 @@
-// DaedalusKit service (driving-ports/README.md, rule-registry/README.md, EE-392, EE-477, EE-478, EE-479).
+// DaedalusKit service (driving-ports/README.md, rule-registry/README.md, EE-392, EE-477, EE-478, EE-511).
 // Every capability call opens one Effect span so CLI, MCP, and HTTP bindings are observed identically.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";

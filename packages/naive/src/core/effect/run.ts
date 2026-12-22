@@ -1,11 +1,17 @@
-// Running Naive's Effects from code that is not Effect yet, and from a CLI (EE-125, EE-479).
-// Shared exitCode, describe, runIn, and unwrapExit live in packages/kernel/src/ports/run.ts.
+// Running Naive's Effects from code that is not Effect yet, and from a CLI (EE-125, EE-511).
+// The kernel's exitCode, describe, runIn and unwrapExit live in packages/kernel/src/ports/run.ts.
 import { Cause, Effect, Exit, Tracer } from "effect";
 import type { NaiveError } from "./errors.ts";
-import { describe, exitCode, runIn, unwrapExit } from "../../../../kernel/src/ports/run.ts";
+import { describe as describeKernel, exitCode as kernelExitCode, runIn, unwrapExit } from "../../../../kernel/src/ports/run.ts";
 import { ventureRuntime, type VentureOverrides, type VentureRuntime, type VentureServices } from "./runtime.ts";
 
-export { describe, exitCode, runIn };
+export { runIn };
+
+/** One line for a person: the kernel's own words, and Naive's for a failed deploy. */
+export const describe = (error: NaiveError): string =>
+  error._tag === "DeployFailed" ? `deploy failed (${error.channel}): ${error.message}` : describeKernel(error);
+
+export const exitCode = (error: NaiveError): 1 | 2 => (error._tag === "DeployFailed" ? 1 : kernelExitCode(error));
 
 let built: VentureRuntime | undefined;
 const runtime = (): VentureRuntime => built ??= ventureRuntime(".", { tracer: Tracer.nativeTracer });

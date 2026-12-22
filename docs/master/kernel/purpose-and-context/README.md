@@ -14,7 +14,7 @@ The shared kernel is the runtime every product runs on: one machine of stateful 
 | Evidence | the two models above; `packages/naive/src/platform/graph/machine-test.ts`, `propagate-test.ts`, `checkpoints-test.ts` |
 | Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; the vocabulary, registry and port types are not built |
 | Implemented | partial: the pure core runs inside `packages/naive/src/platform/graph/`; the kernel package is not built |
-| Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json) to [EE-391](../../../decisions/EE-391.json), [EE-479](../../../decisions/EE-479.json), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 03:32Z |
+| Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json) to [EE-391](../../../decisions/EE-391.json), [EE-511](../../../decisions/EE-511.json), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 03:32Z |
 | Fold pass | new view of 2026-12-22, not verified: Torian has not yet confirmed this view by name |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
@@ -146,7 +146,7 @@ Bound to `packages/naive/src/platform/graph/timeline.ts` (hash chain) and `packa
 
 - **part-of:** the monorepo, managed by Daedalus's Monorepo management view ([EE-491](../../../decisions/EE-491.json)).
 - **realizes:** [EE-300](../../../decisions/EE-300.json) (one graph, one event stream), [EE-384](../../../decisions/EE-384.json) (the executable model's history), [EE-387](../../../decisions/EE-387.json) (entry classes).
-- **uses:** `packages/kernel` ([EE-479](../../../decisions/EE-479.json)); the vendored Effect source at `tools/repos/effect`.
+- **uses:** `packages/kernel` ([EE-511](../../../decisions/EE-511.json)); the vendored Effect source at `tools/repos/effect`.
 - **allocation:** the pure core to every host; the SQLite adapter to the hosted Naive platform ([the view of the hosted Naive platform](../../D13-hosted-platform/README.md)); the file adapter to tests and the laptop.
 - **satisfy:** FD1, FD2 and FD3 of [the architecture drivers view](../../A0-architecture-drivers/README.md).
 - **verify:** the Lean model `packages/naive/lean/Naive/Graph/` (white-box, machine and propagation); the two TLA models here (gray-box, door with timeline).
@@ -209,7 +209,7 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 |---|---|
 | [EE-300](../../../decisions/EE-300.json) one graph, one stream, one door | `check-authority.ts`, `check-graph-coverage.ts` |
 | [EE-491](../../../decisions/EE-491.json) kernel separate from Daedalus; no product imports Daedalus | `dependency-rules.ts` (the rule for the kernel package is not built) |
-| [EE-479](../../../decisions/EE-479.json) effect-core is the shared Effect package | `daedalus-naive-boundary.json`, shrink-only. The decision text says the package is not built while it exists: a decision amendment is owed |
+| [EE-511](../../../decisions/EE-511.json) the effect core is the kernel's driven ports | `daedalus-naive-boundary.json`, shrink-only; `packages/kernel/src/ports/ports-test.ts` |
 | [EE-497](../../../decisions/EE-497.json) pure core plus ports, [EE-498](../../../decisions/EE-498.json) vocabulary, [EE-500](../../../decisions/EE-500.json) compare and append and table version per line | each view's enforcer |
 
 ## Gap table
@@ -232,7 +232,6 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 ## Open work
 
 - Replay the two TLC bug paths against the real code as tests (not built).
-- Amend EE-479 to say effect-core is built (not built).
 
 ### Folded out of this view
 

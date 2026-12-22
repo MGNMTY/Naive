@@ -1,4 +1,4 @@
-// Naive's HostRuntime-aware process service (EE-125, EE-479).
+// Naive's HostRuntime-aware process service (EE-125, EE-511).
 // Shared types, NaiveProcess Context.Service tag, ProcessFake, and NodeSpawner live in packages/kernel/src/ports/process.ts.
 import { Effect, Layer } from "effect";
 import type { ChildProcessSpawner } from "effect/process";

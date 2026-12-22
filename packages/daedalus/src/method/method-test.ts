@@ -58,7 +58,7 @@ const assertRefusedRule = <A, E>(exit: Exit.Exit<A, E>, expectedRule: string): v
 const loadRepoBundle = (): Promise<PromptBundle> =>
   Effect.runPromise(loadPromptBundle(repoRoot).pipe(Effect.provide(NodeFs)));
 
-test("packages/daedalus/src/method has zero imports from packages/naive (EE-479)", () => {
+test("packages/daedalus/src/method has zero imports from packages/naive (EE-511)", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
   const files = readdirSync(here).filter((f) => f.endsWith(".ts"));
   assert.ok(files.length >= 6);

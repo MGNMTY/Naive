@@ -9,7 +9,7 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type NaiveError } from "../../../kernel/src/ports/errors.ts";
+import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
 import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { entryId, LEDGER } from "./check-not-built.ts";
@@ -79,7 +79,7 @@ export const checkLedgerShape = Effect.fnUntraced(function* (root: string): Effe
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../../..", import.meta.url).pathname;
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
     const errors = yield* checkLedgerShape(root);
     for (const e of errors) console.log(`FAIL  ${e}`);
     if (errors.length) process.exitCode = 1;

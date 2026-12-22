@@ -1,4 +1,4 @@
-// Driven port for Git repository mechanics (EE-423, EE-477, EE-479).
+// Driven port for Git repository mechanics (EE-423, EE-477, EE-511).
 // Provides both a deterministic in-memory adapter for unit tests and a real git worktree adapter over NaiveProcess and VentureFs.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";

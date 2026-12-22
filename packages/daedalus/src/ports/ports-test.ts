@@ -1,4 +1,4 @@
-// Unit tests for the Build #1 walking skeleton (driving-ports/README.md, EE-477, EE-478, EE-479).
+// Unit tests for the Build #1 walking skeleton (driving-ports/README.md, EE-477, EE-478, EE-511).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,7 +15,7 @@ import { MemoryGitRepoPort } from "./driven.ts";
 import { DaedalusKit, DaedalusKitLive } from "./kit.ts";
 import { RULES } from "../rules/registry.ts";
 
-test("packages/daedalus/src/ports has zero imports from packages/naive (EE-479)", () => {
+test("packages/daedalus/src/ports has zero imports from packages/naive (EE-511)", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
   const dir = fileURLToPath(new URL(".", import.meta.url));
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts"));

@@ -34,7 +34,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun, type NaiveError } from "../../../kernel/src/ports/errors.ts";
+import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
 import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { designPages, type Page } from "./gap-tables.ts";
@@ -302,7 +302,7 @@ export const checkNotBuilt = Effect.fnUntraced(function* (root: string): Effect.
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
     const r = yield* checkNotBuilt(root);
     if (args.includes("--fix")) {
       const next = shrunk(r.items, r.ledger);

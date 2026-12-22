@@ -68,13 +68,13 @@ The coda audit found 5 blocking findings and gave NO-GO. All 5 are resolved on `
 | B2: `preflight-baselines.ts` failed every baseline growth, deadlocking the upgrade pull request that `testing-and-releases` and `architecture-standard` describe | missing handoff on the upgrade trace | #1091 (`6eddae03e`): a baseline may grow on a Daedalus upgrade pull request or under a person-signed baseline-reset decision |
 | B3: seven views and CI named the consumer pin at `company/daedalus.json`, while `configuration-management` puts the manifest at the root | contract mismatch | #1093 (`0ae518325`), [EE-478](../../../decisions/EE-478.json): the canonical pin is `daedalusVersion` in root `daedalus.manifest.json`, and `company/daedalus.json` is Naive's legacy alias |
 | B4: `driving-ports` listed 4 CLI checks and one `person` write, against the corpus and the other views | contract mismatch | #1086 (`5f70c1eb1`): `daedalus check <id>` dispatches from the rule registry and the corpus, `daedalus inherits` is reserved (EE-375), and the `person` writes are listed |
-| B5: `driving-ports` and `purpose-and-context` forbid importing `packages/naive`, while `packages/daedalus` imports its Effect primitives | contract mismatch | #1093 (`0ae518325`), [EE-479](../../../decisions/EE-479.json): the shared primitives belong in `packages/kernel`, and every other `packages/naive` surface stays forbidden |
+| B5: `driving-ports` and `purpose-and-context` forbid importing `packages/naive`, while `packages/daedalus` imports its Effect primitives | contract mismatch | #1093 (`0ae518325`), EE-479 (since superseded by [EE-511](../../../decisions/EE-511.json)): the shared primitives belong in `packages/effect-core`, and every other `packages/naive` surface stays forbidden |
 
 The pre-build verdict above was fresh only while no checked view changed on `main` after `6eddae03eaa68d7d4f492b07f5cca422165d3eb5` (EE-475). This record lives in a record folder, not a checked view.
 
 ### The recorded verdict after Build #1
 
-Build #1 ([#1100](https://github.com/MGNMTY/Naive/pull/1100), `a5dc3084b`) added `packages/kernel` to the generated package inventory block of `configuration-management/README.md`, which is a checked view, so the verdict recorded at `6eddae03e` went stale (EE-475). The one change to a checked view is that generated inventory row, which adds the package decided in [EE-479](../../../decisions/EE-479.json) and changes no contract between views. The verdict is refreshed on the post-#1100 `main` commit.
+Build #1 ([#1100](https://github.com/MGNMTY/Naive/pull/1100), `a5dc3084b`) added `packages/effect-core` to the generated package inventory block of `configuration-management/README.md`, which is a checked view, so the verdict recorded at `6eddae03e` went stale (EE-475). The one change to a checked view is that generated inventory row, which adds the package decided in EE-479 (since superseded by [EE-511](../../../decisions/EE-511.json)) and changes no contract between views. The verdict is refreshed on the post-#1100 `main` commit.
 
 | Field | Value |
 |---|---|
@@ -82,7 +82,7 @@ Build #1 ([#1100](https://github.com/MGNMTY/Naive/pull/1100), `a5dc3084b`) added
 | `main` commit | `a5dc3084b6b0f4b732be10ce3c0bdcf36e27ec2b` (after #1100 merged) |
 | Gate | WSV-4, carried forward from the pre-build verdict above, plus WSV-5 for Build #1 |
 | Views checked | the same view set as the pre-build verdict above |
-| Checked views changed since `6eddae03e` | `configuration-management/README.md`: one generated inventory row for `packages/kernel`, added by #1100 |
+| Checked views changed since `6eddae03e` | `configuration-management/README.md`: one generated inventory row for `packages/effect-core`, added by #1100 |
 | Blocking findings open | none |
 | WSV-5 | **PASS** (see below) |
 
@@ -104,6 +104,6 @@ These findings are non-blocking under EE-477 and are logged as follow-up:
 - `company/daedalus.json` is pinned at 0.1.0, so `kit.ts` falls back to the branch for its checks until a 0.3.0 release and a pin upgrade.
 - `check-context-budgets.ts` and `check-view-interfaces.ts` match only `docs/master/[A-D]\d+-` folders, so they skip the Daedalus views.
 - `EdgeKind` lacks `uses` (tracked `not-built`), and `daedalus inherits` is open work (EE-375, tracked).
-- Partially resolved by #1100: `daedalusVersion` and its readers are built (EE-478). `check-config-manifest.ts` validates the optional semver field, and `release.ts` prefers it over `company/daedalus.json`. The root `daedalus.manifest.json` does not set `daedalusVersion` yet, so the pin migration is still open. `packages/kernel` is built (EE-479), and the new `packages/daedalus/src/ports/` code and `check-config-manifest.ts` import it. 77 other files in `packages/daedalus` still import `packages/naive/src/core/effect/*`, which now re-exports `packages/kernel`, so moving those imports is still open.
+- Partially resolved by #1100: `daedalusVersion` and its readers are built (EE-478). `check-config-manifest.ts` validates the optional semver field, and `release.ts` prefers it over `company/daedalus.json`. The root `daedalus.manifest.json` does not set `daedalusVersion` yet, so the pin migration is still open. `packages/effect-core` is built (EE-479), and the new `packages/daedalus/src/ports/` code and `check-config-manifest.ts` import it. 77 other files in `packages/daedalus` still import `packages/naive/src/core/effect/*`, which now re-exports `packages/effect-core`, so moving those imports is still open.
 - The signed baseline-reset check of #1091 matches a `cmsg_` string rather than verifying a person's signature, and any pin bump exempts every baseline.
 - Stale open pull requests are triaged separately.

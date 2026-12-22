@@ -1,4 +1,4 @@
-// Daedalus CLI (driving-ports/README.md, rule-registry/README.md, EE-392, EE-477, EE-478, EE-479).
+// Daedalus CLI (driving-ports/README.md, rule-registry/README.md, EE-392, EE-477, EE-478, EE-511).
 //
 //   node packages/daedalus/src/ports/cli.ts plan [--json]
 //   node packages/daedalus/src/ports/cli.ts pin [--root <dir>] [--json]

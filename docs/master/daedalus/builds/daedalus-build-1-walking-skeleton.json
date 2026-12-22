@@ -7,7 +7,7 @@
   "decisions": [
     "EE-477",
     "EE-478",
-    "EE-479"
+    "EE-511"
   ],
   "spec": {
     "version": 1,
@@ -15,7 +15,7 @@
     "effect": [],
     "edge_cases": [
       {
-        "source": "EE-479",
+        "source": "EE-511",
         "case": "packages/effect-core holds the neutral shared Effect primitives with zero imports from packages/naive or packages/daedalus, and packages/naive/src/core/effect re-exports identical Context.Service tags",
         "test": "packages/effect-core/src/effect-core-test.ts"
       },

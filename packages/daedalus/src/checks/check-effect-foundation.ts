@@ -35,7 +35,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import ts from "typescript";
-import { CannotRun, type NaiveError } from "../../../kernel/src/ports/errors.ts";
+import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
 import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 
@@ -49,7 +49,7 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/mcp": "the MCP server: one process serving tools",
   "packages/naive/src/interfaces/api": "the local HTTP API: one process serving requests",
   "packages/naive/src/core/effect/run.ts": "the runners themselves (EE-125)",
-  "packages/kernel/src/ports/run.ts": "neutral shared CLI Effect runner (EE-479)",
+  "packages/kernel/src/ports/run.ts": "neutral shared CLI Effect runner (EE-511)",
   "packages/daedalus/src/ports/cli.ts": "Daedalus CLI driving port (EE-392, EE-477)",
   "packages/daedalus/src/ports/mcp.ts": "Daedalus MCP stdio driving port (EE-392, EE-425)",
   "packages/daedalus/src/ports/http.ts": "Daedalus local HTTP driving port (EE-392, EE-428)",
@@ -280,7 +280,7 @@ export const checkEffectFoundation = Effect.fnUntraced(function* (root: string):
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
     const r = yield* checkEffectFoundation(root);
     const totals = PATTERNS.map((p) => [p.id, totalOf(r.found, p.id)] as const);
     if (args.includes("--fix")) {

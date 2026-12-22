@@ -1,11 +1,11 @@
-// Unit tests for packages/kernel (EE-479).
+// Unit tests for packages/kernel (EE-511).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Layer, Tracer } from "effect";
-import { CannotRun, IoError, isNaiveError, NotFound } from "./errors.ts";
+import { CannotRun, IoError, isKernelError, NotFound } from "./errors.ts";
 import { MemoryFs, readJson, VentureFs, writeJson } from "./fs.ts";
 import { fakeProcess, NaiveProcess, ProcessFake, runProcess } from "./process.ts";
 import { describe, exitCode, runMain, runPromise } from "./run.ts";
@@ -35,7 +35,8 @@ test("errors, describe, and exitCode work as expected", () => {
   const cannotRun = new CannotRun({ message: "missing git" });
   const notFound = new NotFound({ what: "manifest", path: "/a/b" });
   const io = new IoError({ path: "/a", op: "read", cause: new Error("EACCES") });
-  assert.equal(isNaiveError(cannotRun), true);
+  assert.equal(isKernelError(cannotRun), true);
+  assert.equal(isKernelError({ _tag: "DeployFailed" }), false, "deploying is a product's work, so its error is not the kernel's");
   assert.equal(exitCode(cannotRun), 2);
   assert.equal(exitCode(notFound), 1);
   assert.equal(describe(cannotRun), "cannot run: missing git");

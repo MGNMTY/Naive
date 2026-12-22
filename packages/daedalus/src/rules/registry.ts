@@ -155,7 +155,7 @@ export const RULES: readonly Rule[] = [
     lands: "required",
     severity: "error",
     before_required: [],
-    decisions: ["EE-479"],
+    decisions: ["EE-511"],
   },
   {
     id: "daedalus:design-docs",
@@ -196,7 +196,7 @@ export const RULES: readonly Rule[] = [
     lands: "required",
     severity: "error",
     before_required: [],
-    decisions: ["EE-125", "EE-479"],
+    decisions: ["EE-125", "EE-511"],
   },
   {
     id: "daedalus:element-imports",

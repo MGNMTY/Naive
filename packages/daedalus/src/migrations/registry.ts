@@ -1,5 +1,5 @@
 // Versioned migration registry and execution engine (EE-371, daedalus-release-migrations).
-// Imports only Effect and packages/kernel; zero packages/naive imports (EE-479).
+// Imports only Effect and packages/kernel; zero packages/naive imports (EE-511).
 import { Effect, Schema } from "effect";
 import { join } from "node:path";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";

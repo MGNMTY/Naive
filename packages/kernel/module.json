@@ -1,6 +1,7 @@
 {
   "realizes": [
-    "D11"
+    "kernel/releases-and-consumers",
+    "kernel/purpose-and-context"
   ],
   "zone": "product"
 }
