@@ -57,7 +57,7 @@ Provided, the entry classes and what each may do:
 |---|---|---|---|---|
 | Act | a person | the person's active key | yes | refused by the four reasons of EE-300, or by a guard |
 | Draft | a worker or agent | its worker id and token | no | held for a person or a rule to accept; refused by `grants-reach` or `wrong-party` |
-| Observation | a connector, CI, another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
+| Observation | a connector, CI, the host's release check (EE-518), another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
 | Timer, reaction and done event | the machine, in replay | none | no | never enter the door and are never lines: replay raises them, and what a timer or reaction starts is a program keyed by its `RunKey` ([durable work](../durable-work/README.md#timer-wake-ups)) |
 
 An import is one act (a person signs the folder's manifest) plus one observation per record citing it (EE-387). A mirrored record changes only by an observation (EE-390). Accepting a held draft is a new act by a person, judged again against the configuration at the head it reads. A message from another executable model is an act in the sender and an observation in the receiver, keyed by the sender's executable model and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)).

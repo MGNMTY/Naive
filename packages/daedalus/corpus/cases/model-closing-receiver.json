@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-closing-receiver-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "closing-receiver",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/closing-receiver",
+      "design.cfg"
+    ],
+    "about": "closing-receiver/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-closing-receiver-refuseclosing",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "closing-receiver",
+      "cfg": "refuseclosing.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/closing-receiver",
+      "refuseclosing.cfg"
+    ],
+    "about": "closing-receiver/refuseclosing.cfg is a bug config: TLC must find RefusedMeansDeleted broken.",
+    "expect": "fail",
+    "says": "breaks RefusedMeansDeleted"
+  },
+  {
+    "id": "model-closing-receiver-nobound",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "closing-receiver",
+      "cfg": "nobound.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/closing-receiver",
+      "nobound.cfg"
+    ],
+    "about": "closing-receiver/nobound.cfg is a bug config: TLC must find Ends broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  }
+]
