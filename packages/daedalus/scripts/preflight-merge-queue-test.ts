@@ -187,7 +187,7 @@ test("the preflight workflow runs state, baselines, claims and decision ids on m
 test("a branch that merged main in is judged against the main it holds, not the base GitHub first saw", () => {
   const yml = readFileSync(`${root}.github/workflows/preflight.yml`, "utf8");
   const [find, ...rest] = yml.split("\n      - ").filter((s) => s.includes("{ github.event.pull_request.base.sha"));
-  assert.match(find!, /^name: Find the newest commit of the base[^]*\n        id: base\n/);
+  assert.match(find!, /^name: Find the newest commit of the base[^]*\n {8}id: base\n/);
   assert.deepEqual(rest.map((s) => s.split("\n")[0]), []);
   const script = find!.slice(find!.indexOf("run: |") + "run: |".length).split("\n      #")[0]!;
   const dir = mkdtempSync(join(tmpdir(), "preflight-base-"));
