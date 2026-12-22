@@ -22,8 +22,23 @@ export type Zone = typeof ZONES[number];
 /** The top folder each zone lives in. A module outside its zone's folder is misplaced. */
 export const ZONE_ROOT: Readonly<Record<Zone, string>> = { product: "packages", company: "company", tools: "tools" };
 
-/** A master design view id as the views name themselves: `D14`, `C2.8`. */
-export const ViewId = Schema.String.check(Schema.isPattern(/^[A-D]\d+(\.\d+)?$/));
+/** The partitions of docs/master/ that hold views of their own beside the A to D views: Daedalus's (EE-392) and the
+ *  shared kernel's (EE-497). */
+export const PARTITIONS = ["daedalus", "kernel"] as const;
+export type Partition = typeof PARTITIONS[number];
+
+/** Folders of a partition that hold records, models or verification logs, not a view. */
+export const NOT_VIEWS: ReadonlySet<string> = new Set(["builds", "models", "whole-system-verification"]);
+
+/** The partition view a path under docs/master/ sits in, `kernel/timeline`, with the rest of its path; null outside one. Pure. */
+export function partitionViewOf(path: string): { readonly view: string; readonly rest: readonly string[] } | null {
+  const [partition = "", folder = "", ...rest] = path.split("/");
+  if (rest.length === 0 || NOT_VIEWS.has(folder) || !PARTITIONS.some((p) => p === partition)) return null;
+  return { view: `${partition}/${folder}`, rest };
+}
+
+/** A master design view id as the views name themselves: `D14`, `C2.8`, or `kernel/timeline` for a partition's view. */
+export const ViewId = Schema.String.check(Schema.isPattern(new RegExp(`^([A-D]\\d+(\\.\\d+)?|(${PARTITIONS.join("|")})/[a-z][a-z0-9-]*)$`)));
 
 export const ModuleManifest = Schema.Struct({
   /** The views the module realizes, at least one. */
