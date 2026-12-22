@@ -1,0 +1,9 @@
+{
+  "view": "daedalus/quality-management",
+  "standards": [
+    "iso-9000",
+    "iso-9001",
+    "iso-iec-ieee-15288",
+    "iso-iec-ieee-42010"
+  ]
+}
