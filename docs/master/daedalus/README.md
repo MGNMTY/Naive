@@ -119,6 +119,8 @@ Agreed as design only by Torian on 2026-12-17 at 09:55Z (cmsg_01TRojivaFzywKqAKr
 | Leaky view | outsiders reach a view's internals past its black box (gray-box use) | the view's black box is incomplete |
 | Split candidate | a subsystem whose outside links all go through its contract | evidence for EE-368's split triggers |
 
+The same analysis also classifies what it finds: fragments, aggregate, integral whole or system of systems, with the emergent node named ([unity and emergence](architecture-standard/README.md#unity-and-emergence-read-off-the-graph-never-written-ee-493), EE-493).
+
 It starts advisory. A person sets the thresholds, and only then does it become a failing check, with a shrink-only list of known leaks. How each of the five lands, and what each owes before it may be promoted, is in [the rule registry](rule-registry/README.md#how-the-candidate-rules-register) ([EE-431](../../decisions/EE-431.json)).
 
 **Every condition names its test**, agreed by Torian on 2026-12-21 at 05:43Z (cmsg_01TRojivaFzywKqAKrsycdv81AZBcAuF6gTMWPpRH2YcLi), is designed in [every condition names its test](architecture-standard/conditions.md): each view holds a conditions table whose rows bind each if-then sentence to a code predicate, a model invariant or a person's act. Its check, `check-conditions`, is not built.
