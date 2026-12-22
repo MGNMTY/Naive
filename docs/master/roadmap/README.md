@@ -121,7 +121,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 ## The monorepo: its zones, its organization and the apps brought in
 
-### 0. The three zones and the organization: built
+### 0. The three zones and the organization: waiting
 
 - exit: every folder realizes a node of the graph, level 5 (the placement check finds no orphan outside the root allowlist), unmet
 
@@ -131,11 +131,11 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `maintenance`: Maintenance: bug fixes, and builds other items drop (standing, never ends)
 - `repo-transfer`: The repository moves to the MGNMTY organization, keeping the name naive (done)
-- `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (done)
-- `repo-intake`: Bringing a repository in: a Daedalus program with its own node kind (done)
-- `five-step-nts`: A five-step pass over NTS: what moves into its package and what is deleted (done)
-- `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (done)
-- `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (done)
+- `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `repo-intake`: Bringing a repository in: a Daedalus program with its own node kind (waiting, until every item it comes after is done)
+- `five-step-nts`: A five-step pass over NTS: what moves into its package and what is deleted (waiting, until every item it comes after is done)
+- `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (waiting, until every item it comes after is done)
+- `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (waiting, until every item it comes after is done)
 
 ## Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)
 
@@ -155,6 +155,11 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-dogfood` waits on Torian to accept the five-step verdicts for Dogfood, one keep, move or delete line per artifact
 - `five-step-mentura` waits on Torian to accept the five-step verdicts for Mentura, one keep, move or delete line per artifact
 - `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact
+- `five-step-nts` waits on Torian to accept the five-step verdicts for NTS, one keep, move or delete line per artifact
+- `five-step-spct` waits on Torian to accept the five-step verdicts for SPCT, one keep, move or delete line per artifact, and his act on publishing a private repository
 - `hosted-platform` waits on Torian for a Cloudflare account
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
+- `repo-intake` waits on Torian to accept the intake kind's statechart and runtime view, read before the build
+- `root-readme-generated` waits on Torian to accept the generated root README, read in the thread before it merges
+- `shared-kernel` waits on Torian to accept the kernel package's boundary, read before the move
 - `standard-texts` waits on Torian for capital to buy `ISO/IEC/IEEE 15288`, 42010, 15289, 12207, 29148 and 42020
