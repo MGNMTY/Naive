@@ -1,6 +1,6 @@
 # Documents and snapshots: renderings, document kinds, issuance and exports
 
-Companion to [the documents and snapshots view](README.md). It holds the definition of a document kind and its 19 parts, the three ways a kind is issued, the three kinds of rendering and the three kinds of export. Torian agreed these part by part on 2026-12-15 (07:07Z to 07:41Z). Nothing on this page is encoded as a schema or built, and the README's open work owns it.
+Companion to [the documents and snapshots view](README.md). It holds the definition of a document kind and its 19 parts, the three ways a kind is issued, the three kinds of rendering and the three kinds of export. Torian agreed these part by part on 2026-12-15 (07:07Z to 07:41Z). Of this page only DK-1 is built, and the README's open work owns the rest.
 
 ## Renderings
 
@@ -77,11 +77,11 @@ None of these is a box. A box is the live door, roles, timeline and machine. Bri
 
 ## Conditions
 
-Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). No row is bound yet.
+Each condition this page states, with its test ([the conditions rule](../daedalus/architecture-standard/conditions.md)). DK-1 is bound, and no other row is bound yet.
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| DK-1 | If a section of a document kind shows a fact, then the section binds a record type and field, or a compiled rule. | code predicate | `none: not built` |
+| DK-1 | If a section of a document kind shows a fact, then the section binds a record type and field, or a compiled rule. | code predicate | `packages/naive/src/checks/check-documents.ts` (`sectionErrors`) |
 | DK-2 | If a rendering reads a record, then its declaring element receives that record. | code predicate | `none: not built` |
 | DK-3 | If a document kind is periodic, then it names its cadence, its due offset and the source of the cadence. | code predicate | `none: not built` |
 | DK-4 | If an issue is issued, then every later write to it is refused, and a correction is a new issue that cites it. | model invariant | `none: open decision` |

@@ -335,6 +335,7 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
     if (!s.field) {
       body.push(`_To be written from the ${noun(path)}._`, "", cite([path], []), "");
       sources.push({ path });
+      missing = what;
       continue;
     }
     const v = valueAt(record, s.field);

@@ -160,7 +160,7 @@ function citeErrors(s: Section, blocks: Block[], kindId: string): string[] {
   }
   const cites = (path: string): boolean => src === null || reads(src.from, path);
   const what = src?.from ?? "no record";
-  const wants = passage ? s.id : s.as === "table" ? undefined : s.field;
+  const wants = passage ? s.id : s.as === "table" ? undefined : s.as === "list" && s.items && s.field ? `${s.items}.${s.field}` : s.field;
   let pending: string | null = null;
   for (const b of blocks) {
     const first = b.lines[0];
