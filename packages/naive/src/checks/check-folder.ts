@@ -193,6 +193,8 @@ export function decisionProblems(files: readonly FolderFile[]): Finding[] {
     out.push(at(`decides ${decided.what}, which ${decided.owner} owns, but ${topOf(path)}/ is ${folder}'s folder; move it beside what it decides, or to decisions/`));
   }
   return out;
+}
+
 /** The decider rule for one record: a decision that claims decided names the person who decided it. */
 export function deciderProblem(path: string, content: unknown): Finding | null {
   if (recordTypeForPath(path) !== DecisionRecord.id || decision.stored?.read(content)?.s !== "decided") return null;
