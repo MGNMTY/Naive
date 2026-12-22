@@ -41,7 +41,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-owed-names-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "7d71799fbaa7d81293742208da30a7d6f79edc42",
     "frozen": [
       "packages/naive/src/checks/check-owed-names-test.ts"
     ],
