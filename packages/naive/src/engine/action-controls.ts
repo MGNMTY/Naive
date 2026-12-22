@@ -13,12 +13,12 @@
 // number is the most any store gives; `setsOff` says what one store gives. A program counts once: one run per process
 // and subject (B15 8.4). How many subjects a write is about is not in the programs, so it is not counted.
 
+import { fileURLToPath } from "node:url";
 import { Effect, Graph, Schema } from "effect";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { describe } from "../core/effect/run.ts";
 import { causeEdges, startedBy, titleOf, type Action, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
-import { naivePath } from "./agents/function-spec.ts";
 
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
 export interface ProgramAsWritten extends ProgramRecords {
@@ -168,6 +168,6 @@ export const controlLines = ({ fan_out: f, unordered }: Controls): string[] => [
 
 /** The cap and its exceptions, read from fan-out.json. */
 export const readFanOut = Effect.fn("readFanOut")(function* (): Effect.fn.Return<FanOutSetting, NaiveError, "naive/VentureFs"> {
-  const raw = yield* readJson(naivePath(FAN_OUT)).pipe(Effect.mapError((e) => new CannotRun({ message: `${FAN_OUT}: ${describe(e)}`, cause: e })));
+  const raw = yield* readJson(fileURLToPath(new URL("./fan-out.json", import.meta.url))).pipe(Effect.mapError((e) => new CannotRun({ message: `${FAN_OUT}: ${describe(e)}`, cause: e })));
   return yield* Schema.decodeUnknownEffect(FanOutSetting)(raw).pipe(Effect.mapError((e) => new CannotRun({ message: `${FAN_OUT}: ${String(e)}`, cause: e })));
 });
