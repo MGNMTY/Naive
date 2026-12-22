@@ -42,7 +42,7 @@
       "packages/daedalus/scripts/roadmap-state-tested-test.ts",
       "packages/daedalus/scripts/preflight-plan-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "13a6f4f6a3b175f266c374aa8942cbb8dbe57be1",
     "frozen": [
       "packages/daedalus/scripts/roadmap-state-tested-test.ts",
       "packages/daedalus/scripts/preflight-plan-test.ts"
