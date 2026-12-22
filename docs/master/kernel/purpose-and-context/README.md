@@ -77,7 +77,7 @@ Provided: one place where any product's stateful things live and move, so a prod
 
 ### Function
 
-Provided, as one IDEF0 box. Inputs: events in four classes (act, observation, timer, reaction). Controls: the executable model's vocabulary, its registered kinds, its authority rules and its pinned kernel version. Outputs: a decision for each event (moved, held, refused with a named rule), a signed receipt, timeline lines, each node's own state, each node's effective state (causes, standing, level) and projections. Mechanisms: Effect programs, a timeline adapter, the Lean model. Required: a host that provides one timeline adapter and one authority adapter per executable model.
+Provided, as one IDEF0 box. Inputs: events through the door in three classes (act, draft, observation); timers and reactions are raised by replay and never enter it. Controls: the executable model's vocabulary, its registered kinds, its authority rules and its pinned kernel version. Outputs: a decision for each event (moved, held, refused with a named rule), a signed receipt, timeline lines, each node's own state, each node's effective state (causes, standing, level) and projections. Mechanisms: Effect programs, a timeline adapter, the Lean model. Required: a host that provides one timeline adapter and one authority adapter per executable model.
 
 ### Authority
 

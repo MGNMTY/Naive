@@ -526,6 +526,7 @@ export const steps: Step[] = [
   ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/naive/src/platform/graph/door-limits-test.ts"]],
   ["kernel design: a side effect starts once and reads an unknown back, a cancel stops at the boundary and compensates newest first, a sealed checkpoint loses no line", "node", ["packages/naive/src/platform/graph/durable-design-test.ts"]],
+  ["kernel design: a product word carries its own prefix, and a vocabulary is stored once by hash so every line reads with its own words (models/vocabulary-merge)", "node", ["packages/naive/src/platform/graph/vocabulary-merge-test.ts"]],
   ["kernel design: compare and append names every node the judgment read and every node the line writes, and the signature leaves out expected (models/guard-read)", "node", ["packages/naive/src/platform/graph/compare-append-test.ts"]],
   ["kernel design: a message waits for its sender's previous message to this receiver (prev, not line seq - 1) and for every message in after (models/causal-order)", "node", ["packages/naive/src/platform/graph/messages-test.ts"]],
   ["kernel design: a word's life, deprecated and retired words read through their successor", "node", ["packages/naive/src/platform/graph/kernel-word-test.ts"]],

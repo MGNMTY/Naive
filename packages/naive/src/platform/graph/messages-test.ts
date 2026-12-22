@@ -24,3 +24,10 @@ test("a message waits for every message it names in after", () => {
 test("a message already on the timeline is a duplicate", () => {
   assert.equal(admitMessage(has, { id: { box: "p", seq: 310 }, prev: null, after: [] }), "duplicate");
 });
+
+test("a refused message leaves a refused line, so the next message is not held forever", () => {
+  const refusedLine = new Set(["q:10"]);
+  const decided = (id: MessageId) => on.has(`${id.box}:${id.seq}`) || refusedLine.has(`${id.box}:${id.seq}`);
+  assert.equal(admitMessage(decided, { id: { box: "q", seq: 25 }, prev: { box: "q", seq: 10 }, after: [] }), "admit");
+  assert.equal(admitMessage(has, { id: { box: "q", seq: 25 }, prev: { box: "q", seq: 10 }, after: [] }), "hold");
+});

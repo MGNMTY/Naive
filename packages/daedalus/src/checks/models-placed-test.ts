@@ -115,6 +115,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["admit", "kernel"],
   ["archive", "kernel"],
   ["guard-read", "kernel"],
+  ["vocabulary-merge", "kernel"],
   ["cancel", "kernel"],
   ["causal-order", "kernel"],
   ["connector-key", "kernel"],

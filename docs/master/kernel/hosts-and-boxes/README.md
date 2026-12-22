@@ -178,11 +178,15 @@ sequenceDiagram
 
 C sends c1 to A and to B. A admits c1 and replies a1 to B. The network brings a1 to B first. Without `after` (`noafter.cfg`, 3 states) B admits a1 before c1, the message that caused it. With `after = {c1}` B holds a1 until c1 is on its timeline.
 
+### Failure scenario: a refused cause (TLC bug path of models/causal-order)
+
+B's guard refuses c1. If a refusal left no line at B (`norefusedline.cfg`), a1, which names c1 in `after`, would wait forever, and so would every later message from C naming c1 as `prev`. B writes a refused line for c1 that moves no state, so c1 is decided on B's timeline and a1 is decided next (`packages/naive/src/platform/graph/messages.ts`, `admitMessage`, its test `messages-test.ts`). End state: c1 refused, a1 decided.
+
 ## Models
 
 | Model | Rules | Holds | Breaks |
 |---|---|---|---|
-| [models/causal-order](../models/causal-order/CausalOrder.tla) | a message is admitted after the messages that caused it; every message arrives | `design.cfg` | `noafter.cfg` |
+| [models/causal-order](../models/causal-order/CausalOrder.tla) | a message is decided after the messages that caused it; every message is decided, a refusal by a refused line | `design.cfg` | `noafter.cfg`, `norefusedline.cfg` |
 | [models/two-doors](../models/two-doors/TwoDoors.tla) | Cited, Once | `design.cfg` | `sendfirst.cfg`, `unkeyed.cfg` |
 | Executable model lifecycle, import, erasure (D13) | as listed there | design configs | their bug configs |
 

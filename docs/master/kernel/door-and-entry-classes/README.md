@@ -32,7 +32,6 @@ flowchart LR
   P[Person: act, signed with an active key] --> D
   W[Worker or agent: draft, under its worker id] --> D
   C[Connector or CI: observation, signed by a connector key] --> D
-  K[Clock: timer, owed by a state] --> D
   D{{The door}} --> A[Authority port, filled by the product]
   D --> R[Kind registry of the executable model]
   D --> M[Machine: step]
@@ -59,8 +58,7 @@ Provided, the entry classes and what each may do:
 | Act | a person | the person's active key | yes | refused by the four reasons of EE-300, or by a guard |
 | Draft | a worker or agent | its worker id and token | no | held for a person or a rule to accept; refused by `grants-reach` or `wrong-party` |
 | Observation | a connector, CI, another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
-| Timer | the clock | the door itself | no | fires only when a state names it |
-| Reaction and done event | the machine | none | no | never enter the door: replay raises them |
+| Timer, reaction and done event | the machine, in replay | none | no | never enter the door and are never lines: replay raises them, and what a timer or reaction starts is a program keyed by its `RunKey` ([durable work](../durable-work/README.md#timer-wake-ups)) |
 
 An import is one act (a person signs the folder's manifest) plus one observation per record citing it (EE-387). A mirrored record changes only by an observation (EE-390). Accepting a held draft is a new act by a person, judged again against the configuration at the head it reads.
 

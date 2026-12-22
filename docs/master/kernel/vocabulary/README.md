@@ -10,7 +10,7 @@ The vocabulary is the set of words an executable model's kinds may use: stages, 
 | Layer (MOF) | M2 for the kernel's words; M1 for each product's words |
 | Platform (MDA, relative) | Independent of every product and every store; white box specific to the Effect platform (`Schema`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; today's words are in operation as closed unions in `machine.ts` |
-| Verification method | inspection by Torian (the rule, 04:02Z); analysis owed: a model of two products registering words into one box (not built) |
+| Verification method | inspection by Torian (the rule, 04:02Z); analysis: [models/vocabulary-merge](../models/vocabulary-merge/VocabularyMerge.tla) (design holds in 340 distinct states, `nostore.cfg` and `noprefix.cfg` break) |
 | Evidence | `packages/naive/src/platform/graph/machine.ts` lines 70 to 153 (today's unions) |
 | Encoded as schema | no: the `Vocabulary` value and its schema are not built |
 | Implemented | no |
@@ -157,13 +157,19 @@ sequenceDiagram
   R-->>Torian: registered
 ```
 
-### Failure scenario: a clash
+### Failure scenario: a clash (TLC bug path of models/vocabulary-merge, noprefix)
 
-Daedalus declares `naive:held`. The merge refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the executable model's vocabulary unchanged.
+Daedalus declares `naive:held`. Without the prefix rule (`noprefix.cfg`, 6 states) both products write lines with that word, and it means two things. The merge (`packages/naive/src/platform/graph/vocabulary-merge.ts`, `mergeVocabulary`) refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the executable model's vocabulary unchanged.
+
+### Failure scenario: a disabled product's lines (TLC bug path of models/vocabulary-merge, nostore)
+
+Naive is enabled, a line uses `naive:held`, and Naive is disabled. If replay read the line with today's vocabulary (`nostore.cfg`, 9 states), the word would be unknown. The vocabulary was stored under its hash when the line first carried it (`storeOnce`), so replay reads the line with its own words (`wordsFor`). End state: every line readable.
 
 ## Models
 
-None yet. A model of two products merging words into one box while lines already use them is owed (not built).
+| Model | Rule | Holds | Breaks |
+|---|---|---|---|
+| [models/vocabulary-merge](../models/vocabulary-merge/VocabularyMerge.tla) | no word means two things; every line reads with the words it was written with | `design.cfg`, 340 states | `nostore.cfg`, `noprefix.cfg` |
 
 ## Quality
 
