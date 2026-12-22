@@ -5,10 +5,10 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { cheap, steps } from "../../../test.ts";
+import { cheap, exclusive, shardsFor, steps } from "../../../test.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 const dir = mkdtempSync(join(tmpdir(), "quick-check-"));
@@ -50,5 +50,63 @@ test("a staged new lint in platform runs them", () => { put("packages/naive/src/
 test("a new gate committed on the branch runs them", () => { put("packages/naive/src/engine/quick-fixture-gate.ts"); git("add", "-A"); git("commit", "-q", "-m", "gate"); }, true);
 test("a new helper beside the checkers runs none of them", () => put("packages/naive/src/checks/quick-fixture-helper.ts"), false);
 
+// CI's plan for a pull request (EE-515). The reads map stands in for the one main publishes, and is as large as the real one.
+const check = (name: string, body: () => void) => { reset(); body(); passed++; console.log(`ok ${name}`); };
+const reader = "decision ids are unique";
+const readFile = "docs/only-a-traced-read-finds-this.md";
+const map = { sha: git("rev-parse", "main").trim(), paths: [readFile, ...Array.from({ length: 60_000 }, (_, i) => `packages/padding/path-number-${i}.ts`)], steps: { [reader]: { files: [0], dirs: [] } } };
+put("step-reads.json", JSON.stringify(map));
+git("add", "step-reads.json");
+git("commit", "-q", "-m", "map");
+git("update-ref", "refs/remotes/origin/daedalus/step-reads", "HEAD");
+git("reset", "-q", "--hard", "main");
+const planFile = join(dir, "../", `${dir.split("/").at(-1)}-plan.json`);
+const ciPlan = (): { shards: number, steps: string[] } => JSON.parse(sh("node", "packages/daedalus/scripts/quick-check.ts", "--base", "main", "--reads", "--plan"));
+
+check("a map past one megabyte selects the step that read the changed file, and only when asked", () => {
+  put(readFile, "changed\n");
+  assert.ok(JSON.stringify(map).length > 1024 * 1024);
+  assert.ok(!planned().includes(reader), "the local check selects by names");
+  assert.ok(ciPlan().steps.includes(reader), "CI's plan selects by reads too");
+});
+check("a small change is planned on one shard and leaves most of the suite to the merge queue", () => {
+  put(readFile, "changed\n");
+  const plan = ciPlan();
+  assert.equal(plan.shards, 1);
+  assert.ok(plan.steps.length < steps.length / 10, `${plan.steps.length} steps`);
+  for (const name of plan.steps) assert.ok([...cheap, ...steps].some(([n]) => n === name), `node test.ts has no step named ${name}`);
+});
+check("a change to what is installed plans every step on eight shards", () => {
+  put("package-lock.json", "{}\n");
+  const plan = ciPlan();
+  // On a change to the kit, CI's own run of this test holds one step more, the branch's canary, which needs the released kit's checkout.
+  const every = [...cheap, ...steps].map(([name]) => name).filter((name) => !name.startsWith("the branch's own canary"));
+  assert.deepEqual(plan.steps, every);
+  assert.equal(plan.shards, 8);
+});
+check("a step new to test.ts is planned though no file it runs changed", () => {
+  const text = readFileSync(join(dir, "test.ts"), "utf8");
+  const added = `["a step added by this change", "node", ["packages/naive/src/records/validate.ts", "--again"]],\n`;
+  writeFileSync(join(dir, "test.ts"), text.replace('  ["decision ids are unique"', `  ${added}  ["decision ids are unique"`));
+  assert.ok(ciPlan().steps.includes("a step added by this change"));
+});
+check("node test.ts --plan runs the planned steps once across the shards, and nothing else", () => {
+  const chosen = [steps[0], steps[1], steps[2], steps.find(([name]) => exclusive.has(name))].flatMap((s) => s ? [s[0]] : []);
+  writeFileSync(planFile, JSON.stringify({ shards: 2, steps: chosen }));
+  const ran = ["1/2", "2/2"].flatMap((shard) => spawnSync("node", [join(root, "test.ts"), "--shard", shard, "--plan", planFile, "--list"], { cwd: dir, encoding: "utf8" }).stdout.split("\n"));
+  assert.deepEqual(ran.filter((l) => l.startsWith("  ")).map((l) => l.trim()).filter((n) => !n.startsWith("the compiled package")).sort(), [...chosen].sort());
+});
+check("no steps still fill one shard, and every step fills eight", () => {
+  assert.equal(shardsFor([]), 1);
+  assert.equal(shardsFor(steps), 8);
+});
+check("a pull request runs the plan, and the merge queue and main run every step", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/test.yml"), "utf8");
+  assert.match(workflow, /if: github\.event_name == 'pull_request'[^\n]*\n(?:.*\n){0,8}? +node packages\/daedalus\/scripts\/quick-check\.ts --base HEAD\^1 --reads --plan/);
+  assert.match(workflow, /node test\.ts --shard \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.classify\.outputs\.shard_count \}\} \$\{\{ github\.event_name == 'pull_request' && format\('--plan /);
+  assert.match(workflow, /shards=\[1,2,3,4,5,6,7,8\]/);
+});
+
+rmSync(planFile, { force: true });
 rmSync(dir, { recursive: true, force: true });
 console.log(`${passed} passed`);
