@@ -1,0 +1,45 @@
+{
+  "id": "verifier-pass-or-fail",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-507",
+        "case": "one claim the verifier could not settle fails the head, however much else it checked",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      },
+      {
+        "source": "EE-507",
+        "case": "an answer that checked nothing fails, and an answer missing a list gives no verdict",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      },
+      {
+        "source": "EE-507",
+        "case": "no workflow accepts a pass with notes or files an issue from a verdict",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      },
+      {
+        "source": "EE-507",
+        "case": "the job that runs the pull request's code holds no secret and has a read-only token",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"
+  }
+}
