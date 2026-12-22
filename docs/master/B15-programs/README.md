@@ -8,10 +8,10 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in [grammar-and-packs.md](grammar-and-packs.md#4-the-code-shape-sketch-types-and-signatures-only-bodies-not-written), which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models across 10 folders (43 TLC configs verified: [Activity.tla](models/activity/Activity.tla), [Loop.tla](models/loop/Loop.tla), [PersonWait.tla](models/person-wait/PersonWait.tla), [Recipe.tla](models/recipe/Recipe.tla), [Retire.tla](models/retire/Retire.tla), [RunVersion.tla](models/run-lifecycle/RunVersion.tla), [Staleness.tla](models/staleness/Staleness.tla), [TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [WorkflowRun.tla](models/workflow-run/WorkflowRun.tla) and [WorkflowWait.tla](models/workflow-run/WorkflowWait.tla)) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models across 12 folders (58 TLC configs verified: [Activity.tla](models/activity/Activity.tla), [Loop.tla](models/loop/Loop.tla), [PersonWait.tla](models/person-wait/PersonWait.tla), [Recipe.tla](models/recipe/Recipe.tla), [Retire.tla](models/retire/Retire.tla), [RunVersion.tla](models/run-lifecycle/RunVersion.tla), [Staleness.tla](models/staleness/Staleness.tla), [TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [WorkflowRun.tla](models/workflow-run/WorkflowRun.tla) and [WorkflowWait.tla](models/workflow-run/WorkflowWait.tla)) |
 | Evidence | [models/activity/Activity.tla](models/activity/Activity.tla), [models/run-lifecycle/RunVersion.tla](models/run-lifecycle/RunVersion.tla), [models/staleness/Staleness.tla](models/staleness/Staleness.tla), [models/trigger-cycle/TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [models/person-wait/PersonWait.tla](models/person-wait/PersonWait.tla), [models/retire/Retire.tla](models/retire/Retire.tla), [models/work-instruction/WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [models/workflow-run/WorkflowRun.tla](models/workflow-run/WorkflowRun.tla), [kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json) |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
-| Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3 and the loop check over the three causes ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
+| Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3, the loop check over the three causes, the fan-out cap and the unordered writers check ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
 | Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338; EE-406, EE-413, EE-414 |
 | Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with work instructions (EE-413) and agent packs (EE-414); context-budget split and 43-config TLC verification 2026-12-19 |
 | Serves | FD1 (one graph), FD3 (signed acts, one door), FD6 (decisions), FD8 (code decides, models answer) |
@@ -137,7 +137,7 @@ All five end-to-end runtime scenarios and their Mermaid sequence diagrams live i
 | 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | In-flight run stays pinned to its start version; new runs start on the new version; old version stays loaded until the waiting run finishes |
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, and starts a claimed workflow run; bug path `LoopRetryAnyFailure.cfg` (retrying non-transient failures) and `WorkflowWaitSkip.cfg` (skipping a pending wait) are refused |
 | 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` (unpinned mid-run text swap) and `WorkInstruction-agentapproves.cfg` (agent puts instruction in force) are refused |
-| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes) and `ae-reassemble.cfg` (a document assembled twice) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes) `ae-reassemble.cfg` (a document assembled twice), `fo-direct.cfg` (a chain past the cap) and `fo-noorder.cfg` (two writers at once) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
 
 
 ### 8.1 A run is pinned to the program version it started on
@@ -150,7 +150,7 @@ Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the loop check built).
+Full rules and model check moved verbatim to [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles). What one action sets off across all three causes, with documents: [what-an-action-sets-off.md](what-an-action-sets-off.md) (EE-484, the query and the checks built).
 
 ### 8.4 The other rules
 
@@ -208,15 +208,16 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-All 43 TLC configurations across the 10 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 58 TLC configurations across the 12 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
-| Model | What it checks | Verified TLC configs (43 total) |
+| Model | What it checks | Verified TLC configs (58 total) |
 |---|---|---|
 | [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
 | [staleness](models/staleness/Staleness.tla) | Freshness from input versions ([run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from)) | `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break |
 | [trigger-cycle](models/trigger-cycle/TriggerCycle.tla) | No trigger cycle installs ([run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)) | `tc-design.cfg` and `tc-acyclic.cfg` hold; `tc-nocheck.cfg` breaks |
 | [action-effects](models/action-effects/ActionEffects.tla) | One loop check over all causes; a completion assembles once ([what-an-action-sets-off.md](what-an-action-sets-off.md#6-model)) | `ae-design.cfg`, `ae-line.cfg`, `ae-feeds.cfg` and `ae-two.cfg` hold; `ae-separate.cfg`, `ae-strict.cfg`, `ae-loose.cfg` and `ae-reassemble.cfg` break |
+| [fan-out](models/fan-out/FanOut.tla) | A cap on runs; no unordered writers ([part 6](what-an-action-sets-off.md#6-model)) | `fo-design.cfg`, `fo-fork.cfg`, `fo-after.cfg`, `fo-keys.cfg` and `fo-listens.cfg` hold; `fo-direct.cfg` and `fo-noorder.cfg` break |
 | [person-wait](models/person-wait/PersonWait.tla) | Every wait on a person has a deadline and delegate ([run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step)) | `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
 | [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
@@ -299,7 +300,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 - The activity node kind and the exit-check, judge-answer and person-step checks of part 4. Not built; owner F-master.
 - The work instruction as its own node kind, its approval act, the `uses` edges per step and the orphan check (part 11). Not built; owner F-master.
 - The agent pack compiler, the agent per role and the toolkit served over MCP (part 12). Not built; owner F-master.
-- What one action sets off ([what-an-action-sets-off.md](what-an-action-sets-off.md#9-open-builds-in-order)): the fan-out cap, the unordered writers check, the completion event and emphasis. Not built; owner F-master.
+- What one action sets off ([what-an-action-sets-off.md](what-an-action-sets-off.md#9-open-builds-in-order)): the completion event and emphasis. Not built; owner F-master.
 - The run lifecycle rules listed under part 8.10, and the lead-plan, research and routing-case work of part 10.
 - The Agent Skills specification and the Model Context Protocol are not in the standards catalog yet.
 
