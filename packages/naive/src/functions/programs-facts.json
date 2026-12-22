@@ -107,10 +107,8 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "industries",
         "industries/[id]",
-        "operations/handoff/[id]",
         "operations/requests",
         "purpose/competitor",
         "purpose/competitor/[id]",
