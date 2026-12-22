@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-kind-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kind",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/kind",
+      "design.cfg"
+    ],
+    "about": "kind/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-kind-nostamp",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kind",
+      "cfg": "nostamp.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/kind",
+      "nostamp.cfg"
+    ],
+    "about": "kind/nostamp.cfg is a bug config: TLC must find NoAnomaly broken.",
+    "expect": "fail",
+    "says": "breaks NoAnomaly"
+  }
+]

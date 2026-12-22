@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-edges-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "edges",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/edges",
+      "design.cfg"
+    ],
+    "about": "edges/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-edges-unstratified",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "edges",
+      "cfg": "unstratified.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/edges",
+      "unstratified.cfg"
+    ],
+    "about": "edges/unstratified.cfg is a bug config: TLC must find Settles broken.",
+    "expect": "fail",
+    "says": "breaks Settles"
+  }
+]
