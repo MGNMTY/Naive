@@ -3,10 +3,13 @@
   "counts": {
     "strategy": {
       "record-type": 11,
-      "control": 3,
-      "computation": 1,
-      "document-kind": 3,
-      "role": 2
+      "control": 5,
+      "computation": 2,
+      "document-kind": 4,
+      "role": 1,
+      "trigger": 8,
+      "decision": 1,
+      "request": 2
     },
     "products": {
       "record-type": 5,
