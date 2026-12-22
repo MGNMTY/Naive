@@ -15,7 +15,8 @@
     "EE-494"
   ],
   "builds": [
-    "healing-plan"
+    "healing-plan",
+    "healing-references"
   ],
   "scope": "Build the failure and lesson kinds on the kernel's machine, the classifier's rule table, the healer (fixer, re-run, model patch verified by the failing check, push pinned to the head) and the learner (skill line, advisory rule, fixer), with the first fixers taken from real failures: the roadmap index, generated blocks, docs-claims pins, the not-built ledger key and the Caught up line (EE-494).",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XctiihHpTsFW3GETmzLGnr"

@@ -180,7 +180,7 @@ NeverOnMain holds in every config: the classifier routes every main failure to e
 
 ## Standards
 
-[ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) operation, maintenance, measurement and knowledge management; IBM's autonomic computing MAPE-K loop as the reference model; PDCA and Argyris and Schön's double-loop learning as the method (the inner loop fixes the act, the outer loop fixes the rule). Each needs a reference record before it is linked (owed).
+[ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) operation, maintenance, measurement and knowledge management; the MAPE-K loop of [autonomic computing](ref:kephart-chess-2003-vision-autonomic-computing) as the reference model; the [plan, do, study, act cycle](ref:deming-1986-out-of-the-crisis) and [double-loop learning](ref:argyris-schon-1978-organizational-learning) as the method (the inner loop fixes the act, the outer loop fixes the rule).
 
 ## Decisions
 
@@ -206,5 +206,4 @@ NeverOnMain holds in every config: the classifier routes every main failure to e
 ## Open work
 
 1. The kernel contract, roadmap item [`shared-kernel`](../../roadmap/items/shared-kernel.json): the two kinds, the `healer` and `learner` actors, forge observations admitted through the door, a Daedalus journal on the timeline.
-2. Reference records for MAPE-K, PDCA and double-loop learning.
-3. First fixers to write, from tonight's own failures: the roadmap index, generated blocks, docs-claims pins, the not-built ledger key, the Caught up line for a non-overlapping PR, and a view README over its byte budget (escalate, not fix).
+2. First fixers to write, from tonight's own failures: the roadmap index, generated blocks, docs-claims pins, the not-built ledger key, the Caught up line for a non-overlapping PR, and a view README over its byte budget (escalate, not fix).

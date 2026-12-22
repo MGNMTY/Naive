@@ -1,0 +1,21 @@
+{
+  "id": "healing-references",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-standards",
+  "decisions": [
+    "EE-403",
+    "EE-494"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XctiihHpTsFW3GETmzLGnr"
+  }
+}
