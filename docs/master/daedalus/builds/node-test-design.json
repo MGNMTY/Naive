@@ -1,5 +1,6 @@
 {
   "id": "node-test-design",
+  "plan": true,
   "realizes": [
     "D14"
   ],

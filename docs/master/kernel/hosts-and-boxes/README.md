@@ -123,7 +123,7 @@ const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused" | "sta
 };
 ```
 
-`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `relayNext` in `packages/naive/src/platform/graph/messages.ts` sets when: the wait doubles from one minute up to one hour, for seven days from the first send, and then `giveup` makes the message `stale`, raising the stale cause on the sending node so a person decides whether to send it again or drop it (Torian, 2026-12-22 10:58Z). `refused` is final, never retried, and raises a cause on the sending node. A receiver that is closed or deleted refuses at its door, so the relay's message goes `refused`. There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
+`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `relayNext` in `packages/naive/src/platform/graph/messages.ts` sets when: the wait doubles from one minute up to one hour, for seven days from the first send, and then `giveup` makes the message `stale`, raising the stale cause on the sending node so a person decides whether to send it again or drop it (Torian, 2026-12-22 10:58Z). `refused` is final, never retried, and raises a cause on the sending node. A receiver that is paused or closing can come back, because a person may resume it or cancel the close, so its door answers "not now" (`receiverAnswer` in the same file). The relay treats that as `lost` and keeps trying. Only a deleted receiver refuses at its door, so only then does the message go `refused` without the receiver judging it ([models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla)). The grace period after a close is 30 days and the relay stops after seven, so a message to a closing receiver can go `stale` first, and a person then decides about it. The relay sends a line's message only once the line is shipped outside the host ([a restore loses nothing anyone was told](../timeline/README.md#a-restore-loses-nothing-anyone-was-told)). There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
 
 ### Structure
 
@@ -184,12 +184,17 @@ C sends c1 to A and to B. A admits c1 and replies a1 to B. The network brings a1
 
 B's guard refuses c1. If a refusal left no line at B (`norefusedline.cfg`), a1, which names c1 in `after`, would wait forever, and so would every later message from C naming c1 as `prev`. B writes a refused line for c1 that moves no state, so c1 is decided on B's timeline and a1 is decided next (`packages/naive/src/platform/graph/messages.ts`, `admitMessage`, its test `messages-test.ts`). End state: c1 refused, a1 decided.
 
+### Failure scenario: a message to a paused receiver (TLC bug path of models/closing-receiver)
+
+A sends a message while B is paused. If B refused it (`refuseclosing.cfg`, 3 states), the relay's `refused` state would be final, and the message would be lost when a person resumes B. B answers "not now" instead, and the relay sends again. End state: acknowledged once B is back, `refused` if B is deleted, or `stale` and before a person after seven days. Without that bound (`nobound.cfg`) a message to a receiver that stays paused would be retried forever.
+
 ## Models
 
 | Model | Rules | Holds | Breaks |
 |---|---|---|---|
 | [models/causal-order](../models/causal-order/CausalOrder.tla) | a message is decided after the messages that caused it; every message is decided, a refusal by a refused line | `design.cfg` | `noafter.cfg`, `norefusedline.cfg` |
 | [models/two-doors](../models/two-doors/TwoDoors.tla) | Cited, Once | `design.cfg` | `sendfirst.cfg`, `unkeyed.cfg` |
+| [models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla) | only a deleted receiver refuses at its door; every message ends | `design.cfg` | `refuseclosing.cfg`, `nobound.cfg` |
 | Executable model lifecycle, import, erasure (D13) | as listed there | design configs | their bug configs |
 
 ## Quality
@@ -221,7 +226,7 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 | 8 | answered | What bounds its cost and time: a message enters the receiver through its door, which refuses a signer over its line count in a window and an envelope over its size ([door-limits-test.ts](../../../../packages/naive/src/platform/graph/door-limits-test.ts)) |
 | 9 | answered | What leaves the box and cannot be undone: a message, once the receiver admits it, is on the receiver's timeline for good; that is why the relay sends only lines the sender has committed ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
 | 10 | answered | Two of it run at once on the same thing: two writers to one executable model are serialized by compare and append (one request at a time in a Durable Object, an advisory lock in Postgres), and a relay retrying alongside a first delivery is admitted once by its key ([Admit.tla](../models/admit/Admit.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
-| 11 | answered | It is ended, cancelled or retired part way: an executable model that is closed keeps a grace period, and is deleted only after an archive written after the close; a message to a closed or deleted receiver is refused at its door, and the relay's `refused` state is final ([Box.tla](../../D13-hosted-platform/models/box-lifecycle/Box.tla)) |
+| 11 | answered | It is ended, cancelled or retired part way: an executable model that is closed keeps a grace period, and is deleted only after an archive written after the close; a message to a paused or closing receiver is answered "not now" and retried, because the receiver can come back, and only a deleted receiver refuses it for good ([Box.tla](../../D13-hosted-platform/models/box-lifecycle/Box.tla), [ClosingReceiver.tla](../models/closing-receiver/ClosingReceiver.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
 | 12 | answered | Who may act on it, and who decides: a message decides nothing in the receiver; it is an observation fired by the system its authority names, and anything it should change there needs that executable model's own person to act with that executable model's own keys ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 
 ## Open work

@@ -23,7 +23,8 @@
 //   designed  every design is verified, and every view is past undesigned       fails as undesigned
 //   decided   every decision is in force                                         fails as undecided
 //   gap table every view has its gap table                                       fails as gapped
-//   built     every build is merged, and every view reads Implemented: yes       fails as building
+//   built     every build is merged, one of them has acceptance tests, and        fails as building
+//             every view reads Implemented: yes
 //   finished  every view's not-built lines are closed and its stage done, and   fails as built
 //             every output it names is accepted
 // packages/daedalus/scripts/roadmap-state.ts reads the records and asks this rule for each item.
@@ -52,7 +53,7 @@ const GATE: Record<RoadmapState, string | null> = {
   undesigned: "every design and covered view is on main and verified",
   undecided: "every decision it needs is in force",
   gapped: "every covered view has its gap table",
-  building: "every build it lists is merged and every covered view reads Implemented: yes",
+  building: "every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes",
   built: "every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted",
   done: null,
   standing: "it is the standing item, which never ends",
@@ -81,7 +82,7 @@ export function roadmapItemState(depends: (edge: EdgeKind) => readonly Effective
     ["undesigned", [...open("design/"), ...at("undesigned")]],
     ["undecided", open("decision/")],
     ["gapped", at("gapped")],
-    ["building", [...open("build/"), ...at("building")]],
+    ["building", [...open("build/"), ...open("tested/"), ...at("building")]],
     ["built", [...at("built"), ...open("acceptance/")]],
   ];
   for (const [s, failing] of rest) if (failing.length > 0) return { s, data: { gate: GATE[s], failing } };
