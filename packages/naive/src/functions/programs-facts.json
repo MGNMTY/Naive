@@ -145,28 +145,45 @@
         {
           "id": "1.1.2.1",
           "title": "Conduct qualitative/quantitative research and assessments",
-          "tasks": []
+          "tasks": [
+            "1.1.2.1.N1",
+            "1.1.2.1.N2",
+            "1.1.2.1.N3",
+            "1.1.2.1.N4",
+            "1.1.2.1.N5"
+          ]
         },
         {
           "id": "1.1.2.2",
           "title": "Capture customer needs and wants",
-          "tasks": []
+          "tasks": [
+            "1.1.2.2.N1",
+            "1.1.2.2.N2"
+          ]
         },
         {
           "id": "1.1.2.3",
           "title": "Assess customer needs and wants",
-          "tasks": []
+          "tasks": [
+            "1.1.2.3.N1",
+            "1.1.2.3.N2",
+            "1.1.2.3.N3"
+          ]
         }
       ],
       "writes": [
         "decisions/[id]",
         "operations/handoff/[id]",
         "purpose/competitor/[id]",
+        "strategy/pre-registration",
         "strategy/pre-registration/[id]",
         "strategy/problem",
         "validation/feedback/[id]",
+        "validation/interviews",
         "validation/interviews/[id]",
+        "validation/plan",
         "validation/pricing",
+        "validation/research-syntheses",
         "validation/solution"
       ]
     },
@@ -192,38 +209,51 @@
         {
           "id": "1.1.3.1",
           "title": "Analyze organizational characteristics",
-          "tasks": []
+          "tasks": [
+            "1.1.3.1.N1"
+          ]
         },
         {
           "id": "1.1.3.2",
           "title": "Analyze internal operations",
-          "tasks": []
+          "tasks": [
+            "1.1.3.2.N1"
+          ]
         },
         {
           "id": "1.1.3.3",
           "title": "Create baselines for current processes",
-          "tasks": []
+          "tasks": [
+            "1.1.3.3.N1"
+          ]
         },
         {
           "id": "1.1.3.4",
           "title": "Analyze systems and technology",
-          "tasks": []
+          "tasks": [
+            "1.1.3.4.N1"
+          ]
         },
         {
           "id": "1.1.3.5",
           "title": "Analyze financial health",
-          "tasks": []
+          "tasks": [
+            "1.1.3.5.N1"
+          ]
         },
         {
           "id": "1.1.3.6",
           "title": "Identify core competencies",
-          "tasks": []
+          "tasks": [
+            "1.1.3.6.N1"
+          ]
         }
       ],
       "writes": [
         "decisions/[id]",
         "operations/handoff/[id]",
-        "strategy/constraints"
+        "strategy/constraints",
+        "strategy/swot"
       ]
     },
     {
