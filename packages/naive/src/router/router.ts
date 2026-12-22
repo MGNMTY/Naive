@@ -62,6 +62,7 @@ import { decisionAdmission, decisionFile, holding, locked, oneWayDoors, undecide
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
 // Version scope hook (EE-264): only a person commits what a version ships (packages/naive/src/engine/version-scopes.ts).
 import { versionScopeCommits } from "../engine/version-scopes.ts";
+import { draftStates, leaveDraftProblem } from "../engine/record-draft.ts";
 // Loading the workers module registers the worker and the target part with the door (EE-300). The
 // router already imported it, so the kinds load with no new edge from this file into the kinds.
 import "../engine/agents/workers.ts";
@@ -773,7 +774,13 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // The schema first, through RecordValidator, so nothing reaches any source unless it matches.
   if (!doorMigrated.publishedSchemaValidated) {
     const failed = yield* schemaFailureEffect(schemaNameOf(String(r.schema)), JSON.parse(text));
-    if (failed !== null) return { ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) };
+    if (failed !== null) {
+      // The same refusal, in the words of a person who thought the draft was finished (EE-496). It admits nothing.
+      const stored: unknown = remote ? null : yield* readJson(ventureFile(dir, file)).pipe(Effect.orElseSucceed(() => null));
+      const left = leaveDraftProblem(schemaNameOf(String(r.schema)), draftStates().get(r.record), stored, rec);
+      if (left !== null) return { ok: false, error: `${left}\ndoes not match ${r.schema}:\n${failed}`, gate_rule: "draft-incomplete", fix: fix(r) };
+      return { ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) };
+    }
   }
   // The schema describes ends as after starts. A start that is not a time, or an end that is not after it, never opens.
   if (r.record === "time-box") { const span = timeBoxSpan(rec.starts, rec.ends); if (span) return { ok: false, error: span }; }

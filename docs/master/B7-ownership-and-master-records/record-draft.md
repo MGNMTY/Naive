@@ -73,7 +73,7 @@ Everything else may be absent. A file that is not a JSON object is not a draft o
 
 Code computes the list from the type's schema. No model is asked.
 
-1. A field the schema requires and the record does not have is still to fill, at any depth. The list names it by its path, such as `rules[0].text`.
+1. A field the schema requires and the record does not have is still to fill, at any depth. The list names it by its path, such as `rules/0/text`.
 2. Every other schema error fails as before: a wrong type, an unknown field, a word outside a list, a text that breaks its pattern. A draft may be unfinished, and what it does say must be right.
 3. A field that is present and empty (`""`, `[]`, `null`) is a value. It fails where the schema refuses it.
 4. A schema condition that tests a field still to fill is undecided, and neither branch applies. When the field is filled the condition is read again, and the list may then grow.
@@ -232,9 +232,10 @@ The agreed rule does not settle these. Each states what this page proposes.
 5. Ending a dropped draft needs no completeness.
 6. A record in draft is missing to every program and prerequisite. This will lock elements that are open today because a proposed record sits at the route.
 7. Decisions and cases (incidents, bugs, recalls and the rest) have no draft. An undecided decision is `open`, which is its own first state.
-8. A promoted idea is copied into typed fields and the raw text is never edited.
-9. The ontology's noun `draft` means the held write today. It should be renamed "held draft", and `draft` should mean the record's state.
-10. The door begins to take incomplete drafts only after DR-10 is built.
+8. Submitting a draft for review is leaving draft where the kind gives that state the stage open, as a policy's `in-review` does. So a reviewer always gets a complete record, and an unfinished one is shared as a draft.
+9. A promoted idea is copied into typed fields and the raw text is never edited.
+10. The ontology's noun `draft` means the held write today. It should be renamed "held draft", and `draft` should mean the record's state.
+11. The door begins to take incomplete drafts only after DR-10 is built.
 
 ## 13. Open builds, in order
 

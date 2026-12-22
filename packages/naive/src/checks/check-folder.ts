@@ -8,7 +8,8 @@
 //
 //   conventions   .naive/conventions.json names a conventions version this Naive knows and the business id
 //   route         the data model claims every file: a record type's path, or a file it allows beside records
-//   schema        every record decodes against its record type's schema
+//   schema        every record decodes against its record type's schema. A record in draft may lack required fields
+//                 (EE-496): they are listed as still to fill (`folderToFill`), and every other error fails
 //   state         every state a record claims is reachable in its kind's machine from the kind's first state
 //   decider       a decision that claims decided names the person who decided it: only a person decides (B6 section 5).
 //                 Nothing in a folder is signed, so the signer may be unverified (B18 section 3)
@@ -31,7 +32,8 @@
 // folder. Tried on the examples, reading every value as an `id` or file name of a folder record gives false findings
 // on all five, so the rule waits for that to be declared.
 //
-// It prints each finding with its file and line and exits 1 on any, 2 when it cannot run. A warning never changes the exit.
+// It prints each finding with its file and line and exits 1 on any, 2 when it cannot run. A warning or a field still to fill
+// never changes the exit.
 
 import { dirname, join, resolve } from "node:path";
 import { Effect } from "effect";
@@ -42,6 +44,7 @@ import { logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { ACTS_FILE, CONVENTIONS_FILE, CONVENTIONS_VERSIONS, inFolder, readRecord, recordTypeForPath, schemaForPath } from "../engine/folder-files.ts";
 import { decision } from "../engine/kinds/decision.ts";
 import { KINDS } from "../engine/kinds/index.ts";
+import { checkDraft, inDraft, proposedStates } from "../engine/record-draft.ts";
 import { pathKind } from "../records/index.ts";
 import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { validateValue } from "../records/validate.ts";
@@ -86,13 +89,14 @@ export interface KindView {
 export function kindViews(): KindView[] {
   const out: KindView[] = [];
   for (const k of KINDS as readonly unknown[]) {
-    const kind = k as { id: string; source: string; stored?: { record: string; parts?: string; read: (r: unknown) => { s: string } | null }; initial?: { s: string }; moves?: readonly { from: string | readonly string[]; on: string; to: string }[] };
+    const kind = k as { id: string; source: string; stored?: { record: string; parts?: string; read: (r: unknown) => { s: string } | null }; initial?: { s: string }; moves?: readonly { from: string | readonly string[]; on: string; to: string }[]; states: Readonly<Record<string, { stage: string }>> };
     if (kind.source !== "events" || !kind.stored || !kind.initial || !kind.moves) continue;
     const stored = kind.stored;
     out.push({
       id: kind.id, record: stored.record, parts: stored.parts !== undefined, initial: kind.initial.s,
       read: (r) => { try { return stored.read(r)?.s ?? null; } catch { return null; } },
       moves: kind.moves.flatMap((m) => (Array.isArray(m.from) ? m.from : [m.from]).map((f: string) => ({ from: f, on: m.on, to: m.to === "same" ? f : m.to }))),
+      draft: proposedStates(kind.states),
     });
   }
   return out;
@@ -137,12 +141,18 @@ export function routeProblem(path: string): Finding | null {
 /** The records of a folder an upload carries: every record a record route writes, and `venture.json`. */
 export const uploaded = (f: FolderFile): boolean => f.path === "venture.json" || inFolder(f.path, f.content as never);
 
-/** The schema rule for one record. */
-export function schemaProblems(path: string, content: unknown): Finding[] {
+/** Whether a record is in draft, by the kind of its record type. */
+const drafted = (path: string, content: unknown, kinds: readonly KindView[]): boolean => {
+  const type = recordTypeForPath(path);
+  return inDraft(kinds.find((k) => k.record === type && !k.parts)?.draft, content);
+};
+
+/** The schema rule for one record. A record in draft fails on everything but a required field it lacks. */
+export function schemaProblems(path: string, content: unknown, kinds: readonly KindView[] = []): Finding[] {
   if (content === undefined) return [{ file: path, line: null, rule: "schema", why: "the file is not valid JSON" }];
   const schema = schemaForPath(path);
   if (!schema) return [];
-  const r = validateValue(schema, content);
+  const r = drafted(path, content, kinds) ? checkDraft(schema, content) : validateValue(schema, content);
   if (r.status === 0) return [];
   if (r.status === 2) return [{ file: path, line: null, rule: "schema", why: `could not check against ${schema}: ${r.stderr.trim()}` }];
   return r.stdout.trim().split("\n").map((why) => ({ file: path, line: null, rule: "schema" as const, why: `${schema}: ${why}` }));
@@ -150,8 +160,11 @@ export function schemaProblems(path: string, content: unknown): Finding[] {
 
 /** The records of a folder that are in draft with fields still to fill, in the folder's order. Pure. */
 export function folderToFill(folder: Folder, kinds: readonly KindView[] = kindViews()): ToFill[] {
-  void folder; void kinds;
-  return [];
+  return folder.files.flatMap((f) => {
+    const schema = drafted(f.path, f.content, kinds) ? schemaForPath(f.path) : null;
+    const fields = schema ? checkDraft(schema, f.content).to_fill : [];
+    return fields.length ? [{ file: f.path, fields }] : [];
+  });
 }
 
 /** The state rule for one record: what it claims, against what its kind can reach. */
@@ -232,7 +245,7 @@ export function folderProblems(folder: Folder, kinds: readonly KindView[] = kind
     if (kind === "record") records.push(f);
   }
   for (const f of records) {
-    const schema = schemaProblems(f.path, f.content);
+    const schema = schemaProblems(f.path, f.content, kinds);
     out.push(...schema);
     if (schema.length) continue;
     const state = stateProblem(f.path, f.content, kinds);
@@ -305,22 +318,23 @@ export const checkFolder = Effect.fn("checkFolder")(function* (dir: string): Eff
   return folderProblems(yield* readFolder(dir));
 });
 
-/** Checks one folder and also returns its warnings. */
-export const checkFolderWithWarnings = Effect.fn("checkFolderWithWarnings")(function* (dir: string): Effect.fn.Return<{ findings: Finding[]; warnings: Warning[] }, CannotRun, "naive/VentureFs"> {
+/** Checks one folder and also returns its warnings and the drafts with fields still to fill. */
+export const checkFolderWithWarnings = Effect.fn("checkFolderWithWarnings")(function* (dir: string): Effect.fn.Return<{ findings: Finding[]; warnings: Warning[]; to_fill: ToFill[] }, CannotRun, "naive/VentureFs"> {
   const folder = yield* readFolder(dir);
-  return { findings: folderProblems(folder), warnings: folderWarnings(folder) };
+  return { findings: folderProblems(folder), warnings: folderWarnings(folder), to_fill: folderToFill(folder) };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   const dir = argv.find((a) => !a.startsWith("--"));
   if (!dir) { console.error("usage: node packages/naive/src/checks/check-folder.ts <folder> [--json]"); process.exit(2); }
-  await runMain(Effect.map(checkFolderWithWarnings(dir), ({ findings: found, warnings }) => {
-    if (argv.includes("--json")) console.log(JSON.stringify({ ok: found.length === 0, findings: found, warnings }, null, 2));
+  await runMain(Effect.map(checkFolderWithWarnings(dir), ({ findings: found, warnings, to_fill }) => {
+    if (argv.includes("--json")) console.log(JSON.stringify({ ok: found.length === 0, findings: found, warnings, to_fill }, null, 2));
     else {
       for (const w of warnings) console.log(`warn  ${w.file}: ${w.rule}: ${w.why}`);
+      for (const d of to_fill) console.log(`fill  ${d.file}: in draft, still to fill: ${d.fields.join(", ")}`);
       for (const f of found) console.log(`${f.file}${f.line ? `:${f.line}` : ""}: ${f.rule}: ${f.why}`);
-      console.log(found.length ? `${found.length} finding${found.length === 1 ? "" : "s"}` : "ok  the folder passes the conventions");
+      console.log(found.length ? `${found.length} finding${found.length === 1 ? "" : "s"}` : `ok  the folder passes the conventions${to_fill.length ? `, and ${to_fill.length} record${to_fill.length === 1 ? " is a draft" : "s are drafts"} with fields still to fill` : ""}`);
     }
     if (found.length) process.exitCode = 1;
   }).pipe(Effect.catchTag("CannotRun", (e) => Effect.sync(() => { console.error(e.message); process.exitCode = 2; }))));

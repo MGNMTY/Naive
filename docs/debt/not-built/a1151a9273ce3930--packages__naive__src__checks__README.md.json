@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/checks/README.md",
+  "anchor": "a1151a9273ce3930",
+  "owner": "F-master",
+  "text": "| [`check-folder.ts`](./check-folder.ts) | The offline checker for a business folder (B18, EE-350). It reads the folder alone, with no Naive platform, and fails on a missing or unknown `.naive/conventions.json` version, a file the data model does not claim, a record that breaks its schema (a record in draft may lack required fields, which it lists as still to fill, EE-496), a claimed state its kind does not have, a decision that claims decided and names no person, and an acts log (`.naive/acts.jsonl`) out of order or whose moves do not reach the claimed state. In a git repository it warns, without failing, on a file outside `_private/` that holds an email address or phone number. Run it with `naive folder check [<folder>] [--json]`. The reference rule is not built. |"
+}
