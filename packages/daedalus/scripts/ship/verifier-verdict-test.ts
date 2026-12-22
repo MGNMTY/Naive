@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const workflows = new URL("../../../../.github/workflows/", import.meta.url);
 const read = (name: string): string => readFileSync(new URL(name, workflows), "utf8");
 const agent = read("verifier-agent.yml");
+const instructions = readFileSync(new URL("verifier.md", import.meta.url), "utf8");
 const rule = /word=\$\(printf '%s' "\$\{OUT:-\}" \| jq -r '([^']+)'/.exec(agent)?.[1] ?? assert.fail("the workflow holds no verdict rule");
 const verdict = (answer: unknown): string => execFileSync("jq", ["-r", rule], { input: JSON.stringify(answer), encoding: "utf8" }).trim();
 
@@ -35,15 +36,25 @@ test("the evidence is judged from the newest commit of the base the branch holds
   assert.doesNotMatch(evidence, /pull_request\.base\.sha/);
 });
 test("the verifier settles what it can read before it calls a claim unsettled, and leaves the other required checks to themselves", () => {
-  const prompt = agent.slice(agent.indexOf("prompt: |"), agent.indexOf("claude_args:"));
-  assert.match(prompt, /A file you have not opened is not an unsettled claim: open it\./);
-  assert.match(prompt, /`test`, `docs-required` and `preflight` are required beside you/);
-  assert.match(prompt, /A number with nothing to show it stays unsettled\./);
+  assert.match(instructions, /A file you have not opened is not an unsettled claim: open it\./);
+  assert.match(instructions, /The checks `test`, `docs-required` and `preflight` are required beside you/);
+  assert.match(instructions, /A number with nothing to show it stays unsettled\./);
 });
 test("the verifier reads the whole change and its commits as files, so a refused git command settles nothing and blocks nothing", () => {
   assert.match(evidence, /git diff "\$BASE\.\.\.\$HEAD" > "\$RUNNER_TEMP\/evidence\/change\.diff"/);
   assert.match(evidence, /run commits git log /);
-  const prompt = agent.slice(agent.indexOf("prompt: |"), agent.indexOf("claude_args:"));
-  assert.match(prompt, /all of `\.verifier-evidence\/change\.diff`/);
-  assert.doesNotMatch(prompt, /`git (diff|log)/);
+  assert.match(instructions, /all of `\.verifier-evidence\/change\.diff`/);
+  assert.doesNotMatch(instructions, /`git (diff|log)/);
+});
+test("a claim a required check settles does not fail the change, and every other doubt does", () => {
+  const doubt = (settled_by: string) => ({ claim: "TLC holds on 81 states", needs: "a TLC run", settled_by });
+  assert.equal(verdict({ checked, defects: [], unsettled: [doubt("test"), doubt("preflight"), doubt("docs-required")] }), "PASS");
+  assert.equal(verdict({ checked, defects: [], unsettled: [doubt("test"), doubt("nothing")] }), "FAIL");
+  assert.equal(verdict({ checked, defects: [], unsettled: [doubt("evidence")] }), "FAIL", "only a required check settles a claim");
+  assert.equal(verdict({ checked, defects, unsettled: [doubt("test")] }), "FAIL", "a defect is not settled by a check");
+  assert.match(agent, /"settled_by":\{"type":"string","enum":\["test","docs-required","preflight","nothing"\]\}/);
+});
+test("the verifier follows main's instructions, never the branch's", () => {
+  assert.match(agent, /git show origin\/main:packages\/daedalus\/scripts\/ship\/verifier\.md/);
+  assert.match(agent, /prompt: \$\{\{ steps\.prompt\.outputs\.text \}\}/);
 });
