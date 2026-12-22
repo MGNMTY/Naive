@@ -40,3 +40,10 @@ test("the verifier settles what it can read before it calls a claim unsettled, a
   assert.match(prompt, /`test`, `docs-required` and `preflight` are required beside you/);
   assert.match(prompt, /A number with nothing to show it stays unsettled\./);
 });
+test("the verifier reads the whole change and its commits as files, so a refused git command settles nothing and blocks nothing", () => {
+  assert.match(evidence, /git diff "\$BASE\.\.\.\$HEAD" > "\$RUNNER_TEMP\/evidence\/change\.diff"/);
+  assert.match(evidence, /run commits git log /);
+  const prompt = agent.slice(agent.indexOf("prompt: |"), agent.indexOf("claude_args:"));
+  assert.match(prompt, /all of `\.verifier-evidence\/change\.diff`/);
+  assert.doesNotMatch(prompt, /`git (diff|log)/);
+});

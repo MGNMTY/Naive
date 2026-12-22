@@ -21,12 +21,17 @@
         "source": "EE-507",
         "case": "a file the verifier could open is not an unsettled claim, and the other required checks are not claims for it, while a number with nothing to show it stays unsettled",
         "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      },
+      {
+        "source": "EE-507",
+        "case": "the agent's sandbox refuses git: the change and its commits are files in the evidence",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
       }
     ],
     "acceptance": [
       "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
     ],
-    "skeleton": "33735dc351a42a0c1f3b5911a882c95c1ff5e3f9",
+    "skeleton": "",
     "frozen": [
       "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
     ],
