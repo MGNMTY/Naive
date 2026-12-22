@@ -67,7 +67,7 @@ The kernel's words (agreed 04:02Z):
 | Refusal reasons | door-elsewhere, person-originates, grants-reach, wrong-party | none |
 | Principals | person, agent, system | the `worker` actor's role moves to `naive:` |
 | Causes | upstream, blocked, stale, expired, overdue, orphaned, hole, deprecated, unsupported, anomaly, held | `naive:period-closed`, `naive:unowned`, `naive:undecided`, `naive:run-failed` |
-| Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
+| Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates, inheres-in, member-of, participates-in | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
 | System actors | clock, door, projector, sync, cleanup | `naive:judge`, `naive:runner`, `naive:evaluator`, `naive:monitor`, `naive:evidence`, `naive:release`; Daedalus declares `daedalus:healer` and `daedalus:learner` |
 
 `run-failed` is listed with Naive because runs are Naive's programs today. If the durable work view puts runs in the kernel, it returns.
@@ -103,6 +103,10 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate 
 ### Behavior
 
 A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/naive/src/platform/graph/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever. An executable model pins one kernel version, and enabling a product whose kernel range excludes it is refused ([the kernel version an executable model pins](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)).
+
+#### Node
+
+A node is a stateful thing's position in the graph. [What a node is](./what-a-node-is.md) gives the test, the five forms that are not nodes, the four categories of a kind, the three edge words that came with them, and how code finds a stateful thing nobody declared ([EE-519](../../../decisions/EE-519.json)).
 
 #### The kernel's class term
 
@@ -165,10 +169,20 @@ Daedalus declares `naive:held`. Without the prefix rule (`noprefix.cfg`, 6 state
 
 Naive is enabled, a line uses `naive:held`, and Naive is disabled. If replay read the line with today's vocabulary (`nostore.cfg`, 9 states), the word would be unknown. The vocabulary was stored under its hash when the line first carried it (`storeOnce`), so replay reads the line with its own words (`wordsFor`). End state: every line readable.
 
+### Failure scenarios: a stateful thing the graph misses or miscounts (TLC bug paths of models/node-test)
+
+1. A field named `level` changes twice. A check that finds conditions by field name lets it merge unseen (`nameonly.cfg`, 4 states). The history pass finds it by its two facts.
+2. One listed exception gets a kind and a new one takes its place on the list (`countonly.cfg`, 3 states). The list is compared by name.
+3. A party becomes a customer by changing its kind, and its history stays under the old id (`kindchange.cfg`, 3 states). A kind is for life, and the customer role is its own node.
+4. A person leaves and their role stays live (`noinhere.cfg`, 2 states). `inheres-in` ends the role with its bearer.
+5. A record is exported and the copy becomes a second node (`pathid.cfg`, 2 states). Identity is the key.
+6. The last reader goes and the node ends with nobody retiring it (`unreadends.cfg`, 2 states). Only a person's retire act ends it.
+
 ## Models
 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
+| [models/node-test](../models/node-test/NodeTest.tla) | every stateful thing is found, keeps one id, and ends only with its bearer or a person's act | `design.cfg`, 11,664 states | `nameonly.cfg`, `countonly.cfg`, `kindchange.cfg`, `noinhere.cfg`, `pathid.cfg`, `unreadends.cfg` |
 | [models/vocabulary-merge](../models/vocabulary-merge/VocabularyMerge.tla) | no word means two things; every line reads with the words it was written with | `design.cfg`, 340 states | `nostore.cfg`, `noprefix.cfg` |
 
 ## Quality
@@ -177,13 +191,14 @@ Maintainability after [ISO/IEC 25010](ref:iso-iec-25010): adding a product word 
 
 ## Standards
 
-The prefix follows the extension ids of EE-353. Words follow EE-014: an established term with its standard meaning first, checked through the EE-095 term engine. A person who disagrees with a word's meaning raises it in the product's pull request that declares the word, not at run time.
+The prefix follows the extension ids of EE-353. Words follow EE-014: an established term with its standard meaning first, checked through the EE-095 term engine. The categories of a kind come from [Basic Formal Ontology](ref:bfo). A person who disagrees with a word's meaning raises it in the product's pull request that declares the word, not at run time.
 
 ## Decisions
 
 | Decision | Enforcer |
 |---|---|
 | [EE-498](../../../decisions/EE-498.json) the vocabulary rule (Torian 04:02Z) | `kindProblems` rule and the merge's `VocabularyClash` (not built) |
+| [EE-519](../../../decisions/EE-519.json) what a node is, the category of a kind, three edge words | [models/node-test](../models/node-test/NodeTest.tla) |
 
 ## Gap table
 
