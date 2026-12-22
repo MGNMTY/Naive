@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-22-root-readme",
+  "date": "2026-12-22",
+  "about": "Five-step pass for the generated root README (EE-491, roadmap item root-readme-generated). Question: the root README is the monorepo's landing page and Daedalus writes its inventories, so it cannot drift from the manifest. Delete: Naive's product text leaves the root README; nothing is kept twice. Simplify: reuse the generated blocks of EE-472 (check-generated-blocks.ts) rather than a second generator; add a zones block and a rule that the root README carries the required blocks.",
+  "lines": [
+    {
+      "paths": "README.md",
+      "verdict": "keep",
+      "why": "Rewritten as the monorepo's landing page: zones, products and the design and plan, with the package and zone inventories in generated blocks (EE-491)."
+    },
+    {
+      "paths": "packages/naive/README.md",
+      "verdict": "keep",
+      "why": "Receives Naive's product text (the box, levels, people outside, the graph machine, install, commands, harnesses) moved out of the root README; nothing is copied, the root links here."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "check-generated-blocks.ts gains a zones block rendered from each top-level module.json and a rule that the root README holds the required blocks; its test and README follow."
+    },
+    {
+      "paths": "daedalus.manifest.json",
+      "verdict": "keep",
+      "why": "Package descriptions are the product rows of the landing page, so they are rewritten to say what each product is."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/*.json",
+      "verdict": "add",
+      "why": "The build record of root-readme-generated."
+    }
+  ]
+}
