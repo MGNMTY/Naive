@@ -30,6 +30,11 @@ export type Failure = { path: string; message: string };
 /** A check's answer, shaped like spawnSync's so a caller swaps one line: status 0 valid, 1 invalid, 2 the checker failed. */
 export type CheckResult = { status: number; stdout: string; stderr: string };
 
+/** A draft's check: what fails, and the required fields still to fill, as paths. */
+export type DraftVerdict = { failures: Failure[]; to_fill: string[] };
+/** A draft's answer: status and output as `CheckResult`, with the fields still to fill. */
+export type DraftResult = CheckResult & { to_fill: string[] };
+
 /** Keywords that only annotate: they never fail. */
 const ANNOTATIONS = new Set(["$schema", "$id", "$comment", "$defs", "definitions", "title", "description", "default", "examples", "deprecated", "readOnly", "writeOnly", "x-note", "note", "mappings", "transitions"]);
 /** Keywords this validator applies. "then" and "else" are applied through "if". */
@@ -104,6 +109,32 @@ export class Validator {
     return out;
   }
 
+  /**
+   * What a record in draft is held to: every failure but an empty required field, and the required fields still to
+   * fill, as paths. A field is empty when it is not there. An empty branch of an anyOf or oneOf counts as the branch
+   * with the least left to fill.
+   */
+  validateDraft(value: Json, schema: Schema, base: string): DraftVerdict {
+    const failures: Failure[] = [], fill: string[] = [];
+    this.at(value, schema, base, [], failures, fill);
+    return { failures, to_fill: [...new Set(fill)] };
+  }
+
+  /**
+   * Of the pairs a composite keyword tries, the one a draft could still become: no failure and the fewest fields to
+   * fill, which it adds to `fill`. False when none could.
+   */
+  closest(tries: readonly { readonly v: Json; readonly s: Schema }[], base: string, path: (string | number)[], fill: string[]): boolean {
+    let best: string[] | null = null;
+    for (const t of tries) {
+      const failures: Failure[] = [], left: string[] = [];
+      this.at(t.v, t.s, base, path, failures, left);
+      if (!failures.length && (best === null || left.length < best.length)) best = left;
+    }
+    if (best) fill.push(...best);
+    return best !== null;
+  }
+
   resolve(ref: string, base: string): { schema: Schema; base: string } {
     const [doc, frag = ""] = ref.split("#");
     const name = doc || base;
@@ -126,15 +157,17 @@ export class Validator {
     return r;
   }
 
-  at(v: Json, s: Schema, base: string, path: (string | number)[], out: Failure[]): void {
+  /** The one walk. With `fill`, the value is a draft: a required field that is not there goes to `fill` and is no failure. */
+  at(v: Json, s: Schema, base: string, path: (string | number)[], out: Failure[], fill?: string[]): void {
     const where = path.length ? path.join("/") : "(root)";
     const fail = (message: string) => { out.push({ path: where, message }); };
     if (s === true) return;
     if (s === false) { fail(`False schema does not allow ${show(v)}`); return; }
     for (const k of Object.keys(s)) if (!APPLIED.has(k) && !ANNOTATIONS.has(k)) throw new Error(`schema keyword ${k} is not supported by validate.ts`);
+    const empty = (name: string, message: string) => { if (fill) fill.push([...path, name].join("/")); else fail(message); };
     const sub = (x: Json | undefined): Schema => (typeof x === "boolean" || isObject(x) ? x : true);
 
-    if (typeof s.$ref === "string") { const r = this.resolve(s.$ref, base); this.at(v, r.schema, r.base, path, out); }
+    if (typeof s.$ref === "string") { const r = this.resolve(s.$ref, base); this.at(v, r.schema, r.base, path, out, fill); }
     if (s.type !== undefined) {
       const types = Array.isArray(s.type) ? s.type : [s.type];
       if (!types.some((t) => typeOk(v, String(t)))) fail(`${show(v)} is not of type ${types.map((t) => `'${String(t)}'`).join(", ")}`);
@@ -144,27 +177,27 @@ export class Validator {
 
     if (isObject(v)) {
       const props = isObject(s.properties) ? s.properties : {};
-      for (const [k, p] of Object.entries(props)) if (k in v) this.at(v[k], sub(p), base, [...path, k], out);
+      for (const [k, p] of Object.entries(props)) if (k in v) this.at(v[k], sub(p), base, [...path, k], out, fill);
       if (s.additionalProperties !== undefined) {
         const extra = Object.keys(v).filter((k) => !(k in props));
         if (s.additionalProperties === false) { if (extra.length) fail(`Additional properties are not allowed (${extra.map((k) => `'${k}'`).join(", ")} ${extra.length === 1 ? "was" : "were"} unexpected)`); }
-        else for (const k of extra) this.at(v[k], sub(s.additionalProperties), base, [...path, k], out);
+        else for (const k of extra) this.at(v[k], sub(s.additionalProperties), base, [...path, k], out, fill);
       }
-      if (Array.isArray(s.required)) for (const r of s.required) if (!(String(r) in v)) fail(`'${String(r)}' is a required property`);
+      if (Array.isArray(s.required)) for (const r of s.required) if (!(String(r) in v)) empty(String(r), `'${String(r)}' is a required property`);
       if (s.propertyNames !== undefined) for (const k of Object.keys(v)) this.at(k, sub(s.propertyNames), base, path, out);
       if (typeof s.minProperties === "number" && Object.keys(v).length < s.minProperties) fail(`${show(v)} does not have enough properties`);
       if (typeof s.maxProperties === "number" && Object.keys(v).length > s.maxProperties) fail(`${show(v)} has too many properties`);
       if (isObject(s.dependentRequired)) for (const [k, needs] of Object.entries(s.dependentRequired)) {
-        if (k in v && Array.isArray(needs)) for (const n of needs) if (!(String(n) in v)) fail(`'${String(n)}' is a dependency of '${k}'`);
+        if (k in v && Array.isArray(needs)) for (const n of needs) if (!(String(n) in v)) empty(String(n), `'${String(n)}' is a dependency of '${k}'`);
       }
     }
 
     if (Array.isArray(v)) {
-      if (s.items !== undefined) v.forEach((x, i) => this.at(x, sub(s.items), base, [...path, i], out));
+      if (s.items !== undefined) v.forEach((x, i) => this.at(x, sub(s.items), base, [...path, i], out, fill));
       if (typeof s.minItems === "number" && v.length < s.minItems) fail(`${show(v)} should be non-empty`);
       if (typeof s.maxItems === "number" && v.length > s.maxItems) fail(`${show(v)} is too long`);
       if (s.uniqueItems === true && v.some((x, i) => v.slice(i + 1).some((y) => equal(x, y)))) fail(`${show(v)} has non-unique elements`);
-      if (s.contains !== undefined && !v.some((x) => this.validate(x, sub(s.contains), base).length === 0)) fail(`${show(v)} does not contain items matching the given schema`);
+      if (s.contains !== undefined && !v.some((x) => this.validate(x, sub(s.contains), base).length === 0) && !(fill && this.closest(v.map((x) => ({ v: x, s: sub(s.contains) })), base, path, fill))) fail(`${show(v)} does not contain items matching the given schema`);
     }
 
     if (typeof v === "number") {
@@ -181,17 +214,20 @@ export class Validator {
       if (s.format === "date" && !isDate(v)) fail(`${show(v)} is not a 'date'`);
     }
 
-    if (Array.isArray(s.allOf)) for (const x of s.allOf) this.at(v, sub(x), base, path, out);
-    if (Array.isArray(s.anyOf) && !s.anyOf.some((x) => this.validate(v, sub(x), base).length === 0)) fail(`${show(v)} is not valid under any of the given schemas`);
+    if (Array.isArray(s.allOf)) for (const x of s.allOf) this.at(v, sub(x), base, path, out, fill);
+    const could = (branches: readonly Json[]) => fill !== undefined && this.closest(branches.map((x) => ({ v, s: sub(x) })), base, path, fill);
+    if (Array.isArray(s.anyOf) && !s.anyOf.some((x) => this.validate(v, sub(x), base).length === 0) && !could(s.anyOf)) fail(`${show(v)} is not valid under any of the given schemas`);
     if (Array.isArray(s.oneOf)) {
       const n = s.oneOf.filter((x) => this.validate(v, sub(x), base).length === 0).length;
-      if (n === 0) fail(`${show(v)} is not valid under any of the given schemas`);
+      if (n === 0) { if (!could(s.oneOf)) fail(`${show(v)} is not valid under any of the given schemas`); }
       else if (n > 1) fail(`${show(v)} is valid under each of more than one given schema`);
     }
     if (s.not !== undefined && this.validate(v, sub(s.not), base).length === 0) fail(`${show(v)} should not be valid under ${show(s.not)}`);
-    if (s.if !== undefined) {
+    // In a draft, a condition on a field that is itself still to fill is undecided, so neither branch applies yet.
+    const undecided = fill !== undefined && isObject(s.if) && isObject(s.if.properties) && Object.keys(s.if.properties).some((k) => fill.includes([...path, k].join("/")));
+    if (s.if !== undefined && !undecided) {
       const branch = this.validate(v, sub(s.if), base).length === 0 ? s.then : s.else;
-      if (branch !== undefined) this.at(v, sub(branch), base, path, out);
+      if (branch !== undefined) this.at(v, sub(branch), base, path, out, fill);
     }
   }
 }
@@ -248,6 +284,24 @@ export function validateValue(name: string, value: unknown): CheckResult {
     return errs.length ? { status: 1, stdout: `${errs.map((e) => `${e.path}: ${e.message}`).join("\n")}\n`, stderr: "" } : { status: 0, stdout: "valid\n", stderr: "" };
   } catch (e) {
     return { status: 2, stdout: "", stderr: `${e instanceof Error ? e.message : String(e)}\n` };
+  }
+}
+
+/**
+ * Validates a value that is a record in draft (EE-496): status 0 when nothing fails but empty required fields, which
+ * `to_fill` lists as paths; 1 when anything else fails; 2 when the checker failed. Whether a record is in draft is
+ * its kind's to say (`../engine/record-draft.ts`), never this module's.
+ */
+export function validateDraft(name: string, value: unknown): DraftResult {
+  try {
+    shared ??= new Validator(registryOf());
+    const schema = shared.reg.get(name);
+    if (schema === undefined) return { status: 2, stdout: "", stderr: `no schema ${name}\n`, to_fill: [] };
+    const one: Json = JSON.parse(JSON.stringify(value));
+    const { failures, to_fill } = shared.validateDraft(one, schema, name);
+    return failures.length ? { status: 1, stdout: `${failures.map((e) => `${e.path}: ${e.message}`).join("\n")}\n`, stderr: "", to_fill } : { status: 0, stdout: "valid\n", stderr: "", to_fill };
+  } catch (e) {
+    return { status: 2, stdout: "", stderr: `${e instanceof Error ? e.message : String(e)}\n`, to_fill: [] };
   }
 }
 

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "fad1cd5dfa977151",
+  "owner": "L4",
+  "text": "- The door holds every write to the full schema, so an incomplete draft can sit in a folder and cannot be written to a box or uploaded to one (not built: DR-12)."
+}

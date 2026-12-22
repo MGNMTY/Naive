@@ -77,12 +77,13 @@ import { connectionAdmission } from "../kinds/connection.ts";
 import { roleAdmission } from "../kinds/role.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
 import { reachCheck, readToolFacts, roleOf, toolCapFrom, toolingAsks, type ToolFacts } from "../permissions.ts";
-import { admit, actorOf, registerBlockDecoder, registerDecoder, registerReader } from "../../platform/graph/admit.ts";
+import { admit, actorOf, registerBlockDecoder, registerDecoder, registerLeaveDraft, registerReader } from "../../platform/graph/admit.ts";
 import type { Actor as GraphActor, Admission } from "../../platform/graph/admit.ts";
 import { nodeId } from "../../platform/graph/machine.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { recordDoors } from "../kinds/record-kind.ts";
 import { registerKinds } from "../kinds/index.ts";
+import { draftStates, leaveDraftProblem } from "../record-draft.ts";
 import type { Instant } from "../../platform/graph/machine.ts";
 import type { Cell, Level, RuleDefect } from "../anatomy/cells.ts";
 import { frameworkCells } from "../anatomy/framework.ts";
@@ -948,6 +949,9 @@ export function loadAuthority(): void {
     const role = roleOf(after) || roleOf(before);
     return role && toolingAsks(after).length ? readToolFacts(dir, role) : Effect.succeed(null);
   });
+  // Which states are draft is the kinds' to say, so the words of a refusal to leave draft unfinished come from here (EE-496).
+  const drafts = draftStates();
+  registerLeaveDraft((record, schema, before, after) => leaveDraftProblem(schema, drafts.get(record), before, after));
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
   for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));

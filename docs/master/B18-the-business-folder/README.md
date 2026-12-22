@@ -114,6 +114,7 @@ Nothing in a folder is a fact yet.
 1. **States are claims.** A record that says `status: approved` was typed by someone. Import replays it through its kind's machine and refuses a state the kind cannot reach.
 2. **Person-only records arrive unsigned.** A decision, a value or a commitment ([B6](../B6-decisions/README.md), [B12](../B12-authority-and-threat-model/README.md)) enters the box as a proposal. It becomes a fact only when the person signs it inside the box.
 3. **History is a claim.** With an acts log, import replays the acts in order and keeps their dates as stated dates. Without one, every record enters dated at the upload.
+4. **A draft may have gaps.** A record that claims a draft state may leave required fields empty, and a record that claims any other state may not ([EE-496](../../decisions/EE-496.json), [a record in draft](../B7-ownership-and-master-records/record-draft.md)).
 
 ## 4. The offline checker
 
