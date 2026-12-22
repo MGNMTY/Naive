@@ -98,6 +98,8 @@ node scripts/quick-check.ts
 
 The root `package.json` is still Naive's installable package, `naive-framework`, because a git dependency installs the repository root. Giving the root its own workspace manifest and moving Naive's package into `packages/naive/` is not built.
 
+The root also holds Naive's Claude Code plugin marketplace for a clone, `.claude-plugin/marketplace.json`. Everyone else installs it with `/plugin marketplace add tchjhnsn/naive-plugins` ([Naive's README](./packages/naive/README.md) has the steps).
+
 ## License
 
 Everything here is proprietary and all rights are reserved (EE-349). The repository is public for viewing only: see [LICENSE](./LICENSE) for what that allows, which is viewing and forking within GitHub and nothing else. Earlier versions of Naive were published under the MIT License; that license does not cover this version or later ones.
