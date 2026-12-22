@@ -14,7 +14,8 @@
     "roadmap-coverage",
     "roadmap-rank",
     "roadmap-exit",
-    "roadmap-index"
+    "roadmap-index",
+    "roadmap-done-rule"
   ],
   "accepts": {
     "person": "Torian",
