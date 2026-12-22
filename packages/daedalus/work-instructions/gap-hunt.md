@@ -34,6 +34,7 @@ If pstack's attack-the-premise skill is available, run it first on the same targ
    - For each concept family, name the family and its canonical standard or literature.
    - Mark whether the target models it, reinvents part of it ad hoc under a local name, or misses it entirely.
    - Note both what the family adds and what tradeoffs or failure modes it warns about, so the team does not blindly adopt heavyweight machinery when a narrow slice fits.
+   - How a family is best built, and whether our code keeps to it, is the work of [concept-family](./concept-family.md) (EE-517), and a design is not agreed without it.
    - Every concept family that is missing or reinvented ad hoc goes into the Gaps table as a finding.
 
 8. **Twelve fixed lifecycle questions (HAZOP guide words).** For every node kind and every view the target touches, answer each of these, and never add or drop one per target:

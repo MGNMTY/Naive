@@ -17,8 +17,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A run that starts a disputation on a question no survey has left contested, or a router step where a model picks the method instead of only classifying the question.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/daedalus/src/method/method-test.ts"
   }
 }

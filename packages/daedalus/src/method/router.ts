@@ -22,6 +22,7 @@ export interface InquiryRouteDecision {
  * Pure deterministic router (EE-393):
  * - selection -> standards-survey
  * - missing -> gap-hunt
+ * - implementation -> implementation-research (EE-517)
  * - contested with surveyPositions >= 2 -> scholastic-disputation
  * - contested with surveyPositions < 2 -> standards-survey (downgradedFromDisputation = true)
  */
@@ -44,6 +45,14 @@ export function routeInquiry(input: InquiryRouteInput): InquiryRouteDecision {
       routedMethod: "gap-hunt" as const,
       downgradedFromDisputation: false,
       reason: "Missing-element question routes to gap-hunt (EE-393).",
+    })),
+    Match.when("implementation", () => ({
+      question: input.question,
+      classifiedType: input.classifiedType,
+      surveyPositions: positions,
+      routedMethod: "implementation-research" as const,
+      downgradedFromDisputation: false,
+      reason: "Implementation question routes to implementation-research (EE-517).",
     })),
     Match.when("contested", () => {
       if (positions >= 2) {
