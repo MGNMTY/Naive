@@ -104,10 +104,10 @@ Live generated package inventory (derived from `daedalus.manifest.json` by `chec
 | Package | Path | Description |
 |---|---|---|
 | `create-venture` | `packages/create-venture` | CLI scaffolder for creating a new Naive venture. |
-| `daedalus` | `packages/daedalus` | Daedalus, the build kit: the build-method extension, architecture graph, and configuration checks. |
+| `daedalus` | `packages/daedalus` | Daedalus, the build kit: the architecture graph, configuration management, monorepo management, preflight, claims and the checks every package is built under (EE-359, EE-491). |
 | `effect-core` | `packages/effect-core` | Neutral shared low-level Effect primitives (Errors, Fs, Process, Tracer, run) used by packages/daedalus and packages/naive. |
-| `naive-framework` | `.` (`packages/naive`) | Naive, the venture development framework: conventions, routes, records, checks, and agent interface. |
-| `naive-site` | `company/site` | Naive marketing pages and templates (Next.js / Nextra). |
+| `naive-framework` | `.` (`packages/naive`) | Naive, a venture in a box: one live model of a business as code, every part a stateful object on one graph, driven by one timeline. |
+| `naive-site` | `company/site` | Our marketing site (Next.js and Nextra), in the company zone. |
 <!-- generated:repo-packages end -->
 
 ### Core rule: generate the inventory, assert the prose

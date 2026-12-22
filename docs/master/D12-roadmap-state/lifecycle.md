@@ -17,6 +17,31 @@ Each roadmap item may declare two structured fields validated by Effect Schema i
 
 Existing items without `lifecycle_phase` or `verification_level` remain valid during migration, while any declared invalid value is rejected by `Item` schema decoding and `problems()`. Readiness and exit-gate status remain derived on every read, never stored.
 
+## When an item reads done
+
+A merged build shows that the build is finished. It does not show that the item needs no more builds. So the generated index ([the master roadmap](../roadmap/README.md)) reads an item as done only when every gate passes and the item says itself, in one of these ways, that its scope is built (EE-360, EE-418):
+
+| The item says so by | What code checks |
+|---|---|
+| `closed_by` | It names a person's message or an EE id that agreed the whole scope is built. |
+| `views`, with no `scope` text | Every view it finishes is done, with no open not-built line. |
+| an answered `accepts`, with no `scope` text and no `builds` | The accepted output is all the item covers. |
+| `milestone` | Everything it comes after is done and closed. |
+
+An item with `scope` text needs `closed_by`, because code cannot read whether the text is built. Every other item that passes its gates reads `in progress`, with how many of its builds are merged. A phase that holds such an item reads `in progress` too, where it would read built, exit-unmet or done.
+
+```mermaid
+flowchart LR
+  G{Every gate passes?} -- no --> S[The first gate it fails]
+  G -- yes --> C{Does the item say its scope is built?}
+  C -- no --> P[in progress, with its merged builds counted]
+  C -- yes --> D[done]
+```
+
+- Only a person closes an item. An agent never writes `closed_by` without the message that agreed it, and an item with no `closed_by` is not done.
+- Closing needs no new `agreed_by`. When a closed item later covers something else (its title, scope, views, designs, decisions or accepted output), `--check-plan` refuses it until `closed_by` is dropped or cites a new message.
+- The gates do not change. What comes after an unclosed item still starts, and `roadmap-state.ts` prints `done, not closed` with what is missing. Its `--mermaid` chart and `--json` state still say `done` for it; the JSON carries `merged` and `unclosed` beside the state.
+
 ## Consumer scaffolding and CLI
 
 Daedalus ships the lifecycle schema, exit-gate defaults, critical-path renderer, and starter scaffolding in `packages/daedalus/src/lifecycle-roadmap.ts` and `packages/daedalus/scripts/roadmap-state.ts`:

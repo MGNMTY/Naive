@@ -1,0 +1,40 @@
+{
+  "id": "EE-493",
+  "date": "2026-12-22",
+  "decision": "What kind of whole a system is, and its emergent property, are read off the graph, never written or declared. (1) Every system of interest is classified on every read into exactly one class: fragments (no node contains its parts), aggregate (a whole contains them but no derived node reads two or more of them), integral whole (a derived node, such as a computed output, check or query, reads two or more parts; that node is the emergent property), or system of systems (an integral whole whose parts are wholes themselves, whose own derivations run without each other, and whose parts have different owners). A system of systems is directed (a shared purpose node with authority over the parts), acknowledged (a shared purpose node without it), collaborative (no shared purpose; the parts use each other) or virtual (no shared purpose and no use). A holon is any node both contained and containing; an enabling system is one whose nodes act on another system's life cycle nodes while that system's runtime has no edge back. (2) A system's description is generated: its class, its emergent node if it has one, then its parts. Nobody hand-writes what a system is. (3) The one thing a person may declare is a goal: a signed goal under the Purpose aspect saying what the system should become. The goal never feeds the description. When the graph does not meet it, the difference is a gap on the roadmap. (4) The classification extends the subsystem detection candidate check: the analysis that finds subsystems also classifies them.",
+  "why": "Torian asked at 02:27Z for definitions that explain a system both as a unified whole and as the sum of its parts, and warned that forcing unity on fragments contaminates development. At 02:40Z (message cmsg_01TRojivaFzywKqAKrsycdv81ZnAHwsU8uzytMTJ4SeGB7) he said nothing should be written: emergence and every class must be detected from the graph. At 02:46Z (message cmsg_01TRojivaFzywKqAKrsycdv8JTH5WNQCPjrkJzQRagS2aW) he agreed the model and added that the only declaration is a goal for the system of interest. The model docs/master/daedalus/models/unity/Unity.tla holds on all 8,192 states with the description generated (every combination of facts gives exactly one class) and breaks in one step when a person writes the class (declared.cfg) and when a signed goal writes the description (goalwrites.cfg).",
+  "status": "in-force",
+  "related": [
+    "EE-354",
+    "EE-372",
+    "EE-405",
+    "EE-431",
+    "EE-479",
+    "EE-492"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/unity/Unity.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/unity-from-graph.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A hand-written or declared statement of what a system is (its class or its emergent property), or a goal shown as the system's description.",
+    "owner": "F-master"
+  }
+}

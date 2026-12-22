@@ -6,7 +6,7 @@ This page states the shape every element is rewritten to. Naive keeps its own ve
 
 Agreed by Torian on 2026-12-21, in messages cmsg_01TRojivaFzywKqAKrsycdv8Gc7d4i6UKjigSnUNiqeppU (our own version, the parsed form), cmsg_01TRojivaFzywKqAKrsycdv8SGFobmN1KcevLngbjbp824 (the prose sits in the module, later narrowed: see below), cmsg_01TRojivaFzywKqAKrsycdv8SA9WoZQBeTcnDMwwA82bcr (APQC's words are a note, not a field) and cmsg_01TRojivaFzywKqAKrsycdv8QoGCBwTrWtSVajmkYftqLt (every element is written this way). On the same day he agreed that we write only the slots: the name and the definition are not stored in the element, and code prints them with no model (message cmsg_01TRojivaFzywKqAKrsycdv8Ttz4qHNYD6qgr753HtBbVN). Decision EE-483 records it.
 
-State: partly built. Build printed-definition holds the element with no name or definition field, prints both from the slots into the comment and [the file of definitions](../../../packages/naive/src/functions/metamodel/our-definitions.ts), checks EL-3, EL-4, EL-5, EL-7 and EL-8, keys [the governance template](../../../packages/naive/src/functions/metamodel/head-nouns.ts) to the ontology noun governance, admitted by EE-488, and rewrites 5.1.1 as section 6 shows. The list of elements not yet rewritten that only shrinks is not built, and governance is the only template. The other builds are listed under Open builds.
+State: partly built. Build printed-definition holds the element with no name or definition field, prints both from the slots into the comment and [the file of definitions](../../../packages/naive/src/functions/metamodel/our-definitions.ts), checks EL-3, EL-4, EL-5, EL-7 and EL-8, keys [the governance template](../../../packages/naive/src/functions/metamodel/head-nouns.ts) to the ontology noun governance, admitted by EE-488, and rewrites 5.1.1 as section 6 shows. Build strategy-1-1-elements writes the slots of Strategy's process group 1.1 and rewrites 1.1.1.1, 1.1.1.2 and 1.1.1.8 with two more templates, competitor and technology, drafted and not read by a person yet; the object of each other element of 1.1 is a hole that names the noun the ontology lacks. The list of elements not yet rewritten that only shrinks is not built. The other builds are listed under Open builds.
 
 ## 1. The shape
 
@@ -150,7 +150,7 @@ Torian agreed this split on 2026-12-21 (message cmsg_01TRojivaFzywKqAKrsycdv8Usy
 
 ## 6. The worked element
 
-Process 5.1.1, as it is rewritten in the element shape build. The names it uses are imports: `Governance` is the head noun's template, `ServiceLevel` and the other record types are record type modules, and `E5_1_1_2` and `E5_3_4` are element handles. A name with no module of its own yet is declared above the element as owed, with its kind and the reason, and counted on a list that only shrinks.
+Process 5.1.1, as it is rewritten in the element shape build. The names it uses are imports: `Governance` is the head noun's template, `ServiceLevel` and the other record types are record type modules, and `E5_1_1_2` and `E5_3_4` are element handles. A name with no module of its own yet is declared above the element as owed, with its kind and the reason, and [check-owed-names.ts](../../../packages/naive/src/checks/check-owed-names.ts) counts it in a report it holds to the code.
 
 ```ts
 // APQC PCF 8.0, element 20027, name: "Establish service delivery governance"

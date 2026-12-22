@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/README.md",
+  "anchor": "2b27cd618290f416",
+  "owner": "V5",
+  "text": "- The element graph keeps its own statechart, [`engine/element-state.ts`](./src/engine/element-state.ts), beside the machine; moving it onto the machine is not built."
+}

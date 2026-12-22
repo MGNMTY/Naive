@@ -1,0 +1,18 @@
+{
+  "id": "daedalus-views-move",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "Roadmap state, Build readiness and The build method in Effect move into Daedalus",
+  "after": [
+    "process-realization"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the three views in Daedalus's partition with their links and checks passing"
+  },
+  "decisions": [
+    "EE-492"
+  ],
+  "scope": "Move the three views that do Daedalus's work into docs/master/daedalus/, with their links, decisions and checks (EE-492, point 5). Decisions stays in Naive and realizes decision management from there.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UzQ9G1jba4Zjk3jThhznVz"
+}

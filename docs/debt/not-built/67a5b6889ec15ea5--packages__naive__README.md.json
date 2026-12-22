@@ -1,5 +1,5 @@
 {
-  "file": "README.md",
+  "file": "packages/naive/README.md",
   "anchor": "67a5b6889ec15ea5",
   "owner": "V3",
   "text": "Moving the hand-written model port and MCP server onto Effect's `effect/ai` modules is not built."
