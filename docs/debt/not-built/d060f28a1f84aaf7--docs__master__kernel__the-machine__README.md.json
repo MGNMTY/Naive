@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/the-machine/README.md",
-  "anchor": "d060f28a1f84aaf7",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/machine.ts` (`step`, `replay`). The macrostep algorithm is not built."
-}

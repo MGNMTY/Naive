@@ -51,6 +51,13 @@ export const WORK_INSTRUCTION_SPECS: readonly WorkInstructionSpec[] = [
     stages: ["ground"],
   },
   {
+    id: "concept-family",
+    file: "concept-family.md",
+    status: "in-force",
+    extendsPstackPrinciple: "model-the-domain",
+    stages: ["ground", "sketch"],
+  },
+  {
     id: "runtime-view",
     file: "runtime-view.md",
     status: "in-force",

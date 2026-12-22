@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/purpose-and-context/README.md",
-  "anchor": "ccd56f2039b60059",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/machine.ts` and `packages/naive/src/platform/graph/propagate.ts`. Edges as events and the per-box registry are not built."
-}

@@ -21,7 +21,7 @@ Every node kind is a statechart in Harel's sense: states nest inside states, par
 ## Stakeholders and concerns
 
 - **Torian.** The graph is stateful in the full sense he has asked for since the start: every object a statechart, not a status column and not a flat table. The word "statechart" may never again name something that cannot express a statechart.
-- **Product authors.** Write a run, a box, a court case or a check as one kind with nested and parallel states, not as a crowd of nodes stitched together to fake it.
+- **Product authors.** Write a run, an executable model, a court case or a check as one kind with nested and parallel states, not as a crowd of nodes stitched together to fake it.
 - **The door and replay.** One total `step`; a line on the timeline always replays to a legal configuration.
 - **Verifiers.** The TypeScript and Lean machines stay one machine, now over configurations.
 
@@ -111,7 +111,7 @@ Provided: a timeline line holds the external event only. Done events and the mic
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`step`, `replay`). The macrostep algorithm is not built.
+Bound to `packages/naive/src/platform/graph/macrostep.ts` (`microstep`, `macrostep`, `initialConfig`, `legal`): SCXML 1.0 Appendix D's algorithm, pure. The deepest enabled source wins and document order breaks ties; exit runs deepest first and records history; entry runs shallowest first and completes each compound by its history or initial state, and each parallel by every region; done events are raised and run in the same macrostep. A macrostep whose done events outrun twice the chart's state count ends `NoEnd`, and the event is refused. `macrostep-test.ts` checks every feature in the table above. `machine.ts` (`step`, `replay`) runs on it once the build swaps it in.
 
 ### Authority
 
@@ -120,6 +120,8 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`EventSpec.by`, `mayFir
 ### Behavior
 
 Bound to `packages/naive/src/platform/graph/conformance.ts`, which gains one example of every feature in the table above (not built).
+
+Replay takes each guard's answer from the moved line, held or overridden with a signed reason (`answersFrom` in `packages/naive/src/platform/graph/compare-append.ts`), and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency. It still runs the row's `reduce`, `raises` and `clears`, so the data replays as it was. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge.
 
 ### Structure
 
@@ -160,7 +162,7 @@ Bound to `packages/effect-core/src/errors.ts`: an illegal tree is a tagged `Kind
 - **refines:** the Behavior face of [Purpose and context](../purpose-and-context/README.md).
 - **realizes:** [EE-300](../../../decisions/EE-300.json)'s "one total step interprets every kind", now over statecharts.
 - **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (not built); the conformance kind's generated cases (not built).
-- **derive:** every product's kinds; the 112 registered kinds today are flat statecharts and need no change.
+- **derive:** every product's kinds; the 112 registered kinds today are flat kinds, the atomic case, which `fromFlat` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
 
 ## Runtime view
 
@@ -219,18 +221,18 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A lifecycle needs nested states: compound states ([Behavior](#behavior)) |
-| 2 | answered | A lifecycle has independent parts: parallel regions ([Behavior](#behavior)) |
-| 3 | answered | Leaving and coming back loses progress: history ([models/statechart](../models/statechart/Statechart.tla), `nohistory.cfg`) |
-| 4 | answered | A parent finishes before its children: done events wait for every region ([models/statechart](../models/statechart/Statechart.tla), `earlydone.cfg`) |
-| 5 | answered | Children stay active after their parent is left: exit order ([models/statechart](../models/statechart/Statechart.tla), `noexit.cfg`) |
-| 6 | answered | Two transitions match one event at different levels: the child wins ([Behavior](#behavior)) |
-| 7 | answered | An entry action wants to call the world: refused, it is a durable program instead ([Effects](#effects)) |
-| 8 | open | The Lean model proves over single states: the model over configurations is not built |
-| 9 | open | Existing kinds change meaning: the replay of every fixture timeline on both machines is not built |
-| 10 | open | A doc calls something a statechart that is not one: the statechart-claim check is not built |
-| 11 | answered | The node's stage with many states active: the stage of the top-level state ([Structure](#structure)) |
-| 12 | not applicable | A done event needs an actor: it is raised by the machine inside the macrostep of an admitted event |
+| 1 | answered | The definition changes while an instance is live: each line names the table version it was judged under, so replay never meets a line its table has no row for, and a kind rebuilt drops its checkpoints; a release that changes what replay gives without changing the table version is refused, and a timer's due date is read from the line that started it ([KindVersion.tla](../models/kind/KindVersion.tla), [ReplayFix.tla](../models/replay-fix/ReplayFix.tla), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 2 | answered | Something it read changes: a guard that reads another node is good only while nothing it reads has moved, so the append lands only at the executable model's last sequence the judgment read and is refused with `HeadMoved` otherwise; replay steps a line by the guard names it recorded, never by running a guard again ([JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: an admitted external event starts one macrostep; the machine starts nothing else, except the done events it raises inside that macrostep and the timers the clock fires for the state it is in ([Statechart.tla](../models/statechart/Statechart.tla), [macrostep-test.ts](../../../../packages/naive/src/platform/graph/macrostep-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 4 | answered | An input is missing: an event the kind does not have, or a state with no row for it, is refused and the refusal names the state; a logged line with no row is an anomaly and replay goes on ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: the machine never waits, and a node rests in its configuration until an admitted event moves it, and a parallel state's done event is raised only when every region is final, so an approval never signed keeps `open` active ([Statechart.tla](../models/statechart/Statechart.tla), `earlydone.cfg`); a timer the state names fires from the clock ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 6 | answered | The same event arrives twice: the machine does not deduplicate, because an event it meets twice is two macrosteps; the timeline returns the same line for the same key and a message already on the timeline is a duplicate ([timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: an illegal configuration, lost history or an early done event is a bug path TLC finds (`noexit.cfg`, `nohistory.cfg`, `earlydone.cfg` of [Statechart.tla](../models/statechart/Statechart.tla)); the macrostep test checks every feature and the generated cases check TypeScript against Lean ([macrostep-test.ts](../../../../packages/naive/src/platform/graph/macrostep-test.ts), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean)) |
+| 8 | answered | What bounds its cost and time: a macrostep whose done events outrun twice the chart's state count ends `NoEnd` and the event is refused; a state that keeps naming one timer is an anomaly, not a loop; replay goes on from a checkpoint instead of the whole log ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean)) |
+| 9 | not applicable | What leaves the box and cannot be undone: `step` and `replay` are pure and entry and exit actions never do I/O; an action that touches the world is a durable program the durable work view starts |
+| 10 | answered | Two of it run at once on the same thing: two writers judged against one configuration cannot both land, because compare and append refuses the second, which is judged again ([Admit.tla](../models/admit/Admit.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: cancel exits every active descendant of `open` or `paused` before it enters `gone`, so the configuration stays legal; children always exit with their parent ([Statechart.tla](../models/statechart/Statechart.tla), `noexit.cfg`; [macrostep-test.ts](../../../../packages/naive/src/platform/graph/macrostep-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: authority stays on the event, whose `by` says who may fire it and whether an agent is held or refused; a done event is raised by the machine inside the macrostep of an admitted event and needs no actor ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean)) |
 
 ## Open work
 

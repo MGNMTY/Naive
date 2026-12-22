@@ -182,6 +182,21 @@
       "paths": "packages/naive/src/platform/graph/kernel-goal-test.ts",
       "verdict": "add",
       "why": "kernel-design-closed: the cases for kernel-goal.ts."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-restore.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the model checker's cases for models/restore."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-closing-receiver.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the model checker's cases for models/closing-receiver."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-pin-move.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the model checker's cases for models/pin-move."
     }
   ]
 }

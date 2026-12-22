@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/projections-and-reads/README.md",
-  "anchor": "c047229021debdab",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`) and `packages/naive/src/store/as-of.ts` (one record as of a date). Whole-box `asOf` is not built."
-}

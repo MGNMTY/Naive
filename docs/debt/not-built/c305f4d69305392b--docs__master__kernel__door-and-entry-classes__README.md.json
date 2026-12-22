@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/door-and-entry-classes/README.md",
-  "anchor": "c305f4d69305392b",
-  "owner": "F-master",
-  "text": "| 5 | open | A record write with no event decoder: the product adapters for every record type are not built |"
-}
