@@ -272,22 +272,28 @@
         {
           "id": "1.1.4.1",
           "title": "Define the strategic vision",
-          "tasks": []
+          "tasks": [
+            "1.1.4.1.N1"
+          ]
         },
         {
           "id": "1.1.4.2",
           "title": "Align stakeholders around strategic vision",
-          "tasks": []
+          "tasks": [
+            "1.1.4.2.N1"
+          ]
         },
         {
           "id": "1.1.4.3",
           "title": "Communicate strategic vision to stakeholders",
-          "tasks": []
+          "tasks": [
+            "1.1.4.3.N1"
+          ]
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests",
+        "strategy/vision"
       ]
     },
     {
@@ -302,19 +308,27 @@
       ],
       "requires": {
         "meetings": [
-          "strategy/1.1.1"
+          "strategy/1.1.1",
+          "strategy/1.1.4"
+        ],
+        "records": [
+          "strategy/pre-registration"
         ]
       },
       "activities": [
         {
           "id": "1.1.5.1",
           "title": "Identify restructuring opportunities",
-          "tasks": []
+          "tasks": [
+            "1.1.5.1.N1"
+          ]
         },
         {
           "id": "1.1.5.2",
           "title": "Perform due-diligence",
-          "tasks": []
+          "tasks": [
+            "1.1.5.2.N1"
+          ]
         },
         {
           "id": "1.1.5.3",
@@ -323,13 +337,17 @@
             "1.1.5.3.1",
             "1.1.5.3.2",
             "1.1.5.3.3",
-            "1.1.5.3.4"
+            "1.1.5.3.4",
+            "1.1.5.3.N1",
+            "1.1.5.3.N2",
+            "1.1.5.3.N3",
+            "1.1.5.3.N4"
           ]
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests",
+        "strategy/corporate-transactions"
       ]
     },
     {

@@ -2,14 +2,14 @@
   "says": "How many different names each function's elements and programs use for things that have no module yet, per kind (EE-483). Written by packages/naive/src/checks/check-owed-names.ts --report, and the check fails when a count here is not today's. The counts go up as element holes fill and down as modules are built, so this is a report and not a ceiling.",
   "counts": {
     "strategy": {
-      "record-type": 11,
+      "record-type": 17,
       "control": 5,
-      "computation": 2,
+      "computation": 6,
       "document-kind": 4,
-      "role": 1,
+      "role": 2,
       "trigger": 8,
       "decision": 3,
-      "request": 2
+      "request": 3
     },
     "products": {
       "record-type": 5,

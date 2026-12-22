@@ -368,25 +368,35 @@
       "trigger": {
         "kind": "request"
       },
-      "reads": [],
+      "reads": [
+        "strategy/constraints",
+        "strategy/goals/[id]",
+        "strategy/problem"
+      ],
       "steps": [
         {
-          "id": "1.1.4.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.4.1"
+          "id": "1.1.4.1.N1",
+          "do": "Draft the vision",
+          "engine": "generate",
+          "activity": "1.1.4.1",
+          "writes": [
+            "strategy/vision"
+          ]
         },
         {
-          "id": "1.1.4.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.4.2.N1",
+          "do": "not written: no record type holds a stakeholder profile, and the alignment map is compiled from the profiles",
           "engine": "code",
           "activity": "1.1.4.2"
         },
         {
-          "id": "1.1.4.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.4.3.N1",
+          "do": "Ask Marketing and Sales for the message and External Relationships for the stakeholder update",
           "engine": "code",
-          "activity": "1.1.4.3"
+          "activity": "1.1.4.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -397,41 +407,87 @@
       "trigger": {
         "kind": "request"
       },
-      "reads": [],
+      "reads": [
+        "governance/exit",
+        "governance/ownership",
+        "purpose/competitor/[id]",
+        "purpose/money/summary",
+        "strategy/constraints",
+        "strategy/goals/[id]"
+      ],
       "steps": [
         {
-          "id": "1.1.5.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.5.1"
+          "id": "1.1.5.1.N1",
+          "do": "Draft each way to restructure the business as a deal",
+          "engine": "generate",
+          "activity": "1.1.5.1",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
         },
         {
-          "id": "1.1.5.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.5.2"
+          "id": "1.1.5.2.N1",
+          "do": "Ask what decides each deal and write what the records show",
+          "engine": "generate",
+          "activity": "1.1.5.2",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
         },
         {
           "id": "1.1.5.3.1",
-          "do": "not written: not written yet",
-          "engine": "code",
+          "do": "Evaluate acquisition options",
+          "engine": "judge",
           "activity": "1.1.5.3"
         },
         {
           "id": "1.1.5.3.2",
-          "do": "not written: not written yet",
-          "engine": "code",
+          "do": "Evaluate merger options",
+          "engine": "judge",
           "activity": "1.1.5.3"
         },
         {
           "id": "1.1.5.3.3",
-          "do": "not written: not written yet",
-          "engine": "code",
+          "do": "Evaluate de-merger options",
+          "engine": "judge",
           "activity": "1.1.5.3"
         },
         {
           "id": "1.1.5.3.4",
-          "do": "not written: not written yet",
+          "do": "Evaluate divesture options",
+          "engine": "judge",
+          "activity": "1.1.5.3"
+        },
+        {
+          "id": "1.1.5.3.N1",
+          "do": "Decide to pursue the deal",
+          "engine": "person",
+          "activity": "1.1.5.3",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
+        },
+        {
+          "id": "1.1.5.3.N2",
+          "do": "Decide to cancel the deals still open",
+          "engine": "person",
+          "activity": "1.1.5.3",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
+        },
+        {
+          "id": "1.1.5.3.N3",
+          "do": "Ask Finance to carry the deal out",
+          "engine": "code",
+          "activity": "1.1.5.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "1.1.5.3.N4",
+          "do": "not written: a person owes the record type to ask for: the view sends a request to External Relationships when a deal goes ahead (RO2) and names no record type it wants",
           "engine": "code",
           "activity": "1.1.5.3"
         }

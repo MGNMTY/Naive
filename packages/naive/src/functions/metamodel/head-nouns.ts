@@ -61,7 +61,7 @@ export const Governance = headNoun({
  */
 export const CompetitorTemplate = headNoun({
   noun: "competitor",
-  purpose: "{subject} sees whom its customers could choose in its place, and why they would",
+  purpose: "the business sees whom its customers could choose in its place, and why they would",
   phrase: "each competitor of {subject}",
   parts: {
     customers: { states: "the customers both serve", says: "The customers both serve are stated by {x}." },
@@ -113,8 +113,8 @@ export const BusinessEnvironment = headNoun({
     conditions: { states: "what is true now", says: "The conditions now are stated by {x}." },
     direction: { states: "which way each condition moves: the trends and the changes", says: "Which way each condition moves is stated by {x}." },
     effect: { states: "what each condition could do to the business", says: "What each could do to the business is stated by {x}." },
-    evidence: { states: "what shows that it is so", says: "What shows that it is so is {x}." },
-    answer: { states: "what the business does about it", says: "What the business does about it is {x}." },
+    evidence: { states: "what shows that it is so", says: "What shows that it is so is stated by {x}." },
+    answer: { states: "what the business does about it", says: "What the business does about it is stated by {x}." },
     review: { states: "when it is read again", says: "When it is read again is stated by {x}." },
   },
 });
@@ -310,7 +310,7 @@ export const MarketTemplate = headNoun({
     size: { states: "how many they are and what they spend", says: "How many they are, and what they spend, is stated by {x}." },
     movement: { states: "which way it moves: what grows, shrinks or changes", says: "Which way it moves is stated by {x}." },
     choices: { states: "what its customers choose between today", says: "What its customers choose between today is stated by {x}." },
-    evidence: { states: "what shows that it is so", says: "What shows that it is so is {x}." },
+    evidence: { states: "what shows that it is so", says: "What shows that it is so is stated by {x}." },
   },
 });
 
