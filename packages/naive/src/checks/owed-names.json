@@ -1,0 +1,72 @@
+{
+  "says": "How many different names each function's elements and programs use for things that have no module yet, per kind (EE-483). Written by packages/naive/src/checks/check-owed-names.ts --report, and the check fails when a count here is not today's. The counts go up as element holes fill and down as modules are built, so this is a report and not a ceiling.",
+  "counts": {
+    "strategy": {
+      "record-type": 11,
+      "control": 5,
+      "computation": 2,
+      "document-kind": 4,
+      "role": 1,
+      "trigger": 8,
+      "decision": 1,
+      "request": 2
+    },
+    "products": {
+      "record-type": 5,
+      "control": 6,
+      "role": 4
+    },
+    "marketing-and-sales": {
+      "record-type": 13,
+      "control": 4,
+      "role": 9
+    },
+    "supply-chain": {
+      "record-type": 6,
+      "control": 3,
+      "role": 8
+    },
+    "service-delivery": {
+      "record-type": 4,
+      "control": 3,
+      "computation": 2,
+      "role": 3,
+      "trigger": 4,
+      "decision": 5,
+      "request": 1
+    },
+    "customer-service": {
+      "record-type": 4,
+      "role": 3,
+      "trigger": 1
+    },
+    "human-capital": {
+      "record-type": 5,
+      "control": 2,
+      "role": 6
+    },
+    "it": {
+      "record-type": 7,
+      "control": 6,
+      "role": 6
+    },
+    "finance": {
+      "record-type": 9,
+      "control": 4,
+      "role": 3
+    },
+    "assets": {
+      "record-type": 2,
+      "role": 2
+    },
+    "external-relationships": {
+      "role": 3
+    },
+    "capabilities": {
+      "record-type": 9,
+      "control": 1,
+      "role": 5,
+      "trigger": 1
+    }
+  }
+}
