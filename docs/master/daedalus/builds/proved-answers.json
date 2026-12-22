@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/proved-answers-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "13faeb3360fecc05153be6b909688c37e60713b7",
     "frozen": [
       "packages/daedalus/src/checks/proved-answers-test.ts"
     ],
