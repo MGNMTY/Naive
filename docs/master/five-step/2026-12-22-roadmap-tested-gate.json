@@ -1,32 +1,32 @@
 {
   "id": "2026-12-22-roadmap-tested-gate",
   "date": "2026-12-22",
-  "about": "Five-step pass for the tested-build gate (roadmap item roadmap-state, the Roadmap state view's gate 7). Question: the roadmap read built for items whose only builds were design-only plans, because gate 7 asked only that every listed build had merged; 126 of 257 build records list no acceptance test. Delete: nothing is stored; the gate reads the build records on the ref. Simplify: one more node on the existing requires edge (tested/<item>) and one optional field on the build record (plan: true), checked by the preflight's existing spec gate, rather than a new kind or edge.",
+  "about": "Five-step pass, written before the build as the preflight requires (a change cannot make itself ready by adding its own five-step line), for the build roadmap-tested-gate in pull request #1564, roadmap item roadmap-state, the Roadmap state view's gate 7. None of the lines below is built on main until #1564 merges. Question: the roadmap reads built for items whose only builds are design-only plans, because gate 7 asks only that every listed build has merged; 126 of 257 build records list no acceptance test. Delete: nothing is to be stored; the gate is to read the build records on the ref. Simplify: one more node on the existing requires edge (tested/<item>) and one optional field on the build record (plan: true), checked by the preflight's existing spec gate, rather than a new kind or edge.",
   "lines": [
     {
       "paths": "packages/naive/src/engine/kinds/roadmap-item*.ts",
       "verdict": "keep",
-      "why": "The building gate also reads tested/<item>, open until a listed build with an acceptance test is merged."
+      "why": "To change in #1564: the building gate is to read tested/<item> as well, open until a listed build with an acceptance test is merged."
     },
     {
       "paths": "packages/naive/src/engine/kinds/README.md",
       "verdict": "keep",
-      "why": "Says the roadmap-item building gate reads tested/<item>."
+      "why": "To change in #1564: it is to say that the roadmap-item building gate reads tested/<item>."
     },
     {
       "paths": "packages/daedalus/**",
       "verdict": "keep",
-      "why": "roadmap-state.ts reads which merged builds list no acceptance test and adds tested/<item>; preflight.ts gains the plan field and fails a non-plan build with no acceptance test and a plan with one; their tests and the model's corpus case follow."
+      "why": "To change in #1564: roadmap-state.ts is to read which merged builds list no acceptance test and add tested/<item>; preflight.ts is to gain the plan field and fail a non-plan build with no acceptance test and a plan with one; their tests and the model's corpus case come with it."
     },
     {
       "paths": "test.ts",
       "verdict": "keep",
-      "why": "Runs the two new acceptance tests as steps, so CI runs them."
+      "why": "To change in #1564: two steps are to run the new acceptance tests, so CI runs them."
     },
     {
       "paths": "docs/master/daedalus/builds/*.json",
       "verdict": "add",
-      "why": "The build record of roadmap-tested-gate."
+      "why": "To be added in #1564: the build record of roadmap-tested-gate."
     }
   ]
 }
