@@ -1,0 +1,35 @@
+[
+  {
+    "id": "open-designs-finished",
+    "check": "daedalus:open-designs",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A kernel view with every gap question answered merges.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/master/kernel/canary-view/README.md",
+        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | [Behavior](#behavior) |\n| 2 | answered | [Behavior](#behavior) |\n| 3 | answered | [Behavior](#behavior) |\n| 4 | answered | [Behavior](#behavior) |\n| 5 | answered | [Behavior](#behavior) |\n| 6 | answered | [Behavior](#behavior) |\n| 7 | answered | [Behavior](#behavior) |\n| 8 | answered | [Behavior](#behavior) |\n| 9 | answered | [Behavior](#behavior) |\n| 10 | answered | [Behavior](#behavior) |\n| 11 | answered | [Behavior](#behavior) |\n| 12 | answered | [Behavior](#behavior) |\n"
+      }
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "open-designs-open-row",
+    "check": "daedalus:open-designs",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A kernel view with one open gap question does not merge.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/master/kernel/canary-view/README.md",
+        "text": "# canary\n\n## Gap table\n\n| # | State | Answer |\n|---|---|---|\n| 1 | answered | [Behavior](#behavior) |\n| 2 | answered | [Behavior](#behavior) |\n| 3 | answered | [Behavior](#behavior) |\n| 4 | answered | [Behavior](#behavior) |\n| 5 | answered | [Behavior](#behavior) |\n| 6 | answered | [Behavior](#behavior) |\n| 7 | open | a canary leaves this open |\n| 8 | answered | [Behavior](#behavior) |\n| 9 | answered | [Behavior](#behavior) |\n| 10 | answered | [Behavior](#behavior) |\n| 11 | answered | [Behavior](#behavior) |\n| 12 | answered | [Behavior](#behavior) |\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "row 7 is open"
+  }
+]

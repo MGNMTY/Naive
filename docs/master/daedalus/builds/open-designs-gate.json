@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-open-designs-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "f60b0dc7c7dcf58853f13433e050b2d8697bed86",
     "frozen": [
       "packages/daedalus/src/checks/check-open-designs-test.ts"
     ],
