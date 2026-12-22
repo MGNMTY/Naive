@@ -1,0 +1,48 @@
+{
+  "id": "process-contracts",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483",
+    "EE-337",
+    "EE-336",
+    "EE-014"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "a process makes and reads exactly what its table on the function view says, and a changed table or a changed element fails",
+        "test": "packages/naive/src/checks/check-process-contracts-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "every process states its outputs, inputs, controls, mechanism and trigger; a cell the view leaves empty stays a hole",
+        "test": "packages/naive/src/checks/check-process-contracts-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "an activity or a task names only what its process makes, reads and is governed by",
+        "test": "packages/naive/src/checks/check-process-contracts-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "every trigger says in plain words what starts the process",
+        "test": "packages/naive/src/checks/check-process-contracts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-process-contracts-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/check-process-contracts-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Q3BLvhrsa7vhfkVTM1Jxc2"
+  }
+}
