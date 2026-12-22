@@ -74,7 +74,7 @@ Repeating entries inside a master record (many competitors, many objectives, one
 
 ### 4.3 Why sections carry the state
 
-The box lives only on the hosted Naive platform, so there is one copy of a master record. Two writers still reach it through the door: a person, and an agent whose draft is held for a person. If the file carried the state, an agent's held draft of the values would block the founder's edit to the mission. A save made from an earlier read would also overwrite a version its writer never saw. The model below checks both.
+The box lives only on the hosted Naive platform, so there is one copy of a master record. Two writers still reach it through the door: a person, and an agent whose draft is held for a person. If the file carried the state, an agent's held draft of the values would block the founder's edit to the mission. A save made from an earlier read would also overwrite a version its writer never saw. The model below checks both. A section may also be in draft itself, and then it may have gaps: [a record in draft](record-draft.md).
 
 <a id="5-an-owner-change-is-a-migration-act-r4"></a>
 
@@ -165,6 +165,7 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 - [7.3 The telos route opens for intake](runtime-scenarios.md#73-the-telos-route-opens-for-intake) (bug path: `PrereqLockOnlyProcess.cfg`)
 - [7.4 The bank balance disagrees with the books](runtime-scenarios.md#74-the-bank-balance-disagrees-with-the-books)
 - [A founder with a folder tries to record a payment](storage-needs.md#7-runtime-view-a-founder-with-a-folder-tries-to-record-a-payment), designed and not built here (bug paths: `sn-nowrite.cfg`, `sn-nopin.cfg`, `sn-mutable.cfg`)
+- [An idea becomes a policy in force](record-draft.md#runtime-view-an-idea-becomes-a-policy-in-force) (bug paths: `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg`, `rd-replay.cfg`, `rd-anyread.cfg`, `rd-agent.cfg`)
 
 ## 8. Models
 
@@ -210,6 +211,10 @@ In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group 
 ### 8.4 StorageNeed model check
 
 [StorageNeed](models/storage-need/StorageNeed.tla) checks [what a record type needs from storage](storage-needs.md) ([EE-486](../../decisions/EE-486.json)): `sn-design.cfg` holds in 15 states, and `sn-nowrite.cfg`, `sn-nopin.cfg` and `sn-mutable.cfg` each break `HeldMeansFits` in 3 steps.
+
+### 8.5 RecordDraft model check
+
+[RecordDraft](models/record-draft/RecordDraft.tla) checks [a record in draft](record-draft.md) ([EE-496](../../decisions/EE-496.json)): `rd-design.cfg` holds in 42 states. With one rule left out each, `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg` and `rd-replay.cfg` break `LiveIsComplete`, `rd-anyread.cfg` breaks `ReadIsLive` and `rd-agent.cfg` breaks `LiveIsAccepted`.
 
 ## 9. Quality
 
