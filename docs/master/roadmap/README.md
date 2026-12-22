@@ -133,6 +133,10 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `maintenance`: Maintenance: bug fixes, and builds other items drop (standing, never ends)
 - `repo-transfer`: The repository moves to the MGNMTY organization, keeping the name naive (done)
 - `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `process-realization`: 15288 elements on the architecture graph, realized by views (waiting, until every item it comes after is done)
+- `daedalus-views-move`: Roadmap state, Build readiness and The build method in Effect move into Daedalus (waiting, until every item it comes after is done)
+- `monorepo-management-view`: The Monorepo management view: infrastructure management for the monorepo (waiting, until every item it comes after is done)
+- `process-gaps`: The eight 15288 processes no view realizes (waiting, until every item it comes after is done)
 - `repo-intake`: Bringing a repository in: a Daedalus program with its own node kind (waiting, until every item it comes after is done)
 - `five-step-nts`: A five-step pass over NTS: what moves into its package and what is deleted (waiting, until every item it comes after is done)
 - `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (waiting, until every item it comes after is done)
@@ -153,6 +157,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - owed read EE-418: the master roadmap design, agreed at 2026-12-18 02:10Z as a starting point without reading it
 - owed read EE-419: the six core views, accepted on Claude's recommendation (2026-12-18 02:34Z)
 - owed read EE-420: the core reaching bundled extensions through its Bundled port, taken on recommendation (2026-12-18 02:34Z)
+- `daedalus-views-move` waits on Torian to accept the three views in Daedalus's partition with their links and checks passing
 - `ecosystem-phase-rename` waits on Torian to accept the phase id reads ecosystem everywhere, a business already in the phase is migrated, and the old phase word has no lint exception left
 - `five-step-dogfood` waits on Torian to accept the five-step verdicts for Dogfood, one keep, move or delete line per artifact
 - `five-step-mentura` waits on Torian to accept the five-step verdicts for Mentura, one keep, move or delete line per artifact
@@ -162,6 +167,9 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `healing-and-learning` waits on Torian to accept a red check from a stale generated file fixed with no model and no person, and a lesson's rung read off the graph
 - `hosted-platform` waits on Torian for a Cloudflare account
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
+- `monorepo-management-view` waits on Torian to accept the view, read before anything it describes is built
+- `process-gaps` waits on Torian to accept for each process, a view that realizes it or a reason it is set aside
+- `process-realization` waits on Torian to accept the element-coverage kind, the realizes claims in interface.json and the generated description of Daedalus, read before the build
 - `repo-intake` waits on Torian to accept the intake kind's statechart and runtime view, read before the build
 - `root-readme-generated` waits on Torian to accept the generated root README, read in the thread before it merges
 - `shared-kernel` waits on Torian to accept the kernel package's boundary, read before the move
