@@ -70,7 +70,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "65690297eeae1a66618b81bc02b9665010e8f335",
     "frozen": [
       "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
     ],
