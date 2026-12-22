@@ -39,7 +39,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-process-contracts-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "faa8c16ffb8cb695ad90796caf79e3000f5b0216",
     "frozen": [
       "packages/naive/src/checks/check-process-contracts-test.ts"
     ],
