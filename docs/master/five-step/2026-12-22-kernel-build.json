@@ -1,0 +1,102 @@
+{
+  "id": "2026-12-22-kernel-build",
+  "date": "2026-12-22",
+  "about": "Five-step pass that plans the builds of the shared kernel (Torian, 2026-12-22 07:43Z: design the kernel first, then build it). Preflight reads a build's five-step lines from main, so this entry lands first, and the package it adds does not exist yet. Question: the kernel is one package every product runs on, and each build adds one part of it with its own acceptance test. Delete: the effect core's package, the global kind registry and the design files as each is replaced by the part that is wired. Simplify: one port and one contract test per outside thing, so a store is an adapter and never a second set of rules. Accelerate: the parts that do not import each other are built at once. Automate: each port's contract test runs against every adapter, and node test.ts runs them all.",
+  "lines": [
+    {
+      "paths": "packages/kernel/**",
+      "verdict": "add",
+      "why": "The kernel's package (EE-497): the machine, the ports, the timeline and its file adapter, the door, propagation, the vocabulary and its Lean project, with each test beside its code. One package, because every product runs on it and it imports Effect alone."
+    },
+    {
+      "paths": "packages/effect-core/**",
+      "verdict": "delete",
+      "why": "The effect core becomes the kernel's driven ports and its package goes, once its importers name the kernel. Two packages for one layer were an accident of the folder EE-479 started from."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/**",
+      "verdict": "keep",
+      "why": "The re-exports Naive imports the primitives through point at the kernel instead of the effect core, so Naive's own imports do not move in the same change."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/**",
+      "verdict": "keep",
+      "why": "The kernel's design files and today's machine move out of this folder into the kernel, one build at a time. What stays is what only Naive needs: its kinds, its upcasters and its release pin."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/**",
+      "verdict": "keep",
+      "why": "Naive's kinds register with the kernel's registry instead of the module's global one."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "The router reads and appends through the timeline port, so what it judged and what it writes sit at one sequence."
+    },
+    {
+      "paths": "packages/naive/lean/**",
+      "verdict": "keep",
+      "why": "The proofs about the machine move to the kernel's Lean project, and Naive's project keeps the proofs about Naive."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "Daedalus imports the primitives from the kernel, and its layer, stack, dependency, placement and corpus lists name the new package. A list that held the old one shrinks."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Registers the package's JSON files that are not records."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Registers the package's tests in the guard over the term engine."
+    },
+    {
+      "paths": "daedalus.manifest.json",
+      "verdict": "keep",
+      "why": "Lists the package and drops the effect core."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "The workspace list and what ships in the compiled package."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "Follows the workspace list."
+    },
+    {
+      "paths": "tsconfig.json",
+      "verdict": "keep",
+      "why": "The type gate covers the package."
+    },
+    {
+      "paths": "tsconfig.strict.json",
+      "verdict": "keep",
+      "why": "The strict gate covers the package."
+    },
+    {
+      "paths": "eslint.config.mjs",
+      "verdict": "keep",
+      "why": "The lint covers the package."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the package's tests, as every test in the repository."
+    },
+    {
+      "paths": ".github/workflows/lean.yml",
+      "verdict": "keep",
+      "why": "Builds the kernel's Lean project beside Naive's."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pins of the views that cite a file that moved."
+    }
+  ]
+}
