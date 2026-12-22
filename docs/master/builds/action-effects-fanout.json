@@ -101,7 +101,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "0a7da2e3dd02ccb93cdaa81fe34670da760cbacb",
     "frozen": [
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
     ],
