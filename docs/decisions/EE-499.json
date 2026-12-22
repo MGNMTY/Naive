@@ -1,0 +1,30 @@
+{
+  "id": "EE-499",
+  "date": "2026-12-22",
+  "decision": "Every node kind is a statechart in Harel's sense, never a flat table: atomic, compound, parallel and final states, initial children, shallow and deep history, pure entry and exit actions, done events raised when a compound state's final child or every region of a parallel state is reached, and SCXML's run algorithm and conflict rule (a child's transition beats its ancestor's). A node's state is its configuration, the set of states active at once, and its stage is that of its active top-level state. One external event is one macrostep and one timeline line; done events and microsteps are recomputed by replay. The Lean model proves over configurations. The conformance kind exercises every feature, and a check fails any code or doc that calls something a statechart that cannot express them. The flat kinds built today are the atomic special case and keep working. Not built.",
+  "why": "Torian, 2026-12-22 04:06Z: the graph was always to be stateful and every object a statechart, and he asked why the machine was built as a flat table. The record shows EE-300 wrote moves as rows for the migration of flat status lists and for easy proofs, and no check held the word \"statechart\" to its definition. He agreed at 04:10Z (cmsg_01TRojivaFzywKqAKrsycdv8SLbpVyesBHZiubVDBinmKw) to real statecharts and to encoding the lesson in structure.",
+  "status": "in-force",
+  "related": [
+    "EE-300",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/the-machine/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/models/statechart/Statechart.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A kind or doc named a statechart that cannot express compound, parallel, history, entry and exit, or done events. The conformance kind and the statechart-claim check replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/the-machine/README.md",
+  "anchor": "f12edb81a67e00c8",
+  "owner": "F-master",
+  "text": "- **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (not built); the conformance kind's generated cases (not built)."
+}

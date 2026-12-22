@@ -1,0 +1,43 @@
+{
+  "id": "EE-502",
+  "date": "2026-12-22",
+  "decision": "Work that touches the world happens beside the pure machine as effect/workflow programs keyed by data from the timeline: a held draft waits on a DurableDeferred that only a person's signed act completes; a timer stays a virtual event of replay and the work it starts is keyed by node, timer and the sequence of the state's entry; a reaction starts work keyed the same way. Between boxes, a message is an act in the sender, relayed from an outbox of committed lines only, and admitted in the receiver as an observation keyed by sender box and sequence; it decides nothing there. Node ids across boxes are box-qualified (<box>::<kind>/<key>). Not built.",
+  "why": "The model docs/master/kernel/models/timer breaks without keys in 4 steps (work started twice after a crash), and docs/master/kernel/models/two-doors breaks by sending before the append (2 steps) or by admitting a retry twice (5 steps); EE-389 asked for that two-door model before any build. Torian agreed on 2026-12-22 at 04:34Z (cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ).",
+  "status": "in-force",
+  "related": [
+    "EE-344",
+    "EE-389",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/durable-work/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/hosts-and-boxes/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/models/timer/Timer.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/models/two-doors/TwoDoors.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A program started without a timeline key, or a message sent before its line commits. Restart tests per host replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

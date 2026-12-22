@@ -1,0 +1,18 @@
+{
+  "id": "daedalus-on-kernel",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "Daedalus is the kernel's first consumer: failed checks, lessons and healing runs as event-driven statechart kinds",
+  "after": [
+    "shared-kernel"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "Daedalus is the kernel's first consumer: failed checks, lessons and healing runs as event-driven statechart kinds"
+  },
+  "decisions": [
+    "EE-497"
+  ],
+  "scope": "Daedalus declares its words (daedalus:) and its event-driven kinds on the kernel: a check that fails or passes on an observation from CI, a lesson, and a healing run whose fix waits as a held draft for a person (EE-497, EE-498, EE-502). Its module, view, check and standard kinds stay derived.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ"
+}
