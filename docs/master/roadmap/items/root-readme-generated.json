@@ -11,6 +11,9 @@
   "decisions": [
     "EE-491"
   ],
+  "builds": [
+    "root-readme-generated"
+  ],
   "scope": "Daedalus generates the root README from daedalus.manifest.json and each package's module.json: the three zones, one row per product, the design and the plan. Naive's product text moves into packages/naive/README.md. A check fails when the root README differs from what the generator writes. Draft text: the thread that agreed EE-491.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HPGa4jpsLK9JF4ZsAUTpam"
 }
