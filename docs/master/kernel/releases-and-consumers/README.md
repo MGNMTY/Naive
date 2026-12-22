@@ -40,7 +40,7 @@ flowchart TD
 
 ### Purpose
 
-Provided: a coverage count per product and in total: stateful things on the machine against all stateful things, with each exception's reason on a shrink-only list. Required: each product's list of its stateful things.
+Provided: a coverage count per product and in total: stateful things on the machine against all stateful things, with each exception's reason on a shrink-only list. Required: every definition module of a product says what form it is, so the count is worked out and no product keeps a list ([what a node is](../vocabulary/what-a-node-is.md)).
 
 ### Function
 
@@ -57,7 +57,7 @@ Provided, the order of adoption:
 | Step | Consumer | What changes |
 |---|---|---|
 | 1 | the kernel package | the pure core and ports move out of `packages/naive`; tagged errors; the vocabulary split |
-| 2 | Daedalus | module, view, check and standard stay derived; failed checks, lessons and healing runs become event-driven kinds |
+| 2 | Daedalus | module, view, check and standard stay derived, from the merges its own timeline has observed ([EE-520](../../../decisions/EE-520.json)); failed checks, lessons and healing runs become event-driven kinds |
 | 3 | Naive | its words and kinds move to `naive:`; its 85 importers move in one wave by codemod |
 | 4 | SPCT, then NTS, then Polity | their kinds on the kernel; a language contract for NTS's Python model (scored by `naive languages score`, a person decides) |
 
