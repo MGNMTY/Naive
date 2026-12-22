@@ -222,6 +222,10 @@ TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuil
 
 [models/element-realization](../daedalus/models/element-realization/README.md) (EE-492): `element-realization/design.cfg` holds in 400 states; walked in [Standards coverage](../daedalus/standards-coverage/README.md), flow 3. Failure paths: `element-realization/index.cfg` (3 steps) keeps the claim in the index; `element-realization/bothrule.cfg` (3 steps) drops R2.
 
+### 7.13 Unity (not built)
+
+[models/unity](../daedalus/models/unity/README.md) (EE-493): `unity/design.cfg` holds on all 8,192 states; described in [the architecture standard](../daedalus/architecture-standard/README.md). Failure paths: `unity/declared.cfg` (1 step) keeps a hand-written class; `unity/goalwrites.cfg` shows a goal as the description.
+
 ## 8. Models
 
 Every stateful protocol bound by this view has a TLC-checked TLA+ model under `docs/master/daedalus/models/`, plus two Lean 4 proofs for pure graph derivation:
@@ -233,6 +237,7 @@ Every stateful protocol bound by this view has a TLC-checked TLA+ model under `d
 | [`extension/Extension.tla`](../daedalus/models/extension/Extension.tla) | `design.cfg` | `nogate.cfg`, `nomigrate.cfg` (see [A5](../A5-sdks-and-variation-points/README.md)) |
 | [`realizes/Realizes.tla`](../daedalus/models/realizes/Realizes.tla) | `design.cfg` (18 states) | `goneonly.cfg` (1 step), `autolink.cfg` (2 steps) |
 | [`element-realization`](../daedalus/models/element-realization/ElementRealization.tla) | `design.cfg` | `index.cfg`, `bothrule.cfg` |
+| [`unity`](../daedalus/models/unity/Unity.tla) | `design.cfg` | `declared.cfg`, `goalwrites.cfg` |
 | [`health-run/HealthRun.tla`](../daedalus/models/health-run/HealthRun.tla) | `design.cfg` (230 states) | `nobaseline.cfg` (4 steps), `crashcounts.cfg` (4 steps), `nodedupe.cfg` (8 steps) |
 | [`inherit/Inherit.tla`](../daedalus/models/inherit/Inherit.tla) | `design.cfg` (95 states) | `latest.cfg`, `nogate.cfg`, `grow.cfg` |
 | [`check-run/CheckRun.tla`](../daedalus/models/check-run/CheckRun.tla) | `design.cfg` holds (147 states) | `nopin.cfg`, `nodedup.cfg`, `nodurable.cfg`, `agentfix.cfg` |

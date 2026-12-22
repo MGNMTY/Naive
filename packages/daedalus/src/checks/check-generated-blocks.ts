@@ -25,6 +25,23 @@ const FENCE_RE = /^\s*(?:```|~~~)/;
 
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git"]);
 
+/** The root README is the monorepo's landing page (EE-491): it must hold these blocks, so its inventories are written
+ *  by Daedalus from the manifest and cannot drift from the packages. */
+export const ROOT_README = "README.md";
+export const ROOT_README_BLOCKS = ["repo-packages", "repo-top-level-folders"] as const;
+
+/** The required blocks a root README lacks, as findings. Pure. */
+export function rootReadmeFindings(content: string): BlockFinding[] {
+  const has = new Set(content.split("\n").map((l) => l.match(START_RE)?.[1]).filter((id): id is string => id !== undefined));
+  return ROOT_README_BLOCKS.filter((id) => !has.has(id)).map((id) => ({
+    file: ROOT_README,
+    line: 1,
+    rule: "root-readme-block-missing",
+    blockId: id,
+    message: `the root README is the monorepo's landing page (EE-491) and must hold <!-- generated:${id} start --> ... <!-- generated:${id} end -->`,
+  }));
+}
+
 const decodeManifest = Schema.decodeUnknownSync(DaedalusManifest);
 
 export interface BlockFinding {
@@ -277,6 +294,7 @@ export const checkGeneratedBlocks = Effect.fnUntraced(function* (
     const content = yield* fs.readText(abs).pipe(
       Effect.mapError((e) => new CannotRun({ message: `${rel}: ${describe(e)}`, cause: e })),
     );
+    if (rel === ROOT_README) findings.push(...rootReadmeFindings(content));
     if (!content.includes("<!-- generated:")) continue;
 
     const result = processMarkdown(rel, content, manifest, pluginSkills);

@@ -172,6 +172,10 @@ Two aspects were defined by their software binding. The general definitions are 
 - **Effects.** An effect is what crosses into the environment and cannot be undone. The software binding maps an effect to an Effect program that runs only at an entry point. A physical binding maps it to a machine step or a shipment.
 - **Quality.** Every element has a quality slot. [ISO/IEC 25010](ref:iso-iec-25010) fills it for software. Reliability standards, such as [IEC 60300](ref:iec-60300-1), and [ISO 9001](ref:iso-9001) fill it for physical systems.
 
+### Unity and emergence
+
+What kind of whole a system is, and its emergent property, are read off the graph and never written; see [unity and emergence](../README.md#unity-and-emergence-read-off-the-graph-never-written-ee-493) (EE-493).
+
 ### The checks that encode the standard
 
 Five checks belong to Daedalus, all under `packages/daedalus/src/checks/`: [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts), [`check-view-header.ts`](../../../../packages/daedalus/src/checks/check-view-header.ts), [`check-design-docs.ts`](../../../../packages/daedalus/src/checks/check-design-docs.ts), [`check-gap-table.ts`](../../../../packages/daedalus/src/checks/check-gap-table.ts) and [`kind-contract.ts`](../../../../packages/daedalus/src/checks/kind-contract.ts). They move into one rule registry, with one id per rule, in roadmap item `daedalus-rule-registry`.

@@ -1,0 +1,69 @@
+{
+  "id": "view-lost-sentences",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-339",
+    "EE-485"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "LS-1: if a sentence of a view at the merge base is on no page of that view at the head and no line names it, then the gate fails and names the view, the hash and the sentence; a sentence changed by one word is lost whole",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "LS-2: a sentence on another page of the same view, or one that differs only in case, white space, line wrap, marks, link targets, bullets or table pipes, is not lost; a table row is read whole; a heading or an HTML comment is no sentence",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "LS-3: a line under the heading Lost sentences names one sentence by quote or hash prefix and gives moved, superseded, corrected or duplicate with its detail; any other line covers nothing",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "LS-4: moved needs a page of a view that holds the sentence at the head, superseded a decision in force there, duplicate a page that exists there",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "LS-5: a renamed folder that keeps its id is the same view, a view whose id is gone is compared with the views that are new, and a new view owes nothing",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "LS-6: a fenced block is one sentence, and a generated block at the base is its generator's and is not owed",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "LS-7: if git cannot be read, then the gate stops with CannotRun, exit code 2, and does not pass; what main added after the merge base is not owed",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "LS-8: the preflight workflow runs the gate on every push and every body edit of a pull request, and not in a merge group",
+        "test": "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+    ],
+    "skeleton": "d73e589f0884cf5e047f4475bf444c69e7fe4816",
+    "frozen": [
+      "packages/daedalus/src/checks/check-lost-sentences-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}

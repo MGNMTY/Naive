@@ -154,5 +154,21 @@
         "packages/naive/src/checks/check-source-roles.ts"
       ]
     }
+  },
+  {
+    "id": "daedalus:lost-sentences",
+    "file": "packages/daedalus/src/checks/check-lost-sentences.ts",
+    "about": "Every sentence a change takes out of a view of the master design is named with a reason under the body's heading Lost sentences (D11).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-lost-sentences.ts",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}"
+      ]
+    }
   }
 ]
