@@ -117,7 +117,7 @@ Parent: quality management ([ISO 9001](ref:iso-9001)). It takes Crosby's Zero De
 |---|---|
 | adds `criterion` and `station` to the rule record | [the rule registry](../rule-registry/README.md) |
 | hands each nonconformity to the healer and learner, with its criterion, station and two times | [healing and learning](../healing-and-learning/README.md) |
-| reads its time model, bitemporal, from the kernel's timeline, decided first for Naive's hosted platform | [the Hosted Naive platform](../../D13-hosted-platform/README.md) |
+| reads its time model, bitemporal, from the kernel's timeline, decided first for the hosted Naive platform | [the Hosted Naive platform](../../D13-hosted-platform/README.md) |
 | validates a system only from real use, as readiness does | [named first consumer, and readiness from real use](../consumer-readiness/README.md) |
 | realizes 15288 quality management, quality assurance, measurement, verification and validation | [standards coverage](../standards-coverage/README.md) |
 
