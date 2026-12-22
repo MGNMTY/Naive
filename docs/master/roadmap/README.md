@@ -131,6 +131,11 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `maintenance`: Maintenance: bug fixes, and builds other items drop (standing, never ends)
 - `repo-transfer`: The repository moves to the MGNMTY organization, keeping the name naive (done)
+- `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (done)
+- `repo-intake`: Bringing a repository in: a Daedalus program with its own node kind (done)
+- `five-step-nts`: A five-step pass over NTS: what moves into its package and what is deleted (done)
+- `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (done)
+- `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (done)
 
 ## Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)
 

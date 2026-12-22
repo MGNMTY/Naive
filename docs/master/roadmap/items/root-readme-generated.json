@@ -4,6 +4,10 @@
   "phase": 0,
   "title": "Daedalus writes the root README, the monorepo's landing page",
   "after": [],
+  "accepts": {
+    "person": "Torian",
+    "output": "the generated root README, read in the thread before it merges"
+  },
   "decisions": [
     "EE-491"
   ],

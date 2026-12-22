@@ -6,6 +6,10 @@
   "after": [
     "root-readme-generated"
   ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the kernel package's boundary, read before the move"
+  },
   "decisions": [
     "EE-491"
   ],

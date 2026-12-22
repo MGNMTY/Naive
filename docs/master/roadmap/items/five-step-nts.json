@@ -6,6 +6,10 @@
   "after": [
     "repo-intake"
   ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the five-step verdicts for NTS, one keep, move or delete line per artifact"
+  },
   "decisions": [
     "EE-491"
   ],

@@ -6,6 +6,10 @@
   "after": [
     "root-readme-generated"
   ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the intake kind's statechart and runtime view, read before the build"
+  },
   "decisions": [
     "EE-491"
   ],

@@ -6,6 +6,10 @@
   "after": [
     "repo-intake"
   ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the five-step verdicts for SPCT, one keep, move or delete line per artifact, and his act on publishing a private repository"
+  },
   "decisions": [
     "EE-491"
   ],
