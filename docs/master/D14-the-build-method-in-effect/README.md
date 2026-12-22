@@ -218,19 +218,9 @@ TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuil
 - **Vendor in code** (driven-port/vendorincode.cfg breaks `CodeNamesNoVendor`): vendor products live in registry data, never code.
 - **Self-build without gap** (driven-port/buildwithoutgap.cfg breaks `SelfBuildRequiresGapAndPerson`): self-build requires a recorded gap and person sign-off.
 
-### 7.13 Unity: a system's class is read off the graph (not built)
+### 7.13 Unity (not built)
 
-Model: [models/unity](../daedalus/models/unity/README.md) ([EE-493](../../decisions/EE-493.json)). TLC holds `ExactlyOne` and `Truthful` on `unity/design.cfg` in 8,192 distinct states: every combination of the graph's facts gives exactly one class, and the generated description always matches it.
-
-```mermaid
-sequenceDiagram
-  PR->>Graph: adds a contains edge or a derived node reading two parts
-  Graph->>Classifier: facts on every read
-  Classifier->>Description: class, emergent node, parts
-  Goal->>Roadmap: a signed goal the class does not meet is a gap
-```
-
-Failure paths: `unity/declared.cfg` (1 step) keeps a hand-written class, which goes stale when a whole node is added; `unity/goalwrites.cfg` shows a signed goal as the description.
+[models/unity](../daedalus/models/unity/README.md) (EE-493): `unity/design.cfg` holds on all 8,192 states; described in [the architecture standard](../daedalus/architecture-standard/README.md). Failure paths: `unity/declared.cfg` (1 step) keeps a hand-written class; `unity/goalwrites.cfg` shows a goal as the description.
 
 ## 8. Models
 
@@ -242,7 +232,7 @@ Every stateful protocol bound by this view has a TLC-checked TLA+ model under `d
 | [`spec-life/SpecLife.tla`](../daedalus/models/spec-life/SpecLife.tla) | `design.cfg` | `latecleanup.cfg` (2 steps), `nopin.cfg` (3 steps) |
 | [`extension/Extension.tla`](../daedalus/models/extension/Extension.tla) | `design.cfg` | `nogate.cfg`, `nomigrate.cfg` (see [A5](../A5-sdks-and-variation-points/README.md)) |
 | [`realizes/Realizes.tla`](../daedalus/models/realizes/Realizes.tla) | `design.cfg` (18 states) | `goneonly.cfg` (1 step), `autolink.cfg` (2 steps) |
-| [`unity/Unity.tla`](../daedalus/models/unity/Unity.tla) | `design.cfg` (8,192 states) | `declared.cfg` (1 step), `goalwrites.cfg` |
+| [`unity`](../daedalus/models/unity/Unity.tla) | `design.cfg` | `declared.cfg`, `goalwrites.cfg` |
 | [`health-run/HealthRun.tla`](../daedalus/models/health-run/HealthRun.tla) | `design.cfg` (230 states) | `nobaseline.cfg` (4 steps), `crashcounts.cfg` (4 steps), `nodedupe.cfg` (8 steps) |
 | [`inherit/Inherit.tla`](../daedalus/models/inherit/Inherit.tla) | `design.cfg` (95 states) | `latest.cfg`, `nogate.cfg`, `grow.cfg` |
 | [`check-run/CheckRun.tla`](../daedalus/models/check-run/CheckRun.tla) | `design.cfg` holds (147 states) | `nopin.cfg`, `nodedup.cfg`, `nodurable.cfg`, `agentfix.cfg` |
