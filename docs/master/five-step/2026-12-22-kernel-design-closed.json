@@ -1,0 +1,117 @@
+{
+  "id": "2026-12-22-kernel-design-closed",
+  "date": "2026-12-22",
+  "about": "Five-step pass for closing the shared kernel's design (Torian, 2026-12-22 07:43Z: design the kernel first, then build it; 07:54Z: go on the node aspects sketch). Question: every file is design written as the code it is, a test of that code, or a list that registers it; none is wired into production. Delete: nothing; machine.ts keeps the flat table until the kernel build. Simplify: each design file holds one rule and is held to one TLA model or the machine view's table. Accelerate: pure functions tested by node, no I/O. Automate: test.ts runs every test, and the canary runs every model config.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/platform/graph/macrostep.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed (EE-499): the Harel statechart machine with SCXML's algorithm, pure, which the machine view binds as its Function and Behavior; machine.ts keeps the flat table until the kernel build swaps it in."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/macrostep-test.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: every statechart feature the machine view's table names, and a flat kind replaying the same through fromFlat."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kind-aspects.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: the kernel kind contract with typed slots for side effects and visibility, guards that name the edges they read, and the computed aspects (Torian's go on the sketch, 2026-12-22 07:54Z)."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kind-aspects-probe.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: the valid kind the probe test breaks one thing at a time."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kind-aspects-probe-test.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: compiles five broken kinds and requires tsc to refuse each."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kernel-goal.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: the goal kind, measures that read kinds, the life and progress regions, and purpose derived from goals."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/side-effect-run.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: a side effect's run and a program's cancel as pure steps, held to models/side-effect and models/cancel."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/messages.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: the receiver's order rule for messages, held to models/causal-order."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/archive.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: sealing a timeline segment, held to models/archive."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/durable-design-test.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: the cases for side-effect-run.ts, messages.ts and archive.ts."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/door-limits.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: rate and size limits at the door, counted from the timeline."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/door-limits-test.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: the five cases of the door limits."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kernel-word.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: a vocabulary word's life, active, deprecated and retired."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/kernel-word-test.ts",
+      "verdict": "add",
+      "why": "kernel-design-closed: the eight cases of a word's life."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/README.md",
+      "verdict": "keep",
+      "why": "Lists the kernel's design files in a section of their own."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Registers the five kernel design tests."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Places the five new kernel models (archive, cancel, causal-order, connector-key, side-effect) in the kernel partition."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-archive.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the canary cases for models/archive: the design config holds and each bug config breaks its rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-cancel.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the canary cases for models/cancel: the design config holds and each bug config breaks its rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-causal-order.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the canary cases for models/causal-order: the design config holds and each bug config breaks its rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-connector-key.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the canary cases for models/connector-key: the design config holds and each bug config breaks its rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-side-effect.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the canary cases for models/side-effect: the design config holds and each bug config breaks its rule."
+    }
+  ]
+}
