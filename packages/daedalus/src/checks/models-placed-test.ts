@@ -118,6 +118,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["seen-by-signer", "kernel"],
   ["held-draft", "kernel"],
   ["replay-fix", "kernel"],
+  ["node-test", "kernel"],
   ["vocabulary-merge", "kernel"],
   ["cancel", "kernel"],
   ["causal-order", "kernel"],

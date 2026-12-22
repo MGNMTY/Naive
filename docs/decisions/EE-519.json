@@ -1,0 +1,31 @@
+{
+  "id": "EE-519",
+  "date": "2026-12-22",
+  "decision": "A stateful thing is one particular thing that keeps its id over time, can be in at least two conditions, and has a reader of which condition it is in. A node is its position in the graph. Everything else with a name is an event, a payload, a quality, a reference or a value. Every kind says its category: object, dependent (names its bearer's kind and ends with its bearer), information (its id is its key, and a file or export is a copy) or process (a node until it ends). A kind is for life, a definition is a node, and a node ends only by a person's act, with its bearer, or when its process ends; losing its last reader does not end it. Three edge words join the kernel's vocabulary: inheres-in, member-of and participates-in. Code finds a stateful thing from its definition module and from two different facts about one id on the timeline, never from a field's name, and exceptions are compared by name. The coverage count is worked out from the forms, so no product keeps a list of its stateful things. Designed, and the build is roadmap item node-forms.",
+  "why": "Nothing on main said what a node is. A node was whatever a registered kind drives, and the only detector is a pattern over field names in check-graph-coverage.ts, so a stateful thing with another name is never found, and a count of exceptions lets a new miss replace a fixed one. The model shows both paths. Two alternatives were rejected: a category list beside the kind registry, because two lists drift, and ending a node that nothing reads, because its history would end with nobody deciding it.",
+  "status": "in-force",
+  "related": [
+    "EE-300",
+    "EE-498",
+    "EE-501",
+    "EE-512"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/vocabulary/what-a-node-is.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/edges-and-propagation/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/kernel/models/node-test/nameonly.cfg"
+  }
+}

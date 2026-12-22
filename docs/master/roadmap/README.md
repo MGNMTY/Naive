@@ -29,6 +29,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `level-limits-in-code`: Each level's limits are checks on the element (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `one-home-per-concept`: Each concept is described in one place, with words as its designations (waiting, until every item it comes after is done)
 - `record-of-record-or-mirrored`: Every record type declares of record or mirrored (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 
@@ -146,6 +147,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (waiting, until every item it comes after is done)
 - `daedalus-on-kernel`: Daedalus is the kernel's first consumer: failed checks, lessons and healing runs as event-driven statechart kinds (waiting, until every item it comes after is done)
 - `naive-on-kernel`: Naive runs on the kernel: its words and kinds move out of the machine in one wave (waiting, until every item it comes after is done)
+- `node-forms`: Every definition says whether it is a node, and code finds a stateful thing nobody declared (waiting, until every item it comes after is done)
 - `unity-from-graph`: Unity and emergence read off the architecture graph (waiting, until every item it comes after is done)
 
 ## Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)
@@ -176,6 +178,8 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
 - `monorepo-management-view` waits on Torian to accept the view, read before anything it describes is built
 - `naive-on-kernel` waits on Torian to accept Naive runs on the kernel: its words and kinds move out of the machine in one wave
+- `node-forms` waits on Torian to accept a stateful thing under any field name is refused until it has a kind, and the coverage count is printed from the code with no hand-kept list
+- `one-home-per-concept` waits on Torian to accept no word is described in two files, starting with the 13 described in both ontology.json and terms.ts
 - `process-gaps` waits on Torian to accept for each process, a view that realizes it or a reason it is set aside
 - `process-realization` waits on Torian to accept the element-coverage kind, the realizes claims in interface.json and the generated description of Daedalus, read before the build
 - `quality-management` waits on Torian to accept 50 of the last 50 merged pull requests passing on their first CI run, with every escape counted at its station and the queue holding while main is red
