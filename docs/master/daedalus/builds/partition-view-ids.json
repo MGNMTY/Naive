@@ -1,0 +1,41 @@
+{
+  "id": "partition-view-ids",
+  "realizes": [
+    "D11",
+    "D14"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-497"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-497",
+        "case": "a kernel build waits until a person has verified the kernel view it realizes",
+        "test": "packages/daedalus/scripts/partition-view-ids-test.ts"
+      },
+      {
+        "source": "EE-497",
+        "case": "a module that names a kernel view on main is placed, and one that names a folder that is no view is an orphan",
+        "test": "packages/daedalus/scripts/partition-view-ids-test.ts"
+      },
+      {
+        "source": "EE-497",
+        "case": "two open changes to one kernel view overlap",
+        "test": "packages/daedalus/scripts/partition-view-ids-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/partition-view-ids-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/partition-view-ids-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ"
+  }
+}
