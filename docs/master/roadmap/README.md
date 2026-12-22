@@ -146,6 +146,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (waiting, until every item it comes after is done)
 - `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (waiting, until every item it comes after is done)
 - `daedalus-on-kernel`: Daedalus is the kernel's first consumer: failed checks, lessons and healing runs as event-driven statechart kinds (waiting, until every item it comes after is done)
+- `git-observed`: A merge reaches Daedalus as an observation, and its states replay from its own timeline (waiting, until every item it comes after is done)
 - `naive-on-kernel`: Naive runs on the kernel: its words and kinds move out of the machine in one wave (waiting, until every item it comes after is done)
 - `node-forms`: Every definition says whether it is a node, and code finds a stateful thing nobody declared (waiting, until every item it comes after is done)
 - `unity-from-graph`: Unity and emergence read off the architecture graph (waiting, until every item it comes after is done)
@@ -173,6 +174,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact
 - `five-step-nts` waits on Torian to accept the five-step verdicts for NTS, one keep, move or delete line per artifact
 - `five-step-spct` waits on Torian to accept the five-step verdicts for SPCT, one keep, move or delete line per artifact, and his act on publishing a private repository
+- `git-observed` waits on Torian to accept Daedalus's module, view and check states come out the same from its own timeline as from the repository at the same commit
 - `healing-and-learning` waits on Torian to accept a red check from a stale generated file fixed with no model and no person, and a lesson's rung read off the graph
 - `hosted-platform` waits on Torian for a Cloudflare account
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
