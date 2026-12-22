@@ -100,6 +100,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (in progress, 6 builds merged, until a person's `closed_by` says its scope is built)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
+- `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 
 ### 1. Releases, ports and consumers: in progress
 
@@ -174,4 +175,5 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `root-readme-generated` waits on Torian to accept the generated root README, read in the thread before it merges
 - `shared-kernel` waits on Torian to accept the kernel package's boundary, read before the move
 - `standard-texts` waits on Torian for capital to buy `ISO/IEC/IEEE 15288`, 42010, 15289, 12207, 29148 and 42020
+- `terms-with-teeth` waits on Torian to accept a doc that calls a flat state table a statechart fails the check, and a head that swaps a new failing claim for a fixed one is refused
 - `unity-from-graph` waits on Torian to accept the classifier's rules, its model and the generated description of Daedalus, read before the build
