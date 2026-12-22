@@ -20,6 +20,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["arch-graph", "daedalus"],
   ["argument", "B6-decisions"],
   ["authority", "B12-authority-and-threat-model"],
+  ["baseline", "A2-terms"],
   ["box-branches", "A1-the-box-and-its-zones"],
   ["box-erasure", "D13-hosted-platform"],
   ["box-history", "D13-hosted-platform"],
