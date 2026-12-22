@@ -8,5 +8,5 @@
     "capability-lock"
   ],
   "scope": "The tooling field on the permission record is built (EE-311), and so are the role's tools and the connection's states (EE-310). Left to build is the join (EE-487): each tool a role requires is bound, degraded or unmet, computed on read from the role's tools, its tooling and the business's connections, and an element whose role has an unmet one is locked for workers, with the reason naming the role, the cluster and the case.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CQQnxxgS1SbMCr68GW7tSK"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
 }
