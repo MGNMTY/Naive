@@ -746,7 +746,10 @@ export const cheap: Step[] = [
 // The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.
 export const exclusive = new Set([
   "publishing gate: field visibility, leak canaries, internal terms",
-  "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks"
+  "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks",
+  // It writes a probe schema into packages/naive/src/records for quick-check to find, which "data model and kits"
+  // reads as a schema no record type names when the two run at once.
+  "record schema catalog check (B1 R5): frozen acceptance tests of b1-wire-schema-check, checkSchemaCatalog over the real record schemas against main's copies in test.ts and quick-check with a shrink-only baseline"
 ]);
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);
