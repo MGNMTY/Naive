@@ -104,6 +104,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["tool-lock", "B14-operators"],
   ["trigger-cycle", "B15-programs"],
   ["heal", "daedalus"],
+  ["unity", "daedalus"],
   ["vendor-fact", "daedalus"],
   ["version-pin", "B1-levels-0-to-6"],
   ["webapp", "D10-the-web-app"],

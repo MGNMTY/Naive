@@ -553,17 +553,35 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+  const pullNumber = Effect.fnUntraced(function* (name: string, given: string) {
+    const pr = Number(given);
+    if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `${name} is a pull request number: got "${given}"` });
+    return pr;
+  });
   const program = Effect.gen(function* () {
     // --catch-up <number> [--repo <owner/name>] runs only the catch-up gate (EE-485, catch-up.ts): every open pull request
     // whose topic overlaps this one's is answered under the body's heading Caught up. The workflow runs it on every
     // push and body edit of a pull request, and not in a merge group, which has no body.
     const catchUp = arg("--catch-up");
     if (catchUp !== undefined) {
-      const pr = Number(catchUp);
-      if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `--catch-up is a pull request number: got "${catchUp}"` });
+      const pr = yield* pullNumber("--catch-up", catchUp);
       const { catchUpGate, linesOf, repoAt, verdictLines } = yield* Effect.promise(() => import("./catch-up.ts"));
       const r = yield* catchUpGate(root, yield* repoAt(root, arg("--repo")), pr);
       for (const line of [...linesOf(r.list), ...verdictLines(r.verdict)]) console.log(line);
+      if (r.verdict.failing.length > 0) process.exitCode = 1;
+      return;
+    }
+    // --lost-sentences <number> --base <ref> --head <ref> [--repo <owner/name>] runs only the lost sentences gate
+    // (src/checks/check-lost-sentences.ts): every sentence the change takes out of a view of the master design has a
+    // line under the body's heading Lost sentences. The workflow runs it where it runs the catch-up gate.
+    const lostSentences = arg("--lost-sentences");
+    if (lostSentences !== undefined) {
+      const pr = yield* pullNumber("--lost-sentences", lostSentences);
+      const { readPull, repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
+      const { body } = yield* readPull(root, yield* repoAt(root, arg("--repo")), pr);
+      const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);
+      for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;
       return;
     }

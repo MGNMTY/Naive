@@ -2,7 +2,8 @@
 // commit and never stored. The plan is docs/master/roadmap/plan.json and one file per item in docs/master/roadmap/items/.
 // Each item is a node of the roadmap-item kind (packages/naive/src/engine/kinds/roadmap-item.ts), and its state is the
 // first gate it fails. A phase is done when every item in it is done, and otherwise takes the earliest state among its
-// items; the standing item never counts.
+// items; the standing item never counts. Done by its gates is not the same as closed: only the item itself says its scope
+// is built (`unclosed`), so the reports say what an item that is done and not closed still waits on.
 //
 //   node packages/daedalus/scripts/roadmap-state.ts [--ref <ref>] [--plan <ref>] [--json] [--claims]
 //   node packages/daedalus/scripts/roadmap-state.ts --mermaid [--ref <ref>] [--since <ref>]
@@ -119,6 +120,8 @@ export const Item = Schema.Struct({
   accepts: Schema.optionalKey(Schema.Struct({ person: Schema.String, output: Schema.String, answered_by: Schema.optionalKey(Schema.String) })),
   /** What the item's work covers beyond its title, as agreed. */
   scope: Schema.optionalKey(Schema.String),
+  /** The person's message or EE id that agreed the item's whole scope is built. Only a person's word sets it: no code writes it. */
+  closed_by: Schema.optionalKey(Schema.String),
   /** The person's message or EE id that agreed this item's intent; any change to its intent changes it. */
   agreed_by: Schema.String,
 });
@@ -183,6 +186,10 @@ export interface ItemState {
   readonly data: RoadmapData;
   /** Each covered view's own level, shown even while the item waits. */
   readonly views: Readonly<Record<string, ViewLevel>>;
+  /** How many of the builds it lists are merged. */
+  readonly merged: number;
+  /** What is missing before the item says itself that its scope is built, or null when nothing is. */
+  readonly unclosed: string | null;
 }
 export interface PhaseState {
   readonly product: string;
@@ -258,6 +265,9 @@ export function problems(r: Roadmap): string[] {
     if (answer !== undefined && !wellFormedAgreement(answer)) out.push(`${i.id} is answered by ${JSON.stringify(answer)}, which names no person's message or EE id`);
     const accepted = i.accepts?.answered_by;
     if (accepted !== undefined && !wellFormedAgreement(accepted)) out.push(`${i.id} is accepted by ${JSON.stringify(accepted)}, which names no person's message or EE id`);
+    if (i.closed_by !== undefined && !wellFormedAgreement(i.closed_by)) out.push(`${i.id} is closed by ${JSON.stringify(i.closed_by)}, which names no person's message or EE id`);
+    if (i.closed_by !== undefined && i.standing) out.push(`the standing item ${i.id} names closed_by, and it never ends`);
+    if (i.closed_by !== undefined && i.milestone) out.push(`the milestone ${i.id} names closed_by: what it comes after closes it`);
     for (const b of list(i.builds)) {
       const other = owner.get(b);
       if (other !== undefined && other !== i.id) out.push(`build ${b} is listed by ${other} and ${i.id}`);
@@ -286,6 +296,26 @@ function requiresOf(i: Item, f: Facts): Effective[] {
   return out;
 }
 
+/**
+ * What is missing before an item says itself that its scope is built, or null when nothing is. Pure. A merged build, a
+ * verified design or a decision in force never closes an item: none of them says the item needs no more. `after` holds
+ * the items it comes after, which close a milestone.
+ */
+export function unclosed(i: Item, after: readonly ItemState[]): string | null {
+  if (i.milestone) return after.every((a) => a.state === "done" && a.unclosed === null) ? null : "every item it comes after is done and closed";
+  if (i.closed_by !== undefined) return null;
+  const covered = i.scope === undefined && (list(i.views).length > 0 || (i.accepts?.answered_by !== undefined && list(i.builds).length === 0));
+  return covered ? null : "a person's `closed_by` says its scope is built";
+}
+
+/** What an item that passes every gate still waits on before it counts as done, for its line in a report. Pure. */
+export function openText(i: ItemState): string {
+  return `${i.merged} ${i.merged === 1 ? "build" : "builds"} merged, until ${i.unclosed}`;
+}
+
+/** An item's state in a printed report: the gate state, with what is missing when it is done by its gates and not closed. */
+const stateText = (i: ItemState): string => i.state === "done" && i.unclosed !== null ? `done, not closed: ${openText(i)}` : i.state;
+
 /** Every item's state and every phase's, pure. Items derive in dependency order; call it on a plan with no problems. */
 export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> = new Map()): PhaseState[] {
   const byId = new Map(r.items.map((i) => [i.id, i] as const));
@@ -309,6 +339,8 @@ export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> =
       state: k.s,
       data: k.data,
       views: levels,
+      merged: list(i.builds).filter((b) => f.builds.has(b)).length,
+      unclosed: unclosed(i, i.after.map(stateOf)),
     };
     done.set(id, s);
     return s;
@@ -331,13 +363,17 @@ function intent(i: Item, before: ReadonlySet<string>): string {
   });
 }
 
+/** What an item covers: what a person's `closed_by` said was built. The builds stay out, so a later fix is listed freely. */
+const covers = (i: Item): string => JSON.stringify([i.title, i.scope ?? null, ...[i.views, i.designs, i.decisions].map((xs) => [...list(xs)].sort()), i.accepts?.output ?? null]);
+
 /**
  * What a change to the plan breaks, pure (EE-360, docs/master/daedalus/models/roadmap-plan). `added` holds the build records the
  * change adds. Rules: an added build record is listed by an item (NoListCheck); a build listed at the base is listed at
  * the head (DropBuilds); an item whose intent changed has a new agreed_by, and an item added or removed, or a phase
  * changed, gives plan.json a new agreed_by (Uncited). What an item comes after is compared as the order between the
  * items both refs hold, so rewiring the followers of a removed item onto what it came after changes nobody's intent,
- * and a follower that loses an earlier item needs its own citation (NoRewire).
+ * and a follower that loses an earlier item needs its own citation (NoRewire). An item closed at the base that covers
+ * something else at the head is closed again or not at all, so its old closing never speaks for new work.
  */
 export function planChanges(base: Roadmap | undefined, head: Roadmap, added: readonly string[]): string[] {
   const out: string[] = [];
@@ -370,6 +406,11 @@ export function planChanges(base: Roadmap | undefined, head: Roadmap, added: rea
   if ((addedItems.length > 0 || removed.length > 0 || phasesChanged) && base.plan.agreed_by === head.plan.agreed_by) {
     const what = [addedItems.length ? `adds ${addedItems.join(", ")}` : "", removed.length ? `removes ${removed.join(", ")}` : "", phasesChanged ? "changes the phases" : ""].filter(Boolean).join(", and ");
     out.push(`the plan ${what} and keeps plan.json agreed_by ${base.plan.agreed_by}: cite the person's message or EE id that agreed it`);
+  }
+  for (const h of head.items) {
+    const b = base.items.find((i) => i.id === h.id);
+    if (b?.closed_by === undefined || h.closed_by !== b.closed_by || covers(h) === covers(b)) continue;
+    out.push(`${h.id} covers something else than when closed_by ${b.closed_by} said it was built: drop closed_by, or cite the person's message or EE id that closes it again`);
   }
   return out;
 }
@@ -438,7 +479,7 @@ export function planChart(r: Roadmap, rank: ReadonlyMap<string, number> = new Ma
 function renderItemLines(i: ItemState, indent: string): string[] {
   if (i.state === "standing") return [`${indent}${i.id}: standing, never ends`];
   const gateTag = i.verification_level ? ` [gate: ${i.verification_level}]` : "";
-  const out = [`${indent}${i.id}: ${i.state}${gateTag}${i.data.gate ? `, until ${i.data.gate}` : ""}`];
+  const out = [`${indent}${i.id}: ${stateText(i)}${gateTag}${i.data.gate ? `, until ${i.data.gate}` : ""}`];
   if (i.data.failing.length) out.push(`${indent}  ${i.data.failing.join(", ")}`);
   const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);
   if (i.state === "waiting" && own.length) out.push(`${indent}  its views: ${own.join(", ")}`);
@@ -484,14 +525,14 @@ export function criticalPath(phases: readonly PhaseState[]): string[] {
       const gate = LIFECYCLE_EXIT_GATES[lp];
       out.push(`  ${LIFECYCLE_PHASE_LABELS[lp]} [exit gate: ${gate.verificationLevel}]:`);
       for (const i of inPhase) {
-        out.push(`    - ${i.id}: ${i.state} [gate: ${i.verification_level ?? gate.verificationLevel}]${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
+        out.push(`    - ${i.id}: ${stateText(i)} [gate: ${i.verification_level ?? gate.verificationLevel}]${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
       }
     }
     const untagged = sorted.filter((i) => i.lifecycle_phase === undefined);
     if (untagged.length > 0) {
       out.push("  Unassigned:");
       for (const i of untagged) {
-        out.push(`    - ${i.id}: ${i.state}${i.verification_level ? ` [gate: ${i.verification_level}]` : ""}${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
+        out.push(`    - ${i.id}: ${stateText(i)}${i.verification_level ? ` [gate: ${i.verification_level}]` : ""}${i.data.gate ? ` (until ${i.data.gate})` : ""}`);
       }
     }
   }
