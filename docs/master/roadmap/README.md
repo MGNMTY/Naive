@@ -99,6 +99,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (in progress, 6 builds merged, until a person's `closed_by` says its scope is built)
+- `quality-management`: Quality management: Daedalus ships code right the first time (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
 - `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 
@@ -171,6 +172,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `monorepo-management-view` waits on Torian to accept the view, read before anything it describes is built
 - `process-gaps` waits on Torian to accept for each process, a view that realizes it or a reason it is set aside
 - `process-realization` waits on Torian to accept the element-coverage kind, the realizes claims in interface.json and the generated description of Daedalus, read before the build
+- `quality-management` waits on Torian to accept 50 of the last 50 merged pull requests passing on their first CI run, with every escape counted at its station and the queue holding while main is red
 - `repo-intake` waits on Torian to accept the intake kind's statechart and runtime view, read before the build
 - `root-readme-generated` waits on Torian to accept the generated root README, read in the thread before it merges
 - `shared-kernel` waits on Torian to accept the kernel package's boundary, read before the move
