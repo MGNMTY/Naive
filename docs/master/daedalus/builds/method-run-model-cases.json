@@ -1,0 +1,21 @@
+{
+  "id": "method-run-model-cases",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WuuR7jcNXcqwBZpKS2T6HC"
+  }
+}
