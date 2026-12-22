@@ -1,0 +1,77 @@
+{
+  "id": "2026-12-22-implementation-research",
+  "date": "2026-12-22",
+  "about": "Five-step pass for implementation research in Daedalus (EE-517). Question: every rule comes from EE-517, which Torian agreed on 2026-12-22. Delete: no new section is added to a view, because the table of practices sits in the Standards section every view has; no second list format, because the list of views that owe research is an ordinary shrink-only baseline. Simplify: whether a practice is kept is worked out by running our code, so no status is stored. Accelerate and automate: one check runs every research module, in the suite and in the quick check.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/research/**",
+      "verdict": "add",
+      "why": "The shape of a practice, the rules that hold a design back, the check that runs every research module, its tests, and the shrink-only list of views that owe research."
+    },
+    {
+      "paths": "packages/daedalus/src/method/**",
+      "verdict": "keep",
+      "why": "The question router gains the implementation question, the prompt registry gains the concept family instruction, and their schema and test follow."
+    },
+    {
+      "paths": "packages/daedalus/work-instructions/**",
+      "verdict": "add",
+      "why": "concept-family.md, the instruction for implementation research; gap-hunt.md points to it for how a family is best built."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers the list of views that owe research as a shrink-only baseline."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "The layer and stack lists get a line for the new folder where they need one."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/*.practices.ts",
+      "verdict": "add",
+      "why": "The first research module: how systems that rebuild state from events are best built, run against the graph machine. It sits beside the kinds because it replays the publication kind."
+    },
+    {
+      "paths": "packages/naive/src/terms/*.practices.ts",
+      "verdict": "add",
+      "why": "The research on how a controlled vocabulary is best kept, run against the ontology and the tested terms."
+    },
+    {
+      "paths": "packages/naive/src/terms/standards/**",
+      "verdict": "add",
+      "why": "Catalog records for the standards the research cites, and the views that cite them."
+    },
+    {
+      "paths": "packages/naive/src/records/layers/knowledge/references/references.json",
+      "verdict": "keep",
+      "why": "Reference records for the articles and product documentation the research read."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Lists the new JSON file that is not a record."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Lists the new check and test files in the EE-095 bypass guard."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pins the claims the changed docs make."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the research check and its test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/*.json",
+      "verdict": "add",
+      "why": "The build record of implementation-research."
+    }
+  ]
+}
