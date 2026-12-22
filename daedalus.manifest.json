@@ -24,7 +24,7 @@
     {
       "name": "create-venture",
       "path": "packages/create-venture",
-      "description": "create-venture, the generator that starts a business on Naive (npx create-venture)."
+      "description": "CLI scaffolder for creating a new Naive venture."
     },
     {
       "name": "naive-site",
