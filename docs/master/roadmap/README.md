@@ -4,33 +4,33 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 ## Naive, the venture in a box
 
-### 0. Clear the ground: built
+### 0. Clear the ground: in progress
 
-- `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (done)
+- `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (in progress, 26 builds merged, until a person's `closed_by` says its scope is built)
 - `ecosystem-phase-rename`: Rename the fifth phase to Ecosystem (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (done)
+- `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 
 ### 1. The metamodel in code: waiting
 
 - exit: the metamodel (element, slot, contract, program) on the graph, level 5 (the phase's builds merged and its views read built), unmet
 
-- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (done)
-- `core-view-1-box-and-zones`: Core view 1: the box and its zones, and the hosted Naive platform (done)
-- `core-view-2-authority`: Core view 2: authority and the threat model (done)
-- `core-view-3-programs`: Core view 3: programs (done)
-- `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (done)
+- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `core-view-1-box-and-zones`: Core view 1: the box and its zones, and the hosted Naive platform (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
+- `core-view-2-authority`: Core view 2: authority and the threat model (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `core-view-3-programs`: Core view 3: programs (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
+- `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `b1-levels`: B1: each element owns its program (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
 - `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
 - `b3-theorems`: B3: the theorems T1 to T8 as checks (waiting, until every item it comes after is done)
-- `core-view-5-business-folder`: Core view 5: the business folder (done)
-- `core-view-6-decisions`: Core view 6: decisions (done)
-- `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (done)
-- `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (done)
-- `level-limits-in-code`: Each level's limits are checks on the element (done)
-- `record-of-record-or-mirrored`: Every record type declares of record or mirrored (done)
-- `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (done)
+- `core-view-5-business-folder`: Core view 5: the business folder (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `core-view-6-decisions`: Core view 6: decisions (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `level-limits-in-code`: Each level's limits are checks on the element (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `record-of-record-or-mirrored`: Every record type declares of record or mirrored (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 
 ### 2. Finish and build the model, function by function: waiting
 
@@ -83,37 +83,37 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - exit: the build kit gates every pull request of this repository, level 7 (CI runs the pinned released kit (company/daedalus.json)), unmet
 
 - `work-instructions`: Work instructions: a Daedalus element, with the orphan-skill check (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (done)
+- `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `preflight`: Preflight guards every build (building, until every build it lists is merged and every covered view reads Implemented: yes)
 - `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (done)
-- `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (done)
-- `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (done)
-- `bm-4-view-sections`: Build method 4: the 13-section view check (done)
-- `bm-5-extension-sdk`: Build method 5: the extension SDK (done)
-- `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (done)
+- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
+- `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
+- `bm-4-view-sections`: Build method 4: the 13-section view check (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `bm-5-extension-sdk`: Build method 5: the extension SDK (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (done)
-- `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (done)
-- `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (done)
+- `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (done)
-- `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (done)
+- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (in progress, 6 builds merged, until a person's `closed_by` says its scope is built)
+- `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
 
-### 1. Releases, ports and consumers: exit-unmet
+### 1. Releases, ports and consumers: in progress
 
 - exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
 
-- `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (done)
-- `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (done)
-- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (done)
-- `daedalus-page-gap-table`: A design page fails without its gap table (done)
-- `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (done)
-- `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (done)
-- `daedalus-consumer-readiness`: Daedalus consumer readiness: a consumer checks it can take the next release (done)
-- `daedalus-ports`: Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port (done)
-- `daedalus-standards-coverage`: Daedalus's standards: the citation check and the 15288 coverage index (done)
-- `subsystem-detection`: Subsystem detection and the named-first-consumer check (done)
+- `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-page-gap-table`: A design page fails without its gap table (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-consumer-readiness`: Daedalus consumer readiness: a consumer checks it can take the next release (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-ports`: Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-standards-coverage`: Daedalus's standards: the citation check and the 15288 coverage index (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
+- `subsystem-detection`: Subsystem detection and the named-first-consumer check (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 
 ### 2. Daedalus's web app: unplanned
 
