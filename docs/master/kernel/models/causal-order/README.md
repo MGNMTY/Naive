@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-Across boxes there is no total order; a message is admitted only after the messages that caused it, and every message arrives. Its design is in [hosts and boxes](../../hosts-and-boxes/README.md).
+Across executable models there is no total order; a message is admitted only after the messages that caused it, and every message arrives. Its design is in [hosts and executable models](../../hosts-and-boxes/README.md).
 
 | File | Holds |
 |---|---|

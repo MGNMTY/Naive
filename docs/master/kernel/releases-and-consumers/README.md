@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-The kernel is a package of the monorepo, named kernel under the packages folder (not built), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only `packages/effect-core` and the vendored Effect. It has a version, and that version is part of what a box pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
+The kernel is a package of the monorepo, named kernel under the packages folder (not built), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only `packages/effect-core` and the vendored Effect. It has a version, and that version is part of what an executable model pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
 
 | Field | Value |
 |---|---|
@@ -22,7 +22,7 @@ The kernel is a package of the monorepo, named kernel under the packages folder 
 
 - **Torian.** No second interpreter anywhere; every project on one machine (decided 2026-12-06), measured, not claimed.
 - **Daedalus.** Its own graph becomes stateful, and it manages the kernel without the kernel importing it.
-- **Product authors.** A kernel upgrade never breaks a box's history.
+- **Product authors.** A kernel upgrade never breaks an executable model's history.
 
 ## Context
 
@@ -48,7 +48,7 @@ Provided: releases of the kernel with a version; the move of every kernel import
 
 ### Authority
 
-Provided: a box's pin moves to a new kernel version only by a person's act, refused while any line has no upcaster or table version to read it (EE-391). Required: none.
+Provided: an executable model's pin moves to a new kernel version only by a person's act, refused while any line has no upcaster or table version to read it (EE-391). Required: none.
 
 ### Behavior
 
@@ -97,9 +97,13 @@ One workspace package, kernel, under the packages folder. It holds: the machine 
 
 Bound to `packages/naive/src/platform/graph/timeline-versions.ts` (`boxPinMove`).
 
-#### The kernel version a box pins
+#### Products in other languages
 
-A box pins one kernel version, a field of the box record. Each product declares the kernel range it runs on. Enabling a product whose range excludes the box's pin is refused (`kernel-mismatch`); moving the pin is a person's act, refused when replay of the box's history on the new kernel differs (`boxPinMove`). The hosted Naive platform runs every kernel version any box pins.
+A product not written in TypeScript joins as a client through the door ([EE-512](../../../decisions/EE-512.json)). Its kinds are TypeScript modules in its package, because the machine runs only in TypeScript, and the Lean cases come from them as for any product. Its own logic stays in its language: NTS's Python model and SPCT's Lean proofs send signed envelopes, after the envelope JSON Schema each kernel release publishes ([Generated forms](../vocabulary/README.md#generated-forms)), to the host's HTTP door, and read through the projector. SPCT's Lean project builds against the Lean tables the kernel generates for its kinds. No second machine exists in another language, so the TypeScript and Lean machines stay one machine.
+
+#### The kernel version an executable model pins
+
+An executable model pins one kernel version, a field of the executable model record. Each product declares the kernel range it runs on. Enabling a product whose range excludes the executable model's pin is refused (`kernel-mismatch`); moving the pin is a person's act, refused when replay of the executable model's history on the new kernel differs (`boxPinMove`). The hosted Naive platform runs every kernel version any executable model pins.
 
 ### Behavior
 
@@ -152,7 +156,7 @@ sequenceDiagram
 
 ### Failure scenario: a kernel release that breaks old history
 
-A release drops a row a box's lines used. The box's pin move is refused because the lines carry the old table version and no upcaster reads them under the new one ([models/kind](../models/kind/KindVersion.tla)). End state: the box stays on its pinned kernel until the release ships the upcaster.
+A release drops a row an executable model's lines used. The executable model's pin move is refused because the lines carry the old table version and no upcaster reads them under the new one ([models/kind](../models/kind/KindVersion.tla)). End state: the executable model stays on its pinned kernel until the release ships the upcaster.
 
 ## Models
 
@@ -184,13 +188,13 @@ Semantic Versioning 2.0.0 for the kernel's version.
 | 3 | answered | Daedalus's event-driven kinds: the check run, build, claim and spec's life, from its models ([Behavior](#behavior-1)) |
 | 4 | answered | Naive's words moved out: under the `naive:` prefix, old lines read through successors ([the vocabulary](../vocabulary/README.md#moving-a-word-into-the-kernel)) |
 | 5 | answered | The monorepo-wide coverage count: one count per product and a total, each list shrink-only ([Purpose](#purpose-1)) |
-| 6 | open | A product in Python (NTS): the language contract is not built and is a person's decision |
+| 6 | answered | A product in Python (NTS): a client through the door, its kinds in TypeScript, its model in Python ([Products in other languages](#products-in-other-languages), EE-512) |
 | 7 | answered | Daedalus imports Naive to reach the machine: the boundary list shrinks as imports move ([Runtime view](#runtime-view)) |
-| 8 | answered | The kernel version in a box's pin: one per box, product ranges checked at enable ([The kernel version a box pins](#the-kernel-version-a-box-pins)) |
+| 8 | answered | The kernel version in an executable model's pin: one per executable model, product ranges checked at enable ([The kernel version an executable model pins](#the-kernel-version-an-executable-model-pins)) |
 | 9 | answered | EE-479's effect core: folded into the kernel as driven ports ([EE-511](../../../decisions/EE-511.json)) |
 | 10 | not applicable | The kernel imports Daedalus: forbidden by EE-491 |
 | 11 | answered | Mentura3's second interpreter and Polity's act log: deleted and re-registered, and moved onto the Postgres host, at intake ([Behavior](#behavior-1)) |
-| 12 | answered | Two products pinned to different kernel versions in one box: one box pins one kernel ([The kernel version a box pins](#the-kernel-version-a-box-pins)) |
+| 12 | answered | Two products pinned to different kernel versions in one executable model: one executable model pins one kernel ([The kernel version an executable model pins](#the-kernel-version-an-executable-model-pins)) |
 
 ## Open work
 

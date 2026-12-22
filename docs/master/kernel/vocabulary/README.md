@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-The vocabulary is the set of words a box's kinds may use: stages, standing, causes, edge kinds, actors and refusal reasons. A word belongs to the kernel only when every product needs it with the same meaning. Any other word belongs to the product that needs it and carries its prefix (`naive:period-closed`, `daedalus:realizes`). Agreed by Torian on 2026-12-22 at 04:02Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik`). This view replaces the closed unions in `machine.ts` with one open, checked vocabulary per box.
+The vocabulary is the set of words an executable model's kinds may use: stages, standing, causes, edge kinds, actors and refusal reasons. A word belongs to the kernel only when every product needs it with the same meaning. Any other word belongs to the product that needs it and carries its prefix (`naive:period-closed`, `daedalus:realizes`). Agreed by Torian on 2026-12-22 at 04:02Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik`). This view replaces the closed unions in `machine.ts` with one open, checked vocabulary per executable model.
 
 | Field | Value |
 |---|---|
@@ -10,7 +10,7 @@ The vocabulary is the set of words a box's kinds may use: stages, standing, caus
 | Layer (MOF) | M2 for the kernel's words; M1 for each product's words |
 | Platform (MDA, relative) | Independent of every product and every store; white box specific to the Effect platform (`Schema`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; today's words are in operation as closed unions in `machine.ts` |
-| Verification method | inspection by Torian (the rule, 04:02Z); analysis owed: a model of two products registering words into one box (not built) |
+| Verification method | inspection by Torian (the rule, 04:02Z); analysis owed: a model of two products registering words into one executable model (not built) |
 | Evidence | `packages/naive/src/platform/graph/machine.ts` lines 70 to 153 (today's unions) |
 | Encoded as schema | no: the `Vocabulary` value and its schema are not built |
 | Implemented | no |
@@ -22,18 +22,18 @@ The vocabulary is the set of words a box's kinds may use: stages, standing, caus
 
 - **Torian.** No product's word leaks into the kernel, and no product edits the kernel to add a word.
 - **Product authors.** Declare a word once, with its meaning and, for an edge, its propagation rule, and use it in their kinds.
-- **The door and replay.** Never meet a word the box does not know.
+- **The door and replay.** Never meet a word the executable model does not know.
 - **Verifiers.** The Lean model reads causes and edges as data, so a new product word needs no new proof.
 
 ## Context
 
 ```mermaid
 flowchart TD
-  KV[Kernel words] --> BV[The box's vocabulary]
+  KV[Kernel words] --> BV[The executable model's vocabulary]
   NV[naive: words] --> BV
   DV[daedalus: words] --> BV
   PV[polity: words, later] --> BV
-  BV --> REG[Kind registry: a kind may use only the box's words]
+  BV --> REG[Kind registry: a kind may use only the executable model's words]
   BV --> PROP[Propagation: edge rules come with edge words]
   BV --> DOOR[Door: actor and refusal words]
 ```
@@ -46,15 +46,15 @@ Provided: every product can say what it means without a second interpreter. Requ
 
 ### Function
 
-Provided: one operation, merge the kernel's words with the words of each product the box enables, refusing a clash. Input: word declarations. Control: the prefix rule. Output: the box's vocabulary. Mechanism: Effect `Schema`.
+Provided: one operation, merge the kernel's words with the words of each product the executable model enables, refusing a clash. Input: word declarations. Control: the prefix rule. Output: the executable model's vocabulary. Mechanism: Effect `Schema`.
 
 ### Authority
 
-Provided: a product's words enter a box only when that product is enabled in the box, which is a person's act (the extension gate of EE-353). Required: nothing else; a word itself decides nothing.
+Provided: a product's words enter an executable model only when that product is enabled in the executable model, which is a person's act (the extension gate of EE-353). Required: nothing else; a word itself decides nothing.
 
 ### Behavior
 
-Provided: a word, once in a box, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none. A word's life is active, deprecated, retired (`packages/naive/src/platform/graph/kernel-word.ts`); retired is the last state.
+Provided: a word, once in an executable model, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none. A word's life is active, deprecated, retired (`packages/naive/src/platform/graph/kernel-word.ts`); retired is the last state.
 
 ### Structure
 
@@ -76,7 +76,7 @@ A word shared by two products stays with the product that declared it first, and
 
 ### Derivation
 
-Provided: the box's vocabulary is derived from the kernel plus the enabled products. Each distinct vocabulary it has had is stored once in the box, keyed by its hash, the first time a line carries that hash, so replay can read a line with the words it had; the current one is never stored apart from that. Required: none.
+Provided: the executable model's vocabulary is derived from the kernel plus the enabled products. Each distinct vocabulary it has had is stored once in the executable model, keyed by its hash, the first time a line carries that hash, so replay can read a line with the words it had; the current one is never stored apart from that. Required: none.
 
 ### Effects
 
@@ -84,7 +84,7 @@ Provided: building a vocabulary fails with a tagged error (`VocabularyClash`, `U
 
 ### Observation
 
-Provided: the box's vocabulary hash goes into every timeline line's envelope with the table version, so a reader knows which words a line was written with. Required: none.
+Provided: the executable model's vocabulary hash goes into every timeline line's envelope with the table version, so a reader knows which words a line was written with. Required: none.
 
 ## White box
 
@@ -98,11 +98,15 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (the unions today). The 
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate of EE-353, which already refuses an event of a kind whose extension the box has not enabled).
+Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate of EE-353, which already refuses an event of a kind whose extension the executable model has not enabled).
 
 ### Behavior
 
 A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/naive/src/platform/graph/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever.
+
+#### The kernel's class term
+
+What the kernel runs is an executable model: a model of one system of interest whose nodes, events, edges and authority read the same way in every product ([EE-512](../../../decisions/EE-512.json)). "Box" is Naive's proper name for the executable model of one business it hosts, a Naive word, never a kernel word.
 
 #### Moving a word into the kernel
 
@@ -110,7 +114,7 @@ A product word that every product needs moves into the kernel by one kernel rele
 
 #### Generated forms
 
-From one vocabulary the kernel generates, per box (the kernel's words and its enabled products' words): the Lean inductive types the model reads (`CauseKind`, `EdgeKind` and the rest) into the generated Lean folder, so the model's causes are never a closed list written by hand; and a JSON Schema of every word, published with each kernel release, which a product in another language validates against.
+From one vocabulary the kernel generates, per executable model (the kernel's words and its enabled products' words): the Lean inductive types the model reads (`CauseKind`, `EdgeKind` and the rest) into the generated Lean folder, so the model's causes are never a closed list written by hand; and a JSON Schema of every word, published with each kernel release, which a product in another language validates against.
 
 ### Structure
 
@@ -133,7 +137,7 @@ Each line carries the vocabulary hash and kernel version it was written under ([
 - **part-of:** [the shared kernel](../README.md).
 - **refines:** the Structure face of [Purpose and context](../purpose-and-context/README.md).
 - **uses:** the extension gate and `qualify` of EE-353.
-- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its box's vocabulary (not built).
+- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its executable model's vocabulary (not built).
 
 ## Runtime view
 
@@ -146,20 +150,20 @@ sequenceDiagram
   participant V as Vocabulary merge (kernel)
   participant R as Kind registry (kernel)
   D->>V: declares daedalus:healer (system actor), daedalus:check-failing (cause)
-  Torian->>R: enables Daedalus in the box (signed act)
+  Torian->>R: enables Daedalus in the executable model (signed act)
   R->>V: merge kernel words with naive: and daedalus: words
-  V-->>R: the box's vocabulary, hash v
+  V-->>R: the executable model's vocabulary, hash v
   R->>R: register daedalus kinds; kindProblems checks each uses only words in v
   R-->>Torian: registered
 ```
 
 ### Failure scenario: a clash
 
-Daedalus declares `naive:held`. The merge refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the box's vocabulary unchanged.
+Daedalus declares `naive:held`. The merge refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the executable model's vocabulary unchanged.
 
 ## Models
 
-None yet. A model of two products merging words into one box while lines already use them is owed (not built).
+None yet. A model of two products merging words into one executable model while lines already use them is owed (not built).
 
 ## Quality
 
@@ -184,13 +188,13 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 | 3 | answered | A product claims another's prefix: refused by the merge ([Runtime view](#failure-scenario-a-clash)) |
 | 4 | answered | A word is retired while lines use it: retired words are refused on new lines and old lines read through the successor ([Behavior](#behavior-1)) |
 | 5 | answered | A word moves from a product into the kernel: the product word is deprecated with the kernel word as successor ([Moving a word into the kernel](#moving-a-word-into-the-kernel)) |
-| 6 | answered | Replay meets a word the box no longer enables: the line carries the vocabulary hash it was written with ([Observation](#observation)) |
+| 6 | answered | Replay meets a word the executable model no longer enables: the line carries the vocabulary hash it was written with ([Observation](#observation)) |
 | 7 | not applicable | A person disagrees with a word's meaning: words are reviewed in their product's pull request, not at run time |
-| 8 | answered | The Lean model's causes: generated per box from the vocabulary ([Generated forms](#generated-forms)) |
+| 8 | answered | The Lean model's causes: generated per executable model from the vocabulary ([Generated forms](#generated-forms)) |
 | 9 | answered | Propagation for a product edge: the edge word brings its rule ([Structure](#structure)) |
 | 10 | answered | A product in another language reads the words: a JSON Schema published with each kernel release ([Generated forms](#generated-forms)) |
 | 11 | answered | The term engine: every word passes EE-095 before it is declared ([Standards](#standards)) |
-| 12 | answered | Two products on different kernels in one box: the box pins one kernel version, and enabling a product whose range excludes it is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-a-box-pins)) |
+| 12 | answered | Two products on different kernels in one executable model: the executable model pins one kernel version, and enabling a product whose range excludes it is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)) |
 
 ## Open work
 

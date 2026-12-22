@@ -2,11 +2,11 @@
 
 Up: [The shared kernel](../README.md)
 
-Edges have one source of truth. An edge that a node's own state already implies (a decision cites the records it read, a run belongs to its program) is **derived**: the node's kind declares a pure producer that reads the node's own configuration and data and returns its edges, and nothing stores them (EE-493: nothing derivable is handwritten). An edge no state implies (a person relates two nodes) is **asserted**: it is a node of the kernel's `relation` kind, with its own statechart, created and retracted by events through the door. On every read the kernel builds the box's graph in Effect `Graph` from the producers and the live relations, and propagation runs over it in the three strata EE-300 set out. A producer may read only stratum 1, so propagation always settles. This view refines the Structure and Derivation faces of [Purpose and context](../purpose-and-context/README.md).
+Edges have one source of truth. An edge that a node's own state already implies (a decision cites the records it read, a run belongs to its program) is **derived**: the node's kind declares a pure producer that reads the node's own configuration and data and returns its edges, and nothing stores them (EE-493: nothing derivable is handwritten). An edge no state implies (a person relates two nodes) is **asserted**: it is a node of the kernel's `relation` kind, with its own statechart, created and retracted by events through the door. On every read the kernel builds the executable model's graph in Effect `Graph` from the producers and the live relations, and propagation runs over it in the three strata EE-300 set out. A producer may read only stratum 1, so propagation always settles. This view refines the Structure and Derivation faces of [Purpose and context](../purpose-and-context/README.md).
 
 | Field | Value |
 |---|---|
-| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Structure of the box's graph, and how harm travels on it |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Structure of the executable model's graph, and how harm travels on it |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any product; white box specific to `effect@4.2.1` (`Graph`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for propagation over given edges; architecture definition for producers, relations and the Effect `Graph` |
@@ -30,7 +30,7 @@ Edges have one source of truth. An edge that a node's own state already implies 
 ```mermaid
 flowchart TD
   OS[Stratum 1: every node's own configuration, by replay] --> PR[Producers on each kind: derived edges]
-  RL[Live relation nodes: asserted edges] --> G[(The box's Effect Graph)]
+  RL[Live relation nodes: asserted edges] --> G[(The executable model's Effect Graph)]
   PR --> G
   OS --> G
   G --> S2[Stratum 2: derived kinds, in after order]
@@ -106,7 +106,7 @@ const relation: Chart<"relation" | "proposed" | "active" | "retracted", "assert"
 };
 ```
 
-`assert` is `by: person` for an edge the box's people own and `by: system` for one a connector observes; an agent's assert is held. `active` carries the validity window, read bitemporally. The relate loop: an event whose spec says `relate` asks the judge for candidate relations, each written as a `proposed` relation node, so a model proposes and a person or rule asserts.
+`assert` is `by: person` for an edge the executable model's people own and `by: system` for one a connector observes; an agent's assert is held. `active` carries the validity window, read bitemporally. The relate loop: an event whose spec says `relate` asks the judge for candidate relations, each written as a `proposed` relation node, so a model proposes and a person or rule asserts.
 
 #### Producers
 
@@ -177,7 +177,7 @@ A producer emits an edge only while its node is sound. Round 1: the edge exists,
 
 ## Quality
 
-Performance after [ISO/IEC 25010](ref:iso-iec-25010): building the graph and propagating over a box of 10,000 nodes is measured when producers land; incremental propagation is the planned answer if it misses its budget (not built).
+Performance after [ISO/IEC 25010](ref:iso-iec-25010): building the graph and propagating over an executable model of 10,000 nodes is measured when producers land; incremental propagation is the planned answer if it misses its budget (not built).
 
 ## Standards
 
@@ -201,9 +201,9 @@ Effect `Graph` (the vendored source). The edge kinds follow EE-300; `realizes` a
 | 4 | answered | An edge valid only for a period: the validity window, read bitemporally ([Structure](#structure)) |
 | 5 | answered | Producers on every kind: required for every node id a kind's data names, refused at register otherwise ([Producers](#producers)) |
 | 6 | answered | The relation kind and the relate loop: proposed, active, retracted; the judge only proposes ([Behavior](#behavior-1)) |
-| 7 | answered | The machine's graph in Effect `Graph`: one graph per box after each line ([The graph in Effect Graph](#the-graph-in-effect-graph)) |
+| 7 | answered | The machine's graph in Effect `Graph`: one graph per executable model after each line ([The graph in Effect Graph](#the-graph-in-effect-graph)) |
 | 8 | answered | Incremental propagation: recompute only what reaches the changed node, equal to the full pass ([Incremental propagation](#incremental-propagation)) |
-| 9 | answered | An edge to a node in another box: box-qualified ids `<box>::<kind>/<key>` ([hosts view](../hosts-and-boxes/README.md#black-box)) |
+| 9 | answered | An edge to a node in another executable model: model-qualified ids `<box>::<kind>/<key>` ([hosts view](../hosts-and-boxes/README.md#black-box)) |
 | 10 | answered | A dangling edge: read as an absent dependency ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
 | 11 | not applicable | A person writes a derived edge by hand: there is no route for it; only relation nodes are written |
 | 12 | answered | Two producers emit the same edge: the graph holds it once, keyed by kind, dependent and on ([Structure](#structure)) |

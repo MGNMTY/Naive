@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-Every event enters a box through one door. The door authenticates the event, sorts it into its entry class, finds its kind in the box's registry, judges it against the configuration of every node it reads at the sequences the writer read, and appends it with compare and append. It answers with one of three outcomes (moved, held, refused with a named rule) and a signed receipt. The door takes events, never record diffs: turning a record write into events is the product's adapter, outside the kernel. This view refines the Authority and Function faces of [Purpose and context](../purpose-and-context/README.md) and builds on [EE-300](../../../decisions/EE-300.json) and [EE-387](../../../decisions/EE-387.json).
+Every event enters an executable model through one door. The door authenticates the event, sorts it into its entry class, finds its kind in the executable model's registry, judges it against the configuration of every node it reads at the sequences the writer read, and appends it with compare and append. It answers with one of three outcomes (moved, held, refused with a named rule) and a signed receipt. The door takes events, never record diffs: turning a record write into events is the product's adapter, outside the kernel. This view refines the Authority and Function faces of [Purpose and context](../purpose-and-context/README.md) and builds on [EE-300](../../../decisions/EE-300.json) and [EE-387](../../../decisions/EE-387.json).
 
 | Field | Value |
 |---|---|
@@ -34,7 +34,7 @@ flowchart LR
   C[Connector or CI: observation, signed by a connector key] --> D
   K[Clock: timer, owed by a state] --> D
   D{{The door}} --> A[Authority port, filled by the product]
-  D --> R[Kind registry of the box]
+  D --> R[Kind registry of the executable model]
   D --> M[Machine: step]
   D --> T[Timeline port: compare and append]
   D --> H[Durable work: held drafts]
@@ -48,7 +48,7 @@ Provided: one place where every write is judged, so no product, route or script 
 
 ### Function
 
-Provided: `admit(envelope, expected) -> Receipt`. Inputs: an envelope (events, target nodes, entry class, signature) and `expected`, the last sequence the writer read of every node the judgment reads or the line writes. Controls: the box's vocabulary and registry, the authority port, the table version. Outputs: a receipt (moved at sequence n with chain head h', or held with a draft id, or refused with a rule), one timeline line when moved or held: a held line moves no state and records the draft. Mechanism: Effect.
+Provided: `admit(envelope, expected) -> Receipt`. Inputs: an envelope (events, target nodes, entry class, signature) and `expected`, the last sequence the writer read of every node the judgment reads or the line writes. Controls: the executable model's vocabulary and registry, the authority port, the table version. Outputs: a receipt (moved at sequence n with chain head h', or held with a draft id, or refused with a rule), one timeline line when moved or held: a held line moves no state and records the draft. Mechanism: Effect.
 
 ### Authority
 
@@ -58,7 +58,7 @@ Provided, the entry classes and what each may do:
 |---|---|---|---|---|
 | Act | a person | the person's active key | yes | refused by the four reasons of EE-300, or by a guard |
 | Draft | a worker or agent | its worker id and token | no | held for a person or a rule to accept; refused by `grants-reach` or `wrong-party` |
-| Observation | a connector, CI, another box's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
+| Observation | a connector, CI, another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
 | Timer | the clock | the door itself | no | fires only when a state names it |
 | Reaction and done event | the machine | none | no | never enter the door: replay raises them |
 
@@ -72,7 +72,7 @@ Provided: the judgment order: authenticate, class, kind known and enabled, trans
 
 ### Structure
 
-Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (box), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `entryclass`, `expected`, `tableversion`, `vocabulary`, `actor`, `signature`, `traceparent`. The signature covers every field but `expected` (`signedFields` in `packages/naive/src/platform/graph/compare-append.ts`), so an act refused with `HeadMoved` is judged again at the new sequences without the person signing again. Required: none.
+Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `entryclass`, `expected`, `tableversion`, `vocabulary`, `actor`, `signature`, `traceparent`. The signature covers every field but `expected` (`signedFields` in `packages/naive/src/platform/graph/compare-append.ts`), so an act refused with `HeadMoved` is judged again at the new sequences without the person signing again. Required: none.
 
 ### Derivation
 
@@ -213,12 +213,12 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 | 4 | answered | A key is revoked between signing and admission: `KeyInactive` at the authority port ([Effects](#effects)) |
 | 5 | answered | A record write with no event decoder: `Stored.intents` defaults to the one act between the two statuses, then `amend`; two candidate acts and no name is a refusal that asks for the event by name ([`machine.ts`](../../../../packages/naive/src/platform/graph/machine.ts), `Stored`) |
 | 6 | answered | A connector key is stolen: revocation names when the compromise began and marks every line from then suspect; rotation overlaps ([Connector keys](#connector-keys)) |
-| 7 | answered | An event of a product the box has not enabled: refused `extension-off` ([EE-353](../../../decisions/EE-353.json)) |
-| 8 | answered | A message from another box: an act in the sender, an observation in the receiver, keyed by the sender's box and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
+| 7 | answered | An event of a product the executable model has not enabled: refused `extension-off` ([EE-353](../../../decisions/EE-353.json)) |
+| 8 | answered | A message from another executable model: an act in the sender, an observation in the receiver, keyed by the sender's executable model and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
 | 9 | answered | A person overrides a failed guard: allowed with a reason, never on an absorbing move ([Behavior](#behavior)) |
 | 10 | answered | The `nocas` bug path against the code: the named test `admit/nocas` ([Bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)) |
 | 11 | not applicable | A done event or reaction at the door: they never enter it, replay raises them |
-| 12 | answered | Rate and size limits per box at the door: refused before authority, counted from the timeline ([Rate and size limits](#rate-and-size-limits)) |
+| 12 | answered | Rate and size limits per executable model at the door: refused before authority, counted from the timeline ([Rate and size limits](#rate-and-size-limits)) |
 
 ## Open work
 

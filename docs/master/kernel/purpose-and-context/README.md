@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-The shared kernel is the runtime every product runs on: one machine of stateful nodes, one door, one timeline per box, propagation over edges, the shared Effect primitives and the Lean proofs of the machine ([EE-491](../../../decisions/EE-491.json), [EE-300](../../../decisions/EE-300.json)). Naive, Daedalus, Polity (starting with SPCT) and NTS each declare their own words and node kinds and run them on it. Daedalus builds and manages the kernel like any other package, and no running product imports Daedalus. This view says who the kernel serves, where its boundary is, and what it offers and needs across the eight aspects.
+The shared kernel is the runtime every product runs on: one machine of stateful nodes, one door, one timeline per executable model, propagation over edges, the shared Effect primitives and the Lean proofs of the machine ([EE-491](../../../decisions/EE-491.json), [EE-300](../../../decisions/EE-300.json)). Naive, Daedalus, Polity (starting with SPCT) and NTS each declare their own words and node kinds and run them on it. Daedalus builds and manages the kernel like any other package, and no running product imports Daedalus. This view says who the kernel serves, where its boundary is, and what it offers and needs across the eight aspects.
 
 | Field | Value |
 |---|---|
@@ -22,8 +22,8 @@ The shared kernel is the runtime every product runs on: one machine of stateful 
 
 - **Torian (owner).** Every stateful thing of every product is a node on one machine, driven by one event stream, with no second interpreter anywhere. The kernel is designed in full before it is moved.
 - **Product authors (Naive, Daedalus, Polity, NTS).** Declare their own words and kinds without editing the kernel, and get the door, the timeline, propagation and the Lean cases for free.
-- **Operators of the hosted Naive platform.** One box per Durable Object with SQLite (EE-344); the kernel must run there unchanged from the laptop and the tests.
-- **People acting in a box.** Only a person decides; a refusal says which rule refused; nothing they signed is rewritten.
+- **Operators of the hosted Naive platform.** One executable model per Durable Object with SQLite (EE-344); the kernel must run there unchanged from the laptop and the tests.
+- **People acting in an executable model.** Only a person decides; a refusal says which rule refused; nothing they signed is rewritten.
 - **Independent verifiers.** The TypeScript machine and the Lean model stay one machine, checked case by case for every product's kinds.
 
 ## Context
@@ -45,7 +45,7 @@ flowchart LR
   K2[(The shared kernel)]
   subgraph hosts[Hosts]
     F[Files on a laptop or in a test]
-    DO[One Durable Object per box, SQLite]
+    DO[One Durable Object per executable model, SQLite]
     PG[Postgres]
   end
   L[Lean: lake build over the generated cases]
@@ -77,11 +77,11 @@ Provided: one place where any product's stateful things live and move, so a prod
 
 ### Function
 
-Provided, as one IDEF0 box. Inputs: events in four classes (act, observation, timer, reaction). Controls: the box's vocabulary, its registered kinds, its authority rules and its pinned kernel version. Outputs: a decision for each event (moved, held, refused with a named rule), a signed receipt, timeline lines, each node's own state, each node's effective state (causes, standing, level) and projections. Mechanisms: Effect programs, a timeline adapter, the Lean model. Required: a host that provides one timeline adapter and one authority adapter per box.
+Provided, as one IDEF0 box. Inputs: events in four classes (act, observation, timer, reaction). Controls: the executable model's vocabulary, its registered kinds, its authority rules and its pinned kernel version. Outputs: a decision for each event (moved, held, refused with a named rule), a signed receipt, timeline lines, each node's own state, each node's effective state (causes, standing, level) and projections. Mechanisms: Effect programs, a timeline adapter, the Lean model. Required: a host that provides one timeline adapter and one authority adapter per executable model.
 
 ### Authority
 
-Provided: one door per box that judges every event, with the four refusal reasons of EE-300 and the three entry classes of EE-387. Required: an authority adapter that says who signed an event, with which key, under which grant. Only a person decides; the kernel never grants itself.
+Provided: one door per executable model that judges every event, with the four refusal reasons of EE-300 and the three entry classes of EE-387. Required: an authority adapter that says who signed an event, with which key, under which grant. Only a person decides; the kernel never grants itself.
 
 ### Behavior
 
@@ -89,7 +89,7 @@ Provided: every kind's statechart interpreted by one total `step` and one `repla
 
 ### Structure
 
-Provided: node ids, the five stages, standing and causes, edges as events, and one graph per box held in Effect `Graph`. Required: each product's vocabulary, namespaced.
+Provided: node ids, the five stages, standing and causes, edges as events, and one graph per executable model held in Effect `Graph`. Required: each product's vocabulary, namespaced.
 
 ### Derivation
 
@@ -125,9 +125,9 @@ Bound to `packages/naive/src/platform/graph/machine.ts`. Compare and append and 
 
 Bound to `packages/naive/src/platform/graph/machine.ts` and `packages/naive/src/platform/graph/propagate.ts`.
 
-#### The kind registry per box
+#### The kind registry per executable model
 
-The registry is a value, not a module-level map: `KindRegistry` is an Effect service built per box as a `Layer` from the box's vocabulary and the kinds of the products the box enables (EE-497). Two boxes in one process, or two products in one box, each get their own; a kind that uses a word the box has not declared is refused when the layer is built.
+The registry is a value, not a module-level map: `KindRegistry` is an Effect service built per executable model as a `Layer` from the executable model's vocabulary and the kinds of the products the executable model enables (EE-497). Two executable models in one process, or two products in one executable model, each get their own; a kind that uses a word the executable model has not declared is refused when the layer is built.
 
 ### Derivation
 
@@ -144,7 +144,7 @@ Bound to `packages/naive/src/platform/graph/timeline.ts` (hash chain) and `packa
 ## Relationships
 
 - **part-of:** the monorepo, managed by Daedalus's Monorepo management view ([EE-491](../../../decisions/EE-491.json)).
-- **realizes:** [EE-300](../../../decisions/EE-300.json) (one graph, one event stream), [EE-384](../../../decisions/EE-384.json) (the box's history), [EE-387](../../../decisions/EE-387.json) (entry classes).
+- **realizes:** [EE-300](../../../decisions/EE-300.json) (one graph, one event stream), [EE-384](../../../decisions/EE-384.json) (the executable model's history), [EE-387](../../../decisions/EE-387.json) (entry classes).
 - **uses:** `packages/effect-core` ([EE-479](../../../decisions/EE-479.json)); the vendored Effect source at `tools/repos/effect`.
 - **allocation:** the pure core to every host; the SQLite adapter to the hosted Naive platform ([the view of the hosted Naive platform](../../D13-hosted-platform/README.md)); the file adapter to tests and the laptop.
 - **satisfy:** FD1, FD2 and FD3 of [the architecture drivers view](../../A0-architecture-drivers/README.md).
@@ -196,7 +196,7 @@ Every step names its node: the event targets `kind/key`, read at head `h`, and t
 
 ## Quality
 
-Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the TypeScript and Lean machines agree on every generated case of every product); reliability (a crash between line and counter is repaired on the next append, already built); portability (the same core under files, SQLite and Postgres, measured by one conformance suite run against each adapter, not built); performance (an effective-state read of a box of 10,000 nodes stays under a budget set when the first product measures it, not built).
+Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the TypeScript and Lean machines agree on every generated case of every product); reliability (a crash between line and counter is repaired on the next append, already built); portability (the same core under files, SQLite and Postgres, measured by one conformance suite run against each adapter, not built); performance (an effective-state read of an executable model of 10,000 nodes stays under a budget set when the first product measures it, not built).
 
 ## Standards
 
@@ -215,18 +215,18 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | Two products in one process share one kind registry: never, the registry is a Layer per box ([The kind registry per box](#the-kind-registry-per-box)) |
+| 1 | answered | Two products in one process share one kind registry: never, the registry is a Layer per executable model ([The kind registry per executable model](#the-kind-registry-per-executable-model)) |
 | 2 | answered | A product needs a word the kernel does not have: it declares it under its own prefix ([vocabulary view](../vocabulary/README.md#structure)) |
 | 3 | answered | Two writers judged on one state: compare and append ([models/admit](../models/admit/Admit.tla)) |
 | 4 | answered | A release changes a kind's table under old lines: per-line table version ([models/kind](../models/kind/KindVersion.tla)) |
 | 5 | answered | A store other than files: one timeline port, an adapter per store ([timeline view](../timeline/README.md#function)) |
 | 6 | answered | An outside fact (CI, a bank): an observation signed by a connector key ([door view](../door-and-entry-classes/README.md#connector-keys)) |
 | 7 | answered | Who connects what: producers for derived edges, relation nodes for asserted ones ([edges view](../edges-and-propagation/README.md#producers)) |
-| 8 | open | A product not written in TypeScript (NTS in Python, SPCT in Lean): the contract across languages is not built ([releases view](../releases-and-consumers/README.md)) |
-| 9 | answered | A node in another box: box-qualified ids and messages between boxes ([hosts view](../hosts-and-boxes/README.md#structure-1)) |
+| 8 | answered | A product not written in TypeScript (NTS in Python, SPCT in Lean): a client through the door, its kinds in TypeScript ([Products in other languages](../releases-and-consumers/README.md#products-in-other-languages), EE-512) |
+| 9 | answered | A node in another executable model: model-qualified ids and messages between executable models ([hosts view](../hosts-and-boxes/README.md#structure-1)) |
 | 10 | answered | A wait on a person outlives the process: a held draft is a `DurableDeferred` ([durable work view](../durable-work/README.md#held-drafts)) |
 | 11 | answered | Coverage across every product: one count per product and a total ([releases view](../releases-and-consumers/README.md#purpose-1)) |
-| 12 | answered | A kernel change alters what replay gives: the box pins its kernel, and a pin move that changes replay is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-a-box-pins)) |
+| 12 | answered | A kernel change alters what replay gives: the executable model pins its kernel, and a pin move that changes replay is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)) |
 
 ## Open work
 

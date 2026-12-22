@@ -118,7 +118,7 @@ An agent's act that only a person may make is held: the door writes one held lin
 
 #### Timer wake-ups
 
-Replay gives each node's earliest owed timer (`Replayed.owed`). The host keeps one alarm per box at the earliest of them; when it fires, the host replays the node, which raises the timer as a virtual event (never a line), and starts the program the timer starts under the `RunKey` with cause `Timer`, so a second firing finds the first run ([models/timer](../models/timer/Timer.tla)).
+Replay gives each node's earliest owed timer (`Replayed.owed`). The host keeps one alarm per executable model at the earliest of them; when it fires, the host replays the node, which raises the timer as a virtual event (never a line), and starts the program the timer starts under the `RunKey` with cause `Timer`, so a second firing finds the first run ([models/timer](../models/timer/Timer.tla)).
 
 #### Cancelling
 
@@ -201,11 +201,11 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 | 2 | answered | A person answers after a deploy: `DurableDeferred` survives ([Authority](#authority)) |
 | 3 | answered | A model decides what happens next: never, its output is a draft ([Authority](#authority)) |
 | 4 | answered | Held drafts: a `DurableDeferred` named by the draft's key, completed only by a person's signed act ([Held drafts](#held-drafts)) |
-| 5 | answered | Timer wake-ups: one alarm per box at the earliest owed timer, its event keyed ([Timer wake-ups](#timer-wake-ups)) |
+| 5 | answered | Timer wake-ups: one alarm per executable model at the earliest owed timer, its event keyed ([Timer wake-ups](#timer-wake-ups)) |
 | 6 | answered | Reactions that start programs: a declared side effect, started by the outbox under the line's key ([Side effects](#side-effects)) |
 | 7 | answered | An entry action calls the world: refused; it is a program instead ([the machine](../the-machine/README.md#effects)) |
 | 8 | answered | A program outlives its kind's table version: its key carries the version it started under ([Structure](#structure-1)) |
-| 9 | not applicable | Two hosts run one box's programs: one Durable Object per box owns them (EE-344) |
+| 9 | not applicable | Two hosts run one executable model's programs: one Durable Object per executable model owns them (EE-344) |
 | 10 | answered | Cancelling a running program: no step after the cancel, then compensation ([Cancelling](#cancelling)) |
 | 11 | answered | A held draft goes stale while waiting: acceptance is judged again ([the door](../door-and-entry-classes/README.md)) |
 | 12 | answered | Workflows in JSON: the kernel takes only `effect/workflow` values (`WorkflowRef` in `packages/naive/src/platform/graph/kind-aspects.ts`), so a JSON workflow cannot be registered ([Side effects](#side-effects)) |

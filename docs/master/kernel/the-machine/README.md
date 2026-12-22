@@ -21,7 +21,7 @@ Every node kind is a statechart in Harel's sense: states nest inside states, par
 ## Stakeholders and concerns
 
 - **Torian.** The graph is stateful in the full sense he has asked for since the start: every object a statechart, not a status column and not a flat table. The word "statechart" may never again name something that cannot express a statechart.
-- **Product authors.** Write a run, a box, a court case or a check as one kind with nested and parallel states, not as a crowd of nodes stitched together to fake it.
+- **Product authors.** Write a run, an executable model, a court case or a check as one kind with nested and parallel states, not as a crowd of nodes stitched together to fake it.
 - **The door and replay.** One total `step`; a line on the timeline always replays to a legal configuration.
 - **Verifiers.** The TypeScript and Lean machines stay one machine, now over configurations.
 

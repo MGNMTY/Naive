@@ -2,14 +2,14 @@
 
 Up: [The shared kernel](../README.md)
 
-Every read of a box is computed from its timeline: a node's configuration by replay, its effective state by the three strata, the whole box as of any two times (`known`, `on`). A checkpoint cache makes reads fast and is safe to delete, because its three keys (chain head, table sha, clock window) are proved load-bearing. A projection is the one sanctioned stored copy: after an admitted event the projector port writes what a product's record shows (status, who, when), marked derived, and never read back as authority. This view refines the Derivation face of [Purpose and context](../purpose-and-context/README.md).
+Every read of an executable model is computed from its timeline: a node's configuration by replay, its effective state by the three strata, the whole executable model as of any two times (`known`, `on`). A checkpoint cache makes reads fast and is safe to delete, because its three keys (chain head, table sha, clock window) are proved load-bearing. A projection is the one sanctioned stored copy: after an admitted event the projector port writes what a product's record shows (status, who, when), marked derived, and never read back as authority. This view refines the Derivation face of [Purpose and context](../purpose-and-context/README.md).
 
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Derivation |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any store; white box specific to `effect@4.2.1` |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for one-node replay and the cache; architecture definition for the projector port and whole-box as-of reads |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for one-node replay and the cache; architecture definition for the projector port and whole-model as-of reads |
 | Verification method | analysis: [Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (NoHead, NoMachine, NoClock bug paths), `Naive/Graph/Cache.lean` (the three keys load-bearing), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla); test: `checkpoints-test.ts` |
 | Evidence | the models and test above |
 | Encoded as schema | partial: `Checkpoint`, `Keys` in `checkpoints.ts` |
@@ -21,8 +21,8 @@ Every read of a box is computed from its timeline: a node's configuration by rep
 ## Stakeholders and concerns
 
 - **Torian.** A stored status is only ever a projection; nothing derivable is stored twice.
-- **Readers (CLI, web app, Daedalus status, documents).** Fast reads of the whole box, now or as of a past date.
-- **Auditors.** Ask what the box knew on a date about another date.
+- **Readers (CLI, web app, Daedalus status, documents).** Fast reads of the whole executable model, now or as of a past date.
+- **Auditors.** Ask what the executable model knew on a date about another date.
 
 ## Context
 
@@ -40,7 +40,7 @@ flowchart LR
 
 ### Purpose
 
-Provided: any question about the box's state has one computed answer. Required: none.
+Provided: any question about the executable model's state has one computed answer. Required: none.
 
 ### Function
 
@@ -80,9 +80,9 @@ Provided: `checkState` reports every node where the cache and full replay differ
 
 Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`) and `packages/naive/src/store/as-of.ts` (one record as of a date).
 
-#### The whole box as of a time
+#### The whole executable model as of a time
 
-`asOf(recorded, valid)` gives the box's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest box checkpoint at or before `recorded` whose folded lines are all valid by `valid` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it; with none, it starts from the box's first line. It folds the lines after it up to `recorded` whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
+`asOf(recorded, valid)` gives the executable model's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest executable model checkpoint at or before `recorded` whose folded lines are all valid by `valid` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it; with none, it starts from the executable model's first line. It folds the lines after it up to `recorded` whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
 
 ### Authority
 
@@ -98,7 +98,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the t
 
 #### Periodic checkpoints
 
-The host writes a box checkpoint every N lines (N is the host's setting) and at every segment seal, in the same storage transaction as the line that reaches it, so a checkpoint never names a line that was not written.
+The host writes an executable model checkpoint every N lines (N is the host's setting) and at every segment seal, in the same storage transaction as the line that reaches it, so a checkpoint never names a line that was not written.
 
 ### Derivation
 
@@ -114,7 +114,7 @@ Bound to `packages/effect-core/src/fs.ts`.
 
 #### Caching effective state
 
-Effective state (own state plus what edges bring) is cached under the three keys plus the sequence of the box's last line, and recomputed by incremental propagation after each line ([Incremental propagation](../edges-and-propagation/README.md#incremental-propagation)).
+Effective state (own state plus what edges bring) is cached under the three keys plus the sequence of the executable model's last line, and recomputed by incremental propagation after each line ([Incremental propagation](../edges-and-propagation/README.md#incremental-propagation)).
 
 ### Observation
 
@@ -128,7 +128,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`checkState`).
 
 ## Runtime view
 
-### The founder asks what the box knew on 1 March about February
+### The founder asks what the executable model knew on 1 March about February
 
 ```mermaid
 sequenceDiagram
@@ -143,7 +143,7 @@ sequenceDiagram
   CC-->>K: checkpoint at seq 900
   K->>TL: lines 901 to the last line recorded before 1 March
   K->>K: fold them; evaluate valid time for February; strata 2 and 3
-  K-->>Founder: the box as it was known then
+  K-->>Founder: the executable model as it was known then
 ```
 
 ### Failure scenario: a checkpoint with a dropped key (TLC bug paths of Cache.tla)
@@ -179,7 +179,7 @@ SQL:2011 application and system time.
 | 1 | answered | The cache goes stale: three keys ([Cache.lean](../../../../packages/naive/lean/Naive/Graph/Cache.lean)) |
 | 2 | answered | A tampered checkpoint the keys miss: `checkState` ([Observation](#observation)) |
 | 3 | answered | A projected status disagrees with replay: replay wins and rewrites it ([Behavior](#behavior)) |
-| 4 | answered | The whole box as of a date: checkpoint, lines, archive, propagate, bitemporally ([The whole box as of a time](#the-whole-box-as-of-a-time)) |
+| 4 | answered | The whole executable model as of a date: checkpoint, lines, archive, propagate, bitemporally ([The whole executable model as of a time](#the-whole-executable-model-as-of-a-time)) |
 | 5 | answered | Periodic checkpoints inside the append: every N lines and at each seal, in the line's transaction ([Periodic checkpoints](#periodic-checkpoints)) |
 | 6 | answered | Caching effective state: keyed by the three keys and the last line, kept fresh incrementally ([Caching effective state](#caching-effective-state)) |
 | 7 | answered | The projector port: called after admission, retried by the outbox, never authority ([The projector port](#the-projector-port)) |
@@ -187,8 +187,8 @@ SQL:2011 application and system time.
 | 9 | not applicable | A person edits a projection: the field is refused at the door |
 | 10 | answered | Checkpoints of configurations: the active set and history map ([Structure](#structure-1)) |
 | 11 | answered | An erased person's data in a cached read: the cache holds ciphertext keyed to the deleted key ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 12 | answered | Reads across boxes: each box's own read port, filtered by visibility, labelled by each box's sequence ([hosts view](../hosts-and-boxes/README.md#derivation-1)) |
+| 12 | answered | Reads across executable models: each executable model's own read port, filtered by visibility, labelled by each executable model's sequence ([hosts view](../hosts-and-boxes/README.md#derivation-1)) |
 
 ## Open work
 
-- Projector port, whole-box as-of, periodic checkpoints, cached effective state (not built).
+- Projector port, whole-model as-of, periodic checkpoints, cached effective state (not built).
