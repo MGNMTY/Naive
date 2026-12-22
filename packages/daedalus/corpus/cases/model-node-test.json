@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-node-test-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "node-test",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/node-test",
+      "design.cfg"
+    ],
+    "about": "node-test/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-node-test-nameonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "node-test",
+      "cfg": "nameonly.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/node-test",
+      "nameonly.cfg"
+    ],
+    "about": "node-test/nameonly.cfg is a bug config: TLC must find Covered broken.",
+    "expect": "fail",
+    "says": "breaks Covered"
+  },
+  {
+    "id": "model-node-test-countonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "node-test",
+      "cfg": "countonly.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/node-test",
+      "countonly.cfg"
+    ],
+    "about": "node-test/countonly.cfg is a bug config: TLC must find NoNewException broken.",
+    "expect": "fail",
+    "says": "breaks NoNewException"
+  },
+  {
+    "id": "model-node-test-kindchange",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "node-test",
+      "cfg": "kindchange.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/node-test",
+      "kindchange.cfg"
+    ],
+    "about": "node-test/kindchange.cfg is a bug config: TLC must find HistoryKept broken.",
+    "expect": "fail",
+    "says": "breaks HistoryKept"
+  },
+  {
+    "id": "model-node-test-noinhere",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "node-test",
+      "cfg": "noinhere.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/node-test",
+      "noinhere.cfg"
+    ],
+    "about": "node-test/noinhere.cfg is a bug config: TLC must find DependentEnds broken.",
+    "expect": "fail",
+    "says": "breaks DependentEnds"
+  },
+  {
+    "id": "model-node-test-pathid",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "node-test",
+      "cfg": "pathid.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/node-test",
+      "pathid.cfg"
+    ],
+    "about": "node-test/pathid.cfg is a bug config: TLC must find OneNode broken.",
+    "expect": "fail",
+    "says": "breaks OneNode"
+  },
+  {
+    "id": "model-node-test-unreadends",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "node-test",
+      "cfg": "unreadends.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/node-test",
+      "unreadends.cfg"
+    ],
+    "about": "node-test/unreadends.cfg is a bug config: TLC must find OnlyRetireEnds broken.",
+    "expect": "fail",
+    "says": "breaks OnlyRetireEnds"
+  }
+]

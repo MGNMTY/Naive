@@ -17,5 +17,5 @@ Not modelled: several phases and products (each phase is read on its own, and a 
 
 ## Where the code holds each action
 
-- `First` (the derived order) for views: [`rankViews` in packages/daedalus/scripts/claims.ts](../../../../../packages/daedalus/scripts/claims.ts#L369-L385) counts the views that depend on each view through the declared uses edges; ranking items and signed pins are not built.
-- `PhaseDone` without exit rows: [the phase rollup in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L328) takes the earliest state among a phase's items; the exit rows are not built.
+- `First` (the derived order) for views: [`rankViews` in packages/daedalus/scripts/claims.ts](../../../../../packages/daedalus/scripts/claims.ts#L369-L385) counts the views that depend on each view through the declared uses edges; [`roadmap-rank.ts`](../../../../../packages/daedalus/scripts/roadmap-rank.ts) ranks the items from it, and signed pins are not built.
+- `PhaseDone` with exit rows: [the phase read in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L358) rolls up a phase's items and passes the result through `phaseRead` in [`roadmap-exit.ts`](../../../../../packages/daedalus/scripts/roadmap-exit.ts), so a phase whose items are done reads exit-unmet until every exit row names `met_by`.

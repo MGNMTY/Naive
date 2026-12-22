@@ -57,7 +57,7 @@ Provided: the `relation` kind's statechart: `proposed` (a draft), `active` with 
 
 ### Structure
 
-Provided: an edge is `{ kind, dependent, on, valid: [from, to), pin? }`; its kind is a vocabulary word that brings its propagation rule ([vocabulary](../vocabulary/README.md)). The graph is an Effect `Graph` whose node data is the node id and whose edge data is the edge. An edge to a node in another executable model names it by a model-qualified id, `<box>::<kind>/<key>` ([hosts and executable models](../hosts-and-boxes/README.md#black-box)). An edge naming a node nothing knows reads it as an absent dependency, never an error. Required: none.
+Provided: an edge is `{ kind, dependent, on, valid: [from, to), pin? }`; its kind is a vocabulary word that brings its propagation rule ([vocabulary](../vocabulary/README.md)). The graph is an Effect `Graph` whose node data is the node id and whose edge data is the edge. An edge to a node in another executable model names it by a model-qualified id, `<box>::<kind>/<key>` ([hosts and executable models](../hosts-and-boxes/README.md#black-box)). A node that exists only in a bearer, such as a role, has an `inheres-in` edge to it and moves to gone when the bearer is gone, which is a move and not a cause ([what a node is](../vocabulary/what-a-node-is.md#three-edge-words)). An edge naming a node nothing knows reads it as an absent dependency, never an error. Required: none.
 
 ### Derivation
 
@@ -189,6 +189,7 @@ Effect `Graph` (the vendored source). The edge kinds follow EE-300; `realizes` a
 |---|---|
 | [EE-188](../../../decisions/EE-188.json) Effect `Graph` holds structure | none today for the machine; the statechart-and-terms audit will add one |
 | [EE-300](../../../decisions/EE-300.json) three strata | `Propagate.lean`, `propagate-test.ts` |
+| [EE-519](../../../decisions/EE-519.json) `inheres-in`, `member-of` and `participates-in` are kernel edge words | [models/node-test](../models/node-test/NodeTest.tla), `noinhere.cfg` |
 | [EE-501](../../../decisions/EE-501.json) producers read stratum 1 only; asserted edges are relation nodes | [models/edges](../models/edges/Edges.tla); a `kindProblems` rule (not built) |
 
 ## Gap table

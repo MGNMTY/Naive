@@ -87,12 +87,17 @@ export const BuildSpec = Schema.Struct({
 });
 export type BuildSpec = typeof BuildSpec.Type;
 
-/** The build record: one per pull request, written in it. */
+/**
+ * The build record: one per pull request, written in it. `plan: true` marks a build that ships a design, a model or a
+ * plan and no code that does what its item asks: its spec lists no acceptance test, and it never makes a roadmap item
+ * built. Every other build's spec lists at least one acceptance test.
+ */
 export const BuildRecord = Schema.Struct({
   id: Schema.String,
   realizes: Schema.Array(Schema.String),
   five_step: Schema.String,
   decisions: Schema.Array(Schema.String),
+  plan: Schema.optional(Schema.Literal(true)),
   spec: Schema.optional(BuildSpec),
 });
 export type BuildRecord = typeof BuildRecord.Type;
@@ -198,7 +203,8 @@ export function wellFormedAgreement(id: string): boolean {
  * design and bug config (a design config is done when it holds, a bug config when it does not), `skeleton/<sha>`,
  * `agreed/<id>`, `spec-hash/<id>`, one `test/<file>` per acceptance test, and `frozen/<id>`; evidence missing for it
  * fails those nodes. A build with no spec gets none when it is on `noSpec`, and a failing `spec/<id>` when it is not.
- * A spec is always read, so listing a build on `noSpec` never waives one.
+ * A spec is always read, so listing a build on `noSpec` never waives one. `spec/<id>/acceptance` fails a build that is
+ * not a plan and whose spec lists no acceptance test, and `spec/<id>/plan` fails a plan whose spec lists one.
  */
 export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<string, SpecEvidence>, noSpec: ReadonlySet<string>): Effective[] {
   const out: Effective[] = [];
@@ -210,6 +216,8 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
     }
     const ev = evidence.get(b.id);
     out.push(node(`spec/${b.id}`, true));
+    out.push(node(`spec/${b.id}/acceptance`, b.plan === true || spec.acceptance.length > 0));
+    out.push(node(`spec/${b.id}/plan`, b.plan !== true || spec.acceptance.length === 0));
     for (const k of spec.kinds) {
       out.push(node(`model/${k.model}/${k.design_cfg}`, ev?.models.get(`${k.model}/${k.design_cfg}`)?.holds === true));
       for (const bug of k.bug_cfgs) out.push(node(`model/${k.model}/${bug}`, ev?.models.get(`${k.model}/${bug}`)?.holds === false));
