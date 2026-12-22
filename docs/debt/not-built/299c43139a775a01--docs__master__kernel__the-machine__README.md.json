@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/the-machine/README.md",
+  "anchor": "299c43139a775a01",
+  "owner": "F-master",
+  "text": "The statechart-claim check: wherever code or a doc calls a kind, a model or a design a statechart, it must be a kind whose tree type can express every feature in the Behavior table, which today only the kernel's `StateSpec` can. A TLA model drawn as a statechart is exempt only when it says it models a flat part. Not built."
+}

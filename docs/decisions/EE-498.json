@@ -1,0 +1,25 @@
+{
+  "id": "EE-498",
+  "date": "2026-12-22",
+  "decision": "A word belongs to the kernel's vocabulary only when every product needs it with the same meaning; every other word belongs to the product that needs it and carries its prefix (naive:, daedalus:, polity:). Kernel words: the five stages; standing and its weights; the four refusal reasons; person, agent and system as principals; the causes upstream, blocked, stale, expired, overdue, orphaned, hole, deprecated, unsupported, anomaly and held; the edge kinds contains, instance-of, requires, derives, supersedes, on and relates; the system actors clock, door, projector, sync and cleanup. Every other word in machine.ts's closed unions moves to Naive or Daedalus, and an edge word brings its own propagation rule. A box's vocabulary is the kernel's words merged with those of the products it enables, derived and never stored. Not built.",
+  "why": "Torian agreed the rule on 2026-12-22 at 04:02Z (cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik). The closed unions SystemId, CauseKind and EdgeKind in machine.ts compiled Naive's words into the machine, so no other product could add a word without editing it.",
+  "status": "in-force",
+  "related": [
+    "EE-300",
+    "EE-353",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/vocabulary/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A product word without its prefix, a kernel word only one product uses, or a kind using a word outside its box's vocabulary. A kindProblems rule and the merge's clash error replace this judgment when they are built.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "a1e7fdc847791fae",
+  "owner": "F-master",
+  "text": "| [EE-479](../../../decisions/EE-479.json) effect-core is the shared Effect package | `daedalus-naive-boundary.json`, shrink-only. The decision text says the package is not built while it exists: a decision amendment is owed |"
+}

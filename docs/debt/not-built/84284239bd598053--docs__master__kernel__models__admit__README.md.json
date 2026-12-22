@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/models/admit/README.md",
+  "anchor": "84284239bd598053",
+  "owner": "F-master",
+  "text": "Not modelled: more than two writers, guards, authority. `router.ts` reads a stored worker outside the timeline lock and writes later, the same shape; a test replaying the bug path against it is not built."
+}

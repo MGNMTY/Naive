@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "b6a65d9497083e8b",
+  "owner": "F-master",
+  "text": "| 1 | open | Two products in one process share one kind registry: the registry as a value per box is not built ([vocabulary view](../vocabulary/README.md)) |"
+}

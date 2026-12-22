@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/proofs-and-conformance/README.md",
+  "anchor": "28c4405e8f2398da",
+  "owner": "F-master",
+  "text": "Bound to `packages/daedalus/scripts/graph-lean.ts` (the generator today, over Naive's kinds). A generator per product is not built."
+}

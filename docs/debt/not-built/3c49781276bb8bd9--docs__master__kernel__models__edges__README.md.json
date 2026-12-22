@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/models/edges/README.md",
+  "anchor": "3c49781276bb8bd9",
+  "owner": "F-master",
+  "text": "- [Propagation runs over the edges its caller passes](../../../../../packages/naive/src/platform/graph/propagate.ts#L213-L215), the round of `Round`; the producers of EE-501 are not built."
+}

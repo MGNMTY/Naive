@@ -22,6 +22,10 @@ The plan from today to the end state is [the master roadmap](roadmap/README.md),
 
 Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-392, EE-371).
 
+## The shared kernel
+
+The runtime every product runs on, separate from Daedalus (EE-491): the statechart machine, the door, the timeline, edges and propagation, durable work, the hosts and the proofs. Its part of the master design is [kernel/](kernel/README.md) (EE-497 to EE-502).
+
 ## A. Context
 
 | View | Title | Stage (15288) | Verification | Evidence | Encoded | Implemented |
