@@ -192,6 +192,11 @@
       "paths": "packages/daedalus/corpus/cases/model-closing-receiver.json",
       "verdict": "add",
       "why": "kernel-design-closed: the model checker's cases for models/closing-receiver."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-pin-move.json",
+      "verdict": "add",
+      "why": "kernel-design-closed: the model checker's cases for models/pin-move."
     }
   ]
 }
