@@ -102,7 +102,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate 
 
 ### Behavior
 
-A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/naive/src/platform/graph/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever.
+A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`docs/master/kernel/code/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever.
 
 #### Moving a word into the kernel
 

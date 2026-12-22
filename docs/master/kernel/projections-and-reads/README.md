@@ -86,7 +86,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience.
+Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`docs/master/kernel/code/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience.
 
 ### Behavior
 
@@ -94,7 +94,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts`.
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `packages/naive/src/platform/graph/macrostep.ts`, in place of a status; its keys stay the three of the model.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `docs/master/kernel/code/macrostep.ts`, in place of a status; its keys stay the three of the model.
 
 #### Periodic checkpoints
 

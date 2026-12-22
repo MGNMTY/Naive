@@ -20,7 +20,7 @@ Not modelled: no actor holding the role at all, so a task waits on a person with
 
 ## Where the code holds each action today
 
-- `Act`'s person-only rule is held by actor kind, not by holding: [router.ts](../../../../../packages/naive/src/router/router.ts#L873) holds an agent's write to an open decision as a draft, so a non-person actor never settles one.
+- `Act`'s person-only rule is held by actor kind, not by holding: [router.ts](../../../../../packages/naive/src/router/router.ts#L879) holds an agent's write to an open decision as a draft, so a non-person actor never settles one.
 
 Not built: holdings as records the door reads, so `Resolve` and the door's holding check have no code yet (owner F-master).
 

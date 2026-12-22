@@ -106,7 +106,7 @@ A connector key is a node with a statechart: `issued -> active -> retired | revo
 
 #### Rate and size limits
 
-The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`packages/naive/src/platform/graph/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it.
+The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`docs/master/kernel/code/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it.
 
 ### Behavior
 

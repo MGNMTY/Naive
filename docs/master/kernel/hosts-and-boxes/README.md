@@ -129,7 +129,7 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`nodeId`, `parseNodeId`
 
 ### Derivation
 
-A person's account reads each box through that box's own read port, filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`). Nothing from two boxes is stored joined, and each answer is labelled with each box's sequence, because there is no as of across boxes.
+A person's account reads each box through that box's own read port, filtered by the node's visibility slot (`docs/master/kernel/code/kind-aspects.ts`, `Visibility`). Nothing from two boxes is stored joined, and each answer is labelled with each box's sequence, because there is no as of across boxes.
 
 ### Effects
 

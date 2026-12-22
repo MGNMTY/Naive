@@ -18,4 +18,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The kind contract's `SideEffect`](../../../../../packages/naive/src/platform/graph/kind-aspects.ts), whose type refuses an irreversible effect without a person's approval.
+- [The kind contract's `SideEffect`](../../code/kind-aspects.ts), whose type refuses an irreversible effect without a person's approval.

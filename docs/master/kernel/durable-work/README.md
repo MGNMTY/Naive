@@ -109,7 +109,7 @@ Bound to `tools/repos/effect/packages/effect/src/workflow/Activity.ts` and `tool
 
 #### Side effects
 
-A kind declares its side effects in its contract (`packages/naive/src/platform/graph/kind-aspects.ts`, `SideEffect`): the event that starts each one, the `effect/workflow` program by import, the program that reads an unknown outcome back, its bound in time and cost, and how it is undone. An irreversible one must name a person's approval, and tsc refuses it otherwise (`kind-aspects-probe.ts`). After the line is admitted, the host's outbox starts the program under the line's `RunKey`; replay never starts it again. The run is a node: `pending -> held -> running -> done | failed | unknown`, and `unknown -> reconciling -> done | failed`; an unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)).
+A kind declares its side effects in its contract (`docs/master/kernel/code/kind-aspects.ts`, `SideEffect`): the event that starts each one, the `effect/workflow` program by import, the program that reads an unknown outcome back, its bound in time and cost, and how it is undone. An irreversible one must name a person's approval, and tsc refuses it otherwise (`docs/master/kernel/code/kind-aspects-probe-test.ts`). After the line is admitted, the host's outbox starts the program under the line's `RunKey`; replay never starts it again. The run is a node: `pending -> held -> running -> done | failed | unknown`, and `unknown -> reconciling -> done | failed`; an unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)).
 
 #### Held drafts
 
@@ -199,7 +199,7 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 | 9 | not applicable | Two hosts run one box's programs: one Durable Object per box owns them (EE-344) |
 | 10 | answered | Cancelling a running program: no step after the cancel, then compensation ([Cancelling](#cancelling)) |
 | 11 | answered | A held draft goes stale while waiting: acceptance is judged again ([the door](../door-and-entry-classes/README.md)) |
-| 12 | answered | Workflows in JSON: the kernel takes only `effect/workflow` values (`WorkflowRef` in `packages/naive/src/platform/graph/kind-aspects.ts`), so a JSON workflow cannot be registered ([Side effects](#side-effects)) |
+| 12 | answered | Workflows in JSON: the kernel takes only `effect/workflow` values (`WorkflowRef` in `docs/master/kernel/code/kind-aspects.ts`), so a JSON workflow cannot be registered ([Side effects](#side-effects)) |
 
 ## Open work
 
