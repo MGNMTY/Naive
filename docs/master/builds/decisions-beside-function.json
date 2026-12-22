@@ -1,0 +1,53 @@
+{
+  "id": "decisions-beside-function",
+  "realizes": [
+    "B18",
+    "B6"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-350",
+    "EE-351",
+    "EE-398"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B6",
+        "case": "a decision lives in the top-level decisions/ folder or in a decisions/ folder beside what it decides, at any depth; a folder whose name starts with an underscore or a dot is no such place",
+        "test": "packages/naive/src/interfaces/decisions-by-function-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "the folder's records, which an upload reads, take a decision in either place in the order of the paths, whatever order the files were written in, and leave out a sensitive one and a nested business's",
+        "test": "packages/naive/src/interfaces/decisions-by-function-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a decision under a function's folder that names a record another function owns is a finding, by record type or by path; at the top level, in a folder that keeps the decided type itself, in a folder no function owns, or with no owned record named, it is none",
+        "test": "packages/naive/src/interfaces/decisions-by-function-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "one decision id in two files is a finding on every file after the first in path order, whatever order the files come in",
+        "test": "packages/naive/src/interfaces/decisions-by-function-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "an acts log replays a decision beside its function through its kind as it does one at the top, and the shipped examples pass",
+        "test": "packages/naive/src/interfaces/decisions-by-function-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/decisions-by-function-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/decisions-by-function-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}

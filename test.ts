@@ -422,6 +422,7 @@ export const steps: Step[] = [
   ["venture graph coverage: every element graph node kind and every schema status field is a node kind or listed with a reason of a fixed class, and the list only shrinks (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage.ts"]],
   ["venture graph coverage check: each rule breaks on a copy (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage-test.ts"]],
   ["business folder check (B18): the conventions, route, state and acts rules each break on a copy, and a copy of the relay example passes once it names its conventions", "node", ["packages/naive/src/checks/check-folder-test.ts"]],
+  ["decisions beside their function (B18): a folder's records take a decision in decisions/ and under a function's folder in one order, a decision in another function's folder and one id in two files are findings, and the shipped examples pass", "node", ["--test", "packages/naive/src/interfaces/decisions-by-function-test.ts"]],
   ["gap tables: every master design view and node kind answers the 12 gap questions, or is listed as missing, and the list only shrinks (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table.ts"]],
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table-test.ts"]],
   ["page gap table: each rule for a page under a view breaks on a copy (EE-485)", "node", ["packages/daedalus/src/checks/check-gap-table-pages-test.ts"]],

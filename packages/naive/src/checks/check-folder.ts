@@ -10,6 +10,8 @@
 //   route         the data model claims every file: a record type's path, or a file it allows beside records
 //   schema        every record decodes against its record type's schema
 //   state         every state a record claims is reachable in its kind's machine from the kind's first state
+//   decision      a decision under a function's folder decides something that function owns, when the record names
+//                 what it decides, and no two files hold one decision id
 //   acts          the acts log, when present, replays through each record's kind without a refused move, and ends
 //                 where the record says it is
 //
@@ -42,7 +44,7 @@ import { KINDS } from "../engine/kinds/index.ts";
 import { pathKind } from "../records/index.ts";
 import { validateValue } from "../records/validate.ts";
 
-export type Rule = "conventions" | "route" | "schema" | "state" | "acts";
+export type Rule = "conventions" | "route" | "schema" | "state" | "decision" | "acts";
 export interface Finding { readonly file: string; readonly line: number | null; readonly rule: Rule; readonly why: string }
 
 /** One file of a folder as the checker sees it: its logical path and its parsed content (undefined when unreadable). */
@@ -149,6 +151,16 @@ export function stateProblem(path: string, content: unknown, kinds: readonly Kin
   return { file: path, line: null, rule: "state", why: `claims ${claimed}, which the ${kind.id} kind never reaches from ${kind.initial}` };
 }
 
+/**
+ * The decision rule, over a folder's records. A decision lives at the top of the folder or beside what it decides
+ * (EE-054). Beside, the folder's function must own the record type it names in `decides`, unless the folder keeps
+ * records of that type itself; a decision that names no owned type is held to nothing. One id has one file, as the
+ * router holds a decision's write to. Pure.
+ */
+export function decisionProblems(_files: readonly FolderFile[]): Finding[] {
+  return [];
+}
+
 /** One act of the acts log (B18 section 2): who acted, as what, which event, on which record, when. */
 export interface Act { readonly at: string; readonly who: string; readonly as: "person" | "agent"; readonly event: string; readonly record: string }
 
@@ -211,6 +223,7 @@ export function folderProblems(folder: Folder, kinds: readonly KindView[] = kind
     const state = stateProblem(f.path, f.content, kinds);
     if (state) out.push(state);
   }
+  out.push(...decisionProblems(records));
   if (folder.acts) out.push(...actsProblems(folder.acts, records, kinds));
   return out;
 }
