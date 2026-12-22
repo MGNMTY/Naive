@@ -69,12 +69,14 @@ export type MeetingFact = { readonly id?: string; readonly workflow?: string | n
 export type DecisionFact = { readonly id: string; readonly status: string };
 /**
  * What the venture says about the entries asked about, gathered once and judged purely.
- * `live` holds the record refs whose record is live, `known` the ones the route table serves, `workflows` the
+ * `live` holds the record refs whose record is live, `drafts` why each record at a ref that has none live does not count
+ * (EE-496, DR-10), `known` the refs the route table serves, `workflows` the
  * `<function>/<workflow>` ids the function modules have, and `unresolved` the kinds nothing here can answer for,
  * each with why, so every entry of that kind fails closed.
  */
 export type Facts = {
   readonly live: ReadonlySet<string>;
+  readonly drafts?: ReadonlyMap<string, readonly string[]>;
   readonly known: ReadonlySet<string>;
   readonly workflows: ReadonlySet<string>;
   readonly meetings: readonly MeetingFact[];

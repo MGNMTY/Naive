@@ -126,6 +126,9 @@ export function recordTypeMatch(path: string): { readonly id: string; readonly s
   return best && { id: best.id, schema: best.schema };
 }
 
+/** The record type that claims the files a route's pattern names (`strategy/goals/*.json`), or null when none does. */
+export const recordTypeOfPattern = (_pattern: string): { readonly id: string; readonly schema: string | null } | null => null;
+
 /** The schema name that governs a logical path, from the data model, or null when no record type claims it. */
 export const schemaForPath = (path: string): string | null => recordTypeMatch(path)?.schema ?? null;
 
