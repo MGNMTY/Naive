@@ -1,0 +1,40 @@
+{
+  "id": "EE-492",
+  "date": "2026-12-22",
+  "decision": "Daedalus is an enabling system in ISO/IEC/IEEE 15288's sense: it supports the life cycle of our systems of interest (Naive, and later SPCT and NTS) without being part of them. It is explained as the sum of its parts. (1) Its parts are its views, siblings at the root, and each carries out one or more 15288 processes; none of them alone names the whole (not only a build kit, a configuration management tool or an architecture framework). (2) A view declares the 15288 elements it realizes in its interface.json (`realizes`), the same pattern as a module naming the views it realizes (EE-354). The claim lives with the view, never in the standard's index: the index keeps each element and its tailoring reason, and an element's home is derived from the claims. Any number of views may realize one element. (3) Each element is a node on the architecture graph (the element-coverage kind of the Standards coverage view); its realization is derived on every read: tailored, unrealized, realized (a designed view claims it) or built (a built view claims it). The text-read and sign-off lifecycle of EE-403 is unchanged. (4) A node for Daedalus as an enabling system contains its views, and Daedalus's description is generated from the walk from Daedalus to its views to the elements they realize. (5) A view may realize an element for Daedalus from outside Daedalus's partition: Decisions stays a Naive view and still counts toward decision management. Roadmap state, Build readiness and The build method in Effect move into Daedalus's partition. (6) An element no view realizes and no reason sets aside is a gap on the roadmap.",
+  "why": "Torian asked at 02:12Z (message cmsg_01TRojivaFzywKqAKrsycdv8PGUmfdUqez1SnicFCbhdhA) that every view be on the graph and that Daedalus be explained as the sum of its parts, with siblings at the root that could each be a tool of their own. At 02:15Z (message cmsg_01TRojivaFzywKqAKrsycdv8UzQ9G1jba4Zjk3jThhznVz) he agreed that Daedalus is an enabling system, and at 02:22Z (message cmsg_01TRojivaFzywKqAKrsycdv83htWrSpZKqFuV5s9dPirPN) he agreed to the split in point 5. A model checked with TLC (docs/master/daedalus/models/element-realization/ElementRealization.tla) holds with the claim on the view (design.cfg) and breaks in three steps when the index holds it (index.cfg) or when the check does not refuse an element both set aside and realized (bothrule.cfg).",
+  "status": "in-force",
+  "related": [
+    "EE-337",
+    "EE-354",
+    "EE-359",
+    "EE-403",
+    "EE-458",
+    "EE-491"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/standards-coverage/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/models/element-realization/ElementRealization.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/process-realization.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A 15288 element named as homed by the index while no view claims it, an element both set aside and realized, a Daedalus view that realizes no element without a reason, or a hand-written description of Daedalus that names one part as the whole.",
+    "owner": "F-master"
+  }
+}

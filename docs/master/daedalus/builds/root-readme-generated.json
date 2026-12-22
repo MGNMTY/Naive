@@ -1,0 +1,32 @@
+{
+  "id": "root-readme-generated",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-22-root-readme",
+  "decisions": [
+    "EE-472",
+    "EE-491"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the root README is the monorepo's landing page and fails the generated-blocks check until it holds the repo-packages and repo-top-level-folders blocks, so its inventories are written by Daedalus from the manifest",
+        "test": "packages/daedalus/src/checks/check-generated-blocks-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a README below the root needs no generated block",
+        "test": "packages/daedalus/src/checks/check-generated-blocks-test.ts"
+      }
+    ],
+    "acceptance": [],
+    "skeleton": "c8ae032f3ca1f47e952aa36c0358766ebfd89e91",
+    "frozen": [],
+    "agreed_by": "EE-491"
+  }
+}

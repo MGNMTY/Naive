@@ -1,0 +1,62 @@
+[
+  {
+    "id": "owed-names-hold",
+    "check": "daedalus:owed-names",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "No shipped owed name contradicts the code, and the report holds today's counts.",
+    "expect": "pass"
+  },
+  {
+    "id": "owed-names-real-thing-exists",
+    "check": "daedalus:owed-names",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "5.1.1 owes a record type under the name goal, which has a module.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/functions/service-delivery/pcf/p5-1-1.ts",
+        "from": "owed(\"engagement-margin\", \"record-type\"",
+        "to": "owed(\"goal\", \"record-type\""
+      }
+    ],
+    "expect": "fail",
+    "says": "goal is owed as a record-type at 5.1.1"
+  },
+  {
+    "id": "owed-names-two-kinds",
+    "check": "daedalus:owed-names",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "5.1.1 owes the name delivery-lead as its role and as a request.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/functions/service-delivery/pcf/p5-1-1.ts",
+        "from": "owed(\"remedy\", \"request\"",
+        "to": "owed(\"delivery-lead\", \"request\""
+      }
+    ],
+    "expect": "fail",
+    "says": "delivery-lead is owed as two kinds"
+  },
+  {
+    "id": "owed-names-stale-report",
+    "check": "daedalus:owed-names",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The report counts a name for a function that owes none.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/owed-names.json",
+        "from": "\"counts\": {",
+        "to": "\"counts\": {\n    \"nowhere\": {\n      \"role\": 1\n    },"
+      }
+    ],
+    "expect": "fail",
+    "says": "nowhere: role is 1 in"
+  }
+]

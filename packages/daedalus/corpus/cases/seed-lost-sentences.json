@@ -1,0 +1,81 @@
+[
+  {
+    "id": "lost-sentences-page-split-word-for-word",
+    "check": "daedalus:lost-sentences",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A sentence moves to a sibling page of the same view, so nothing is lost and no line is owed.",
+    "base": [
+      {
+        "write": "docs/master/D11-build-readiness/canary-lost.md",
+        "text": "# canary\n\nThe canary gate reads main. A person reads the canary.\n"
+      }
+    ],
+    "edits": [
+      {
+        "replace": "docs/master/D11-build-readiness/canary-lost.md",
+        "from": " A person reads the canary.",
+        "to": ""
+      },
+      {
+        "write": "docs/master/D11-build-readiness/canary-split.md",
+        "text": "# canary, split\n\n- A person reads the **canary**.\n"
+      }
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "lost-sentences-declared",
+    "check": "daedalus:lost-sentences",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A sentence is gone from the view and a line under Lost sentences names it with a reason.",
+    "base": [
+      {
+        "write": "docs/master/D11-build-readiness/canary-lost.md",
+        "text": "# canary\n\nThe canary gate reads main. A person reads the canary.\n"
+      }
+    ],
+    "edits": [
+      {
+        "replace": "docs/master/D11-build-readiness/canary-lost.md",
+        "from": " A person reads the canary.",
+        "to": ""
+      },
+      {
+        "write": "docs/master/D11-build-readiness/canary-body.txt",
+        "text": "## Lost sentences\n\n- \"A person reads the canary.\" corrected: a program reads it.\n"
+      }
+    ],
+    "args": [
+      "--body",
+      "docs/master/D11-build-readiness/canary-body.txt"
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "lost-sentences-paraphrased-away",
+    "check": "daedalus:lost-sentences",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A rewrite of a view paraphrases a fact away and no line says so.",
+    "base": [
+      {
+        "write": "docs/master/D11-build-readiness/canary-lost.md",
+        "text": "# canary\n\nThe canary gate reads main. A person reads the canary.\n"
+      }
+    ],
+    "edits": [
+      {
+        "replace": "docs/master/D11-build-readiness/canary-lost.md",
+        "from": "A person reads the canary.",
+        "to": "The canary is read."
+      }
+    ],
+    "expect": "fail",
+    "says": "\"A person reads the canary.\": no line under Lost sentences"
+  }
+]

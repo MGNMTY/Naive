@@ -1,7 +1,7 @@
 {
   "says": "Per function of the programs in packages/naive/src/functions/*/programs/, keyed by APQC category number: the holes (no activity, no task, a task not written, an unwritten guard or check, a code step not placed under an activity). Read by packages/naive/src/checks/check-programs.ts. The counts may only shrink: fill a program by pull request and run the check with --fix, which lowers a count and never raises it. `waiting` lists the hand-written code steps no program attaches yet, with why; it may only shrink too (B4, EE-340).",
   "holes": {
-    "1": 248,
+    "1": 229,
     "2": 216,
     "3": 473,
     "4": 378,

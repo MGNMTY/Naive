@@ -1,0 +1,18 @@
+{
+  "id": "repo-intake",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "Bringing a repository in: a Daedalus program with its own node kind",
+  "after": [
+    "root-readme-generated"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "the intake kind's statechart and runtime view, read before the build"
+  },
+  "decisions": [
+    "EE-491"
+  ],
+  "scope": "Design then build the intake kind (proposed, five-step done, imported, integrated, archived) and its Effect program: history import, toolchain bump, one CI job per Lean package, the placement and view checks, and a person's act before a private repository's content enters this public one. Statechart model-checked first.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HPGa4jpsLK9JF4ZsAUTpam"
+}
