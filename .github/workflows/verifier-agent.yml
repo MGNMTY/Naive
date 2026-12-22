@@ -39,8 +39,11 @@ jobs:
       - name: Run what the change touches
         env:
           BODY: ${{ github.event.pull_request.body }}
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
+          # The base the event carries does not move when a branch merges main in; the newest commit it holds does.
+          BASE=$(git merge-base "origin/$BASE_REF" "$HEAD")
           mkdir -p "$RUNNER_TEMP/evidence"
           printf '%s\n' "$BODY" > "$RUNNER_TEMP/evidence/pull-request-body.md"
           run() {
@@ -117,7 +120,8 @@ jobs:
             6. Answer with the structured output. You do not give a verdict: code reads your answer and decides it.
                - `checked`: each claim the title, body, commits or docs make, and the evidence that settles it (a file and line, or a line of the evidence).
                - `defects`: each bug, broken rule or false claim, with its file and line.
-               - `unsettled`: each claim you could not settle, and the evidence that would settle it.
+               - `unsettled`: each claim nothing you have can settle, and the evidence that would settle it. A file you have not opened is not an unsettled claim: open it. A number with nothing to show it stays unsettled.
+               `test`, `docs-required` and `preflight` are required beside you: `test` runs every step of test.ts and every case of the corpus. Whether they are green on this head is not a claim to list, because the pull request cannot merge until they are.
                There is nowhere to put a note. A doubt is `unsettled`. Something that breaks no written rule is not reported.
           claude_args: |
             --permission-mode default

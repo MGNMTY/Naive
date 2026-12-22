@@ -26,7 +26,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "33735dc351a42a0c1f3b5911a882c95c1ff5e3f9",
     "frozen": [
       "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
     ],
