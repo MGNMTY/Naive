@@ -11,7 +11,9 @@ export interface Draft<E> { readonly event: E; readonly heldAt: number }
 export const heldLine = <E>(d: Draft<E>) => ({ kind: "held" as const, event: d.event, moves: false as const });
 
 /** A person accepts: judge the drafted event now. The answer is a move or a refusal, each a line. */
-export const accept = <E>(d: Draft<E>, judgeNow: (event: E) => Judged): { readonly kind: "moved"; readonly event: E } | { readonly kind: "refused"; readonly rule: string } => {
+export const accept = <E>(d: Draft<E>, judgeNow: (event: E) => Judged, answered: (heldLine: number) => boolean): { readonly kind: "moved"; readonly event: E } | { readonly kind: "refused"; readonly rule: string } => {
+  // The accepting act names its held line (`accepts`); a line that already accepted or rejected it ends the draft.
+  if (answered(d.heldAt)) return { kind: "refused", rule: "draft-answered" };
   const j = judgeNow(d.event);
   return j._tag === "Legal" ? { kind: "moved", event: d.event } : { kind: "refused", rule: j.rule };
 };

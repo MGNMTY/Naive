@@ -7,8 +7,9 @@ An agent's draft of an act only a person may make is held: one held line that mo
 | File | Holds |
 |---|---|
 | [`HeldDraft.tla`](HeldDraft.tla) | The rules this model checks |
-| `design.cfg` | Holds: LegalWhereItLands and HeldMovesNothing, 27 distinct states |
+| `design.cfg` | Holds: LegalWhereItLands, HeldMovesNothing and AnsweredOnce, 29 distinct states |
 | `blind.cfg` | Breaks `LegalWhereItLands`: the accept applies the drafted move as it was drafted, after a person already closed the node |
+| `twice.cfg` | Breaks `AnsweredOnce`: an accept that names no held line can answer one draft twice |
 
 ```sh
 TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/kernel/models/held-draft design.cfg
@@ -16,4 +17,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [An accept judges the drafted event again](../../../../../packages/naive/src/platform/graph/held-draft.ts#L14-L17), the action `Accept`.
+- [An accept judges the drafted event again](../../../../../packages/naive/src/platform/graph/held-draft.ts#L14-L19), the action `Accept`.

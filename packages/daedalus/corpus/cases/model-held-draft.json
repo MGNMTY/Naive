@@ -29,5 +29,21 @@
     "about": "held-draft/blind.cfg is a bug config: TLC must find LegalWhereItLands broken.",
     "expect": "fail",
     "says": "breaks LegalWhereItLands"
+  },
+  {
+    "id": "model-held-draft-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-draft",
+      "cfg": "twice.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/held-draft",
+      "twice.cfg"
+    ],
+    "about": "held-draft/twice.cfg is a bug config: TLC must find AnsweredOnce broken.",
+    "expect": "fail",
+    "says": "breaks AnsweredOnce"
   }
 ]

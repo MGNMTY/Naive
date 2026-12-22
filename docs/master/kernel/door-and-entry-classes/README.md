@@ -70,7 +70,7 @@ Provided: the judgment order: authenticate, class, kind known and enabled, trans
 
 ### Structure
 
-Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event and kind; `type` and `subject` name the first), `entryclass`, `seen` (the sequence of the subject node the signer read), `expected`, `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field but `expected`, and the payload only as a salted digest whose salt sits inside the encrypted payload, so a line's signature still verifies after erasure deletes the payload's key (`signedFields` in `packages/naive/src/platform/graph/compare-append.ts`). The door stamps the table version of each event's kind, the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. Record time never goes backwards: the door stamps the later of its clock and the last line's record time (`recordTime`), because replay fires timers by it. Required: none.
+Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event, kind, `seen`, the node's sequence the signer read, and an optional override with its reason; `type` and `subject` name the first), `entryclass`, `accepts` (the held line an accept answers), `expected`, `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field but `expected`, and the payload only as a salted digest whose salt sits inside the encrypted payload, so a line's signature still verifies after erasure deletes the payload's key (`signedFields` in `packages/naive/src/platform/graph/compare-append.ts`). The door stamps the table version of each event's kind, the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. Record time never goes backwards: the door stamps the later of its clock and the last line's record time (`recordTime`), because replay fires timers by it. Required: none.
 
 ### Derivation
 
@@ -108,7 +108,11 @@ A connector key is a node with a statechart: `issued -> active -> retired | revo
 
 #### What a line says it did
 
-Every line carries an outcome: moved (with the names of the guards that held, per event), held (with the draft) or refused (with its rule). Replay steps only moved lines, and steps them by the recorded guard names, as `stepByGuards` and the Lean model do, never by running a guard again against data replay may not hold (`stepsOnReplay`). A timer has no line, so `kindProblems` refuses a timer row whose guard reads an edge.
+Every line carries an outcome: moved (per event, the guards that held and the guards a person overrode with their signed reason), held (with the draft) or refused (with its rule). Replay steps only moved lines (`stepsOnReplay`). It takes each guard's answer from the line (`answersFrom`), so an overridden move replays the row it allowed, and it runs the row's `reduce`, `raises` and `clears` as the live step did: unlike `stepByGuards`, which leaves them out because the Lean model covers control only, the replay step drops only the guard calls. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge; their guards read only the configuration and can run again.
+
+Several events in one line are judged in order, each against the state the one before left, and the line is all or nothing: one refusal refuses the line (`judgeAll`). After `HeadMoved` the act goes back to the person when any event's node moved since that event's `seen`.
+
+An accept names the held line it answers (`accepts`). Once a line accepts or rejects a draft, the door refuses any further answer with `draft-answered` (`accept` in `packages/naive/src/platform/graph/held-draft.ts`), so one held payment is never paid twice.
 
 #### The same envelope twice
 
@@ -180,6 +184,10 @@ Two writers read the node at sequence 7 and are both judged against `open`. The 
 
 An agent drafts closing a node while it is open, and the door writes a held line. A person then closes the node directly. Later a person accepts the draft. If the accept applied the drafted move as it was drafted (`blind.cfg`), a second close would land on a closed node. The accept is a new act judged again (`packages/naive/src/platform/graph/held-draft.ts`, `accept`), so it is refused with `no-row`. End state: one close, the draft decided.
 
+### Failure scenario: one draft accepted twice (TLC bug path of models/held-draft)
+
+An agent drafts a payment of 5 and the door holds it. Two people each accept it. Without `accepts` (`twice.cfg`), both accepts land and 10 is paid. With it, the second accept names a held line already answered and is refused with `draft-answered`. End state: one payment of 5.
+
 ### Failure scenario: harm two hops away (TLC bug paths of models/judge-at-head)
 
 Node a requires b, and b requires c. Writer A is judged to start a while nothing a reads is harmed. Writer C then breaks c; harm reaches b by propagation, but b's own sequence does not move. With expected per node (`twohops.cfg`), A's append still lands on a harmed graph. Likewise when C adds a new requirement of a on c, a node A's judgment never saw (`newedge.cfg`). Appending at the model's last sequence (`design.cfg`, `designlink.cfg`, 11 states each) refuses A with `HeadMoved`, the door judges A again and refuses it, and every writer is answered. End state: c broken, A refused with the guard's rule.
@@ -198,7 +206,7 @@ A person reads version 1 of a draft and signs an approval. An editor amends the 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
 | [models/admit](../models/admit/Admit.tla) | every line is a move the node could make where replay meets it | `design.cfg` | `nocas.cfg`, 4 steps |
-| [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands | `design.cfg`, 27 states | `blind.cfg` |
+| [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands; a draft is answered once | `design.cfg`, 29 states | `blind.cfg`, `twice.cfg` |
 | [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) | every line is legal where it lands, and every writer is answered | `design.cfg`, `designlink.cfg` | `twohops.cfg`, `newedge.cfg` |
 | [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla) | an approval names the version its signer read | `design.cfg` | `judgedagain.cfg` |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |

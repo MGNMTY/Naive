@@ -121,7 +121,7 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`EventSpec.by`, `mayFir
 
 Bound to `packages/naive/src/platform/graph/conformance.ts`, which gains one example of every feature in the table above (not built).
 
-Replay steps a moved line by the guard names the line recorded as held, the way `stepByGuards` and the Lean model step, and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency (`stepsOnReplay` in `packages/naive/src/platform/graph/compare-append.ts`). A timer has no line, so `kindProblems` refuses a timer row whose guard reads an edge.
+Replay takes each guard's answer from the moved line, held or overridden with a signed reason (`answersFrom` in `packages/naive/src/platform/graph/compare-append.ts`), and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency. It still runs the row's `reduce`, `raises` and `clears`, so the data replays as it was. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge.
 
 ### Structure
 

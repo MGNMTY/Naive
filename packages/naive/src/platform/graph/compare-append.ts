@@ -19,17 +19,27 @@ export const afterHeadMoved = (seen: number, subjectNow: number): "judge-again" 
 
 /** What the signer signs. The table version, vocabulary hash, sequence and record time are stamped by the door and
  * covered by the receipt's signature, because a release can land between signing and judging. `seen` is the
- * sequence of the subject node the signer read. The payload is signed as a salted digest whose salt sits inside the
+ * sequence each event's node had when the signer read it (`seen` per event, inside `events`); an override's reason
+ * is signed inside its event; `accepts` names the held line an accept answers. The payload is signed as a salted digest whose salt sits inside the
  * encrypted payload, so a line's signature still verifies after erasure deletes the payload's key. */
-export const signedFields = ["id", "source", "events", "time", "entryclass", "actor", "seen", "payloadDigest", "traceparent"] as const;
+export const signedFields = ["id", "source", "events", "time", "entryclass", "actor", "accepts", "payloadDigest", "traceparent"] as const;
 
 /** One envelope may write several nodes of several kinds: each event names its node, its event and its kind. */
-export interface EnvelopeEvent { readonly node: string; readonly event: string; readonly kind: string }
+export interface EnvelopeEvent {
+  readonly node: string;
+  readonly event: string;
+  readonly kind: string;
+  /** The node's sequence when the signer read it. */
+  readonly seen: number;
+  /** A person passing a failed guard, with the reason, signed. */
+  readonly override?: { readonly guard: string; readonly reason: string };
+}
 
 /** A line says what it did, so replay steps only moves. Each moved event records the guards that held, and replay
  * steps by those names, never by re-running a guard against data replay may not have (the Lean model steps the same way). */
+export interface MovedEvent { readonly guardsHeld: readonly string[]; readonly overridden: readonly { readonly guard: string; readonly reason: string }[] }
 export type Outcome =
-  | { readonly _tag: "moved"; readonly guardsHeld: readonly (readonly string[])[] }
+  | { readonly _tag: "moved"; readonly events: readonly MovedEvent[] }
   | { readonly _tag: "held"; readonly draft: string }
   | { readonly _tag: "refused"; readonly rule: string };
 
@@ -45,3 +55,18 @@ export const duplicateOf = (lineOf: (envelopeId: string) => { readonly seq: numb
 /** Record time never goes backwards: the door stamps the later of its clock and the last line's record time, because
  * replay fires timers by it. */
 export const recordTime = (clock: string, lastLine: string | null): string => (lastLine !== null && lastLine > clock ? lastLine : clock);
+
+/** The guard answers replay takes from a moved event: a held guard and an overridden one both allowed the row. Replay
+ * then runs the row's reduce, raises and clears as the live step did; only the guards are read from the line. */
+export const answersFrom = (e: MovedEvent) => (guard: string): boolean => e.guardsHeld.includes(guard) || e.overridden.some((o) => o.guard === guard);
+
+/** Several events in one line are judged in order, each against the state the one before left, all or nothing. */
+export const judgeAll = <S, E>(start: S, events: readonly E[], step: (s: S, e: E) => S | { readonly refused: string }): { readonly _tag: "Moved"; readonly end: S } | { readonly _tag: "Refused"; readonly at: number; readonly rule: string } => {
+  let s = start;
+  for (const [i, e] of events.entries()) {
+    const r = step(s, e);
+    if (typeof r === "object" && r !== null && "refused" in r) return { _tag: "Refused", at: i, rule: r.refused };
+    s = r as S;
+  }
+  return { _tag: "Moved", end: s };
+};
