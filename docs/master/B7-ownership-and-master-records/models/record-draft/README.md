@@ -23,7 +23,7 @@ The model of [a record in draft](../../record-draft.md): one record with two req
 | `SomeoneDrafts`, `SomeoneFillsAField`, `SomeoneEmptiesAField` | [a record in draft may lack fields and is listed](../../../../../packages/naive/src/engine/record-draft.ts#L40-L44) |
 | `PersonAccepts` with `COMPLETE_GUARD` and `CHECK_AT_LAND` | [an incomplete record may not leave draft](../../../../../packages/naive/src/engine/record-draft.ts#L51-L54), asked [when the write lands](../../../../../packages/naive/src/router/router.ts#L775-L780) |
 | `AgentAccepts`, which `PERSON_ONLY` removes | [the kind's own table, at the door](../../../../../packages/naive/src/router/router.ts#L845-L848) |
-| `ProgramReads`, which `LIVE_ONLY` holds to live records | no code yet. Today [any record at the route counts as live](../../../../../packages/naive/src/engine/prerequisites.ts#L278-L285) |
+| `ProgramReads`, which `LIVE_ONLY` holds to live records | [a record in draft does not count for a reader](../../../../../packages/naive/src/engine/record-draft.ts#L76-L84), asked by [the prerequisite lock](../../../../../packages/naive/src/engine/prerequisites.ts#L293-L303) and by [a program's reads](../../../../../packages/naive/src/engine/program/run.ts#L124-L137) |
 | `FounderUploads` | no code yet |
 
 Run one config:
