@@ -34,10 +34,36 @@
         "source": "B2",
         "case": "every trigger says in plain words what starts the process",
         "test": "packages/naive/src/checks/check-process-contracts-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a process group's contract is worked out from its processes and never copied: a changed process changes its group, and a group with no process says so",
+        "test": "packages/naive/src/functions/metamodel/derivations-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "an activity is held to what holds its process, and opens on what an earlier sibling writes and it reads, else with its process",
+        "test": "packages/naive/src/functions/metamodel/derivations-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "conditions, purpose and arrows are worked out from the reads and writes; an element that serves no output of its parent, or whose own outputs are open, is a hole that says so",
+        "test": "packages/naive/src/functions/metamodel/derivations-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a part whose computation another function makes names no element, and code finds the one process that computes it",
+        "test": "packages/naive/src/functions/metamodel/derivations-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "every element of levels 1 to 5 prints a name and a definition from its slots",
+        "test": "packages/naive/src/functions/metamodel/derivations-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/checks/check-process-contracts-test.ts"
+      "packages/naive/src/checks/check-process-contracts-test.ts",
+      "packages/naive/src/functions/metamodel/derivations-test.ts"
     ],
     "skeleton": "faa8c16ffb8cb695ad90796caf79e3000f5b0216",
     "frozen": [

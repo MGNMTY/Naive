@@ -721,4 +721,220 @@ def «metric» : Concept Placement := ⟨[
 def «intellectualProperty» : Concept Placement := ⟨[
   ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
 
+/-- [D] policy (proposed). Rules the business binds itself to on one topic, approved by a person, so that the same case is decided the same way. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 9000 and ISO 37301 (policy); coverage unproven". -/
+def «policy» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] plan (proposed). How a result is to be reached: the work, who does it, by when and for how much, settled before the work starts. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established management usage (PMI, PMBOK Guide)". -/
+def «plan» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] requirement (proposed). Something that must hold, stated so that it can be checked. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 9000 and ISO/IEC/IEEE 29148 (requirement); coverage unproven". -/
+def «requirement» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] strategy (choice) (proposed). The approach chosen to reach a goal past what stands in the way, and what is given up for it; the function that settles it is the noun strategy. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "Rumelt (diagnosis, guiding policy, coherent action); Porter (trade-offs)". -/
+def «strategyChoice» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] performance (proposed). How something did against what was expected of it. Standard: established. Fields: broader ["characteristic"]; handoff_type false; usage "ISO 9000 (performance: a measurable result), taken wider here; coverage unproven". -/
+def «performance» : Concept Placement := ⟨[
+  ("level evidence", fun f => Decidable.decide (f.level = Level.«evidence»))]⟩
+
+/-- [D] process (repeated work) (proposed). Work repeated the same way to turn what comes in into a result someone uses, whoever does it. Standard: established. Fields: broader ["process"]; handoff_type false; usage "IDEF0 (activity with inputs, controls, outputs and mechanisms); a method, a procedure, an operation and an approach are read as one". -/
+def «processRepeatedWork» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] program (proposed). Several pieces of work run together over time because they serve one lasting benefit none of them reaches alone. Standard: established. Fields: broader ["process"]; handoff_type false; usage "PMI, The Standard for Program Management". -/
+def «program» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] project (proposed). Work with a start and an end that makes one thing that was not there before. Standard: established. Fields: broader ["process"]; handoff_type false; usage "PMI, PMBOK Guide (project: a temporary endeavour)". -/
+def «project» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] risk (proposed). What could happen that would move the business off its objectives, how likely it is and what it would do. Standard: established. Fields: broader ["characteristic"]; handoff_type false; usage "ISO 31000 (effect of uncertainty on objectives); coverage unproven". -/
+def «risk» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] issue (proposed). Something that has already gone wrong and is not yet put right. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ITIL (incident and problem) and ISO 9001 clause 10.2 (nonconformity and corrective action); a problem, an incident, a failure and a violation are read as one". -/
+def «issue» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] request (proposed). Something one party asks another to do, give or answer, waiting until it is settled. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ITIL (service request); an inquiry, a claim, a complaint, an application and a requisition are kinds of request". -/
+def «request» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] capability (proposed). What the business is able to do, seen apart from how it is organized to do it. Standard: established. Fields: broader ["capacity"]; handoff_type false; usage "TOGAF (business capability); a person's or the business's proven ability is a competence". -/
+def «capability» : Concept Placement := ⟨[
+  ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
+
+/-- [D] schedule (proposed). What happens when, and who or what it uses, set out so nothing is booked twice. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "iCalendar (RFC 5545) for one entry; a calendar and a sequence are read as schedules". -/
+def «schedule» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] information (proposed). What the business has on record about something, kept so that others can rely on it. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "DAMA-DMBOK (data stewardship, quality and retention); a datum, a record and a file are read as information". -/
+def «information» : Concept Placement := ⟨[
+  ("level knowledge", fun f => Decidable.decide (f.level = Level.«knowledge»))]⟩
+
+/-- [D] communication (proposed). Something said to someone so that they know, think or do something they would not have otherwise. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "Lasswell (who says what, in which channel, to whom, with what effect); a message, a piece of content, a campaign and a promotion are read as communication". -/
+def «communication» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] knowledge (proposed). What the business has learned that someone else could use to do better. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 30401 (knowledge management systems); coverage unproven; a lesson and an insight are read as knowledge". -/
+def «knowledge» : Concept Placement := ⟨[
+  ("level knowledge", fun f => Decidable.decide (f.level = Level.«knowledge»))]⟩
+
+/-- [D] sales opportunity (proposed). A named customer who may buy a named offering, not yet won or lost. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "CRM usage (opportunity, lead); an opportunity the business chooses whether to take is part of a decision (EE-495)". -/
+def «salesOpportunity» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] system (proposed). Parts that work together to do something none of them does alone, with a boundary, users and a state. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO/IEC/IEEE 15288 (system); an application, a tool, a component, a network and an infrastructure are read as systems". -/
+def «system» : Concept Placement := ⟨[
+  ("level system", fun f => Decidable.decide (f.level = Level.«system»))]⟩
+
+/-- [D] goal (proposed). Something the business means to make true, stated so that anyone can tell whether it is. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "Doran's SMART goals (1981); an objective and a target are read as goals". -/
+def «goal» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] resource (proposed). Something work needs and uses: people's time, money, equipment, material or space. Standard: established. Fields: broader ["capacity"]; handoff_type false; usage "ISA-95 (personnel, equipment, material); material, equipment and workforce are read as resources". -/
+def «resource» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] asset (proposed). Something the business owns or controls that keeps its worth for more than one period: a building, a machine, a licence. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 55000 (asset: an item that has value to an organization); coverage unproven; property, plant and facility are read as assets". -/
+def «asset» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] control (proposed). A check or a limit that holds a risk down or keeps a rule from being broken. Standard: established. Fields: broader ["process"]; handoff_type false; usage "COSO, Internal Control: Integrated Framework (control activities)". -/
+def «control» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] report (proposed). A finished account of what happened over a period, put together for named readers. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established business usage; a statement, a return and a filing are read as reports". -/
+def «report» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] change (proposed). Something that is one way today and is meant to be another way by a date. Standard: established. Fields: broader ["process"]; handoff_type false; usage "ITIL (change enablement); a release, a deployment, an adjustment and a transition are read as changes". -/
+def «change» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] account (ledger) (proposed). One line in the business's books where amounts of one kind add up to a balance. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "double entry bookkeeping; a named party the business keeps a record for is the noun account". -/
+def «accountLedger» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] agreement (proposed). What two or more parties have promised each other and can hold each other to. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "contract law (parties, promises, consideration); a contract and a licence are read as agreements". -/
+def «agreement» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] order (proposed). One party's firm instruction to supply named things or work, at a price, by a date. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "UBL (Order: buyer, seller, lines, price, delivery); a delivery, a shipment and a return are followed on the order they come from". -/
+def «order» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] transaction (proposed). One movement of money, or of what is owed, between two parties or two accounts. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "double entry bookkeeping; a payment, an invoice, a reimbursement and a journal entry are read as transactions". -/
+def «transaction» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] forecast (proposed). What the business expects a figure to be at a later date, with how sure it is. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established planning usage; an estimate and expected demand are read as forecasts". -/
+def «forecast» : Concept Placement := ⟨[
+  ("level evidence", fun f => Decidable.decide (f.level = Level.«evidence»))]⟩
+
+/-- [D] budget (proposed). How much the business allows itself to spend on something in a period. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established management accounting usage". -/
+def «budget» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] cost (proposed). What the business gives up to do or have something, in money. Standard: established. Fields: broader ["characteristic"]; handoff_type false; usage "activity based costing (Cooper and Kaplan)". -/
+def «cost» : Concept Placement := ⟨[
+  ("level evidence", fun f => Decidable.decide (f.level = Level.«evidence»))]⟩
+
+/-- [D] design (proposed). How something is meant to be made or arranged, settled before it is made. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "Gero (function, behaviour, structure); a specification, an architecture, a framework, a prototype and a layout are read as designs". -/
+def «design» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] training (proposed). Work that leaves a person able to do something they could not do before. Standard: established. Fields: broader ["process"]; handoff_type false; usage "ISO 10015 and Kirkpatrick's four levels; coverage unproven". -/
+def «training» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] assessment (proposed). Looking at something against stated criteria and saying what was found. Standard: established. Fields: broader ["process"]; handoff_type false; usage "ISO 19011 (audit criteria, evidence, findings, conclusion); coverage unproven; a review, a test, an audit, an analysis and an inspection are read as assessments". -/
+def «assessment» : Concept Placement := ⟨[
+  ("level evidence", fun f => Decidable.decide (f.level = Level.«evidence»))]⟩
+
+/-- [D] customer (party) (proposed). A party that buys, or has bought, what the business offers. Standard: established. Fields: broader ["party"]; handoff_type false; usage "ISO 9000 (customer); coverage unproven; the function senses of the word are customer@finance and customer@marketing-and-sales". -/
+def «customerParty» : Concept Placement := ⟨[
+  ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
+
+/-- [D] worker (proposed). A person who works for the business, or may come to. Standard: established. Fields: broader ["party"]; handoff_type false; usage "ILO usage (worker); an employee, a candidate, a contractor and a leaver are the stages a worker goes through". -/
+def «worker» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] supplier (proposed). A party the business buys from. Standard: established. Fields: broader ["party"]; handoff_type false; usage "ISO 9000 (provider); coverage unproven; a vendor and a contractor firm are read as suppliers". -/
+def «supplier» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] positioning (proposed). What the business wants its customers to think of first when they compare it with others. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "Ries and Trout; Moore's positioning statement; a value proposition and a brand are read through it". -/
+def «positioning» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] organization structure (proposed). How the people of a business are grouped, and who answers to whom. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "Mintzberg; Galbraith's Star Model (structure)". -/
+def «organizationStructure» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] tax (proposed). What the business must pay a government on what it earns, owns, pays or sells. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "tax law (taxpayer, base, rate, period)". -/
+def «tax» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] compensation (proposed). What the business gives a person for their work: pay, a share, a benefit or a reward. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "WorldatWork (total rewards); pay, reward, benefit and incentive are kinds of compensation". -/
+def «compensation» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] price (proposed). What a customer pays for one unit of what the business sells, on stated terms. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established marketing usage (list price, discount)". -/
+def «price» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] access right (proposed). Leave for one person or program to see or change one thing. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "NIST role based access control (user, role, permission); an identity, an authorization and a permission are read through it". -/
+def «accessRight» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] classification (proposed). A set of named groups, with the rule that says which group a thing belongs to. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 704 and SKOS (concept systems); a taxonomy, a category set and a code list are read as classifications". -/
+def «classification» : Concept Placement := ⟨[
+  ("level knowledge", fun f => Decidable.decide (f.level = Level.«knowledge»))]⟩
+
+/-- [D] portfolio (investments) (proposed). The set of products, projects or holdings the business puts money into, chosen against each other. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "PMI, The Standard for Portfolio Management; the functions one lead plans for are the noun portfolio". -/
+def «portfolioInvestments» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] feedback (proposed). What someone who used or did something says about it. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established usage (voice of the customer); a survey answer, a suggestion and a rating are read as feedback". -/
+def «feedback» : Concept Placement := ⟨[
+  ("level evidence", fun f => Decidable.decide (f.level = Level.«evidence»))]⟩
+
+/-- [D] obligation (proposed). Something the business must do or must not do because a law, a contract or a promise says so. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 37301 (compliance obligation); coverage unproven; compliance is how far the obligations are kept". -/
+def «obligation» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
+/-- [D] event (proposed). A gathering of people at one time for one purpose. Standard: established. Fields: broader ["process"]; handoff_type false; usage "schema.org (Event); a meeting, a workshop and a call are read as events". -/
+def «event» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] mission (proposed). What the business is there to do, for whom, for as long as it exists. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "ISO 9000 (mission: the purpose for existing); coverage unproven". -/
+def «mission» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] financial position (proposed). What the business holds and owes in money at one moment, and how that could move. Standard: established. Fields: broader ["characteristic"]; handoff_type false; usage "IAS 1 (statement of financial position) and treasury usage; cash, debt, an exposure, a hedge and an investment are read as positions". -/
+def «financialPosition» : Concept Placement := ⟨[
+  ("level evidence", fun f => Decidable.decide (f.level = Level.«evidence»))]⟩
+
+/-- [D] idea (proposed). Something the business could do or make that nobody has yet decided to. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established innovation usage (idea funnel); a concept for a new product is read as an idea until it is chosen". -/
+def «idea» : Concept Placement := ⟨[
+  ("level knowledge", fun f => Decidable.decide (f.level = Level.«knowledge»))]⟩
+
+/-- [D] inventory (proposed). The goods the business holds, waiting to be used or sold. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "established supply chain usage (APICS)". -/
+def «inventory» : Concept Placement := ⟨[
+  ("level operations", fun f => Decidable.decide (f.level = Level.«operations»))]⟩
+
+/-- [D] customer experience (proposed). What dealing with the business is like, from the side of the person dealing with it. Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "customer journey mapping (Shostack's service blueprint); an employee's experience is read the same way". -/
+def «customerExperience» : Concept Placement := ⟨[
+  ("level purpose", fun f => Decidable.decide (f.level = Level.«purpose»))]⟩
+
+/-- [D] continuity (proposed). How the business keeps its vital work going through a disruption, and gets the rest back. Standard: established. Fields: broader ["capacity"]; handoff_type false; usage "ISO 22301 (business continuity); coverage unproven; resilience, recovery and backup are read through it". -/
+def «continuity» : Concept Placement := ⟨[
+  ("level governance", fun f => Decidable.decide (f.level = Level.«governance»))]⟩
+
 end Ontology
