@@ -156,22 +156,22 @@
     {
       "paths": "packages/daedalus/corpus/cases/model-held-draft.json",
       "verdict": "add",
-      "why": "kernel-design-closed: the canary cases for the held-draft model."
+      "why": "kernel-design-closed: the canary cases this case file holds."
     },
     {
       "paths": "packages/daedalus/corpus/cases/model-judge-at-head.json",
       "verdict": "add",
-      "why": "kernel-design-closed: the canary cases for the judge-at-head model."
+      "why": "kernel-design-closed: the canary cases this case file holds."
     },
     {
       "paths": "packages/daedalus/corpus/cases/model-seen-by-signer.json",
       "verdict": "add",
-      "why": "kernel-design-closed: the canary cases for the seen-by-signer model."
+      "why": "kernel-design-closed: the canary cases this case file holds."
     },
     {
       "paths": "packages/daedalus/corpus/cases/model-vocabulary-merge.json",
       "verdict": "add",
-      "why": "kernel-design-closed: the canary cases for the vocabulary-merge model."
+      "why": "kernel-design-closed: the canary cases this case file holds."
     }
   ]
 }
