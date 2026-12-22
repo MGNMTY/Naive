@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "ed67ab824bac1ec6",
+  "owner": "F-master",
+  "text": "| 10 | open | A wait on a person outlives the process: held drafts as `DurableDeferred` are not built ([durable work view](../durable-work/README.md)) |"
+}

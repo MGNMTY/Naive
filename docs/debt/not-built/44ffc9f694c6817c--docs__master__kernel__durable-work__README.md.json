@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/durable-work/README.md",
+  "anchor": "44ffc9f694c6817c",
+  "owner": "F-master",
+  "text": "| Durable work is `effect/workflow`; a wait on a person is `DurableDeferred` (project rule) | `check-effect-foundation.ts` (partly); a kernel rule is not built |"
+}

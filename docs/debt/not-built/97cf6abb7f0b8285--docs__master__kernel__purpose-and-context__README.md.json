@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "97cf6abb7f0b8285",
+  "owner": "F-master",
+  "text": "| Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; the vocabulary, registry and port types are not built |"
+}

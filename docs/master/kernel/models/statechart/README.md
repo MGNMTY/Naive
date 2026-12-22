@@ -1,0 +1,23 @@
+# Statechart model
+
+Up: [the shared kernel](../../README.md)
+
+One node kind as a real statechart ([the machine](../../the-machine/README.md)): a compound state `open` with two parallel regions, a `paused` state that resumes through history, and a done event when both regions finish.
+
+| File | Holds |
+|---|---|
+| [`Statechart.tla`](Statechart.tla) | Rules `Legal` (a legal configuration), `NoLostWork` (resume restores the children), `DoneOnlyWhenAllFinal` |
+| `design.cfg` | Holds in 59 distinct states |
+| `noexit.cfg` | Breaks `Legal` in 3 steps: pause leaves the children active under `paused` |
+| `nohistory.cfg` | Breaks `NoLostWork` in 5 steps: a paused review resumes as a fresh draft |
+| `earlydone.cfg` | Breaks `DoneOnlyWhenAllFinal` in 4 steps: the done event fires when only one region is final |
+
+```sh
+TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/kernel/models/statechart design.cfg
+```
+
+Not modelled: deep history, guards, conflicting transitions at two levels.
+
+## The code it is held to
+
+- [A state today is one atomic spec with a stage](../../../../../packages/naive/src/platform/graph/machine.ts#L184-L184), which the state tree of EE-499 replaces; the actions `Pause`, `Resume` and `DoneOpen` are not built.

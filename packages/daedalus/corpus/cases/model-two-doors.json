@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-two-doors-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "two-doors",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/two-doors",
+      "design.cfg"
+    ],
+    "about": "two-doors/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-two-doors-sendfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "two-doors",
+      "cfg": "sendfirst.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/two-doors",
+      "sendfirst.cfg"
+    ],
+    "about": "two-doors/sendfirst.cfg is a bug config: TLC must find Cited broken.",
+    "expect": "fail",
+    "says": "breaks Cited"
+  },
+  {
+    "id": "model-two-doors-unkeyed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "two-doors",
+      "cfg": "unkeyed.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/two-doors",
+      "unkeyed.cfg"
+    ],
+    "about": "two-doors/unkeyed.cfg is a bug config: TLC must find Once broken.",
+    "expect": "fail",
+    "says": "breaks Once"
+  }
+]

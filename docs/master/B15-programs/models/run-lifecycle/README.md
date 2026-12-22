@@ -2,7 +2,7 @@
 
 The run lifecycle model of [B15 8.1](../../README.md#81-a-run-is-pinned-to-the-program-version-it-started-on): a run is pinned to the program version it started on, a published version loads beside it, and retiring a version is guarded by its live runs. The folder holds [`RunVersion.tla`](RunVersion.tla), a model in its own folder; the folder's configurations resolve to it because it is the only module here.
 
-The code follows the model: a run's version is the hash of its element and of every prompt, question and title it holds ([`versionOf` in packages/naive/src/engine/program/run.ts](../../../../../packages/naive/src/engine/program/run.ts#L87-L93)), the runner records it when the run is opened and refuses a replay under another version before anything replays ([`runProgram`'s pin check](../../../../../packages/naive/src/engine/program/run.ts#L514-L524)), and the workflow-run node carries the pin in its data and refuses every event made under another version ([`RunData.version`](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L77-L83)).
+The code follows the model: a run's version is the hash of its element and of every prompt, question and title it holds ([`versionOf` in packages/naive/src/engine/program/run.ts](../../../../../packages/naive/src/engine/program/run.ts#L87-L93)), the runner records it when the run is opened and refuses a replay under another version before anything replays ([`runProgram`'s pin check](../../../../../packages/naive/src/engine/program/run.ts#L526-L536)), and the workflow-run node carries the pin in its data and refuses every event made under another version ([`RunData.version`](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L77-L83)).
 
 ## Files
 

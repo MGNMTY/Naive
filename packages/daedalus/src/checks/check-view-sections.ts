@@ -15,7 +15,8 @@
 //     a heading. A heading with nothing under it is a miss marked empty.
 //
 // The views are the A to D folders of docs/master/ (readViews) and the Daedalus partition's folders of
-// docs/master/daedalus/ but builds and models, read as `daedalus/<folder>` (readDaedalusViews, since 2026-12-19).
+// docs/master/daedalus/ and docs/master/kernel/ but builds and models, read as `<partition>/<folder>` (readPartitionViews;
+// Daedalus's since 2026-12-19, the kernel's since 2026-12-22, EE-497).
 //
 // Every miss exits 1. The two shrink-only lists the check started with reached zero and are retired
 // (view-sections-retired, 2026-12-21). A file that cannot be read exits 2.
@@ -224,26 +225,40 @@ export function bindingRefs(text: string): Array<{ ref: string; kind: "link" | "
   return out;
 }
 
-const DAEDALUS = "docs/master/daedalus";
-const cannot = (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${DAEDALUS}: ${describe(e)}`, cause: e });
+/** The partitions of docs/master/ that hold views of their own beside the A to D views: Daedalus's (EE-392) and the
+ *  shared kernel's (EE-497). */
+export const PARTITIONS = ["daedalus", "kernel"] as const;
+export type Partition = typeof PARTITIONS[number];
 
-/** The Daedalus partition's views: every folder of docs/master/daedalus/ with a README.md, but builds and models. Each
- *  id is `daedalus/<folder>`, so it never collides with a Naive view's id. */
-export const readDaedalusViews = Effect.fn("readDaedalusViews")(function* () {
+/** One partition's views: every folder of docs/master/<partition>/ with a README.md, but builds and models. Each id is
+ *  `<partition>/<folder>`, so it never collides with a Naive view's id. */
+export const readPartitionViews = Effect.fn("readPartitionViews")(function* (partition: Partition) {
   const fs = yield* VentureFs;
-  const entries = yield* fs.listEntries(join(root, DAEDALUS)).pipe(Effect.mapError(cannot));
+  const dir = `docs/master/${partition}`;
+  const cannot = (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${dir}: ${describe(e)}`, cause: e });
+  const entries = yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot));
   const views: View[] = [];
   for (const e of [...entries].filter((e) => e.isDirectory && !NOT_VIEWS.has(e.name)).sort((a, b) => a.name.localeCompare(b.name))) {
-    const file = `${DAEDALUS}/${e.name}/README.md`;
+    const file = `${dir}/${e.name}/README.md`;
     if (!(yield* fs.exists(join(root, file)))) continue;
-    views.push({ id: `daedalus/${e.name}`, folder: `daedalus/${e.name}`, file, text: yield* fs.readText(join(root, file)).pipe(Effect.mapError(cannot)) });
+    views.push({ id: `${partition}/${e.name}`, folder: `${partition}/${e.name}`, file, text: yield* fs.readText(join(root, file)).pipe(Effect.mapError(cannot)) });
   }
   return views;
 });
 
-/** Every view's misses as the repository holds them now, the Naive views and Daedalus's; each one is an error. */
+/** The Daedalus partition's views. */
+export const readDaedalusViews = () => readPartitionViews("daedalus");
+
+/** Every partition's views, in the order of PARTITIONS. */
+export const readAllPartitionViews = Effect.fn("readAllPartitionViews")(function* () {
+  const out: View[] = [];
+  for (const p of PARTITIONS) out.push(...(yield* readPartitionViews(p)));
+  return out;
+});
+
+/** Every view's misses as the repository holds them now, the Naive views and every partition's; each one is an error. */
 export const checkViewSections = Effect.fn("checkViewSections")(function* () {
-  const views = [...(yield* readViews()), ...(yield* readDaedalusViews())];
+  const views = [...(yield* readViews()), ...(yield* readAllPartitionViews())];
   const fs = yield* VentureFs;
   const folders = new Map(views.map((v) => [v.id, v.folder] as const));
   const present = new Set<string>();

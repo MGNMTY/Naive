@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "e24dd228d17a8539",
+  "owner": "F-master",
+  "text": "| 11 | open | A box grows past what one Durable Object holds: archiving old segments with their checkpoints is not built |"
+}

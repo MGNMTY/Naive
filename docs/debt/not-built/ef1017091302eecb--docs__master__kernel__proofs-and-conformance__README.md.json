@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/proofs-and-conformance/README.md",
+  "anchor": "ef1017091302eecb",
+  "owner": "F-master",
+  "text": "Bound to `packages/naive/lean/Naive/Graph/` (core Lean only, movable as is). The kernel's own Lean project is not built."
+}

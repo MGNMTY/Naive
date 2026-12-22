@@ -1,0 +1,191 @@
+# Vocabulary
+
+Up: [The shared kernel](../README.md)
+
+The vocabulary is the set of words a box's kinds may use: stages, standing, causes, edge kinds, actors and refusal reasons. A word belongs to the kernel only when every product needs it with the same meaning. Any other word belongs to the product that needs it and carries its prefix (`naive:period-closed`, `daedalus:realizes`). Agreed by Torian on 2026-12-22 at 04:02Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik`). This view replaces the closed unions in `machine.ts` with one open, checked vocabulary per box.
+
+| Field | Value |
+|---|---|
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel of the machine's words |
+| Layer (MOF) | M2 for the kernel's words; M1 for each product's words |
+| Platform (MDA, relative) | Independent of every product and every store; white box specific to the Effect platform (`Schema`) |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; today's words are in operation as closed unions in `machine.ts` |
+| Verification method | inspection by Torian (the rule, 04:02Z); analysis owed: a model of two products registering words into one box (not built) |
+| Evidence | `packages/naive/src/platform/graph/machine.ts` lines 70 to 153 (today's unions) |
+| Encoded as schema | no: the `Vocabulary` value and its schema are not built |
+| Implemented | no |
+| Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json) (extension ids `<extension>:<id>`), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 04:02Z |
+| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Serves | FD1 (stateful objects on one graph) |
+
+## Stakeholders and concerns
+
+- **Torian.** No product's word leaks into the kernel, and no product edits the kernel to add a word.
+- **Product authors.** Declare a word once, with its meaning and, for an edge, its propagation rule, and use it in their kinds.
+- **The door and replay.** Never meet a word the box does not know.
+- **Verifiers.** The Lean model reads causes and edges as data, so a new product word needs no new proof.
+
+## Context
+
+```mermaid
+flowchart TD
+  KV[Kernel words] --> BV[The box's vocabulary]
+  NV[naive: words] --> BV
+  DV[daedalus: words] --> BV
+  PV[polity: words, later] --> BV
+  BV --> REG[Kind registry: a kind may use only the box's words]
+  BV --> PROP[Propagation: edge rules come with edge words]
+  BV --> DOOR[Door: actor and refusal words]
+```
+
+## Black box
+
+### Purpose
+
+Provided: every product can say what it means without a second interpreter. Required: each product states, per word, the meaning and why no kernel word already says it.
+
+### Function
+
+Provided: one operation, merge the kernel's words with the words of each product the box enables, refusing a clash. Input: word declarations. Control: the prefix rule. Output: the box's vocabulary. Mechanism: Effect `Schema`.
+
+### Authority
+
+Provided: a product's words enter a box only when that product is enabled in the box, which is a person's act (the extension gate of EE-353). Required: nothing else; a word itself decides nothing.
+
+### Behavior
+
+Provided: a word, once in a box, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none: words have no lifecycle beyond that.
+
+### Structure
+
+The kernel's words (agreed 04:02Z):
+
+| Group | Kernel words | Moves to a product |
+|---|---|---|
+| Stages | absent, proposed, open, done, gone | none |
+| Standing and weights | sound, note, impaired, down | none |
+| Refusal reasons | door-elsewhere, person-originates, grants-reach, wrong-party | none |
+| Principals | person, agent, system | the `worker` actor's role moves to `naive:` |
+| Causes | upstream, blocked, stale, expired, overdue, orphaned, hole, deprecated, unsupported, anomaly, held | `naive:period-closed`, `naive:unowned`, `naive:undecided`, `naive:run-failed` |
+| Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
+| System actors | clock, door, projector, sync, cleanup | `naive:judge`, `naive:runner`, `naive:evaluator`, `naive:monitor`, `naive:evidence`, `naive:release`; Daedalus declares `daedalus:healer` and `daedalus:learner` |
+
+`run-failed` is listed with Naive because runs are Naive's programs today. If the durable work view puts runs in the kernel, it returns.
+
+A word shared by two products stays with the product that declared it first, and the other imports it by name. It moves into the kernel only by a decision once every product needs it (`undecided` is the likely first, when Polity's decisions arrive).
+
+### Derivation
+
+Provided: the box's vocabulary is derived from the kernel plus the enabled products; it is never stored. Required: none.
+
+### Effects
+
+Provided: building a vocabulary fails with a tagged error (`VocabularyClash`, `UnknownWord`), never a throw. Required: none.
+
+### Observation
+
+Provided: the box's vocabulary hash goes into every timeline line's envelope with the table version, so a reader knows which words a line was written with. Required: none.
+
+## White box
+
+### Purpose
+
+`none: a word carries no goal`.
+
+### Function
+
+Bound to `packages/naive/src/platform/graph/machine.ts` (the unions today). The merge is not built.
+
+### Authority
+
+Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate of EE-353, which already refuses an event of a kind whose extension the box has not enabled).
+
+### Behavior
+
+`none: words have no statechart; retirement is a field of the word's declaration (not built)`.
+
+### Structure
+
+Bound to `packages/naive/src/platform/graph/machine.ts` (`SystemId`, `CauseKind`, `EdgeKind`, `RefuseRule`, `Stage`, `Weight`) and `packages/naive/src/platform/graph/propagate.ts` (`EDGE_RULES`, which split by owner: an edge word brings its rule). The `Vocabulary` schema is not built.
+
+### Derivation
+
+Bound to `packages/naive/src/platform/extensions/extension.ts` (`qualify`, the prefix rule that already exists for extension kinds).
+
+### Effects
+
+Bound to `packages/effect-core/src/errors.ts`. The two errors are not built.
+
+### Observation
+
+`none: the envelope field is in the timeline view; not built`.
+
+## Relationships
+
+- **part-of:** [the shared kernel](../README.md).
+- **refines:** the Structure face of [Purpose and context](../purpose-and-context/README.md).
+- **uses:** the extension gate and `qualify` of EE-353.
+- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its box's vocabulary (not built).
+
+## Runtime view
+
+### Daedalus adds its healer
+
+```mermaid
+sequenceDiagram
+  actor Torian
+  participant D as Daedalus package
+  participant V as Vocabulary merge (kernel)
+  participant R as Kind registry (kernel)
+  D->>V: declares daedalus:healer (system actor), daedalus:check-failing (cause)
+  Torian->>R: enables Daedalus in the box (signed act)
+  R->>V: merge kernel words with naive: and daedalus: words
+  V-->>R: the box's vocabulary, hash v
+  R->>R: register daedalus kinds; kindProblems checks each uses only words in v
+  R-->>Torian: registered
+```
+
+### Failure scenario: a clash
+
+Daedalus declares `naive:held`. The merge refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the box's vocabulary unchanged.
+
+## Models
+
+None yet. A model of two products merging words into one box while lines already use them is owed (not built).
+
+## Quality
+
+Maintainability after [ISO/IEC 25010](ref:iso-iec-25010): adding a product word changes only that product's package, measured by the files a word's pull request touches (target: none under the kernel).
+
+## Standards
+
+The prefix follows the extension ids of EE-353. Words follow EE-014: an established term with its standard meaning first, checked through the EE-095 term engine.
+
+## Decisions
+
+| Decision | Enforcer |
+|---|---|
+| [EE-498](../../../decisions/EE-498.json) the vocabulary rule (Torian 04:02Z) | `kindProblems` rule and the merge's `VocabularyClash` (not built) |
+
+## Gap table
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A product needs a new word: it declares it under its prefix ([Structure](#structure)) |
+| 2 | answered | Two products declare the same bare word: impossible, every product word is prefixed ([Structure](#structure)) |
+| 3 | answered | A product claims another's prefix: refused by the merge ([Runtime view](#failure-scenario-a-clash)) |
+| 4 | open | A word is retired while lines use it: retirement as a field of the declaration is not built ([Behavior](#behavior)) |
+| 5 | open | A word moves from a product into the kernel: the upcaster that rewrites `naive:undecided` to `undecided` on read is not built |
+| 6 | answered | Replay meets a word the box no longer enables: the line carries the vocabulary hash it was written with ([Observation](#observation)) |
+| 7 | not applicable | A person disagrees with a word's meaning: words are reviewed in their product's pull request, not at run time |
+| 8 | open | The Lean model reads causes as a closed type: generating them from the vocabulary is not built |
+| 9 | answered | Propagation for a product edge: the edge word brings its rule ([Structure](#structure)) |
+| 10 | open | A product in another language reads the words: the vocabulary as JSON Schema is not built |
+| 11 | answered | The term engine: every word passes EE-095 before it is declared ([Standards](#standards)) |
+| 12 | open | Two products enabled in one box while one is pinned to an older kernel: kernel version pins are not built |
+
+## Open work
+
+- Build the `Vocabulary` schema, the merge and the `kindProblems` rule (not built).
+- Move Naive's and Daedalus's words to their packages in one wave, with a codemod (not built).
+- Model two products merging words under existing lines (not built).

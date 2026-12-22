@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "2ebdab7351f6a40e",
+  "owner": "F-master",
+  "text": "| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition. The pure core is in operation inside `packages/naive`; the package, the ports and the adapters are not built |"
+}
