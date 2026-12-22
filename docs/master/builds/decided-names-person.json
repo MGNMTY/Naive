@@ -1,0 +1,52 @@
+{
+  "id": "decided-names-person",
+  "realizes": [
+    "B6",
+    "B18"
+  ],
+  "five_step": "2026-12-16-folder",
+  "decisions": [
+    "EE-179",
+    "EE-350"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B6",
+        "case": "a decision record in a folder that claims decided and names no person fails, and the finding names the file; a blank name, a null name and a provenance with only a drafter name no one",
+        "test": "packages/naive/src/checks/check-folder-decider-test.ts"
+      },
+      {
+        "source": "B6",
+        "case": "a decided decision whose approver is the agent that drafted it, or the word agent, fails, because only a person decides",
+        "test": "packages/naive/src/checks/check-folder-decider-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a decided decision that names a person passes while its signer is unverified, because nothing in a folder is signed before the import",
+        "test": "packages/naive/src/checks/check-folder-decider-test.ts"
+      },
+      {
+        "source": "B6",
+        "case": "an open or deferred decision that names no person passes",
+        "test": "packages/naive/src/checks/check-folder-decider-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "the relay example passes, and a copy with the person taken out of one decided decision fails on that file alone",
+        "test": "packages/naive/src/checks/check-folder-decider-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-folder-decider-test.ts"
+    ],
+    "skeleton": "0e2a667f2e3f70f1309ec129761af27eef84af59",
+    "frozen": [
+      "packages/naive/src/checks/check-folder-decider-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}
