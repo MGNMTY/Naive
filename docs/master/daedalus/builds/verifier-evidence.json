@@ -1,0 +1,35 @@
+{
+  "id": "verifier-evidence",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-507",
+        "case": "the evidence is judged from the newest commit of the base the branch holds",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      },
+      {
+        "source": "EE-507",
+        "case": "a file the verifier could open is not an unsettled claim, and the other required checks are not claims for it, while a number with nothing to show it stays unsettled",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"
+  }
+}

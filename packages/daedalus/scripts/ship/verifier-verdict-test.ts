@@ -29,3 +29,14 @@ test("the job that runs the pull request's code holds no secret and cannot write
   assert.match(evidence, /permissions:\n {6}contents: read\n {4}steps:/);
   assert.doesNotMatch(evidence, /secrets\.|github\.token|: write/);
 });
+const evidence = agent.slice(agent.indexOf("  evidence:\n"), agent.indexOf("  verify:\n"));
+test("the evidence is judged from the newest commit of the base the branch holds, not the stale one the event carries", () => {
+  assert.match(evidence, /BASE=\$\(git merge-base "origin\/\$BASE_REF" "\$HEAD"\)/);
+  assert.doesNotMatch(evidence, /pull_request\.base\.sha/);
+});
+test("the verifier settles what it can read before it calls a claim unsettled, and leaves the other required checks to themselves", () => {
+  const prompt = agent.slice(agent.indexOf("prompt: |"), agent.indexOf("claude_args:"));
+  assert.match(prompt, /A file you have not opened is not an unsettled claim: open it\./);
+  assert.match(prompt, /`test`, `docs-required` and `preflight` are required beside you/);
+  assert.match(prompt, /A number with nothing to show it stays unsettled\./);
+});
