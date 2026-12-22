@@ -100,7 +100,7 @@ Each box has its own key set (people's keys and connector keys), checked by the 
 
 ### Behavior
 
-The outbox relay, per outbound line:
+Bound to `packages/naive/src/platform/graph/macrostep.ts` (the chart) and `packages/naive/src/platform/graph/messages.ts` (the receiver's order rule). The outbox relay, per outbound line:
 
 ```ts
 const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused", "send" | "ack" | "lost" | "refuse"> = {
@@ -133,11 +133,11 @@ A person's account reads each box through that box's own read port, filtered by 
 
 ### Effects
 
-The relay is an `effect/workflow` program keyed by the sender's box and sequence: it sends, waits for the receipt with a durable sleep, and sends again on timeout.
+Bound to `tools/repos/effect/packages/effect/src/workflow/Workflow.ts`. The relay is an `effect/workflow` program keyed by the sender's box and sequence: it sends, waits for the receipt with a durable sleep, and sends again on timeout.
 
 ### Observation
 
-The receiver's line cites the sender's box, sequence and the receipt the sender signed, so either side can prove the message.
+Bound to `packages/naive/src/platform/graph/timeline.ts` (the line). The receiver's line cites the sender's box, sequence and the receipt the sender signed, so either side can prove the message.
 
 ## Relationships
 
