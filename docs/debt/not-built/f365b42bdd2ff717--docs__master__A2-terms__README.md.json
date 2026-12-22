@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/A2-terms/README.md",
-  "anchor": "f365b42bdd2ff717",
-  "owner": "F-master",
-  "text": "A name is either a class term or a proper name (ISO 1087:2019) ([EE-506](../../decisions/EE-506.json)). Every noun and every system node carries a class term and may carry a proper name, which has one referent and names its class. A proper name used generically or outside the thing it names is a failing claim, and the fix is its class term. Box is a proper name of a digital twin of an organization. Designations on the ontology's nouns are not built."
-}

@@ -122,7 +122,7 @@ The claims that fail today go on a list keyed per claim (term, file and subject)
 
 The first three terms are statechart, adopted and shrink-only.
 
-A name is either a class term or a proper name (ISO 1087:2019) ([EE-506](../../decisions/EE-506.json)). Every noun and every system node carries a class term and may carry a proper name, which has one referent and names its class. A proper name used generically or outside the thing it names is a failing claim, and the fix is its class term. Box is a proper name of a digital twin of an organization. Designations on the ontology's nouns are not built.
+A name is either a class term or a proper name, the two designations the term engine's labels already keep apart ([EE-506](../../decisions/EE-506.json)). Every noun and every system node carries a class term and may carry a proper name, which has one referent and names its class. A proper name used generically or outside the thing it names is a failing claim, and the fix is its class term. Box is a proper name of a digital twin of an organization. Designations on the ontology's nouns are not built.
 
 | Term | Facts, computed from the thing | Today |
 |---|---|---|
