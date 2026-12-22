@@ -16,6 +16,16 @@ The model of [a record in draft](../../record-draft.md): one record with two req
 | `rd-anyread.cfg` | Breaks `ReadIsLive` in 2 steps: a program reads a draft |
 | `rd-agent.cfg` | Breaks `LiveIsAccepted` in 4 steps: an agent accepts a person's record |
 
+## What each action stands for
+
+| Action | Code |
+|---|---|
+| `SomeoneDrafts`, `SomeoneFillsAField`, `SomeoneEmptiesAField` | [a record in draft may lack fields and is listed](../../../../../packages/naive/src/engine/record-draft.ts#L40-L44) |
+| `PersonAccepts` with `COMPLETE_GUARD` and `CHECK_AT_LAND` | [an incomplete record may not leave draft](../../../../../packages/naive/src/engine/record-draft.ts#L51-L54), asked [when the write lands](../../../../../packages/naive/src/router/router.ts#L775-L780) |
+| `AgentAccepts`, which `PERSON_ONLY` removes | [the kind's own table, at the door](../../../../../packages/naive/src/router/router.ts#L845-L848) |
+| `ProgramReads`, which `LIVE_ONLY` holds to live records | no code yet. Today [any record at the route counts as live](../../../../../packages/naive/src/engine/prerequisites.ts#L278-L285) |
+| `FounderUploads` | no code yet |
+
 Run one config:
 
 ```sh
