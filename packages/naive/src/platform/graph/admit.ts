@@ -233,6 +233,23 @@ export function blockDoor(record: string): boolean {
 }
 
 /**
+ * Why a write that breaks its schema is a record leaving draft unfinished (EE-492), or null when it is not one. Which
+ * states are draft is layer B's to say, so it registers the check here and the router asks without naming a kind.
+ */
+export type LeaveDraftCheck = (record: string, schema: string, before: unknown, after: unknown) => string | null;
+let leaveDraft: LeaveDraftCheck | null = null;
+
+/** Registers the check. Registering twice replaces. */
+export function registerLeaveDraft(check: LeaveDraftCheck): void {
+  leaveDraft = check;
+}
+
+/** The check's answer, or null when none is registered. It only words a refusal, so a missing check admits nothing. */
+export function leaveDraftRefusal(record: string, schema: string, before: unknown, after: unknown): string | null {
+  return leaveDraft?.(record, schema, before, after) ?? null;
+}
+
+/**
  * Admits one record write, or null when no kind has registered that record type. The router treats null on a
  * record it asked about as a refusal, so a kind that failed to load never becomes a pass.
  */

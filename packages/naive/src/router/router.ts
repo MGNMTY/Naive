@@ -62,11 +62,10 @@ import { decisionAdmission, decisionFile, holding, locked, oneWayDoors, undecide
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
 // Version scope hook (EE-264): only a person commits what a version ships (packages/naive/src/engine/version-scopes.ts).
 import { versionScopeCommits } from "../engine/version-scopes.ts";
-import { draftStates, leaveDraftProblem } from "../engine/record-draft.ts";
 // Loading the workers module registers the worker and the target part with the door (EE-300). The
 // router already imported it, so the kinds load with no new edge from this file into the kinds.
 import "../engine/agents/workers.ts";
-import { admitWrite, blockDoor, readerFor } from "../platform/graph/admit.ts";
+import { admitWrite, blockDoor, leaveDraftRefusal, readerFor } from "../platform/graph/admit.ts";
 import { timeBoxSpan } from "../engine/time-box-span.ts";
 import { configOf, hold } from "../engine/gate.ts";
 // Freshness (Revalidating, V-1 to V-8): stale flags on reads, and the freshness and revalidate commands.
@@ -777,7 +776,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (failed !== null) {
       // The same refusal, in the words of a person who thought the draft was finished (EE-492). It admits nothing.
       const stored: unknown = remote ? null : yield* readJson(ventureFile(dir, file)).pipe(Effect.orElseSucceed(() => null));
-      const left = leaveDraftProblem(schemaNameOf(String(r.schema)), draftStates().get(r.record), stored, rec);
+      const left = leaveDraftRefusal(r.record, schemaNameOf(String(r.schema)), stored, rec);
       if (left !== null) return { ok: false, error: `${left}\ndoes not match ${r.schema}:\n${failed}`, gate_rule: "draft-incomplete", fix: fix(r) };
       return { ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) };
     }
