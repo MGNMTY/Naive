@@ -108,7 +108,7 @@ export const STRATEGY_OUTPUTS: readonly Output[] = [
   { record: owed("business-plan", "document-kind", "a document compiled from records, not a record type; its document kind module is not built"), type: "compiled", place: "inside" },
   { record: owed("pitch-deck", "document-kind", "a document compiled from records, not a record type; its document kind module is not built"), type: "compiled", place: "inside" },
   { record: Swot, type: "compiled", place: "inside" },
-  { record: owed("strategic-plan", "record-type", "the Strategy view names it; no record type exists"), type: "compiled", place: "inside" },
+  { record: owed("strategic-plan", "document-kind", "a document kind with no module yet"), type: "compiled", place: "inside" },
 ];
 
 /** Output types present in STRATEGY_OUTPUTS (stored master records and compiled key documents at 1.0). */
