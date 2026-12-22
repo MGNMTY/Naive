@@ -2,6 +2,9 @@
  * The kernel's goal: the one thing a person declares about a system of interest (EE-493). Everything else about
  * the system is computed from its history, and so is a goal's progress. Design for the kernel, not wired.
  *
+ * One kind, "goal" (ISO 9000:2015 3.7.1 objective; OMG BMM goal and objective): measures and a due date are what let
+ * it settle. Its life region is today's lifecycle (packages/naive/src/records/goal.schema.json) unchanged.
+ *
  * Today's goal (packages/naive/src/records/goal.schema.json) holds its measures as text: a statement and a target.
  * Nothing on the graph says what a measure reads, so the purpose of a kind cannot be worked out. Here a measure is a
  * computation over declared edges, the edge `measures` runs from the goal to every node the computation reads, and a
@@ -48,12 +51,13 @@ export type GoalEvent =
   | { readonly kind: "reopen" };
 
 /** The `life` region's table. Null means refused. Pure. */
-export const lifeStep = (s: GoalState, e: GoalEvent): Life | null => {
+export const lifeStep = (s: GoalState, e: GoalEvent, at: Instant): Life | null => {
   switch (e.kind) {
     case "adopt": return s.life === "proposed" ? "active" : null;
     /** A person may only declare met what the measures say is reached: the guard reads the other region. */
     case "meet": return s.life === "active" && s.progress === "reached" ? "met" : null;
-    case "miss": return s.life === "active" ? "missed" : null;
+    /** Missed needs a due date that has passed: a goal with no due date (a BMM goal, not an objective) can stay active but never settles as met or missed. */
+    case "miss": return s.life === "active" && s.due !== null && Date.parse(at) >= Date.parse(s.due) && s.progress !== "reached" ? "missed" : null;
     case "drop": return s.life === "proposed" || s.life === "active" ? "dropped" : null;
     case "supersede": return s.life === "proposed" || s.life === "active" ? "superseded" : null;
     case "reopen": return s.life === "met" || s.life === "missed" || s.life === "dropped" || s.life === "superseded" ? "active" : null;

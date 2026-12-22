@@ -87,7 +87,38 @@ Bound to `packages/naive/src/platform/graph/admit.ts` for asserted edges. The `r
 
 ### Behavior
 
-`none: the relation kind's statechart is not built`.
+The `relation` kind, as a kernel chart (`packages/naive/src/platform/graph/macrostep.ts`):
+
+```ts
+const relation: Chart<"relation" | "proposed" | "active" | "retracted", "assert" | "reject" | "retract"> = {
+  root: "relation",
+  states: {
+    relation: { type: "compound", parent: null, initial: "proposed" },
+    proposed: { type: "atomic", parent: "relation" },
+    active: { type: "atomic", parent: "relation" },
+    retracted: { type: "final", parent: "relation" },
+  },
+  transitions: [
+    { from: "proposed", on: "assert", to: "active" },
+    { from: "proposed", on: "reject", to: "retracted" },
+    { from: "active", on: "retract", to: "retracted" },
+  ],
+};
+```
+
+`assert` is `by: person` for an edge the box's people own and `by: system` for one a connector observes; an agent's assert is held. `active` carries the validity window, read bitemporally. The relate loop: an event whose spec says `relate` asks the judge for candidate relations, each written as a `proposed` relation node, so a model proposes and a person or rule asserts.
+
+#### Producers
+
+Every kernel kind whose data names another node declares `produces: (own: Config, data) => Edge[]`, pure and reading only its own configuration and data (stratum 1). `register` refuses a kind whose data schema holds a node id with no producer that emits an edge for it.
+
+#### The graph in Effect Graph
+
+After each admitted line the host's graph is one Effect `Graph` (`tools/repos/effect/packages/effect/src/Graph.ts`): a node per live node, an edge per produced edge and per `active` relation, keyed by kind, dependent and on. Propagation reads it.
+
+#### Incremental propagation
+
+After a line on node n, only n and the nodes that reach n against the edges are recomputed, in the same order the full pass uses; the result must equal the full pass on every fixture timeline (a property test over `propagate`).
 
 ### Structure
 
@@ -166,14 +197,14 @@ Effect `Graph` (the vendored source). The edge kinds follow EE-300; `realizes` a
 |---|---|---|
 | 1 | answered | Who says two nodes are connected: a producer, or a relation node ([Black box](#black-box)) |
 | 2 | answered | An edge that changes with harm: forbidden, producers read own state only ([models/edges](../models/edges/Edges.tla)) |
-| 3 | answered | A cycle of edges: the fixpoint settles on cycles (`Propagate.lean`) |
+| 3 | answered | A cycle of edges: the fixpoint settles on cycles ([`Propagate.lean`](../../../../packages/naive/lean/Naive/Graph/Propagate.lean)) |
 | 4 | answered | An edge valid only for a period: the validity window, read bitemporally ([Structure](#structure)) |
-| 5 | open | Producers on every kind: not built |
-| 6 | open | The relation kind and the relate loop: not built |
-| 7 | open | The machine's graph in Effect `Graph`: not built |
-| 8 | open | Incremental propagation: not built |
-| 9 | open | An edge to a node in another box: box-qualified ids are not built ([hosts view](../hosts-and-boxes/README.md)) |
-| 10 | answered | A dangling edge: read as an absent dependency (`propagate-test.ts`) |
+| 5 | answered | Producers on every kind: required for every node id a kind's data names, refused at register otherwise ([Producers](#producers)) |
+| 6 | answered | The relation kind and the relate loop: proposed, active, retracted; the judge only proposes ([Behavior](#behavior-1)) |
+| 7 | answered | The machine's graph in Effect `Graph`: one graph per box after each line ([The graph in Effect Graph](#the-graph-in-effect-graph)) |
+| 8 | answered | Incremental propagation: recompute only what reaches the changed node, equal to the full pass ([Incremental propagation](#incremental-propagation)) |
+| 9 | answered | An edge to a node in another box: box-qualified ids `<box>::<kind>/<key>` ([hosts view](../hosts-and-boxes/README.md#black-box)) |
+| 10 | answered | A dangling edge: read as an absent dependency ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
 | 11 | not applicable | A person writes a derived edge by hand: there is no route for it; only relation nodes are written |
 | 12 | answered | Two producers emit the same edge: the graph holds it once, keyed by kind, dependent and on ([Structure](#structure)) |
 

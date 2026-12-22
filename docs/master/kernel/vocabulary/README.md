@@ -102,7 +102,15 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate 
 
 ### Behavior
 
-`none: words have no statechart; retirement is a field of the word's declaration (not built)`.
+A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/naive/src/platform/graph/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever.
+
+#### Moving a word into the kernel
+
+A product word that every product needs moves into the kernel by one kernel release: the kernel declares the bare word, and the product's word is deprecated with the kernel word as its successor. Old lines that say `naive:undecided` read as `undecided`; new lines are written with the bare word.
+
+#### Generated forms
+
+From one vocabulary the kernel generates, per box (the kernel's words and its enabled products' words): the Lean inductive types the model reads (`CauseKind`, `EdgeKind` and the rest) into the generated Lean folder, so the model's causes are never a closed list written by hand; and a JSON Schema of every word, published with each kernel release, which a product in another language validates against.
 
 ### Structure
 
@@ -118,7 +126,7 @@ Bound to `packages/effect-core/src/errors.ts`. The two errors are not built.
 
 ### Observation
 
-`none: the envelope field is in the timeline view; not built`.
+Each line carries the vocabulary hash and kernel version it was written under ([the timeline](../timeline/README.md#structure)), so replay reads it with the words it had.
 
 ## Relationships
 
@@ -174,15 +182,15 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 | 1 | answered | A product needs a new word: it declares it under its prefix ([Structure](#structure)) |
 | 2 | answered | Two products declare the same bare word: impossible, every product word is prefixed ([Structure](#structure)) |
 | 3 | answered | A product claims another's prefix: refused by the merge ([Runtime view](#failure-scenario-a-clash)) |
-| 4 | open | A word is retired while lines use it: retirement as a field of the declaration is not built ([Behavior](#behavior)) |
-| 5 | open | A word moves from a product into the kernel: the upcaster that rewrites `naive:undecided` to `undecided` on read is not built |
+| 4 | answered | A word is retired while lines use it: retired words are refused on new lines and old lines read through the successor ([Behavior](#behavior-1)) |
+| 5 | answered | A word moves from a product into the kernel: the product word is deprecated with the kernel word as successor ([Moving a word into the kernel](#moving-a-word-into-the-kernel)) |
 | 6 | answered | Replay meets a word the box no longer enables: the line carries the vocabulary hash it was written with ([Observation](#observation)) |
 | 7 | not applicable | A person disagrees with a word's meaning: words are reviewed in their product's pull request, not at run time |
-| 8 | open | The Lean model reads causes as a closed type: generating them from the vocabulary is not built |
+| 8 | answered | The Lean model's causes: generated per box from the vocabulary ([Generated forms](#generated-forms)) |
 | 9 | answered | Propagation for a product edge: the edge word brings its rule ([Structure](#structure)) |
-| 10 | open | A product in another language reads the words: the vocabulary as JSON Schema is not built |
+| 10 | answered | A product in another language reads the words: a JSON Schema published with each kernel release ([Generated forms](#generated-forms)) |
 | 11 | answered | The term engine: every word passes EE-095 before it is declared ([Standards](#standards)) |
-| 12 | open | Two products enabled in one box while one is pinned to an older kernel: kernel version pins are not built |
+| 12 | answered | Two products on different kernels in one box: the box pins one kernel version, and enabling a product whose range excludes it is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-a-box-pins)) |
 
 ## Open work
 

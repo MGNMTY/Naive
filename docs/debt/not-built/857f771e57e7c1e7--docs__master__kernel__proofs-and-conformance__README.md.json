@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/proofs-and-conformance/README.md",
-  "anchor": "857f771e57e7c1e7",
-  "owner": "F-master",
-  "text": "| 6 | open | Products on another Lean version (SPCT and NTS on 4.33.1): one pinned toolchain for the kernel and a bump plan per product, not built |"
-}

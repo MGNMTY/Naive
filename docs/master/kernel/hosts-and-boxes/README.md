@@ -84,31 +84,60 @@ Provided: the receiving line cites the sender's box, sequence and receipt, so ei
 
 ### Function
 
-Bound to `packages/effect-core/src/fs.ts` (the file host). The Durable Object host is spiked in draft PR 638; the Postgres host is not built.
+Bound to `packages/effect-core/src/fs.ts` (the file host). Each host is an adapter of the timeline port and runs the same conformance suite ([Conformance across adapters](../proofs-and-conformance/README.md#conformance-across-adapters)).
+
+#### The Durable Object host
+
+One Durable Object per box. Its SQLite storage holds the box's timeline (one row per line: sequence, envelope, hash), its checkpoints and its outbox. A Durable Object runs one request at a time, so compare and append is a read of the node's version and an insert in one storage transaction. Its one alarm is set to the box's earliest owed timer ([Timer wake-ups](../durable-work/README.md#timer-wake-ups)). Draft PR 638 is the spike.
+
+#### The Postgres host
+
+One table per kind of row, keyed by box and sequence. Compare and append is one serializable transaction that reads the node's version and inserts the line, with an advisory lock on the box so two writers to one box queue. Timers come from a scheduler that reads the earliest owed timer per box.
 
 ### Authority
 
-`none: per-box key sets on hosted boxes are in the hosted platform view; not built`.
+Each box has its own key set (people's keys and connector keys), checked by the authority port at its door; the hosted platform keeps them per box ([the hosted platform](../../D13-hosted-platform/README.md)). A message never carries authority from another box: it is an observation.
 
 ### Behavior
 
-`none: the outbox relay is not built`.
+The outbox relay, per outbound line:
+
+```ts
+const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused", "send" | "ack" | "lost" | "refuse"> = {
+  root: "msg",
+  states: {
+    msg: { type: "compound", parent: null, initial: "queued" },
+    queued: { type: "atomic", parent: "msg" },
+    sent: { type: "atomic", parent: "msg" },
+    acknowledged: { type: "final", parent: "msg" },
+    refused: { type: "final", parent: "msg" },
+  },
+  transitions: [
+    { from: "queued", on: "send", to: "sent" },
+    { from: "sent", on: "ack", to: "acknowledged" },
+    { from: "sent", on: "lost", to: "queued" },
+    { from: "sent", on: "refuse", to: "refused" },
+  ],
+};
+```
+
+`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `refused` is final, never retried, and raises a cause on the sending node.
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`nodeId`, `parseNodeId`). Box-qualified ids are not built.
+Bound to `packages/naive/src/platform/graph/machine.ts` (`nodeId`, `parseNodeId`). A box-qualified id is `<box>::<kind>/<key>`, with `BoxId` a branded string like `KindId`; inside a box the short form is used, and `parseNodeId` reads both. An id from another box is never resolved locally: it names a node only through a message.
 
 ### Derivation
 
-`none: views across boxes live in the person's account; not built`.
+A person's account reads each box through that box's own read port, filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`). Nothing from two boxes is stored joined, and each answer is labelled with each box's sequence, because there is no as of across boxes.
 
 ### Effects
 
-`none: the relay program is not built`.
+The relay is an `effect/workflow` program keyed by the sender's box and sequence: it sends, waits for the receipt with a durable sleep, and sends again on timeout.
 
 ### Observation
 
-`none: the citing fields of a message line are not built`.
+The receiver's line cites the sender's box, sequence and the receipt the sender signed, so either side can prove the message.
 
 ## Relationships
 
@@ -149,6 +178,7 @@ sequenceDiagram
 
 | Model | Rules | Holds | Breaks |
 |---|---|---|---|
+| [models/causal-order](../models/causal-order/CausalOrder.tla) | a message is admitted after the messages that caused it; every message arrives | `design.cfg` | `noafter.cfg` |
 | [models/two-doors](../models/two-doors/TwoDoors.tla) | Cited, Once | `design.cfg` | `sendfirst.cfg`, `unkeyed.cfg` |
 | Box lifecycle, import, erasure (D13) | as listed there | design configs | their bug configs |
 
@@ -174,15 +204,15 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 | 1 | answered | A message is sent but never recorded by its sender: outbox ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
 | 2 | answered | A message arrives twice: keyed admission ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
 | 3 | answered | A message tries to decide: it is an observation ([Authority](#authority)) |
-| 4 | open | Box-qualified ids: not built |
-| 5 | open | The Durable Object host: not built (spike PR 638) |
-| 6 | open | The Postgres host: not built |
-| 7 | open | The receiver is closed or deleted: refusal back to the sender is not built |
-| 8 | open | Rate and size limits per box: not built |
+| 4 | answered | Box-qualified ids: `<box>::<kind>/<key>`, never resolved locally ([Structure](#structure-1)) |
+| 5 | answered | The Durable Object host: one per box, SQLite timeline, one alarm ([The Durable Object host](#the-durable-object-host)) |
+| 6 | answered | The Postgres host: serializable compare and append, an advisory lock per box ([The Postgres host](#the-postgres-host)) |
+| 7 | answered | The receiver is closed or deleted: its door refuses, the relay's message goes `refused` and the sending node gets a cause ([Behavior](#behavior-1)) |
+| 8 | answered | Rate and size limits per box: at the door ([the door](../door-and-entry-classes/README.md#rate-and-size-limits)) |
 | 9 | answered | A founder's view across boxes: derived outside every box ([Derivation](#derivation)) |
 | 10 | not applicable | Two boxes share one kind registry: each box builds its own |
-| 11 | open | Moving a box between hosts: export and replay through the door (B18) is designed, not built |
-| 12 | open | Messages out of order: each sender's sequence orders its own messages; ordering across senders is not built |
+| 11 | answered | Moving a box between hosts: export, then replay through the new host's door ([the business folder](../../B18-the-business-folder/README.md)) |
+| 12 | answered | Messages out of order: each sender's sequence, and causes first through `after`; no total order across senders ([models/causal-order](../models/causal-order/CausalOrder.tla)) |
 
 ## Open work
 

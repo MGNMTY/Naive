@@ -100,6 +100,14 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (`admit`, `admitRecord`, `
 
 Bound to `packages/naive/src/platform/graph/admit.ts` (`authorityTable`, the four refusal reasons) and `packages/naive/src/core/identity.ts` (`currentSigned`, Naive's half of the authority port today). The port, the observation class and the connector key are not built.
 
+#### Connector keys
+
+A connector key is a node with a statechart: `issued -> active -> retired | revoked`. Rotation overlaps: the successor is active before the old key retires, so the connector is never without a key. Revoking names `compromised_from`, which may be earlier than the revocation. No line is deleted: every line the key signed at or after that time gets a `suspect` cause, and the connector's reconcile program reads the originals again. With no live key the connector is stopped: its observations are refused and its node carries a cause until a person issues a new key. Model: [models/connector-key](../models/connector-key/ConnectorKey.tla).
+
+#### Rate and size limits
+
+The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`packages/naive/src/platform/graph/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it.
+
 ### Behavior
 
 Bound to `packages/naive/src/platform/graph/machine.ts` (`step`, `mayFire`).
@@ -163,7 +171,7 @@ Two writers read the node at head `h` and are both judged against `open`. The fi
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
 | [models/admit](../models/admit/Admit.tla) | every line is a move the node could make where replay meets it | `design.cfg` | `nocas.cfg`, 4 steps |
-| Held draft accepted after the node moved | an accepted draft is judged against the configuration at acceptance | not built | not applicable |
+| [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
 
 ## Quality
 
@@ -189,14 +197,14 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 | 2 | answered | An outside fact arrives: the observation class ([Authority](#authority)) |
 | 3 | answered | A draft is accepted after the node moved: acceptance is a new act, judged again ([Authority](#authority)) |
 | 4 | answered | A key is revoked between signing and admission: `KeyInactive` at the authority port ([Effects](#effects)) |
-| 5 | open | A record write with no event decoder: the product adapters for every record type are not built |
-| 6 | open | A connector key is stolen: rotation and revocation of connector keys are not built |
-| 7 | answered | An event of a product the box has not enabled: refused `extension-off` (EE-353) |
-| 8 | open | A message from another box: the two-door model is not built ([hosts view](../hosts-and-boxes/README.md)) |
+| 5 | answered | A record write with no event decoder: `Stored.intents` defaults to the one act between the two statuses, then `amend`; two candidate acts and no name is a refusal that asks for the event by name ([`machine.ts`](../../../../packages/naive/src/platform/graph/machine.ts), `Stored`) |
+| 6 | answered | A connector key is stolen: revocation names when the compromise began and marks every line from then suspect; rotation overlaps ([Connector keys](#connector-keys)) |
+| 7 | answered | An event of a product the box has not enabled: refused `extension-off` ([EE-353](../../../decisions/EE-353.json)) |
+| 8 | answered | A message from another box: an act in the sender, an observation in the receiver, keyed by the sender's box and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)) |
 | 9 | answered | A person overrides a failed guard: allowed with a reason, never on an absorbing move ([Behavior](#behavior)) |
-| 10 | open | Replay the `nocas` bug path against today's router as a test: not built |
+| 10 | answered | The `nocas` bug path against the code: the named test `admit/nocas` ([Bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)) |
 | 11 | not applicable | A done event or reaction at the door: they never enter it, replay raises them |
-| 12 | open | Rate and size limits per box at the door: not built ([hosts view](../hosts-and-boxes/README.md)) |
+| 12 | answered | Rate and size limits per box at the door: refused before authority, counted from the timeline ([Rate and size limits](#rate-and-size-limits)) |
 
 ## Open work
 

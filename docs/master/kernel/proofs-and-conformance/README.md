@@ -78,7 +78,7 @@ Provided: each TLA model's bug path is a named regression test that cites the mo
 
 ### Function
 
-Bound to `packages/daedalus/scripts/graph-lean.ts` (the generator today, over Naive's kinds). A generator per product is not built.
+Bound to `packages/daedalus/scripts/graph-lean.ts` (the generator today, over Naive's kinds). The kernel's generator takes any product's registry of kernel kinds, so one generator serves every product: `generate <product>` writes that product's tables and cases.
 
 ### Authority
 
@@ -86,11 +86,11 @@ Bound to `packages/daedalus/scripts/graph-lean.ts` (the generator today, over Na
 
 ### Behavior
 
-Bound to `packages/naive/lean/Naive/Graph/Machine.lean`. The model over configurations is not built.
+Bound to `packages/naive/lean/Naive/Graph/Machine.lean` today, over single states. The kernel's model is over configurations; see [the model over configurations](#the-model-over-configurations).
 
 ### Structure
 
-Bound to `packages/naive/lean/Naive/Graph/` (core Lean only, movable as is). The kernel's own Lean project is not built.
+Bound to `packages/naive/lean/Naive/Graph/` today (core Lean only, movable as is). The kernel's Lean project is a new Lean project for the kernel, packages/kernel/lean, with its own lakefile and toolchain file at the monorepo's pin, v4.35.0, and no Mathlib.
 
 ### Derivation
 
@@ -103,6 +103,33 @@ Bound to `packages/naive/lean/Naive/Generated/GraphTables.lean` and `GraphCases.
 ### Observation
 
 Bound to `packages/naive/src/platform/graph/propagate-test.ts` and `checkpoints-test.ts` (TLC bug paths as tests).
+
+### The model over configurations
+
+The Lean model of the machine mirrors `packages/naive/src/platform/graph/macrostep.ts` and states three theorems. Their statements are the design; the build proves them in core Lean, with no `sorry`.
+
+```lean
+structure Chart where states : List Node ; trans : List Trans ; root : Name
+def Legal (c : Chart) (a : Finset Name) : Prop        -- SCXML 3.11, as `legal`
+theorem init_legal (c : Chart) (h : c.WellFormed) : Legal c (initialConfig c).active
+theorem micro_legal (c : Chart) (h : c.WellFormed) (k : Config) (e : Name)
+    (hk : Legal c k.active) : ∀ k', microstep c k e = some k' → Legal c k'.active
+theorem replay_det (c : Chart) (t : List Name) : replay c t = replay c t.reverse.reverse  -- replay is a fold: one timeline, one configuration
+```
+
+The generated cases (`GraphCases.lean`) become pairs of a configuration and an event with the expected configuration, and `lake build` checks every case against `microstep`.
+
+### The statechart-claim check
+
+`check-statechart-claims` reads every kind registered with the kernel, every TLA model folder and every doc line in the master design that says "statechart". It fails a claim when the thing claimed has no compound or parallel state and is not a flat kind passed through `fromFlat`, and when a model named a statechart has no region or hierarchy in its states. A kind that is flat by design says so in its contract (`behavior: flat`), and the check then refuses the word "statechart" for it.
+
+### Conformance across adapters
+
+One Effect test suite holds the timeline port's contract: compare and append refuses a stale version, an envelope id is admitted once, a read as of a sequence gives the same state as a replay to that sequence, and a sealed segment replays the same as its lines. Each adapter (files, Durable Object SQLite, Postgres) runs it by providing its own `Layer`.
+
+### Bug paths as tests
+
+Each TLC bug config of a kernel model gives one named test against the code, built from its trace: `admit/nocas`, `admit/nokey`, `kind/unpinned`, `timer/unkeyed`, `two-doors/unkeyed`, `side-effect/blind`, `side-effect/unkeyed`, `side-effect/noapproval`, `connector-key/nomark`, `connector-key/nooverlap`, `causal-order/noafter`, `cancel/nocheck`, `cancel/nocomp`, `archive/offbyone`. A config with no test fails `check-bug-path-tests`.
 
 ## Relationships
 
@@ -159,16 +186,16 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | A table changes without new cases: `--check` fails ([Failure scenario](#failure-scenario-a-table-changes-without-regenerating)) |
-| 2 | open | The model over configurations: not built |
-| 3 | open | Cases for products other than Naive: not built |
-| 4 | open | The kernel's own Lean project and toolchain: not built |
-| 5 | answered | Guards and data are not in the model: they are tested in the machine's tests; the model covers control (graph README) |
-| 6 | open | Products on another Lean version (SPCT and NTS on 4.33.1): one pinned toolchain for the kernel and a bump plan per product, not built |
-| 7 | open | The door, timeline and authority in Lean: not modeled; TLA covers them |
-| 8 | open | The conformance suite against every adapter: not built |
+| 2 | answered | The model over configurations: three theorems over legal configurations ([the model over configurations](#the-model-over-configurations)) |
+| 3 | answered | Cases for products other than Naive: one generator over any product's kernel kinds ([Function](#function-1)) |
+| 4 | answered | The kernel's own Lean project and toolchain: packages/kernel/lean, v4.35.0, core Lean only ([Structure](#structure-1)) |
+| 5 | answered | Guards and data are not in the model: they are tested in the machine's tests; the model covers control ([the model over configurations](#the-model-over-configurations)) |
+| 6 | answered | Products on another Lean version (SPCT and NTS on 4.33.1): they keep their own projects and pins; only a product that imports the kernel's Lean moves to the kernel's pin, in its intake pull request ([Structure](#structure-1)) |
+| 7 | answered | The door, timeline and authority: TLA covers them (admit, two-doors, connector-key, causal-order, archive); Lean covers the pure core ([Models](#models)) |
+| 8 | answered | The conformance suite against every adapter: one Effect suite each adapter runs with its own `Layer` ([Conformance across adapters](#conformance-across-adapters)) |
 | 9 | answered | A TLC bug path never tested: each becomes a named test ([Observation](#observation)) |
 | 10 | not applicable | Mathlib: the kernel's proofs use core Lean only |
-| 11 | open | Replaying the admit and kind bug paths against today's code: not built |
+| 11 | answered | Replaying the bug paths against the code: one named test per TLC bug config ([Bug paths as tests](#bug-paths-as-tests)) |
 | 12 | answered | A proof is weakened to pass: theorem statements change only in a reviewed pull request ([Authority](#authority)) |
 
 ## Open work

@@ -91,7 +91,13 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`Replayed.owed`, reacti
 
 ### Structure
 
-`none: the program key schema is not built`.
+A program run is keyed by the line that started it, so a crash and a replay find the same run:
+
+```ts
+interface RunKey { readonly box: BoxId; readonly node: NodeId; readonly envelope: EnvelopeId; readonly table: TableVersion }
+```
+
+`table` is the kind's table version when the run started; the run keeps it to the end ([models/kind](../models/kind/KindVersion.tla)).
 
 ### Derivation
 
@@ -100,6 +106,22 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`replay`).
 ### Effects
 
 Bound to `tools/repos/effect/packages/effect/src/workflow/Activity.ts` and `tools/repos/effect/packages/effect/src/workflow/DurableClock.ts` (the durable sleep a timer's wake-up uses). Not wired in the kernel.
+
+#### Side effects
+
+A kind declares its side effects in its contract (`packages/naive/src/platform/graph/kind-aspects.ts`, `SideEffect`): the event that starts each one, the `effect/workflow` program by import, the program that reads an unknown outcome back, its bound in time and cost, and how it is undone. An irreversible one must name a person's approval, and tsc refuses it otherwise (`kind-aspects-probe.ts`). After the line is admitted, the host's outbox starts the program under the line's `RunKey`; replay never starts it again. The run is a node: `pending -> held -> running -> done | failed | unknown`, and `unknown -> reconciling -> done | failed`; an unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)).
+
+#### Held drafts
+
+An agent's act that only a person may make is held: the door writes no line and the host opens a `DurableDeferred` named by the draft's `RunKey`. Only a person's signed accept or reject through the door completes it, and an accept is judged again against the node as it then is.
+
+#### Timer wake-ups
+
+Replay gives each node's earliest owed timer (`Replayed.owed`). The host keeps one alarm per box at the earliest of them; when it fires, the host sends the timer event to the door keyed by node, timer and the sequence of the state's entry, so a second firing is the same line ([models/timer](../models/timer/Timer.tla)).
+
+#### Cancelling
+
+A cancel admitted on a node moves its running program's run to `cancelling`. The program reads its run's state at every step boundary, as a durable activity, so no step starts after the cancel. A step in flight finishes or is reconciled. Then each finished reversible step is compensated, newest first, and a finished irreversible step is listed on the cancelled run ([models/cancel](../models/cancel/Cancel.tla)).
 
 ### Observation
 
@@ -144,6 +166,8 @@ The alarm fires and the work starts; the host crashes before clearing the alarm,
 |---|---|---|---|
 | [models/timer](../models/timer/Timer.tla) | the work a timer starts runs at most once per entry | `design.cfg` | `unkeyed.cfg`, 4 steps |
 | Run lifecycle (B15), durable run (D4) | runs resume without redoing a finished step | design configs | their bug configs |
+| [models/side-effect](../models/side-effect/SideEffect.tla) | work happens at most once; irreversible waits for a person; done and failed are true | `design.cfg` | `blind.cfg`, `unkeyed.cfg`, `noapproval.cfg` |
+| [models/cancel](../models/cancel/Cancel.tla) | no step starts after a cancel; finished reversible steps are compensated | `design.cfg` | `nocheck.cfg`, `nocomp.cfg` |
 
 ## Quality
 
@@ -167,15 +191,15 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 | 1 | answered | A crash after work starts: keyed start ([models/timer](../models/timer/Timer.tla)) |
 | 2 | answered | A person answers after a deploy: `DurableDeferred` survives ([Authority](#authority)) |
 | 3 | answered | A model decides what happens next: never, its output is a draft ([Authority](#authority)) |
-| 4 | open | `DurableDeferred` for held drafts: not built |
-| 5 | open | Timer wake-ups from a host alarm: not built |
-| 6 | open | Reactions that start programs: not built |
+| 4 | answered | Held drafts: a `DurableDeferred` named by the draft's key, completed only by a person's signed act ([Held drafts](#held-drafts)) |
+| 5 | answered | Timer wake-ups: one alarm per box at the earliest owed timer, its event keyed ([Timer wake-ups](#timer-wake-ups)) |
+| 6 | answered | Reactions that start programs: a declared side effect, started by the outbox under the line's key ([Side effects](#side-effects)) |
 | 7 | answered | An entry action calls the world: refused; it is a program instead ([the machine](../the-machine/README.md#effects)) |
-| 8 | open | A program outlives its kind's table version: it carries the version it started under (not built) |
+| 8 | answered | A program outlives its kind's table version: its key carries the version it started under ([Structure](#structure-1)) |
 | 9 | not applicable | Two hosts run one box's programs: one Durable Object per box owns them (EE-344) |
-| 10 | open | Cancelling a running program when its node is cancelled: not built |
+| 10 | answered | Cancelling a running program: no step after the cancel, then compensation ([Cancelling](#cancelling)) |
 | 11 | answered | A held draft goes stale while waiting: acceptance is judged again ([the door](../door-and-entry-classes/README.md)) |
-| 12 | open | Workflows still in JSON in Naive: their move to Effect programs is Naive's work, tracked there |
+| 12 | answered | Workflows in JSON: the kernel takes only `effect/workflow` values (`WorkflowRef` in `packages/naive/src/platform/graph/kind-aspects.ts`), so a JSON workflow cannot be registered ([Side effects](#side-effects)) |
 
 ## Open work
 

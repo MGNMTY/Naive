@@ -115,6 +115,10 @@ Bound to `packages/effect-core/src/fs.ts` (the file adapter's `VentureFs`) and `
 
 Bound to `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapshots). The Merkle log and outside checkpoints are not built.
 
+#### Archiving old segments
+
+When a box's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
+
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md).
@@ -150,6 +154,7 @@ A line for `run/42` was admitted under table version 1. A release ships version 
 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
+| [models/archive](../models/archive/Archive.tla) | replay from a checkpoint equals replay of every line; nothing is lost | `design.cfg` | `offbyone.cfg` |
 | [models/kind](../models/kind/KindVersion.tla) | replay never meets a line its table has no row for | `design.cfg` | `nostamp.cfg` |
 | [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla) | a rewritten log is caught from outside checkpoints | `Checkpoints-design.cfg` | `Checkpoints-inside.cfg`, `Checkpoints-noreceipt.cfg` |
 | [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla) | a correction never changes what a past as-of read said | `Bitemporal-design.cfg` | `Bitemporal-callertime.cfg`, `Bitemporal-inplace.cfg` |
@@ -175,17 +180,17 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A crash between line and counter: repaired on the next append (`timeline-test.ts`) |
+| 1 | answered | A crash between line and counter: repaired on the next append ([`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
 | 2 | answered | A kind's table changes under old lines: the table version on every line ([models/kind](../models/kind/KindVersion.tla)) |
 | 3 | answered | The operator rewrites history: caught from outside checkpoints ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)) |
 | 4 | answered | A late correction: a new line with valid time ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
 | 5 | answered | A person asks to be erased: key deletion and tombstone ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 6 | open | A store other than files: the port and the SQLite and Postgres adapters are not built |
-| 7 | open | Compare and append per node: not built |
-| 8 | open | The envelope after CloudEvents: not built |
-| 9 | open | The Merkle log and inclusion proofs: not built |
-| 10 | answered | Two journals share a sequence: one counter, `check-timeline.ts` fails it |
-| 11 | open | A box grows past what one Durable Object holds: archiving old segments with their checkpoints is not built |
+| 6 | answered | A store other than files: one port, adapters for SQLite in a Durable Object and Postgres, one conformance suite ([Function](#function)) |
+| 7 | answered | Compare and append per node: `append(line, expected)` refuses `HeadMoved` ([Function](#function), [models/admit](../models/admit/Admit.tla)) |
+| 8 | answered | The envelope after CloudEvents: one envelope plus sequences, times, table version and vocabulary hash ([Structure](#structure)) |
+| 9 | answered | The Merkle log and inclusion proofs: RFC 9162 over the lines; `head()` gives the root and `prove` an inclusion proof ([Function](#function)) |
+| 10 | answered | Two journals share a sequence: one counter, and [`check-timeline.ts`](../../../../packages/naive/src/platform/check-timeline.ts) fails it |
+| 11 | answered | A box grows past one Durable Object: sealed segments with their root and checkpoint move to the archive ([Archiving old segments](#archiving-old-segments)) |
 | 12 | not applicable | Merging a sandbox back: never done, a result returns only as a new act (EE-385) |
 
 ## Open work

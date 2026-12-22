@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-side-effect-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "design.cfg"
+    ],
+    "about": "side-effect/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-side-effect-noapproval",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "noapproval.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "noapproval.cfg"
+    ],
+    "about": "side-effect/noapproval.cfg is a bug config: TLC must find PersonFirst broken.",
+    "expect": "fail",
+    "says": "breaks PersonFirst"
+  },
+  {
+    "id": "model-side-effect-blind",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "blind.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "blind.cfg"
+    ],
+    "about": "side-effect/blind.cfg is a bug config: TLC must find AtMostOnce broken.",
+    "expect": "fail",
+    "says": "breaks AtMostOnce"
+  },
+  {
+    "id": "model-side-effect-unkeyed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "unkeyed.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "unkeyed.cfg"
+    ],
+    "about": "side-effect/unkeyed.cfg is a bug config: TLC must find AtMostOnce broken.",
+    "expect": "fail",
+    "says": "breaks AtMostOnce"
+  }
+]

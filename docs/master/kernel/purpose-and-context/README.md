@@ -123,7 +123,11 @@ Bound to `packages/naive/src/platform/graph/machine.ts`. Compare and append and 
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/machine.ts` and `packages/naive/src/platform/graph/propagate.ts`. Edges as events and the per-box registry are not built.
+Bound to `packages/naive/src/platform/graph/machine.ts` and `packages/naive/src/platform/graph/propagate.ts`.
+
+#### The kind registry per box
+
+The registry is a value, not a module-level map: `KindRegistry` is an Effect service built per box as a `Layer` from the box's vocabulary and the kinds of the products the box enables (EE-497). Two boxes in one process, or two products in one box, each get their own; a kind that uses a word the box has not declared is refused when the layer is built.
 
 ### Derivation
 
@@ -211,18 +215,18 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | Two products in one process share one kind registry: the registry as a value per box is not built ([vocabulary view](../vocabulary/README.md)) |
-| 2 | open | A product needs a word the kernel does not have: namespaced product vocabularies are not built ([vocabulary view](../vocabulary/README.md)) |
+| 1 | answered | Two products in one process share one kind registry: never, the registry is a Layer per box ([The kind registry per box](#the-kind-registry-per-box)) |
+| 2 | answered | A product needs a word the kernel does not have: it declares it under its own prefix ([vocabulary view](../vocabulary/README.md#structure)) |
 | 3 | answered | Two writers judged on one state: compare and append ([models/admit](../models/admit/Admit.tla)) |
 | 4 | answered | A release changes a kind's table under old lines: per-line table version ([models/kind](../models/kind/KindVersion.tla)) |
-| 5 | open | A store other than files: the timeline port and its SQLite and Postgres adapters are not built ([timeline view](../timeline/README.md)) |
-| 6 | open | An outside fact (CI, a bank): the observation entry class and connector key are not built ([door view](../door-and-entry-classes/README.md)) |
-| 7 | open | Who connects what: edges as events are not built ([edges view](../edges-and-propagation/README.md)) |
+| 5 | answered | A store other than files: one timeline port, an adapter per store ([timeline view](../timeline/README.md#function)) |
+| 6 | answered | An outside fact (CI, a bank): an observation signed by a connector key ([door view](../door-and-entry-classes/README.md#connector-keys)) |
+| 7 | answered | Who connects what: producers for derived edges, relation nodes for asserted ones ([edges view](../edges-and-propagation/README.md#producers)) |
 | 8 | open | A product not written in TypeScript (NTS in Python, SPCT in Lean): the contract across languages is not built ([releases view](../releases-and-consumers/README.md)) |
-| 9 | open | A node in another box: box-qualified ids and messages between boxes are not built ([hosts view](../hosts-and-boxes/README.md)) |
-| 10 | open | A wait on a person outlives the process: held drafts as `DurableDeferred` are not built ([durable work view](../durable-work/README.md)) |
-| 11 | open | Coverage across every product: the monorepo-wide count is not built ([releases view](../releases-and-consumers/README.md)) |
-| 12 | open | A kernel change alters what replay gives: a kernel version a box pins is not built ([releases view](../releases-and-consumers/README.md)) |
+| 9 | answered | A node in another box: box-qualified ids and messages between boxes ([hosts view](../hosts-and-boxes/README.md#structure-1)) |
+| 10 | answered | A wait on a person outlives the process: a held draft is a `DurableDeferred` ([durable work view](../durable-work/README.md#held-drafts)) |
+| 11 | answered | Coverage across every product: one count per product and a total ([releases view](../releases-and-consumers/README.md#purpose-1)) |
+| 12 | answered | A kernel change alters what replay gives: the box pins its kernel, and a pin move that changes replay is refused ([releases view](../releases-and-consumers/README.md#the-kernel-version-a-box-pins)) |
 
 ## Open work
 

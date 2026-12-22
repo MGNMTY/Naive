@@ -83,19 +83,33 @@ Provided: the kernel version in every line's envelope. Required: none.
 
 ### Purpose
 
-Bound to `packages/naive/src/checks/check-graph-coverage.ts` (Naive's count today). The monorepo-wide count is not built.
+Bound to `packages/naive/src/checks/check-graph-coverage.ts` (Naive's count today). The monorepo-wide count runs the same check over every package that registers kernel kinds: each package's registry and its own exceptions list, one count per product and one total, every list shrink-only.
 
 ### Function
 
-Bound to `packages/effect-core/package.json` (the pattern the kernel package follows). The kernel package is not built.
+Bound to `packages/effect-core/package.json` (the pattern the kernel package follows).
+
+#### The kernel package
+
+One workspace package, kernel, under the packages folder. It holds: the machine (`macrostep.ts`, today's `machine.ts` step and replay on it), the kind contract (`kind-aspects.ts`), the goal kind, the door (`admit.ts`, the limits, the authority port), the timeline port and its file adapter, propagation and checkpoints, the vocabulary and its generators, the driven ports that were the effect core (files, process, observation, the runners, the kernel errors), and its Lean project. It imports only Effect. Naive, Daedalus, Polity and NTS import it; it imports none of them (EE-491).
 
 ### Authority
 
 Bound to `packages/naive/src/platform/graph/timeline-versions.ts` (`boxPinMove`).
 
+#### The kernel version a box pins
+
+A box pins one kernel version, a field of the box record. Each product declares the kernel range it runs on. Enabling a product whose range excludes the box's pin is refused (`kernel-mismatch`); moving the pin is a person's act, refused when replay of the box's history on the new kernel differs (`boxPinMove`). The hosted platform runs every kernel version any box pins.
+
 ### Behavior
 
-`none: the adoption steps are roadmap items, not built`.
+Adoption, in order:
+
+1. The kernel package is created and the effect core's pieces move into it as driven ports; Naive's `core/effect/*` re-exports keep the 117 importers working, then move.
+2. The flat machine runs on `macrostep.ts` through `fromFlat`, and every fixture timeline replays the same.
+3. Daedalus registers its first kernel kinds from its own models, first as EE-497 orders: the check run, the build, the claim and the spec's life (`docs/master/daedalus/models/check-run`, `build`, `claim`, `spec-life`).
+4. Naive's product words move out of the kernel unions under the `naive:` prefix, in one wave ([the vocabulary](../vocabulary/README.md)).
+5. Products in other repositories move at their intake: a second interpreter (Mentura3's) is deleted and its kinds registered on the kernel; Polity's act log becomes events through the door on the Postgres host ([hosts](../hosts-and-boxes/README.md#the-postgres-host)).
 
 ### Structure
 
@@ -111,7 +125,7 @@ Bound to `packages/naive/src/checks/check-graph-coverage.ts`.
 
 ### Observation
 
-`none: the kernel version in the envelope is not built`.
+Each line carries the kernel version it was admitted under ([the timeline](../timeline/README.md#structure)).
 
 ## Relationships
 
@@ -166,17 +180,17 @@ Semantic Versioning 2.0.0 for the kernel's version.
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | A kernel release breaks history: the pin move is refused ([Failure scenario](#failure-scenario-a-kernel-release-that-breaks-old-history)) |
-| 2 | open | The kernel package: not built |
-| 3 | open | Daedalus's event-driven kinds: not built |
-| 4 | open | Naive's words and kinds moved out: not built |
-| 5 | open | The monorepo-wide coverage count: not built |
+| 2 | answered | The kernel package: what it holds and what it imports ([The kernel package](#the-kernel-package)) |
+| 3 | answered | Daedalus's event-driven kinds: the check run, build, claim and spec's life, from its models ([Behavior](#behavior-1)) |
+| 4 | answered | Naive's words moved out: under the `naive:` prefix, old lines read through successors ([the vocabulary](../vocabulary/README.md#moving-a-word-into-the-kernel)) |
+| 5 | answered | The monorepo-wide coverage count: one count per product and a total, each list shrink-only ([Purpose](#purpose-1)) |
 | 6 | open | A product in Python (NTS): the language contract is not built and is a person's decision |
 | 7 | answered | Daedalus imports Naive to reach the machine: the boundary list shrinks as imports move ([Runtime view](#runtime-view)) |
-| 8 | open | The kernel version in a box's pin: not built |
-| 9 | open | EE-479's text says effect-core is not built: amendment not written |
+| 8 | answered | The kernel version in a box's pin: one per box, product ranges checked at enable ([The kernel version a box pins](#the-kernel-version-a-box-pins)) |
+| 9 | answered | EE-479's effect core: folded into the kernel as driven ports ([EE-509](../../../decisions/EE-509.json)) |
 | 10 | not applicable | The kernel imports Daedalus: forbidden by EE-491 |
-| 11 | open | Mentura3's second interpreter and Polity's act log in other repositories: migration after intake, not built |
-| 12 | answered | Two products pinned to different kernel versions in one box: one box pins one kernel ([Authority](#authority)) |
+| 11 | answered | Mentura3's second interpreter and Polity's act log: deleted and re-registered, and moved onto the Postgres host, at intake ([Behavior](#behavior-1)) |
+| 12 | answered | Two products pinned to different kernel versions in one box: one box pins one kernel ([The kernel version a box pins](#the-kernel-version-a-box-pins)) |
 
 ## Open work
 

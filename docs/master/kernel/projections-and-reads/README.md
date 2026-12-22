@@ -78,11 +78,15 @@ Provided: `checkState` reports every node where the cache and full replay differ
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`) and `packages/naive/src/store/as-of.ts` (one record as of a date). Whole-box `asOf` is not built.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`) and `packages/naive/src/store/as-of.ts` (one record as of a date).
+
+#### The whole box as of a time
+
+`asOf(recorded, valid)` gives the box's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest box checkpoint at or before `recorded`, folds the lines after it up to that time whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`).
+Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience.
 
 ### Behavior
 
@@ -90,7 +94,11 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts`.
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). Configurations in checkpoints are not built.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `packages/naive/src/platform/graph/macrostep.ts`, in place of a status; its keys stay the three of the model.
+
+#### Periodic checkpoints
+
+The host writes a box checkpoint every N lines (N is the host's setting) and at every segment seal, in the same storage transaction as the line that reaches it, so a checkpoint never names a line that was not written.
 
 ### Derivation
 
@@ -98,7 +106,15 @@ Bound to `packages/naive/src/platform/graph/propagate.ts` (`graphStates`).
 
 ### Effects
 
-Bound to `packages/effect-core/src/fs.ts`. The cache behind the timeline port is not built.
+Bound to `packages/effect-core/src/fs.ts`.
+
+#### The projector port
+
+`Projector` is a driven port: after a line is admitted, the host calls `project(node, fields)` with what `Stored.write` gives, and the adapter writes the record (files, R2, Postgres). The record is a projection, never an authority. A failed projection is retried by the outbox and never undoes or blocks the admission; replay can always write it again.
+
+#### Caching effective state
+
+Effective state (own state plus what edges bring) is cached under the three keys plus the sequence of the box's last line, and recomputed by incremental propagation after each line ([Incremental propagation](../edges-and-propagation/README.md#incremental-propagation)).
 
 ### Observation
 
@@ -163,15 +179,15 @@ SQL:2011 application and system time.
 | 1 | answered | The cache goes stale: three keys ([Cache.lean](../../../../packages/naive/lean/Naive/Graph/Cache.lean)) |
 | 2 | answered | A tampered checkpoint the keys miss: `checkState` ([Observation](#observation)) |
 | 3 | answered | A projected status disagrees with replay: replay wins and rewrites it ([Behavior](#behavior)) |
-| 4 | open | The whole box as of a date: not built |
-| 5 | open | Periodic checkpoints inside the append: not built |
-| 6 | open | Caching effective state: not built |
-| 7 | open | The projector port: not built |
+| 4 | answered | The whole box as of a date: checkpoint, lines, archive, propagate, bitemporally ([The whole box as of a time](#the-whole-box-as-of-a-time)) |
+| 5 | answered | Periodic checkpoints inside the append: every N lines and at each seal, in the line's transaction ([Periodic checkpoints](#periodic-checkpoints)) |
+| 6 | answered | Caching effective state: keyed by the three keys and the last line, kept fresh incrementally ([Caching effective state](#caching-effective-state)) |
+| 7 | answered | The projector port: called after admission, retried by the outbox, never authority ([The projector port](#the-projector-port)) |
 | 8 | answered | A late correction to the past: valid time ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
 | 9 | not applicable | A person edits a projection: the field is refused at the door |
-| 10 | open | Checkpoints of configurations rather than statuses: not built ([the machine](../the-machine/README.md)) |
+| 10 | answered | Checkpoints of configurations: the active set and history map ([Structure](#structure-1)) |
 | 11 | answered | An erased person's data in a cached read: the cache holds ciphertext keyed to the deleted key ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 12 | open | Reads across boxes (a founder's view): lives in the person's account, not built (EE-389) |
+| 12 | answered | Reads across boxes: each box's own read port, filtered by visibility, labelled by each box's sequence ([hosts view](../hosts-and-boxes/README.md#derivation-1)) |
 
 ## Open work
 

@@ -1,0 +1,31 @@
+{
+  "id": "EE-509",
+  "date": "2026-12-22",
+  "decision": "The effect core folds into the kernel as its driven ports. VentureFs (key naive/VentureFs) becomes the kernel's Files port and NaiveProcess (naive/NaiveProcess) its Process port, with service keys under kernel/ because naive and venture are product words; the tracer becomes the observation port; run.ts becomes the kernel's entry-point runners, used only at driving ports; the errors become the kernel's errors with the union renamed KernelError; DeployFailed moves to Naive, because deploying is a product's work. Naive's core/effect re-exports keep its importers working until they move. When the move lands, EE-479 is superseded and deleted in that pull request, and every citation of it moves to this decision.",
+  "why": "Torian on 2026-12-22 at 04:58Z, asked whether to keep packages/effect-core apart or fold it into the kernel, answered 'as you recommend' (cmsg_01TRojivaFzywKqAKrsycdv8LJrhtWnmnyPgLXjcvSdHmU); the recommendation was to fold it. The kernel vocabulary rule (a kernel word is one every product needs with the same meaning) refuses naive/ in a kernel service key.",
+  "status": "in-force",
+  "related": [
+    "EE-479",
+    "EE-491",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/releases-and-consumers/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/effect-core/src/index.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A kernel service key or error named for a product, or a driven port the kernel defines outside the kernel package. The dependency rules replace this judgment once the kernel package exists.",
+    "owner": "F-master"
+  }
+}
