@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/the-machine/README.md",
+  "anchor": "73b7c3cdf50d7a58",
+  "owner": "F-master",
+  "text": "Bound to `packages/naive/src/platform/graph/checkpoints.ts`: a checkpoint caches a configuration instead of a status. Not built."
+}

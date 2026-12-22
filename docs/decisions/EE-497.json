@@ -1,0 +1,43 @@
+{
+  "id": "EE-497",
+  "date": "2026-12-22",
+  "decision": "The shared kernel is a pure core plus ports. The pure core keeps step, replay, causes and propagation pure and unchanged in meaning, so the Lean model stays the same machine. Everything stateful or outside the core is an Effect service with one owner: the box's vocabulary, a kind registry built per box as a Layer (not a module-level map), an edge store, the door with an authority port, a timeline port with file, SQLite and Postgres adapters, a projector port and durable work. The kernel is one package that imports only packages/effect-core and Effect, owns its own Lean project in core Lean with no Mathlib, and is adopted in this order: Daedalus first (failed checks, lessons and healing runs as event-driven kinds), then Naive (its words and kinds move out in one wave), then SPCT, NTS and Polity. The design is the kernel partition of the master design (docs/master/kernel/). None of it is built.",
+  "why": "Torian chose \"Pure core plus ports\" on a decision card on 2026-12-22 at 03:40Z (cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF) over moving the graph folder as it is, which would keep one global kind registry per process and a file-only timeline that every product would work around. He agreed the full partition on 2026-12-22 at 04:34Z (cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ).",
+  "status": "in-force",
+  "related": [
+    "EE-300",
+    "EE-479",
+    "EE-491"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/purpose-and-context/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/releases-and-consumers/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/proofs-and-conformance/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A kernel module that imports a product or Daedalus, a second kind registry or interpreter in any product, or a store reached without the timeline port. A dependency rule for the kernel package replaces this judgment when it is built.",
+    "owner": "F-master"
+  }
+}

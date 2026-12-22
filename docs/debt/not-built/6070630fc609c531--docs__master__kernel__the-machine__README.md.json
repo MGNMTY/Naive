@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/the-machine/README.md",
+  "anchor": "6070630fc609c531",
+  "owner": "F-master",
+  "text": "Harel, \"Statecharts: a visual formalism for complex systems\" (1987), for the formalism; W3C SCXML 1.0 (2015) for the run algorithm, the conflict rule and done events; UML 2.5 state machines as the mapping a product modeled in SysML v2 reads. SCXML and Harel are added to the standards catalog as adopted (not built)."
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-admit-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "admit",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/admit",
+      "design.cfg"
+    ],
+    "about": "admit/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-admit-nocas",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "admit",
+      "cfg": "nocas.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/admit",
+      "nocas.cfg"
+    ],
+    "about": "admit/nocas.cfg is a bug config: TLC must find NoAnomaly broken.",
+    "expect": "fail",
+    "says": "breaks NoAnomaly"
+  }
+]
