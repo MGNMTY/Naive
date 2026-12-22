@@ -16,12 +16,12 @@
 // DAEDALUS_BRANCH_CANARY=true runs the branch's own canary beside the release's, on a change to the kit itself.
 
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { SHARD_SECONDS } from "./packages/daedalus/src/testing/shard-seconds.ts";
 
 export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/testing/kit.ts";
 
@@ -695,7 +695,8 @@ export const steps: Step[] = [
   ["router, CLI, MCP server and API", "node", ["packages/naive/src/interfaces/test.ts"]],
   ["write scope: router, engine and interfaces tests write only inside the venture, the temp dir and named exceptions", "node", ["packages/naive/src/platform/check-write-scope.ts"]],
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
-  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]]
+  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]],
+  ["step reads: a read file and a listed folder select a step, a new folder below a listed one selects it, and a traced run of the view sections test selects it for a new Daedalus view (EE-504)", "node", ["packages/daedalus/src/testing/step-reads-test.ts"]]
 ];
 
 // The branch's own canary, beside the release's, when the change touches the kit, so a kit change is tested before it
@@ -802,9 +803,16 @@ export function planShards(list: readonly Step[], shards: number, preload: reado
 }
 
 // packages/daedalus/scripts/quick-check.ts imports the lists above and runs only the steps a change touches; the whole suite runs when this file is run.
-export const run = ([, cmd, args, matches]: Step, cwd = root) => new Promise<Result>((resolve) => {
+// `trace` names a read trace file: the step then runs with packages/daedalus/src/testing/read-trace.ts preloaded, which
+// appends what each of its Node processes read, under the step's name (step reads, packages/daedalus/src/testing/step-reads.ts).
+const readTrace = join(root, "packages/daedalus/src/testing/read-trace.ts");
+const traced = (name: string, trace: string) => ({
+  NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --import ${readTrace}`.trim(),
+  DAEDALUS_TRACE_FILE: trace, DAEDALUS_TRACE_STEP: name, DAEDALUS_TRACE_ROOT: root,
+});
+export const run = ([name, cmd, args, matches]: Step, cwd = root, trace?: string) => new Promise<Result>((resolve) => {
   const started = Date.now();
-  const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
+  const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", ...(trace ? traced(name, trace) : {}) } });
   let stdout = "", stderr = "";
   child.stdout.setEncoding("utf8").on("data", (d) => { stdout += d; });
   child.stderr.setEncoding("utf8").on("data", (d) => { stderr += d; });
@@ -829,7 +837,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await Promise.all(Array.from({ length: size }, async () => {
       while (next < list.length) {
         const i = next++;
-        results[i] = await run(list[i]);
+        results[i] = await run(list[i], root, trace);
         for (; results[reported]; reported++) report(list[reported], results[reported]);
       }
     }));
@@ -838,6 +846,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // --shard <i>/<n> runs one nth of the suite, so CI can run the shards side by side (.github/workflows/test.yml). Shard 1 runs
   // the cheap checks; every shard builds dist/ first, which the packed install tests need; the exclusive steps run in the last shard.
   // Steps are packed by the seconds they took on a runner (planShards), onto two workers a shard.
+  // --trace-reads <file> runs every step with the read trace (packages/daedalus/src/testing/read-trace.ts), so CI on main
+  // can publish what each step reads and the quick check can select by it (step reads, EE-504). --only <text> runs only the
+  // steps whose names hold the text.
+  const traceArg = process.argv.indexOf("--trace-reads");
+  const trace = traceArg >= 0 ? resolve(process.argv[traceArg + 1] ?? "") : undefined;
+  if (trace !== undefined) writeFileSync(trace, "");
+  const onlyArg = process.argv.indexOf("--only");
+  const only = onlyArg >= 0 ? process.argv[onlyArg + 1] ?? "" : undefined;
+  if (only !== undefined) {
+    const chosen = [...cheap, ...steps].filter(([name]) => name.includes(only));
+    console.log(`${chosen.length} step${chosen.length === 1 ? "" : "s"} named with "${only}"`);
+    await runAll(chosen, workers);
+    console.log(failed ? `\n${failed} failing` : "\nall passing");
+    process.exit(failed ? 1 : 0);
+  }
   const shardArg = process.argv.indexOf("--shard");
   const [shard, shards] = shardArg >= 0 ? (process.argv[shardArg + 1] ?? "").split("/").map(Number) : [1, 1];
   if (!(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 1 && shard <= shards)) {
