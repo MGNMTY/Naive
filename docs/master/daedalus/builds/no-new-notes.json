@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-no-new-notes-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3f29799bdc226cf2907bdfd13fc989f9602ad668",
     "frozen": [
       "packages/daedalus/src/checks/check-no-new-notes-test.ts"
     ],

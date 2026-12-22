@@ -1,0 +1,35 @@
+[
+  {
+    "id": "no-new-notes-added",
+    "check": "daedalus:no-new-notes",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A change adds a line that says a thing is not built, with its owner, and does not merge.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/debt/not-built/00000000000ca4a7--canary.md.json",
+        "text": "{\n  \"file\": \"canary\",\n  \"anchor\": \"00000000000ca4a7\",\n  \"owner\": \"F-master\",\n  \"text\": \"The canary is not built.\"\n}\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "say a thing is not built"
+  },
+  {
+    "id": "no-new-notes-none",
+    "check": "daedalus:no-new-notes",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A change that adds no such line merges.",
+    "base": [],
+    "edits": [
+      {
+        "write": "docs/canary.md",
+        "text": "# canary\n"
+      }
+    ],
+    "expect": "pass"
+  }
+]

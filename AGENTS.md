@@ -194,7 +194,8 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - The docs are the README beside each piece of code, this file and the master design in [`docs/master/`](./docs/master/README.md).
   Each fact is written once, in the doc nearest the code that makes it true; docs above it link down.
 - A doc states only what is decided and built.
-  A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/daedalus/src/checks/check-not-built.ts`).
+  A pull request adds no line that says a thing is `not built` (`node packages/daedalus/src/checks/check-no-new-notes.ts --base origin/main`, EE-510): do the work in it, or give the work a build with acceptance tests on the roadmap.
+  The lines that already say so are listed in `docs/debt/not-built/`, which only loses entries (`node packages/daedalus/src/checks/check-not-built.ts`).
 - `node packages/daedalus/src/checks/check-docs-claims.ts` must pass: every command, path, route and link a doc names exists, and each pinned claim matches the lines in `doc-claims.lock.json`.
 - New READMEs follow `packages/daedalus/readme-template.md`.
   Cite a decision by id (`EE-NNN`), never by a vault path or a deleted design's item number.

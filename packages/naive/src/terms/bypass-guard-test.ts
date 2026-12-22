@@ -117,6 +117,8 @@ export const REGISTRY: Registry = {
   "packages/daedalus/src/checks/check-gap-table-test.ts": plain("breaks each rule of check-gap-table.ts on in-memory tables and lists, and runs it on the repository"),
   "packages/daedalus/src/checks/check-gap-table-pages-test.ts": plain("breaks each rule of the page gap table (EE-485) on in-memory pages and lists, and runs it on the repository; it reads Markdown shape only and no term"),
   "packages/daedalus/src/checks/check-not-built-pages-test.ts": plain("runs the page gap table and the not-built ledger over one in-memory page (EE-485); it reads Markdown shape only and no term"),
+  "packages/daedalus/src/checks/check-no-new-notes.ts": plain("the no new notes gate (EE-510): compares the file names of the not-built ledger at both ends of a change, so no term is decided"),
+  "packages/daedalus/src/checks/check-no-new-notes-test.ts": plain("breaks each rule of check-no-new-notes.ts on ledger file names in memory; it reads no term"),
   "packages/daedalus/src/checks/check-open-designs.ts": plain("the open designs gate (EE-508): reads the state column of each gap table in the views a change touches and compares it with a fixed list, so no term is decided"),
   "packages/daedalus/src/checks/check-open-designs-test.ts": plain("breaks each rule of check-open-designs.ts on text in memory; it reads Markdown shape only and no term"),
   "packages/daedalus/src/checks/check-lost-sentences.ts": plain("the lost sentences gate (D11): splits the Markdown pages of a view into sentences at both ends of a change and compares them as literal text, so no term is decided"),

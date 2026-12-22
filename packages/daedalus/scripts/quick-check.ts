@@ -132,6 +132,9 @@ if (changed.some((f) => under(f, "docs/master") && /\.md$/.test(f))) {
   add(["open designs: every view this change touches answers all 12 gap questions (EE-508)", "node", ["packages/daedalus/src/checks/check-open-designs.ts", "--base", base]]);
 }
 
+// The no new notes gate reads the ledger, which every change to a `not built` line changes.
+if (changed.some((f) => under(f, "docs/debt/not-built"))) add(["no new notes: this change adds no line that says a thing is not built (EE-510)", "node", ["packages/daedalus/src/checks/check-no-new-notes.ts", "--base", base]]);
+
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
 // reads SCOPE in packages/daedalus/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
 const effectFoundation = "packages/daedalus/src/checks/check-effect-foundation.ts";
