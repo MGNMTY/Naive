@@ -220,4 +220,4 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 
 ## Open work
 
-- Model-qualified ids, the outbox relay, keyed admission, the Durable Object and Postgres hosts (not built).
+- Box-qualified ids, the outbox relay, keyed admission, the Durable Object and Postgres hosts (not built).

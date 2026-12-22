@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-The kernel is a package of the monorepo, named kernel under the packages folder (not built), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only `packages/effect-core` and the vendored Effect. It has a version, and that version is part of what an executable model pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
+The kernel is a package of the monorepo, named kernel under the packages folder (not built), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only `packages/effect-core` and the vendored Effect. It has a version, and that version is part of what a box pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
 
 | Field | Value |
 |---|---|

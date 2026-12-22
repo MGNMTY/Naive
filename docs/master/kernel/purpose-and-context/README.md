@@ -196,7 +196,7 @@ Every step names its node: the event targets `kind/key`, read at head `h`, and t
 
 ## Quality
 
-Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the TypeScript and Lean machines agree on every generated case of every product); reliability (a crash between line and counter is repaired on the next append, already built); portability (the same core under files, SQLite and Postgres, measured by one conformance suite run against each adapter, not built); performance (an effective-state read of an executable model of 10,000 nodes stays under a budget set when the first product measures it, not built).
+Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the TypeScript and Lean machines agree on every generated case of every product); reliability (a crash between line and counter is repaired on the next append, already built); portability (the same core under files, SQLite and Postgres, measured by one conformance suite run against each adapter, not built); performance (an effective-state read of a box of 10,000 nodes stays under a budget set when the first product measures it, not built).
 
 ## Standards
 

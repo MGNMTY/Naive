@@ -191,4 +191,4 @@ SQL:2011 application and system time.
 
 ## Open work
 
-- Projector port, whole-model as-of, periodic checkpoints, cached effective state (not built).
+- Projector port, whole-box as-of, periodic checkpoints, cached effective state (not built).

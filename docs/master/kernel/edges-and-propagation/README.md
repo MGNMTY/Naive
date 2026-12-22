@@ -177,7 +177,7 @@ A producer emits an edge only while its node is sound. Round 1: the edge exists,
 
 ## Quality
 
-Performance after [ISO/IEC 25010](ref:iso-iec-25010): building the graph and propagating over an executable model of 10,000 nodes is measured when producers land; incremental propagation is the planned answer if it misses its budget (not built).
+Performance after [ISO/IEC 25010](ref:iso-iec-25010): building the graph and propagating over a box of 10,000 nodes is measured when producers land; incremental propagation is the planned answer if it misses its budget (not built).
 
 ## Standards
 

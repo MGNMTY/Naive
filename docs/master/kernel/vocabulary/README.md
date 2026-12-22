@@ -10,7 +10,7 @@ The vocabulary is the set of words an executable model's kinds may use: stages, 
 | Layer (MOF) | M2 for the kernel's words; M1 for each product's words |
 | Platform (MDA, relative) | Independent of every product and every store; white box specific to the Effect platform (`Schema`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; today's words are in operation as closed unions in `machine.ts` |
-| Verification method | inspection by Torian (the rule, 04:02Z); analysis owed: a model of two products registering words into one executable model (not built) |
+| Verification method | inspection by Torian (the rule, 04:02Z); analysis owed: a model of two products registering words into one box (not built) |
 | Evidence | `packages/naive/src/platform/graph/machine.ts` lines 70 to 153 (today's unions) |
 | Encoded as schema | no: the `Vocabulary` value and its schema are not built |
 | Implemented | no |
@@ -137,7 +137,7 @@ Each line carries the vocabulary hash and kernel version it was written under ([
 - **part-of:** [the shared kernel](../README.md).
 - **refines:** the Structure face of [Purpose and context](../purpose-and-context/README.md).
 - **uses:** the extension gate and `qualify` of EE-353.
-- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its executable model's vocabulary (not built).
+- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its box's vocabulary (not built).
 
 ## Runtime view
 
@@ -163,7 +163,7 @@ Daedalus declares `naive:held`. The merge refuses it with `VocabularyClash` beca
 
 ## Models
 
-None yet. A model of two products merging words into one executable model while lines already use them is owed (not built).
+None yet. A model of two products merging words into one box while lines already use them is owed (not built).
 
 ## Quality
 

@@ -19,4 +19,4 @@ Not modelled: more than two executable models, ordering across senders, a closed
 
 ## The code it is held to
 
-- [The append that puts a line on an executable model's timeline](../../../../../packages/naive/src/platform/graph/timeline.ts#L166-L168), the action `AppendA` an outbox reads after; the relay and keyed admission of EE-502 are not built.
+- [The append that puts a line on a box's timeline](../../../../../packages/naive/src/platform/graph/timeline.ts#L166-L168), the action `AppendA` an outbox reads after; the relay and keyed admission of EE-502 are not built.
