@@ -57,7 +57,7 @@ Provided, the entry classes and what each may do:
 |---|---|---|---|---|
 | Act | a person | the person's active key | yes | refused by the four reasons of EE-300, or by a guard |
 | Draft | a worker or agent | its worker id and token | no | held for a person or a rule to accept; refused by `grants-reach` or `wrong-party` |
-| Observation | a connector, CI, another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
+| Observation | a connector, CI, the host's release check (EE-518), another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
 | Timer, reaction and done event | the machine, in replay | none | no | never enter the door and are never lines: replay raises them, and what a timer or reaction starts is a program keyed by its `RunKey` ([durable work](../durable-work/README.md#timer-wake-ups)) |
 
 An import is one act (a person signs the folder's manifest) plus one observation per record citing it (EE-387). A mirrored record changes only by an observation (EE-390). Accepting a held draft is a new act by a person, judged again against the configuration at the head it reads. A message from another executable model is an act in the sender and an observation in the receiver, keyed by the sender's executable model and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)).
@@ -208,7 +208,7 @@ A person reads version 1 of a draft and signs an approval. An editor amends the 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
 | [models/admit](../models/admit/Admit.tla) | every line is a move the node could make where replay meets it | `design.cfg` | `nocas.cfg`, 4 steps |
-| [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands; a draft is answered once | `design.cfg`, 29 states | `blind.cfg`, `twice.cfg` |
+| [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands; a draft is answered once, by an accept, a reject or the agent withdrawing it | `design.cfg`, 39 states | `blind.cfg`, `twice.cfg` |
 | [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) | every line is legal where it lands, and every writer is answered | `design.cfg`, `designlink.cfg` | `twohops.cfg`, `newedge.cfg` |
 | [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla) | an approval names the version its signer read | `design.cfg` | `judgedagain.cfg` |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |

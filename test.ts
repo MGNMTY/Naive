@@ -1,7 +1,9 @@
 // Runs every test and check in the repository and reports each one (EE-017).
 //
 //   node test.ts
-//   node test.ts --shard 2/8    # one eighth of the steps, as CI runs them
+//   node test.ts --shard 2/8    # one eighth of the steps, as CI runs them in the merge queue
+//   node test.ts --shard 1/2 --plan <file>   # half of the steps a pull request touches, as CI runs them on a push (EE-515)
+//   node test.ts --shard 2/8 --list          # print the steps, and run nothing
 //
 // Needs Node 22.19 or later (EE-158), npm install (typescript), and python3 with the jsonschema package. Exit code 1 if any fails.
 // Generated files are checked for staleness by regenerating them into memory and comparing.
@@ -170,6 +172,7 @@ export const steps: Step[] = [
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
   ["the overlap list of the catch-up gate: open work that shares a view or changes a kind contract a view uses, never a file alone (EE-485, CU-1, CU-2, CU-7)", "node", ["packages/daedalus/scripts/catch-up-test.ts"]],
+  ["a partition's view has one id, `kernel/timeline`, that a build record, a manifest, the preflight, a context pack and the overlap list all read", "node", ["packages/daedalus/scripts/partition-view-ids-test.ts"]],
   ["the catch-up gate: every overlapping open pull request answered under Caught up with a reason, after and replaces wait, today's open work excused, a failed read exits 2 (EE-485, CU-3 to CU-6, CU-8)", "node", ["packages/daedalus/scripts/catch-up-gate-test.ts"]],
   ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
   ["the lost sentences gate: a sentence a pull request takes out of a view is named under Lost sentences with a reason that holds, a page split word for word owes nothing, a failed read exits 2 (D11, LS-1 to LS-8)", "node", ["packages/daedalus/src/checks/check-lost-sentences-test.ts"]],
@@ -526,6 +529,7 @@ export const steps: Step[] = [
   ["kernel design: the macrostep runs compound, parallel, history, child-wins and done events, and a flat kind replays the same", "node", ["packages/naive/src/platform/graph/macrostep-test.ts"]],
   ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/naive/src/platform/graph/door-limits-test.ts"]],
+  ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],
   ["kernel design: a side effect starts once and reads an unknown back, a cancel stops at the boundary and compensates newest first, a sealed checkpoint loses no line", "node", ["packages/naive/src/platform/graph/durable-design-test.ts"]],
   ["kernel design: a product word carries its own prefix, and a vocabulary is stored once by hash so every line reads with its own words (models/vocabulary-merge)", "node", ["packages/naive/src/platform/graph/vocabulary-merge-test.ts"]],
   ["kernel design: a held draft moves no state, and an accept judges the drafted event again (models/held-draft)", "node", ["packages/naive/src/platform/graph/held-draft-test.ts"]],
@@ -815,6 +819,12 @@ export function planShards(list: readonly Step[], shards: number, preload: reado
   return { assigned, makespan: loads.map((pair) => Math.max(pair[0], pair[1])) };
 }
 
+/** How many shards these steps fill, one to eight, at about five minutes of steps a shard. */
+export function shardsFor(list: readonly Step[]): number {
+  const seconds = list.reduce((sum, step) => sum + stepSeconds(step), 0);
+  return Math.min(8, Math.max(1, Math.ceil(seconds / (WORKERS_PER_SHARD * 300))));
+}
+
 // packages/daedalus/scripts/quick-check.ts imports the lists above and runs only the steps a change touches; the whole suite runs when this file is run.
 // `trace` names a read trace file: the step then runs with packages/daedalus/src/testing/read-trace.ts preloaded, which
 // appends what each of its Node processes read, under the step's name (step reads, packages/daedalus/src/testing/step-reads.ts).
@@ -874,6 +884,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(failed ? `\n${failed} failing` : "\nall passing");
     process.exit(failed ? 1 : 0);
   }
+  // --plan <file> keeps only the steps the plan names, which packages/daedalus/scripts/quick-check.ts --plan wrote for a pull request
+  // (EE-515). dist/ is built when any step is left, because the packed install tests need it and none of them names it.
+  const planArg = process.argv.indexOf("--plan");
+  const planned: Set<string> | null = planArg >= 0 ? new Set((JSON.parse(readFileSync(process.argv[planArg + 1] ?? "", "utf8")) as { steps: string[] }).steps) : null;
+  const inPlan = ([name]: Step) => planned === null || planned.has(name);
   const shardArg = process.argv.indexOf("--shard");
   const [shard, shards] = shardArg >= 0 ? (process.argv[shardArg + 1] ?? "").split("/").map(Number) : [1, 1];
   if (!(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 1 && shard <= shards)) {
@@ -881,7 +896,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   const build = cheap.filter(([name]) => name.startsWith("the compiled package"));
-  const open = steps.filter(([name]) => !exclusive.has(name));
+  const open = steps.filter((step) => !exclusive.has(step[0]) && inPlan(step));
   // Shard 1 also runs the cheap checks before these steps. The other shards only build.
   const preload = Array.from({ length: shards }, (_, s) => s === 0 ? SHARD_SECONDS.cheapSeconds : 0);
   const { assigned } = planShards(open, shards, preload);
@@ -890,13 +905,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary]) {
     console.log(`daedalus ${r.check}: from the ${r.from}${r.why === "" ? ` kit at ${kit}` : ` (${r.why})`}`);
   }
-  await runAll(shard === 1 ? cheap : build, workers);
+  const first = shard === 1 ? cheap.filter((step) => inPlan(step) || build.includes(step)) : build;
+  const last = shard === shards ? steps.filter((step) => exclusive.has(step[0]) && inPlan(step)) : [];
+  if (process.argv.includes("--list")) {
+    for (const [name] of [...first, ...mine, ...last]) console.log(`  ${name}`);
+    process.exit(0);
+  }
+  await runAll(first, workers);
   if (failed && process.env.CI) {
     console.log(`\n${failed} failing (cheap checks; the remaining steps did not run)`);
     process.exit(1);
   }
   await runAll(mine, workers);
-  if (shard === shards) await runAll(steps.filter(([name]) => exclusive.has(name)), 1);
+  await runAll(last, 1);
   console.log(failed ? `\n${failed} failing` : "\nall passing");
   process.exit(failed ? 1 : 0);
 }

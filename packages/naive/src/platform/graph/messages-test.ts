@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { admitMessage, type MessageId } from "./messages.ts";
+import { admitMessage, type MessageId, receiverAnswer, relayNext, RELAY_GIVE_UP_MS } from "./messages.ts";
 
 const on = new Set<string>();
 const has = (id: MessageId) => on.has(`${id.box}:${id.seq}`);
@@ -30,4 +30,23 @@ test("a refused message leaves a refused line, so the next message is not held f
   const decided = (id: MessageId) => on.has(`${id.box}:${id.seq}`) || refusedLine.has(`${id.box}:${id.seq}`);
   assert.equal(admitMessage(decided, { id: { box: "q", seq: 25 }, prev: { box: "q", seq: 10 }, after: [] }), "admit");
   assert.equal(admitMessage(has, { id: { box: "q", seq: 25 }, prev: { box: "q", seq: 10 }, after: [] }), "hold");
+});
+
+test("an unacknowledged message is sent again with a doubling backoff, capped at one hour", () => {
+  const minute = 60 * 1000;
+  assert.deepEqual(relayNext(0, 0, 0), { _tag: "Retry", at: minute });
+  assert.deepEqual(relayNext(0, 10 * minute, 3), { _tag: "Retry", at: 18 * minute });
+  assert.deepEqual(relayNext(0, 10 * minute, 20), { _tag: "Retry", at: 70 * minute });
+});
+
+test("after seven days without an acknowledgement the message is stale, and the last retry never passes that bound", () => {
+  assert.deepEqual(relayNext(0, RELAY_GIVE_UP_MS, 500), { _tag: "Stale" });
+  assert.deepEqual(relayNext(0, RELAY_GIVE_UP_MS - 1000, 500), { _tag: "Retry", at: RELAY_GIVE_UP_MS });
+});
+
+test("only a deleted receiver refuses: a paused or closing one can come back, so the relay keeps trying", () => {
+  assert.equal(receiverAnswer("active"), "Judge");
+  assert.equal(receiverAnswer("paused"), "NotNow");
+  assert.equal(receiverAnswer("closing"), "NotNow");
+  assert.equal(receiverAnswer("deleted"), "Refuse");
 });

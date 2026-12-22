@@ -9,6 +9,7 @@
 // It cannot judge whether the pack is enough to build from; the frozen tests and the spec-complete gate do that.
 import { Effect } from "effect";
 import { join } from "node:path";
+import { partitionViewOf } from "../src/manifest.ts";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
 import { VentureFs } from "../../kernel/src/ports/fs.ts";
 import { NaiveProcess } from "../../kernel/src/ports/process.ts";
@@ -50,6 +51,20 @@ export interface PackSources {
   readonly read: (path: string) => string | undefined;
   readonly folders: ReadonlyMap<string, string>;
   readonly contracts: ReadonlyMap<string, string>;
+}
+
+/** The view folders by id and the contract paths by kind, from the paths under docs/master/. Pure. */
+export function designOf(tree: readonly string[]): Pick<PackSources, "folders" | "contracts"> {
+  const folders = new Map<string, string>(), contracts = new Map<string, string>();
+  for (const f of tree) {
+    const folder = f.slice(0, -"/README.md".length);
+    const at = partitionViewOf(f);
+    const view = /^([A-D]\d+(?:-\d+)?)-[^/]*\/README\.md$/.exec(f)?.[1]?.replace("-", ".") ?? (at?.rest.join("/") === "README.md" ? at.view : undefined);
+    if (view) folders.set(view, `docs/master/${folder}`);
+    const kind = /^(?:[^/]+\/){1,2}kinds\/([^/]+)\.json$/.exec(f);
+    if (kind) contracts.set(kind[1]!, `docs/master/${f}`);
+  }
+  return { folders, contracts };
 }
 
 /** The text of the level 2 or 3 section titled `heading` (after an optional number), to the next heading of its level or above, outside fences; null when none. Pure. */
@@ -182,13 +197,7 @@ export const buildPack = Effect.fn("context-pack")(function* (root: string, buil
   const tree = ref
     ? (yield* git(["ls-tree", "-r", "--name-only", ref, "docs/master"])).stdout.split("\n").filter(Boolean).map((f) => f.slice("docs/master/".length))
     : yield* fs.listTree(join(root, "docs/master")).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
-  const folders = new Map<string, string>(), contracts = new Map<string, string>();
-  for (const f of tree) {
-    const view = /^([A-D]\d+(?:-\d+)?)-[^/]*\/README\.md$/.exec(f);
-    if (view) folders.set(view[1]!.replace("-", "."), `docs/master/${f.slice(0, -"/README.md".length)}`);
-    const kind = /^[^/]+\/kinds\/([^/]+)\.json$/.exec(f);
-    if (kind) contracts.set(kind[1]!, `docs/master/${f}`);
-  }
+  const { folders, contracts } = designOf(tree);
   const spec = record.spec;
   const wanted = new Set<string>([`docs/master/builds/${build}.json`, "AGENTS.md", ...skeletonFiles, ...(spec?.frozen ?? []), ...(spec?.acceptance ?? []),
     ...record.realizes.flatMap((v) => { const f = folders.get(v); return f ? [`${f}/README.md`] : []; }),

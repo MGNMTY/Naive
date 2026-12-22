@@ -12,6 +12,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { VentureFs } from "../../../kernel/src/ports/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
+import { NOT_VIEWS } from "../manifest.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
@@ -21,8 +22,6 @@ export const LIST = "packages/daedalus/src/checks/context-budgets";
 /** One budget: the files it covers and the most bytes each may hold. */
 export interface Budget { readonly name: string; readonly covers: (path: string) => boolean; readonly bytes: number }
 
-/** Folders of docs/master/daedalus/ that hold records, models or verification logs, not a view. */
-const NOT_VIEWS = new Set(["builds", "models", "whole-system-verification"]);
 const DAEDALUS_VIEW_README = /^docs\/master\/daedalus\/([^/]+)\/README\.md$/;
 const isViewReadme = (p: string): boolean => {
   if (/^docs\/master\/[A-D]\d+(?:-\d+)?-[^/]+\/README\.md$/.test(p)) return true;

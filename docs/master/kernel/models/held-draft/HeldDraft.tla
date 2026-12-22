@@ -18,14 +18,16 @@ Accept == (draft = "held" \/ (~ONCE /\ draft = "decided")) /\ Len(log) < 5 /\ dr
   /\ IF REJUDGE /\ ~Legal(node, "close")
      THEN (log' = log \o <<[ev |-> "accepted", from |-> node], [ev |-> "refused", from |-> node]>> /\ UNCHANGED node)
      ELSE (node' = "closed" /\ log' = log \o <<[ev |-> "accepted", from |-> node], [ev |-> "close", from |-> node]>>)
+\* The agent withdraws its draft: it answers the draft like a reject. There is no expiry action: a draft waits.
+Withdraw == draft = "held" /\ draft' = "decided" /\ log' = Append(log, [ev |-> "withdrawn", from |-> node]) /\ UNCHANGED node
 Reject == draft = "held" /\ draft' = "decided" /\ log' = Append(log, [ev |-> "refused", from |-> node]) /\ UNCHANGED node
 Stop == UNCHANGED vars
-Next == Draft \/ Accept \/ Reject \/ (\E ev \in {"close", "reopen"} : Person(ev)) \/ Stop
+Next == Draft \/ Accept \/ Reject \/ Withdraw \/ (\E ev \in {"close", "reopen"} : Person(ev)) \/ Stop
 Spec == Init /\ [][Next]_vars
 \* Every move on the timeline was legal where it landed; held and refused lines move nothing.
 LegalWhereItLands == \A i \in 1..Len(log) : log[i].ev \in {"close", "reopen"} => Legal(log[i].from, log[i].ev)
 \* A draft moves no state while it is held.
 \* A draft is answered at most once.
-AnsweredOnce == Len(SelectSeq(log, LAMBDA x : x.ev = "accepted")) <= 1
+AnsweredOnce == Len(SelectSeq(log, LAMBDA x : x.ev \in {"accepted", "withdrawn"})) <= 1
 HeldMovesNothing == \A i \in 1..Len(log) : log[i].ev = "held" => (i = Len(log) \/ log[i + 1].from = log[i].from)
 ====

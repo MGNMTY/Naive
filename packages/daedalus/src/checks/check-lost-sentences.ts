@@ -26,7 +26,7 @@ import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
 import { VentureFs } from "../../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
-import { NOT_VIEWS } from "./check-view-interfaces.ts";
+import { NOT_VIEWS } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 
 /** The reasons a line gives for a lost sentence. */

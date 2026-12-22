@@ -32,6 +32,7 @@ import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { readJson, VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
+import { NOT_VIEWS } from "../manifest.ts";
 import { readKeyedLists, writeKeyedLists } from "../baseline-shards.ts";
 
 /** The shrink-only list of undeclared links, one shard per view under this directory (baseline-shards.ts). */
@@ -64,8 +65,6 @@ export interface Edge { readonly from: string; readonly to: string; readonly mem
 /** view-links.json: per view id, the views its README links to with no edge, when the list was written. */
 export interface Listed { readonly says?: string; readonly unlinked: Readonly<Record<string, readonly string[]>> }
 
-/** Folders of docs/master/daedalus/ that hold records, models or verification logs, not a view. */
-export const NOT_VIEWS: ReadonlySet<string> = new Set(["builds", "models", "whole-system-verification"]);
 const MEMBER = /^([A-D]\d+(?:\.\d+)?|daedalus\/[a-z][a-z0-9-]*)(?::([a-z][\w-]*)((?:\.[\w-]+)*)|#([\w-]+))$/;
 const PERSON = /^cmsg_[0-9A-Za-z]+$/;
 const PIN = /^[0-9a-f]{12}$/;

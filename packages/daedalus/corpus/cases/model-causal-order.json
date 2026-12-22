@@ -44,6 +44,6 @@
     ],
     "about": "causal-order/norefusedline.cfg is a bug config: TLC must find AllDecided broken.",
     "expect": "fail",
-    "says": "breaks AllDecided"
+    "says": "breaks a temporal property"
   }
 ]

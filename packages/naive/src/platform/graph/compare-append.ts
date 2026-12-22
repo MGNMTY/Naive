@@ -74,3 +74,61 @@ export const judgeAll = <S, E>(start: S, events: readonly E[], step: (s: S, e: E
   }
   return { _tag: "Moved", end: s };
 };
+
+/**
+ * A deadline is a fact of when it was set (Torian, 2026-12-22 11:09Z). The line whose event starts a timer records the
+ * timer's due date, computed once by the door from the kind's rule as it was then. Replay reads the date from the line
+ * and never runs the rule again, so a later change to the rule cannot move a past deadline (models/replay-fix, norecord).
+ */
+export interface StartedTimer { readonly timer: string; readonly due: number }
+export const startTimer = (timer: string, rule: (at: number) => number, at: number): StartedTimer => ({ timer, due: rule(at) });
+export const dueOnReplay = (line: { readonly timers?: readonly StartedTimer[] }, timer: string): number | undefined =>
+  line.timers?.find((t) => t.timer === timer)?.due;
+
+/**
+ * A release replays recorded histories under the old and the new code (Torian, 2026-12-22 11:09Z). Where any line's
+ * state differs, the change changed what replay gives, so it may ship only with a new table version; a release whose
+ * versions match and whose states differ is refused (models/replay-fix, nogate and onehistory). Reduce, raises and clears are
+ * covered this way, because the check compares what they produce rather than hashing their code.
+ */
+export type ReleaseCheck = { readonly _tag: "Same" } | { readonly _tag: "Differs"; readonly history: string; readonly seq: number };
+export const compareReplays = <S>(histories: ReadonlyMap<string, number>, before: (history: string, seq: number) => S, after: (history: string, seq: number) => S, same: (a: S, b: S) => boolean): ReleaseCheck => {
+  for (const [history, length] of histories) {
+    for (let seq = 1; seq <= length; seq++) {
+      if (!same(before(history, seq), after(history, seq))) return { _tag: "Differs", history, seq };
+    }
+  }
+  return { _tag: "Same" };
+};
+export const admitRelease = (check: ReleaseCheck, versionChanged: boolean): { readonly _tag: "Release" } | { readonly _tag: "Refused"; readonly rule: string } =>
+  check._tag === "Same" || versionChanged ? { _tag: "Release" } : { _tag: "Refused", rule: "replay-differs-same-version" };
+
+/**
+ * Who moves one executable model's pin to a release (EE-518). The door moves it with no person only when the model's
+ * whole history replays the same under both and the release declares no new table version. The check names the last
+ * sequence it read, so a line that landed since sends it back to check again. Held to models/pin-move.
+ */
+export type PinMove =
+  | { readonly _tag: "DoorMoves" }
+  | { readonly _tag: "CheckAgain"; readonly from: number }
+  | { readonly _tag: "PersonDecides"; readonly why: "new-table-version" | "replay-differs" };
+export const pinMove = (check: ReleaseCheck, checkedThrough: number, head: number, versionChanged: boolean): PinMove =>
+  versionChanged ? { _tag: "PersonDecides", why: "new-table-version" }
+  : check._tag === "Differs" ? { _tag: "PersonDecides", why: "replay-differs" }
+  : checkedThrough !== head ? { _tag: "CheckAgain", from: checkedThrough + 1 }
+  : { _tag: "DoorMoves" };
+
+/**
+ * A host can be restored to an earlier point, so a line is safe only once it is shipped to storage outside the host.
+ * Until then nothing about it leaves: no receipt, no message, no read that shows it. A restore replays every shipped
+ * line. A sequence is then reused only for a line nobody outside ever saw. Held to models/restore.
+ */
+export const mayLeave = (seq: number, shippedThrough: number): boolean => seq <= shippedThrough;
+
+/** The lines a restored host starts from: the shipped lines from the first, with no gap. A gap is refused, because
+ * the lines after it were judged against the missing one. */
+export const restoreFrom = <L extends { readonly seq: number }>(shipped: readonly L[]): { readonly _tag: "Restored"; readonly lines: readonly L[] } | { readonly _tag: "Gap"; readonly missing: number } => {
+  const lines = [...shipped].sort((a, b) => a.seq - b.seq);
+  const at = lines.findIndex((l, i) => l.seq !== i + 1);
+  return at === -1 ? { _tag: "Restored", lines } : { _tag: "Gap", missing: at + 1 };
+};

@@ -53,7 +53,7 @@ Provided: a program acts through the door like any actor: as a system actor for 
 
 ### Behavior
 
-Provided: a timer stays a virtual event of replay and is never logged, as today; what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. One Durable Object per executable model owns its programs, so two hosts never run one executable model's programs (EE-344). Required: none.
+Provided: a timer stays a virtual event of replay and is never logged, as today, but its due date is: the line that enters the state records it once (`startTimer`), and replay reads it from there and never runs the deadline rule again ([models/replay-fix](../models/replay-fix/ReplayFix.tla)); what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. One Durable Object per executable model owns its programs, so two hosts never run one executable model's programs (EE-344). Required: none.
 
 ### Structure
 
@@ -114,7 +114,7 @@ A kind declares its side effects in its contract (`packages/naive/src/platform/g
 
 #### Held drafts
 
-An agent's act that only a person may make is held: the door writes one held line, which moves no state and records the draft, and the host opens a `DurableDeferred` named by that line's `RunKey`. Only a person's signed accept or reject through the door completes it, and an accept is judged again against the node as it then is.
+An agent's act that only a person may make is held: the door writes one held line, which moves no state and records the draft, and the host opens a `DurableDeferred` named by that line's `RunKey`. A person's signed accept or reject through the door completes it, or the agent that drafted it withdraws it, which answers it like a reject (`withdraw` in `packages/naive/src/platform/graph/held-draft.ts`); an accept is judged again against the node as it then is. A held draft never expires: it waits under the held cause for as long as nobody answers it (Torian, 2026-12-22 10:58Z).
 
 #### Timer wake-ups
 

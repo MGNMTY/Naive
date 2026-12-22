@@ -15,7 +15,7 @@
 
 import { join, posix } from "node:path";
 import { Effect, Result, Schema } from "effect";
-import { MANIFEST, ModuleManifest, ZONE_ROOT } from "./manifest.ts";
+import { MANIFEST, ModuleManifest, partitionViewOf, ZONE_ROOT } from "./manifest.ts";
 import { moduleState, type ModuleFacts, type ModuleState } from "./kinds.ts";
 import { outsideGraph, ROOT_LIST, RootList, rootErrors } from "./root.ts";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
@@ -168,6 +168,10 @@ export const readRepository = Effect.fn("daedalus.readRepository")(function* (ro
   }
   const entries = yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)));
   const views = new Set(entries.filter((e) => e.isDirectory).map((e) => viewId(e.name)).filter((v): v is string => v !== null));
+  for (const f of files) {
+    const at = f.startsWith(`${MASTER}/`) ? partitionViewOf(f.slice(MASTER.length + 1)) : null;
+    if (at?.rest.join("/") === "README.md") views.add(at.view);
+  }
   return { files, manifests, views };
 });
 
