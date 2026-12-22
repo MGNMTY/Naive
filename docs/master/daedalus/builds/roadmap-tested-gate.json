@@ -1,0 +1,52 @@
+{
+  "id": "roadmap-tested-gate",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-22-roadmap-tested-gate",
+  "decisions": [
+    "EE-360",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "roadmap-item",
+        "model": "docs/master/daedalus/models/roadmap-plan",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "plan-counts.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D12",
+        "case": "an item whose only merged build is a plan read built (quality management, terms with teeth); it reads building",
+        "test": "packages/daedalus/scripts/roadmap-state-tested-test.ts"
+      },
+      {
+        "source": "D12",
+        "case": "a plan build beside a merged tested build does not hold the item back",
+        "test": "packages/daedalus/scripts/roadmap-state-tested-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a code build whose spec lists no acceptance test fails the preflight unless it says plan: true, and a plan that lists a test fails",
+        "test": "packages/daedalus/scripts/preflight-plan-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-state-tested-test.ts",
+      "packages/daedalus/scripts/preflight-plan-test.ts"
+    ],
+    "skeleton": "13a6f4f6a3b175f266c374aa8942cbb8dbe57be1",
+    "frozen": [
+      "packages/daedalus/scripts/roadmap-state-tested-test.ts",
+      "packages/daedalus/scripts/preflight-plan-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt"
+  }
+}
