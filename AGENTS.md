@@ -111,8 +111,8 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   `--list` prints what it would run.
   Do not run the whole `node test.ts` for a small change.
 - `node test.ts` runs every test and check.
-  CI runs it in eight shards (`.github/workflows/test.yml`) on a push to a pull request and to main.
-  A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
+  CI runs it (`.github/workflows/test.yml`) in the merge queue and on main, and on a pull request only what it touches (EE-514).
+  A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs tests, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
 - The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `company/site/`.
@@ -237,7 +237,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.
-- Open the pull request ready, which starts the one CI run of the suite.
+- Open the pull request ready, which starts CI.
   Put the docs a change owes in the same pull request.
 - The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
   It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").

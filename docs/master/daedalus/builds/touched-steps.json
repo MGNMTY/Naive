@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/scripts/quick-check-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "76d41d0a5ad08518b545cc54dbecb70696ce7cd3",
     "frozen": [
       "packages/daedalus/scripts/quick-check-test.ts"
     ],

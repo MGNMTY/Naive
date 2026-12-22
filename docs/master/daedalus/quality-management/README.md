@@ -90,7 +90,7 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 | Criterion | Rule today | Station |
 |---|---|---|
 | Typed | the type gate | local |
-| Tested | the suite steps the change reads (check parity, EE-504) | local |
+| Tested | the suite steps the change names, then the ones it reads (EE-504, EE-514) | local, then pull request |
 | Linted | eslint | local |
 | Every statechart model-checked | TLC on each model's configs | local |
 | Every symbolic claim proved | Lean | pull request |
