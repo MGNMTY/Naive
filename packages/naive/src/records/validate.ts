@@ -30,6 +30,11 @@ export type Failure = { path: string; message: string };
 /** A check's answer, shaped like spawnSync's so a caller swaps one line: status 0 valid, 1 invalid, 2 the checker failed. */
 export type CheckResult = { status: number; stdout: string; stderr: string };
 
+/** A draft's check: what fails, and the required fields still to fill, as paths. */
+export type DraftVerdict = { failures: Failure[]; to_fill: string[] };
+/** A draft's answer: status and output as `CheckResult`, with the fields still to fill. */
+export type DraftResult = CheckResult & { to_fill: string[] };
+
 /** Keywords that only annotate: they never fail. */
 const ANNOTATIONS = new Set(["$schema", "$id", "$comment", "$defs", "definitions", "title", "description", "default", "examples", "deprecated", "readOnly", "writeOnly", "x-note", "note", "mappings", "transitions"]);
 /** Keywords this validator applies. "then" and "else" are applied through "if". */
@@ -102,6 +107,14 @@ export class Validator {
     const out: Failure[] = [];
     this.at(value, schema, base, [], out);
     return out;
+  }
+
+  /**
+   * What a record in draft is held to: every failure but an empty required field, and the required fields still to
+   * fill, as paths. Not filled in yet: it answers as the strict check does.
+   */
+  validateDraft(value: Json, schema: Schema, base: string): DraftVerdict {
+    return { failures: this.validate(value, schema, base), to_fill: [] };
   }
 
   resolve(ref: string, base: string): { schema: Schema; base: string } {
@@ -249,6 +262,11 @@ export function validateValue(name: string, value: unknown): CheckResult {
   } catch (e) {
     return { status: 2, stdout: "", stderr: `${e instanceof Error ? e.message : String(e)}\n` };
   }
+}
+
+/** Validates a value that is a record in draft (EE-496). Not filled in yet: it answers as `validateValue` does. */
+export function validateDraft(name: string, value: unknown): DraftResult {
+  return { ...validateValue(name, value), to_fill: [] };
 }
 
 /** Every record file in the repository with the schema and form that govern it: the more specific glob wins. */

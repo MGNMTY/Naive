@@ -21,7 +21,8 @@
   "builds": [
     "b8-import-request",
     "b17-metric-state",
-    "ai-publication-design"
+    "ai-publication-design",
+    "draft-may-be-incomplete"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

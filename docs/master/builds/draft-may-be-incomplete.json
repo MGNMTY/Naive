@@ -1,0 +1,100 @@
+{
+  "id": "draft-may-be-incomplete",
+  "realizes": [
+    "B7",
+    "B18"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-217",
+    "EE-300",
+    "EE-350",
+    "EE-387"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "a required field a draft does not have is still to fill, at any depth and named by its path, and is no failure",
+        "test": "packages/naive/src/records/validate-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a wrong type, an unknown field, a word outside a list and a broken pattern fail in a draft as in any record, and so does a required field that is there and empty",
+        "test": "packages/naive/src/records/validate-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a schema condition on a field still to fill is undecided, so neither branch applies until the field is filled",
+        "test": "packages/naive/src/records/validate-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "where a schema offers alternatives, a draft is held to the closest one, and fails when it could become none of them",
+        "test": "packages/naive/src/records/validate-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "on one valid example of every record type, taking any field away gives fields to fill and no failure",
+        "test": "packages/naive/src/records/validate-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a record is in draft when it writes a status its kind gives the stage proposed, whatever the word; a record with no status, or of a type with no kind, is not",
+        "test": "packages/naive/src/engine/record-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a decision is never in draft, whatever state it claims",
+        "test": "packages/naive/src/engine/record-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a draft without the id its type requires fails, and its other fields are still listed",
+        "test": "packages/naive/src/engine/record-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a record leaves draft only when nothing is still to fill, and the refusal names each field; a complete record, a draft that stays one and a record that was never in draft are not stopped",
+        "test": "packages/naive/src/engine/record-draft-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a half-filled draft passes the folder checker and each record's list is printed; the command exits 0 and carries the list in --json",
+        "test": "packages/naive/src/checks/check-folder-draft-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "the same record in a live state, a retired state or with no state fails on every missing field",
+        "test": "packages/naive/src/checks/check-folder-draft-test.ts"
+      },
+      {
+        "source": "B18",
+        "case": "a draft with a wrong value fails on that value alone",
+        "test": "packages/naive/src/checks/check-folder-draft-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "at the door, a person who accepts a draft with gaps is refused and told each field, and nothing is written; a live record that loses a field is refused and is not called a draft",
+        "test": "packages/naive/src/router/leave-draft-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/validate-draft-test.ts",
+      "packages/naive/src/engine/record-draft-test.ts",
+      "packages/naive/src/checks/check-folder-draft-test.ts",
+      "packages/naive/src/router/leave-draft-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/records/validate-draft-test.ts",
+      "packages/naive/src/engine/record-draft-test.ts",
+      "packages/naive/src/checks/check-folder-draft-test.ts",
+      "packages/naive/src/router/leave-draft-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AkARVsvBYN4BRPTY16peeH"
+  }
+}

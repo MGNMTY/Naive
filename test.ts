@@ -58,6 +58,7 @@ export type Result = { ok: boolean, output: string, ms: number };
 export const steps: Step[] = [
   ["schema records are valid (validate.ts)", "node", ["packages/naive/src/records/validate.ts"]],
   ["validate.ts agrees with Python's jsonschema: same verdicts and failing paths on every record and its mutants", "node", ["packages/naive/src/records/validate-test.ts"]],
+  ["validate.ts on a record in draft: a missing required field is still to fill and every other error fails, on small schemas and on one example of every record type (EE-496)", "node", ["packages/naive/src/records/validate-draft-test.ts"]],
   ["every element declaration as nodes on the machine: each slot's tag read back through the slot kind's table, a level 1 slot a proof claims reads declared, and all 2,018 elements and their slots get a state (B1, D2)", "node", ["packages/naive/src/functions/metamodel/element-nodes-test.ts"]],
   ["the level limits (B1): the table equals the levels view's two tables, a compute, compile or judge step by an engine the table does not allow fails, and a level's limits print from the table", "node", ["packages/naive/src/functions/metamodel/level-limits-test.ts"]],
   ["the explicit element metamodel: a full element decodes, holes are counted, and each output-type rule (one type per step, grant down, union up) has a passing and a failing case", "node", ["packages/naive/src/functions/metamodel/element-test.ts"]],
@@ -423,6 +424,9 @@ export const steps: Step[] = [
   ["venture graph coverage check: each rule breaks on a copy (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage-test.ts"]],
   ["business folder check (B18): the conventions, route, state and acts rules each break on a copy, and a copy of the relay example passes once it names its conventions", "node", ["packages/naive/src/checks/check-folder-test.ts"]],
   ["business folder check, the decider rule: a decision that claims decided names the person who decided it, a signer still unverified passes, and an open decision needs no one (B6, B18)", "node", ["packages/naive/src/checks/check-folder-decider-test.ts"]],
+  ["business folder check, records in draft: a draft with required fields missing passes and is listed as still to fill, and every other error, state and record type fails as before (EE-496, B7, B18)", "node", ["packages/naive/src/checks/check-folder-draft-test.ts"]],
+  ["a record in draft: which states are draft, what a draft may lack, and an incomplete record may not leave it (EE-496, B7)", "node", ["packages/naive/src/engine/record-draft-test.ts"]],
+  ["leaving draft at the door: a person who accepts a draft with gaps is refused and told each field still to fill (EE-496, B7)", "node", ["packages/naive/src/router/leave-draft-test.ts"]],
   ["gap tables: every master design view and node kind answers the 12 gap questions, or is listed as missing, and the list only shrinks (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table.ts"]],
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table-test.ts"]],
   ["page gap table: each rule for a page under a view breaks on a copy (EE-485)", "node", ["packages/daedalus/src/checks/check-gap-table-pages-test.ts"]],
