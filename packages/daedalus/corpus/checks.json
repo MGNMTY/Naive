@@ -120,6 +120,18 @@
     }
   },
   {
+    "id": "daedalus:owed-names",
+    "file": "packages/naive/src/checks/check-owed-names.ts",
+    "about": "Every name an element or a program uses for a thing with no module yet is counted by kind and function; one whose module exists, one owed as two kinds, or a report that is not today's counts fails (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-owed-names.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:record-placement",
     "file": "packages/naive/src/checks/check-record-placement.ts",
     "about": "Every record type inside the box has an owner proved from its declared writers (T8), or is on a shrink-only list of types with no declared writer or an owner above its known writers.",

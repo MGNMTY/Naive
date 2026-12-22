@@ -1,0 +1,50 @@
+{
+  "id": "owed-names-count",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-483"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "an owed name is found in every slot of an element, declared or proposed, in the parts of its object and in a program, and a program's element is read once",
+        "test": "packages/naive/src/checks/check-owed-names-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "one name used in several places is one owed thing, counted once in each function that owes it; owing a thing with no module is never a failure, however many there are",
+        "test": "packages/naive/src/checks/check-owed-names-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "an owed record type or control whose record type has a module fails, and an owed computation fails once an element imports the real one; a kind with no module to import is not contradicted by a record type of the same name",
+        "test": "packages/naive/src/checks/check-owed-names-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "one name owed as two kinds fails; a derived record type and the computation behind it may share a name where one computed output names both, and nowhere else",
+        "test": "packages/naive/src/checks/check-owed-names-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "the committed report fails when any count differs from the code's, up or down, and it is not registered as a list that only shrinks",
+        "test": "packages/naive/src/checks/check-owed-names-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-owed-names-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-owed-names-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns"
+  }
+}
