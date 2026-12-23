@@ -63,7 +63,7 @@ export const sends = Effect.fn("naive/sign-up.sends")(function* (hand: Hand, box
 
 const NOT_THERE = ["no-such-record", "no-such-business"];
 /** One read, signed. A box this device was never in is opened first, with what the passkey answered about its key. */
-const gets = Effect.fnUntraced(function* (hand: Hand, box: string, path: string) {
+const gets = Effect.fnUntraced(function* (hand: Hand, box: string, path: string): Effect.fn.Return<Told, Refused | CannotRun, HttpClient.HttpClient | PersonsTerminal> {
   const get = persists(Effect.suspend(() => call(hand, "GET", `/b/${box}/${path}`, readHeaders(box, path, hand.by, nowIso()))));
   const said = yield* get;
   if (said.status !== 403) return said;
