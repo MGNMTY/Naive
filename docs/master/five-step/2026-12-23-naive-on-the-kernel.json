@@ -79,9 +79,9 @@
       "why": "The generated tables and cases name the words as the kinds do, and their headers name the machine's new home."
     },
     {
-      "paths": "packages/naive/test/**",
+      "paths": "scripts/naive-with-daedalus-test.ts",
       "verdict": "add",
-      "why": "The kind registry's test over both products, with Daedalus on and off. Daedalus may not import Naive, and the engine importing Daedalus would close a cycle, so the test sits in the one folder that nothing imports."
+      "why": "The kind registry's test over both products, with Daedalus on and off. `dependency-rules.ts` fails a file of Daedalus that imports Naive, and `core-kit-port-test.ts` fails a file of Naive that imports Daedalus, so the test sits in the root's scripts folder, outside both."
     },
     {
       "paths": "packages/daedalus/**",
