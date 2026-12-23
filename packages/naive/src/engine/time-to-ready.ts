@@ -12,10 +12,10 @@
 //   node packages/naive/src/engine/time-to-ready.ts <venture dir> [--json]
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readFileSync, statSync } from "node:fs";
+import { dirname } from "node:path";
 import { needNow } from "./need-now.ts";
-import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
+import { isVentureDir, logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { git, isHosted } from "../core/runtime.ts";
 import { exitCriteria } from "./canonical.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
@@ -35,15 +35,13 @@ function firstSeen(file: string): string | null {
   return day(statSync(file).mtime.toISOString());
 }
 
-const files = (d: string, base = d): string[] => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-  e.isDirectory() ? files(join(d, e.name), base) : [join(d, e.name).slice(base.length + 1)]) : [];
 const glob = (g: string) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$");
 
 export function timeToReady(dir: string) {
   const model = readDataModel();
   const v = load(ventureFile(dir, "venture.json"));
-  const start = day(v.opened) ?? firstSeen(join(dir, "venture.json"));
-  const here = files(dir);
+  const start = day(v.opened) ?? firstSeen(ventureFile(dir, "venture.json"));
+  const here = logicalFiles(dir);
   const where = (type: string): string[] => {
     const rels = venturePaths(model.records.find((r: { id: string }) => r.id === type));
     return here.filter((x) => rels.some((g: string) => glob(g).test(x)));
@@ -57,7 +55,7 @@ export function timeToReady(dir: string) {
   // The next phase's exit criteria, canonical or (unmigrated) the telos's, read through packages/naive/src/engine/canonical.ts.
   const nextExit = nn.next ? exitCriteria(dir, nn.next) : null;
   const conditions = {
-    promise: v.core?.promise ? firstSeen(join(dir, "venture.json")) : null,
+    promise: v.core?.promise ? firstSeen(ventureFile(dir, "venture.json")) : null,
     product_offered: offered.length ? offered.map(({ f }) => firstSeen(ventureFile(dir, f))).sort()[0] : null,
     first_account: seen("account"),
     next_exit_criteria: nextExit?.criteria.length && nextExit.file ? firstSeen(ventureFile(dir, nextExit.file)) : null,

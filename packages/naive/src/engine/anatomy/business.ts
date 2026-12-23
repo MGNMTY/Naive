@@ -466,7 +466,7 @@ const readClusters = Effect.fnUntraced(function* (): Effect.fn.Return<Map<string
 
 const readConnections = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<ConnectionFact[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const folder = join(dir, "it/connections");
+  const folder = ventureFile(dir, "it/connections");
   if (!(yield* fs.isDirectory(folder))) return [];
   const clusters = yield* readClusters();
   const out: ConnectionFact[] = [];
@@ -572,7 +572,7 @@ export const readFacts = Effect.fn("readFacts")(function* (dir: string, given?: 
   if (!isRecord(venture) || typeof venture.id !== "string") return yield* new CannotRun({ message: `${dir}/venture.json has no id` });
   if (venture.departments !== undefined && !Array.isArray(venture.departments)) return yield* new CannotRun({ message: `${dir}/venture.json departments is not a list` });
   const departments = strings(venture.departments);
-  const assignmentsFile = join(dir, "operations/activity-assignments.json");
+  const assignmentsFile = ventureFile(dir, "operations/activity-assignments.json");
   const fs = yield* VentureFs;
   const assignments: AssignmentFact[] = [];
   if (yield* fs.exists(assignmentsFile)) {
@@ -586,7 +586,7 @@ export const readFacts = Effect.fn("readFacts")(function* (dir: string, given?: 
   // The run prover decides: a run it verifies is verified, and a run line's own verified flag is not read.
   const runs: RunFact[] = (yield* verifyRuns(dir)).map((check) => ({ workflow: check.workflow, outcome: check.verdict === "not-finished" ? "failed" : "done", verified: check.verdict === "verified" }));
   const provenance: ProvenanceFact[] = [];
-  for (const line of yield* readLines(join(dir, "provenance.jsonl"))) {
+  for (const line of yield* readLines(ventureFile(dir, "provenance.jsonl"))) {
     if (!isRecord(line)) continue;
     const route = typeof line.route === "string" ? line.route : "";
     const entity = typeof line.entity === "string" ? line.entity : "";
