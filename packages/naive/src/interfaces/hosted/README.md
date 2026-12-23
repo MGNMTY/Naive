@@ -71,7 +71,8 @@ Every request needs an account. A body and every answer is JSON, and a refusal i
 
 It is the smallest door that is safe to put a founder in front of, and the kernel's door replaces `judge.ts` and the port in `authority.ts`. That one is pull request 1622, not merged. It checks an Ed25519 signature by a key the box holds, that the act is for this box, each record against its JSON Schema, a signing key by [its own kind](../../engine/kinds/signing-key.ts), and that only a founder acts.
 
-- Limits: one act holds 1 MB, 100 lines may wait to be shipped, one call to R2 or KV may take 10 seconds, and one request may use 30 seconds of processor time.
+- Limits: one act holds 1 MB, 100 lines may wait to be shipped, one call to R2 or KV may take 10 seconds, and one request may use 30 seconds of processor time. The door reads the first 1,000 people and the first 1,000 keys of a box.
+- What a read or a change of one record costs grows with how many lines that record has, not with how many the box has.
 - Two uses of the timeline port are about to change there, and each is in one place: `accepts` in `judge.ts`, and the clock, which only the port reads.
 
 ## Settings and secrets, by name
@@ -82,6 +83,7 @@ Bindings: `BOXES`, `KEYS`, `LINES_EU`, `LINES_US`. The one secret is `KEYS_MASTE
 
 - `node packages/naive/src/interfaces/hosted/hosted-test.ts`: the cases in this process. `node test.ts` runs it.
 - `node packages/naive/src/interfaces/hosted/tests/run-workerd.ts <folder>`: the same cases in workerd, with local Durable Object storage, R2 and KV, and the kernel's key store cases. `<folder>` is any folder where `npm install wrangler` was run: this repository does not depend on it, so `node test.ts` does not run this.
+- `node packages/naive/src/interfaces/hosted/tests/show-workerd.ts <folder>`: plays a founder's first minutes there, and prints what was sent, answered and stored, and how long each step took.
 
 ## How it connects
 
