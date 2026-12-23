@@ -18,6 +18,9 @@
 //   .claude/settings.json                the Edit deny rules and the sandbox from engine/harness-sandbox.ts
 //   .mcp.json                            the naive MCP server, the one door a write goes through
 //   .cursor/rules/business-folder.mdc    the same rules for Cursor, always applied
+//   .cursor/mcp.json                     the same server, where Cursor looks for it
+//   .codex/config.toml                   the same server and a read-only sandbox, where Codex looks for them once a
+//                                        person trusts the folder
 //   .naive/agent-rules.json              the marker: every file this install wrote, with the sha256 it wrote
 //
 // It is idempotent, by the rule engine/adapters.ts already uses for a harness adapter's entry files: a file whose
@@ -25,11 +28,9 @@
 // said so, never written over. A file the install wrote and no longer wants, such as the AGENTS.md of a function the
 // business stopped running, is removed when nobody changed it. So the person's own edits are the one thing that wins.
 //
-// Not built: the Codex config, which is a machine-level file (~/.codex/config.toml) and not a file in the business
-// folder, so `naive sandbox codex` still only prints it; the Stop citation hook of the claude-code adapter (EE-260),
-// which is not named in .claude/settings.json yet; a subagent per library role (92 of them, EE-229), since only the
-// function agents are generated here; and reading a person's edit to a rules file back into anything, because a rules
-// file is not a record and has no route. A function folder's AGENTS.md is a generated file and not a record written
+// Not built: the Stop citation hook of the claude-code adapter (EE-260), which is not named in .claude/settings.json
+// yet; a subagent per library role (92 of them, EE-229), since only the function agents are generated here; and
+// reading a person's edit to a rules file back into anything, because a rules file is not a record and has no route. A function folder's AGENTS.md is a generated file and not a record written
 // through the router: its logical path is a record of the route layout, which the hidden layout would file into the
 // store under .naive/records/, and the rules must stay where the harness reads them (section 5.1).
 //
@@ -45,7 +46,7 @@ import { IoError, NotFound, ParseError, Refused } from "../core/effect/errors.ts
 import { CODE_OVER_DOCS } from "../core/code-over-docs.ts";
 import { HIDDEN, layoutOf, ventureFile } from "../core/venture-paths.ts";
 import { nowIso } from "../platform/clock.ts";
-import { claudeCode, placesOf, protectedPlaces, sandboxFor } from "../engine/harness-sandbox.ts";
+import { claudeCode, codex, placesOf, protectedPlaces, sandboxFor } from "../engine/harness-sandbox.ts";
 import { findFunctionAgent } from "../engine/agents/function-spec.ts";
 import { DECISIONS, functionFolder } from "./folders.ts";
 
@@ -259,6 +260,8 @@ export function rulesFor(input: RulesInput): RuleFile[] {
     });
   }
   out.push({ path: CURSOR_RULE, text: cursorRule(input), why: "the same rules for Cursor, always applied" });
+  out.push({ path: ".cursor/mcp.json", text: `${JSON.stringify(harness[".mcp.json"], null, 2)}\n`, why: "the naive MCP server, where Cursor looks for it" });
+  out.push({ path: ".codex/config.toml", text: codex(null)["config.toml"], why: "the naive MCP server and a read-only sandbox, where Codex looks for them once a person trusts the folder" });
   return out;
 }
 
@@ -376,16 +379,16 @@ export const HARNESS_FILES = [".claude/settings.json", ".mcp.json"] as const;
  * layout those two files are part of the rules install, which acts as the person, so a plain install is installRules
  * and an install for a worker or an element is refused there: a worker runs in its own sandbox (naive workers sandbox
  * sync), not in the folder a person opens. On every other layout it writes the two files, with `.claude/` and
- * `.mcp.json` themselves among the denied places, so an agent cannot lift its own settings. Codex reads
- * ~/.codex/config.toml, a machine-level file outside the business folder, so it is refused and only printed.
+ * `.mcp.json` themselves among the denied places, so an agent cannot lift its own settings. For Codex
+ * it is refused and only printed: the hidden layout's rules install already writes .codex/config.toml.
  */
 export const installSandbox = Effect.fn("installSandbox")(function* (dir: string, { harness, worker, element, at = nowIso() }: { harness: string; worker?: string; element?: string; at?: string }): Effect.fn.Return<Installed, Refused | IoError | NotFound | ParseError, "kernel/Files"> {
   if (harness !== "claude-code") return yield* Effect.fail(new Refused({
     rule: "sandbox-install-harness",
     message: harness === "codex"
-      ? "Codex reads its sandbox and MCP settings from ~/.codex/config.toml, a machine-level file outside the business folder, so naive installs nothing for it"
+      ? "the rules install writes .codex/config.toml in a business folder on the hidden layout, and naive installs no other Codex settings"
       : `no harness ${harness} to install settings for`,
-    hint: harness === "codex" ? "Run naive sandbox codex without --install and copy what it prints into your Codex config." : "Install claude-code, or print codex with naive sandbox codex.",
+    hint: harness === "codex" ? "Run naive sandbox codex without --install and copy what it prints into .codex/config.toml or your own ~/.codex/config.toml." : "Install claude-code, or print codex with naive sandbox codex.",
   }));
   if (layoutOf(dir) === "hidden") {
     if (worker || element) return yield* Effect.fail(new Refused({

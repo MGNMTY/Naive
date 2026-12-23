@@ -28,7 +28,7 @@
       "packages/naive/src/interfaces/tests/hidden-layout-test.ts",
       "packages/create-venture/test.ts"
     ],
-    "skeleton": "46af3d7d8c7354b1e053a692ae8155fcc0557c51",
+    "skeleton": "07f7ae63e3548f46b29a49cc6589aaa6fc811ddb",
     "frozen": [
       "packages/naive/src/interfaces/rules-test.ts",
       "packages/naive/src/core/hidden-layout-test.ts",
