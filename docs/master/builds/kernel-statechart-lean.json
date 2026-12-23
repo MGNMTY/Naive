@@ -1,0 +1,36 @@
+{
+  "id": "kernel-statechart-lean",
+  "realizes": [
+    "kernel/proofs-and-conformance",
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-499"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "two regions that finish in one microstep raise their own done events before the parallel's",
+        "test": "packages/naive/src/platform/graph/done-order-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "kindProblems refuses a kind that starts in a nested state",
+        "test": "packages/naive/src/platform/graph/done-order-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/done-order-test.ts"
+    ],
+    "skeleton": "b70c0c55719421d532f9dc40c883cad6a6ca49c7",
+    "frozen": [
+      "packages/naive/src/platform/graph/done-order-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SLbpVyesBHZiubVDBinmKw"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "due-new-business",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-founder-first-hours",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-founder-first-hours",
+        "case": "a new business that lists no function hears what its phase makes due",
+        "test": "packages/naive/src/engine/due-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-first-hours",
+        "case": "naming a function it does not list still narrows to nothing",
+        "test": "packages/naive/src/engine/due-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-first-hours",
+        "case": "a run of what it was told is due is recorded, so it is not named again",
+        "test": "packages/naive/src/engine/due-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/due-test.ts"
+    ],
+    "skeleton": "9dec46ac2fd4241807ac73d68b766122834e88bf",
+    "frozen": [
+      "packages/naive/src/engine/due-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LA7Cv7fQBtD1jfW7Rqzsnk"
+  }
+}

@@ -9,8 +9,8 @@ Every node kind is a statechart in Harel's sense: states nest inside states, par
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Behavior of every node, with Effect and Lean bindings in the white box |
 | Layer (MOF) | M2: the statechart metamodel every kind instantiates |
 | Platform (MDA, relative) | Black box independent of any product, store and language; white box specific to TypeScript, `effect@4.2.1` and Lean 4 |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation: every kind runs on the statechart machine; its Lean model over configurations is not built |
-| Verification method | analysis: [models/statechart](../models/statechart/Statechart.tla), TLC 1.7.4, `design.cfg` holds in 59 distinct states, `noexit.cfg`, `nohistory.cfg` and `earlydone.cfg` each break one rule; the Lean model over configurations is not built |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation: every kind runs on the statechart machine, which is proved over configurations |
+| Verification method | analysis: [models/statechart](../models/statechart/Statechart.tla), TLC 1.7.4, `design.cfg` holds in 59 distinct states, `noexit.cfg`, `nohistory.cfg` and `earlydone.cfg` each break one rule; proof: `packages/naive/lean/Naive/Graph/Statechart.lean`, every reachable configuration is legal |
 | Evidence | the model above; the machine, `packages/naive/src/platform/graph/machine.ts` on `packages/naive/src/platform/graph/macrostep.ts`; `packages/naive/lean/Naive/Graph/Machine.lean` for flat kinds |
 | Encoded as schema | yes: `StateSpec`, `Configuration` and `Move` in `packages/naive/src/platform/graph/machine.ts` |
 | Implemented | partial: `step`, `replay` and `kindProblems` over nested states; no registered kind has nested states or timers yet |
@@ -206,7 +206,7 @@ Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `Kin
 - **part-of:** [the shared kernel](../README.md).
 - **refines:** the Behavior face of [Purpose and context](../purpose-and-context/README.md).
 - **realizes:** [EE-300](../../../decisions/EE-300.json)'s "one total step interprets every kind", now over statecharts.
-- **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (not built); the conformance kind's generated cases (not built).
+- **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (`packages/naive/lean/Naive/Graph/Statechart.lean`); the conformance kind's generated cases (not built).
 - **derive:** every product's kinds; the 112 registered kinds today are flat kinds, the atomic case, which `chartOf` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
 
 ## Runtime view
@@ -248,7 +248,7 @@ A node's limit passes, so it is overdue, and its grace period ends on the 3rd. A
 |---|---|---|---|
 | [models/statechart](../models/statechart/Statechart.tla) | Legal, NoLostWork, DoneOnlyWhenAllFinal | `design.cfg`, 59 distinct states | `noexit.cfg`, `nohistory.cfg`, `earlydone.cfg` |
 | [models/chained-timer](../models/chained-timer/ChainedTimer.tla) | a deadline that another deadline started keeps its date | `design.cfg`, 86 distinct states | `stateonly.cfg` |
-| Lean over configurations | legality preserved by every macrostep; replay of a prefix is a sound checkpoint | not built | not applicable |
+| Lean over configurations | legality preserved by every macrostep; replay of a prefix is a sound checkpoint | `packages/naive/lean/Naive/Graph/Statechart.lean` | not applicable |
 
 ## Quality
 
@@ -288,6 +288,5 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 ## Open work
 
 - Write the date of each timer a line starts on the line itself: replay reads it from there (`StartedAt`), and no journal records one yet (not built).
-- Extend `Naive/Graph/Machine.lean` to configurations and regenerate the cases (not built).
 - Add every feature to the conformance kind and build the statechart-claim check (not built).
 - Audit every kind and every model named a statechart against the feature table (not built).

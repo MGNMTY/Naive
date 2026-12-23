@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/the-machine/README.md",
-  "anchor": "9ec4517337c6d1ed",
-  "owner": "F-master",
-  "text": "- Extend `Naive/Graph/Machine.lean` to configurations and regenerate the cases (not built)."
-}
