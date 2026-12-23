@@ -60,7 +60,7 @@ Every write goes through the door. Every step names its node and that node's sta
 ## 4. The code shape (sketch: types and signatures only, bodies not written)
 
 ```ts
-// functions/strategy/programs/p1-1-1.ts  (generated; prompts and rules filled by PR)
+// functions/strategy/…/1.1.1-assess-the-external-environment/program.ts  (generated; prompts and rules filled by PR)
 export const program = process(e1_1_1, {
   activities: {
     "1.1.1.1": activity({
@@ -245,8 +245,6 @@ Model [`MissingRecords.tla`](models/missing-records/MissingRecords.tla), two pro
 | `mr-deaf.cfg` | nothing starts it again | `Noticed` breaks |
 | `mr-end.cfg` | only writes after the run's line count | `Noticed` breaks |
 | `mr-echo.cfg` | no bound on runs that programs start | `Bounded` breaks |
-
-Proposed: only a person agrees this text, and it is on a local branch until then.
 
 ## 10. Loops that were skills (EE-346)
 
