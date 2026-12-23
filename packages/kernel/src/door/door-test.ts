@@ -4,8 +4,7 @@ import { generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
 import { test } from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { describe, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
-import type { Edge } from "../machine/propagate.ts";
+import { describe, producer, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
 import { memoryTracer } from "../ports/tracer.ts";
 import { receiptHolds } from "../ports/timeline-proofs.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
@@ -14,7 +13,7 @@ import { partDigest, payloadDigest, type Change, type Part } from "../reads/payl
 import { worldAt, type World } from "../reads/world.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
 import { registryOf, KindRegistry, type AnyKind } from "../registry/kind-registry.ts";
-import { admit, Authority, Edges, Host, KeyInactive, Unsigned } from "./door.ts";
+import { admit, Authority, Host, KeyInactive, Unsigned } from "./door.ts";
 
 const any = <P,>() => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 type Fields = Readonly<Record<string, unknown>>;
@@ -44,6 +43,7 @@ const payment: NodeKind<"absent" | "draft" | "approved" | "sending" | "paid" | "
   ],
   guards: { small: (c) => (Number(c.state.data["amount"] ?? 0) <= 100 ? null : "it is over 100"), funded: (c) => (c.depends("requires").every((d) => d.own.s === "open") ? null : "its budget is not open") },
   reduce: (data, e) => ({ ...data, ...e.payload }),
+  produces: producer(["requires"], () => [{ kind: "requires", on: "budget/1" as NodeId, at: "budget" as FieldPath }]),
 };
 const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; close: Fields }> = {
   id: "budget" as KindId, source: "events",
@@ -52,12 +52,8 @@ const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; clo
   events: { open: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" }, close: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" } },
   moves: [{ from: "absent", on: "open", to: "open" }, { from: "open", on: "close", to: "closed" }],
 };
-const edgesOf = (own: World["own"]): readonly Edge[] => [...own.keys()].filter((id) => id.startsWith("payment/")).map((id) => ({
-  kind: "requires", dependent: id, on: "budget/1" as NodeId, pin: null, valid: null, source: { from: "ref", at: "test" },
-}));
-
 const registry = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [payment as unknown as AnyKind, budget as unknown as AnyKind] }]));
-const { kinds } = registry, model = { ...registry, edgesOf };
+const { kinds } = registry, model = registry;
 
 const host = generateKeyPairSync("ed25519");
 const keys = new Map(["ada", "ben", "scout", "rover", "sync"].map((n) => [n, generateKeyPairSync("ed25519")]));
@@ -87,11 +83,11 @@ const shipped: number[] = [];
 const world = (over?: (t: TimelineShape) => TimelineShape) => {
   const store = memoryTimeline(), timeline = over ? Layer.effect(Timeline, Timeline.pipe(Effect.map(over))).pipe(Layer.provide(store)) : store;
   return Layer.mergeAll(timeline, TestClock.layer(), Layer.succeed(Authority, { proves: verdictOf }),
-    Layer.succeed(KindRegistry, registry), Layer.succeed(Edges, { edgesOf }),
+    Layer.succeed(KindRegistry, registry),
     Layer.succeed(Host, { source: "acme", key: host.privateKey, limits: { perSigner: { lines: 6, windowSeconds: 60 }, envelopeBytes: 4000 },
       open: (p) => Effect.sync(() => JSON.parse(p)), ship: (s) => Effect.sync(() => { shipped.push(s); }) }));
 };
-type All = typeof Timeline.Identifier | typeof Authority.Identifier | KindRegistry | typeof Edges.Identifier | typeof Host.Identifier | TestClock.TestClock;
+type All = typeof Timeline.Identifier | typeof Authority.Identifier | KindRegistry | typeof Host.Identifier | TestClock.TestClock;
 const it = (what: string, body: Effect.Effect<void, unknown, All>, over?: (t: TimelineShape) => TimelineShape) =>
   test(what, () => { revoked = new Set(); return Effect.runPromise(body.pipe(Effect.provide(world(over))) as Effect.Effect<void, unknown>); });
 const day = 86_400_000;
