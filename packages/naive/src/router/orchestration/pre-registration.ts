@@ -78,7 +78,7 @@ export async function draft(dir: string, id: string, o: { experiment?: string; b
   if (stored && stored.experiment && stored.experiment !== experiment.id) return { ok: false, error: `${id} is a draft of the ${stored.experiment} experiment, so drafting the ${experiment.id} experiment over it would lose that plan: name another id` };
   const input = planFrom(experiment, id);
   const answer = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "write", ...(o.by ? { actor: "person" as const } : {}), input,
-    provenance: { note: `naive prereg draft: ${id} from the ${experiment.id} experiment, with no threshold and no date, which are the venture's own` } });
+    provenance: { note: `naive prereg draft: ${id} from the ${experiment.id} experiment, with no threshold and no date, which are the venture's own`, ...(o.by ? { agent: { id: o.by } } : {}) } });
   return answer.ok ? { ok: true, result: { drafted: route(id), experiment: experiment.id, measures: (input.measures ?? []).map((m) => m.id), draft: (answer.result as { draft?: boolean } | undefined)?.draft } } : { ok: false, error: errorOf(answer) };
 }
 
@@ -99,7 +99,7 @@ export async function register(dir: string, id: string, o: { by?: string; now?: 
   const at = o.now ?? nowIso();
   const next = { ...rec, status: "registered", registered_at: at, registered_by: o.by };
   const answer = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "write", actor: "person", input: next,
-    provenance: { note: `naive prereg register: ${o.by} fixed the plan for ${id}` } });
+    provenance: { note: `naive prereg register: ${o.by} fixed the plan for ${id}`, agent: { id: o.by } } });
   return answer.ok ? { ok: true, result: { registered: route(id), at, by: o.by } } : { ok: false, error: errorOf(answer) };
 }
 
@@ -128,7 +128,7 @@ export async function result(dir: string, id: string, o: { measures?: readonly {
   const written = entries.map((e) => ({ ...e, ...(o.evidence?.length ? { evidence: o.evidence } : {}), ...(o.by ? { by: o.by } : {}), ...(o.note ? { note: o.note } : {}) }));
   const next = { ...rec, results: [...(rec.results ?? []), ...written] };
   const answer = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "write", ...(o.by ? { actor: "person" as const } : {}), input: next,
-    provenance: { note: `naive prereg result: ${entries.map((e) => `${e.measure} observed ${String(e.observed)}, a ${e.verdict}`).join("; ")} against the registered thresholds` } });
+    provenance: { note: `naive prereg result: ${entries.map((e) => `${e.measure} observed ${String(e.observed)}, a ${e.verdict}`).join("; ")} against the registered thresholds`, ...(o.by ? { agent: { id: o.by } } : {}) } });
   return answer.ok ? { ok: true, result: { recorded: route(id), results: entries, draft: (answer.result as { draft?: boolean } | undefined)?.draft } } : { ok: false, error: errorOf(answer) };
 }
 
