@@ -7,6 +7,7 @@
 //
 //   node packages/naive/src/engine/lifecycle.ts <venture dir>                                  where the venture is, as text (--json)
 //   node packages/naive/src/engine/lifecycle.ts <venture dir> meet <criterion> [--evidence <text>] [--by <person>]
+//   node packages/naive/src/engine/lifecycle.ts <venture dir> require "<what must be true>" [--by <person>]   a new exit criterion for this phase
 //   node packages/naive/src/engine/lifecycle.ts <venture dir> advance <phase> [--reason <text>] [--override <why>] [--by <person>]
 //   node packages/naive/src/engine/lifecycle.ts <venture dir> recycle <phase> --by <person> --why <text> [--items <a,b>]
 //
@@ -41,7 +42,7 @@ import { fileURLToPath } from "node:url";
 import { type EntryAgent } from "../core/provenance.ts";
 import { authorFromProcess } from "../terms/authorship.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
-import { writeRecord } from "../store/record-write.ts";
+import { writeRecord, writeRecordEffect } from "../store/record-write.ts";
 import { changePhase, type PhaseChanged } from "./freshness.ts";
 import { Effect } from "effect";
 import { IoError, Refused, type NaiveError, type NotFound, type ParseError } from "../core/effect/errors.ts";
@@ -49,7 +50,7 @@ import { readJson, VentureFs } from "../core/effect/fs.ts";
 import type { VentureServices } from "../core/effect/runtime.ts";
 import { transition, type PhaseId, type PhasePayload } from "./kinds/phase.ts";
 import { approve, propose, refusedPerson } from "./decisions.ts";
-import { exitCriteria } from "./canonical.ts";
+import { exitCriteria, exitCriteriaFile } from "./canonical.ts";
 import { validateValue } from "../records/validate.ts";
 import { runSync } from "../core/effect/run.ts";
 import { loadPhases } from "../phases/phases.ts";
@@ -123,7 +124,7 @@ export const lifecycle = Effect.fn("lifecycle")(function* (dir: string, { decide
   });
   const missing = chosen ? evidence.filter((e) => !e.met) : [];
   const blocking = [
-    ...(!criteria.length ? [`no exit criteria for ${v.phase}: state what must be true to leave it (strategy/exit-criteria/${v.phase}.json)`] : unmet.map((id) => `exit criterion ${id} is not met`)),
+    ...(!criteria.length ? [`no exit criteria for ${v.phase}: state what must be true to leave it with naive phase --require "<what must be true>" (strategy/exit-criteria/${v.phase}.json)`] : unmet.map((id) => `exit criterion ${id} is not met`)),
     ...(!pb && chosen ? [`no lifecycle playbook ${v.lifecycle_playbook}`] : []),
     ...missing.map((e) => `the ${pb?.id} playbook clears ${v.phase} on ${e.statement}; no met exit criterion supplies it`),
   ];
@@ -153,6 +154,45 @@ export const lifecycle = Effect.fn("lifecycle")(function* (dir: string, { decide
 
 /** Where the venture is: what lifecycle succeeds with. */
 export type Lifecycle = Effect.Success<ReturnType<typeof lifecycle>>;
+
+/** A criterion's id: the first words of its statement, with a number when another criterion has that id. Pure. */
+export const criterionId = (statement: string, taken: readonly string[]): string => {
+  const base = statement.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").split("-").slice(0, 6).join("-") || "criterion";
+  let id = base;
+  for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
+  return id;
+};
+
+/** The criteria with one more statement, and its id. A statement already there is that criterion, and nothing is added. Pure. */
+export const withCriterion = (criteria: readonly Criterion[], words: string): { id: string; criteria: Criterion[] } => {
+  const same = criteria.find((c) => c.statement === words);
+  if (same) return { id: same.id, criteria: [...criteria] };
+  const id = criterionId(words, criteria.map((c) => c.id));
+  return { id, criteria: [...criteria, { id, statement: words }] };
+};
+
+/**
+ * A person states one thing that must be true to leave a phase, the current one unless another is named. It joins
+ * the phase's exit criteria, which the gate reads, and `meet` later marks it met. The same statement said twice is
+ * one criterion. A business whose criteria still stand in its telos is told to move them first.
+ */
+export const requireToLeave = Effect.fn("requireToLeave")(function* (dir: string, statement: string, { by, phase: named }: { by?: Agent; phase?: PhaseId } = {}):
+  Effect.fn.Return<{ phase: string; criterion: string }, NaiveError, VentureServices> {
+  const resolved = phaseAuthor(by, "only a person says what must be true to leave a phase; an agent can propose it");
+  if (resolved.ok === false) return yield* refusal("authority", resolved.error);
+  const words = statement.trim();
+  if (!words) return yield* refusal("statement", "say what must be true to leave the phase: naive phase --require \"<what must be true>\"");
+  const phase = named ?? ((yield* readJson(ventureFile(dir, "venture.json"))) as { phase: PhaseId }).phase;
+  const ec = yield* Effect.try({ try: () => exitCriteria(dir, phase), catch: (cause) => new IoError({ path: dir, op: `read the ${phase} exit criteria of`, cause }) });
+  const { id: criterion, criteria } = withCriterion(ec.criteria, words);
+  if (criteria.length === ec.criteria.length) return { phase, criterion };
+  if (ec.source === "telos") return yield* refusal("telos", `this business keeps its ${phase} exit criteria in its telos, where each serves a measure: move them to their own records with node packages/naive/src/engine/migrations/telos-to-goals.ts, then say it again`);
+  const record = { ...(ec.record ?? { phase }), criteria };
+  const ok = validateValue("exit-criteria.schema.json", record);
+  if (ok.status !== 0) return yield* refusal("schema", `the record would not match its schema:\n${(ok.stdout + ok.stderr).trim()}`);
+  yield* writeRecordEffect(dir, exitCriteriaFile(phase), record, { route: `strategy/exit-criteria/${phase}`, activity: "write", agent: resolved.agent, note: `to leave ${phase}: ${words}` });
+  return { phase, criterion };
+});
 
 /**
  * A person marks one of the current phase's exit criteria met, with the evidence for it.
@@ -204,7 +244,7 @@ export const advance = Effect.fn("advance")(function* (dir: string, to: string, 
   if (t.refused) {
     const at = PHASES.findIndex((p) => p.id === from), target = PHASES.findIndex((p) => p.id === to);
     if (t.refused.guard === "skip") return yield* refusal("skip", `${to} skips ${PHASES.slice(at + 1, target).map((p) => p.id).join(", ")}; pass --override "<why>" to skip`);
-    if (t.refused.guard === "gate") return yield* refusal("gate", `the ${l.current?.gate} gate is not passed: ${l.blocking.join("; ")}. Meet them with naive phase --meet <id>, or pass --override "<why>"`);
+    if (t.refused.guard === "gate") return yield* refusal("gate", `the ${l.current?.gate} gate is not passed: ${l.blocking.join("; ")}. Mark a criterion met with naive phase --meet <id>, or pass --override "<why>"`);
     if (t.refused.guard !== null) return yield* refusal(t.refused.guard, t.refused.why);
     if (target < 0) return yield* refusal("not-a-phase", `${to} is not a phase (${listed()})`);
     if (target === at) return yield* refusal("same", `${l.venture} is already in ${to}`);
@@ -314,7 +354,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir, cmd, arg, ...rest] = process.argv.slice(2);
   const all = process.argv.slice(2);
   const opt = (k: string) => { const i = all.indexOf(`--${k}`); return i < 0 ? undefined : all[i + 1]; };
-  if (!dir || !isVentureDir(dir)) { console.error("usage: node packages/naive/src/engine/lifecycle.ts <venture dir> [meet <criterion> | advance <phase> | recycle <phase> --by <person> --why <text>]"); process.exit(2); }
+  if (!dir || !isVentureDir(dir)) { console.error("usage: node packages/naive/src/engine/lifecycle.ts <venture dir> [meet <criterion> | require \"<what must be true>\" | advance <phase> | recycle <phase> --by <person> --why <text>]"); process.exit(2); }
   const named = opt("by");
   const by = named ? authorFromProcess({ via: "cli", by: named }) : undefined;
   const out = <R,>(r: { ok: boolean; error?: string; result?: R }): R => { if (!r.ok || r.result === undefined) { console.error(r.error); process.exit(1); } return r.result; };
@@ -322,6 +362,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const run = <R,>(effect: Effect.Effect<R, NaiveError, VentureServices>): R => { try { return runSync(effect); } catch (e) { console.error(e instanceof Error ? e.message : String(e)); return process.exit(1); } };
   if (!cmd || cmd.startsWith("--")) { const l = run(lifecycle(dir)); console.log(all.includes("--json") ? JSON.stringify(l, null, 2) : text(l)); }
   else if (cmd === "meet") { out(meet(dir, arg, { evidence: opt("evidence"), by })); console.log(text(run(lifecycle(dir)))); }
+  else if (cmd === "require") { run(requireToLeave(dir, arg ?? "", { by })); console.log(text(run(lifecycle(dir)))); }
   else if (cmd === "advance") { const r = run(advance(dir, arg, { reason: opt("reason"), override: opt("override"), by })); console.log(`${r.venture}: ${r.from} -> ${r.to}. ${r.note}`); }
   else if (cmd === "recycle") {
     const items = opt("items")?.split(",").map((s) => s.trim()).filter(Boolean);

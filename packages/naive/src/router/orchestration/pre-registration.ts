@@ -8,6 +8,7 @@
 //   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> draft <id> --experiment <catalog id>
 //   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> register <id> --by <person>
 //   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> result <id> --measure <m>=<value>... [--evidence <ref>]... [--by <person>]
+//   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> judge <id> --outcome <pass|fail|mixed|inconclusive> --by <person> [--action <persevere|pivot|stop>] [--why <text>]
 //
 // draft writes the plan one experiment of the catalog is a template for (packages/naive/src/engine/experiments.ts),
 // with no threshold and no date on any measure: the catalog's numbers are examples, named as examples in the record's
@@ -18,13 +19,19 @@
 // invents a threshold: Naive ships none, and a measure's line is the venture's own.
 //
 // result computes each named measure's pass or fail from its registered threshold, which is arithmetic, and writes
-// them in one write, because an agent's write is held for a person and a second write would not see the first. The
-// verdict over the whole test is a person's and is written through the route, not here.
+// them in one write, because an agent's write is held for a person and a second write would not see the first.
+//
+// judge writes the verdict over the whole test, which is a person's and is written once: it refuses an acting agent,
+// a test nobody observed, and one with a measure nobody observed unless the outcome is inconclusive. What the venture does next
+// is the action registered for a pass or a fail. Another action, or an outcome with none registered, says why.
 
 import { readFileSync } from "node:fs";
 
+import { Effect } from "effect";
+
 import { actingAgent } from "../../core/provenance.ts";
-import { runSync } from "../../core/effect/run.ts";
+import { Refused } from "../../core/effect/errors.ts";
+import { runPromise, runSync } from "../../core/effect/run.ts";
 import { CATALOG, experimentById, planFrom, readCatalog } from "../../engine/experiments.ts";
 import { measureVerdict, registrationGaps } from "../../engine/pre-registration.ts";
 import { call } from "../router.ts";
@@ -132,6 +139,44 @@ export async function result(dir: string, id: string, o: { measures?: readonly {
   return answer.ok ? { ok: true, result: { recorded: route(id), results: entries, draft: (answer.result as { draft?: boolean } | undefined)?.draft } } : { ok: false, error: errorOf(answer) };
 }
 
+const OUTCOMES = ["pass", "fail", "mixed", "inconclusive"] as const;
+const ACTIONS = ["persevere", "pivot", "stop"] as const;
+const oneOf = <T extends string>(all: readonly T[], v: string | undefined): T | undefined => all.find((x) => x === v);
+
+/** What a verdict wrote: the record, how the test came out and what the business does next. */
+export type Judged = { judged: string; outcome: string; action_taken: string; by: string };
+/** The refusal of a verdict, as one sentence. */
+const unjudged = (rule: string, message: string): Refused => new Refused({ rule: `verdict-${rule}`, message });
+
+/** Writes a person's verdict over a registered test, which closes it, and what the business does next. */
+export const judge = Effect.fn("judge")(function* (dir: string, id: string, o: { outcome?: string; action?: string; why?: string; by?: string; now?: string } = {}):
+  Effect.fn.Return<Judged, Refused> {
+  if (!o.by) return yield* unjudged("person", "a verdict is a person's: name them with --by <person>");
+  const agent = actingAgent(o.by);
+  if (agent) return yield* unjudged("person", `an agent (${agent}) is acting: a person judges a test, and an agent may only record what was observed`);
+  const outcome = oneOf(OUTCOMES, o.outcome);
+  if (!outcome) return yield* unjudged("outcome", `a verdict says how the test came out: --outcome ${OUTCOMES.join("|")}`);
+  const asked = <A,>(what: () => Promise<A>) => Effect.tryPromise({ try: what, catch: (e) => unjudged("router", e instanceof Error ? e.message : String(e)) });
+  const rec = yield* asked(() => read(dir, id));
+  if (!rec) return yield* unjudged("missing", `no pre-registration ${id} in ${ROUTE}`);
+  if (rec.status !== "registered") return yield* unjudged("status", `${id} is ${rec.status}, and only a registered test is judged`);
+  const seen = new Set((rec.results ?? []).map((x) => x.measure));
+  const unseen = (rec.measures ?? []).map((m) => m.id).filter((m) => !seen.has(m));
+  if (!seen.size || (unseen.length && outcome !== "inconclusive"))
+    return yield* unjudged("unseen", `nobody observed ${unseen.join(", ")} yet: record it with naive prereg result ${id} --measure ${unseen[0]}=<value>${seen.size ? ", or judge the test inconclusive" : ""}`);
+  const planned = outcome === "pass" ? rec.on_pass?.action : outcome === "fail" ? rec.on_fail?.action : undefined;
+  const action_taken = o.action === undefined ? planned : oneOf(ACTIONS, o.action);
+  if (!action_taken) return yield* unjudged("action", `say what the business does next: --action ${ACTIONS.join("|")}`);
+  const why = o.why?.trim();
+  if (action_taken !== planned && !why) return yield* unjudged("why", `${planned ? `the plan said ${planned} on a ${outcome}` : `the plan has no action for ${outcome}`}, so ${action_taken} says why: --why <text>`);
+  const by = o.by;
+  const next = { ...rec, status: "judged", verdict: { outcome, action_taken, ...(why ? { why } : {}), at: o.now ?? nowIso(), by } };
+  const answer = yield* asked(() => call({ venture: idOf(dir), workspace: dir, route: route(id), action: "write", actor: "person", input: next,
+    provenance: { note: `naive prereg judge: ${by} judged ${id} a ${outcome} and chose to ${action_taken}`, agent: { id: by } } }));
+  if (!answer.ok) return yield* unjudged("router", errorOf(answer));
+  return { judged: route(id), outcome, action_taken, by };
+});
+
 /** One line per pre-registration: its status, how its measures stand, and what it said it would do. */
 function print(what: string, a: PreRegAnswer): void {
   if (!a.ok) { console.error(`FAIL  ${a.error}`); for (const e of a.errors ?? []) console.error(`      ${e}`); return; }
@@ -166,7 +211,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const opt = (n: string) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : undefined; };
   const all = (n: string) => a.flatMap((x, i) => (x === `--${n}` ? [a[i + 1]] : []));
   const json = a.includes("--json");
-  const usage = "usage: node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> show [<id>] | draft <id> --experiment <catalog id> | register <id> --by <person> | result <id> --measure <measure>=<value> [--measure <measure>=<value>...] [--evidence <ref>] [--by <person>]";
+  const usage = "usage: node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> show [<id>] | draft <id> --experiment <catalog id> | register <id> --by <person> | result <id> --measure <measure>=<value> [--measure <measure>=<value>...] [--evidence <ref>] [--by <person>] | judge <id> --outcome <pass|fail|mixed|inconclusive> --by <person> [--action <persevere|pivot|stop>] [--why <text>]";
   if (!dir || !isVentureDir(dir)) { console.error(usage); process.exit(2); }
   const [what = "show", id] = a.filter((x, i) => !x.startsWith("--") && !a[i - 1]?.startsWith("--"));
   const now = opt("now");
@@ -178,6 +223,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!id) { console.error(usage); process.exit(2); }
     const measures = all("measure").filter(Boolean).map((pair) => { const [measure, ...value] = pair.split("="); return { measure, value: value.join("=") }; });
     r = await result(dir, id, { measures, evidence: all("evidence"), by: opt("by"), note: opt("note"), now });
+  } else if (what === "judge") {
+    if (!id) { console.error(usage); process.exit(2); }
+    r = await runPromise(Effect.match(judge(dir, id, { outcome: opt("outcome"), action: opt("action"), why: opt("why"), by: opt("by"), now }), {
+      onFailure: (e): PreRegAnswer => ({ ok: false, error: e.message }), onSuccess: (result): PreRegAnswer => ({ ok: true, result }) }));
+    const j = r.result as Judged | undefined;
+    if (j && !json) console.log(`judged ${j.judged}: ${j.outcome}, and the business will ${j.action_taken}, by ${j.by}. A verdict is written once`);
   } else { console.error(usage); process.exit(2); }
   if (json) console.log(JSON.stringify(r, null, 2)); else print(what, r);
   process.exit(r.ok ? 0 : 1);
