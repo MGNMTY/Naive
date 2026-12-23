@@ -36,7 +36,7 @@ export const timelineContract = (layer: (from?: readonly Line[]) => Layer.Layer<
     assert.deepEqual(yield* t.head, { seq: 2, recordedAt: b.recordedAt, hash: b.hash });
   }));
 
-  it("a line judged before another landed is refused and writes nothing (judge-at-head)", Effect.gen(function* () {
+  it("a line judged before another landed is refused and writes nothing (models/admit, nocas)", Effect.gen(function* () {
     const t = yield* Timeline;
     yield* t.append(act("a"), 0);
     const e = yield* Effect.flip(t.append(act("b", { events: [event("other/1")] }), 0));
@@ -44,7 +44,7 @@ export const timelineContract = (layer: (from?: readonly Line[]) => Layer.Layer<
     assert.equal((yield* t.read(0)).length, 1);
   }));
 
-  it("an act on something its signer has not read goes back to them, whatever head it was judged at (seen-by-signer)", Effect.gen(function* () {
+  it("an act on something its signer has not read goes back to them, whatever head it was judged at (models/seen-by-signer, judgedagain)", Effect.gen(function* () {
     const t = yield* Timeline;
     yield* t.append(act("amend"), 0);
     for (const expected of [0, 1]) {
@@ -108,7 +108,7 @@ export const timelineContract = (layer: (from?: readonly Line[]) => Layer.Layer<
     assert.deepEqual((yield* t.read(0)).map((l) => l.recordedAt), ["2026-02-28T23:59:59.000Z"]);
   }));
 
-  it("a deadline is read from the event that started it, so a changed rule moves no past deadline (replay-fix)", Effect.gen(function* () {
+  it("a deadline is read from the event that started it, so a changed rule moves no past deadline (models/replay-fix, norecord)", Effect.gen(function* () {
     const t = yield* Timeline;
     const review = (at: number) => at + 2, started = (due: number) => ({ guardsHeld: [], overridden: [], timers: [{ timer: "review", due }] });
     yield* t.append(act("a", { events: [event("grant/1"), event("grant/2")] }, { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [startTimer("review", review, 10)] }, started(40)] }), 0);
@@ -117,7 +117,7 @@ export const timelineContract = (layer: (from?: readonly Line[]) => Layer.Layer<
     assert.equal(moved[0] && dueOnReplay(moved[0], "other"), undefined);
   }));
 
-  it("a host put back to an earlier point starts from the shipped lines, and a line nobody was told about gives up its sequence (restore)", Effect.gen(function* () {
+  it("a host put back to an earlier point starts from the shipped lines, and a line nobody was told about gives up its sequence (models/restore, leavefirst and frombackup)", Effect.gen(function* () {
     const t = yield* Timeline;
     for (const [i, id] of ["a", "b", "c"].entries()) yield* t.append(act(id, { events: [event(id)] }), i);
     const lines = yield* t.read(0), shippedThrough = 2;

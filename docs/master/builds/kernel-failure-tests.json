@@ -48,7 +48,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-failure-tests-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2bc552dcc11073c421b7805193a9a7702dcdedc3",
     "frozen": [
       "packages/daedalus/src/checks/check-failure-tests-test.ts"
     ],

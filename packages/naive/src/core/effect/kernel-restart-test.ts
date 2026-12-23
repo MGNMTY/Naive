@@ -20,7 +20,7 @@ const restarted = (dir: string) => {
 };
 const reports = (...events: string[]) => ["ada: invoice pay", ...events.map((e) => `runner: run ${e}`)];
 
-test("a host killed in the middle of a charge asks the bank when it starts again, and goes on without charging twice", () => {
+test("a host killed in the middle of a charge asks the bank when it starts again, and goes on without charging twice (models/outside-work, noticket)", () => {
   assert.deepEqual(restarted(killed("charge")), { timeline: reports("owe", "start", "lose", "ask", "resume", "finish"), bank: ["charge", "ask charge", "receipt"] });
 });
 

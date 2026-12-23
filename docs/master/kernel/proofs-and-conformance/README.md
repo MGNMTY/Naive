@@ -140,7 +140,7 @@ One Effect test suite holds the timeline port's contract: compare and append ref
 
 ### Bug paths as tests
 
-Each TLC bug config of a kernel model gives one named test against the code, built from its trace. The test's name cites the model and the config, as `timers-test.ts` cites `models/chained-timer, stateonly`.
+Each TLC bug config of a kernel model gives one named test against the code, built from its trace. The test's title cites the model and the config, as `timers-test.ts` cites `models/chained-timer, stateonly`. [`check-failure-tests.ts`](../../../../packages/daedalus/src/checks/check-failure-tests.ts) reads every config a model's README says breaks and every test's title, and fails a config no test names. The ones without a test are in its shrink-only list, `failure-tests.json`. It cannot tell whether a test really walks the run; a reviewer reads that.
 
 ## Relationships
 
@@ -213,4 +213,4 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 
 ## Open work
 
-- Move `Naive/Graph/*.lean` into the kernel's Lean project; generator per product; conformance suite; a named test for every TLC bug config, with the check that fails a config that has none (not built).
+- Move `Naive/Graph/*.lean` into the kernel's Lean project; generator per product; conformance suite (not built).

@@ -1,0 +1,14 @@
+{
+  "says": "The ways a kernel model breaks that no test walks against the code yet, read by packages/daedalus/src/checks/check-failure-tests.ts. This list may only shrink: a config whose test is written comes out with --fix, and a new config comes with its test.",
+  "configs": [
+    "connector-key/nomark",
+    "connector-key/nooverlap",
+    "kind/nostamp",
+    "node-test/countonly",
+    "node-test/kindchange",
+    "node-test/nameonly",
+    "node-test/noinhere",
+    "node-test/pathid",
+    "node-test/unreadends"
+  ]
+}
