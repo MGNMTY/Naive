@@ -11,7 +11,7 @@
 // ensureWorkspace makes a workspace (Torian, 2026-10-30): naive-workspace.json named "Naive workspace"
 // until renamed, with its IANA timeZone (the clock, packages/naive/src/platform/clock.ts), AGENTS.md and raw/, inbox/,
 // meta/, founder/. Naive keeps no calendar: times are read and booked through the founder's calendar connection. A workspace
-// always holds a venture: naive workspace init creates, ports or migrates one in the same step.
+// is the organization: naive workspace init --name makes one with no venture yet, or brings the first venture in with it.
 //
 // Cross-venture reads (canRead): on by default; only published artifacts cross, never records or _private/.
 // Each one is logged in the workspace's meta/provenance.jsonl.
