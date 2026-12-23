@@ -6,8 +6,9 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { advance, lifecycle as lifecycleEffect, meet, recycle } from "./lifecycle.ts";
+import { advance, criterionId, lifecycle as lifecycleEffect, meet, recycle, requireToLeave } from "./lifecycle.ts";
 import { changePhase } from "./freshness.ts";
+import { validateValue } from "../records/validate.ts";
 import type { DecisionRecord } from "../records/types/records.d.ts";
 import { Deferred, Effect, Exit } from "effect";
 import type { NaiveError } from "../core/effect/errors.ts";
@@ -56,6 +57,20 @@ expect("with every criterion met and the phase's work proven, the venture is rea
 r = attempt(advance(dir, "beachhead", { by: person }));
 expect("the person moves the venture on, and the gate is recorded", r.ok && phaseOf() === "beachhead" && r.result !== undefined && "gate" in r.result && r.result.gate.passed === true, r.error);
 expect("the move is in provenance", readFileSync(join(dir, "provenance.jsonl"), "utf8").includes("validation -> beachhead"));
+// What must be true to leave a phase is said by a person, one statement at a time, and the gate then waits on it.
+const fresh = join(tmp, "fresh");
+cpSync(join(repo, "packages/naive/src/records/examples/workspace/ventures/tandem"), fresh, { recursive: true });
+rmSync(join(fresh, "purpose/telos.json"));
+const say = (words: string, by: Parameters<typeof requireToLeave>[2] = { by: person }) => attempt(requireToLeave(fresh, words, by));
+const said = say("Three shops pay every month");
+expect("a person says what must be true to leave the phase, and the gate waits on it", said.ok && lifecycle(fresh).blocking.includes("exit criterion three-shops-pay-every-month is not met"), said.error ?? lifecycle(fresh).blocking);
+const kept = JSON.parse(readFileSync(join(fresh, "provenance.jsonl"), "utf8").trim().split("\n").at(-1) ?? "{}");
+expect("saying it is kept as a write, which the provenance schema allows", kept.activity === "write" && validateValue("provenance-entry.schema.json", kept).status === 0, JSON.stringify(kept));
+expect("the same statement said twice is one criterion", say(" Three shops pay every month ").ok && lifecycle(fresh).exit_criteria.length === 1);
+expect("an agent cannot say it, and nothing said is refused", !say("Anything", { by: { kind: "agent", via: "mcp" } }).ok && !say("  ").ok && lifecycle(fresh).exit_criteria.length === 1);
+expect("another phase's criterion leaves this phase's alone", say("Ten people name the problem", { by: person, phase: "discovery" }).ok && lifecycle(fresh).exit_criteria.length === 1);
+expect("a business that keeps its criteria in its telos is told how to move them", /telos-to-goals/.test(attempt(requireToLeave(dir, "Anything", { by: person, phase: "validation" })).error ?? ""));
+expect("two statements that start alike keep their own ids", criterionId("One two three four five six seven", ["one-two-three-four-five-six"]) === "one-two-three-four-five-six-2" && criterionId("...", []) === "criterion");
 // Going back is the gate's recycle outcome, not an advance (EE-264).
 const back = attempt(advance(dir, "validation", { reason: "retention fell", by: person }));
 expect("an advance refuses an earlier phase and names the recycle", !back.ok && /naive phase recycle validation/.test(back.error ?? "") && phaseOf() === "beachhead", back.error);

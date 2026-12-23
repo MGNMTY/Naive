@@ -1,0 +1,51 @@
+{
+  "id": "leave-a-phase",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-23-leave-a-phase",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-leave-a-phase",
+        "case": "a person says what must be true to leave a phase and the gate waits on it, and an agent saying it is refused",
+        "test": "packages/naive/src/engine/lifecycle-test.ts"
+      },
+      {
+        "source": "2026-12-23-leave-a-phase",
+        "case": "an entry that names a status waits while any record there is still before it",
+        "test": "packages/naive/src/engine/prerequisites-test.ts"
+      },
+      {
+        "source": "2026-12-23-leave-a-phase",
+        "case": "a verdict is written once, by a person, and only after a result was observed",
+        "test": "packages/naive/src/interfaces/tests/pre-registration-test.ts"
+      },
+      {
+        "source": "2026-12-23-leave-a-phase",
+        "case": "the answer setup asks for lands in the record the gate reads",
+        "test": "packages/naive/src/interfaces/tests/setup-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/lifecycle-test.ts",
+      "packages/naive/src/engine/prerequisites-test.ts",
+      "packages/naive/src/engine/need-now-test.ts",
+      "packages/naive/src/interfaces/tests/pre-registration-test.ts",
+      "packages/naive/src/interfaces/tests/setup-test.ts"
+    ],
+    "skeleton": "baa90425e26f64fa5d028b183536f26d582c869f",
+    "frozen": [
+      "packages/naive/src/engine/lifecycle-test.ts",
+      "packages/naive/src/engine/prerequisites-test.ts",
+      "packages/naive/src/engine/need-now-test.ts",
+      "packages/naive/src/interfaces/tests/pre-registration-test.ts",
+      "packages/naive/src/interfaces/tests/setup-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}
