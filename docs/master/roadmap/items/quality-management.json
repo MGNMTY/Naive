@@ -14,7 +14,8 @@
     "EE-505"
   ],
   "builds": [
-    "qms-plan"
+    "qms-plan",
+    "unread-fields"
   ],
   "scope": "The criterion and station fields on the rule record, the escape count, the andon on the merge queue, the yield reader and the weekly management review, bitemporal; then designs for the three criteria with no rule: validation from use, code matching its model, tests that can fail (EE-505).",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88sqgVNT8FHKq8DqoVPN7eh"
