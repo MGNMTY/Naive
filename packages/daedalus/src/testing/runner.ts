@@ -165,12 +165,13 @@ export const applyEdit = Effect.fn("daedalus.applyEdit")(function* (dir: string,
     return yield* fs.writeText(join(dir, edit.write), edit.text).pipe(Effect.mapError(cannot(`cannot write ${edit.write}`)));
   }
   if ("remove" in edit) return yield* fs.remove(join(dir, edit.remove)).pipe(Effect.mapError(cannot(`cannot remove ${edit.remove}`)));
-  const path = join(dir, edit.replace);
-  const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(`cannot read ${edit.replace}`)));
-  if (!text.includes(edit.from)) return yield* new CannotRun({ message: `${edit.replace} does not hold ${JSON.stringify(edit.from)}` });
-  yield* fs.writeText(path, text.replace(edit.from, edit.to)).pipe(Effect.mapError(cannot(`cannot write ${edit.replace}`)));
+  const there = yield* fs.exists(join(dir, edit.replace)).pipe(Effect.mapError(cannot(`cannot read ${edit.replace}`)));
+  const at = there || edit.or === undefined ? edit.replace : edit.or;
+  const path = join(dir, at);
+  const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(`cannot read ${at === edit.replace ? at : `${edit.replace} or ${at}`}`)));
+  if (!text.includes(edit.from)) return yield* new CannotRun({ message: `${at} does not hold ${JSON.stringify(edit.from)}` });
+  yield* fs.writeText(path, text.replace(edit.from, edit.to)).pipe(Effect.mapError(cannot(`cannot write ${at}`)));
 });
-
 const git = Effect.fnUntraced(function* (cwd: string, args: readonly string[]): Effect.fn.Return<string, CannotRun, "kernel/Process"> {
   const r = yield* runProcess({ feature: "daedalus-canary", command: "git", args: ["-c", "user.name=daedalus", "-c", "user.email=daedalus@invalid", ...args], cwd })
     .pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
