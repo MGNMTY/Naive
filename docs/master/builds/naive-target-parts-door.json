@@ -74,7 +74,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/target-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "24ab737b3630cb4628c24006a0b88661bd11b667",
     "frozen": [
       "packages/naive/src/engine/kinds/target-door-test.ts"
     ],

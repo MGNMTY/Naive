@@ -6,7 +6,7 @@ import { edgeRules, type OwnView } from "../../../../kernel/src/machine/propagat
 import { nodeId, parseNodeId, type Actor, type Instant, type KindId, type NodeId, type NodeState, type Occurrence } from "../../../../kernel/src/machine/machine.ts";
 import { BLOCKS, KEPT_RECORDS } from "./blocks.ts";
 import { BLOCK_KINDS, KEPT_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
-import { BY_HAND, kindOfRecord, NOT_ONE_NODE, withRefs } from "./record-edges.ts";
+import { BY_HAND, kindOfRecord, NOT_ONE_NODE, PARTS_BY_HAND, withRefs } from "./record-edges.ts";
 
 const ADA: Actor = { kind: "person", id: "ada", verified: true };
 const SEEN: Actor = { kind: "system", id: "naive:evidence" as never };
@@ -112,7 +112,7 @@ test("a reference to a node says its edge, one to no node says none, and every r
   assert.deepEqual(withRefs(block, [{ field: "x", to: "postmortem-notes" }], kinds).problems, []);
   const byBlock = new Set<string>([...BLOCK_KINDS, ...KEPT_KINDS].map((k) => k.id));
   const hand = KINDS.flatMap((k) => (k.source === "events" && !byBlock.has(k.id) && k.stored ? [k.stored.record] : [])).sort();
-  assert.deepEqual([...Object.keys(BY_HAND), ...Object.keys(NOT_ONE_NODE)].sort(), hand);
+  assert.deepEqual([...Object.keys(BY_HAND), ...Object.keys(NOT_ONE_NODE), ...Object.keys(PARTS_BY_HAND)].sort(), hand);
   for (const k of Object.values(BY_HAND)) assert.ok(REGISTERED.has(k as KindId), k);
   assert.equal(nodeId("service" as KindId, "a"), "service/a");
 });

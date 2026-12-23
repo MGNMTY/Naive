@@ -97,7 +97,8 @@ stateDiagram-v2
   absent --> proposed: add
   absent --> accepted: accept (person)
   proposed --> accepted: accept (person)
-  accepted --> accepted: accept or amend (person)
+  proposed --> absent: withdraw (person)
+  accepted --> accepted: accept (person)
   accepted --> absent: remove (person)
 ```
 
@@ -302,7 +303,8 @@ A kind says in `produces` what its nodes depend on, read off a node's own state 
 | Path | Holds |
 |---|---|
 | [`worker.ts`](./worker.ts) | The digital worker as a node kind (EE-235, EE-300): its five states, six events and ten rows, the fields a worker's record keeps, the record it shows in, and `transition`, `eventBetween`, `reachOf` and `fieldRules`, the four reads a worker's commands make of the table. |
-| [`target-part.ts`](./target-part.ts) | A part of a target architecture (EE-266, EE-300): absent, proposed or accepted. Anyone may add a part nobody has accepted. Accepting, changing or removing a part a person accepted is a person's act and an agent is refused (`door-elsewhere`), with the sentences the router already returned. |
+| [`target-part.ts`](./target-part.ts) | A part of a target architecture (EE-266, EE-300): absent, proposed or accepted. Anyone may add a part nobody has accepted. Accepting, changing or removing a part a person accepted is a person's act and an agent is refused (`door-elsewhere`), with the sentences the router already returned. `targetPartOver(slots)` is the kind at the kernel's door, where an agent's change waits as a draft: its guards hold a part to a target that lists it and has its slot, to a linked record that is written, and to the name of whoever accepts it. |
+| [`target-door-test.ts`](./target-door-test.ts) | The parts of a target through the kernel's door: they read back as written, a person accepts one in their own name, and one that fills no slot or links nothing is refused. |
 | [`decision.ts`](./decision.ts) | The decision (EE-058, EE-306): absent, open, deferred, decided and the absorbing withdrawn. Anyone proposes, defers and resumes. Decide, withdraw and reopen are a person's, and an agent's attempt is held. What it says changes by the kernel's `amend` and `revise`: anyone's while it is open, a person's once it is decided. Reopen's `fluid` guard reads the business's phase and its delegation's one-way doors as nodes, fails past Validation or on a one-way door, and only a person's override with a reason passes it. `transition` is the engine's read of the table, `intentsOf` reads a record's write as events and `decisionAdmission` is the router's door. |
 | [`document.ts`](./document.ts) | One rung of a document kind's ladder (EE-218, EE-282, EE-300, EE-312): missing, drafted, approved, stale and published, after the TLC-checked `Document.tla`. `draft`'s `below-approved` guard is LadderHolds and `publish`'s `publicly-committed` guard is PublishedNeedsDecision, and `current` holds an approval and a release to what the rung was built from ([Rung](../../../../../docs/master/B9-documents-and-snapshots/models/rung/README.md)). `documentOver` is the kind a registry holds, whose guards read the graph and the ladder it is handed (`ladderOf`), and `artifactNode` is the node an artifact record is. `transition` is the engine's read of the table, `claimedStatus` reads what one artifact's bytes claim, `changedRecords` the bound records that moved, `rungStates` every rung of one kind with the staleness that cascades up it, and `unmetStatus` and `unreadySections` the `requires.status` rule. |
 | [`gap.ts`](./gap.ts) | The gap between an accepted target part and its baseline (EE-269, EE-300): unread, met, open, changing_thing and the absorbing target_changed. Evidence is a reaction. The two choices are acts only a person may fire. |

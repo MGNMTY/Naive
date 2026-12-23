@@ -32,7 +32,6 @@ const NONE: Readonly<Record<string, string>> = {
   role: "its state holds its id alone, so what it answers for is not in it",
   "signing-key": "its state holds no data yet, so whose key it is is not in it",
   start: "it holds who claimed the folder, a person outside the model",
-  "target-part": "its state holds its id alone, so its target is not in it",
 };
 
 test("every hand-written kind says what its nodes depend on, or why they depend on nothing", () => {

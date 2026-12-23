@@ -50,7 +50,8 @@ const EXAMPLES = (() => {
   const says = (glob: string) => glob.replace(/\*/g, "").length, model = readDataModel().records.map((r) => ({ id: r.id, paths: (r.paths ?? []).map((p) => ({ is: globRegExp(p), says: says(p) })) }));
   const typeOf = new Map(files.map((f) => [f, model.flatMap((r) => r.paths.filter((p) => p.is.test(f)).map((p) => ({ id: r.id, says: p.says }))).sort((a, b) => b.says - a.says)[0]?.id]));
   // An example artifact names the files it was built from and no node, so it is written with them in document-door-test.ts.
-  return readDataModel().records.filter((r) => WRITTEN_AS_EVENTS.has(r.id) && r.id !== "artifact").flatMap((r) => {
+  // An example target is accepted by one person and links other records, so it is written in target-door-test.ts.
+  return readDataModel().records.filter((r) => WRITTEN_AS_EVENTS.has(r.id) && !["artifact", "target-architecture"].includes(r.id)).flatMap((r) => {
     return files.filter((f) => !basename(f).startsWith("_") && typeOf.get(f) === r.id).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }))
       // A bet and a plan are registered before anything is read, so one that came out is written step by step in bets-and-plans-door-test.ts.
       .filter(({ body }) => !["bet", "pre-registration"].includes(r.id) || !(body["resolution"] || body["verdict"]));
@@ -269,7 +270,7 @@ test("a record with no status is a person's: an agent's write of it waits, and s
 
 test("a type whose status has no rules yet, or that code reports, is not hidden behind the shared lifecycle", () => {
   const kept = new Set(KEPT_RECORDS.map((k) => k.record));
-  for (const owed of ["venture", "supplier", "product", "opportunity", "target-architecture", "metric-reading"]) assert.ok(!kept.has(owed), owed);
+  for (const owed of ["venture", "supplier", "product", "opportunity", "metric-reading"]) assert.ok(!kept.has(owed), owed);
   for (const has of ["mission", "vision", "founder", "workspace-founder", "customer", "party"]) assert.ok(kept.has(has), has);
   assert.match(String((eventsOf("department", null, { name: "Sales" }) as { refuse: string }).refuse), /holds no id, so say which one it is/);
 });
