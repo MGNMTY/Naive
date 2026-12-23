@@ -15,6 +15,6 @@ export { filesTimeline } from "./ports/timeline-files.ts";
 export { receiptHolds } from "./ports/timeline-proofs.ts";
 export { KindRegistry, type AnyKind, type Product } from "./registry/kind-registry.ts";
 export { edgeWord, edgeWordsOf, wordsOf } from "./vocabulary/kernel-words.ts";
-export { nodeId, parseNodeId, producer, type EventSpec, type FieldPath, type Guard, type GuardCtx, type Instant, type KindId, type NodeId, type NodeKind } from "./machine/machine.ts";
+export { causeKey, nodeId, parseNodeId, producer, type EventSpec, type FieldPath, type Guard, type GuardCtx, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "./machine/machine.ts";
 /** With a star, because only then does a product that adds to `WordTypes` through this file add to the kernel's own. */
 export type * from "./machine/words.ts";

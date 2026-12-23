@@ -42,7 +42,7 @@
 // freshness log and not as machine events yet.
 
 import type { EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 
 /** The five phases in order, as the phase modules (packages/naive/src/phases/<id>/phase.json) and venture.schema.json name them. */
 export const PHASE_IDS = ["discovery", "validation", "beachhead", "scale", "platform"] as const;
@@ -151,7 +151,7 @@ function failing(from: PhaseId, event: PhaseEvent, payload: PhasePayload): { gua
   const aimed = here.find((m) => isPhaseId(payload.to) && (m.when ?? []).includes(aim(payload.to)));
   // With no row aimed there, only the guards every row here shares can say more than that no such move exists.
   const names = aimed ? aimed.when ?? [] : (here[0]?.when ?? []).filter((g) => here.every((m) => (m.when ?? []).includes(g)));
-  const ctx = { state: { s: from, data: {}, causes: [] }, payload, actor: { kind: "person" as const, id: "a person", verified: true }, at: NO_CLOCK, depends: () => [], nodes: () => [] };
+  const ctx = { node: nodeId(phase.id, "business"), state: { s: from, data: {}, causes: [] }, payload, actor: { kind: "person" as const, id: "a person", verified: true }, at: NO_CLOCK, depends: () => [], nodes: () => [] };
   for (const g of names) {
     const why = phase.guards?.[g]?.(ctx);
     if (why) return { guard: g, why };
