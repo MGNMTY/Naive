@@ -1,6 +1,7 @@
 // What the door says of one envelope against one world. Pure: no clock, no store, no key. The events are judged in
 // order, each against the world the one before left, and the line is all or nothing.
 
+import { isDeepStrictEqual } from "node:util";
 import { parseNodeId, type FieldPath, type NodeId, type StepCtx } from "../machine/machine.ts";
 import type { Change } from "../reads/index.ts";
 import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
@@ -49,7 +50,12 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     if (spec && change && change.removed.length > 0) return refuse("no-event", `${e.event} takes no field away: that is a change of its own, amend or revise, beside it in the envelope`);
     // Asked of the state before the write, also when the write moves it, so no move carries a change past an approval.
     const writes = change && (Object.keys(change.set).length > 0 || change.removed.length > 0) ? change : null, active = state.cfg?.active ?? [state.s];
-    const said = writes && envelope.entryclass !== "observation" ? changeOf(kind.table, initial.s, active, actor) : null;
+    // What an event says it sets is part of the move, and no other event writes it. All else a write says is content.
+    const sets = spec?.sets ?? [], keys = writes ? [...Object.keys(writes.set), ...writes.removed] : [];
+    const owners = (f: string): readonly string[] => (sets.includes(f) ? [] : kind.table.events.filter((x) => x.sets?.includes(f)).map((x) => x.kind));
+    const taken = keys.find((f) => owners(f).length > 0 && !isDeepStrictEqual(writes?.set[f], (state.data as Record<string, unknown> | null)?.[f]));
+    if (taken !== undefined) return refuse("frozen", `${e.node}: only ${owners(taken).join(" or ")} writes ${taken}`);
+    const said = keys.some((f) => !sets.includes(f)) && envelope.entryclass !== "observation" ? changeOf(kind.table, initial.s, active, actor) : null;
     if (said?.then === "refuse") return refuse(said.rule, `a ${state.s} ${e.kind} is over, so what it says stands`);
     // A system's report is held to them too: it may say what it saw, and not change what nobody or only a person changes.
     const fields = writes ? fieldsOf(active.flatMap((s) => kind.fields[s] ?? []), state.data, writes, actor) : null;

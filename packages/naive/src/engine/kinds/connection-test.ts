@@ -56,9 +56,10 @@ expect("the record's bytes say which state they claim, a record with no status c
   && connection.stored?.read({ status: "planned" }) === null && connection.stored?.read("not a record") === null,
   connection.stored?.read({ status: "planned" }));
 expect("the projection the kind owns is the status", JSON.stringify(connection.stored?.write({ s: "failing", data: connection.initial.data, causes: [] }, { at, actor: { kind: "system", id: "naive:evidence" } })) === JSON.stringify({ status: "failing" }));
+const SIGNED = { by: { kind: "system", id: "naive:evidence" }, at } as const;
 expect("why the calls failed is what the event carried, and recovering clears it",
-  connection.reduce?.(connection.initial.data, { kind: "fail", payload: { id: "mailer", why: "a timeout" } }, "failing").failed_why === "a timeout"
-  && connection.reduce?.({ cluster: "x", failed_why: "a timeout" }, { kind: "recover", payload: { id: "mailer" } }, "connected").failed_why === null);
+  connection.reduce?.(connection.initial.data, { kind: "fail", payload: { id: "mailer", why: "a timeout" } }, "failing", SIGNED).failed_why === "a timeout"
+  && connection.reduce?.({ cluster: "x", failed_why: "a timeout" }, { kind: "recover", payload: { id: "mailer" } }, "connected", SIGNED).failed_why === null);
 
 // The door: one write decoded into the one event between the two statuses.
 const record = (status: string | undefined, over: Record<string, unknown> = {}): Record<string, unknown> => ({ id: "mailer", cluster: "messaging-delivery", ...(status === undefined ? {} : { status }), ...over });

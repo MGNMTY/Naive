@@ -174,6 +174,11 @@ export interface EventSpec<P> {
   readonly refuse_rule: RefuseRule | null;
   /** The class of decision this is. The door lets an agent a person gave that class make the move itself (`Registry.holds`). */
   readonly right?: string;
+  /**
+   * The fields of the node that this event writes and nothing else does: the claim a claim makes, the head a push
+   * leaves. They are part of the move and no content a person approved, so whoever may fire the event may set them.
+   */
+  readonly sets?: readonly string[];
   /** The rule in one sentence, rendered in refusals and in the authority table. */
   readonly why: string;
   /** A person may pass a failed guard with a reason, which the stamp keeps. Never on an absorbing move. */
@@ -299,6 +304,8 @@ export interface Producer<S extends string, D, E extends string = EdgeKind> {
 /** A producer, with its edge words inferred from `edges`, so tsc refuses one that `of` uses and `edges` does not name. */
 export const producer = <S extends string, D, const E extends EdgeKind>(edges: readonly E[], of: Producer<S, D, E>["of"]): Producer<S, D, E> => ({ edges, of });
 
+/** Who fired an event, and when the door recorded it. The door proved both, so a node that names them never takes the sender's word. */
+export interface Signed { readonly by: Actor; readonly at: Instant }
 /** A node kind whose state is replayed from its own events. */
 export interface NodeKind<S extends string, D, M extends Record<string, unknown>> {
   readonly id: KindId;
@@ -311,7 +318,7 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   readonly done?: readonly DoneMove<S>[];
   readonly guards?: Readonly<Record<string, Guard<S, D>>>;
   /** The data after an admitted event. Pure. Never changes the status. */
-  readonly reduce?: (data: D, event: EventOf<M>, to: S) => D;
+  readonly reduce?: (data: D, event: EventOf<M>, to: S, signed: Signed) => D;
   readonly raises?: (event: EventOf<M>, to: S) => readonly CauseSeed[];
   readonly clears?: (event: EventOf<M>, to: S) => readonly CauseKey[];
   readonly fields?: Partial<Readonly<Record<S, FieldRules>>>;
@@ -538,7 +545,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     const at = placed(k, did.cfg) as { readonly s: S; readonly cfg?: Configuration<S> };
     const waiting = now.waiting;
     now = { ...at, data: now.data, causes: now.causes };
-    if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
+    if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s, { by: ctx.actor, at: ctx.at }) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
     for (const s of did.trace.entered) act(kind.states[s as S]?.entry, cause);
     now = { ...now, ...waitingAfter(kind, waiting ? { ...now, waiting } : now, did.trace as Trace<S>, ctx) };
   });
@@ -665,6 +672,7 @@ export interface MachineTable {
     readonly agent: "hold" | "refuse"; readonly refuse_rule: RefuseRule | null; readonly overridable: boolean;
     /** There only for an event that names a class of decision, so any other kind's table and its sha never change. */
     readonly right?: string;
+    readonly sets?: readonly string[];
     /** The rule in one sentence. The door fills `{name}` from the event's payload when it refuses. */
     readonly why: string;
   }[];
@@ -743,7 +751,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const events = kind.source === "events"
     ? (Object.keys(kind.events) as (keyof M & string)[]).map((k) => {
       const spec = kind.events[k];
-      return { kind: k as string, class: spec.class, by: spec.by, agent: spec.agent, refuse_rule: spec.refuse_rule, overridable: spec.overridable === true, ...(spec.right === undefined ? {} : { right: spec.right }), why: spec.why };
+      return { kind: k as string, class: spec.class, by: spec.by, agent: spec.agent, refuse_rule: spec.refuse_rule, overridable: spec.overridable === true, ...(spec.right === undefined ? {} : { right: spec.right }), ...(spec.sets === undefined ? {} : { sets: spec.sets }), why: spec.why };
     })
     : [];
   const moves = kind.source === "events"
