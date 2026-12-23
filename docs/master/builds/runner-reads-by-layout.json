@@ -1,0 +1,46 @@
+{
+  "id": "runner-reads-by-layout",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-086",
+    "EE-118"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/core/effect/fs.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15 programs",
+        "case": "on every layout a record written through the door is found by a prerequisite, by a program's entry guard, task and exit check, and by an import",
+        "test": "packages/naive/src/interfaces/tests/program-layout-test.ts"
+      },
+      {
+        "source": "EE-086",
+        "case": "on every layout each framework reader finds the records put at their logical paths, and a new layout with no case fails the type check",
+        "test": "packages/naive/src/engine/layout-readers-test.ts"
+      },
+      {
+        "source": "EE-118",
+        "case": "framework code that joins a logical path to the business folder instead of asking the resolver is a finding",
+        "test": "packages/naive/src/platform/check-record-paths-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/program-layout-test.ts",
+      "packages/naive/src/engine/layout-readers-test.ts",
+      "packages/naive/src/platform/check-record-paths-test.ts"
+    ],
+    "skeleton": "d3f74ed498fd1396346ac8409175b21315333cc5",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/program-layout-test.ts",
+      "packages/naive/src/engine/layout-readers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Ep8GuD4KXVBDEWqHa5yLkm"
+  }
+}

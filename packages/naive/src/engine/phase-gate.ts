@@ -420,7 +420,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = args[0];
   const flag = (n: string) => { const i = args.indexOf(n); return i > 0 ? args[i + 1] : undefined; };
   const usage = "usage: node packages/naive/src/engine/phase-gate.ts <venture dir> [--preset <name>] [--json]";
-  if (!dir || dir.startsWith("--") || !runSync(Effect.flatMap(VentureFs, (fs) => fs.exists(join(dir, "venture.json"))))) { console.error(usage); process.exit(2); }
+  if (!dir || dir.startsWith("--") || !runSync(Effect.flatMap(VentureFs, (fs) => fs.exists(ventureFile(dir, "venture.json"))))) { console.error(usage); process.exit(2); }
   const preset = flag("--preset");
   if (args.includes("--preset") && !preset) { console.error(usage); process.exit(2); }
   try {

@@ -72,6 +72,7 @@ import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { CannotRun } from "../core/effect/errors.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { runMain } from "../core/effect/run.ts";
+import { ventureFile } from "../core/venture-paths.ts";
 import { routes } from "../records/routes/routes.ts";
 import type { ActivityCatalog, ElementAnatomy, FunctionWorkflow, Pcf, Role } from "../records/types/records.d.ts";
 import { readDataModel } from "../records/index.ts";
@@ -657,7 +658,7 @@ export function frameworkLinks(facts: FrameworkFacts): Pick<GraphInput, "skills"
  *  is read when the record names one. The worker schema does not have the field yet (not built). */
 export const readWorkers = Effect.fn("readWorkers")(function* (dir: string): Effect.fn.Return<GraphWorker[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const folder = join(dir, "operations/workers");
+  const folder = ventureFile(dir, "operations/workers");
   if (!(yield* fs.isDirectory(folder))) return [];
   const out: GraphWorker[] = [];
   for (const name of yield* fs.list(folder)) {

@@ -156,7 +156,7 @@ export function tokens(dir: string, brand: MarketingBrand | null = brandOf(dir))
 /** Every package glossary in the venture (glossary/<package>.json): package -> record. */
 export function glossaries(dir: string): Map<string, Glossary> {
   const out = new Map<string, Glossary>();
-  const g = dir ? join(dir, "glossary") : null;
+  const g = dir ? ventureFile(dir, "glossary") : null;
   if (!g || !existsSync(g)) return out;
   for (const f of readdirSync(g).filter((n) => n.endsWith(".json")).sort()) out.set(f.slice(0, -5), load(join(g, f)) as Glossary);
   return out;
