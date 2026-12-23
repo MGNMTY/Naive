@@ -189,7 +189,7 @@ if (port) {
   const idx = (await at("/").then((r) => r.json())) as { release: string };
   const post = await at("/strategy/problem", { method: "POST", body: "{}" });
   const svgRes = await at("/card.svg");
-  const missing = await at("/customers/acme");
+  const missing = await at("/customers/acme"), asked = performance.now();
   expect("C-12: the server serves the release index", idx.release === base.release);
   expect("C-12: a release is read-only: a POST answers 405", post.status === 405 && post.headers.get("allow") === "GET, HEAD");
   expect("O-7: /card.svg is the card drawn from card.json", svgRes.status === 200 && /image\/svg\+xml/.test(svgRes.headers.get("content-type") ?? "") && (await svgRes.text()).includes("kettle"));
@@ -202,7 +202,10 @@ if (port) {
   const mtimes = Object.fromEntries(before.records.map((r: Rec) => [r.file, statSync(join(dir, ".release/records", r.file)).mtimeMs]));
   const a = build(dir, "--add", "customers/acme");
   const after = manifest(dir);
-  const live = await at("/customers/acme");
+  // This process is blocked while the build runs, so it cannot see the server close the connection it holds. A build that
+  // takes longer than Node's five seconds for an idle connection must not lose the next request.
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.max(0, 7000 - (performance.now() - asked)));
+  const live = await at("/customers/acme").catch((e: unknown) => new Response(JSON.stringify({ record: { name: String(e) } }), { status: 599 }));
   expect("C-18: --add puts a new item into the release, served at once", a.status === 0 && live.status === 200 && ((await live.json()) as { record: { name: string } }).record.name === "Acme Coffee", a.stderr);
   expect("C-18: nothing else is rebuilt: every other entry and frozen file is untouched", before.records.every((r: Rec) => JSON.stringify(after.records.find((x: Rec) => x.file === r.file)) === JSON.stringify(r) && statSync(join(dir, ".release/records", r.file)).mtimeMs === mtimes[r.file]) && after.built_at === before.built_at && after.incremental.at(-1)?.from === before.release && after.release !== before.release, JSON.stringify(after.incremental));
   expect("C-18: the card follows the release", JSON.parse(readFileSync(join(dir, ".release/card.json"), "utf8")).headline.find((h: Headline) => h.label === "Customers")?.value === 2);

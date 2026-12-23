@@ -1,0 +1,30 @@
+{
+  "id": "release-idle-connection",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-339",
+        "case": "a client that pauses for longer than five seconds sends its next request on the connection it holds, and naive start answers it",
+        "test": "packages/naive/src/engine/releases-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/releases-test.ts"
+    ],
+    "skeleton": "0",
+    "frozen": [
+      "packages/naive/src/engine/releases-test.ts"
+    ],
+    "agreed_by": "EE-339"
+  }
+}
