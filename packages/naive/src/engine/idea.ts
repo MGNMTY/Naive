@@ -5,6 +5,9 @@
 // confirms each one. Every slot is a node of the idea-slot kind (packages/naive/src/engine/kinds/idea-slot.ts), so
 // every write here asks that table first and nothing here holds a rule of who may do what.
 //
+//   naive idea new <idea> (--words <w> | --chunk <id>) --by <person>
+//                                                       start an idea from the person's words, or from a thought they
+//                                                       captured (naive capture), kept exactly as they said it
 //   naive idea show <idea> [--json]                     each slot with its state, what it holds and the words behind it,
 //                                                       whether the idea is ready to start, and what to ask next
 //   naive idea next <idea> [--json]                     the one slot to ask about next, and how
@@ -39,18 +42,18 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
-import { CannotRun, Refused, SchemaInvalid, type NaiveError } from "../core/effect/errors.ts";
+import { CannotRun, NotFound, Refused, SchemaInvalid, type NaiveError } from "../core/effect/errors.ts";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import type { ChoiceAnswer, JudgeAnswer, JudgeQuestion, NoulAnswer } from "../core/judge-protocol.ts";
 import { question, questionsBeside } from "../core/judge-questions.ts";
 import { actingAgent, agentFromEnv } from "../core/provenance.ts";
-import { now as clockNow } from "../platform/clock.ts";
+import { localDate, now as clockNow, zoneOf } from "../platform/clock.ts";
 import { validateValue } from "../records/validate.ts";
-import type { IdeaProfile, Naics } from "../records/types/records.d.ts";
+import type { FounderIdea, IdeaProfile, Naics } from "../records/types/records.d.ts";
 import { writeRecordEffect } from "../store/record-write.ts";
 import { judge, JudgeWithheld, type Judged } from "./caching.ts";
-import { findIdea } from "./idea-resolve.ts";
+import { findIdea, ID } from "./idea-resolve.ts";
 import { LINES, slotStatus, transition, type ReadPayload, type SlotEvent, type SlotStatus } from "./kinds/idea-slot.ts";
 import { childrenOf } from "./naics.ts";
 
@@ -132,6 +135,39 @@ export function applied(p: IdeaProfile, slot: SlotName, event: SlotEvent, a: Act
 
 /** A value as the command line gives it: JSON when it parses, else the words as they are. Pure. */
 export const parseValue = (raw: string): unknown => { try { return JSON.parse(raw); } catch { return raw; } };
+
+/** The input of a new idea: the person's words, or the captured thought that holds them. */
+export interface NewIdea { readonly idea: string; readonly words?: string; readonly chunk?: string; readonly by?: string; readonly now?: Date }
+
+/** The words of a thought `naive capture` kept, whether or not it was filed in a business since. */
+const captured = Effect.fnUntraced(function* (ws: string, chunk: string): Effect.fn.Return<{ readonly text: string; readonly source?: string }, NaiveError, "kernel/Files"> {
+  const fs = yield* VentureFs;
+  if (!ID.test(chunk)) return yield* new Refused({ rule: "idea-path", message: `${chunk} is not a captured thought's id: naive inbox lists them` });
+  for (const at of ["inbox", "inbox/assigned"]) {
+    const file = join(ws, at, `${chunk}.json`);
+    if (yield* fs.exists(file)) return (yield* readJson(file)) as { text: string; source?: string };
+  }
+  return yield* new NotFound({ what: `captured thought ${chunk}`, path: join(ws, "inbox") });
+});
+
+/** Starts an idea in its person's own words, at people/<person>/ideas/<idea>.json. An idea that exists is never rewritten. */
+export const newIdea = Effect.fn("newIdea")(function* (ws: string, o: NewIdea): Effect.fn.Return<{ readonly path: string; readonly provenance: string | null }, NaiveError, "kernel/Files"> {
+  const fs = yield* VentureFs;
+  if (!ID.test(o.idea)) return yield* new Refused({ rule: "idea-path", message: `${o.idea} is not an idea id (lowercase letters, digits and hyphens)` });
+  if (!o.by) return yield* new Refused({ rule: "person-only", message: "an idea belongs to the person who had it: name yourself (--by)" });
+  if (!ID.test(o.by)) return yield* new Refused({ rule: "person-only", message: `${o.by} is not a person id (lowercase letters, digits and hyphens)` });
+  const agent = yield* Effect.sync(() => actingAgent(o.by));
+  if (agent) return yield* new Refused({ rule: "person-only", message: `${agent} is acting, and only ${o.by} starts an idea of theirs` });
+  const said = o.chunk === undefined ? { text: o.words ?? "" } : yield* captured(ws, o.chunk);
+  if (!said.text.trim()) return yield* new Refused({ rule: "idea-words", message: "an idea starts from the person's own words (--words, or --chunk for a captured thought)" });
+  const path = join("people", o.by, "ideas", `${o.idea}.json`);
+  if (yield* fs.exists(join(ws, path))) return yield* new Refused({ rule: "idea-exists", message: `${path} already holds an idea, and an idea is never rewritten: choose another id` });
+  const idea: FounderIdea = { id: o.idea, text: said.text, captured: localDate(o.now ?? clockNow(), zoneOf(ws)), ...("source" in said && said.source ? { source: said.source } : {}), status: "open" };
+  const checked = validateValue("founder-idea.schema.json", idea);
+  if (checked.status !== 0) return yield* new SchemaInvalid({ schema: "founder-idea.schema.json", errors: (checked.stdout || checked.stderr).trim().split("\n").filter(Boolean) });
+  const entry = yield* writeRecordEffect(ws, path, idea, { agent: agentFromEnv("person", "cli", { id: o.by }), note: `${o.by} started the idea ${o.idea} in their own words (EE-114)` });
+  return { path, provenance: entry.hash };
+});
 
 /** Where an idea and its profile are, and whose idea it is. */
 export interface Located { readonly id: string; readonly path: string; readonly profilePath: string; readonly owner: string; readonly profile: IdeaProfile; readonly exists: boolean }
@@ -281,14 +317,18 @@ export const listen = Effect.fn("listen")(function* (ws: string, o: { idea: stri
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
-  const valued = ["--value", "--words", "--confidence", "--source", "--by"];
+  const valued = ["--value", "--words", "--confidence", "--source", "--by", "--chunk"];
   const flag = (name: string): string | undefined => { const i = argv.indexOf(name); return i < 0 ? undefined : argv[i + 1]; };
   const [root, cmd, idea, slot] = argv.filter((a, i) => !a.startsWith("--") && !valued.includes(argv[i - 1]));
   const json = argv.includes("--json");
-  const usage = "usage: node packages/naive/src/engine/idea.ts <workspace> <show|next|read|listen|set|confirm|clear> <idea> [<slot>] [--value <v>] [--words <w>] [--confidence <n>] [--source person] [--by <person>] [--send] [--json]";
+  const usage = "usage: node packages/naive/src/engine/idea.ts <workspace> <new|show|next|read|listen|set|confirm|clear> <idea> [<slot>] [--value <v>] [--words <w>] [--chunk <id>] [--confidence <n>] [--source person] [--by <person>] [--send] [--json]";
   const say = (o: unknown, text: string): void => console.log(json ? JSON.stringify(o, null, 2) : text);
   await runMain(Effect.gen(function* () {
     if (!root || !cmd || !idea) return yield* new CannotRun({ message: usage });
+    if (cmd === "new") {
+      const out = yield* newIdea(root, { idea, words: flag("--words"), chunk: flag("--chunk"), by: flag("--by") });
+      return say(out, `kept ${out.path}\nnext: naive idea next ${idea}`);
+    }
     if (cmd === "show" || cmd === "next") {
       const s = yield* showIdea(root, idea);
       if (cmd === "next") return say(s.next, s.next ? `${s.next.ask} ${s.next.slot}: ${s.next.why}` : "every slot is confirmed");

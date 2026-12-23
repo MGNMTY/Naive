@@ -151,3 +151,40 @@ test("a person sets, the schema checks the value, and show says what is ready an
   assert.equal(idea(["clear", "avocados", "place", "--by", "p-1"]).status, 0);
   assert.equal(profile().slots.place, undefined);
 });
+
+test("a person's own words become an idea: verbatim, dated, and ready to be asked about", () => {
+  const text = "  Small dental offices lose money to missed appointments.\nI want to fill a cancelled slot. ";
+  const made = idea(["new", "dental-slots", "--words", text, "--by", "p-1"]);
+  assert.equal(made.status, 0, made.out);
+  const file = join(ws, "people/p-1/ideas/dental-slots.json");
+  const kept = JSON.parse(readFileSync(file, "utf8")) as { id: string; text: string; captured: string; status: string };
+  assert.equal(kept.text, text, "the words are kept as they were said");
+  assert.equal(kept.status, "open");
+  assert.match(kept.captured, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(lines().at(-1)?.agent.id, "p-1");
+  assert.match(idea(["next", "dental-slots"]).out, /fill industry/);
+  const again = idea(["new", "dental-slots", "--words", "something else", "--by", "p-1"]);
+  assert.equal(again.status, 1);
+  assert.match(again.out, /already/);
+  assert.equal((JSON.parse(readFileSync(file, "utf8")) as { text: string }).text, text, "an idea is never rewritten");
+});
+
+test("an idea can start from a thought captured earlier, in the words it was captured in", () => {
+  mkdirSync(join(ws, "inbox/assigned"), { recursive: true });
+  writeFileSync(join(ws, "inbox/assigned/c-1.json"), JSON.stringify({ id: "c-1", text: "Fill cancelled slots", source: "raw/c.md" }));
+  const made = idea(["new", "from-inbox", "--chunk", "c-1", "--by", "p-1"]);
+  assert.equal(made.status, 0, made.out);
+  const kept = JSON.parse(readFileSync(join(ws, "people/p-1/ideas/from-inbox.json"), "utf8")) as { text: string; source: string };
+  assert.deepEqual([kept.text, kept.source], ["Fill cancelled slots", "raw/c.md"]);
+  assert.match(idea(["new", "x", "--chunk", "../../people/p-1/ideas/avocados", "--by", "p-1"]).out, /not a captured thought/);
+  assert.match(idea(["new", "x", "--chunk", "c-9", "--by", "p-1"]).out, /not found/);
+});
+
+test("an idea is a person's: a worker, nobody, an empty one and a name that is a path are refused", () => {
+  assert.match(idea(["new", "x", "--words", "w", "--by", "p-1"], { agent: "strategy-agent" }).out, /strategy-agent/);
+  assert.match(idea(["new", "x", "--words", "w"]).out, /--by/);
+  assert.match(idea(["new", "x", "--words", "  ", "--by", "p-1"]).out, /--words/);
+  assert.match(idea(["new", "x", "--words", "w", "--by", "../p-1"]).out, /not a person id/);
+  assert.match(idea(["new", "../x", "--words", "w", "--by", "p-1"]).out, /not an idea id/);
+  assert.throws(() => readFileSync(join(ws, "people/p-1/ideas/x.json")));
+});
