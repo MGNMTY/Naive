@@ -12,7 +12,6 @@ Fixtures and data the tests read: the verification cases for the lints and playb
 
 | Path | Holds |
 |---|---|
-| [`naive-with-daedalus-test.ts`](./naive-with-daedalus-test.ts) | The kind registry over both products, with Daedalus on and off. It lives here because Daedalus may not import Naive. |
 | [`benchmarks/`](./benchmarks) | Golden decision benchmarks, Jev against a reasoning model. |
 | [`evals/`](./evals) | The eval definitions the harness runs. |
 | [`fixtures/workflows/`](./fixtures/workflows/README.md) | Frozen copies of old function workflows, read only by the observed runner's tests. |

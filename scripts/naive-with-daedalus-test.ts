@@ -5,10 +5,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Effect } from "effect";
-import { RELATION } from "../../kernel/src/graph/relation.ts";
-import { KindRegistry } from "../../kernel/src/registry/kind-registry.ts";
-import { REGISTERED, registryFor } from "../src/engine/kinds/index.ts";
-import { DAEDALUS } from "../../daedalus/src/extension.ts";
+import { RELATION } from "../packages/kernel/src/graph/relation.ts";
+import { KindRegistry } from "../packages/kernel/src/registry/kind-registry.ts";
+import { REGISTERED, registryFor } from "../packages/naive/src/engine/kinds/index.ts";
+import { DAEDALUS } from "../packages/daedalus/src/extension.ts";
 
 const registry = (enabled: Parameters<typeof registryFor>[0]) => KindRegistry.pipe(Effect.provide(registryFor(enabled)));
 const ours = DAEDALUS.kinds.map((k) => k.id);

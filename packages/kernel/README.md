@@ -44,7 +44,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
 - `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
-- `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node packages/naive/test/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
+- `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node scripts/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
 - `node packages/kernel/src/graph/model-graph-test.ts` runs the graph's and the relation kind's tests.
 - `node packages/kernel/src/machine/machine-test.ts` runs the machine's tests, and `node packages/daedalus/scripts/graph-lean.ts --check` holds every kind's cases to the Lean model.
 - `node packages/daedalus/scripts/dependency-rules.ts` holds the package as a leaf unit: it imports nothing from the repository.
