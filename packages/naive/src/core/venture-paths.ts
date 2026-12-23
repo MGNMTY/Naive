@@ -192,7 +192,13 @@ export function layoutOf(dir: string): Layout {
 
 /** Is this folder a venture? Its venture record is venture.json at the top, or .naive/business.json in the
  *  hidden layout. Code that finds a venture, or skips a nested one, asks this instead of looking for the file. */
-export const isVentureDir = (dir: string): boolean => existsSync(join(dir, "venture.json")) || existsSync(join(dir, BUSINESS));
+export const isVentureDir = (dir: string): boolean => ["venture.json", BUSINESS].some((record) => existsSync(join(dir, record)));
+
+/** Every venture folder at or under a directory, on any layout. Hidden folders and node_modules are not looked into. */
+export const ventureDirs = (dir: string): string[] => [
+  ...(isVentureDir(dir) ? [dir] : []),
+  ...readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() && e.name !== "node_modules" && !e.name.startsWith(".") ? ventureDirs(join(dir, e.name)) : []),
+];
 
 // The (group)/ folder a package sits in, when the founder mirrors functions on disk.
 function groupOf(dir: string, pkg: string): string | null {

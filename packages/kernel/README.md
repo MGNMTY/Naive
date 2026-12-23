@@ -4,7 +4,7 @@ Up: [the repository](../../README.md)
 
 ## What this is
 
-The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, and the timeline port with its adapters in memory and in a folder. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
+The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, the timeline port with its adapters in memory and in a folder, and the vocabulary. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
 
 ## Where things are
 
@@ -20,12 +20,16 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/ports/timeline-memory.ts`](./src/ports/timeline-memory.ts), [`src/ports/timeline-memory-test.ts`](./src/ports/timeline-memory-test.ts) | The adapter in memory, for tests, and its run of the contract |
 | [`src/ports/timeline-files.ts`](./src/ports/timeline-files.ts), [`src/ports/timeline-files-test.ts`](./src/ports/timeline-files-test.ts) | The adapter in a folder, one file per line, for a laptop and for tests over real files, and its run of the contract |
 | [`src/ports/timeline-proofs.ts`](./src/ports/timeline-proofs.ts), [`src/ports/timeline-proofs-test.ts`](./src/ports/timeline-proofs-test.ts) | The proof that a timeline was never rewritten: the RFC 9162 Merkle tree over its lines, signed checkpoints, receipts and what an auditor checks |
+| [`src/vocabulary/word.ts`](./src/vocabulary/word.ts) | A word's schema: its group, its meaning, an edge's propagation rule, and its life (active, deprecated, retired) |
+| [`src/vocabulary/kernel-words.ts`](./src/vocabulary/kernel-words.ts) | The kernel's own words, each with its meaning |
+| [`src/vocabulary/vocabulary.ts`](./src/vocabulary/vocabulary.ts), [`src/vocabulary/vocabulary-test.ts`](./src/vocabulary/vocabulary-test.ts) | `merge`, one vocabulary from the kernel's words and each product's; `unknownWords`; and the store that keeps each vocabulary under its hash |
 | [`src/ports/index.ts`](./src/ports/index.ts) | The ports' barrel export |
 | [`src/ports/ports-test.ts`](./src/ports/ports-test.ts) | The ports' tests, and the check that no file here imports Naive or Daedalus |
 
 ## Run and test
 
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
+- `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
 - `node packages/daedalus/scripts/dependency-rules.ts` holds the package as a leaf unit: it imports nothing from the repository.
 
 ## How it connects

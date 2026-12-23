@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/vocabulary/README.md",
-  "anchor": "eac8c14ea566ea3b",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/machine.ts` (`SystemId`, `CauseKind`, `EdgeKind`, `RefuseRule`, `Stage`, `Weight`) and `packages/naive/src/platform/graph/propagate.ts` (`EDGE_RULES`, which split by owner: an edge word brings its rule). The `Vocabulary` schema is not built."
-}
