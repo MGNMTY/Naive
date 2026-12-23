@@ -6,23 +6,21 @@
 //
 //   node packages/naive/src/platform/check-where-used.ts <workspace or venture dir> [--json]
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { connect, sourceFor, sourcesOf } from "../store/connectors/index.ts";
 import { resolve } from "../records/routes/routes.ts";
-import { ventureFile } from "../core/venture-paths.ts";
+import { ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import type { WhereUsed } from "../records/types/records.d.ts";
 
 const dir = process.argv[2];
 if (!dir) { console.error("usage: node packages/naive/src/platform/check-where-used.ts <workspace or venture dir> [--json]"); process.exit(2); }
 const FILE = "knowledge/where-used.json";
-const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === "node_modules" || e.name.startsWith(".") ? []
-  : e.isDirectory() ? walk(join(d, e.name)) : e.name === "venture.json" ? [d] : []);
 const at = (obj: unknown, pointer: string): unknown => pointer.split("/").slice(1).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~")).reduce((o: unknown, k) => o == null ? undefined : (o as Record<string, unknown>)[k], obj);
 
 const errors: string[] = [], drift: string[] = [], unchecked: string[] = [];
 let lists = 0, checked = 0;
-for (const v of walk(dir)) {
+for (const v of ventureDirs(dir)) {
   if (!existsSync(ventureFile(v, FILE))) continue;
   lists++;
   const id = JSON.parse(readFileSync(ventureFile(v, "venture.json"), "utf8")).id;
