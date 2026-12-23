@@ -123,6 +123,14 @@ it("a person's act moves the node, and the receipt proves its line", Effect.gen(
   assert.equal(yield* s("payment/1"), "approved");
 }));
 
+it("an envelope that holds a field no envelope has, or lacks one, lands nothing", Effect.gen(function* () {
+  yield* start;
+  const { accepts: _, ...less } = signed({ by: "ada", event: "approve", seen: 1 });
+  assert.equal(yield* no(signed({ by: "ada", event: "approve", seen: 1, raw: { more: 1 } as Partial<Envelope> })), "Unsigned");
+  assert.equal(yield* no(less as Envelope), "Unsigned");
+  assert.equal((yield* (yield* Timeline).read(0)).length, 2);
+}));
+
 it("an agent's approval waits, a person's accept lands it once, and a second accept is refused (held-draft)", Effect.gen(function* () {
   yield* start;
   assert.deepEqual(yield* says(signed({ by: "scout", event: "approve", seen: 1 })), [3, "held"]);
