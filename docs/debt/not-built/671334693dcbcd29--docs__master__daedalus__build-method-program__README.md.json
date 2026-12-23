@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "671334693dcbcd29",
+  "owner": "F-master",
+  "text": "| `packages/daedalus/skills/` | Our own skills, one copy of each, loaded [beside pstack](skills.md); `packages/daedalus/src/method/prompts.ts` versions their text by sha256 | partly built: the prompt registry does not list roadmap, critical-path, scholastic-disputation or reference-placement; the manifest with sha256 versions and `extendsPstackPrinciple` is not built |"
+}

@@ -10,8 +10,7 @@ import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import type { Product, ProductCapability, ValidationFeedback, ValidationInterview, Venture } from "../../records/types/records.d.ts";
 import { readRuns } from "../due.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // The rules more than one products workflow asks, and the record helpers every products step reads the business through.
 

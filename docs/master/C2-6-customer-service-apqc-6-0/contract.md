@@ -136,7 +136,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | Workflow | Maps to | Status |
 |---|---|---|
 | intake (customer service) | level 1 trigger that opens first runs of 6.1.1 to 6.1.5 after the first paying customer | mapped (drafted, person confirms) |
-| case-triage | a run of activities 6.2.2.2 and 6.2.2.3 (and 6.2.3.2 for a complaint); triageCase proposes and the agent or a person writes | mapped (drafted, person confirms) |
+| case-triage | a run of activities 6.2.2.2 and 6.2.2.3 (and 6.2.3.2 for a complaint); in 6.2.2.2 the judge answers, code writes the labels it is sure of, and a person takes on each other case | mapped (drafted, person confirms) |
 | weekly-contact-review | a scheduled run of 6.5.1.2, with 6.2.1.3 for utilization | mapped (drafted, person confirms) |
 
 ## 10. The To re-derive item and the brief's placements
