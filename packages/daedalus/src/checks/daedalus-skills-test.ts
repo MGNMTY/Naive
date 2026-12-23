@@ -4,14 +4,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join, normalize } from "node:path";
 import { Effect, Schema } from "effect";
-import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
 import { runPromise } from "../../../kernel/src/ports/run.ts";
 import { root } from "./check-design-docs-baseline.ts";
 
 const KIT = "packages/daedalus";
-const read = (path: string): Promise<string> => runPromise(Effect.flatMap(VentureFs, (fs) => fs.readText(join(root, path))));
-const list = (path: string): Promise<string[]> => runPromise(Effect.flatMap(VentureFs, (fs) => fs.listEntries(join(root, path))).pipe(Effect.map((es) => es.map((e) => e.name))));
-const has = (path: string): Promise<boolean> => runPromise(Effect.flatMap(VentureFs, (fs) => fs.exists(join(root, path))));
+const read = (path: string): Promise<string> => runPromise(Effect.flatMap(Files, (fs) => fs.readText(join(root, path))));
+const list = (path: string): Promise<string[]> => runPromise(Effect.flatMap(Files, (fs) => fs.listEntries(join(root, path))).pipe(Effect.map((es) => es.map((e) => e.name))));
+const has = (path: string): Promise<boolean> => runPromise(Effect.flatMap(Files, (fs) => fs.exists(join(root, path))));
 const json = <A>(schema: Schema.Codec<A, unknown>, path: string): Promise<A> => runPromise(readJson(join(root, path)).pipe(Effect.flatMap(Schema.decodeUnknownEffect(schema)), Effect.orDie));
 
 const front = (text: string, field: string): string | undefined => new RegExp(`^${field}: (.+)$`, "m").exec(text.split("\n---")[0]!)?.[1];
