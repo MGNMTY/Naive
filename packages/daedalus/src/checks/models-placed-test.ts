@@ -120,6 +120,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["replay-fix", "kernel"],
   ["chained-timer", "kernel"],
   ["valid-time", "kernel"],
+  ["content-change", "kernel"],
   ["node-test", "kernel"],
   ["restore", "kernel"],
   ["pin-move", "kernel"],

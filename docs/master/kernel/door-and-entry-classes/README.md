@@ -116,6 +116,18 @@ Several events in one line are judged in order, each against the state the one b
 
 An accept names the held line it answers (`accepts`). Once a line accepts or rejects a draft, the door refuses any further answer with `draft-answered` (`accept` in `packages/naive/src/platform/graph/held-draft.ts`), so one held payment is never paid twice.
 
+#### A change to what a person approved
+
+A write that changes a node's content and keeps its state is still an event: `amend`, or `revise` once a person has approved it. A state is settled when it can only be reached through an event a person or a named party fires. The door asks one question of the state before the write (`changeOf` in `packages/naive/src/platform/graph/content-change.ts`):
+
+| The state before the write | A person | A worker or agent |
+|---|---|---|
+| open, such as a draft | `amend` lands | `amend` lands |
+| settled, such as approved or active | `revise` lands | `revise` is held as a draft |
+| absorbing, such as paid | refused with `no-row` | refused with `no-row` |
+
+Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
+
 #### The same envelope twice
 
 The door checks the envelope id before the sequence. The same id with the same signed bytes is answered with the first line's receipt and appends nothing; the same id over other bytes is refused `id-reused`, so a caller is never told a new act landed when it did not (`duplicateOf`).
@@ -190,6 +202,10 @@ An agent drafts closing a node while it is open, and the door writes a held line
 
 An agent drafts a payment of 5 and the door holds it. Two people each accept it. Without `accepts` (`twice.cfg`), both accepts land and 10 is paid. With it, the second accept names a held line already answered and is refused with `draft-answered`. End state: one payment of 5.
 
+### Failure scenario: an approved payment rewritten (TLC bug paths of models/content-change)
+
+A person approves a payment of 5 and an agent then writes the same payment, still approved, with 50. If a write that keeps the state passes unread (`keepstate.cfg`, 3 states), 50 stands approved and nobody agreed to it. If only the move is judged (`carried.cfg`, 3 states), the agent changes the amount in the write that starts the sending. The design reads the state before the write, finds it settled and holds the agent's change as a draft. End state: 5 is approved, and 50 waits for a person.
+
 ### Failure scenario: harm two hops away (TLC bug paths of models/judge-at-head)
 
 Node a requires b, and b requires c. Writer A is judged to start a while nothing a reads is harmed. Writer C then breaks c; harm reaches b by propagation, but b's own sequence does not move. With expected per node (`twohops.cfg`), A's append still lands on a harmed graph. Likewise when C adds a new requirement of a on c, a node A's judgment never saw (`newedge.cfg`). Appending at the model's last sequence (`design.cfg`, `designlink.cfg`, 11 states each) refuses A with `HeadMoved`, the door judges A again and refuses it, and every writer is answered. End state: c broken, A refused with the guard's rule.
@@ -211,6 +227,7 @@ A person reads version 1 of a draft and signs an approval. An editor amends the 
 | [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands; a draft is answered once, by an accept, a reject or the agent withdrawing it | `design.cfg`, 39 states | `blind.cfg`, `twice.cfg` |
 | [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) | every line is legal where it lands, and every writer is answered | `design.cfg`, `designlink.cfg` | `twohops.cfg`, `newedge.cfg` |
 | [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla) | an approval names the version its signer read | `design.cfg` | `judgedagain.cfg` |
+| [models/content-change](../models/content-change/ContentChange.tla) | past an approval, the content is what a person last agreed to | `design.cfg`, 16 states | `keepstate.cfg`, `carried.cfg` |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
 
 ## Quality
@@ -227,6 +244,7 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 |---|---|
 | [EE-300](../../../decisions/EE-300.json) one door | `check-authority.ts` |
 | [EE-387](../../../decisions/EE-387.json) entry classes | the door's class table (not built) |
+| [EE-525](../../../decisions/EE-525.json) approved content changes only by a person | [models/content-change](../models/content-change/ContentChange.tla); `content-change-test.ts` |
 | [EE-500](../../../decisions/EE-500.json) compare and append | the model; a frozen test replaying the bug path (not built) |
 
 ## Gap table
@@ -249,4 +267,4 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 ## Open work
 
 - Build the envelope, the entry class table, the authority port and compare and append (not built).
-- Move `Stored.intents` adapters to their products (not built).
+- Move `Stored.intents` adapters to their products, and have the door ask `changeOf` of every write that changes content (not built).
