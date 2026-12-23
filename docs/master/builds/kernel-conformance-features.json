@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/conformance-features-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0d28e0550d3c068a28851ee1bf6a006fa74e2c95",
     "frozen": [
       "packages/naive/src/platform/graph/conformance-features-test.ts"
     ],
