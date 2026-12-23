@@ -26,7 +26,7 @@ import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
-import { NOT_VIEWS } from "../manifest.ts";
+import { partitionViewOf } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 
 /** The reasons a line gives for a lost sentence. */
@@ -52,10 +52,8 @@ export interface Verdict { readonly state: "nothing lost" | "undeclared" | "decl
 /** The view a Markdown page sits in, at any depth below the view's folder, or null. Pure. */
 export function viewOfPage(path: string): string | null {
   if (!path.startsWith(`${MASTER}/`) || !path.endsWith(".md")) return null;
-  const [folder = "", ...rest] = path.slice(MASTER.length + 1).split("/");
-  if (rest.length === 0) return null;
-  if (folder !== "daedalus") return viewId(folder);
-  return rest.length > 1 && !NOT_VIEWS.has(rest[0]!) ? `daedalus/${rest[0]}` : null;
+  const inside = path.slice(MASTER.length + 1), [folder = "", ...rest] = inside.split("/");
+  return partitionViewOf(inside)?.view ?? (rest.length === 0 ? null : viewId(folder));
 }
 
 /** A sentence's name in a report and in a line: the first 12 characters of the sha256 of its key. Pure. */
