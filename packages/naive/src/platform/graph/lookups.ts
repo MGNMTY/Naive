@@ -171,7 +171,7 @@ export const hostLookups = Effect.fnUntraced(function* (types: readonly LookedUp
       for (const person of meaning.erases(line)) erased.add(person);
       for (const event of line.envelope.events) { const node = parseNodeId(event.node); if (node) touched.get(node.kind)?.add(node.key); }
     })));
-    const stopped = new Map<Kept, RecordsError>();
+    const stopped = new Map<Kept, RecordsError | KeyUnavailable>();
     for (const [id, records] of touched) {
       const mine = lookups.filter((l) => declared.get(l.says)?.type.id === id), { type } = declared.get(mine[0]!.says)!;
       yield* transact("read about people", (run) => {
@@ -179,7 +179,7 @@ export const hostLookups = Effect.fnUntraced(function* (types: readonly LookedUp
       });
       const places = yield* placesOf(type, mine, [...records].sort(), to).pipe(Effect.result);
       if (places._tag === "Failure") {
-        for (const l of mine) stopped.set(l, faultOf(l, places.failure));
+        for (const l of mine) stopped.set(l, places.failure);
         continue;
       }
       yield* transact("catch up", (run) => {
@@ -226,7 +226,7 @@ export const hostLookups = Effect.fnUntraced(function* (types: readonly LookedUp
       case "Declare": case "Replace": yield* declare(step.says, now); break;
       case "Build": yield* build(step.lookup).pipe(Effect.andThen(Effect.sync(() => { rests.delete(step.lookup.key); })),
         Effect.catchTag(["RecordUnreadable", "RecordsUnavailable", "KeyUnavailable"], (e) => rest(step.lookup, now, faultOf(step.lookup, e)))); break;
-      case "CatchUp": for (const [l, why] of yield* catchUp(step.lookups).pipe(Effect.catchTag("ChainBroken", (e) => Effect.fail(new StoreFailed({ op: "lookup catch up", cause: e }))))) yield* rest(l, now, why); break;
+      case "CatchUp": for (const [l, why] of yield* catchUp(step.lookups).pipe(Effect.catchTag("ChainBroken", (e) => Effect.fail(new StoreFailed({ op: "lookup catch up", cause: e }))))) yield* rest(l, now, faultOf(l, why)); break;
       case "Wait": return step.until === null ? null : Math.max(0, step.until - now);
     }
     return 0;
@@ -242,13 +242,14 @@ export const hostLookups = Effect.fnUntraced(function* (types: readonly LookedUp
       if (mine === undefined) return yield* notReady("building", 0, shipped);
       // A record that cannot be read stops the build, and whoever asks is told which: waiting alone would not mend it.
       if (mine.built !== null) return yield* rests.get(mine.key)?.why ?? notReady("building", mine.through, shipped);
-      // A destroyed key means the host was put back to before the lookup was replaced: `keep` drops it and builds another.
-      const hash = yield* mark(mine.key, text).pipe(Effect.catchTag("KeyUnavailable", (e) => Effect.fail(e.why === "destroyed" ? notReady("building", 0, shipped) : faultOf(mine, e))));
+      // A destroyed key means the lookup was just dropped, or the host was put back to before it was: `keep` builds another.
+      const unread = (e: RecordsError | KeyUnavailable) => (e._tag === "KeyUnavailable" && e.why === "destroyed" ? notReady("building", 0, shipped) : faultOf(mine, e));
+      const hash = yield* mark(mine.key, text).pipe(Effect.mapError(unread));
       if (turns > TURNS || (turns === TURNS && mine.through < shipped)) return yield* notReady("behind", mine.through, shipped);
       if (mine.through < shipped) {
         // This one alone, so that no other lookup's key or declaration stands in the way.
         const why = (yield* told(catchUp([mine]))).get(mine);
-        if (why) return yield* why;
+        if (why) return yield* unread(why);
         continue;
       }
       const found = yield* told(transact("find", (run) => answerIn(run, mine, type.id, hash, page.after, size + 1)));
@@ -266,6 +267,6 @@ export const hostLookups = Effect.fnUntraced(function* (types: readonly LookedUp
 
   return {
     find, keep,
-    forgot: (line) => transact("read", keptIn).pipe(Effect.map((all) => tidied === drops && all.every((l) => l.says !== "" && l.through >= line && !l.erased))),
+    forgot: (line) => transact("read", keptIn).pipe(Effect.map((all) => tidied === drops && all.every((l) => l.through >= line && !l.erased))),
   };
 });
