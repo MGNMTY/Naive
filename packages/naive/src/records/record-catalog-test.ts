@@ -2,7 +2,6 @@
 // data-model entry, the merge that keeps hand entries and drops a type the catalog no longer lists, and each problem a
 // catalog is refused for.
 import { blockOf, catalogProblems, dataModelEntryOf, functionLayer, mergeDataModel, schemaOf, statesOf, type Catalog, type CatalogEntry, type Shapes } from "./record-catalog.ts";
-import { REFERENCE_CHECK } from "./record-references.ts";
 import { readFileSync } from "node:fs";
 
 let fails = 0;
@@ -22,12 +21,9 @@ t("the schema requires the id and the catalog's required fields", s.required.joi
 t("the schema's status is the shape's states", JSON.stringify(s.properties.status?.enum) === JSON.stringify(statesOf(shapes.request!)));
 t("a dated fact has no status", !("status" in (schemaOf({ ...entry, lifecycle: null }, shapes) as { properties: object }).properties));
 
-const dm = dataModelEntryOf(entry, "customer-service", "operations", new Set(["customer"]));
+const dm = dataModelEntryOf(entry, "customer-service", "operations");
 t("the entry routes at its folder and names its catalog", dm.route === "support/widgets" && dm.catalog === "packages/naive/src/functions/customer-service/record-types.json");
 
-const checkedBy = (resolvable: string[]) => (dataModelEntryOf(entry, "customer-service", "operations", new Set(resolvable)).refs as { checked_by: string | null }[])[0]?.checked_by;
-t("a reference to a type whose ids can be read names the check that follows it", checkedBy(["customer"]) === REFERENCE_CHECK);
-t("a reference to a type kept outside the business says nobody follows it", checkedBy([]) === null);
 
 const merged = mergeDataModel([{ id: "a" }, { id: "old", catalog: "x" }, { id: "widget", catalog: "x" }, { id: "b" }], [{ id: "widget", catalog: "y" }, { id: "new", catalog: "y" }]);
 t("the merge keeps hand entries in place, replaces, drops the unlisted and appends the new", merged.map((r) => r.id).join() === "a,widget,b,new" && merged[1]?.catalog === "y");

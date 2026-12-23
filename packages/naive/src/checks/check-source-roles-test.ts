@@ -44,8 +44,8 @@ const entry: CatalogEntry = {
   id: "bank-line", title: "Bank line", description: "One line of a bank statement.", folder: "finance/bank-lines", data: "transactional",
   lifecycle: null, standard: "ISO 20022 camt.053", properties: {}, need_now: { discovery: 0, validation: 0, beachhead: 0, scale: 0, platform: 0 }, why: "test",
 };
-expect("a catalog entry's source_role reaches its data-model entry", dataModelEntryOf({ ...entry, source_role: "mirrored" }, "finance", "operations", new Set())["source_role"] === "mirrored");
-expect("a catalog entry that declares none gives a data-model entry with none", !("source_role" in dataModelEntryOf(entry, "finance", "operations", new Set())));
+expect("a catalog entry's source_role reaches its data-model entry", dataModelEntryOf({ ...entry, source_role: "mirrored" }, "finance", "operations")["source_role"] === "mirrored");
+expect("a catalog entry that declares none gives a data-model entry with none", !("source_role" in dataModelEntryOf(entry, "finance", "operations")));
 
 // The real data model and its list.
 const model = JSON.parse(readFileSync(join(root, DATA_MODEL), "utf8")) as { records: ModelEntry[], ignore: { path: string }[] };

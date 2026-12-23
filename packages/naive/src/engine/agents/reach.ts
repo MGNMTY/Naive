@@ -1,7 +1,7 @@
 // A function agent's write reach, derived from Naive's own data, and the router's rule over it. function-spec.ts
 // builds its spec's writes from functionWrites here, so the spec and the rule the router applies are one list.
 //
-//   functionWrites("finance")              // ["decisions/*", "operations/handoff/*", "operations/requests/*", "operations/deliveries/*", "finance/budget/*", ..., "money/*"]
+//   functionWrites("finance")              // ["decisions/*", "operations/handoff/*", "operations/requests/*", "finance/budget/*", ..., "money/*"]
 //   functionOfAgent("finance-agent")       // "finance"; null for a lead, a researcher or any other role
 //   namesAnAgent("finance-agent", dir)     // Effect of true: a call may not say it is a person and give this name
 //   reachRefusal({ role, route, table })   // a refusal naming the agent, the route and its patterns, or null
@@ -89,8 +89,8 @@ export const actedTypes = (facts: ProgramFacts, fn: string): ReadonlySet<string>
 /**
  * The write globs of one function's agent: decisions/* (to raise a question), operations/handoff/* (to hand work to
  * another function, as its workflows do; the handoff claim rules then limit who edits it), operations/requests/* (to
- * ask for a record type another function owns, B8, EE-345; only a person answers one), operations/deliveries/* (to draft what it sends outside; only a person approves one) plus every concrete write route, [id] as *, of
- * a record type the data model gives this function and of one a task of its programs has an act on (`actedTypes`). Left
+ * ask for a record type another function owns, B8, EE-345; only a person answers one) plus every concrete write route,
+ * [id] as *, of a record type the data model gives this function and of one a task of its programs has an act on (`actedTypes`). Left
  * out: any route whose files include a team-plan file (PLANS), any route only the signal projector writes (writer
  * projection), and, for a type that is another function's or nobody's, any the data model gives a writer, because
  * writerRule refuses those to this agent anyway. The record type's function, not the folder its file sits in,
@@ -314,7 +314,7 @@ export function reachRefusal({ role, route, table, dir, now }: { role?: string |
     const writes = functionWrites(fn, dir);
     if (matches(writes)) return null;
     return { then: "refuse", rule: "agent-reach", source: "function agent", matched: ["agent-reach"], writes,
-      why: `${role} may not write ${route}: a function agent writes only its reach (decisions, handoffs, requests, deliveries and the routes of the record types the data model gives ${fn} or a task of its programs writes), which is ${writes.join(", ")}; ask the function that owns ${route} for it with a request or a handoff, or a person writes it` };
+      why: `${role} may not write ${route}: a function agent writes only its reach (decisions, handoffs, requests and the routes of the record types the data model gives ${fn} or a task of its programs writes), which is ${writes.join(", ")}; ask the function that owns ${route} for it with a request or a handoff, or a person writes it` };
   }
   if (!workerOfAgent(role)) return null;
   const refuse = (why: string, writes: string[] = []) => ({ then: "refuse" as const, rule: "worker-reach", source: "digital worker", matched: ["worker-reach"], writes, why });

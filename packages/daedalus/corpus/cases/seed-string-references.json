@@ -18,11 +18,11 @@
     "edits": [
       {
         "replace": "packages/naive/src/checks/string-references.json",
-        "from": "\"record-field\": 55",
-        "to": "\"record-field\": 54"
+        "from": "\"record-field\": 324",
+        "to": "\"record-field\": 323"
       }
     ],
     "expect": "fail",
-    "says": "record-field: 55 strings stand for a thing"
+    "says": "record-field: 324 strings stand for a thing"
   }
 ]
