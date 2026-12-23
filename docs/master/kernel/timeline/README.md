@@ -10,10 +10,10 @@ An executable model has one timeline: an append-only log of every admitted event
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
 | Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
-| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
+| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `packages/kernel/src/ports/timeline-proofs-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
-| Implemented | partial: the port and its adapters in memory and in a folder, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
+| Implemented | partial: the port and its adapters in memory and in a folder, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
@@ -51,9 +51,9 @@ Provided, the port:
 |---|---|
 | `append(line, expected)` | Compare and append: `expected` is the executable model's last sequence the writer read; refused with `HeadMoved` when any line landed since ([timeline.ts](../../../../packages/kernel/src/ports/timeline.ts)); else takes the next sequence, chains the line and returns its receipt |
 | `read(from)` | The lines from a sequence, in order, upcast on read |
-| `head()` | The executable model's sequence and Merkle root |
-| `checkpoint()` | A signed tree head, handed outside the executable model |
-| `prove(seq)` | An inclusion proof for one line, and a consistency proof between two checkpoints |
+| `head()` | The executable model's last sequence, its record time and its line's hash |
+| `checkpoint()` | A signed tree head (size and Merkle root), handed outside the executable model |
+| `prove(seq)` | An inclusion proof for one line, and a consistency proof between two checkpoints. This and `checkpoint()` are pure functions over the lines `read` gives, so no adapter writes its own |
 
 Required: an adapter per store.
 
@@ -113,7 +113,7 @@ Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`) and `pac
 
 ### Observation
 
-Bound to `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapshots). The Merkle log and outside checkpoints are not built.
+Bound to `packages/kernel/src/ports/timeline-proofs.ts` (the Merkle tree over the lines, signed checkpoints, receipts, and the proofs an auditor checks) and `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapshots). The place outside the host that keeps the checkpoints is not built.
 
 #### What the payload holds
 

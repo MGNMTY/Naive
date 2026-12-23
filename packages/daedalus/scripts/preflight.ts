@@ -3,7 +3,7 @@
 // a change cannot make itself ready by adding its own view, five-step line or decision. The state is the first unmet
 // gate of the build kind (engine/kinds/build.ts), and only `ready` passes.
 //
-//   node packages/daedalus/scripts/preflight.ts --base <ref> [--head <ref>] [--json]
+//   node packages/daedalus/scripts/preflight.ts --base <ref> [--head <ref>] [--proof-head <ref>] [--root <dir>] [--json]
 //
 // A workflow job is to run it on pull_request and merge_group with the event's base and head (D11 lists it as not
 // built). The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
+import { lostLines, nothingLost } from "./preflight-lost.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
 import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
@@ -562,9 +563,9 @@ export function report(r: Readiness): string[] {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+  const root = arg("--root") ?? new URL("../../..", import.meta.url).pathname;
   const pullNumber = Effect.fnUntraced(function* (name: string, given: string) {
     const pr = Number(given);
     if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `${name} is a pull request number: got "${given}"` });
@@ -598,9 +599,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
-    if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
-    else for (const line of report(r)) console.log(line);
-    if (r.state !== "ready" && r.state !== "exempt") process.exitCode = 1;
+    // Nothing main holds is taken out in silence (preflight-lost.ts), whatever kind of change this is.
+    const lost = yield* nothingLost(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
+    if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost }, null, 2));
+    else for (const line of [...report(r), ...lostLines(lost)]) console.log(line);
+    if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;
     if (args.includes("--claims") && r.state !== "exempt") {
       const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
       const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"));

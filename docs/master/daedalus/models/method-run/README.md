@@ -26,5 +26,5 @@ Not modelled: concurrent runs on the same target (addressed by the claim lock in
 
 ## Where the code holds each action
 
-- Person agreement form check (`PersonAgree`): [`wellFormedAgreement` in packages/daedalus/scripts/preflight.ts](../../../../../packages/daedalus/scripts/preflight.ts#L197-L199) accepts an EE decision id or a person's message id.
+- Person agreement form check (`PersonAgree`): [`wellFormedAgreement` in packages/daedalus/scripts/preflight.ts](../../../../../packages/daedalus/scripts/preflight.ts#L198-L200) accepts an EE decision id or a person's message id.
 - Pinned release version schema (`Start`): [`Pin` in packages/daedalus/src/testing/release.ts](../../../../../packages/daedalus/src/testing/release.ts#L6-L13) defines the pinned Daedalus release version format.
