@@ -2663,7 +2663,7 @@
       "function": "marketing-and-sales",
       "level": "venture",
       "data": "master",
-      "schema": "packages/naive/src/records/marketing-content.schema.json",
+      "schema": null,
       "form": "markdown",
       "paths": [
         "instance/**/marketing/content/**/*.mdx",

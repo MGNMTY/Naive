@@ -7125,33 +7125,6 @@ export type MarketingBrandVoice = {
   rules?: MarketingBrandRule[];
 };
 
-/** The words of one item on a public page, at marketing/content/<page>/<item>.mdx: a header of these fields, then the words (EE-064). It is a public variant of an internal record and never a copy of it, so it names the record it is drawn from and who it is for. A program drafts it; only a person publishes it. Whether it is approved is read from publish, so no status is kept beside it. packages/naive/src/records/text-record.ts turns the file into this record and back; the id is the file's path and body is the text below the header. */
-export type MarketingContent = {
-  /** The file's path below marketing/content without its ending, such as home/what. The site planner names it, and the header never holds it. */
-  id: string;
-  /** The record the words are drawn from, as a path in the business's folder such as strategy/problem.json, or one field of it such as strategy/problem.json#statement */
-  variant_of: string;
-  /** Who the words are for: one audience id, or a list of them */
-  audience: Audience | Audience[];
-  /** The approved marketing message the words use, such as marketing/message/home-what.json */
-  message?: string;
-  /** The records or pages that show each claim in the words is true, which the publish check reads */
-  sources?: string[];
-  /** Where the words are published: one channel, or a list of them, as naive publish names them */
-  channel?: string | string[];
-  /** Whether a person has approved these words for the public */
-  publish: boolean;
-  /** The person who approved these words, by their id in people/people.json */
-  approved_by?: string;
-  /**
-   * When they approved them
-   * @format date-time
-   */
-  approved_at?: string;
-  /** The words, as the page shows them, in Markdown with the site's components */
-  body: string;
-};
-
 /** The venture's design system, in the marketing package at marketing/design-system.json: the ethos read from the strategy brief, and every brand choice (color, type, shape, motion, imagery, voice) with why it was made and the records it comes from. The values themselves live in marketing/brand.json; this record says why, so a choice can be revisited when the mission, the ICPs or the market change. Inputs are inherited from other functions through marketing/design-system/inputs, never copied. An agent's write is a draft a person accepts (experience-design). */
 export type MarketingDesignSystem = {
   venture: string;

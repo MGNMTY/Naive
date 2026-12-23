@@ -10,7 +10,7 @@ import type { IoError, NotFound, ParseError } from "../core/effect/errors.ts";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { RESEARCH_METHODS } from "../records/research-methods.ts";
 import type { ResearchMethod } from "../records/research-methods.ts";
-import { frontmatter } from "../records/text-record.ts";
+import { frontmatter } from "./frontmatter.ts";
 
 /** The folder a venture keeps its research programs in, relative to the venture. */
 export const PROGRAMS = "programs";

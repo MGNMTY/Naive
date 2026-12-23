@@ -16,7 +16,6 @@ import { DecisionRights } from "../../../records/types/decision-rights.record.ts
 import { Goal } from "../../../records/types/goal.record.ts";
 import { Interaction } from "../../../records/types/interaction.record.ts";
 import { MarketingBrand } from "../../../records/types/marketing-brand.record.ts";
-import { MarketingContent } from "../../../records/types/marketing-content.record.ts";
 import { Permission } from "../../../records/types/permission.record.ts";
 import { Process } from "../../../records/types/process.record.ts";
 import { ProductCapability } from "../../../records/types/product-capability.record.ts";
@@ -35,6 +34,7 @@ const ProductSatisfactionComputation = owed("product-satisfaction", "computation
 const AccessAndRetentionDecision = owed("access-and-retention", "decision", "a decision kind with no module yet", "access and retention");
 const CustomerExperienceStrategy = owed("customer-experience-strategy", "record-type", "the function views name it; its schema is not built");
 const LongTermStrategy = owed("long-term-strategy", "record-type", "the function views name it; its schema is not built");
+const MarketingContent = owed("marketing-content", "record-type", "the function views name it; its schema is not built");
 const StakeholderProfile = owed("stakeholder-profile", "record-type", "the function views name it; its schema is not built");
 const Founder = owed("founder", "role", "the role library sits above the functions, so no role module can be imported here yet");
 const StrategyAgent = owed("strategy-agent", "role", "the role library sits above the functions, so no role module can be imported here yet");

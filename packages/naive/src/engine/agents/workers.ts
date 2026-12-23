@@ -83,7 +83,6 @@ import { nodeId } from "../../../../kernel/src/machine/machine.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { atProposed, recordDoors } from "../kinds/record-kind.ts";
 import { draftStates, leaveDraftProblem } from "../record-draft.ts";
-import { contentAdmission } from "../kinds/marketing-content.ts";
 import type { Instant } from "../../../../kernel/src/machine/machine.ts";
 import type { Cell, Level, RuleDefect } from "../anatomy/cells.ts";
 import { frameworkCells } from "../anatomy/framework.ts";
@@ -954,8 +953,6 @@ export function loadAuthority(): void {
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
   for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
-  // A page keeps no status, so no block of its schema gives it a door: its hand-written kind does.
-  registerDecoder("marketing-content", (before, after, actor) => contentAdmission(before, after, actor));
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).
   registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record); return own.length > 0 && own.every((b) => atProposed(b, body)); });
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {

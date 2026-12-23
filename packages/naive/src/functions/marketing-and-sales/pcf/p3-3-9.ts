@@ -9,7 +9,6 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE
 import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../metamodel/derivations.ts";
 import { AssetTemplate, CommunicationTemplate } from "../../metamodel/head-nouns.ts";
 import { MarketingBrand } from "../../../records/types/marketing-brand.record.ts";
-import { MarketingContent } from "../../../records/types/marketing-content.record.ts";
 import { MarketingMessage } from "../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../records/types/marketing-sitemap.record.ts";
 import { Product } from "../../../records/types/product.record.ts";
@@ -23,6 +22,7 @@ import { owed } from "../../../records/record-type.ts";
 const CustomerInsightComputation = owed("customer-insight", "computation", "a computation with no module yet");
 const PublishGateControl = owed("publish-gate", "control", "a rule the function views name, with no module yet", "publish gate");
 const SiteReadingCopyDocument = owed("site-reading-copy", "document-kind", "a document kind with no module yet", "site reading copy");
+const MarketingContent = owed("marketing-content", "record-type", "the function views name it; its schema is not built");
 const MarketingAndSalesAgent = owed("marketing-and-sales-agent", "role", "the role library sits above the functions, so no role module can be imported here yet");
 const ProductChanged = owed("product-changed", "trigger", "an event with no module yet", "a product changes");
 const SitemapPageWordsMissing = owed("sitemap-page-words-missing", "trigger", "an event with no module yet", "a sitemap page has an element with no approved words");

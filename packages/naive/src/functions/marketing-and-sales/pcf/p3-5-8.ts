@@ -10,7 +10,6 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { readsAndWritesExist, servesItsParent } from "../../metamodel/derivations.ts";
 import { OrderTemplate } from "../../metamodel/head-nouns.ts";
 import { CustomerJourney } from "../../../records/types/customer-journey.record.ts";
-import { MarketingContent } from "../../../records/types/marketing-content.record.ts";
 import { MarketingMessage } from "../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../records/types/marketing-sitemap.record.ts";
 import { PriceList } from "../../../records/types/price-list.record.ts";
@@ -24,6 +23,7 @@ import { owed } from "../../../records/record-type.ts";
 
 // The things this module names that have no module of their own yet: each is owed, with its kind and the reason.
 const PublishGateControl = owed("publish-gate", "control", "a rule the function views name, with no module yet", "publish gate");
+const MarketingContent = owed("marketing-content", "record-type", "the function views name it; its schema is not built");
 const MarketingAndSalesAgent = owed("marketing-and-sales-agent", "role", "the role library sits above the functions, so no role module can be imported here yet");
 const OnlinePurchaseCompleted = owed("online-purchase-completed", "trigger", "an event with no module yet", "a buyer completes an online purchase");
 const SitePathChanged = owed("site-path-changed", "trigger", "an event with no module yet", "the site's path changes");

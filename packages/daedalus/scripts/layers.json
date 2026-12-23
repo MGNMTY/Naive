@@ -102,7 +102,6 @@
     "packages/naive/src/router/identity.ts": "A",
     "packages/naive/src/router/kit-boundary.ts": "A",
     "packages/naive/src/router/package-routes.ts": "A",
-    "packages/naive/src/router/page-signature.ts": "A",
     "packages/naive/src/router/raw-source.ts": "A",
     "packages/naive/src/router/reads-as-of.ts": "A",
     "packages/naive/src/router/reads.ts": "A",

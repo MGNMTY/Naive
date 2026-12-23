@@ -34,7 +34,6 @@ import { isAbsolute, join, relative } from "node:path";
 import { FRAME, strategyBrief, type StatementReport } from "./strategy-brief.ts";
 import { actingAgent, agentFromEnv, type Entry as Line } from "../core/provenance.ts";
 import { canonical, glob as routeFileGlob, routes, type RecordRoute } from "../records/routes/routes.ts";
-import { frontmatter } from "../records/text-record.ts";
 // Caching hook (F-12): the decision list is computed once per router action (packages/naive/src/engine/caching.ts).
 import { memo } from "./caching.ts";
 import { roles as ventureRoles } from "./venture-type.ts";
@@ -822,7 +821,8 @@ export function variantsOf(dir: string, rel: string, field: string): string[] {
     const root = ventureFile(dir, d);
     if (!existsSync(root)) continue;
     for (const name of readdirSync(root, { recursive: true }).map(String).filter((n) => n.endsWith(".mdx"))) {
-      if (frontmatter(readFileSync(join(root, name), "utf8")).meta.variant_of === `${rel}#${field}`) out.push(`${d}/${name}`);
+      const m = readFileSync(join(root, name), "utf8").match(/^---\n([\s\S]*?)\n---/);
+      if (m && new RegExp(`^variant_of:\\s*["']?${(rel + "#" + field).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*$`, "m").test(m[1])) out.push(`${d}/${name}`);
     }
   }
   return out;

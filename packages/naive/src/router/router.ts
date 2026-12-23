@@ -53,7 +53,6 @@ import { basename, dirname, join, relative } from "node:path";
 import { IDENTITY_LOCK } from "../core/identity.ts";
 import { actingAgent, agentFromEnv, entries as provEntries, lockFile, withoutVersion } from "../core/provenance.ts";
 import { BUILT_ON_DRAFT, draftBase, draftFile, outOfDate } from "../engine/gate-drafts.ts";
-import { sign } from "./page-signature.ts";
 import { readItem, schemaFailureEffect, writeItem } from "./write-effects.ts";
 import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
@@ -107,7 +106,7 @@ import { brandLayout } from "../engine/brand.ts";
 // Legal lint hook: legal/lint (packages/naive/src/checks/lint-legal.ts). A lint, not legal advice.
 // Upgrades hook (V-9): a read says when what the record reads changed in its system of record.
 import { staleOf } from "../engine/stale.ts";
-import { decodeText, encodeText, frontmatter, type TextRecord } from "../records/text-record.ts";
+import { frontmatter } from "../engine/check-public.ts";
 import { readVentureDelegation } from "../core/delegation.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { isFunction, programMethods } from "../engine/research-programs.ts";
@@ -115,7 +114,6 @@ import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
-import { now as clockNow } from "../platform/clock.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
 import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
@@ -1112,48 +1110,18 @@ type Prose = { dir: string; r: RouteEntry; route: string; requested: string; fil
   store: Store; remote: boolean | undefined; src: Source; params: { id?: string }; projector: boolean; saw: string | null | undefined };
 type Refusal = { ok: false; error: string; gate_rule?: string; version?: string | null; live?: string | null; fix?: unknown };
 
-/**
- * One page of marketing content as the door saves it: read into its record, whether it came as text or as fields,
- * signed by the person who approves it, asked of its kind and held to its schema. A page an agent asks to publish is
- * held to the schema as a draft, since only the person's yes adds the approval.
- */
-const pageOfWrite = Effect.fnUntraced(function* ({ dir, r, route, file, input, actor, actor_id, via, provenance, params }: Prose): Effect.fn.Return<{ readonly text: string; readonly held: string | null; readonly refused: Refusal | null }, NaiveError, VentureServices> {
-  const no = (refused: Refusal) => ({ text: "", held: null, refused });
-  const id = String(params.id);
-  const given = typeof input === "string" ? input : isObj(input) && typeof input.text === "string" ? input.text : null;
-  if (given === null && !(isObj(input) && "body" in input)) return no({ ok: false, error: `write ${route} with its fields and its body, or with its whole text as input: { "text": "..." }` });
-  if (given === null && isObj(input) && input.id !== undefined && input.id !== id) return no({ ok: false, error: `${route} is ${id}, not ${String(input.id)}: a page's id is its path` });
-  const read = given === null ? { record: { ...(input as Obj), id }, problems: [] } : decodeText(given, id);
-  if (read.problems.length) return no({ ok: false, error: `${route}: ${read.problems.join("; ")}`, fix: fix(r) });
-  const live = yield* liveText(dir, file), standing = live === null ? null : decodeText(live, id).record;
-  const acting = !!actingAgent(provenance.agent?.id), person = actor === "person" && !acting;
-  const signed = sign(standing, read.record, { kind: person ? "person" : "agent", id: person ? actor_id ?? null : null, now: clockNow().toISOString() });
-  if ("refused" in signed) return no({ ok: false, error: `${route}: ${signed.refused}`, gate_rule: "record-lifecycle" });
-  const asks = !person && signed.page["publish"] === true;
-  const failed = yield* schemaFailureEffect(schemaNameOf(String(r.schema)), asks ? { ...signed.page, publish: false } : signed.page);
-  if (failed !== null) return no({ ok: false, error: `does not match ${r.schema}:\n${failed}`, fix: fix(r) });
-  const admission = admitWrite(String(r.record), standing, signed.page, { program: via === "program", actor, acting, id: actor_id ?? provenance.agent?.id ?? null });
-  if (!admission) return no({ ok: false, error: `the ${r.record} kind is not loaded, so its write is refused`, gate_rule: "record-lifecycle" });
-  if (admission.then === "refuse") return no({ ok: false, error: admission.why, gate_rule: "record-lifecycle" });
-  // Text that already says what is saved is saved as it was given, byte for byte.
-  const same = given !== null && JSON.stringify(Object.entries(read.record).sort()) === JSON.stringify(Object.entries(signed.page).sort());
-  return { text: same ? given : encodeText(signed.page as TextRecord), held: admission.then === "hold" ? admission.why : null, refused: null };
-});
-
 // A write of prose or Markdown, whole: a research program (writer person in the data model, programs/<function>.md),
 // whose agents ownerOfWrite has already refused, or a public variant (marketing/content/<page>/<item>, EE-064) an agent
-// writes. The input is the whole text, as { text } or a string, or the fields of a type that has a schema. It is kept
+// writes. The input is the whole text, as { text } or a string. It is kept
 // only in the venture's own folder and meets the venture's gate: a refusal stops it, and a person is never held. An
 // agent's write is held as a draft for a person to accept when the record's decision class drafts, the gate holds it,
-// or its kind says only a person makes it (EE-025). Its provenance line keeps the bytes in the blob store, so an as-of
+// or its frontmatter names who approved it (approved_by), since only a person approves (EE-025). Its provenance line keeps the bytes in the blob store, so an as-of
 // read returns it as it was.
 const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.Return<Answer, NaiveError, VentureServices> {
   const { dir, r, route, requested, file, input, actor, actor_id, via, provenance, store, remote, src, params, projector, saw } = write;
   if (remote) return { ok: false, error: `${route} is kept in the venture's own folder, but the source map puts it in ${src.id}` };
   if (r.record === "research-program" && !isFunction(params.id ?? "")) return { ok: false, error: `${params.id} is not a function: a research program is programs/<function>.md for a function in packages/naive/src/functions/departments.json` };
-  const page = r.record === "marketing-content" ? yield* pageOfWrite(write) : null;
-  if (page?.refused) return page.refused;
-  const raw = page ? page.text : typeof input === "string" ? input : isObj(input) && typeof input.text === "string" ? input.text : null;
+  const raw = typeof input === "string" ? input : isObj(input) && typeof input.text === "string" ? input.text : null;
   if (raw === null || !raw.trim()) return { ok: false, error: `write ${route} with its whole text as input: { "text": "..." }` };
   const text = raw.endsWith("\n") ? raw : `${raw}\n`;
   // A research program's methods are research methods (EE-233), checked before anything is written.
@@ -1163,9 +1131,8 @@ const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.R
   const configured = yield* gateWriteEffect({ dir, r, route, requested, file, actor, actor_id, provenance, gate, projector });
   if (configured?.then === "refuse") return { ok: false, error: configured.why, gate_rule: configured.rule, refused_by: configured.source };
   const person = actor === "person" && !actingAgent(provenance.agent?.id);
-  // Any other prose that names who approved it is a person's to write too.
-  const approves = page?.held ?? (page === null && frontmatter(text).meta.approved_by !== undefined ? "only a person approves a public variant (approved_by)" : null);
-  const draft = !person && (!!gate?.drafts || !!configured || approves !== null);
+  const approves = frontmatter(text).meta.approved_by !== undefined;
+  const draft = !person && (!!gate?.drafts || !!configured || approves);
   const yes = provenance.activity === "accept" ? yield* acceptBaseEffect({ dir, file, provenance, saw }) : null;
   if (yes?.refused) return yes.refused;
   const agent = agentFromEnv(person ? "person" : "agent", via, { ...(actor_id && !person ? { id: actor_id } : {}), ...provenance.agent });
@@ -1184,7 +1151,7 @@ const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.R
   });
   const committed = yield* (yes ? withRecordLockEffect(dir, file, commit) : commit);
   if (committed.refused) return committed.refused;
-  const why = configured ? configured.why : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept` : `${approves}: written as a draft for a person to accept`;
+  const why = configured ? configured.why : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept` : "only a person approves a public variant (approved_by): written as a draft for a person to accept";
   return { ok: true, result: { written, draft, gate: gate?.class ?? null, provenance: committed.entry.hash, note: draft ? why : "written", ...(configured && draft ? { gate_rule: configured.rule } : {}) } };
 });
 
