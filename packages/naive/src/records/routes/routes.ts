@@ -355,9 +355,23 @@ export function ventureDir(id: string | null | undefined, workspace: string = de
     }
     return null;
   }
-  // A broken venture.json is found by its folder name, so its global error can answer (E-8, packages/naive/src/router/boundaries.ts).
-  for (const d of walkVentures(workspace)) { let vid; try { vid = load<Venture>(ventureFile(d, "venture.json")).id; } catch { vid = basename(d); } if (vid === id) return d; }
-  return null;
+  const found = venturesNamed(id, workspace);
+  return found.length === 1 ? found[0]! : null;
+}
+
+/**
+ * The venture folders an id may mean, which is one unless a copy of a business sits beside it. A folder right under the
+ * workspace with that name is meant before any other whose record holds the id, because a command run inside a folder
+ * names that folder. Several with no such folder are all given, and nobody guesses. A broken venture.json is found by
+ * its folder name, so its global error can answer (E-8, packages/naive/src/router/boundaries.ts).
+ */
+export function venturesNamed(id: string, workspace: string = defaultWorkspace()): string[] {
+  const idOf = (d: string): string | undefined => { try { return load<Venture>(ventureFile(d, "venture.json")).id; } catch { return basename(d); } };
+  const direct = join(workspace, id);
+  const byId = walkVentures(workspace).filter((d) => idOf(d) === id);
+  if (byId.includes(direct) || (!byId.length && isVentureDir(direct))) return [direct];
+  // The folder is one business and the id is another's: naming either would be a guess.
+  return isVentureDir(direct) ? [direct, ...byId] : byId;
 }
 
 /** The ventures under a workspace: id, name, phase, path (the [...venture] segment) and folder. */

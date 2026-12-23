@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// naive workspace init (Torian, 2026-10-30): a workspace is initiated with its clock and calendar and
-// always with a venture in it. The venture is created (--venture), or an existing folder is ported in
-// as it is (--port), or an existing project is migrated in as records (--migrate). Without one of the
-// three it refuses, except at a terminal, where it asks and offers "My first venture".
+// naive workspace init: a workspace is the founder's organization, so it is made with its clock and either a name of
+// its own or a venture. The organization comes first and its offerings join it (Torian, 2026-12-23): --name alone
+// makes a workspace with no venture yet. A venture is created (--venture), or an existing folder is ported in
+// as it is (--port), or an existing project is migrated in as records (--migrate). With neither a name nor one of
+// the three it refuses, except at a terminal, where it asks and offers "My first venture".
 //
+//   node packages/naive/src/engine/workspace-init.ts [<dir>] --name "<workspace name>" [--time-zone <IANA zone>]
 //   node packages/naive/src/engine/workspace-init.ts [<dir>] [--name "<workspace name>"] [--time-zone <IANA zone>]
 //        (--venture "<venture name>" | --port <folder> | --migrate <project>)
 //        [--venture-name "<name>"] [--type <type>] [--role <role>] [--founder "<your name>"] [--layout flat]
@@ -43,8 +45,9 @@ let ventureName = mode === "venture" ? opt("venture") : opt("venture-name");
 let wsName = opt("name");
 
 const interactive = ((process.stdin.isTTY && process.stdout.isTTY) || process.env.CREATE_VENTURE_PROMPTS === "1") && !flag("yes");
-if (!mode) {
-  if (!interactive) fail("a workspace always has a venture: pass --venture \"<name>\" to create one, --port <folder> to move an existing folder in, or --migrate <project> to rewrite a project as records", 2);
+const nameOnly = !mode && !interactive && !!wsName?.trim() && !wsName.startsWith("--");
+if (!mode && !nameOnly) {
+  if (!interactive) fail("say what to start with: --name \"<your organization>\" for a workspace with no venture yet, --venture \"<name>\" to create one, --port <folder> to move an existing folder in, or --migrate <project> to rewrite a project as records", 2);
   const piped = !process.stdin.isTTY ? readFileSync(0, "utf8").split("\n") : null;
   const rl = piped ? null : createInterface({ input: process.stdin, output: process.stdout });
   const ask = async (q: string, d: string) => { const p = `? ${q} (${d}) `; const a = piped ? (process.stdout.write(p + "\n"), piped.shift() ?? "") : rl ? await rl.question(p) : ""; return a.trim() || d; };
@@ -71,7 +74,8 @@ try {
 // 1. The workspace and its clock.
 let w;
 try { w = ensureWorkspace(root, { name: wsName, timeZone: opt("time-zone") }); } catch (e) { fail((e as Error).message, 2); }
-console.log(`Created ${w.ws.name} at ${root}: clock in ${w.ws.timeZone}`);
+console.log(`Created ${w.ws.name} at ${root}: clock in ${w.ws.timeZone}${nameOnly ? "\nIt has no venture yet. Start the first one from that folder: naive new <name>" : ""}`);
+if (nameOnly) process.exit(0);
 
 // 2. The venture, by create-venture, inside the workspace.
 const pass = [["type"], ["role"], ["layout"], ["founder", "name"]].flatMap(([k, as]) => { const v = opt(k); return v !== undefined ? [`--${as ?? k}`, v] : []; });
