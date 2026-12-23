@@ -15,7 +15,7 @@ Every event enters an executable model through one door. The door authenticates 
 | Encoded as schema | yes: `Envelope`, `Judged` and `Line` in `packages/kernel/src/ports/timeline.ts` |
 | Implemented | the kernel's door, on the timeline port; Naive still writes through its own, for six record types |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json), [EE-384](../../../decisions/EE-384.json), [EE-387](../../../decisions/EE-387.json), [EE-389](../../../decisions/EE-389.json), [EE-390](../../../decisions/EE-390.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part was added after that |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part was added after that. Three corrections came with the door's code and were agreed by Torian 2026-12-23 18:53Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8WGwvn9hta3Ydh4vcNq4cqU`), who said to go with the recommendations after a summary of them: a person or the agent answers a draft with `declines`, the recorded time is the time the door judged at, and the caller names no expected sequence. He did not say he read the changed lines |
 | Serves | FD3 (only a person decides) |
 
 ## Stakeholders and concerns
