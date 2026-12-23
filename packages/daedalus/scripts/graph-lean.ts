@@ -24,16 +24,17 @@ import { join } from "node:path";
 import { KINDS as LAYER_B, WORDS } from "../../naive/src/engine/kinds/index.ts";
 import { REGISTERED as CONFORMANCE, renderStatechartCases, STATECHART_CASES } from "../../kernel/src/machine/conformance.ts";
 import { describe, kindProblems } from "../../kernel/src/machine/machine.ts";
+import { relation } from "../../kernel/src/graph/relation.ts";
 import type { Actor, Authority, Instant, KindId, RegisteredKind, StepCtx, SystemId } from "../../kernel/src/machine/machine.ts";
 
 export const TABLES = "packages/naive/lean/Naive/Generated/GraphTables.lean";
 export const CASES = "packages/naive/lean/Naive/Generated/GraphCases.lean";
 
 /**
- * Every kind with events, from the one list in engine/kinds/index.ts and the conformance fixture. A derived kind (the
+ * Every kind with events: the kernel's `relation`, the one list in engine/kinds/index.ts and the conformance fixture. A derived kind (the
  * route) has no events and no rows, so it has no table for the Lean model of the control to check and is left out.
  */
-export const KINDS: readonly RegisteredKind[] = [...CONFORMANCE, ...LAYER_B.map((k) => describe(k as Parameters<typeof describe>[0]))]
+export const KINDS: readonly RegisteredKind[] = [...CONFORMANCE, describe(relation), ...LAYER_B.map((k) => describe(k as Parameters<typeof describe>[0]))]
   .filter((k) => k.source === "events")
   .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 

@@ -1,7 +1,8 @@
 /-
   Propagation over the venture graph's edges (EE-300 section 6), modelled as what it is: the least fixpoint of a
-  round that only ever adds. `packages/kernel/src/machine/propagate.ts` recomputes every node from the
-  round before until nothing changes, over a graph that has cycles, and this file proves that such a round
+  round that only ever adds. `packages/kernel/src/machine/propagate.ts` recomputes, from the
+  round before, every node whose dependencies that round changed, until nothing changes, over a graph that has
+  cycles, and this file proves that such a round
   settles, that where it settles is the least fixpoint above where it started, and that nothing a round does can
   be undone.
 
@@ -28,11 +29,13 @@
   Proved: a round that only adds reaches a fixpoint within the height of the lattice (`settles`,
   `propagate_fixpoint`), it stays there (`fixed_stays`, `iter_stable`), the fixpoint is the least one above the
   start, so a round that has settled has added nothing it was not made to add (`propagate_least`), and a reading
-  that is already a fixpoint is its own answer (`propagate_of_fixed`).
+  that is already a fixpoint is its own answer (`propagate_of_fixed`). A round that recomputes only the nodes whose
+  dependencies the round before changed gives what recomputing every node gives (`due_step`), so after any number
+  of rounds the two readings are the same (`dueIter_eq`).
 
   Not proved: that recomputing one node at a time, in any order, reaches the same answer as recomputing every
   node each round. `docs/master/A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla` checks that in TLC over four graphs, one
-  of them a cycle through every node, and the TypeScript recomputes every node each round, which is one of those
+  of them a cycle through every node, and the TypeScript's rounds read only the round before, which is one of those
   orders. That the TypeScript's rules are of the shape this file assumes is read off `Raise`, not proved.
 
   Core Lean only, no Mathlib, and no `Concept` definition, so the agreement test asks no admitted term of this
@@ -151,5 +154,56 @@ theorem iter_stable (R : Round σ) (s : σ) (k m : Nat) (h : R.f (iter R s k) = 
     iter R s m = iter R s k := by
   obtain ⟨d, rfl⟩ : ∃ d, m = k + d := ⟨m - k, by omega⟩
   exact fixed_stays R s k h d
+
+/-! ### Working out only what is due -/
+
+variable {ν α : Type} [DecidableEq α]
+
+/-- [D] One round over every node: `f n r` is what node `n` becomes when the round before left the reading `r`. -/
+def full (f : ν → (ν → α) → α) (r : ν → α) : ν → α := fun n => f n r
+
+/-- [D] What a node reads: `f n` gives the same for two readings that agree on everything `n` depends on. -/
+def Local (deps : ν → List ν) (f : ν → (ν → α) → α) : Prop :=
+  ∀ n r r', (∀ d ∈ deps n, r d = r' d) → f n r = f n r'
+
+/-- [D] One round of the TypeScript's loop: a node is worked out when the last round, from `r` to `r'`, changed
+    something it depends on, and keeps its reading otherwise. -/
+def due (deps : ν → List ν) (f : ν → (ν → α) → α) (r r' : ν → α) : ν → α :=
+  fun n => if (deps n).any (fun d => decide (r d ≠ r' d)) then f n r' else r' n
+
+/-- [S] The round over what is due is the round over every node, when the last round was one over every node. -/
+theorem due_step (deps : ν → List ν) (f : ν → (ν → α) → α) (hl : Local deps f) (r : ν → α) :
+    due deps f r (full f r) = full f (full f r) := by
+  funext n
+  unfold due
+  split
+  · rfl
+  · rename_i h
+    refine hl n r (full f r) (fun d hd => ?_)
+    by_cases e : r d = full f r d
+    · exact e
+    · exact absurd (List.any_eq_true.mpr ⟨d, hd, decide_eq_true e⟩) h
+
+/-- [D] The reading after `k` rounds over every node. -/
+def fullIter (f : ν → (ν → α) → α) (r : ν → α) : Nat → ν → α
+  | 0 => r
+  | k + 1 => full f (fullIter f r k)
+
+/-- [D] The loop: the first round works out every node, and each later one only what is due. The pair is the last
+    two readings. -/
+def dueIter (deps : ν → List ν) (f : ν → (ν → α) → α) (r : ν → α) : Nat → (ν → α) × (ν → α)
+  | 0 => (r, full f r)
+  | k + 1 => let p := dueIter deps f r k; (p.2, due deps f p.1 p.2)
+
+/-- [S] After any number of rounds the loop holds what rounds over every node would. -/
+theorem dueIter_eq (deps : ν → List ν) (f : ν → (ν → α) → α) (hl : Local deps f) (r : ν → α) :
+    ∀ k, dueIter deps f r k = (fullIter f r k, fullIter f r (k + 1))
+  | 0 => rfl
+  | k + 1 => by
+    show ((dueIter deps f r k).2, due deps f (dueIter deps f r k).1 (dueIter deps f r k).2) = _
+    rw [dueIter_eq deps f hl r k]
+    show (fullIter f r (k + 1), due deps f (fullIter f r k) (full f (fullIter f r k))) = _
+    rw [due_step deps f hl]
+    rfl
 
 end Graph.Propagate

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/edges-and-propagation/README.md",
-  "anchor": "889826ffc2330ad9",
-  "owner": "F-master",
-  "text": "| Encoded as schema | partial: `Edge` in `propagate.ts` and `EdgeRule` in the kernel's `word.ts`; producers and the relation kind are not built |"
-}

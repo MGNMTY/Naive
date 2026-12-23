@@ -1,0 +1,85 @@
+{
+  "id": "kernel-edges",
+  "realizes": [
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-188",
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Graph.directed",
+      "Graph.bfs",
+      "Schema.is"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "an edge goes when the state that implied it goes, and a node nothing knows is a hole and not an error",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/models/edges/README.md",
+        "case": "harm never changes an edge, so propagation settles where the model's unstratified path goes round",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a producer is given a node's own state alone, so none can read harm",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a relation is an edge only while it is active and inside its window",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a model may propose a relation, a person asserts it, and an agent's assert waits for a person",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a connector ends the relation it reported and never one a person asserted",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "the same edge from a state and from a relation is one edge, and the graph is the same in any order",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a producer that uses an edge word no enabled product has is refused, with the kind and the word",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a kind with no producer whose data names a node is reported, with the field and the node",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "in any graph, cycles too, a node carries the root of every harm it can reach and of no other",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "ten thousand nodes are read within five seconds, even in one chain that harm travels from end to end",
+        "test": "packages/kernel/src/graph/model-graph-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/graph/model-graph-test.ts"
+    ],
+    "skeleton": "30b0e64509e23183425cafd235650be6a3e29927",
+    "frozen": [
+      "packages/kernel/src/graph/model-graph-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
