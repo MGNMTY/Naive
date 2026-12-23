@@ -36,7 +36,7 @@ const stopsAt = (store: Store, nth: number, orAtTheEnd: boolean): Store => ({
 
 /** Every row of every table the adapter keeps, or null before it made them. */
 const rows = (store: Store) => store.transact((sql) =>
-  sql("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('line', 'moved') ORDER BY name").map(({ name }) => [name, sql(`SELECT * FROM ${name} ORDER BY 1, 2`)]));
+  sql("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('line', 'moved', 'file') ORDER BY name").map(({ name }) => [name, sql(`SELECT * FROM ${name} ORDER BY 1, 2`)]));
 
 const grant = (node: string, seen = 0): Envelope["events"][number] => ({ node, kind: "grant", event: "fund", seen, override: null });
 const observation = (id: string, payload = "sealed") => act(id, { entryclass: "observation", payload });

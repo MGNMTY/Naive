@@ -16,7 +16,7 @@ import { hashOf, type Judged, type Line, StoreFailed } from "./timeline.ts";
 
 type Store = typeof SqlStore.Service;
 type Where = typeof SqlStore.Identifier | typeof Outside.Identifier;
-interface Place { readonly store: Store; readonly outside: OutsideShape }
+export interface Place { readonly store: Store; readonly outside: OutsideShape }
 
 /** What every storage outside must do. `layer` is a new, empty one each time it is built, whose `list` gives at most this many names. */
 export const outsideCases = (layer: (page: number) => Layer.Layer<typeof Outside.Identifier, unknown>): ReadonlyMap<string, Effect.Effect<void, unknown>> => {
@@ -88,7 +88,7 @@ const scripted = (real: OutsideShape) => {
 };
 
 /** A process that ended: no step after it runs, and nothing can catch it. */
-class Stopped extends Data.TaggedError("Stopped") {}
+export class Stopped extends Data.TaggedError("Stopped") {}
 /** The same place, for a process that ends at its nth step. A statement that is stopped undoes its transaction; a step ends
  *  before a call, after a commit, or after storage outside took the call and before anyone hears. */
 const stopsAt = (place: Place, nth: number) => {
@@ -106,11 +106,11 @@ const stopsAt = (place: Place, nth: number) => {
 
 const settings: HostSettings = { ...SETTINGS, later: Effect.void };
 /** One life of a host over this place, from its waking. */
-const wake = (place: Place, how = settings) => TimelineHost.pipe(Effect.provide(shippingHost(how).pipe(
+export const wake = (place: Place, how = settings) => TimelineHost.pipe(Effect.provide(shippingHost(how).pipe(
   Layer.provide(sqlTimeline()), Layer.provide(Layer.merge(Layer.succeed(SqlStore, place.store), Layer.succeed(Outside, place.outside))))));
 
 const observation = (id: string) => act(id, { entryclass: "observation", events: [{ node: id, kind: "grant", event: "fund", seen: 0, override: null }] });
-const inside = (store: Store) => linesAfter(0).pipe(Stream.runCollect, Effect.provideService(SqlStore, store));
+export const inside = (store: Store) => linesAfter(0).pipe(Stream.runCollect, Effect.provideService(SqlStore, store));
 const sent = Effect.fnUntraced(function* (outside: OutsideShape) {
   const lines: Line[] = [];
   for (let page = yield* outside.list("lines", ""); page.length > 0; page = yield* outside.list("lines", page.at(-1) ?? ""))
@@ -123,17 +123,17 @@ const land = Effect.fnUntraced(function* (host: TimelineHostShape, place: Place,
 });
 
 /** Every row the host keeps in its database, and the database put back to what it was then. */
-const TABLES = ["line", "moved", "shipped"] as const;
-type Rows = readonly (readonly [string, readonly Readonly<Record<string, unknown>>[]])[];
-const rows = (store: Store): Effect.Effect<Rows, unknown> => store.transact((sql) => TABLES.map((name) => [name, sql(`SELECT * FROM ${name} ORDER BY 1, 2`)] as const));
-const putBack = (store: Store, to: Rows) => store.transact((sql) => {
+const TABLES = ["line", "moved", "shipped", "file"] as const;
+export type Rows = readonly (readonly [string, readonly Readonly<Record<string, unknown>>[]])[];
+export const rows = (store: Store): Effect.Effect<Rows, unknown> => store.transact((sql) => TABLES.map((name) => [name, sql(`SELECT * FROM ${name} ORDER BY 1, 2`)] as const));
+export const putBack = (store: Store, to: Rows) => store.transact((sql) => {
   for (const [name, all] of to) {
     sql(`DELETE FROM ${name}`);
     for (const row of all) sql(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row).map((v) => (typeof v === "number" ? v : v === null ? null : String(v))));
   }
 });
 /** The same storage outside, seen as another empty one. */
-const folderIn = (outside: OutsideShape, name: string): OutsideShape => ({
+export const folderIn = (outside: OutsideShape, name: string): OutsideShape => ({
   putIfAbsent: (n, text) => outside.putIfAbsent(`${name}/${n}`, text), get: (n) => outside.get(`${name}/${n}`),
   list: (folder, after) => outside.list(`${name}/${folder}`, after === "" ? "" : `${name}/${after}`).pipe(Effect.map((page) => page.map((n) => n.slice(name.length + 1)))),
 });
