@@ -56,7 +56,7 @@
       "packages/daedalus/src/checks/check-draft-test.ts",
       "packages/daedalus/src/checks/daedalus-skills-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "18c27ab579298c41af72ec20492c4313a228ca19",
     "frozen": [
       "packages/daedalus/src/checks/check-draft-test.ts",
       "packages/daedalus/src/checks/daedalus-skills-test.ts"

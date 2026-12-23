@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/build-method-program/README.md",
+  "anchor": "e109f0a1f9141a3f",
+  "owner": "F-master",
+  "text": "| `packages/daedalus/skills/` | Our own skills, one copy of each, loaded beside pstack as a Claude Code plugin ([EE-527](../../../decisions/EE-527.json)): `daedalus`, the way in, `check-design`, which runs the checks on a draft, and the eleven work instructions. The text of each is versioned by its sha256 in `packages/daedalus/src/method/prompts.ts` | partly built: the prompt registry does not list roadmap, critical-path, scholastic-disputation or reference-placement; the manifest with sha256 versions and `extendsPstackPrinciple` is not built |"
+}

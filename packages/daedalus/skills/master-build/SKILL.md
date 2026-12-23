@@ -1,7 +1,11 @@
-<!-- Copied 2026-12-19 from Torian's account skill "master-build" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. -->
-
+---
+name: master-build
+description: "Use before and during any build in Naive (or a project on its graph machine): the guardrails that must pass before code is written, and the checks every build PR meets. Pairs with master-design and pstack."
+---
 
 # Master build
+
+Extends pstack's `principle-sequence-verifiable-units`.
 
 master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. Design comes first, then build. They are used together: a build realizes one or more master design views, and ends by updating their status.
 
@@ -56,7 +60,7 @@ Run the 5-step algorithm (question, delete, simplify, accelerate, automate) agai
 ## While building
 
 - Effect is the foundation: I/O, failure, concurrency, processes, models and services are Effect programs; effects run only at entry points; `Effect.fn`; tagged errors; `VentureFs` and `NaiveProcess`; the effect-foundation baseline only shrinks.
-- A new file must join every registry that lists files, in the same pull request. In Naive today: `direct-writes.json` (any file write), the EE-095 bypass guard registry (`terms/bypass-guard-test.ts`, every check and gate), `naive check`'s not-a-venture list (`interfaces/tests/naive-cli-test.ts`, checks of Naive's own files), `test.ts` steps, `RULE_MAP.md`, `data-model.json` (non-record JSON), `scripts/layers.json` (new folders), graph coverage, the not-built ledger (every "not built" line gets an owner) and `doc-claims.lock.json`. Grep for a sibling file's name to find the lists it is on.
+- A new file must join every registry that lists files, in the same pull request. In Naive today: `direct-writes.json` (any file write), the EE-095 bypass guard registry (`terms/bypass-guard-test.ts`, every check and gate), `naive check`'s not-a-venture list (`interfaces/tests/naive-cli-test.ts`, checks of Naive's own files), `test.ts` steps, `RULE_MAP.md`, `data-model.json` (non-record JSON), `scripts/layers.json` (new folders), graph coverage, the not-built ledger (every `not built` line gets an owner) and `doc-claims.lock.json`. Grep for a sibling file's name to find the lists it is on.
 - Never overwrite a file you have not read; check a name is free before using it.
 - Run only the checks a change touches (`node scripts/quick-check.ts`), never the full suite for a small change. After a failure, rerun only what failed.
 - Docs change in the same pull request: the README beside the code, AGENTS.md and the view's status header (Encoded, Implemented, Evidence).
