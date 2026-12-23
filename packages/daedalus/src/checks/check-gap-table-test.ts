@@ -1,7 +1,7 @@
 // Breaks each rule of check-gap-table.ts on copies, and runs it on the repository (EE-341).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkGapTable, gapErrors, tablesIn, viewId, type Subject } from "./check-gap-table.ts";
+import { checkGapTable, gapErrors, pageOf, tablesIn, viewId, type Subject } from "./check-gap-table.ts";
 import { anchorOf, entryId } from "./check-not-built.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 
@@ -23,6 +23,15 @@ test("a full table passes, and a heading naming a kind in backticks makes it tha
   assert.equal(errorsOf(table("Gap table", twelve())), "");
   const both = table("Gap table", twelve()) + table("8.10 Gap table for the `worker` kind", twelve());
   assert.equal(errorsOf(both, none), "");
+});
+test("kinds that share their rules share one table, and a kind the line does not name still owes its own", () => {
+  const shared = (kinds: string) => table("Gap table", twelve()) + table("Gap table for the records with a status", twelve()).replace("| # |", `Kinds: ${kinds}.\n\n| # |`);
+  const of = (kinds: string) => gapErrors(["view:B9", "kind:worker", "kind:supplier"], ["worker", "supplier"], tablesIn(FILE, "B9", shared(kinds)), none, new Set()).join("\n");
+  assert.equal(of("`worker`, `supplier`"), "");
+  assert.match(of("`worker`"), /^kind:supplier: no gap table/);
+  assert.match(of("`worker`, `supplier`, `ghost`"), /ghost is not a kind/);
+  const page = pageOf("docs/master/B9-x/records.md", "B9", shared("`worker`, `supplier`"));
+  assert.deepEqual([page.tables.length, page.kindTables.map((t) => t.subject)], [1, ["kind:worker", "kind:supplier"]]);
 });
 test("a subject with no table and not listed fails, and listing it passes", () => {
   assert.match(errorsOf("# nothing here", none), /view:B9: no gap table/);
