@@ -565,6 +565,7 @@ export const steps: Step[] = [
   ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
   ["a permission through the kernel's door: its ceiling is measured off the business's own roles, delegation and connections, never from what the write claims (EE-308, EE-500)", "node", ["packages/naive/src/engine/agents/ceiling-test.ts"]],
   ["a guard reads every node of a kind from the timeline, never from what the sender claims (EE-500)", "node", ["packages/kernel/src/door/guard-reads-test.ts"]],
+  ["an edge pinned to what a node said goes stale once the node says something else (EE-501)", "node", ["packages/kernel/src/door/node-version-test.ts"]],
   ["the kernel's door holds the rules a kind gives its fields: frozen, append only, never widens, only a person's (EE-500)", "node", ["packages/kernel/src/door/field-rules-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/kernel/src/door/limits-test.ts"]],
   ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],

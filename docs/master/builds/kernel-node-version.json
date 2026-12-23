@@ -1,0 +1,41 @@
+{
+  "id": "kernel-node-version",
+  "realizes": [
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-500",
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "an edge pinned to what a node says now brings nothing",
+        "test": "packages/kernel/src/door/node-version-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "the edge goes stale when the node says something else, and is sound again when it says the same again",
+        "test": "packages/kernel/src/door/node-version-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a change earlier in one envelope makes what follows it stale",
+        "test": "packages/kernel/src/door/node-version-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/door/node-version-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/door/node-version-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
