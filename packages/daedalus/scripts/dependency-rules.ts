@@ -56,6 +56,8 @@ const TYPE_ONLY = /\b(?:import|export)\s+type\s+[^;]*?\bfrom\s*["'][^"']+["']/g;
 
 /** The relative specifiers a file's text imports at run time: SPECIFIER matches less type-only imports and exports. */
 export const specifiers = (text: string): IterableIterator<RegExpMatchArray> => text.replace(TYPE_ONLY, "").matchAll(SPECIFIER);
+/** Every relative specifier in a file's text, type-only imports and exports included: who uses a file, not what loads it. */
+export const allSpecifiers = (text: string): IterableIterator<RegExpMatchArray> => text.matchAll(SPECIFIER);
 
 export function tracked(root: string): string[] {
   const out = spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8" });

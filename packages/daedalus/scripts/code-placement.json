@@ -1,0 +1,26 @@
+{
+  "says": "The files that sit away from everything that uses them, read by packages/daedalus/scripts/code-placement.ts (EE-523). `--report` says where each belongs and who uses it. This list may only shrink: a file leaves it when it moves or when something else starts to use it, and --fix takes its line off.",
+  "files": [
+    "packages/naive/src/core/judge-decision.ts",
+    "packages/naive/src/core/rechain.ts",
+    "packages/naive/src/core/snapshot-port.ts",
+    "packages/naive/src/engine/cascade.ts",
+    "packages/naive/src/engine/experiments.ts",
+    "packages/naive/src/engine/generators/activity-catalog.ts",
+    "packages/naive/src/engine/generators/detector-trial.ts",
+    "packages/naive/src/engine/generators/disclosure.ts",
+    "packages/naive/src/engine/generators/eval-plan.ts",
+    "packages/naive/src/engine/generators/experiment.ts",
+    "packages/naive/src/engine/generators/naics.ts",
+    "packages/naive/src/engine/generators/onet.ts",
+    "packages/naive/src/engine/generators/pcf-roles.ts",
+    "packages/naive/src/engine/generators/signing-key.ts",
+    "packages/naive/src/engine/generators/spdx-licenses.ts",
+    "packages/naive/src/engine/harness-sandbox.ts",
+    "packages/naive/src/engine/view-draft.ts",
+    "packages/naive/src/functions/code-steps.ts",
+    "packages/naive/src/functions/strategy/level-1-contract.ts",
+    "packages/naive/src/router/orchestration/setup.ts",
+    "packages/naive/src/terms/sources.ts"
+  ]
+}
