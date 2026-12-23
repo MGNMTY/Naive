@@ -87,6 +87,10 @@ try {
   expect("its provenance line names the line and finance-agent", last?.entity === "finance/spend/figma.json" && last?.agent?.id === "finance-agent", JSON.stringify(last));
   const bad = await ask({ route: "finance/spend/figma", action: "write", input: line({ account: "4111111111111111" }), actor_id: "finance-agent" });
   expect("finance-agent's write of a card number as the account is refused by the schema", !bad.ok && load(file).account === "ops-checking", JSON.stringify(bad));
+  const asks = await ask({ route: "finance/spend/figma", action: "write", input: line({ status: "cancel-requested" }), actor_id: "finance-agent" });
+  expect("finance-agent asks for a line to be cancelled as itself", asks.ok && load(file).status === "cancel-requested", JSON.stringify(asks));
+  const ends = await ask({ route: "finance/spend/figma", action: "write", input: line({ status: "cancelled" }), actor_id: "finance-agent" });
+  expect("and its cancelling the line waits for a person", ends.ok && (ends.result as { draft?: boolean }).draft === true && load(file).status === "cancel-requested", JSON.stringify(ends));
   const person = await ask({ route: "finance/spend/figma", action: "write", input: line({ status: "cancel-requested" }), actor: "person" });
   expect("a person's write lands live", person.ok && load(file).status === "cancel-requested", JSON.stringify(person));
   const read = await ask({ route: "finance/spend/figma", actor_id: "it-agent" });

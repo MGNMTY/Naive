@@ -854,13 +854,15 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // kind is generated from the block (packages/naive/importers/record-kinds.ts), so no record type is named here: the router asks
   // whether the record has a door at all, and the door's own table says what the write may do. A move the table has
   // no row for is refused for a person too, and a move only a person makes is held as a draft for an agent, as a
-  // write that settles a decision is. Asked after the schema, so the status is already one of the enum's words.
+  // write that settles a decision is, unless the business's decision rights let that agent decide it. Asked after the schema, so the status is already one of the enum's words.
   let recordHeld = false;
   if (blockDoor(r.record) && !remote) {
     const read = (yield* fs.exists(ventureFile(dir, file))) ? yield* Effect.result(readJson(ventureFile(dir, file))) : null;
     if (read?._tag === "Failure") return { ok: false, error: `${file} does not parse, so the state it claims cannot be read: fix the file before writing it`, gate_rule: "record-lifecycle", ...deprecated };
     const stored: unknown = read ? read.success : null;
-    const admission = admitWrite(r.record, stored, rec, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null });
+    const writer = actor_id ?? provenance.agent?.id ?? null;
+    const holds = (right: string) => { const g = gateOf({ decision_class: right }, dir); return g?.level === "decide" && g.owner === writer; };
+    const admission = admitWrite(r.record, stored, rec, { actor, acting: !!actingAgent(provenance.agent?.id), id: writer, holds });
     if (!admission) return { ok: false, error: `the ${r.record} kind is not loaded, so a ${r.record} write is refused`, gate_rule: "record-lifecycle", ...deprecated };
     if (admission.then === "refuse") return { ok: false, error: admission.why, gate_rule: "record-lifecycle", refused_by: r.record, ...deprecated };
     recordHeld = admission.then === "hold";

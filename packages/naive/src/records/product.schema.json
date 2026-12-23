@@ -267,6 +267,7 @@
     {
       "field": "status",
       "says": "A product is an idea until a person decides to build it, and is sold once a person launches it",
+      "default": "idea",
       "states": {
         "idea": {
           "stage": "proposed",

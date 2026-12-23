@@ -6518,6 +6518,8 @@ export type LifecycleCatalogEvent = {
   refuse_rule?: "door-elsewhere" | "person-originates" | "grants-reach" | "wrong-party";
   /** A person may pass a failed guard with a reason. Never on a move into an absorbing state */
   overridable?: true;
+  /** A decision class (governance/decision-rights.json). An agent the business lets decide that class makes this move as itself; any other agent's waits for a person. Read only when `by` is person and `agent` is hold */
+  right?: string;
   /** The rule in one sentence, which a refusal prints. `{id}` and any other `{name}` is filled from the record's own string fields */
   why: string;
 };

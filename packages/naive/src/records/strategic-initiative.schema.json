@@ -208,6 +208,7 @@
     {
       "field": "status",
       "says": "An initiative is proposed, and a person commits the business to it and says how it ended",
+      "default": "proposed",
       "states": {
         "proposed": {
           "stage": "proposed",

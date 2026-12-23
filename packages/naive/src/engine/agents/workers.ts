@@ -952,7 +952,7 @@ export function loadAuthority(): void {
   registerLeaveDraft((record, schema, before, after) => leaveDraftProblem(schema, drafts.get(record), before, after));
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
-  for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
+  for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor, where) => door(before, after, actor, where.holds));
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {
     reachOf: (role) => derivedReach(role, where.dir),
     delegation: (where.delegation ?? null) as Delegation | null,
