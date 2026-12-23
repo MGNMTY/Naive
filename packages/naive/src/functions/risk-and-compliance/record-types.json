@@ -186,7 +186,7 @@
         "report": { "type": "string", "description": "Where the report itself sits, as a record route or an artifact id" }
       },
       "refs": [
-        { "field": "party", "to": "party" },
+        { "field": "party", "to": "party", "edge": "on" },
         { "field": "findings[]", "to": "audit-finding", "edge": "contains" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.7 },
@@ -350,7 +350,7 @@
       },
       "refs": [
         { "field": "dependencies[].connection", "to": "connection", "edge": "naive:feeds" },
-        { "field": "dependencies[].party", "to": "party" },
+        { "field": "dependencies[].party", "to": "party", "edge": "naive:feeds" },
         { "field": "obligations[]", "to": "obligation" },
         { "field": "risks[]", "to": "risk", "edge": "on" },
         { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
@@ -446,7 +446,7 @@
         "decision": { "type": "string", "description": "The decision record id the person settled it with" }
       },
       "refs": [
-        { "field": "counsel", "to": "party" },
+        { "field": "counsel", "to": "party", "edge": "on" },
         { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "legal-or-terms",
@@ -484,7 +484,7 @@
       },
       "refs": [
         { "field": "obligation", "to": "obligation" },
-        { "field": "money_account", "to": "money-account" }
+        { "field": "money_account", "to": "money-account", "edge": "on" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.8 },

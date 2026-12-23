@@ -41,7 +41,7 @@
         "signed": { "type": "string", "format": "date" },
         "closed": { "type": "string", "format": "date" }
       },
-      "refs": [{ "field": "counterparty", "to": "party" }, { "field": "decision", "to": "decision-record", "edge": "naive:cites" }],
+      "refs": [{ "field": "counterparty", "to": "party", "edge": "on" }, { "field": "decision", "to": "decision-record", "edge": "naive:cites" }],
       "decision_class": "ownership-or-control",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.3 },
       "why": "A business that buys, sells or re-forms itself needs one place for what the deal is, what diligence found and what the close waits on, because the founder and counsel decide from that and nobody else may"
