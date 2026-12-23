@@ -9,7 +9,7 @@ import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
 import { answers, IdReused, movedSince, signedBytes, snapshotOf, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, type Change, type Part } from "../reads/index.ts";
-import { worldAt, type Model } from "../reads/index.ts";
+import { unreadable, worldAt, type Model } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
@@ -18,6 +18,9 @@ import { limitRefusal, type Limits } from "./limits.ts";
 export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
 /** The key was good and is not now. */
 export class KeyInactive extends Data.TaggedError("KeyInactive")<{ readonly actor: string; readonly key: string }> {}
+
+/** A line was judged under a table of its kind that this release does not have, so this release cannot say how the model stands. */
+export class Unreadable extends Data.TaggedError("Unreadable")<{ readonly seq: number; readonly node: string; readonly kind: string }> {}
 
 /** What a product fills: whether this actor signed these bytes with a key that is active now, as the class they claim. */
 export const Authority = Context.Service<"kernel/Authority", { readonly proves: (e: Envelope) => Effect.Effect<void, Unsigned | KeyInactive> }>("kernel/Authority");
@@ -96,6 +99,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
+    const other = unreadable(lines, model.kinds);
+    if (other) return yield* new Unreadable(other);
     const opened = new Map<number, readonly (Change | null)[]>();
     for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
     const verdict = judge(envelope, changes, worldAt(lines, (l) => opened.get(l.seq) ?? [], model, recordedAt as Instant), model);

@@ -111,7 +111,7 @@
     "acceptance": [
       "packages/kernel/src/door/door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5959b1a1af02537784405677f393fad97ca449b6",
     "frozen": [
       "packages/kernel/src/door/door-test.ts"
     ],
