@@ -181,6 +181,13 @@ personTest("every object loses its database, and the person's records come back 
   const { computer } = await signsUp(world(), person("Kira")), { space, organizations: [org] } = await boxesOf(world(), computer), before = await says(computer, "whoami");
   for (const object of [space, org!, "platform"]) await cuts(world(), object, { empty: true });
   assert.equal(await says(computer, "whoami"), before);
+  // While the lines cannot be fetched back nobody is answered, and the command line waits for them as it does for an act.
+  await cuts(world(), space, { r2: "down", empty: true });
+  const terminal = naive(world(), computer, "whoami");
+  await terminal.sees("Naive is slow to answer just now. Still trying.");
+  await cuts(world(), space, { r2: "up" });
+  assert.equal(await terminal.ends(), 0);
+  assert.match(terminal.screen(), /Kira's Works/);
 });
 
 personTest("signing out everywhere ends every device's key in every box, and a copied file opens nothing after", async () => {
