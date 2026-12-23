@@ -4,3 +4,4 @@ export * from "./fs.ts";
 export * from "./process.ts";
 export * from "./tracer.ts";
 export * from "./run.ts";
+export * from "./timeline.ts";
