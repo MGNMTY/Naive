@@ -258,6 +258,7 @@ export function runSeen(run: WorkflowRun, steps: readonly StepCheck[]): RunSeen 
   const person = new Set((run.results ?? []).filter((r) => r.engine?.by === "person").map((r) => r.step));
   return {
     outcome: run.outcome === "done" && steps.length === 0 ? "failed" : run.outcome,
+    workflow: run.workflow,
     steps: steps.map((s) => ({ step: s.step, verdict: s.verdict, person: s.verdict === "skipped" && person.has(s.step) })),
     at: run.at as Instant,
   };
@@ -363,7 +364,7 @@ export const inFlightChecks = Effect.fnUntraced(function* (dir: string, workflow
   const out: RunCheck[] = [];
   for (const r of flight) {
     if (recorded.has(r.run) || (workflow !== undefined && r.workflow !== workflow)) continue;
-    const state = runStateOf({ outcome: "done", open: true, at: (r.opened || EPOCH) as Instant, steps: r.waiting.map((w) => ({ step: w.step, verdict: "skipped" as StepVerdict, person: true })) });
+    const state = runStateOf({ outcome: "done", open: true, workflow: r.workflow, at: (r.opened || EPOCH) as Instant, steps: r.waiting.map((w) => ({ step: w.step, verdict: "skipped" as StepVerdict, person: true })) });
     out.push({
       run: r.run,
       workflow: r.workflow,

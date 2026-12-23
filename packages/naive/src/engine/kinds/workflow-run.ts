@@ -37,22 +37,24 @@
 // running, so a run with a person's step unanswered never finishes. That makes finished the same claim as a verified
 // run with nothing waiting, which `naive runs verify` checks after the fact.
 //
-// Who fires what. The runner's events (start's admission aside) are reactions the runner fires and nobody may refuse:
-// a step's verdict already happened. `start` is anyone's, under the guard that the workflow's prerequisites are met
-// (EE-217). `answer` and `abandon` are a person's, and an agent is refused rather than held: a held answer would leave
+// Who fires what. The runner's events (start's admission aside) are its observations: a step's verdict already
+// happened, so only the table can turn one away. `start` is anyone's, under the guard that what the program needs is
+// there (EE-217). That guard and the rerun's read the business's own nodes and never a claim in the write: the lock is
+// a function the kind is made with (`workflowRunOver`), `lockOver` in ../prerequisites.ts is that lock over the graph,
+// and a kind made with none starts nothing. `answer` and `abandon` are a person's, and an agent is refused rather than held: a held answer would leave
 // the run waiting anyway, and the answer itself is given on the step's decision record (`person-originates`).
 //
 // How a run becomes events. Nothing stores a run's state: the run line in .naive/workflow-runs.jsonl and run-proof's
 // verdict on each step are read on every call, and `runEvents` turns them into the events they imply, in step order,
-// which `runStateOf` admits one by one through `step`. The events are admitted and not replayed, because they are
-// not on the timeline yet (EE-300, the timeline unit).
+// which `runStateOf` admits one by one through `step`. A run line is written only once the lock let the run start, so
+// its start is read back as already judged, and a rerun is judged against the steps run-proof still proves.
 //
 // Not built: a run waiting on a person with `--wait` records no run line until `naive workflow resume` settles it, so
 // this kind reads such a run as absent rather than waiting and no logged run fires `answer` yet; and the run's events
 // on the timeline.
 
 import type {
-  Actor, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
+  Actor, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 
@@ -69,6 +71,8 @@ export interface ChildSeen {
 }
 /** What a run's own events leave behind: the steps settled, the person's steps waiting, the step it failed on, why it was abandoned, and the children its steps started. */
 export interface RunData {
+  /** The program it runs, by `<function>/<process>`. Null for a run read off a line that names none. */
+  readonly workflow: string | null;
   readonly settled: readonly string[];
   readonly waiting: readonly string[];
   readonly failed: string | null;
@@ -84,14 +88,14 @@ export interface RunData {
 /** What every event after the start carries: the program version it was made under (B15 8.1). */
 type Pinned = { readonly version?: string };
 export type RunEvents = {
-  start: { readonly prerequisites: boolean; readonly version?: string };
+  start: { readonly workflow: string | null; readonly version?: string };
   "step-start": { readonly step: string; readonly after: readonly string[] } & Pinned;
   "step-done": { readonly step: string } & Pinned;
   "await-person": { readonly step: string } & Pinned;
   "step-fail": { readonly step: string; readonly why: string } & Pinned;
   "child-started": { readonly step: string; readonly child: string } & Pinned;
   "child-ended": { readonly step: string; readonly child: string; readonly end: ChildEnd } & Pinned;
-  rerun: { readonly from: string; readonly step: string; readonly carried: readonly string[]; readonly proven: readonly string[]; readonly version?: string };
+  rerun: { readonly workflow: string | null; readonly from: string; readonly step: string; readonly carried: readonly string[]; readonly version?: string };
   answer: { readonly step: string } & Pinned;
   finish: { readonly steps: readonly string[] } & Pinned;
   abandon: { readonly reason: string };
@@ -101,16 +105,23 @@ export type RunEvent = keyof RunEvents;
 /** The payload a caller hands in is taken as it stands: these events are built here, never read from a file. */
 const asIs = <P,>(): ((raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 /** A verdict the runner reports. It already happened, so nobody may refuse it. */
-const react = <P,>(why: string): EventSpec<P> =>
-  ({ class: "reaction", by: { who: "system", id: "runner" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
+const saw = <P,>(why: string): EventSpec<P> =>
+  ({ class: "observation", by: { who: "system", id: "runner" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
 /** An act only a person makes. */
 const persons = <P,>(why: string): EventSpec<P> =>
   ({ class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why, parse: asIs<P>() });
 
 const payloadOf = (raw: unknown): Record<string, unknown> => (raw !== null && typeof raw === "object" ? raw as Record<string, unknown> : {});
 
-export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
-  id: "workflow-run" as KindId,
+const RUN = "workflow-run" as KindId;
+type Nodes = (kind: string) => readonly Effective[];
+/** Why a program may not start, read off the business's own nodes, or null when all it needs is there. */
+export type Lock = (workflow: string, nodes: Nodes) => string | null;
+const UNREAD: Lock = () => "nothing here says what a program needs before it starts";
+
+/** The kind, with the lock its start asks. The lock is no part of its table. */
+export const workflowRunOver = (lock: Lock): NodeKind<RunState, RunData, RunEvents> => ({
+  id: RUN,
   source: "events",
   states: {
     absent: { stage: "absent" },
@@ -120,18 +131,18 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     failed: { stage: "gone", absorbing: true },
     abandoned: { stage: "gone", absorbing: true },
   },
-  initial: { s: "absent", data: { settled: [], waiting: [], failed: null, reason: null, children: [], version: null } },
+  initial: { s: "absent", data: { workflow: null, settled: [], waiting: [], failed: null, reason: null, children: [], version: null } },
   events: {
     start: { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "a person or the function's agent starts a run once its prerequisites are met", parse: asIs() },
-    "step-start": react("the runner reached a step, and every step of the group before it had settled"),
-    "step-done": react("the step's verdict is proven, considered or reasoned"),
-    "await-person": react("the runner reached a person's step, which no agent runs"),
-    "step-fail": react("a step that is not a person's did not settle"),
-    "child-started": react("a step that calls another workflow started its child run, whose id is derived from this run and the step"),
-    "child-ended": react("the child run of a step reached an end state, which the parent read"),
+    "step-start": saw("the runner reached a step, and every step of the group before it had settled"),
+    "step-done": saw("the step's verdict is proven, considered or reasoned"),
+    "await-person": saw("the runner reached a person's step, which no agent runs"),
+    "step-fail": saw("a step that is not a person's did not settle"),
+    "child-started": saw("a step that calls another workflow started its child run, whose id is derived from this run and the step"),
+    "child-ended": saw("the child run of a step reached an end state, which the parent read"),
     rerun: persons("only a person reruns a run from a step, and the new run carries only the steps before it that still prove"),
     answer: persons("only a person answers a person's step, on its decision record"),
-    finish: react("every step of the workflow settled"),
+    finish: saw("every step of the workflow settled"),
     abandon: persons("only a person abandons a run, with a reason"),
   },
   moves: [
@@ -160,7 +171,10 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
       const made = typeof under === "string" ? under : String(under);
       return made === pinned ? null : `the run is pinned to ${pinned}, and this event was made under ${made}; a person ends the run and starts a new one`;
     },
-    "prerequisites-met": (ctx) => (payloadOf(ctx.payload)["prerequisites"] === true ? null : "the workflow's prerequisites are not met (naive blocked)"),
+    "prerequisites-met": ({ payload, nodes }) => {
+      const named = payloadOf(payload)["workflow"];
+      return typeof named === "string" && named !== "" ? lock(named, nodes) : "a start names the program it runs";
+    },
     "group-joined": (ctx) => {
       const after = payloadOf(ctx.payload)["after"];
       const left = (Array.isArray(after) ? after.map(String) : []).filter((s) => !ctx.state.data.settled.includes(s));
@@ -183,11 +197,15 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
       return left.length ? `a child run did not finish: ${left.map((c) => `${c.step} (${c.end})`).join(", ")}` : null;
     },
     // A rerun from a step starts a new run that counts the steps before it as settled without running them again.
-    // It may carry only the ones that still prove in the new run's own check, so work nobody can prove is never
-    // carried forward by writing it into a run line (the model's RerunCarriesOnlyProven).
-    "carries-only-proven": (ctx) => {
-      const p = payloadOf(ctx.payload);
-      const proven = new Set((Array.isArray(p["proven"]) ? p["proven"] : []).map(String));
+    // It may carry only the ones the run it reran settled, read off that run's own node, so work nobody can prove is
+    // never carried forward by writing it into the rerun (the model's RerunCarriesOnlyProven).
+    "carries-only-proven": ({ payload, nodes }) => {
+      const p = payloadOf(payload), from = String(p["from"]);
+      const ran = nodes(RUN).find((r) => r.id === nodeId(RUN, from));
+      if (!ran) return `there is no run ${from} to run again`;
+      if (!runEnded(ran.own.s as RunState)) return `the run ${from} is still ${ran.own.s}: a person answers it or gives it up before it is run again`;
+      const { workflow, settled } = ran.own.data as RunData, proven = new Set(settled);
+      if (workflow !== (p["workflow"] ?? null)) return `${from} ran ${workflow}, and a rerun runs the same program`;
       const left = (Array.isArray(p["carried"]) ? p["carried"] : []).map(String).filter((s) => !proven.has(s));
       return left.length ? `a rerun carries only the steps that still prove, and ${left.join(", ")} does not` : null;
     },
@@ -207,15 +225,15 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     },
   },
   /** A run has the runs its steps started as its parts. */
-  produces: producer(["contains"], ({ data }) => data.children.map((c) => ({ kind: "contains", on: nodeId("workflow-run" as KindId, c.child), at: "children" as FieldPath }))),
+  produces: producer(["contains"], ({ data }) => data.children.map((c) => ({ kind: "contains", on: nodeId(RUN, c.child), at: "children" as FieldPath }))),
   reduce: (data, event): RunData => {
     // A run that ends while a child is still running abandons it with the parent, so no child is left running under
     // an ended parent (the model's NoOrphanChild).
     const orphansAbandoned = () => data.children.map((c) => (c.end === "running" ? { ...c, end: "abandoned" as const } : c));
     switch (event.kind) {
       // The version a run is pinned to: whatever `start` or `rerun` carried, null for a run begun before pinning.
-      case "start": return { ...data, version: event.payload.version ?? null };
-      case "rerun": return { ...data, settled: [...data.settled, ...event.payload.carried], version: event.payload.version ?? null };
+      case "start": return { ...data, workflow: event.payload.workflow, version: event.payload.version ?? null };
+      case "rerun": return { ...data, workflow: event.payload.workflow, settled: [...data.settled, ...event.payload.carried], version: event.payload.version ?? null };
       case "step-done": return { ...data, settled: [...data.settled, event.payload.step] };
       case "await-person": return { ...data, waiting: [...data.waiting, event.payload.step] };
       case "answer": return { ...data, waiting: data.waiting.filter((s) => s !== event.payload.step), settled: [...data.settled, event.payload.step] };
@@ -226,7 +244,9 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
       default: return data;
     }
   },
-};
+});
+/** The kind as every table, contract and proof reads it. Its guard starts nothing until a registry hands it a lock. */
+export const workflowRun = workflowRunOver(UNREAD);
 
 /** Whether a run's state is one it never leaves. Read from the table, so the three end states are named once. */
 export const runEnded = (s: RunState): boolean => workflowRun.states[s].absorbing === true;
@@ -258,6 +278,8 @@ type Fired = { readonly event: EventOf<RunEvents>; readonly actor: Actor };
 /** What a run line and the verdicts on its steps say the run did, which `runEvents` turns into the events it implies. */
 export interface RunSeen {
   readonly outcome: "done" | "failed" | "skipped";
+  /** The program the line names. */
+  readonly workflow?: string;
   readonly steps: readonly StepSeen[];
   readonly why?: string | null;
   /** For a run a person reran from a step: the run it reran and that step. Its carried steps are settled by the rerun itself. */
@@ -280,15 +302,15 @@ export function runEvents(opts: RunSeen): readonly Fired[] {
       event: {
         kind: "rerun",
         payload: {
+          workflow: opts.workflow ?? null,
           from: opts.rerun.from,
           step: opts.rerun.step,
           carried: opts.steps.filter((s) => s.carried).map((s) => s.step),
-          proven: opts.steps.filter((s) => SETTLES.has(s.verdict)).map((s) => s.step),
         },
       },
       actor: PERSON,
     }]
-    : [{ event: { kind: "start", payload: { prerequisites: true } }, actor: STARTER }];
+    : [{ event: { kind: "start", payload: { workflow: opts.workflow ?? null } }, actor: STARTER }];
   if (opts.outcome === "skipped") {
     out.push({ event: { kind: "abandon", payload: { reason: opts.why?.trim() || "a person skipped this occurrence" } }, actor: PERSON });
     return out;
@@ -321,6 +343,9 @@ export function runEvents(opts: RunSeen): readonly Fired[] {
 /** The state a run is in before anything has started it. Pure. */
 export const runInitial = (): NodeState<RunState, RunData> => ({ s: workflowRun.initial.s, data: workflowRun.initial.data, causes: [] });
 
+const reranAs = (workflow: string | null, run: string, settled: readonly string[]): readonly Effective[] =>
+  [{ id: nodeId(RUN, run), own: { s: "finished", data: { ...runInitial().data, workflow, settled }, causes: [] }, stage: "done", causes: [], standing: "sound", level: null, capped_by: [] }];
+
 /**
  * Each event a run's line and verdicts imply, admitted one by one through the machine, with the state it left. Pure.
  * An event the machine refuses or holds leaves the state as it was, so its entry carries the state it did not change:
@@ -329,8 +354,13 @@ export const runInitial = (): NodeState<RunState, RunData> => ({ s: workflowRun.
 export function runTrace(opts: RunSeen & { readonly at: Instant }): readonly RunMoved[] {
   let state = runInitial();
   const out: RunMoved[] = [];
+  // The run it reran, as far as run-proof still proves it: a step whose evidence is gone settled nothing.
+  const reran = opts.rerun ? reranAs(opts.workflow ?? null, opts.rerun.from, opts.steps.filter((s) => SETTLES.has(s.verdict)).map((s) => s.step)) : [];
   for (const { event, actor } of runEvents(opts)) {
-    const ctx: StepCtx = { actor, at: opts.at, depends: () => [], override: null, party: () => false, admitted: false };
+    const ctx: StepCtx = {
+      actor, at: opts.at, depends: () => [], nodes: (kind) => (kind === RUN ? reran : null), override: null, party: () => false, admitted: false,
+      ...(event.kind === "start" ? { guards: () => true } : {}),
+    };
     state = step(workflowRun, state, event, ctx).to;
     out.push({ event, actor, to: state });
   }

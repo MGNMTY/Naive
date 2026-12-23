@@ -43,7 +43,7 @@ import { signingKey } from "./signing-key.ts";
 import { start } from "./start.ts";
 import { targetPart } from "./target-part.ts";
 import { worker } from "./worker.ts";
-import { workflowRun } from "./workflow-run.ts";
+import { workflowRun, workflowRunOver, type Lock } from "./workflow-run.ts";
 
 /** The kinds written by hand, each in its own module, in id order. */
 const HAND = [box, build, claimKind, connection, copyElement, decision, document, element, elementSlot, extensionInstall, gap, ideaSlot, loopOccurrence, metricStateKind, permission, phase, publication, reasoningLoopKind, recipe, roadmapItem, role, route, signingKey, start, targetPart, worker, workflowRun] as const;
@@ -73,13 +73,13 @@ export const LIFECYCLES: ReadonlyMap<KindId, RegisteredKind> = (() => {
 /** Naive as one product of an executable model: its words and its kinds. */
 export const NAIVE: Product = { ...NAIVE_WORDS, kinds: KINDS as readonly unknown[] as readonly AnyKind[] };
 
-/** What Naive ships that a guard reads and no file is opened for while the door judges: a role's ceiling, and the documents' ladder. */
-export interface Library { readonly measure?: Measure; readonly ladder?: Ladder }
+/** What Naive ships that a guard reads and no file is opened for while the door judges: a role's ceiling, the documents' ladder, and what each program needs first. */
+export interface Library { readonly measure?: Measure; readonly ladder?: Ladder; readonly lock?: Lock }
 /**
  * The registry of one business's executable model: Naive's kinds, and those of the extensions a person switched on for
- * it. With no `measure` no permission is activated, and with no `ladder` no document of a known kind is drafted.
+ * it. With no `measure` no permission is activated, with no `ladder` no document of a known kind is drafted, and with no `lock` no program runs.
  */
-export const registryFor = (enabled: readonly Extension[] = [], { measure, ladder }: Library = {}): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> => {
-  const over = new Map<KindId, unknown>([...(measure ? [[permission.id, permissionOver(measure)] as const] : []), ...(ladder ? [[document.id, documentOver(ladder)] as const] : [])]);
+export const registryFor = (enabled: readonly Extension[] = [], { measure, ladder, lock }: Library = {}): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> => {
+  const over = new Map<KindId, unknown>([...(measure ? [[permission.id, permissionOver(measure)] as const] : []), ...(ladder ? [[document.id, documentOver(ladder)] as const] : []), ...(lock ? [[workflowRun.id, workflowRunOver(lock)] as const] : [])]);
   return KindRegistry.layer([{ ...NAIVE, kinds: NAIVE.kinds.map((k) => (over.get(k.id) ?? k) as AnyKind) }, ...enabled.map(productOf)]);
 };

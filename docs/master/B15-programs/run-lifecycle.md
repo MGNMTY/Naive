@@ -293,6 +293,9 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 | [`WorkflowWait.tla`](models/workflow-run/WorkflowWait.tla) `WorkflowWait`, `WorkflowWaitDurable` | the run waits on a person's step and reads an answer first | hold, 2,866 distinct states |
 | `WorkflowWaitSkip` | a person's step is skipped for a person (shipped) | `PersonSettlesTheirStep` breaks |
 | `WorkflowWaitNoAnswerFirst` | the run waits without reading an answer already given | `NeverWaitsOnAnAnsweredPerson` breaks |
+| [`RunStart.tla`](models/run-start/RunStart.tla) [`design.cfg`](models/run-start/design.cfg) | a start and a rerun are judged by the business's own nodes | holds, 54 distinct states |
+| [`claimed.cfg`](models/run-start/claimed.cfg), [`drafts.cfg`](models/run-start/drafts.cfg) | a start passes on its sender's word, or on a record only proposed | `StartsOnWhatIsLive` breaks |
+| [`carried.cfg`](models/run-start/carried.cfg) | a rerun is judged by the steps it calls proven itself | `RerunCarriesOnlyProven` breaks |
 | [`Loop.tla`](models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 265,478 distinct states |
 | `Loop` | the key drops the seconds | `EachAnswerActsOnce` breaks |
 | `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
@@ -339,6 +342,52 @@ sequenceDiagram
 ```
 
 End state: one process ran the run, and the person settled their own step.
+
+#### Runtime view: a program starts at the kernel's door (the claimed bug path)
+
+Trigger: a function's agent, or a person, starts the Products function's first program. Actors: the sender, the door (code), the runner (code), a person outside. The program needs a customer, a problem, a goal and the meeting that settled them ([prerequisites.ts](../../../packages/naive/src/engine/prerequisites.ts)).
+
+1. The agent signs a `start` that names the program and its version, on a new workflow-run node, absent.
+2. The door asks the guard `prerequisites-met`. It reads the nodes the program needs at the sequence the write is judged at: `goal`, `icp`, `validation-problem`, `meeting`. A node counts when its state is one a person stands behind. A proposed goal does not count, and neither does a meeting that closed without reaching its goal.
+3. Something is missing, so the door refuses and names every missing thing at once. The run stays absent and nothing is written.
+4. The person agrees the goal: goal, proposed to active. The agent sends the start again, and the run goes from absent to running.
+5. The runner reports each step as an observation. Nobody else can: an agent's or a person's report is refused. The person answers their own step: waiting to running, then finished.
+6. A customer retired later does not stop the run under way. It stops the next one.
+7. Failure path (`claimed`): the start's payload says the program is ready. A guard that believed it would start a run with no record there, in one step. This guard reads nothing from the payload but the program's name.
+8. A person reruns a failed run from a step. The door reads the failed run's own node, and refuses a carried step that node never settled (`carried`).
+
+```mermaid
+sequenceDiagram
+  box Hosted
+    participant D as Door
+    participant G as The nodes it needs
+    participant R as workflow-run node
+    participant C as Runner (code)
+  end
+  box Outside
+    participant A as Function's agent
+    participant H as Person
+  end
+  A->>D: start products/2.1.1, version v1
+  D->>G: is each thing it needs live?
+  G-->>D: the goal is only proposed
+  D-->>A: refused: waits for the goal
+  H->>D: agree the goal
+  Note over G: goal, proposed to active
+  A->>D: start products/2.1.1, version v1
+  D->>G: is each thing it needs live?
+  Note over R: absent to running
+  C->>D: step done, person's step reached
+  Note over R: running to waiting
+  H->>D: answer
+  Note over R: waiting to running, then finished
+  alt claimed (the write's word is believed)
+    A->>D: start, "it is ready"
+    Note over R: a run with nothing under it: StartsOnWhatIsLive breaks
+  end
+```
+
+End state: a run stands on records a person agreed, and says which program and version it ran.
 
 The design gives `start` of a run and `ask`, `start` and `skip` of a loop occurrence to code: a typed trigger or the loop tick. The code opens them to anyone.
 

@@ -6,11 +6,11 @@
 //
 //   node packages/naive/src/engine/kinds/workflow-run-test.ts
 
-import type { Actor, EventOf, Instant, NodeState, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, Effective, EventOf, Instant, NodeState, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
-import { step } from "../../../../kernel/src/machine/machine.ts";
+import { nodeId, step } from "../../../../kernel/src/machine/machine.ts";
 import type { RunData, RunEvents, RunState } from "./workflow-run.ts";
-import { REGISTERED, RUN_STATES, runEvents, runStateOf, workflowRun } from "./workflow-run.ts";
+import { REGISTERED, RUN_STATES, runEvents, runStateOf, workflowRun, workflowRunOver } from "./workflow-run.ts";
 
 const at = "2026-01-01T00:00:00Z" as Instant;
 let failed = 0;
@@ -19,12 +19,16 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 const PERSON: Actor = { kind: "person", id: "p", verified: true };
 const AGENT: Actor = { kind: "agent", id: "strategy-agent", session: null };
 const RUNNER: Actor = { kind: "system", id: "runner" };
-const ctx = (actor: Actor): StepCtx => ({ actor, at, depends: () => [], override: null, party: () => false, admitted: false });
+/** The one run on the graph, which finished and settled two steps. */
+const RAN: Effective = { id: nodeId(workflowRun.id, "9f1e"), own: { s: "finished", data: { ...workflowRun.initial.data, workflow: "strategy/1.1.1", settled: ["a", "p"] }, causes: [] }, stage: "done", causes: [], standing: "sound", level: null, capped_by: [] };
+const ctx = (actor: Actor): StepCtx => ({ actor, at, depends: () => [], nodes: (kind) => (kind === workflowRun.id ? [RAN] : []), override: null, party: () => false, admitted: false });
 const state = (s: RunState, data: Partial<RunData> = {}): NodeState<RunState, RunData> => ({ s, data: { ...workflowRun.initial.data, ...data }, causes: [] });
-const fire = (st: NodeState<RunState, RunData>, event: EventOf<RunEvents>, actor: Actor) => step(workflowRun, st, event, ctx(actor));
+/** One program has all it needs, and no other does. */
+const LOCK = (workflow: string) => (workflow === "strategy/1.1.1" ? null : `${workflow} waits for the strategy brief`);
+const fire = (st: NodeState<RunState, RunData>, event: EventOf<RunEvents>, actor: Actor) => step(workflowRunOver(LOCK), st, event, ctx(actor));
 
 const SAMPLE: readonly EventOf<RunEvents>[] = [
-  { kind: "start", payload: { prerequisites: true } },
+  { kind: "start", payload: { workflow: "strategy/1.1.1" } },
   { kind: "step-start", payload: { step: "a", after: [] } },
   { kind: "step-done", payload: { step: "a" } },
   { kind: "await-person", payload: { step: "ask" } },
@@ -56,8 +60,11 @@ expect("only a person abandons, and only with a reason", fire(waiting, { kind: "
 expect("a waiting run never finishes", fire(waiting, { kind: "finish", payload: { steps: ["a"] } }, RUNNER).to.s === "waiting");
 expect("finish needs every named step settled", fire(state("running", { settled: ["a"] }), { kind: "finish", payload: { steps: ["a", "b"] } }, RUNNER).to.s === "running"
   && fire(state("running", { settled: ["a", "b"] }), { kind: "finish", payload: { steps: ["a", "b"] } }, RUNNER).to.s === "finished");
-expect("start is refused while the prerequisites are not met", fire(state("absent"), { kind: "start", payload: { prerequisites: false } }, PERSON).to.s === "absent");
-expect("the runner's verdicts are reactions nobody refuses: an agent firing one is refused as the wrong party", fire(state("running"), { kind: "step-done", payload: { step: "a" } }, AGENT).refused !== null && fire(state("running"), { kind: "step-done", payload: { step: "a" } }, RUNNER).refused === null);
+const locked = fire(state("absent"), { kind: "start", payload: { workflow: "products/2.1.1" } }, PERSON);
+expect("start is refused while the program waits for something, for a person too, and says for what", /waits for the strategy brief/.test(locked.refused?.why ?? ""), locked);
+expect("a kind made with no lock starts nothing", !step(workflowRun, state("absent"), { kind: "start", payload: { workflow: "strategy/1.1.1" } }, ctx(PERSON)).moved);
+expect("a run knows which program it runs", fire(state("absent"), { kind: "start", payload: { workflow: "strategy/1.1.1" } }, AGENT).to.data.workflow === "strategy/1.1.1");
+expect("the runner's verdicts are the runner's alone: an agent firing one is refused as the wrong party", fire(state("running"), { kind: "step-done", payload: { step: "a" } }, AGENT).refused !== null && fire(state("running"), { kind: "step-done", payload: { step: "a" } }, RUNNER).refused === null);
 
 // The fold from a run line and run-proof's verdicts.
 const s1 = runStateOf({ outcome: "done", steps: [{ step: "a", verdict: "proven", person: false }, { step: "b", verdict: "considered", person: false }], at });
@@ -122,15 +129,15 @@ expect("an open run fires no finish, because a run line is written only once eve
   !runEvents({ outcome: "done", open: true, steps: [{ step: "a", verdict: "proven", person: false }] }).some((e) => e.event.kind === "finish"));
 
 // ---- A rerun from a step: RerunCarriesOnlyProven in RunPlus.tla.
-const reran: EventOf<RunEvents> = { kind: "rerun", payload: { from: "9f1e", step: "q", carried: ["a", "p"], proven: ["a", "p"] } };
+const reran: EventOf<RunEvents> = { kind: "rerun", payload: { workflow: "strategy/1.1.1", from: "9f1e", step: "q", carried: ["a", "p"] } };
 const begun = fire(state("absent"), reran, PERSON);
 expect("a rerun begins a new run and settles the steps it carried, in place of a start",
   begun.to.s === "running" && begun.to.data.settled.join() === "a,p", begun.to);
-const carriedUnproven = fire(state("absent"), { kind: "rerun", payload: { from: "9f1e", step: "q", carried: ["a", "p"], proven: ["a"] } }, PERSON);
+const carriedUnproven = fire(state("absent"), { kind: "rerun", payload: { workflow: "strategy/1.1.1", from: "9f1e", step: "q", carried: ["a", "r"] } }, PERSON);
 expect("a rerun that carries a step the new run cannot prove is refused, naming it",
-  carriedUnproven.refused?.rule === "guard" && /carries only the steps that still prove, and p does not/.test(carriedUnproven.refused?.why ?? ""), carriedUnproven.refused);
+  carriedUnproven.refused?.rule === "guard" && /carries only the steps that still prove, and r does not/.test(carriedUnproven.refused?.why ?? ""), carriedUnproven.refused);
 expect("a rerun that carries nothing is a run of every step, which is always allowed",
-  fire(state("absent"), { kind: "rerun", payload: { from: "9f1e", step: "a", carried: [], proven: [] } }, PERSON).to.s === "running");
+  fire(state("absent"), { kind: "rerun", payload: { workflow: "strategy/1.1.1", from: "9f1e", step: "a", carried: [] } }, PERSON).to.s === "running");
 expect("only a person reruns a run: an agent is refused, not held",
   fire(state("absent"), reran, AGENT).refused?.refuse_rule === "person-originates" && !fire(state("absent"), reran, AGENT).held);
 expect("a rerun of a run that already ended moves nothing, because an end state absorbs",
@@ -148,7 +155,7 @@ expect("a carried step fires no step-start, because this run never reached it",
     .map((e) => e.event.kind).join() === "rerun,step-start,step-done,finish");
 
 // ---- A run is pinned to its program version (B1 R5, B15 8.1, RunVersion.tla). Build spec b1-run-pin, tests 1 to 5.
-const pinnedStart = fire(state("absent"), { kind: "start", payload: { prerequisites: true, version: "v1" } }, AGENT);
+const pinnedStart = fire(state("absent"), { kind: "start", payload: { workflow: "strategy/1.1.1", version: "v1" } }, AGENT);
 expect("pin 1: a start records the program version", pinnedStart.to.data.version === "v1", pinnedStart.to.data);
 const onV1 = state("waiting", { waiting: ["ask"], settled: ["a"], version: "v1" });
 const sameVersion = fire(onV1, { kind: "answer", payload: { step: "ask", version: "v1" } }, PERSON);
@@ -160,7 +167,7 @@ const runnerOther = fire(state("running", { version: "v1" }), { kind: "step-done
 expect("pin 3b: a runner event under another version is refused too", runnerOther.refused?.rule === "guard", runnerOther.refused);
 const stuckEnds = fire(onV1, { kind: "abandon", payload: { reason: "the program changed under it; starting a new run" } }, PERSON);
 expect("pin 4: a person can always end a pinned run: abandon is never refused for its version", stuckEnds.to.s === "abandoned", stuckEnds);
-const reranPinned = fire(state("absent"), { kind: "rerun", payload: { from: "9f1e", step: "q", carried: ["a"], proven: ["a"], version: "v2" } }, PERSON);
+const reranPinned = fire(state("absent"), { kind: "rerun", payload: { workflow: "strategy/1.1.1", from: "9f1e", step: "q", carried: ["a"], version: "v2" } }, PERSON);
 expect("pin 5: a rerun pins the version in its own payload", reranPinned.to.data.version === "v2", reranPinned.to.data);
 
 console.log(failed ? `\n${failed} failed` : "\nworkflow run kind: all passed");

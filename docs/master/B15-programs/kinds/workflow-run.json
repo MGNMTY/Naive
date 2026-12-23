@@ -48,7 +48,7 @@
         },
         {
           "kind": "step-start",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -60,7 +60,7 @@
         },
         {
           "kind": "step-done",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -72,7 +72,7 @@
         },
         {
           "kind": "await-person",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -84,7 +84,7 @@
         },
         {
           "kind": "step-fail",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -96,7 +96,7 @@
         },
         {
           "kind": "child-started",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -108,7 +108,7 @@
         },
         {
           "kind": "child-ended",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -142,7 +142,7 @@
         },
         {
           "kind": "finish",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -402,6 +402,11 @@
   ],
   "invariants": [
     {
+      "name": "a run starts on what is live",
+      "tla": "StartsOnWhatIsLive",
+      "predicate": "the prerequisites-met guard on start asks lockOver in packages/naive/src/engine/prerequisites.ts, which reads the business's own nodes"
+    },
+    {
       "name": "an honest run verifies",
       "tla": "HonestRunVerifies",
       "predicate": "verifyStep in packages/naive/src/engine/run-proof.ts proves a step only from evidence inside its began and ended times; the result is stored before the next step"
@@ -439,7 +444,7 @@
     {
       "name": "a rerun carries only proven steps",
       "tla": "RerunCarriesOnlyProven",
-      "predicate": "the carries-only-proven guard on rerun"
+      "predicate": "the carries-only-proven guard on rerun reads the settled steps of the run it reruns, off that run's node"
     }
   ],
   "operations": [
@@ -584,6 +589,11 @@
       "path": "packages/naive/src/engine/kinds/workflow-run-test.ts",
       "scenario": "B15 8.11 runtime view: two processes pick up one run",
       "end_state": "finished"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/run-door-test.ts",
+      "scenario": "run-start claimed.cfg, drafts.cfg and carried.cfg: a start and a rerun that say more than the graph does",
+      "end_state": "refused, then running once a person has agreed what it needs"
     }
   ],
   "model_steps": [

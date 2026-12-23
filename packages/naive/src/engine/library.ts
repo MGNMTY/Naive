@@ -12,9 +12,10 @@ import { libraryCeiling } from "./agents/ceiling.ts";
 import { CATALOG, root } from "./documents.ts";
 import { ladderOf } from "./kinds/document.ts";
 import type { Library } from "./kinds/index.ts";
+import { lockOver, type OwnGround } from "./prerequisites.ts";
 
-/** The ceiling a role's permissions are measured against, and the ladder a document climbs. */
-export const shipped = Effect.fnUntraced(function* (): Effect.fn.Return<Required<Library>, IoError | NotFound | ParseError, "kernel/Files"> {
+/** The ceiling a role's permissions are measured against, the ladder a document climbs, and what a program needs first, as this business loosened it. */
+export const shipped = Effect.fnUntraced(function* (own: OwnGround = {}): Effect.fn.Return<Required<Library>, IoError | NotFound | ParseError, "kernel/Files"> {
   const documents = (yield* readJson(join(root, CATALOG))) as DocumentCatalog;
-  return { measure: yield* libraryCeiling(), ladder: ladderOf(documents) };
+  return { measure: yield* libraryCeiling(), ladder: ladderOf(documents), lock: lockOver(own) };
 });

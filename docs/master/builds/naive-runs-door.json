@@ -58,7 +58,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/run-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3dae8856c3e7b07a643a4e14b25dbdb450417709",
     "frozen": [
       "packages/naive/src/engine/kinds/run-door-test.ts"
     ],

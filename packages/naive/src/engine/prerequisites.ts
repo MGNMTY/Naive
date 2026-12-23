@@ -49,6 +49,10 @@ import { readConfig } from "./naive-config.ts";
 import { functionsOf } from "./research-programs.ts";
 import { notJudged, toolLocksOf, workerRefusal } from "./tool-lock.ts";
 import type { ToolLock } from "./tool-lock.ts";
+import { nodeId, parseNodeId, type Effective, type KindId } from "../../../kernel/src/machine/machine.ts";
+import { BLOCKS, KEPT_RECORDS } from "./kinds/blocks.ts";
+import { kindOfRecord } from "./kinds/record-edges.ts";
+import type { Lock } from "./kinds/workflow-run.ts";
 
 /** The three kinds of ground a workflow may stand on. */
 export type RequireKind = "record" | "meeting" | "decision";
@@ -253,6 +257,50 @@ export function startOffProblems(start: MakerStart, workflows: ReadonlyMap<strin
   return out;
 }
 
+/** What a business says about the lock beside its records: its `prerequisites`, and whether it is the maker start. */
+export interface OwnGround { readonly config?: PrerequisiteConfig | undefined; readonly maker?: boolean }
+
+/** One program's ground, by its key: the shipped entries and the business's own, and the ones turned off. Pure over the programs. */
+function groundOf(key: string, { config, maker = false }: OwnGround): { reqs: Requirement[]; off: Set<string> } {
+  // The venture's own entries, under the program key or an old workflow key that became it.
+  const own = Object.entries(config?.workflows ?? {}).filter(([id]) => asProgram(id) === key).map(([, e]) => e);
+  const start = maker ? Object.entries(makerStart().off).filter(([id]) => asProgram(id) === key).flatMap(([, e]) => e) : [];
+  return {
+    reqs: dedupe([...requirementsIn(allFlows().get(key)?.requires), ...own.flatMap((e) => requirementsIn(meetingsAsPrograms(e)))]),
+    off: new Set([...own.flatMap((e) => e.off ?? []), ...start].map(asProgram)),
+  };
+}
+
+const NODE_OF = kindOfRecord(BLOCKS, KEPT_RECORDS);
+/** A record a person stands behind: neither a draft or a proposal, nor out of use. */
+const stands = (n: Effective): boolean => n.stage === "open" || n.stage === "done";
+
+/**
+ * The lock over an executable model: why a program may not start, read off the business's own nodes, or null. It is
+ * the same rule `prerequisitesOf` asks of a folder, with one difference a graph can tell and a folder cannot: a
+ * record that waits for a person is there and does not count. A record type with no node is unresolved, so it blocks.
+ */
+export const lockOver = (own: OwnGround = {}): Lock => (workflow, nodes) => {
+  const key = asProgram(workflow);
+  if (!allFlows().has(key)) return `${workflow} is no program`;
+  const { reqs, off } = groundOf(key, own), live = new Set<string>(), known = new Set<string>();
+  for (const { ref } of reqs.filter((r) => r.kind === "record")) {
+    const { r, params } = resolve(ref), at = r?.kind === "record" ? NODE_OF.get(r.record) : undefined;
+    if (!at) continue;
+    known.add(ref);
+    if (nodes(at.kind).some((n) => stands(n) && (params["id"] === undefined || n.id === nodeId(at.kind as KindId, String(params["id"]))))) live.add(ref);
+  }
+  const { missing } = judge(reqs, {
+    live, known, workflows: new Set(allFlows().keys()), unresolved: new Map(),
+    meetings: nodes("meeting").map((n) => {
+      const m = n.own.data as MeetingFact;
+      return { ...m, status: n.own.s, ...(typeof m.workflow === "string" ? { workflow: asProgram(m.workflow) } : {}) };
+    }),
+    decisions: nodes("decision").map((n) => ({ id: parseNodeId(n.id)?.key ?? "", status: n.own.s })),
+  }, off);
+  return missing.length ? `${key} waits for ${missing.length === 1 ? "one thing" : `${missing.length} things`}: ${missing.map((m) => m.why).join("; ")}` : null;
+};
+
 /**
  * What one program requires: the shipped chain plus what the venture added. `workflow` may be an old workflow key,
  * read as the program it became. A step a caller names stands on its program's ground: under a program key it must be
@@ -264,14 +312,7 @@ export const requirementsOf = Effect.fn("requirementsOf")(function* (dir: string
   const key = asProgram(workflow);
   const w = allFlows().get(key);
   if (step !== undefined && key === workflow && !(w?.activities ?? []).includes(step)) return yield* new CannotRun({ message: `${workflow} has no activity ${step}` });
-  const cfg = yield* prerequisiteConfig(dir);
-  // The venture's own entries, under the program key or an old workflow key that became it.
-  const own = Object.entries(cfg?.workflows ?? {}).filter(([id]) => asProgram(id) === key).map(([, e]) => e);
-  const start = (yield* isMakerStart(dir)) ? Object.entries(makerStart().off).filter(([id]) => asProgram(id) === key).flatMap(([, e]) => e) : [];
-  return {
-    reqs: dedupe([...requirementsIn(w?.requires), ...own.flatMap((e) => requirementsIn(meetingsAsPrograms(e)))]),
-    off: new Set([...own.flatMap((e) => e.off ?? []), ...start].map(asProgram)),
-  };
+  return groundOf(key, { config: yield* prerequisiteConfig(dir), maker: yield* isMakerStart(dir) });
 });
 
 /** Whether a record is live at a route: a file the route names is there. A held draft lives in _drafts/, so it is not. */

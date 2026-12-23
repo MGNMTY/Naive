@@ -23,7 +23,7 @@ The model of [a record in draft](../../record-draft.md): one record with two req
 | `SomeoneDrafts`, `SomeoneFillsAField`, `SomeoneEmptiesAField` | [a record in draft may lack fields and is listed](../../../../../packages/naive/src/engine/record-draft.ts#L40-L44) |
 | `PersonAccepts` with `COMPLETE_GUARD` and `CHECK_AT_LAND` | [an incomplete record may not leave draft](../../../../../packages/naive/src/engine/record-draft.ts#L51-L54), asked [when the write lands](../../../../../packages/naive/src/router/router.ts#L793-L798) |
 | `AgentAccepts`, which `PERSON_ONLY` removes | [the kind's own table, at the door](../../../../../packages/naive/src/router/router.ts#L864-L868) |
-| `ProgramReads`, which `LIVE_ONLY` holds to live records | no code yet. Today [any record at the route counts as live](../../../../../packages/naive/src/engine/prerequisites.ts#L278-L285) |
+| `ProgramReads`, which `LIVE_ONLY` holds to live records | no code yet. Today [any record at the route counts as live](../../../../../packages/naive/src/engine/prerequisites.ts#L319-L326) |
 | `FounderUploads` | no code yet |
 
 Run one config:

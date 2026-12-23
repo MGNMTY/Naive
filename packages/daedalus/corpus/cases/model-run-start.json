@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-run-start-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "run-start",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/run-start",
+      "design.cfg"
+    ],
+    "about": "run-start/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-run-start-claimed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "run-start",
+      "cfg": "claimed.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/run-start",
+      "claimed.cfg"
+    ],
+    "about": "run-start/claimed.cfg is a bug config: TLC must find StartsOnWhatIsLive broken.",
+    "expect": "fail",
+    "says": "breaks StartsOnWhatIsLive"
+  },
+  {
+    "id": "model-run-start-drafts",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "run-start",
+      "cfg": "drafts.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/run-start",
+      "drafts.cfg"
+    ],
+    "about": "run-start/drafts.cfg is a bug config: TLC must find StartsOnWhatIsLive broken.",
+    "expect": "fail",
+    "says": "breaks StartsOnWhatIsLive"
+  },
+  {
+    "id": "model-run-start-carried",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "run-start",
+      "cfg": "carried.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/run-start",
+      "carried.cfg"
+    ],
+    "about": "run-start/carried.cfg is a bug config: TLC must find RerunCarriesOnlyProven broken.",
+    "expect": "fail",
+    "says": "breaks RerunCarriesOnlyProven"
+  }
+]

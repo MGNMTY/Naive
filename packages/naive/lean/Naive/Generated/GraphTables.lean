@@ -3817,15 +3817,15 @@ def workflow_run : Table := {
   ],
   events := [
     { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "step-start", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "step-done", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "await-person", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "step-fail", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "child-started", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "child-ended", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "step-start", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "step-done", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "await-person", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "step-fail", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "child-started", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "child-ended", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
     { kind := "rerun", cls := .act, fire := .person, agent := .refuse, overridable := false },
     { kind := "answer", cls := .act, fire := .person, agent := .refuse, overridable := false },
-    { kind := "finish", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "finish", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
     { kind := "abandon", cls := .act, fire := .person, agent := .refuse, overridable := false }
   ],
   moves := [
