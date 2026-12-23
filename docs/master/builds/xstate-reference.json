@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/macrostep-xstate-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0b53dc1f7ccf4142a89134de069a8d448a35844e",
     "frozen": [
       "packages/naive/src/platform/graph/macrostep-xstate-test.ts"
     ],
