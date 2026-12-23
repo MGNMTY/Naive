@@ -1,0 +1,37 @@
+{
+  "id": "element-folders",
+  "realizes": [
+    "D2"
+  ],
+  "five_step": "2026-12-23-element-folders",
+  "decisions": [
+    "EE-538"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-element-folders",
+        "case": "every element has one element.ts in its own folder that describes it and no other, and no folder keeps one kind of file for every element",
+        "test": "packages/naive/importers/element-folders-test.ts"
+      },
+      {
+        "source": "2026-12-23-element-folders",
+        "case": "a test beside what it tests makes no import cycle, and code that ships fails when it imports a test",
+        "test": "packages/daedalus/scripts/dependency-rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/importers/element-folders-test.ts",
+      "packages/daedalus/scripts/dependency-rules-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/importers/element-folders-test.ts",
+      "packages/daedalus/scripts/dependency-rules-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MbV6CNBW6Kaab9xeNrahyy"
+  }
+}
