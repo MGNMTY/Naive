@@ -80,7 +80,7 @@ A failure is fixed by the cheapest thing that is proven to fix it, in this order
 | **Behavior** | Two statecharts on the kernel's machine: the failure's states and the lesson's rungs, checked in [`models/heal`](../models/heal/README.md) |
 | **Structure** | `daedalus:failure/<check>@<head>` points `instance-of` its `daedalus:lesson/<signature>` and `run-by` its `daedalus:check/<id>`; a lesson points `written-in` a skill or doc line and `encoded-by` a rule The nodes join the architecture graph in `packages/daedalus/src/graph.ts`. |
 | **Derivation** | The rung, the count, the flaky flag and the minutes spent are computed from those edges and the timeline on every read The rung rule sits beside `checkState` in `packages/daedalus/src/kinds.ts`. |
-| **Effects** | One Effect program per healer run, started only by a forge observation at the monitor's entry point; a push with an expected head; one API re-run; one comment or issue Processes start through `packages/effect-core/src/process.ts`. |
+| **Effects** | One Effect program per healer run, started only by a forge observation at the monitor's entry point; a push with an expected head; one API re-run; one comment or issue Processes start through `packages/kernel/src/ports/process.ts`. |
 | **Observation** | Each failure, route, patch and verdict is an event on the Daedalus journal; each healer run is one span with route and minutes as attributes The journal is the kernel's `packages/naive/src/platform/graph/timeline.ts`. |
 
 ### The classifier (a rule table, no model)

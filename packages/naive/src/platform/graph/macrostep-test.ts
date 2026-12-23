@@ -73,3 +73,160 @@ const loop: Chart<L, "go"> = { root: "root", states: {
   transitions: [{ from: "s", on: "go", to: "a" }, { from: "a", on: "done.a", to: "b" }, { from: "b", on: "done.b", to: "a" }] };
 assert.equal(macrostep(loop, initialConfig(loop), "go")._tag, "NoEnd");
 console.log("NoEnd: a chart that never settles is stopped");
+
+// Two regions: the first region's leaf wins a conflict, however deep the other's source is (SCXML removeConflictingTransitions).
+type R = "root" | "live" | "left" | "l1" | "right" | "deeper" | "d1" | "outA" | "outB";
+const regions: Chart<R, "go"> = { root: "root", states: {
+  root: { type: "compound", parent: null, initial: "live" }, live: { type: "parallel", parent: "root" },
+  left: { type: "compound", parent: "live", initial: "l1" }, l1: { type: "atomic", parent: "left" },
+  right: { type: "compound", parent: "live", initial: "deeper" }, deeper: { type: "compound", parent: "right", initial: "d1" }, d1: { type: "atomic", parent: "deeper" },
+  outA: { type: "atomic", parent: "root" }, outB: { type: "atomic", parent: "root" } },
+  transitions: [{ from: "d1", on: "go", to: "outB" }, { from: "l1", on: "go", to: "outA" }] };
+const conflict = macrostep(regions, initialConfig(regions), "go");
+assert.deepEqual(conflict._tag === "Moved" && [...conflict.cfg.active].sort(), ["outA", "root"]);
+console.log("regions: document order decides a conflict, never depth");
+
+// A plain move into a state that remembers starts it afresh; only a move to its history resumes it.
+const afresh: Chart<D, "go" | "next" | "pause" | "resume"> = { ...deep, transitions: deep.transitions.map((t) => ({ from: t.from, on: t.on, to: t.to })) };
+let g = initialConfig(afresh);
+for (const ev of ["go", "next", "pause", "resume"] as const) { const m = macrostep(afresh, g, ev); assert.equal(m._tag, "Moved"); if (m._tag === "Moved") g = m.cfg; }
+assert.deepEqual([...g.active].sort(), ["drafting", "root", "work"]);
+console.log("history: a plain move does not resume");
+
+// A child that moves to its own parent's history stays inside the parent, so what the parent remembers is not overwritten.
+type P = "root" | "box" | "one" | "two" | "away";
+const own: Chart<P, "next" | "leave" | "enter" | "back"> = { root: "root", states: {
+  root: { type: "compound", parent: null, initial: "box" }, box: { type: "compound", parent: "root", initial: "one", history: "shallow" },
+  one: { type: "atomic", parent: "box" }, two: { type: "atomic", parent: "box" }, away: { type: "atomic", parent: "root" } },
+  transitions: [{ from: "one", on: "next", to: "two" }, { from: "box", on: "leave", to: "away" }, { from: "away", on: "enter", to: "box" }, { from: "one", on: "back", to: "box", history: true }] };
+let o = initialConfig(own);
+for (const ev of ["next", "leave", "enter"] as const) { const m = macrostep(own, o, ev); assert.equal(m._tag, "Moved"); if (m._tag === "Moved") o = m.cfg; }
+const back = macrostep(own, o, "back");
+assert.deepEqual(back._tag === "Moved" && back.trace, [{ exited: ["one"], entered: ["two"], done: [] }]);
+console.log("history: a child's move to its parent's history stays inside the parent");
+
+/**
+ * The oracle: SCXML 1.0 Appendix D (https://www.w3.org/TR/scxml/), written procedure by procedure under the standard's
+ * own names, for one external event. It shares no code with macrostep.ts. Seeded random charts must give the same
+ * configuration, the same exit order, the same entry order and the same done events on both.
+ */
+type Any = Chart<string, string>;
+type History = Map<string, readonly string[]>;
+const appendixD = (c: Any, before: readonly string[], history: History, event: string): { configuration: string[]; steps: { exited: string[]; entered: string[]; done: string[] }[] } | "NoEnd" => {
+  const node = (s: string) => c.states[s]!;
+  const kids = (s: string) => Object.keys(c.states).filter((k) => node(k).parent === s);
+  const doc: string[] = [];
+  const visit = (s: string): void => { doc.push(s); kids(s).forEach(visit); };
+  visit(c.root);
+  const inDoc = (xs: Iterable<string>) => [...new Set(xs)].sort((a, b) => doc.indexOf(a) - doc.indexOf(b));
+  const getProperAncestors = (s: string, to: string | null): string[] => { const out: string[] = []; for (let p = node(s).parent; p !== null && p !== to; p = node(p).parent) out.push(p); return out; };
+  const isDescendant = (a: string, b: string) => getProperAncestors(a, null).includes(b);
+  const isCompound = (s: string) => node(s).type === "compound";
+  const isParallel = (s: string) => node(s).type === "parallel";
+  const isAtomic = (s: string) => !isCompound(s) && !isParallel(s);
+  const initialOf = (s: string): string => { const n = node(s); assert.ok(n.type === "compound"); return n.initial; };
+  type T = Any["transitions"][number];
+  const configuration = new Set(before);
+  const getEffectiveTargetStates = (t: T): readonly string[] => (t.history ? history.get(t.to) ?? [initialOf(t.to)] : [t.to]);
+  const getTransitionDomain = (t: T): string => (t.internal && isCompound(t.from) && getEffectiveTargetStates(t).every((s) => isDescendant(s, t.from)) ? t.from : getProperAncestors(t.from, null).filter(isCompound).find((anc) => getEffectiveTargetStates(t).every((s) => isDescendant(s, anc)))!);
+  const computeExitSet = (ts: readonly T[]) => new Set(ts.flatMap((t) => [...configuration].filter((s) => isDescendant(s, getTransitionDomain(t)))));
+  const selectTransitions = (name: string): T[] => {
+    const enabled = new Set<T>();
+    for (const state of inDoc(configuration).filter(isAtomic)) {
+      loop: for (const s of [state, ...getProperAncestors(state, null)]) for (const t of c.transitions.filter((x) => x.from === s)) if (t.on === name && (t.when?.(configuration) ?? true)) { enabled.add(t); break loop; }
+    }
+    const filtered = new Set<T>();
+    for (const t1 of enabled) {
+      let preempted = false;
+      const remove = new Set<T>();
+      for (const t2 of filtered) if ([...computeExitSet([t1])].some((s) => computeExitSet([t2]).has(s))) { if (isDescendant(t1.from, t2.from)) remove.add(t2); else { preempted = true; break; } }
+      if (!preempted) { for (const t3 of remove) filtered.delete(t3); filtered.add(t1); }
+    }
+    return [...filtered];
+  };
+  const isInFinalState = (s: string): boolean => (isCompound(s) ? kids(s).some((k) => node(k).type === "final" && configuration.has(k)) : isParallel(s) ? kids(s).every(isInFinalState) : false);
+  const microstep = (ts: readonly T[]) => {
+    const exited = inDoc(computeExitSet(ts)).reverse();
+    for (const s of exited) {
+      const n = node(s);
+      if (n.type === "compound" && n.history) history.set(s, inDoc(configuration).filter((x) => (n.history === "deep" ? isAtomic(x) && isDescendant(x, s) : node(x).parent === s)));
+    }
+    for (const s of exited) configuration.delete(s);
+    const toEnter = new Set<string>();
+    const addDescendants = (s: string): void => {
+      toEnter.add(s);
+      if (isCompound(s)) addDescendants(initialOf(s));
+      else if (isParallel(s)) for (const k of kids(s)) if (![...toEnter].some((x) => isDescendant(x, k))) addDescendants(k);
+    };
+    const addAncestors = (s: string, to: string | null) => {
+      for (const anc of getProperAncestors(s, to)) { toEnter.add(anc); if (isParallel(anc)) for (const k of kids(anc)) if (![...toEnter].some((x) => isDescendant(x, k))) addDescendants(k); }
+    };
+    for (const t of ts) {
+      if (t.history) { const held = getEffectiveTargetStates(t); held.forEach(addDescendants); held.forEach((s) => { addAncestors(s, t.to); }); } else addDescendants(t.to);
+      for (const s of getEffectiveTargetStates(t)) addAncestors(s, getTransitionDomain(t));
+    }
+    const entered = inDoc(toEnter).filter((s) => !configuration.has(s));
+    const done: string[] = [];
+    for (const s of entered) {
+      configuration.add(s);
+      const parent = node(s).parent;
+      if (node(s).type !== "final" || parent === null) continue;
+      done.push(parent);
+      const grandparent = node(parent).parent;
+      if (grandparent !== null && isParallel(grandparent) && kids(grandparent).every(isInFinalState)) done.push(grandparent);
+    }
+    return { exited, entered, done };
+  };
+  const steps: ReturnType<typeof microstep>[] = [];
+  const queue = [event];
+  while (queue.length) {
+    if (steps.length > 200) return "NoEnd";
+    const ts = selectTransitions(queue.shift()!);
+    if (!ts.length) continue;
+    const step = microstep(ts);
+    steps.push(step);
+    queue.push(...step.done.map((s) => `done.${s}`));
+  }
+  return { configuration: inDoc(configuration), steps };
+};
+
+let charts = 0, steps = 0, resumed = 0, dones = 0;
+for (let seed = 1; seed <= 600; seed++) {
+  let r = seed * 7919;
+  const rnd = () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 2 ** 32; };
+  const pick = <X>(xs: readonly X[]): X => xs[Math.floor(rnd() * xs.length)]!;
+  const states: Record<string, Any["states"][string]> = {};
+  const grow = (id: string, parent: string | null, kind: "atomic" | "final" | "compound" | "parallel", level: number): void => {
+    const names = Array.from({ length: 2 + Math.floor(rnd() * 2) }, (_, i) => `${id}${i}`);
+    states[id] = kind === "compound" ? { type: kind, parent, initial: names[0]!, ...(rnd() < 0.5 ? { history: pick(["shallow", "deep"] as const) } : {}) } : { type: kind, parent };
+    if (kind !== "compound" && kind !== "parallel") return;
+    names.forEach((n, i) => { const x = rnd(); grow(n, id, level > 2 ? (i > 0 && kind === "compound" && x > 0.6 ? "final" : "atomic") : kind === "parallel" ? "compound" : x < 0.3 ? "compound" : x < 0.5 ? "parallel" : i > 0 && x > 0.75 ? "final" : "atomic", level + 1); });
+  };
+  grow("s", null, "compound", 0);
+  const all = Object.keys(states).filter((s) => s !== "s");
+  const from = all.filter((s) => states[s]!.type !== "final");
+  const history = (to: string) => { const n = states[to]!; return n.type === "compound" && n.history !== undefined && rnd() < 0.6 ? { history: true as const } : {}; };
+  const guard = () => { if (rnd() > 0.2) return {}; const s = pick(all); return { when: (cfg: ReadonlySet<string>) => cfg.has(s) }; };
+  const transitions: Any["transitions"] = [
+    ...Array.from({ length: all.length + 5 }, () => { const to = pick(all); return { from: pick(from), on: pick(["e1", "e2", "e3"]), to, ...history(to), ...(rnd() < 0.3 ? { internal: true as const } : {}), ...guard() }; }),
+    ...from.filter((s) => states[s]!.type !== "atomic" && rnd() < 0.4).map((s) => { const to = pick(all); return { from: s, on: `done.${s}` as const, to, ...history(to) }; }),
+  ];
+  const c: Any = { root: "s", states, transitions };
+  let ours = initialConfig(c);
+  const held: History = new Map();
+  charts++;
+  for (let i = 0; i < 12; i++) {
+    const ev = pick(["e1", "e2", "e3"]);
+    const theirs = appendixD(c, [...ours.active], held, ev);
+    const m = macrostep(c, ours, ev);
+    if (theirs === "NoEnd" || m._tag === "NoEnd") break;
+    if (m._tag === "NoTransition") { assert.equal(theirs.steps.length, 0, `seed ${seed}, event ${i}`); continue; }
+    assert.deepEqual(m.trace, theirs.steps, `seed ${seed}, event ${i} (${ev})`);
+    assert.deepEqual([...m.cfg.active].sort(), [...theirs.configuration].sort(), `seed ${seed}, event ${i} (${ev})`);
+    assert.ok(legal(c, m.cfg.active), `seed ${seed}, event ${i} (${ev})`);
+    steps++; dones += m.trace.reduce((n, t) => n + t.done.length, 0); resumed += held.size > 0 ? 1 : 0;
+    ours = m.cfg;
+  }
+}
+assert.ok(steps > 1000 && dones > 100 && resumed > 100, "the random charts reach histories and done events");
+console.log(`Appendix D: ${charts} random charts, ${steps} macrosteps, ${dones} done events, all as the standard's own procedures give`);

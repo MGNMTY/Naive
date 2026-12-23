@@ -1,4 +1,4 @@
-// Unit tests for the Build #1 walking skeleton (driving-ports/README.md, EE-477, EE-478, EE-479).
+// Unit tests for the Build #1 walking skeleton (driving-ports/README.md, EE-477, EE-478, EE-511).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -6,16 +6,16 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Layer, Tracer } from "effect";
-import { MemoryFs } from "../../../effect-core/src/fs.ts";
-import { ProcessFake } from "../../../effect-core/src/process.ts";
-import { memoryTracer } from "../../../effect-core/src/tracer.ts";
+import { MemoryFs } from "../../../kernel/src/ports/fs.ts";
+import { ProcessFake } from "../../../kernel/src/ports/process.ts";
+import { memoryTracer } from "../../../kernel/src/ports/tracer.ts";
 import { CAPABILITIES, type Capability } from "./capabilities.ts";
 import { renderCliCommands, renderHttpRoutes, renderMcpTools, validateTable } from "./contract.ts";
 import { MemoryGitRepoPort } from "./driven.ts";
 import { DaedalusKit, DaedalusKitLive } from "./kit.ts";
 import { RULES } from "../rules/registry.ts";
 
-test("packages/daedalus/src/ports has zero imports from packages/naive (EE-479)", () => {
+test("packages/daedalus/src/ports has zero imports from packages/naive (EE-511)", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
   const dir = fileURLToPath(new URL(".", import.meta.url));
   const files = readdirSync(dir).filter((f) => f.endsWith(".ts"));

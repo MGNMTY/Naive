@@ -3,8 +3,9 @@
  * Design for the kernel (EE-499) written as the code it is: the machine view's Function and Behavior bind here.
  *
  * One admitted event runs one macrostep: a microstep for the event, then a microstep for each done event it raised,
- * until none is left. A transition's source is any state in the tree; among the enabled transitions the one whose
- * source is deepest wins, and among equals the first in document order (SCXML's conflict rule, child wins).
+ * until none is left. Each active leaf, in document order, picks the first enabled transition of itself or its nearest
+ * ancestor. When two picks would exit the same state, a source inside the other's source wins, and otherwise the pick
+ * made first wins (SCXML selectTransitions and removeConflictingTransitions). Depth never decides between two regions.
  */
 
 export type StateNode<S extends string> =
@@ -15,8 +16,10 @@ export type StateNode<S extends string> =
 
 export interface Chart<S extends string, E extends string> {
   readonly states: Readonly<Record<S, StateNode<S>>>;
-  /** Document order matters: it breaks ties among transitions with sources at the same depth. */
-  readonly transitions: readonly { readonly from: S; readonly on: E | `done.${S}`; readonly to: S; readonly history?: true; readonly when?: (cfg: ReadonlySet<S>) => boolean }[];
+  /** Document order matters: a state tries its transitions in this order. `history` goes to the target's history
+   *  state, and a transition without it enters the target afresh, whatever the target remembers. `internal` keeps a
+   *  compound source active when the target is inside it (SCXML type="internal"); without it the source is left. */
+  readonly transitions: readonly { readonly from: S; readonly on: E | `done.${S}`; readonly to: S; readonly history?: true; readonly internal?: true; readonly when?: (cfg: ReadonlySet<S>) => boolean }[];
   readonly root: S;
 }
 
@@ -28,9 +31,13 @@ const ancestors = <S extends string>(c: Chart<S, string>, s: S): S[] => {
   for (let p = c.states[s].parent; p !== null; p = c.states[p].parent) out.push(p);
   return out;
 };
-const depth = <S extends string>(c: Chart<S, string>, s: S) => ancestors(c, s).length;
 const children = <S extends string>(c: Chart<S, string>, s: S): S[] => (Object.keys(c.states) as S[]).filter((x) => c.states[x].parent === s);
 const isDescendant = <S extends string>(c: Chart<S, string>, s: S, of: S) => ancestors(c, s).includes(of);
+/** Every state in document order: a state before its children, siblings in the order the chart lists them. */
+const documentOrder = <S extends string>(c: Chart<S, string>): S[] => {
+  const walk = (s: S): S[] => [s, ...children(c, s).flatMap(walk)];
+  return walk(c.root);
+};
 /** The least common compound ancestor of a set of states (SCXML findLCCA). */
 const lcca = <S extends string>(c: Chart<S, string>, xs: readonly S[]): S => {
   for (const a of ancestors(c, xs[0]!)) if (c.states[a].type === "compound" || a === c.root) if (xs.slice(1).every((x) => isDescendant(c, x, a))) return a;
@@ -42,7 +49,7 @@ const entrySet = <S extends string>(c: Chart<S, string>, t: S, useHistory: boole
   into.add(t);
   const n = c.states[t];
   if (n.type === "compound") {
-    const remembered = useHistory || n.history ? h.get(t) : undefined;
+    const remembered = useHistory ? h.get(t) : undefined;
     if (remembered && remembered.size && n.history === "deep") {
       // Deep history remembers active leaves at any depth: enter each leaf with every state between it and t.
       for (const r of remembered) for (const a of [r, ...ancestors(c, r)]) { if (a === t) break; into.add(a); }
@@ -50,6 +57,15 @@ const entrySet = <S extends string>(c: Chart<S, string>, t: S, useHistory: boole
     else entrySet(c, n.initial, false, h, into);
   }
   if (n.type === "parallel") for (const k of children(c, t)) entrySet(c, k, useHistory, h, into);
+};
+
+/** The states a transition goes to: its target, or for a history target what the history holds, else the initial child
+ *  (SCXML getEffectiveTargetStates). A move from a child to its own parent's history so stays inside the parent. */
+const effectiveTargets = <S extends string>(c: Chart<S, string>, t: { readonly to: S; readonly history?: true }, h: ReadonlyMap<S, ReadonlySet<S>>): readonly S[] => {
+  const n = c.states[t.to];
+  if (t.history !== true || n.type !== "compound") return [t.to];
+  const remembered = h.get(t.to);
+  return remembered && remembered.size ? [...remembered] : [n.initial];
 };
 
 /** A compound is done when its active child is final; a parallel when every region is done. */
@@ -62,18 +78,33 @@ const isDone = <S extends string>(c: Chart<S, string>, s: S, active: ReadonlySet
 
 /** One microstep. Null when no transition is enabled. */
 export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cfg: Config<S>, ev: string): { readonly cfg: Config<S>; readonly trace: Trace<S> } | null => {
-  const enabled = c.transitions
-    .map((t, i) => ({ t, i }))
-    .filter(({ t }) => t.on === ev && cfg.active.has(t.from) && (t.when?.(cfg.active) ?? true))
-    .sort((a, b) => depth(c, b.t.from) - depth(c, a.t.from) || a.i - b.i);
-  // Keep a transition only when its exit set does not overlap one already chosen (SCXML removeConflictingTransitions).
-  const chosen: typeof enabled = [];
-  const domainOf = (t: (typeof enabled)[number]["t"]) => lcca(c, [t.from, t.to]);
-  const exitOf = (t: (typeof enabled)[number]["t"]) => [...cfg.active].filter((s) => isDescendant(c, s, domainOf(t)));
-  for (const e of enabled) if (!chosen.some((x) => exitOf(x.t).some((s) => exitOf(e.t).includes(s)))) chosen.push(e);
+  const order = documentOrder(c);
+  type T = Chart<S, E>["transitions"][number];
+  const leaves = order.filter((s) => cfg.active.has(s) && !children(c, s).length);
+  const picks = leaves.flatMap((leaf): T[] => {
+    for (const s of [leaf, ...ancestors(c, leaf)]) {
+      const t = c.transitions.find((x) => x.from === s && x.on === ev && (x.when?.(cfg.active) ?? true));
+      if (t) return [t];
+    }
+    return [];
+  });
+  const domainOf = (t: T): S => {
+    const targets = effectiveTargets(c, t, cfg.history);
+    const inside = t.internal === true && c.states[t.from].type === "compound" && targets.every((s) => isDescendant(c, s, t.from));
+    return inside ? t.from : lcca(c, [t.from, ...targets]);
+  };
+  const domains = new Map([...new Set(picks)].map((t) => [t, domainOf(t)]));
+  const exitOf = (t: T) => [...cfg.active].filter((s) => isDescendant(c, s, domains.get(t)!));
+  let chosen: T[] = [];
+  for (const t of domains.keys()) {
+    const exits = exitOf(t);
+    const rivals = chosen.filter((x) => exitOf(x).some((s) => exits.includes(s)));
+    if (rivals.every((x) => isDescendant(c, t.from, x.from))) chosen = [...chosen.filter((x) => !rivals.includes(x)), t];
+  }
   if (!chosen.length) return null;
 
-  const exit = [...new Set(chosen.flatMap(({ t }) => exitOf(t)))].sort((a, b) => depth(c, b) - depth(c, a));
+  const leaving = new Set(chosen.flatMap(exitOf));
+  const exit = order.filter((s) => leaving.has(s)).reverse();
   const history = new Map(cfg.history);
   for (const s of exit) {
     const n = c.states[s];
@@ -84,15 +115,24 @@ export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cf
   }
   const active = new Set([...cfg.active].filter((s) => !exit.includes(s)));
   const enter = new Set<S>();
-  for (const { t } of chosen) {
+  for (const t of chosen) {
     entrySet(c, t.to, t.history === true, history, enter);
-    for (const a of ancestors(c, t.to)) if (isDescendant(c, a, domainOf(t))) enter.add(a);
+    for (const a of ancestors(c, t.to)) if (isDescendant(c, a, domains.get(t)!)) enter.add(a);
     // A parallel ancestor entered on the way down enters every one of its regions.
     for (const a of ancestors(c, t.to)) if (c.states[a].type === "parallel" && !active.has(a)) for (const k of children(c, a)) if (!enter.has(k) && !isDescendant(c, t.to, k)) entrySet(c, k, false, history, enter);
   }
-  for (const s of enter) active.add(s);
-  const entered = [...enter].sort((a, b) => depth(c, a) - depth(c, b));
-  const done = [...active].filter((s) => isDone(c, s, active) && !isDone(c, s, cfg.active));
+  // A state that never left is not entered again.
+  const entered = order.filter((s) => enter.has(s) && !active.has(s));
+  for (const s of entered) active.add(s);
+  // Entering a final child finishes its compound parent, and then each parallel above whose regions are all done.
+  const done: S[] = [];
+  for (const s of entered) {
+    if (c.states[s].type !== "final") continue;
+    let p = c.states[s].parent;
+    if (p === null || c.states[p].type !== "compound") continue;
+    done.push(p);
+    for (p = c.states[p].parent; p !== null && c.states[p].type === "parallel" && isDone(c, p, active); p = c.states[p].parent) if (!done.includes(p)) done.push(p);
+  }
   return { cfg: { active, history }, trace: { exited: exit, entered, done } };
 };
 

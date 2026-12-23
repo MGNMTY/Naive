@@ -16,7 +16,7 @@ flowchart LR
     N[naive: the venture in a box]
     CV[create-venture: the generator]
     D[daedalus: the build kit]
-    EC[effect-core: shared Effect primitives]
+    EC[kernel: the shared kernel's driven ports]
   end
   subgraph C[company/: our own business]
     AG[agents: the roles that work here]
@@ -61,7 +61,7 @@ Daedalus writes this table from [`daedalus.manifest.json`](./daedalus.manifest.j
 |---|---|---|
 | `create-venture` | `packages/create-venture` | CLI scaffolder for creating a new Naive venture. |
 | `daedalus` | `packages/daedalus` | Daedalus, the build kit: the architecture graph, configuration management, monorepo management, preflight, claims and the checks every package is built under (EE-359, EE-491). |
-| `effect-core` | `packages/effect-core` | Neutral shared low-level Effect primitives (Errors, Fs, Process, Tracer, run) used by packages/daedalus and packages/naive. |
+| `kernel` | `packages/kernel` | The shared kernel every product runs on (EE-497, EE-511): its driven ports for errors, files, processes, tracing and running an effect, used by packages/daedalus and packages/naive. |
 | `naive-framework` | `.` (`packages/naive`) | Naive, a venture in a box: one live model of a business as code, every part a stateful object on one graph, driven by one timeline. |
 | `naive-site` | `company/site` | Our marketing site (Next.js and Nextra), in the company zone. |
 <!-- generated:repo-packages end -->

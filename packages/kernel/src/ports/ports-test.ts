@@ -1,22 +1,22 @@
-// Unit tests for packages/effect-core (EE-479).
+// Unit tests for packages/kernel (EE-511).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Layer, Tracer } from "effect";
-import { CannotRun, IoError, isNaiveError, NotFound } from "./errors.ts";
+import { CannotRun, IoError, isKernelError, NotFound } from "./errors.ts";
 import { MemoryFs, readJson, VentureFs, writeJson } from "./fs.ts";
 import { fakeProcess, NaiveProcess, ProcessFake, runProcess } from "./process.ts";
 import { describe, exitCode, runMain, runPromise } from "./run.ts";
 import { asKind, inSession, memoryTracer } from "./tracer.ts";
 
-test("packages/effect-core exposes canonical Context.Service keys", () => {
+test("packages/kernel exposes canonical Context.Service keys", () => {
   assert.equal(VentureFs.key, "naive/VentureFs");
   assert.equal(NaiveProcess.key, "naive/NaiveProcess");
 });
 
-test("packages/effect-core source files never import packages/naive or packages/daedalus", () => {
+test("packages/kernel source files never import packages/naive or packages/daedalus", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
   const srcDir = fileURLToPath(new URL(".", import.meta.url));
   const files = readdirSync(srcDir).filter((f) => f.endsWith(".ts"));
@@ -35,7 +35,8 @@ test("errors, describe, and exitCode work as expected", () => {
   const cannotRun = new CannotRun({ message: "missing git" });
   const notFound = new NotFound({ what: "manifest", path: "/a/b" });
   const io = new IoError({ path: "/a", op: "read", cause: new Error("EACCES") });
-  assert.equal(isNaiveError(cannotRun), true);
+  assert.equal(isKernelError(cannotRun), true);
+  assert.equal(isKernelError({ _tag: "DeployFailed" }), false, "deploying is a product's work, so its error is not the kernel's");
   assert.equal(exitCode(cannotRun), 2);
   assert.equal(exitCode(notFound), 1);
   assert.equal(describe(cannotRun), "cannot run: missing git");

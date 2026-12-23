@@ -1,4 +1,4 @@
-// Neutral shared process primitive for Effect services (EE-125, EE-479).
+// Neutral shared process primitive for Effect services (EE-125, EE-511).
 // Both packages/naive and packages/daedalus import NaiveProcess, ProcessFake, runProcess, and NodeProcessLive
 // from here so they share one Context.Service tag without packages/daedalus importing packages/naive.
 import { Context, Effect, Layer, Stream } from "effect";
@@ -89,7 +89,7 @@ export const spawnedRun = Effect.fnUntraced(function* (spec: ProcessRun) {
 /** Node's spawner, with the file system and path services it reads a working directory through. */
 export const NodeSpawner = Layer.provide(NodeChildProcessSpawner.layer, Layer.merge(NodeFileSystem.layer, NodePath.layer));
 
-/** Neutral local Node process layer with no Naive HostRuntime dependency (EE-479). */
+/** Neutral local Node process layer with no Naive HostRuntime dependency (EE-511). */
 export const NodeProcessLive: Layer.Layer<"naive/NaiveProcess"> = Layer.effect(
   NaiveProcess,
   Effect.gen(function* () {

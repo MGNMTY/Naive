@@ -1,4 +1,4 @@
-// WSV-5 real temporary git repository smoke case for Daedalus Build #1 (EE-477, EE-478, EE-479).
+// WSV-5 real temporary git repository smoke case for Daedalus Build #1 (EE-477, EE-478, EE-511).
 // Exercises RealGitRepoPort, DaedalusKitLive, NodeFs, NodeProcessLive, detached git worktree lifecycle,
 // canonical daedalusVersion resolution, legacy company/daedalus.json fallback, and the real CLI subprocess.
 import assert from "node:assert/strict";
@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Layer } from "effect";
-import { NodeFs } from "../../../effect-core/src/fs.ts";
-import { NodeProcessLive } from "../../../effect-core/src/process.ts";
+import { NodeFs } from "../../../kernel/src/ports/fs.ts";
+import { NodeProcessLive } from "../../../kernel/src/ports/process.ts";
 import { RealGitRepoPort } from "./driven.ts";
 import { DaedalusKit, DaedalusKitLive } from "./kit.ts";
 

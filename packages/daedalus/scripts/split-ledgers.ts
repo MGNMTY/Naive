@@ -21,10 +21,10 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type NaiveError } from "../../effect-core/src/errors.ts";
-import { readJson, VentureFs } from "../../effect-core/src/fs.ts";
-import { NaiveProcess } from "../../effect-core/src/process.ts";
-import { describe, runMain } from "../../effect-core/src/run.ts";
+import { CannotRun, type KernelError } from "../../kernel/src/ports/errors.ts";
+import { readJson, VentureFs } from "../../kernel/src/ports/fs.ts";
+import { NaiveProcess } from "../../kernel/src/ports/process.ts";
+import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../src/checks/check-not-built.ts";
 import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../naive/src/engine/decision-log.ts";
 
@@ -55,7 +55,7 @@ const show = Effect.fnUntraced(function* (ref: string) {
   return ran.stdout;
 });
 
-const program: Effect.Effect<void, NaiveError, "naive/VentureFs" | "naive/NaiveProcess"> = Effect.gen(function* () {
+const program: Effect.Effect<void, KernelError, "naive/VentureFs" | "naive/NaiveProcess"> = Effect.gen(function* () {
   const fs = yield* VentureFs;
   const branchPath = join(root, COMBINED_LEDGER);
   const hasBranch = yield* fs.exists(branchPath);

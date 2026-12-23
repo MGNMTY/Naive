@@ -68,13 +68,13 @@ The coda audit found 5 blocking findings and gave NO-GO. All 5 are resolved on `
 | B2: `preflight-baselines.ts` failed every baseline growth, deadlocking the upgrade pull request that `testing-and-releases` and `architecture-standard` describe | missing handoff on the upgrade trace | #1091 (`6eddae03e`): a baseline may grow on a Daedalus upgrade pull request or under a person-signed baseline-reset decision |
 | B3: seven views and CI named the consumer pin at `company/daedalus.json`, while `configuration-management` puts the manifest at the root | contract mismatch | #1093 (`0ae518325`), [EE-478](../../../decisions/EE-478.json): the canonical pin is `daedalusVersion` in root `daedalus.manifest.json`, and `company/daedalus.json` is Naive's legacy alias |
 | B4: `driving-ports` listed 4 CLI checks and one `person` write, against the corpus and the other views | contract mismatch | #1086 (`5f70c1eb1`): `daedalus check <id>` dispatches from the rule registry and the corpus, `daedalus inherits` is reserved (EE-375), and the `person` writes are listed |
-| B5: `driving-ports` and `purpose-and-context` forbid importing `packages/naive`, while `packages/daedalus` imports its Effect primitives | contract mismatch | #1093 (`0ae518325`), [EE-479](../../../decisions/EE-479.json): the shared primitives belong in `packages/effect-core`, and every other `packages/naive` surface stays forbidden |
+| B5: `driving-ports` and `purpose-and-context` forbid importing `packages/naive`, while `packages/daedalus` imports its Effect primitives | contract mismatch | #1093 (`0ae518325`), EE-479 (since superseded by [EE-511](../../../decisions/EE-511.json)): the shared primitives belong in `packages/effect-core`, and every other `packages/naive` surface stays forbidden |
 
 The pre-build verdict above was fresh only while no checked view changed on `main` after `6eddae03eaa68d7d4f492b07f5cca422165d3eb5` (EE-475). This record lives in a record folder, not a checked view.
 
 ### The recorded verdict after Build #1
 
-Build #1 ([#1100](https://github.com/MGNMTY/Naive/pull/1100), `a5dc3084b`) added `packages/effect-core` to the generated package inventory block of `configuration-management/README.md`, which is a checked view, so the verdict recorded at `6eddae03e` went stale (EE-475). The one change to a checked view is that generated inventory row, which adds the package decided in [EE-479](../../../decisions/EE-479.json) and changes no contract between views. The verdict is refreshed on the post-#1100 `main` commit.
+Build #1 ([#1100](https://github.com/MGNMTY/Naive/pull/1100), `a5dc3084b`) added `packages/effect-core` to the generated package inventory block of `configuration-management/README.md`, which is a checked view, so the verdict recorded at `6eddae03e` went stale (EE-475). The one change to a checked view is that generated inventory row, which adds the package decided in EE-479 (since superseded by [EE-511](../../../decisions/EE-511.json)) and changes no contract between views. The verdict is refreshed on the post-#1100 `main` commit.
 
 | Field | Value |
 |---|---|
