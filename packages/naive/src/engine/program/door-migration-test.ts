@@ -161,7 +161,7 @@ test("door 2 (B1 7.1, vp-noupcast.cfg): a resumed run pinned to v1 has its write
   const last = lines.at(-1)!;
   assert.equal(last.agent?.session, `run:${run}/9.1.1.1.N1`);
   assert.equal(last.derived_from?.length, 1, "basedOn is kept");
-  assert.match(last.derived_from![0]!, /^finance\/budget\/2027-base@[0-9a-f]{12}$/);
+  assert.match(last.derived_from![0]!, /^finance\/budget\/2027-base\.json@[0-9a-f]{12}$/);
 });
 
 test("door 3: a write through the router from a run pinned to v1 is migrated before the schema check and stored as v2", async () => {

@@ -97,6 +97,11 @@
       "paths": "packages/naive/src/engine/position*.ts",
       "verdict": "keep",
       "why": "Judges that exit, so its test holds the new condition."
+    },
+    {
+      "paths": "packages/create-venture/test.ts",
+      "verdict": "keep",
+      "why": "Lists what stands at the top of a new business folder. Codex reads its connection there, so .codex joins the list beside .claude and .cursor."
     }
   ]
 }

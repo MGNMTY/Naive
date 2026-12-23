@@ -19,7 +19,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { entries } from "../core/provenance.ts";
+import { entries, withoutVersion } from "../core/provenance.ts";
 import { resolve as resolveRoute } from "../records/routes/routes.ts";
 import { address } from "../store/connectors/contract.ts";
 import { LOCAL, sourcesOf } from "../store/connectors/index.ts";
@@ -65,7 +65,7 @@ export function notify(dir: string, { source, paths, version, at = now(), via = 
   const readers = new Map<string, { via: string, reads: string, fact?: string }>();
   for (const [file, e] of lastWrites(dir)) {
     if (items.includes(file)) continue;
-    const hit = (e.derived_from ?? []).find((d) => items.some((i) => covers(d, i)));
+    const hit = (e.derived_from ?? []).map(withoutVersion).find((d) => items.some((i) => covers(d, i)));
     if (hit) readers.set(file, { via: "provenance", reads: hit });
   }
   const wu = join(ventureFile(dir, "knowledge/where-used.json"));
