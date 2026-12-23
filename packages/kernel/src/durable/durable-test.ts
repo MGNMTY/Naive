@@ -122,7 +122,9 @@ const it = <R>(what: string, body: (w: World, alarms: (string | null)[]) => Effe
   return running(body(w, alarms).pipe(Effect.provide(all as unknown as Layer.Layer<never>)) as Effect.Effect<void, unknown>);
 });
 /** Lets every fiber run until none has more to do now. */
-const quiet = Effect.gen(function* () { for (let i = 0; i < 400; i++) yield* Effect.yieldNow; yield* Effect.promise(() => new Promise((r) => setTimeout(r, 5))); for (let i = 0; i < 400; i++) yield* Effect.yieldNow; });
+/** Lets every fiber run until none has more to do. It counts turns of the event loop and no clock, so a busy machine changes nothing. */
+const turn = Effect.promise(() => new Promise((r) => setTimeout(r, 0)));
+const quiet = Effect.gen(function* () { for (let t = 0; t < 20; t++) { for (let i = 0; i < 40; i++) yield* Effect.yieldNow; yield* turn; } });
 const later = (ms: number) => TestClock.adjust(ms).pipe(Effect.andThen(quiet));
 const at0 = TestClock.setTime(Date.parse("2026-01-01T00:00:00.000Z"));
 const runs = Effect.gen(function* () {
