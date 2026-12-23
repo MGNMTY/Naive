@@ -31,6 +31,8 @@ const PLACES: [string, string][] = [
   [".claude/settings.json", ".claude/settings.json"],
   [".cursor/rules/naive.mdc", ".cursor/rules/naive.mdc"],
   [".mcp.json", ".mcp.json"],
+  [".cursor/mcp.json", ".cursor/mcp.json"],
+  [".codex/config.toml", ".codex/config.toml"],
   ["repo/site/package.json", "repo/site/package.json"],
   // The npm manifest, its lockfile and the editor folder stay at the top: npm and npx read a project's manifest
   // only there, and none of the three is a record.
