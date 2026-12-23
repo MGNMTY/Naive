@@ -355,7 +355,7 @@ export const SHARD_SECONDS = {
     "reading a person's edits to the business folder's pages back into the records, with an edited question refused and every page of a record that changed rendered again": 30.6,
     "the citation hook: the agent's last answer checked on Stop, blocking only with --block, and named by the Claude Code adapter (EE-260)": 2.4,
     "routing a classified task (lead agents rules 1 to 5): a one-way door or never-redelegated class to a person, one function to its agent, one portfolio to its lead, across portfolios to the lead accountable for the measure or else a person": 0.5,
-    "the venture graph's machine: the node id, the cause list, every outcome of step, replay with its timers and anomalies, describe, register and each rule of kindProblems": 0.4,
+    "the venture graph's machine: the node id, the cause list, every outcome of step, replay with its timers and anomalies, describe and each rule of kindProblems": 0.4,
     "the venture graph's timeline: one counter under one lock, old provenance lines decode, a retry returns its line, and a crash repairs the counter from the journals' tails": 0.6,
     "propagation over the venture graph's edges: the fixpoint over the four graphs of the TLA model, order freedom on a cycle, each edge rule, and the derived pass": 0.3,
     "one replay over every node and the checkpoint cache: the three keys of the TLA model, a read as of an earlier clock, and checkState against a full replay": 1.3,

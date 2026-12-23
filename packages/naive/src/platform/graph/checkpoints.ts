@@ -34,10 +34,11 @@ import type { IoError, ParseError, Refused } from "../../core/effect/errors.ts";
 import {
   parseNodeId, type Effective, type Instant, type KindId, type NodeId, type NodeState,
   type Occurrence, type RegisteredKind, type Sha,
-} from "./machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
 import { headOf, occurrenceOf, readTimeline, type Timeline, type TimelineEvent, type TimelineLine } from "./timeline.ts";
 import { upcastedTimeline } from "./timeline-versions.ts";
-import { EDGE_RULES, graphStates, type Edge, type EdgeRule, type OwnView } from "./propagate.ts";
+import { EDGE_RULES } from "./naive-words.ts";
+import { graphStates, type Edge, type EdgeRule, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 
 /** Where the cache sits: a derived file under `.naive/`, never routed, never synced, safe to delete. */
 export const CHECKPOINTS = ".naive/graph/checkpoints.json";

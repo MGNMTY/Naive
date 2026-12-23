@@ -1,14 +1,14 @@
 // The build kind's rule (EE-339, D11): the state is the first unmet gate, read in order, and a build has no events.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId } from "../../platform/graph/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { buildState, GATES, REGISTERED } from "./build.ts";
 
 const node = (id: string, done: boolean): Effective => ({
   id: id as NodeId, own: { s: "x", data: null, causes: [] }, stage: done ? "done" : "open", standing: "sound", level: null, capped_by: [], causes: [],
 });
 const edges = (m: Partial<Record<EdgeKind, Effective[]>>) => (e: EdgeKind) => m[e] ?? [];
-const all = { requires: [node("view/D11", true)], contains: [node("path/a.ts", true)], cites: [node("decision/EE-1", true)] };
+const all = { requires: [node("view/D11", true)], contains: [node("path/a.ts", true)], "naive:cites": [node("decision/EE-1", true)] };
 
 test("ready when every gate holds", () => {
   assert.deepEqual(buildState(edges(all)), { s: "ready", data: { gate: null, failing: [] } });
@@ -18,10 +18,10 @@ test("each gate fails as its own state and names what fails it", () => {
   const designed = buildState(edges({ ...all, contains: [node("path/a.ts", true), node("path/b.ts", false)] }));
   assert.equal(designed.s, "designed");
   assert.deepEqual(designed.data.failing, ["path/b.ts"]);
-  assert.equal(buildState(edges({ ...all, cites: [node("decision/EE-1", false)] })).s, "passed");
+  assert.equal(buildState(edges({ ...all, "naive:cites": [node("decision/EE-1", false)] })).s, "passed");
 });
 test("the first unmet gate wins, in the table's order", () => {
-  const r = buildState(edges({ requires: [node("view/D11", false)], contains: [node("path/b.ts", false)], cites: [node("decision/EE-1", false)] }));
+  const r = buildState(edges({ requires: [node("view/D11", false)], contains: [node("path/b.ts", false)], "naive:cites": [node("decision/EE-1", false)] }));
   assert.equal(r.s, "unplanned");
   assert.equal(r.data.gate, GATES[0].gate);
 });
@@ -40,7 +40,7 @@ test("a build has no events: every event is refused", () => {
 const spec = {
   requires: [node("build-record", true), node("view/D11", true), node("spec/b", true), node("model/build-spec/BuildSpec.cfg", true),
     node("skeleton/abc", true), node("agreed/b", true), node("spec-hash/b", true), node("test/packages/daedalus/scripts/preflight-test.ts", true), node("frozen/b", true)],
-  contains: [node("path/a.ts", true)], cites: [node("decision/EE-1", true)],
+  contains: [node("path/a.ts", true)], "naive:cites": [node("decision/EE-1", true)],
 };
 const without = (id: string) => ({ ...spec, requires: spec.requires.map((n) => n.id === id ? node(id, false) : n) });
 

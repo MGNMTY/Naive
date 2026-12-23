@@ -52,7 +52,7 @@ import { actingAgent, agentFromEnv, entries, record as prov, recordEffect } from
 import { now, wallClock } from "../platform/clock.ts";
 import { decisionFile, decisionStatus, propose } from "../engine/decisions.ts";
 import { askRecipe, mayAct, recipe, recipeStateOf } from "../engine/kinds/recipe.ts";
-import type { Instant } from "../platform/graph/machine.ts";
+import type { Instant } from "../../../kernel/src/machine/machine.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { validateValue } from "../records/validate.ts";
 import { forwardSet, loadEvalSet, loadPlan, scoreExperiment, scoreForward, scoreHoldout } from "../engine/recipes/eval-set.ts";

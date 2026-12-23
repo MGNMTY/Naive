@@ -1,8 +1,9 @@
 // The element kind (B1, D2): derived from its slot nodes, the weakest slot wins, and it refuses every event.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Effective, KindId, NodeId } from "../../platform/graph/machine.ts";
-import { kindProblems, kinds, nodeId } from "../../platform/graph/machine.ts";
+import type { Effective, KindId, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import { kindProblems, kinds } from "../../platform/graph/registry.ts";
+import { nodeId } from "../../../../kernel/src/machine/machine.ts";
 import { registerKinds } from "./index.ts";
 import { element, elementState } from "./element.ts";
 

@@ -22,7 +22,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import type { MachineTable, RegisteredKind } from "../../../naive/src/platform/graph/machine.ts";
+import type { MachineTable, RegisteredKind } from "../../../kernel/src/machine/machine.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";

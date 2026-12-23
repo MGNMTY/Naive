@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "510111cc05175a23",
+  "owner": "F-master",
+  "text": "Bound to `packages/naive/src/platform/graph/checkpoints.ts` and `packages/kernel/src/machine/propagate.ts`. The projector port is not built."
+}

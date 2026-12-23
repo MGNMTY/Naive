@@ -2,7 +2,7 @@
 // written before the bodies. Tests 6 and 7 replay the TLC bug paths in docs/master/daedalus/models/claim/ on plain values.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, Instant, NodeId } from "../../platform/graph/machine.ts";
+import type { EdgeKind, Effective, Instant, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import {
   CAP, REGISTERED, STATES, TTL_MS, claimGate, claimTrailer, claimKind, claimLines, claimState, factsFromEdges, mayRelease, refuseTake,
   type Claim, type ClaimFacts, type CommitClaims, type GateInput, type LiveClaim, type OtherClaim,

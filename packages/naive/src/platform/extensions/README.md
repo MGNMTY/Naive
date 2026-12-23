@@ -34,7 +34,7 @@ The bundled extensions and their last released versions are listed in [`packages
 ## How it connects
 
 - Called by: [the door](../graph/admit.ts), whose enabled gate reads `extensionOf`, and [the install kind](../../engine/kinds/extension-install.ts).
-- Calls: [the machine](../graph/machine.ts) (`register`).
+- Calls: [the machine](../../../../kernel/src/machine/machine.ts) (`register`).
 - Records: none. An extension is code; an install is a node.
 
 ## Not built

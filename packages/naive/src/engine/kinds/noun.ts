@@ -1,5 +1,5 @@
 // The noun as a node kind (the Nouns view section 6b, EE-382, EE-404): one node per noun, `noun/<slug>`, on the one
-// machine every node kind runs (packages/naive/src/platform/graph/machine.ts). The table is the statechart TLC checked
+// machine every node kind runs (packages/kernel/src/machine/machine.ts). The table is the statechart TLC checked
 // in docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla, whose rules are OnlyPersonAdmits, AdmittedPassedEngine, CodeUsesAdmitted,
 // DesignUsesLive and ReplacementLive. Its build contract is docs/master/B17-nouns-definitions-and-metrics/kinds/noun.json.
 //
@@ -28,8 +28,9 @@
 // calling `transition` are a later build (not built).
 
 import { createHash } from "node:crypto";
-import { describe } from "../../platform/graph/machine.ts";
-import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../platform/graph/machine.ts";
+import { describe } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "noun" as KindId;
 
@@ -128,7 +129,7 @@ export const noun: NodeKind<NounState, NounData, NounEvents> = {
   events: {
     propose: anyone("anyone proposes a noun; an agent's wording waits in its pull request for the verifier and a person"),
     amend: anyone("anyone rewords a proposed noun; the term engine's verdict goes stale and runs again"),
-    check: { class: "observation", by: { who: "system", id: "evaluator" }, agent: "refuse", refuse_rule: "wrong-party", why: "the term engine and the catalog checks run on the noun's current text; code decides whether they pass", parse: asIs() },
+    check: { class: "observation", by: { who: "system", id: "naive:evaluator" }, agent: "refuse", refuse_rule: "wrong-party", why: "the term engine and the catalog checks run on the noun's current text; code decides whether they pass", parse: asIs() },
     admit: person("a decided decision of the Decisions view admits it; only a person decides"),
     reject: person("a decided decision rejects it; designs that cite it drop it in the same change"),
     reopen: person("reopening the admission decision returns it to proposed, refused while code cites it or a retired noun points to it"),

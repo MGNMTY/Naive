@@ -88,7 +88,7 @@ Lines are legal in the order the door recorded them, and their stated valid time
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience. A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
+Bound to `packages/kernel/src/machine/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience. A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
 
 ### Behavior
 
@@ -96,7 +96,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts`.
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `packages/naive/src/platform/graph/macrostep.ts`, in place of a status; its keys stay the three of the model.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `packages/kernel/src/machine/macrostep.ts`, in place of a status; its keys stay the three of the model.
 
 #### Periodic checkpoints
 
@@ -104,7 +104,7 @@ The host writes an executable model checkpoint every N lines (N is the host's se
 
 ### Derivation
 
-Bound to `packages/naive/src/platform/graph/propagate.ts` (`graphStates`).
+Bound to `packages/kernel/src/machine/propagate.ts` (`graphStates`).
 
 ### Effects
 
@@ -195,7 +195,7 @@ SQL:2011 application and system time.
 | 9 | answered | What leaves the box and cannot be undone: an answer a reader took away, such as a sent report or a filing; so an as-of read for a record time already passed gives the same answer forever ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
 | 10 | answered | Two of it run at once on the same thing: a write moves the node's checkpoint forward inside the same lock as its line, so a read between any writes, rechains, rebuilds and clock ticks equals a full replay ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla)) |
 | 11 | answered | It is ended, cancelled or retired part way: a read stopped part way leaves nothing, because reads write nothing and the cache is safe to delete; an erased person's lines are written under their own key, so once the key is deleted no copy reads them ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 12 | answered | Who may act on it, and who decides: no reader decides anything, since a read and `checkState` write nothing; only the door, through the `projector` system actor, writes a projection, and an event fired by a system its authority does not name is refused ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: no reader decides anything, since a read and `checkState` write nothing; only the door, through the `projector` system actor, writes a projection, and an event fired by a system its authority does not name is refused ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 
 ## Open work
 

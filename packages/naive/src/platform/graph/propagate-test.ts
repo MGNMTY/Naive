@@ -1,4 +1,4 @@
-// Tests propagation over the venture graph's edges (packages/naive/src/platform/graph/propagate.ts), EE-300.
+// Tests propagation over the venture graph's edges (packages/kernel/src/machine/propagate.ts), EE-300.
 //
 //   node packages/naive/src/platform/graph/propagate-test.ts
 //
@@ -8,10 +8,11 @@
 // not reach: the pin, the window, the dangling edge, the self edge, `whatIf` and the derived pass.
 
 import assert from "node:assert/strict";
-import { nodeId } from "./machine.ts";
-import type { Cause, Effective, Instant, KindId, NodeId, NodeState, RegisteredKind } from "./machine.ts";
-import { EDGE_RULES, graphStates, propagate, unknownNode, whatIf } from "./propagate.ts";
-import type { Edge, EdgeRule, OwnView } from "./propagate.ts";
+import { nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Cause, Effective, Instant, KindId, NodeId, NodeState, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { EDGE_RULES } from "./naive-words.ts";
+import { graphStates, propagate, unknownNode, whatIf } from "../../../../kernel/src/machine/propagate.ts";
+import type { Edge, EdgeRule, OwnView } from "../../../../kernel/src/machine/propagate.ts";
 
 let passed = 0;
 const test = (name: string, fn: () => void): void => { fn(); passed++; console.log(`ok ${name}`); };
@@ -31,7 +32,7 @@ const own = (key: string, o: { down?: boolean; level?: number | null; version?: 
 });
 
 const feeds = (dependent: string, on: string): Edge => ({
-  kind: "feeds", dependent: id(dependent), on: id(on), pin: null, valid: null,
+  kind: "naive:feeds", dependent: id(dependent), on: id(on), pin: null, valid: null,
   source: { from: "workflow", at: "test" },
 });
 
@@ -143,7 +144,7 @@ test("requires brings a node down while what it requires is not done", () => {
 });
 
 test("a pinned edge raises stale only once the dependency's bytes have moved", () => {
-  const pinned: Edge = { ...feeds("page", "fact"), kind: "binds", pin: "sha-1" as Edge["pin"] };
+  const pinned: Edge = { ...feeds("page", "fact"), kind: "naive:binds", pin: "sha-1" as Edge["pin"] };
   const same = propagate([own("page"), own("fact", { version: "sha-1" })], [pinned], EDGE_RULES, AT);
   assert.deepEqual((same.get(id("page")) as Effective).causes, []);
   const moved = propagate([own("page"), own("fact", { version: "sha-2" })], [pinned], EDGE_RULES, AT);
@@ -182,7 +183,7 @@ test("an edge naming a node nothing knows reads it as absent, and never throws",
 });
 
 test("a rule that raises nothing brings nothing", () => {
-  const quiet: Edge = { ...feeds("b", "a"), kind: "follows" };
+  const quiet: Edge = { ...feeds("b", "a"), kind: "naive:follows" };
   const got = propagate([own("a", { down: true }), own("b")], [quiet], EDGE_RULES, AT);
   assert.deepEqual((got.get(id("b")) as Effective).causes, []);
 });
@@ -196,7 +197,7 @@ test("two lines of one rule are one cause, whichever order they are written in",
   assert.equal(b.causes.length, 1);
   const reversed: Record<string, EdgeRule> = {
     ...EDGE_RULES,
-    feeds: { ...EDGE_RULES.feeds, raises: [...EDGE_RULES.feeds.raises].reverse() },
+    "naive:feeds": { ...EDGE_RULES["naive:feeds"], raises: [...EDGE_RULES["naive:feeds"].raises].reverse() },
   };
   const back = propagate([gone, own("b")], [feeds("b", "a")], reversed as typeof EDGE_RULES, AT);
   assert.deepEqual(back.get(id("b")), b);
@@ -244,11 +245,11 @@ test("graphStates resolves a derived kind from its edges before the fixpoint", (
     edges: [{ kind: "requires", dependent: route, on: id("prereq"), pin: null, valid: null, source: { from: "ref", at: "test" } }],
   });
   const open = edge("done");
-  const got = graphStates({ own: open.nodes, edges: open.edges, kinds, on: AT });
+  const got = graphStates({ own: open.nodes, edges: open.edges, kinds, on: AT, rules: EDGE_RULES });
   assert.equal((got.get(route) as Effective).own.s, "open");
   assert.equal((got.get(route) as Effective).stage, "done");
   const shut = edge("open");
-  const locked = graphStates({ own: shut.nodes, edges: shut.edges, kinds, on: AT });
+  const locked = graphStates({ own: shut.nodes, edges: shut.edges, kinds, on: AT, rules: EDGE_RULES });
   assert.equal((locked.get(route) as Effective).own.s, "locked");
   // The third stratum still runs over the derived node: `requires` on an unmet prerequisite brings it down.
   assert.equal((locked.get(route) as Effective).standing, "down");

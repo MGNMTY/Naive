@@ -8,7 +8,7 @@ import { workerWriteRefusal } from "../../engine/agents/workers.ts";
 import { KINDS, render } from "../../engine/authority.ts";
 import { targetAdmission, targetPart, REGISTERED as TARGET } from "../../engine/kinds/target-part.ts";
 import { actorOf, authorityTable } from "../../platform/graph/admit.ts";
-import { kindProblems } from "../../platform/graph/machine.ts";
+import { kindProblems } from "../../platform/graph/registry.ts";
 import type { Worker } from "../../records/types/records.d.ts";
 
 let failed = 0;

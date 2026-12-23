@@ -25,8 +25,8 @@
 import type {
   Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RefuseRule,
   RegisteredKind, Stage,
-} from "../../platform/graph/machine.ts";
-import { describe, nodeId } from "../../platform/graph/machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission, Intent as DoorIntent } from "../../platform/graph/admit.ts";
 import { admit } from "../../platform/graph/admit.ts";
 import { fieldPathText, parseFieldPath, valueAt, type PathStep } from "../../core/field-path.ts";

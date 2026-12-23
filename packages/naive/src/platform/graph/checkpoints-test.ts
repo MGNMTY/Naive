@@ -11,12 +11,12 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { memoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { blobHash, blobRel } from "../../core/blobs.ts";
-import { describe, nodeId } from "./machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type {
   Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind,
-} from "./machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
 import { CHECKPOINTS, checkState, graphOf, readAll, stateOf, timelineOf } from "./checkpoints.ts";
-import type { Edge } from "./propagate.ts";
+import type { Edge } from "../../../../kernel/src/machine/propagate.ts";
 
 const DIR = "/v";
 const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "kernel/Files">): A => {

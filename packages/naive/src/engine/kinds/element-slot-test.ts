@@ -4,7 +4,7 @@
 // (docs/master/B1-levels-0-to-6/models/element-slot) breaks without.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kindProblems, kinds } from "../../platform/graph/machine.ts";
+import { kindProblems, kinds } from "../../platform/graph/registry.ts";
 import { registerKinds } from "./index.ts";
 import { EVENTS, STATUSES, transition, type By, type SlotState } from "./element-slot.ts";
 

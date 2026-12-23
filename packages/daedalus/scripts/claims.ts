@@ -33,7 +33,7 @@ import { Process } from "../../kernel/src/ports/process.ts";
 import { Files } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
-import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
+import type { Instant } from "../../kernel/src/machine/machine.ts";
 import {
   CLAIM_REF_PREFIX, Claim, claimGate, claimLines, claimState, isLive, mayRelease, refusalMessage, refuseTake,
   type ChecksState, type CommitClaims, type LiveClaim, type OtherClaim, type PullState, type Releaser,

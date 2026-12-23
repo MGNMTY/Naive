@@ -7,8 +7,10 @@
 // `node packages/naive/importers/record-kinds.ts` and turned into a kind here by `kindFrom`; adding one of those is a data-only
 // change to a schema, never a line here (packages/naive/src/engine/kinds/README.md).
 
-import type { RegisteredKind } from "../../platform/graph/machine.ts";
-import { kinds, register } from "../../platform/graph/machine.ts";
+import type { RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { kinds, register } from "../../platform/graph/registry.ts";
+/** The words those kinds are written in (`kindProblems`). */
+export { WORDS } from "../../platform/graph/naive-words.ts";
 import { BLOCKS } from "./blocks.ts";
 import { box } from "./box.ts";
 import { build } from "./build.ts";
