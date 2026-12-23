@@ -1,0 +1,50 @@
+{
+  "id": "kernel-step-guards",
+  "realizes": [
+    "kernel/the-machine",
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-499",
+    "EE-500",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Schema.is"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a person passes one failed guard with a reason, and a second failed guard still refuses",
+        "test": "packages/kernel/src/machine/guard-answers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "replay takes a guard's answer from the line, so a guard that read an edge answers as it did when it was judged",
+        "test": "packages/kernel/src/machine/guard-answers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an amount amended from 5 to 500 is the amount the approval's guard reads",
+        "test": "packages/kernel/src/machine/guard-answers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a content event on an absorbing state is refused with no-row",
+        "test": "packages/kernel/src/machine/guard-answers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/machine/guard-answers-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/machine/guard-answers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PQMzQfQHyzdoZAhavN7eG7"
+  }
+}
