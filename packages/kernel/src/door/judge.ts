@@ -2,7 +2,7 @@
 // order, each against the world the one before left, and the line is all or nothing.
 
 import { isDeepStrictEqual } from "node:util";
-import { parseNodeId, type FieldPath, type NodeId, type StepCtx } from "../machine/machine.ts";
+import { mayFire, parseNodeId, type FieldPath, type KindId, type NodeId, type StepCtx } from "../machine/machine.ts";
 import type { Change } from "../reads/index.ts";
 import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
 import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
@@ -29,6 +29,21 @@ const names = (data: unknown, path: FieldPath, actor: string): boolean => {
     at = at.flatMap((x) => { const v = x !== null && typeof x === "object" ? (x as Record<string, unknown>)[key] : undefined; return list ? (Array.isArray(v) ? v : []) : [v]; });
   }
   return at.includes(actor);
+};
+
+/**
+ * The first of a draft's moves that belongs to a party this person is not. The draft waits for that party, so it is no
+ * more this person's to decline, or to close with an accept that is refused, than it is theirs to make.
+ */
+export const notTheirs = (drafted: Envelope, by: Envelope, world: World, model: Model): Refusal | null => {
+  const actor = actorOf(by);
+  for (const { node, kind, event } of drafted.events) {
+    const spec = model.kinds.get(kind as KindId)?.table.events.find((x) => x.kind === event), data = world.own.get(node as NodeId)?.data;
+    // A node the draft itself would start names nobody yet.
+    if (data === undefined || spec?.by.who !== "party" || mayFire(spec.by, { actor, party: (field) => names(data, field, actor.id) })) continue;
+    return { rule: "authority", why: `the draft waits for whoever ${node} names at ${spec.by.field}, and ${actor.id} is not`, node };
+  }
+  return null;
 };
 
 export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model & Pick<Registry, "holds">): Verdict => {

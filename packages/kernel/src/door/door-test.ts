@@ -339,6 +339,18 @@ it("a person who is not the party a field names is refused and leaves no draft",
   assert.deepEqual(yield* says(signed({ by: "ben", event: "assign", seen: 2 })), [4, "moved"]);
 }));
 
+it("a draft that waits for a named party is answered by that party, and a stranger neither declines it nor closes it", Effect.gen(function* () {
+  yield* start;
+  yield* admit(signed({ by: "scout", event: "amend", set: { claim: { by: "ben" } } }));
+  for (const event of ["assign", "assign"]) assert.deepEqual((yield* says(signed({ by: "rover", event })))[1], "held");
+  assert.equal(yield* no(signed({ by: "ada", declines: 4 })), "authority");
+  assert.equal(yield* no(signed({ by: "ada", event: "assign", seen: 2, accepts: 4 })), "authority");
+  // An accept that carries another move answers the draft all the same.
+  assert.equal(yield* no(signed({ by: "ada", event: "remind", seen: 2, accepts: 4 })), "authority");
+  assert.deepEqual(yield* says(signed({ by: "ben", event: "assign", seen: 2, accepts: 4 })), [6, "moved"]);
+  assert.deepEqual(yield* says(signed({ by: "ben", declines: 5 })), [7, "refused", "rejected"]);
+}));
+
 it("a deadline stands as the line that started it recorded it, though its rule changed (models/replay-fix, gateonly)", Effect.gen(function* () {
   yield* start;
   const due = Date.parse("2026-01-31T00:00:00.000Z"), lines = yield* (yield* Timeline).read(0);
