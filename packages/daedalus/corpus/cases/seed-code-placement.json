@@ -1,0 +1,31 @@
+[
+  {
+    "id": "code-placement-hold",
+    "check": "daedalus:code-placement",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every misplaced file is one the shrink-only list already names.",
+    "expect": "pass"
+  },
+  {
+    "id": "code-placement-engine-holds-one-functions-code",
+    "check": "daedalus:code-placement",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The engine gains a file that customer service alone uses, the way the draft cascade sat in the engine for marketing's copy command.",
+    "edits": [
+      {
+        "write": "packages/naive/src/engine/reply-tone.ts",
+        "text": "export const tone = \"plain\";\n"
+      },
+      {
+        "write": "packages/naive/src/functions/customer-service/reply.ts",
+        "text": "import { tone } from \"../../engine/reply-tone.ts\";\nexport const reply = tone;\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "packages/naive/src/engine/reply-tone.ts is off to one side: it belongs in packages/naive/src/functions/customer-service"
+  }
+]
