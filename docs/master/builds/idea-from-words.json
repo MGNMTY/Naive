@@ -1,0 +1,28 @@
+{
+  "id": "idea-from-words",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-23-solo-founder-journey",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "a captured thought becomes an idea that keeps the person's exact words",
+        "test": "packages/naive/src/engine/idea-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/idea-test.ts"
+    ],
+    "skeleton": "065a73896c1955e2bd742ddfa0737da294360a9c",
+    "frozen": [
+      "packages/naive/src/engine/idea-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}
