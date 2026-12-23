@@ -1,0 +1,118 @@
+"""A client of the kernel's door in Python: it signs envelopes, sends them, and reads the nodes back.
+
+The machine runs only in TypeScript (EE-512), so nothing here judges anything. What this file owns is the bytes: a
+signature and a digest hold only when both languages write the same JSON, which `canonical` does.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import math
+import urllib.error
+import urllib.request
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from decimal import Decimal
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+SAFE = 2**53 - 1
+
+
+def number(x: int | float) -> str:
+    """A number as JavaScript writes it: 1.0 is `1`, 1e16 is `10000000000000000`, 1e21 is `1e+21`, 1e-7 is `1e-7`."""
+    if isinstance(x, int):
+        if abs(x) > SAFE:
+            raise ValueError(f"{x} does not survive a reader in JavaScript: send it as text")
+        return str(x)
+    if not math.isfinite(x):
+        raise ValueError(f"{x} is not JSON")
+    if x == 0:
+        return "0"
+    # Both languages print the fewest digits that read back as the same float. Only where the point goes differs.
+    sign, digits, exponent = Decimal(repr(x)).normalize().as_tuple()
+    d, n = "".join(map(str, digits)), len(digits) + int(exponent)
+    if len(d) <= n <= 21:
+        text = d + "0" * (n - len(d))
+    elif 0 < n <= 21:
+        text = f"{d[:n]}.{d[n:]}"
+    elif -6 < n <= 0:
+        text = f"0.{'0' * -n}{d}"
+    else:
+        text = f"{d[0]}{'.' + d[1:] if len(d) > 1 else ''}e{'+' if n > 0 else '-'}{abs(n - 1)}"
+    return "-" * sign + text
+
+
+def canonical(x: object) -> str:
+    """The bytes the kernel's `signedBytes` writes: keys sorted as UTF-16, no spaces, and text left as it is."""
+    if x is None or isinstance(x, (bool, str)):
+        return json.dumps(x, ensure_ascii=False)
+    if isinstance(x, (int, float)):
+        return number(x)
+    if isinstance(x, (list, tuple)):
+        return f"[{','.join(map(canonical, x))}]"
+    if isinstance(x, dict):
+        return f"{{{','.join(f'{canonical(k)}:{canonical(x[k])}' for k in sorted(x, key=lambda k: k.encode('utf-16-be')))}}}"
+    raise TypeError(f"{type(x).__name__} is not JSON")
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+@dataclass
+class Signer:
+    """Who signs, and as what: a person acts (`act`), a model drafts (`draft`)."""
+
+    actor: str
+    entryclass: str
+    key: Ed25519PrivateKey = field(default_factory=Ed25519PrivateKey.generate)
+
+    @property
+    def public(self) -> dict:
+        pem = self.key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo).decode()
+        return {"as": self.entryclass, "publicKey": pem}
+
+
+def ask(node: str, event: str, seen: int = 0, **fields: object) -> dict:
+    """One event asked of one node. `seen` is the node's `seen` from the read it was decided on."""
+    return {"node": node, "event": event, "seen": seen, "set": fields}
+
+
+def sign(who: Signer, asks: list[dict], source: str = "journal", **over: object) -> dict:
+    """The signed envelope. `over` names any other signed field, such as `id` or `accepts`."""
+    # Each event's change goes under a salt of its own, and only the digest of the digests is signed.
+    parts = [{"salt": str(uuid.uuid4()), "text": canonical({"set": a["set"], "removed": []})} for a in asks]
+    digests = [sha(canonical([p["salt"], p["text"]])) for p in parts]
+    envelope = {
+        "id": str(uuid.uuid4()), "source": source, "actor": who.actor, "entryclass": who.entryclass,
+        "time": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "events": [{"node": a["node"], "kind": a["node"].split("/")[0], "event": a["event"], "seen": a["seen"], "override": None} for a in asks],
+        "accepts": None, "declines": None, "payloadDigest": sha(canonical(digests)), "traceparent": None, **over,
+    }
+    signature = base64.b64encode(who.key.sign(canonical(envelope).encode())).decode()
+    return {**envelope, "payload": canonical({"digests": digests, "parts": parts}), "signature": signature}
+
+
+@dataclass
+class Door:
+    """The host's HTTP door."""
+
+    url: str
+
+    def send(self, envelope: object) -> tuple[int, dict]:
+        """The answer, or the refusal by its tag. Sending the same envelope again asks for the same answer."""
+        return self._call(canonical(envelope).encode())
+
+    def nodes(self) -> dict[str, dict]:
+        return {n["id"]: n for n in self._call(None)[1]["nodes"]}
+
+    def _call(self, body: bytes | None) -> tuple[int, dict]:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(self.url, data=body), timeout=30) as res:
+                return res.status, json.load(res)
+        except urllib.error.HTTPError as e:
+            return e.code, json.load(e)
