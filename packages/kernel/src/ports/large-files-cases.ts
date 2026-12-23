@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { Deferred, Effect, Fiber, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { memoryCipher } from "./cipher.ts";
+import { memoryCipher } from "./cipher-memory.ts";
 import { FILES, type FileSettings, FileUnreadable, LargeFiles, largeFiles, type LargeFilesShape } from "./large-files.ts";
 import { OutsideFiles, type OutsideFilesShape } from "./outside-files.ts";
 import { Outside } from "./outside.ts";

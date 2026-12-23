@@ -4,8 +4,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Context, Effect, Layer } from "effect";
-import { Cipher, memoryCipher } from "./cipher.ts";
+import { memoryCipher } from "./cipher-memory.ts";
+import { Cipher, keyedCipher } from "./cipher.ts";
 import { keysCases } from "./keys-cases.ts";
+import { memoryKeys } from "./keys.ts";
 import { nodeSql } from "./sql-node.ts";
 import { SqlStore } from "./sql.ts";
 
@@ -15,14 +17,16 @@ const empty = Effect.map(Layer.build(nodeSql(":memory:")), (built) => {
 });
 for (const [what, run] of keysCases(empty)) test(`keys, node:sqlite and a map: ${what}`, () => Effect.runPromise(run));
 
-test("the encryption gives the bytes it gave before it moved to WebCrypto, so no stored line changes", () => Effect.runPromise(Effect.gen(function* () {
-  const cipher = yield* Cipher, content = Buffer.from("one content");
-  const sealed = [yield* cipher.seal("a", content, 0), yield* cipher.seal("a", content, 1)];
-  assert.deepEqual(sealed.map((s) => Buffer.from(s).toString("hex")), [
-    "75ab5128acf09d794d785f5afbb711ef9169133e651ab04573d87dbfee42ce99e0fe7f4cae3250",
-    "c5d752a2091ce1be13e2744c0f215c16593463f16c00beba1aac67838e2aafd29117109d6a744b",
-  ]);
-  for (const s of sealed) assert.equal(Buffer.from((yield* cipher.open("a", s)) ?? []).toString("utf8"), "one content");
-  const bent = Uint8Array.from(sealed[0]!, (b, i) => (i === 30 ? b ^ 1 : b));
-  assert.deepEqual([yield* cipher.open("a", bent), yield* cipher.open("a", new Uint8Array(5)), yield* cipher.open("b", sealed[0]!)], [null, null, null]);
-}).pipe(Effect.provide(memoryCipher(new Map([["a", new Uint8Array(32).fill(7)], ["b", new Uint8Array(32)]]))))));
+const held = new Map([["a", new Uint8Array(32).fill(7)], ["b", new Uint8Array(32)]]);
+for (const [which, layer] of [["with WebCrypto, over the key store", keyedCipher.pipe(Layer.provide(memoryKeys(held)))], ["in one step, over a map", memoryCipher(held)]] as const)
+  test(`the encryption ${which}, gives the bytes the stored lines have`, () => Effect.runPromise(Effect.gen(function* () {
+    const cipher = yield* Cipher, content = Buffer.from("one content");
+    const sealed = [yield* cipher.seal("a", content, 0), yield* cipher.seal("a", content, 1)];
+    assert.deepEqual(sealed.map((s) => Buffer.from(s).toString("hex")), [
+      "75ab5128acf09d794d785f5afbb711ef9169133e651ab04573d87dbfee42ce99e0fe7f4cae3250",
+      "c5d752a2091ce1be13e2744c0f215c16593463f16c00beba1aac67838e2aafd29117109d6a744b",
+    ]);
+    for (const s of sealed) assert.equal(Buffer.from((yield* cipher.open("a", s)) ?? []).toString("utf8"), "one content");
+    const bent = Uint8Array.from(sealed[0]!, (b, i) => (i === 30 ? b ^ 1 : b));
+    assert.deepEqual([yield* cipher.open("a", bent), yield* cipher.open("a", new Uint8Array(5)), yield* cipher.open("b", sealed[0]!)], [null, null, null]);
+  }).pipe(Effect.provide(layer))));

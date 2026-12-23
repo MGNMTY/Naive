@@ -3,7 +3,7 @@
 
 import { Context, Effect, Layer } from "effect";
 import { Aead, type CryptoError, Mac, SecureRandom } from "effect/crypto";
-import { Keys, KeyUnavailable, memoryKeys } from "./keys.ts";
+import { Keys, KeyUnavailable } from "./keys.ts";
 
 export { KeyUnavailable };
 
@@ -47,6 +47,3 @@ export const keyedCipher = Layer.effect(Cipher, Effect.gen(function* () {
         Effect.catchIf((e) => e.reason._tag === "DecryptionFailed", () => Effect.succeed(null)))),
   };
 })).pipe(Layer.provide(webCrypto));
-
-/** The same encryption under keys of 32 bytes held in this map. */
-export const memoryCipher = (keys: Map<string, Uint8Array | "destroyed">) => keyedCipher.pipe(Layer.provide(memoryKeys(keys)));

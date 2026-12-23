@@ -74,7 +74,8 @@ export const kvKeys = ({ kv, master, box, answerMillis }: KvKeysSettings) => Lay
     const had = opened.get(name);
     if (had) return had;
     const value = yield* read(name);
-    if (value === null || value === "destroyed") return value;
+    if (value === null) return null;
+    if (value === "destroyed") return "destroyed" as const;
     const key = yield* unwrap(yield* over(name), name, value), says = yield* noted(name);
     if (says !== null && says !== sha(key)) return null;
     opened.set(name, key);
@@ -125,6 +126,8 @@ export const kvKeys = ({ kv, master, box, answerMillis }: KvKeysSettings) => Lay
     destroy: Effect.fnUntraced(function* (name) {
       opened.delete(name);
       yield* call("put", () => kv.put(entry(name), "destroyed"));
+      // A read that had begun before the put may have remembered it again.
+      opened.delete(name);
     }),
     lookups: {
       make: Effect.gen(function* () {
@@ -134,7 +137,7 @@ export const kvKeys = ({ kv, master, box, answerMillis }: KvKeysSettings) => Lay
         return name;
       }).pipe(oneAtATime.withPermit),
       keepOnly: Effect.fnUntraced(function* (names) {
-        const { number, keys } = yield* now, kept = Object.entries(keys).filter(([name]) => names.includes(name));
+        const { number, keys } = yield* now, kept = Object.entries<string>(keys).filter(([name]) => names.includes(name));
         if (kept.length === Object.keys(keys).length) return;
         yield* write({ number: number + 1, keys: Object.fromEntries(kept) });
         for (const name of Object.keys(keys)) if (!names.includes(name)) opened.delete(name);
