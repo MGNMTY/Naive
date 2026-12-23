@@ -1,0 +1,44 @@
+{
+  "id": "canary-moved-files",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a change moves the file a released case edits: the case edits it at its new place, and where it has not moved yet, at the old one",
+        "test": "packages/daedalus/src/testing/moved-files-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "the file is at neither place: the case cannot run and names both",
+        "test": "packages/daedalus/src/testing/moved-files-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "the file is there and its text changed: the case cannot run, and its other place is not tried",
+        "test": "packages/daedalus/src/testing/moved-files-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/moved-files-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/testing/moved-files-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

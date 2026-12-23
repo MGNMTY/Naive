@@ -69,7 +69,8 @@
     "checks-find-hidden-business",
     "canary-at-once",
     "folder-per-element",
-    "canary-planned-time"
+    "canary-planned-time",
+    "canary-moved-files"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
