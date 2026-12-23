@@ -23,6 +23,8 @@ export const Envelope = Schema.Struct({
   entryclass: Schema.Literals(["act", "draft", "observation"]), actor: Schema.String,
   /** The held line this act accepts or rejects, by its sequence. */
   accepts: Schema.NullOr(Schema.Int),
+  /** Every large file the payload names, in the open, so what a line names is known when its payload cannot be opened. */
+  files: Schema.optionalKey(Schema.NonEmptyArray(Sha)),
   payloadDigest: Sha, payload: Schema.String, traceparent: Schema.NullOr(Schema.String), signature: Schema.String,
 });
 export type Envelope = typeof Envelope.Type;
@@ -78,6 +80,8 @@ export class DraftAnswered extends Data.TaggedError("DraftAnswered")<{ readonly 
 export class ChainBroken extends Data.TaggedError("ChainBroken")<{ readonly seq: number }> {}
 /** An act, the lines one read asks for, or a file is larger than the host allows. Nothing was cut to fit and nothing was written. */
 export class OverLimit extends Data.TaggedError("OverLimit")<{ readonly what: "envelope" | "read" | "file"; readonly bytes: number; readonly limit: number }> {}
+/** The act names a large file this host does not hold. Nothing was written: the file is put first, and an act that names what the put answers is sent. */
+export class FileMissing extends Data.TaggedError("FileMissing")<{ readonly file: string }> {}
 /** The store itself failed. */
 export class StoreFailed extends Data.TaggedError("StoreFailed")<{ readonly op: string; readonly cause: unknown }> {}
 
@@ -97,10 +101,12 @@ export interface Snapshot {
   /** The moved or refused line that answered a held one. */
   readonly answerTo: (draft: number) => Line | null;
   readonly nodeSeq: (node: string) => number;
+  /** Whether this host holds a large file, and will while a line may name it. */
+  readonly holds: (file: string) => boolean;
 }
-export type Plan = { readonly _tag: "Write"; readonly line: Line } | { readonly _tag: "Already"; readonly line: Line } | HeadMoved | SubjectMoved | IdReused | DraftAnswered;
+export type Plan = { readonly _tag: "Write"; readonly line: Line } | { readonly _tag: "Already"; readonly line: Line } | HeadMoved | SubjectMoved | IdReused | DraftAnswered | FileMissing;
 
-/** The snapshot of a store that holds its lines in memory while it appends. Pure. */
+/** The snapshot of a store that holds its lines in memory while it appends. It keeps no files, so it takes no line that names one it has not met. Pure. */
 export const snapshotOf = (lines: readonly Line[]): Snapshot => {
   const last = lines.at(-1);
   return {
@@ -109,10 +115,11 @@ export const snapshotOf = (lines: readonly Line[]): Snapshot => {
     at: (seq) => lines[seq - 1] ?? null,
     answerTo: (draft) => lines.find((l) => l.envelope.accepts === draft && l.outcome._tag !== "held") ?? null,
     nodeSeq: (node) => lines.findLast((l) => l.nodeSeqs[node] !== undefined)?.nodeSeqs[node] ?? 0,
+    holds: (file) => lines.some((l) => l.envelope.files?.includes(file)),
   };
 };
 
-/** What an append does, in the order the rules hold: the same act again, what the signer read, the head, then the draft. Pure. */
+/** What an append does, in the order the rules hold: the same act again, what the signer read, the head, the draft, then its files. Pure. */
 export const planAppend = (now: Snapshot, judged: Judged, expected: number, clock: string): Plan => {
   const { envelope, outcome } = judged, first = now.byId(envelope.id);
   if (first) return signedBytes(first.envelope) === signedBytes(envelope) ? { _tag: "Already", line: first } : new IdReused({ id: envelope.id, seq: first.seq });
@@ -123,6 +130,8 @@ export const planAppend = (now: Snapshot, judged: Judged, expected: number, cloc
     const answer = now.answerTo(envelope.accepts);
     if (answer || now.at(envelope.accepts)?.outcome._tag !== "held") return new DraftAnswered({ draft: envelope.accepts, by: answer?.seq ?? null });
   }
+  const missing = envelope.files?.find((f) => !now.holds(f));
+  if (missing !== undefined) return new FileMissing({ file: missing });
   const nodeSeqs: Record<string, number> = {};
   if (outcome._tag === "moved") for (const e of envelope.events) nodeSeqs[e.node] = (nodeSeqs[e.node] ?? now.nodeSeq(e.node)) + 1;
   const last = now.head.recordedAt;
@@ -155,7 +164,7 @@ export const restoreFrom = (shipped: readonly Line[]): { readonly _tag: "Restore
 
 export interface TimelineShape {
   /** Lands the line after `expected`, or answers the line the same act already has. */
-  readonly append: (judged: Judged, expected: number) => Effect.Effect<Line, HeadMoved | SubjectMoved | IdReused | DraftAnswered | OverLimit | ChainBroken | StoreFailed>;
+  readonly append: (judged: Judged, expected: number) => Effect.Effect<Line, HeadMoved | SubjectMoved | IdReused | DraftAnswered | FileMissing | OverLimit | ChainBroken | StoreFailed>;
   /** The lines after a sequence, in order, checked against the chain. */
   readonly read: (after: number) => Effect.Effect<readonly Line[], OverLimit | ChainBroken | StoreFailed>;
   readonly head: Effect.Effect<Head, ChainBroken | StoreFailed>;
