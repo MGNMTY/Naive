@@ -11,7 +11,7 @@ import { type Actor, type Instant, type NodeState, type StepCtx } from "../../..
 import { step } from "../../../kernel/src/machine/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, compare, normalize, readValues, type GapDecision } from "./gap-state.ts";
 import { changeTargetCandidate, decisionOf, gapId, linkedBaseline, personBacked, supporting, valueBaseline, type PartGap } from "./gap.ts";
-import { GAP, gap, gapStateOf, holds, type GapData, type GapEvents, type GapState } from "./kinds/gap.ts";
+import { GAP, IN_FOLDER, gapStateOf, holds, type GapData, type GapEvents, type GapState } from "./kinds/gap.ts";
 import type { Entry } from "../core/provenance.ts";
 
 let failed = 0;
@@ -22,12 +22,12 @@ const PERSON: Actor = { kind: "person", id: "Torian", verified: true };
 const AGENT: Actor = { kind: "agent", id: "strategy-agent", session: null };
 const EVIDENCE: Actor = { kind: "system", id: "naive:evidence" };
 const ctx = (actor: Actor): StepCtx => ({ actor, at: AT, depends: () => [], override: null, party: () => false, admitted: false });
-const from = (s: GapState): NodeState<GapState, GapData> => ({ s, data: { decision: null, reason: null, differed: 0 }, causes: [] });
+const from = (s: GapState): NodeState<GapState, GapData> => ({ s, data: { decision: null, differed: 0 }, causes: [] });
 const fire = (s: GapState, kind: keyof GapEvents, payload: unknown, actor: Actor = EVIDENCE) =>
-  step(gap, from(s), { kind, payload } as { kind: keyof GapEvents; payload: never }, ctx(actor));
+  step(IN_FOLDER, from(s), { kind, payload } as { kind: keyof GapEvents; payload: never }, ctx(actor));
 
 const STATES: readonly GapState[] = ["unread", "met", "open", "changing_thing", "target_changed"];
-const KINDS: readonly (keyof GapEvents)[] = ["evidence-matches", "evidence-differs", "change-the-thing", "change-the-target"];
+const KINDS: readonly (keyof GapEvents)[] = ["evidence-matches", "evidence-differs", "change-the-thing", "change-the-target", "part-removed"];
 const ACTS: readonly Actor[] = [PERSON, AGENT, EVIDENCE];
 const payloadOf = (kind: keyof GapEvents, reason: string) => (kind === "change-the-target" ? { decision: "d", reason } : kind === "change-the-thing" ? { decision: "d" } : { why: "w" });
 const all = STATES.flatMap((s) => KINDS.flatMap((k) => ACTS.flatMap((a) => ["a reason", ""].map((reason) => ({ s, k, a, reason, out: fire(s, k, payloadOf(k, reason), a) })))));
@@ -37,18 +37,18 @@ expect("the gap table breaks no rule of the machine", kindProblems(new Map([[GAP
 expect("every state has a stage, and target_changed is the one that is gone and absorbing",
   GAP.table.states.length === 5 && GAP.stageOf("unread") === "absent" && GAP.stageOf("met") === "done" && GAP.stageOf("changing_thing") === "open"
   && GAP.table.states.filter((x) => x.absorbing).map((x) => x.s).join() === "target_changed");
-expect("evidence arrives as a reaction and the two choices are a person's act, refused for anyone else",
-  GAP.table.events.filter((e) => e.class === "reaction").length === 2
+expect("evidence arrives as an observation and the two choices are a person's act, refused for anyone else",
+  GAP.table.events.filter((e) => e.class === "observation").length === 3
   && GAP.table.events.filter((e) => e.class === "act").every((e) => e.by.who === "person" && e.agent === "refuse" && e.refuse_rule === "door-elsewhere"), GAP.table.events);
 expect("no record projects a gap: it is read on every call and stored nowhere", GAP.stored === null);
 
 // The machine over every state, event and actor.
-expect("the machine is total: 5 states by 4 events by 3 actors by a reason or none, each giving a state",
-  all.length === 120 && all.every((x) => STATES.includes(x.out.to.s)));
+expect("the machine is total: 5 states by 5 events by 3 actors by a reason or none, each giving a state",
+  all.length === 150 && all.every((x) => STATES.includes(x.out.to.s)));
 expect("an event that did not move leaves the state as it was, with a reason or held",
   all.every((x) => (x.out.moved ? x.out.to.s !== undefined : x.out.to.s === x.s && (x.out.held || (x.out.refused?.why.length ?? 0) > 0))));
-expect("only a person's decision leaves open",
-  all.filter((x) => x.s === "open" && x.out.to.s !== "open").every((x) => x.a === PERSON && (x.k === "change-the-thing" || (x.k === "change-the-target" && x.reason !== ""))));
+expect("only a person's decision leaves open, but for a part taken off its target",
+  all.filter((x) => x.s === "open" && x.out.to.s !== "open").every((x) => x.k === "part-removed" ? x.a === EVIDENCE : x.a === PERSON && (x.k === "change-the-thing" || (x.k === "change-the-target" && x.reason !== ""))));
 expect("evidence that matches does not close an open gap by itself", fire("open", "evidence-matches", { why: "w" }).to.s === "open");
 expect("changing the target needs a reason, and the refusal says so",
   fire("open", "change-the-target", { decision: "d", reason: "  " }, PERSON).refused?.why === "changing the target needs a reason"
@@ -57,7 +57,7 @@ expect("an agent's choice is refused on the door's rule, naming the person",
   fire("open", "change-the-thing", { decision: "d" }, AGENT).refused?.refuse_rule === "door-elsewhere"
   && /a person chooses change-the-thing/.test(fire("open", "change-the-thing", { decision: "d" }, AGENT).refused?.why ?? ""));
 expect("target_changed is absorbing: every event is refused with no row", all.filter((x) => x.s === "target_changed").every((x) => x.out.to.s === "target_changed" && x.out.refused?.rule === "no-row"));
-expect("met reopens only on evidence that differs", all.filter((x) => x.s === "met" && x.out.to.s !== "met").every((x) => x.k === "evidence-differs" && x.out.to.s === "open"));
+expect("met reopens only on evidence that differs", all.filter((x) => x.s === "met" && x.out.to.s !== "met" && x.k !== "part-removed").every((x) => x.k === "evidence-differs" && x.out.to.s === "open"));
 expect("changing_thing reaches met only on evidence that matches", all.filter((x) => x.s === "changing_thing" && x.out.to.s === "met").every((x) => x.k === "evidence-matches"));
 expect("evidence that differs counts, whether it opens the gap or leaves it where it is",
   fire("met", "evidence-differs", { why: "w" }).to.data.differed === 1 && fire("changing_thing", "evidence-differs", { why: "w" }).to.data.differed === 1

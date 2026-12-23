@@ -65,7 +65,8 @@ import { nowIso } from "../platform/clock.ts";
 import type { Instant } from "../../../kernel/src/machine/machine.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import { addCandidate, decisionFile, propose } from "./decisions.ts";
-import { CHANGE_THE_TARGET, CHANGE_THE_THING, normalize, readValues, type GapDecision, type Reading } from "./gap-state.ts";
+import { CHANGE_THE_TARGET, CHANGE_THE_THING, linkedBaseline, linkedKind, normalize, readValues, type GapDecision, type Linked, type Reading } from "./gap-state.ts";
+export { linkedBaseline, linkedKind, type Linked };
 import { gapStateOf, holds, type GapState } from "./kinds/gap.ts";
 import { CANVAS } from "./lean-canvas.ts";
 import { filesFor } from "./phase-gate.ts";
@@ -92,8 +93,6 @@ const globsOf = (type: string): string[] => venturePaths(MODEL.records.find((r) 
 export type Evidenced = { value: unknown; file: string; cites: string[] };
 /** What reading a slot found: the evidenced values, and a line for each record that holds a value with no evidence or none. */
 export type Look = { evidenced: Evidenced[]; notes: string[] };
-/** A linked record's status, or null when the record is missing. */
-export type Linked = { route: string; kind: "telos" | "goal" | "requirement" | "bet"; status: string | null; exists: boolean };
 
 /** One part's gap. */
 export type PartGap = {
@@ -112,10 +111,6 @@ export type GapReport = {
 
 // ---- Pure rules ----
 
-/** The linked record's kind from its route. */
-export const linkedKind = (route: string): Linked["kind"] =>
-  route === TELOS_ROUTE ? "telos" : route.startsWith("strategy/goals/") ? "goal" : route.startsWith("strategy/requirements/") ? "requirement" : "bet";
-
 /** The record types a part's slot reads: the sub-matrix's (a Lean Canvas cell reads its box's record), the Product Anatomy answers, or the linked record's type. Pure. */
 export function readsOf(slot: Part["slot"], def: VentureAnatomy): string[] {
   if ("record" in slot) return [linkedKind(slot.record)];
@@ -124,29 +119,6 @@ export function readsOf(slot: Part["slot"], def: VentureAnatomy): string[] {
   if (!sub) return [];
   if (sub.boxes?.length) return [...new Set(CANVAS.boxes.filter((b) => sub.boxes?.includes(b.id) && (!slot.cell || b.id === slot.cell)).map((b) => b.record))];
   return recordsOf(sub);
-}
-
-/** What a linked part means, and what its record's status says against it. Pure. */
-export function linkedBaseline(l: Linked): { target: string | null; baseline: string | null; reading: Reading; why: string } {
-  if (!l.exists) return { target: null, baseline: null, reading: "unknown", why: `${l.route} is missing, so nothing says where it stands` };
-  switch (l.kind) {
-    case "goal": {
-      const s = l.status ?? "proposed";
-      return { target: "met", baseline: s, reading: s === "met" ? "matches" : s === "missed" ? "differs" : "unknown", why: `the goal is ${s}${s === "met" || s === "missed" ? ", as a person settled it" : ": not settled yet"}` };
-    }
-    case "bet": {
-      const s = l.status ?? "proposed";
-      return { target: "supported", baseline: s, reading: s === "supported" ? "matches" : s === "refuted" ? "differs" : "unknown", why: `the bet is ${s}${s === "supported" || s === "refuted" ? ", a person's verdict on the evidence" : ": no verdict yet"}` };
-    }
-    case "requirement":
-      return { target: "verified", baseline: null, reading: "unknown", why: "a requirement's status says only whether it is in force, and verified_by names how it is verified while no record says it was (not built)" };
-    case "telos": {
-      if (l.status === null) return { target: "met", baseline: null, reading: "unknown", why: "an unmigrated telos keeps no status: naive upgrade folds it into the goal of kind venture, which a person settles" };
-      const s = l.status;
-      return { target: "met", baseline: s, reading: s === "met" ? "matches" : s === "missed" ? "differs" : "unknown", why: `the telos is the goal of kind venture, which is ${s}${s === "met" || s === "missed" ? ", as a person settled it" : ": not settled yet"}` };
-    }
-    default: { const _exhaustive: never = l.kind; return _exhaustive; }
-  }
 }
 
 /** A value part's reading from what the slot holds. Pure. */

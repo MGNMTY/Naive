@@ -12,7 +12,7 @@
   (`absorbing_stays`), an event the state has no row for is refused for a person too (`no_row_refuses`), a held or
   refused event leaves the status as it was (`stay_of_not_moved`), only a person fires a person's act
   (`only_person`), an event fired by the system its authority names is never refused on authority
-  (`system_never_refused`, which is why a reading is never refused), and a failed guard is passed only by a person
+  (`system_never_refused`, so a reading is refused only by a guard, never on who made it), and a failed guard is passed only by a person
   with an override on an overridable event (`guard_refuses`), which no gap event is.
 
   Proved here: only a person's decision leaves open, as a fact of the table (`only_person_leaves_open`) and as the
@@ -32,12 +32,13 @@ open Graph
 abbrev gap : Table := Graph.Generated.gap
 
 /--
-  [S] Only a person's decision leaves open: every row that takes an open gap to another status is on an event the
-  table says only a person fires. False if a reading, or an event anyone could fire, moved an open gap off open.
+  [S] Only a person's decision leaves open, but for a part taken off its target: every other row that takes an open gap
+  to another status is on an event the table says only a person fires. False if a reading, or an event anyone could
+  fire, moved an open gap off open.
 -/
 theorem only_person_leaves_open :
     gap.moves.all (fun r =>
-      r.src != "open" || r.to.isNone ||
+      r.src != "open" || r.to.isNone || r.event == "part-removed" ||
         gap.events.any (fun e => e.kind == r.event && e.fire == Authority.person)) := by decide
 
 /-- [S] So an agent or a system never makes either choice: the door refuses it, and the gap stays where it was. -/

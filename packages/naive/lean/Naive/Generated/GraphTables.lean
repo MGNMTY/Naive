@@ -1223,20 +1223,25 @@ def gap : Table := {
     { name := "target_changed", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "evidence-matches", cls := .reaction, fire := .system "naive:evidence", agent := .refuse, overridable := false },
-    { kind := "evidence-differs", cls := .reaction, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "evidence-matches", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "evidence-differs", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "change-the-thing", cls := .act, fire := .person, agent := .refuse, overridable := false },
-    { kind := "change-the-target", cls := .act, fire := .person, agent := .refuse, overridable := false }
+    { kind := "change-the-target", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "part-removed", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false }
   ],
   moves := [
-    { src := "unread", event := "evidence-matches", to := some "met", guards := [] },
-    { src := "changing_thing", event := "evidence-matches", to := some "met", guards := [] },
-    { src := "unread", event := "evidence-differs", to := some "open", guards := [] },
-    { src := "met", event := "evidence-differs", to := some "open", guards := [] },
-    { src := "open", event := "evidence-differs", to := none, guards := [] },
-    { src := "changing_thing", event := "evidence-differs", to := none, guards := [] },
-    { src := "open", event := "change-the-thing", to := some "changing_thing", guards := [] },
-    { src := "open", event := "change-the-target", to := some "target_changed", guards := ["has-reason"] }
+    { src := "unread", event := "evidence-matches", to := some "met", guards := ["accepted-part", "one-gap", "shows-a-match"] },
+    { src := "changing_thing", event := "evidence-matches", to := some "met", guards := ["accepted-part", "one-gap", "shows-a-match"] },
+    { src := "met", event := "evidence-matches", to := none, guards := ["accepted-part", "one-gap", "shows-a-match"] },
+    { src := "unread", event := "evidence-differs", to := some "open", guards := ["accepted-part", "one-gap", "shows-a-difference", "its-question"] },
+    { src := "met", event := "evidence-differs", to := some "open", guards := ["accepted-part", "one-gap", "shows-a-difference", "its-question"] },
+    { src := "open", event := "evidence-differs", to := none, guards := ["accepted-part", "one-gap", "shows-a-difference", "its-question"] },
+    { src := "changing_thing", event := "evidence-differs", to := none, guards := ["accepted-part", "one-gap", "shows-a-difference", "its-question"] },
+    { src := "open", event := "change-the-thing", to := some "changing_thing", guards := ["current", "answered-thing"] },
+    { src := "open", event := "change-the-target", to := some "target_changed", guards := ["current", "answered-target", "has-reason"] },
+    { src := "met", event := "part-removed", to := some "unread", guards := ["part-gone"] },
+    { src := "open", event := "part-removed", to := some "unread", guards := ["part-gone"] },
+    { src := "changing_thing", event := "part-removed", to := some "unread", guards := ["part-gone"] }
   ]
 }
 /-- The goal kind's table, as describe in machine.ts gives it. -/

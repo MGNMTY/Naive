@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-gap-reading-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gap-reading",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/gap-reading",
+      "design.cfg"
+    ],
+    "about": "gap-reading/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-gap-reading-claimed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gap-reading",
+      "cfg": "claimed.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/gap-reading",
+      "claimed.cfg"
+    ],
+    "about": "gap-reading/claimed.cfg is a bug config: TLC must find ReadAsItWas broken.",
+    "expect": "fail",
+    "says": "breaks ReadAsItWas"
+  },
+  {
+    "id": "model-gap-reading-same-words",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gap-reading",
+      "cfg": "same-words.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/gap-reading",
+      "same-words.cfg"
+    ],
+    "about": "gap-reading/same-words.cfg is a bug config: TLC must find OneDecisionPerWords broken.",
+    "expect": "fail",
+    "says": "breaks OneDecisionPerWords"
+  },
+  {
+    "id": "model-gap-reading-stale-choice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gap-reading",
+      "cfg": "stale-choice.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/gap-reading",
+      "stale-choice.cfg"
+    ],
+    "about": "gap-reading/stale-choice.cfg is a bug config: TLC must find ChosenOnWhatIs broken.",
+    "expect": "fail",
+    "says": "breaks ChosenOnWhatIs"
+  },
+  {
+    "id": "model-gap-reading-old-answer",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gap-reading",
+      "cfg": "old-answer.cfg"
+    },
+    "args": [
+      "docs/master/B11-outcomes-and-cost-metering/models/gap-reading",
+      "old-answer.cfg"
+    ],
+    "about": "gap-reading/old-answer.cfg is a bug config: TLC must find AnsweredThisTime broken.",
+    "expect": "fail",
+    "says": "breaks AnsweredThisTime"
+  }
+]

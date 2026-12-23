@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD3, FD4 |
 | Verification method | analysis |
-| Evidence | [Metering](models/metering/Metering.tla) (`journal.cfg`, `buffer.cfg`); [TargetGap](models/target-gap/TargetGap.tla) (`tg-design.cfg`, `tg-agentaccepts.cfg`, `tg-othername.cfg`, `tg-agentdecides.cfg`, `tg-noreason.cfg`); [target-part](kinds/target-part.json); [gap](kinds/gap.json) |
+| Evidence | [Metering](models/metering/Metering.tla) (`journal.cfg`, `buffer.cfg`); [TargetGap](models/target-gap/TargetGap.tla) (`tg-design.cfg`, `tg-agentaccepts.cfg`, `tg-othername.cfg`, `tg-agentdecides.cfg`, `tg-noreason.cfg`); [GapReading](models/gap-reading/GapReading.tla) (`design.cfg`); [target-part](kinds/target-part.json); [gap](kinds/gap.json) |
 | Encoded as schema | partial (`target-part` and `gap` kinds encoded; cost entry and meter open) |
 | Implemented | partial (`target-part`, `gap`, door refusals, gap engine, and phase gate built; meter and cost entries open) |
 | Sources | new 2026-12-15 (Torian 05:05Z, confirmed 05:49Z); pstack review 2026-12-15 13:45Z; EE-266; EE-269; R1, R3, R8 gap triage 2026-12-15 |
@@ -271,11 +271,11 @@ End state: `target-part/customer-type` is accepted with the value `consumer`, in
 
 Failure paths: the four bug configs are the four `alt` blocks, and the design refuses each. `tg-agentaccepts.cfg` is refused because the door blocks an agent's accept on the rule `door-elsewhere`. `tg-othername.cfg` is refused by the `names-who` guard. `tg-agentdecides.cfg` is refused because the gap's two choices are a person's, and the door blocks an agent's choice. `tg-noreason.cfg` is refused because change-the-target has a guard requiring a reason.
 
-Built or not: the two node kinds and their tables, the door's refusals, the gap engine, the decisions it files and the phase gate's refusal are built. Not built (owner F-master): a fresh gap on the part a changed target writes, because the part keeps its decision and reads target changed, and gap events on the timeline, because a reading is admitted on every call and not replayed.
+At the kernel's door each reading and choice is an event ([GapReading](models/gap-reading/README.md)). The door refuses a match the records do not show (`claimed.cfg`), a new gap on words a person already changed the target from (`same-words.cfg`), a choice on a gap whose part or evidence moved (`stale-choice.cfg`) and an answer given before the gap opened again (`old-answer.cfg`). In a folder the gap is read on every call.
 
 ## 8. Models
 
-All seven configurations below were verified with TLC.
+TLC ran every configuration below.
 
 ### 8.1 Cost metering ([Metering](models/metering/Metering.tla))
 
@@ -297,6 +297,10 @@ Runs one target part and its gap through every event with a person and an agent 
 | [tg-othername.cfg](models/target-gap/tg-othername.cfg) (a part may name anybody) | `SaysWhoAccepted` breaks in 2 steps: a person accepts a part in another's name |
 | [tg-agentdecides.cfg](models/target-gap/tg-agentdecides.cfg) (the door lets an agent choose on a gap) | `DecidedByPerson` breaks in 4 steps: a person accepts a part, the baseline differs, and an agent chooses change-the-thing |
 | [tg-noreason.cfg](models/target-gap/tg-noreason.cfg) (no reason guard) | `TargetChangedHasReason` breaks in 4 steps: a person accepts a part, the baseline differs, and a person changes the target with no reason |
+
+### 8.3 Reading a gap at the door ([GapReading](models/gap-reading/README.md))
+
+[design.cfg](models/gap-reading/design.cfg) holds over 12,672 distinct states. The four others break as section 7.2 says.
 
 ## 9. Quality
 
@@ -353,7 +357,6 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 1. **Cost entry kind, durable timeline meter, and request-id reconciliation:** encode the Stored cost entry kind (keyed by run, step, attempt), append entries durably before attempt results (matching `Metering.tla` `journal.cfg`), and implement idempotent provider usage reconciliation by request id.
 2. **Computed cost-per-verified-outcome measure and subscription allocator:** implement the code-only period formula (including failed/abandoned runs in the numerator), valid-from price table lookup, and list-price-weighted subscription cost allocation.
 3. **Single Bounds budget service and person-wait integration:** wire the shared pre-spend budget check across model, judge, worker, and outside-call steps (per [D1](../D1-the-levels-in-effect/README.md)) and transition budget-exhausted runs into person waits ([PersonWait](../B15-programs/models/person-wait/PersonWait.tla)).
-4. **Fresh gap on changed target and timeline gap events:** start a fresh gap when a merged change-the-target decision writes a new accepted part, and emit gap reading events on the timeline so readings replay cleanly (owner F-master).
 
 ### Folded out of this view
 

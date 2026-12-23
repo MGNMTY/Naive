@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B11-outcomes-and-cost-metering/README.md",
-  "anchor": "88e22bcc7e95c137",
-  "owner": "F-master",
-  "text": "Built or not: the two node kinds and their tables, the door's refusals, the gap engine, the decisions it files and the phase gate's refusal are built. Not built (owner F-master): a fresh gap on the part a changed target writes, because the part keeps its decision and reads target changed, and gap events on the timeline, because a reading is admitted on every call and not replayed."
-}

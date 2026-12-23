@@ -68,7 +68,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/gap-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "d1eb6fc34381900a39014b12bc84ea2038f5c86d",
     "frozen": [
       "packages/naive/src/engine/kinds/gap-door-test.ts"
     ],

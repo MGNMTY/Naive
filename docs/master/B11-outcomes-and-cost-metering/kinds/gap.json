@@ -32,7 +32,7 @@
       "events": [
         {
           "kind": "evidence-matches",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "naive:evidence"
@@ -40,11 +40,11 @@
           "agent": "refuse",
           "refuse_rule": "wrong-party",
           "overridable": false,
-          "why": "the cited baseline equals the accepted part"
+          "why": "only the evidence reader says the cited baseline equals the accepted part"
         },
         {
           "kind": "evidence-differs",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "naive:evidence"
@@ -52,7 +52,7 @@
           "agent": "refuse",
           "refuse_rule": "wrong-party",
           "overridable": false,
-          "why": "the cited baseline does not equal the accepted part"
+          "why": "only the evidence reader says the cited baseline does not equal the accepted part"
         },
         {
           "kind": "change-the-thing",
@@ -75,6 +75,18 @@
           "refuse_rule": "door-elsewhere",
           "overridable": false,
           "why": "a person chooses change-the-target on the gap's decision, with a reason"
+        },
+        {
+          "kind": "part-removed",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "naive:evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the evidence reader says the part was taken off its target"
         }
       ],
       "moves": [
@@ -82,67 +94,143 @@
           "from": "unread",
           "on": "evidence-matches",
           "to": "met",
-          "when": []
+          "when": [
+            "accepted-part",
+            "one-gap",
+            "shows-a-match"
+          ]
         },
         {
           "from": "changing_thing",
           "on": "evidence-matches",
           "to": "met",
-          "when": []
+          "when": [
+            "accepted-part",
+            "one-gap",
+            "shows-a-match"
+          ]
+        },
+        {
+          "from": "met",
+          "on": "evidence-matches",
+          "to": "same",
+          "when": [
+            "accepted-part",
+            "one-gap",
+            "shows-a-match"
+          ]
         },
         {
           "from": "unread",
           "on": "evidence-differs",
           "to": "open",
-          "when": []
+          "when": [
+            "accepted-part",
+            "one-gap",
+            "shows-a-difference",
+            "its-question"
+          ]
         },
         {
           "from": "met",
           "on": "evidence-differs",
           "to": "open",
-          "when": []
+          "when": [
+            "accepted-part",
+            "one-gap",
+            "shows-a-difference",
+            "its-question"
+          ]
         },
         {
           "from": "open",
           "on": "evidence-differs",
           "to": "same",
-          "when": []
+          "when": [
+            "accepted-part",
+            "one-gap",
+            "shows-a-difference",
+            "its-question"
+          ]
         },
         {
           "from": "changing_thing",
           "on": "evidence-differs",
           "to": "same",
-          "when": []
+          "when": [
+            "accepted-part",
+            "one-gap",
+            "shows-a-difference",
+            "its-question"
+          ]
         },
         {
           "from": "open",
           "on": "change-the-thing",
           "to": "changing_thing",
-          "when": []
+          "when": [
+            "current",
+            "answered-thing"
+          ]
         },
         {
           "from": "open",
           "on": "change-the-target",
           "to": "target_changed",
           "when": [
+            "current",
+            "answered-target",
             "has-reason"
+          ]
+        },
+        {
+          "from": "met",
+          "on": "part-removed",
+          "to": "unread",
+          "when": [
+            "part-gone"
+          ]
+        },
+        {
+          "from": "open",
+          "on": "part-removed",
+          "to": "unread",
+          "when": [
+            "part-gone"
+          ]
+        },
+        {
+          "from": "changing_thing",
+          "on": "part-removed",
+          "to": "unread",
+          "when": [
+            "part-gone"
           ]
         }
       ],
       "guards": [
-        "has-reason"
+        "accepted-part",
+        "answered-target",
+        "answered-thing",
+        "current",
+        "has-reason",
+        "its-question",
+        "one-gap",
+        "part-gone",
+        "shows-a-difference",
+        "shows-a-match"
       ]
     }
   },
   "events": [
     {
       "kind": "evidence-matches",
-      "payload": "baseline reading: matches, with the evidence items it cites (read on every call from the cited records, never stored)",
+      "payload": "the part and the version of it that was read, and each node it read with its version and the field",
       "sender": "code"
     },
     {
       "kind": "evidence-differs",
-      "payload": "baseline reading: differs or unknown, with the evidence items it cites; or a filed gap decision, which says the gap was open when it was filed",
+      "payload": "the same, whether the baseline differs or is unknown, and the question filed about it; in a folder, a filed gap decision says the gap was open when it was filed",
       "sender": "code"
     },
     {
@@ -154,6 +242,11 @@
       "kind": "change-the-target",
       "payload": "decision record gap-<level>-<part>: answer change-the-target with the person's reason",
       "sender": "person"
+    },
+    {
+      "kind": "part-removed",
+      "payload": "none: the door reads that the part is gone",
+      "sender": "code"
     }
   ],
   "invariants": [
@@ -171,6 +264,26 @@
       "name": "a changed target carries the person's reason",
       "tla": "TargetChangedHasReason",
       "predicate": "the has-reason guard on change-the-target in packages/naive/src/engine/kinds/gap.ts (hasReason in gap-state.ts)"
+    },
+    {
+      "name": "a reading says what the business's own records say",
+      "tla": "ReadAsItWas",
+      "predicate": "the guards shows-a-match and shows-a-difference in packages/naive/src/engine/kinds/gap.ts read each field the reading names"
+    },
+    {
+      "name": "a person is asked once about the same words",
+      "tla": "OneDecisionPerWords",
+      "predicate": "the guard one-gap in packages/naive/src/engine/kinds/gap.ts"
+    },
+    {
+      "name": "a choice acts on what the gap says now",
+      "tla": "ChosenOnWhatIs",
+      "predicate": "the guard current in packages/naive/src/engine/kinds/gap.ts refuses a choice on a stale gap"
+    },
+    {
+      "name": "an answer is about the time the gap opened",
+      "tla": "AnsweredThisTime",
+      "predicate": "a reading that matches clears the question, and its-question refuses a decided one, in packages/naive/src/engine/kinds/gap.ts"
     }
   ],
   "operations": [
@@ -366,6 +479,26 @@
       "path": "packages/naive/src/engine/gap-state-test.ts",
       "scenario": "evidence that matches arrives while the gap is open",
       "end_state": "open (evidence does not close an open gap by itself)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/gap-door-test.ts",
+      "scenario": "GapReading.tla claimed.cfg: a reading claims a match the records do not show",
+      "end_state": "unread (refused, naming what the records say)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/gap-door-test.ts",
+      "scenario": "GapReading.tla same-words.cfg: a new gap starts on words a person already changed the target from",
+      "end_state": "unread (refused until the part says something new)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/gap-door-test.ts",
+      "scenario": "GapReading.tla stale-choice.cfg: a person chooses after the evidence moved",
+      "end_state": "open (refused until the gap is read again)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/gap-door-test.ts",
+      "scenario": "GapReading.tla old-answer.cfg: the first question's answer is used when the gap opens again",
+      "end_state": "open (refused: the gap asks a new question)"
     }
   ],
   "model_steps": [],

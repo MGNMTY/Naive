@@ -46,7 +46,7 @@ const amendWhy = "part {id} was accepted by {by}, so an agent may not change it:
 const removeWhy = "part {id} was accepted by {accepted_by}, so an agent may not remove it: a person removes it";
 
 /** The node a linked part rests on: the goal, requirement or bet its route names. The telos is a goal its route does not name. */
-const linked = ({ slot }: PartData): NodeId | null => {
+export const linked = ({ slot }: PartData): NodeId | null => {
   const at = slot && "record" in slot ? /^strategy\/(goal|requirement|bet)s\/(.+)$/.exec(slot.record) : null;
   return at ? nodeId(id(at[1]!), at[2]!) : null;
 };
@@ -110,6 +110,8 @@ export const targetPartOver = (slots: Slots): NodeKind<PartStatus, PartData, Par
       ...(on ? [{ kind: "on", on, at: f("slot.record") } as const] : []),
     ];
   }),
+  // A gap is read against what the part says, and not against who accepted it or why.
+  says: ({ data: { slot, value } }) => ({ slot, value }),
   stored: {
     record: "target-architecture",
     parts: f("parts"),

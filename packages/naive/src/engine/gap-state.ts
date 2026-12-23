@@ -9,6 +9,8 @@
 // (packages/naive/src/engine/kinds/gap.ts, EE-300), whose table the Lean model in
 // packages/naive/lean/Naive/Gaps.lean reads.
 
+import { TELOS_ROUTE } from "./target-parts.ts";
+
 /** Who causes a decision event: a person, or an agent. */
 export const ACTORS = ["person", "agent"] as const;
 export type Actor = typeof ACTORS[number];
@@ -49,3 +51,32 @@ export const readValues = (target: unknown, evidenced: readonly unknown[]): Read
 
 /** A gap decision as the gap kind reads it: its status, the candidate a person chose, who decided, their name and the reasons they gave. */
 export type GapDecision = { status: string; answer: string | null; by: Actor | null; who: string | null; reason: string | null };
+
+/** A linked record's status, or null when the record is missing. */
+export type Linked = { route: string; kind: "telos" | "goal" | "requirement" | "bet"; status: string | null; exists: boolean };
+/** The linked record's kind from its route. */
+export const linkedKind = (route: string): Linked["kind"] =>
+  route === TELOS_ROUTE ? "telos" : route.startsWith("strategy/goals/") ? "goal" : route.startsWith("strategy/requirements/") ? "requirement" : "bet";
+
+/** What a linked part means, and what its record's status says against it. Pure. */
+export function linkedBaseline(l: Linked): { target: string | null; baseline: string | null; reading: Reading; why: string } {
+  if (!l.exists) return { target: null, baseline: null, reading: "unknown", why: `${l.route} is missing, so nothing says where it stands` };
+  switch (l.kind) {
+    case "goal": {
+      const s = l.status ?? "proposed";
+      return { target: "met", baseline: s, reading: s === "met" ? "matches" : s === "missed" ? "differs" : "unknown", why: `the goal is ${s}${s === "met" || s === "missed" ? ", as a person settled it" : ": not settled yet"}` };
+    }
+    case "bet": {
+      const s = l.status ?? "proposed";
+      return { target: "supported", baseline: s, reading: s === "supported" ? "matches" : s === "refuted" ? "differs" : "unknown", why: `the bet is ${s}${s === "supported" || s === "refuted" ? ", a person's verdict on the evidence" : ": no verdict yet"}` };
+    }
+    case "requirement":
+      return { target: "verified", baseline: null, reading: "unknown", why: "a requirement's status says only whether it is in force, and verified_by names how it is verified while no record says it was (not built)" };
+    case "telos": {
+      if (l.status === null) return { target: "met", baseline: null, reading: "unknown", why: "an unmigrated telos keeps no status: naive upgrade folds it into the goal of kind venture, which a person settles" };
+      const s = l.status;
+      return { target: "met", baseline: s, reading: s === "met" ? "matches" : s === "missed" ? "differs" : "unknown", why: `the telos is the goal of kind venture, which is ${s}${s === "met" || s === "missed" ? ", as a person settled it" : ": not settled yet"}` };
+    }
+    default: { const _exhaustive: never = l.kind; return _exhaustive; }
+  }
+}
