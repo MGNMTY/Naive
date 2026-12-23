@@ -16,7 +16,7 @@
 // target lists the part and has its slot, what it links is written, and whoever accepts it is who it says accepted it.
 // A change to an accepted part is the kernel's own `revise`, a person's alone, and an agent's waits as a draft.
 
-import type { Actor, FieldPath, GuardCtx, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, FieldPath, GuardCtx, Instant, KindId, NodeId, NodeKind, Parsed, Produced, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission, Intent } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
@@ -103,7 +103,7 @@ export const targetPartOver = (slots: Slots): NodeKind<PartStatus, PartData, Par
   reduce: (data, { kind, payload }, to): PartData => (to === "absent" || kind === "remove" ? { id: data.id ?? "" } : { ...data, ...payload }),
   // An accepted part keeps its slot: a part of another slot is another part.
   fields: { accepted: { frozen: [f("slot")] } },
-  produces: producer(["contains", "on"], ({ id: own, s, data }) => {
+  produces: producer(["contains", "on"], ({ id: own, s, data }): readonly Produced<"contains" | "on">[] => {
     const target = parseNodeId(own), on = linked(data);
     return s === "absent" ? [] : [
       ...(target?.part ? [{ kind: "contains", dependent: nodeId(id("target-architecture"), target.key), at: f("id") } as const] : []),
