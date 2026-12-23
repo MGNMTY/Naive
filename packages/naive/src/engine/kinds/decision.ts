@@ -127,7 +127,7 @@ const nodesOf = ({ phase, doors = [] }: Business) => (kind: string): readonly Ef
   return kind === "phase" ? (phase === null ? [] : [one(phase, {})]) : kind === "delegation" ? [one("kept", { one_way_doors: doors })] : null;
 };
 /** What the kernel says of a change to what a decision says, in the state it is in. */
-const contentAt = (from: Phase, by: "person" | "agent") => changeOf(described.table, "absent", [from], { kind: by });
+const contentAt = (from: Phase, actor: Pick<Actor, "kind">) => changeOf(described.table, "absent", [from], actor);
 const OVER = { rule: "no-row", why: "a withdrawn decision stays withdrawn: ask the question again as a new decision" } as const;
 export const REVISE = "only a person changes a decided answer, as its next version";
 
@@ -138,7 +138,7 @@ export const REVISE = "only a person changes a decided answer, as its next versi
 export function transition(from: Phase, event: DecisionEvent | ContentEvent, by: "person" | "agent", business: Business = { phase: null }, override: string | null = null, says: DecisionData = {}):
   { to: Phase; held: boolean; refused: { rule: string; why: string } | null } {
   if (event === "amend" || event === "revise") {
-    const may = from === "absent" ? null : contentAt(from, by);
+    const may = from === "absent" ? null : contentAt(from, actorOfPrincipal(by));
     if (may === null || may.then === "refuse" || may.event !== event) return { to: from, held: false, refused: from === "withdrawn" ? OVER : { rule: "no-row", why: event === "revise" ? REVISE : `a ${from} decision is not amended` } };
     return { to: from, held: may.then === "hold", refused: null };
   }
@@ -204,7 +204,7 @@ export function decisionAdmission(before: unknown, after: unknown, call: { reado
     if (event !== "amend" && event !== "revise") {
       return admit({ intents: [intent], states: new Map([[node, { s: from, data, causes: [] }]]), nodes: nodesOf(business), actor, at: NO_CLOCK, override, unverified_counts: true }, KINDS);
     }
-    const may = contentAt(from, actor.kind === "person" ? "person" : "agent");
+    const may = contentAt(from, actor);
     return may.then === "refuse" ? { then: "refuse", ...OVER, run: null } : may.then === "hold" ? { then: "hold", events: [intent], rule: "hold", why: REVISE } : { then: "pass", events: [intent] };
   });
   return results.find((r) => r.then === "refuse") ?? results.find((r) => r.then === "hold") ?? { then: "pass", events: results.flatMap((r) => (r.then === "pass" ? r.events : [])) };
