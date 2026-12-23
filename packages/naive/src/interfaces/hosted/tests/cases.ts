@@ -5,7 +5,7 @@ import { sign } from "node:crypto";
 import { keyIdOf } from "../../../core/signing.ts";
 import { type Envelope, signedBytes } from "../../../../../kernel/src/ports/timeline.ts";
 import { foundBusiness, foundSpace, newBoxId, newPersonId, readHeaders, type Signer } from "../acts.ts";
-import { businessOf, change, INES, type Lab, LANTERN, linesIn, now, renamed, signer, spaceOf, type Stored, until, visitor } from "./lab.ts";
+import { type Answered, businessOf, change, INES, type Lab, LANTERN, linesIn, now, renamed, signer, spaceOf, type Stored, until, visitor } from "./lab.ts";
 
 const PLAIN = ["Ines", "Quintela", "Lantern", "Orchard", "Lisbon", "discovery"];
 /** Every text stored for a box, with the encrypted parts of its lines turned back from base64 too. */
@@ -13,11 +13,13 @@ const textsOf = ({ tables, objects, keys }: Stored): readonly string[] => {
   const texts = [JSON.stringify(tables), ...Object.values(objects), ...Object.values(keys)];
   return [...texts, ...texts.flatMap((t) => [...t.matchAll(/[A-Za-z0-9+/]{40,}={0,2}/g)].map(([b]) => Buffer.from(b, "base64").toString("latin1")))];
 };
+/** The keys of a box without its lookups', which the alarm makes whenever it comes round. */
+const keysOf = ({ keys }: Stored) => Object.fromEntries(Object.entries(keys).filter(([name]) => !name.endsWith("/lookups")));
 
 export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> => {
   const cases = new Map<string, () => Promise<void>>(), it = (what: string, run: () => Promise<void>) => cases.set(what, run);
   const who = visitor(lab);
-  const refused = async (answer: Promise<{ status: number; body: any }>, status: number, rule: string) => {
+  const refused = async (answer: Promise<Answered>, status: number, rule: string) => {
     const got = await answer;
     assert.deepEqual([got.status, got.body.refused], [status, rule], JSON.stringify(got));
     return got.body;
@@ -36,8 +38,8 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     const next = await who.act(org.box, renamed(org.box, ines, "Lantern & Sons", venture.body.record.seen));
     assert.deepEqual([next.status, next.body.receipt.seq], [200, 2]);
     const list = await who.read(org.box, "records/venture", ines);
-    assert.deepEqual(list.body.records.map((r: any) => [r.id, r.value.name]), [[org.box, "Lantern & Sons"]]);
-    assert.deepEqual((await who.read(org.box, "records/founder", ines)).body.records.map((r: any) => r.value.name), ["Ines Quintela"]);
+    assert.deepEqual(list.body.records.map((r) => [r.id, r.value.name]), [[org.box, "Lantern & Sons"]]);
+    assert.deepEqual((await who.read(org.box, "records/founder", ines)).body.records.map((r) => r.value.name), ["Ines Quintela"]);
     await refused(who.read(org.box, "records/founder/p-nobody1", ines), 404, "no-such-record");
     await refused(who.read(org.box, "records/founder-private", ines), 404, "no-such-type");
   });
@@ -251,7 +253,7 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
   });
 
   it("a key that is not here yet, or a key store that does not answer, is asked again and never replaced or taken for an erasure", async () => {
-    const ines = signer(), { box } = await businessOf(who, ines), path = `records/venture/${box}`, { keys } = await lab.stored(box);
+    const ines = signer(), { box } = await businessOf(who, ines), path = `records/venture/${box}`, before = keysOf(await lab.stored(box));
     for (const kv of ["silent", "down"] as const) {
       await lab.control(box, { kv });
       await lab.control(box, { end: true });
@@ -262,7 +264,7 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     }
     await lab.control(box, { kv: "up" });
     assert.equal((await who.read(box, path, ines)).body.record.value.name, "Lantern Orchard");
-    assert.deepEqual((await lab.stored(box)).keys, keys);
+    assert.deepEqual(keysOf(await lab.stored(box)), before);
   });
 
   it("two boxes at once never see each other's rows, objects or keys", async () => {
@@ -275,7 +277,7 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
       assert.equal(Object.keys(own.objects).length, 7);
       for (const name of [...Object.keys(own.objects), ...Object.keys(own.keys)]) assert.ok(name.startsWith(`boxes/${mine}/`), name);
       assert.ok(!JSON.stringify(own).includes(other));
-      const people = (await who.read(mine, "records/founder", ines)).body.records.map((r: any) => r.id);
+      const people = (await who.read(mine, "records/founder", ines)).body.records.map((r) => r.id);
       assert.deepEqual(people.filter((id: string) => id.startsWith("p-person")).sort(), Array.from({ length: 12 }, (_, n) => n).filter((n) => n % 2 === (i === 0 ? 1 : 0)).map((n) => `p-person${n}0`).sort());
       await refused(who.read(other, `records/venture/${mine}`, ines), 404, "no-such-record");
     }
@@ -292,18 +294,17 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     }
     // What stays in the open: ids, node names, events, times and digests.
     assert.ok(Object.values((await lab.stored(org.box)).objects)[0]?.includes(ines.person));
-    const { keys } = await lab.stored(org.box);
-    assert.deepEqual(Object.keys(keys).sort(), [`boxes/${org.box}/keys/business`, `boxes/${org.box}/keys/person/${ines.person}`]);
+    assert.deepEqual(Object.keys(keysOf(await lab.stored(org.box))).sort(), [`boxes/${org.box}/keys/business`, `boxes/${org.box}/keys/person/${ines.person}`]);
   });
 
   it("what is about a person is encrypted under that person's key, and the rest under the business's", async () => {
     const ines = signer(), space = await spaceOf(who, ines), org = await businessOf(who, ines), theirs = `person/${ines.person}`;
-    const keysOf = async (box: string) => {
-      const { envelope } = JSON.parse(Object.values((await lab.stored(box)).objects)[0]!);
-      return envelope.events.map((e: any, i: number) => [e.kind, JSON.parse(envelope.payload).parts[i].key]);
+    const partsOf = async (box: string) => {
+      const { envelope }: { envelope: Envelope } = JSON.parse(Object.values((await lab.stored(box)).objects)[0]!);
+      return envelope.events.map((e, i) => [e.kind, JSON.parse(envelope.payload).parts[i].key] as const);
     };
-    assert.deepEqual(await keysOf(org.box), [["venture", "business"], ["founder", theirs], ["signing-key", "business"], ["signing-key", "business"]]);
-    const own = (await keysOf(space.box)).filter(([kind]: string[]) => kind !== "signing-key");
+    assert.deepEqual(await partsOf(org.box), [["venture", "business"], ["founder", theirs], ["signing-key", "business"], ["signing-key", "business"]]);
+    const own = (await partsOf(space.box)).filter(([kind]) => kind !== "signing-key");
     assert.deepEqual(own, [["workspace-founder", theirs], ["founder-private", theirs]]);
   });
 

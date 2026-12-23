@@ -30,7 +30,11 @@ export const nodeLab = (): Lab & { readonly close: () => void } => {
   const arm = (box: string) => {
     const held = heldOf(box);
     if (held.timer) clearTimeout(held.timer);
-    held.timer = held.alarm === null ? null : setTimeout(() => { held.alarm = null; void objectOf(box).alarm(); }, Math.max(0, held.alarm - Date.now()));
+    held.timer = held.alarm === null ? null : setTimeout(() => {
+      held.alarm = null;
+      // Cloudflare runs an alarm that failed again.
+      objectOf(box).alarm().catch(() => { if (boxes.get(box) === held && held.alarm === null) { held.alarm = Date.now() + 20; arm(box); } });
+    }, Math.max(0, held.alarm - Date.now()));
   };
   const objectOf = (box: string): LabBox => {
     const held = heldOf(box);
@@ -57,7 +61,7 @@ export const nodeLab = (): Lab & { readonly close: () => void } => {
     send: async (method, path, headers, body) => {
       const length: Record<string, string> = body === undefined ? {} : { "content-length": String(Buffer.byteLength(body)) };
       const answer = await front.fetch(new Request(`http://localhost${path}`, { method, headers: { ...headers, ...length }, ...(body === undefined ? {} : { body }) }), env);
-      return { status: answer.status, body: await answer.json() };
+      return { status: answer.status, body: JSON.parse(await answer.text()) };
     },
     control: async (box, what) => {
       cutOff(box, what);
@@ -73,6 +77,6 @@ export const nodeLab = (): Lab & { readonly close: () => void } => {
       front = platform(labAccounts);
       for (const [box, held] of boxes) { held.object?.end(); held.db.close(); held.db = new DatabaseSync(file(box)); arm(box); }
     },
-    close: () => { for (const held of boxes.values()) { held.object?.end(); if (held.timer) clearTimeout(held.timer); held.db.close(); } rmSync(dir, { recursive: true, force: true }); },
+    close: () => { for (const held of boxes.values()) { held.object?.end(); if (held.timer) clearTimeout(held.timer); held.db.close(); } boxes.clear(); rmSync(dir, { recursive: true, force: true }); },
   };
 };

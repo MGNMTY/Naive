@@ -4,7 +4,14 @@ import { newKeyPair } from "../../../core/signing.ts";
 import { type Asked, foundBusiness, foundSpace, newBoxId, newPersonId, readHeaders, signedAct, type Signer } from "../acts.ts";
 import type { Envelope } from "../../../../../kernel/src/ports/timeline.ts";
 
-export interface Answered { readonly status: number; readonly body: any }
+export interface Told { readonly id: string; readonly value: Readonly<Record<string, string>>; readonly version: string; readonly line: { readonly seq: number }; readonly seen: number }
+/** Every part an answer may have. A test reads the ones it expects, and one that is not there is undefined and fails it. */
+export interface Body {
+  readonly refused: string; readonly message: string; readonly waits: boolean;
+  readonly receipt: { readonly box: string; readonly seq: number; readonly recordedAt: string; readonly hash: string; readonly outcome: { readonly _tag: string } };
+  readonly record: Told; readonly records: readonly Told[];
+}
+export interface Answered { readonly status: number; readonly body: Body }
 export type Control =
   | { readonly end: true }
   /** End the object at the nth step of its next request: before a transaction, a call to R2 or one to the key store. */
