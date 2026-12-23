@@ -141,7 +141,7 @@
         "supersedes": { "type": "string", "description": "The bill of materials id this revision replaces" },
         "note": { "type": "string" }
       },
-      "refs": [{ "field": "product", "to": "product" }, { "field": "supersedes", "to": "bill-of-materials" }],
+      "refs": [{ "field": "product", "to": "product" }, { "field": "supersedes", "to": "bill-of-materials", "edge": "supersedes" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "A business that makes a physical product prices it, buys for it and tests it against one agreed list of what goes into it"
     },
@@ -229,7 +229,7 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" },
         "review_due": { "type": "string", "format": "date" }
       },
-      "refs": [{ "field": "suppliers", "to": "supplier" }, { "field": "risks", "to": "risk" }],
+      "refs": [{ "field": "suppliers", "to": "supplier" }, { "field": "risks", "to": "risk", "edge": "on" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.6, "platform": 0.6 },
       "why": "Once the business buys the same things again and again, it is cheaper to plan a category than to price each order on its own"
     },
@@ -256,7 +256,7 @@
         "contract_manufacturer": { "type": "string", "description": "The supplier id that made it, when someone else did" },
         "note": { "type": "string" }
       },
-      "refs": [{ "field": "product", "to": "product" }, { "field": "bill_of_materials", "to": "bill-of-materials" }, { "field": "lot", "to": "lot" }, { "field": "contract_manufacturer", "to": "supplier" }],
+      "refs": [{ "field": "product", "to": "product" }, { "field": "bill_of_materials", "to": "bill-of-materials", "edge": "instance-of" }, { "field": "lot", "to": "lot", "edge": "derives", "dependent": "other" }, { "field": "contract_manufacturer", "to": "supplier" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "A business that makes units in batches needs each batch on the record, because yield, cost and traceability are all read from it"
     },
@@ -284,8 +284,8 @@
         "note": { "type": "string" }
       },
       "refs": [
-        { "field": "item", "to": "inventory-item" }, { "field": "product", "to": "product" },
-        { "field": "production_order", "to": "production-order" }, { "field": "consumed_lots", "to": "lot" },
+        { "field": "item", "to": "inventory-item", "edge": "instance-of" }, { "field": "product", "to": "product" },
+        { "field": "production_order", "to": "production-order", "edge": "derives" }, { "field": "consumed_lots", "to": "lot", "edge": "derives" },
         { "field": "purchase_orders", "to": "purchase-order" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },

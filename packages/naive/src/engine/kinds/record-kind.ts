@@ -20,7 +20,7 @@
 //
 // Not built: guards, because a guard is a condition code reads and cannot be data; a block that needs one gets a
 // hand-written guard beside its generated table, and adding a `when` key to the shape is purely additive. The
-// kinds have no `timers`, no `reduce` and no `raises` either, so nothing a block declares raises a cause yet.
+// kinds have no `timers` and no `raises` either, so nothing a block declares raises a cause yet.
 
 import type {
   Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RefuseRule,
@@ -34,6 +34,7 @@ import type {
   LifecycleCatalog, LifecycleCatalogBlock, LifecycleCatalogEvent, LifecycleCatalogLifecycle, LifecycleCatalogMove,
   LifecycleCatalogState,
 } from "../../records/types/records.d.ts";
+import { producerOf, type EdgeRef } from "./record-edges.ts";
 
 export type Block = LifecycleCatalogBlock;
 export type Lifecycle = LifecycleCatalogLifecycle;
@@ -72,6 +73,8 @@ export interface ResolvedBlock {
   readonly states: Readonly<Record<string, BlockState>>;
   readonly events: Readonly<Record<string, BlockEvent>>;
   readonly moves: readonly BlockMove[];
+  /** The record's references that are edges, from the data model. Left out when it has none. */
+  readonly refs?: readonly EdgeRef[];
 }
 
 const froms = (m: BlockMove): readonly string[] => (Array.isArray(m.from) ? m.from : [m.from]);
@@ -176,7 +179,8 @@ export function blockProblems(b: ResolvedBlock, statuses: readonly string[] | nu
 /** The coverage key one block answers for, as checks/check-graph-coverage.ts writes it. */
 export const coverageKey = (b: ResolvedBlock): string => `schema:${b.schema}#${b.field}`;
 
-interface BlockData { readonly id: string }
+/** What the record says, but for its status, which is the node's state. */
+type BlockData = Readonly<Record<string, unknown>>;
 type BlockPayload = Record<string, unknown>;
 type BlockEvents = Record<string, BlockPayload>;
 /** A node kind a transitions block built. Every generated kind has this one shape. */
@@ -202,6 +206,9 @@ export function statusIn(b: ResolvedBlock, body: unknown): string | null {
   return typeof raw === "string" && raw in b.states ? raw : null;
 }
 
+/** The fields without the one that holds the status. */
+const saysOf = (b: ResolvedBlock, fields: Readonly<Record<string, unknown>>): BlockData => Object.fromEntries(Object.entries(fields).filter(([k]) => k !== b.at));
+
 /** One resolved block as a node kind on the one machine. Pure. */
 export function kindFrom(b: ResolvedBlock): RecordNodeKind {
   const states: Record<string, { stage: Stage; absorbing?: true }> = { [ABSENT]: { stage: "absent" } };
@@ -215,6 +222,9 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
     initial: { s: ABSENT, data: { id: "" } },
     events,
     moves: b.moves.map((m) => ({ from: Array.isArray(m.from) ? [...m.from] : m.from, on: m.on, to: m.to })),
+    // A move carries the fields its write set. A write that only changes what the record says is `amend` or `revise`.
+    reduce: (data, event) => ({ ...data, ...saysOf(b, event.payload) }),
+    ...(b.refs ? { produces: producerOf(b.refs) } : {}),
     stored: {
       record: b.record,
       ...(b.list === null ? {} : { parts: b.list as FieldPath }),
@@ -222,7 +232,7 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
         const s = statusIn(b, body);
         if (s === null) return null;
         const id = isObj(body) ? body[b.part_id ?? "id"] : null;
-        return { s, data: { id: typeof id === "string" ? id : "" } };
+        return { s, data: { ...(isObj(body) ? saysOf(b, body) : {}), id: typeof id === "string" ? id : "" } };
       },
       write: (state: NodeState<string, BlockData>): Readonly<Record<string, unknown>> => ({ [b.at]: state.s }),
     },

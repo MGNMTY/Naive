@@ -33,7 +33,7 @@ export type CatalogEntry = {
   standard: string;
   properties: Record<string, SchemaFragment>;
   required?: string[];
-  refs?: { field: string; to: string }[];
+  refs?: { field: string; to: string; edge?: string; dependent?: "other" }[];
   decision_class?: string;
   writer?: "function" | "person";
   /** Of record or mirrored (EE-390); left out while the type does not declare one yet. */
@@ -124,7 +124,7 @@ export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: stri
     route: e.folder,
     catalog: CATALOG_PATH(fn ?? "shared"),
     paths: [`instance/**/${e.folder}/*.json`, `packages/naive/src/records/examples/**/${e.folder}/*.json`],
-    refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, checked_by: null })),
+    refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, ...(r.edge ? { edge: r.edge } : {}), ...(r.dependent ? { dependent: r.dependent } : {}), checked_by: null })),
     note: e.description,
     ...(e.decision_class ? { decision_class: e.decision_class } : {}),
     ...(e.source_role ? { source_role: e.source_role } : {}),

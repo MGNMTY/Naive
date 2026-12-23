@@ -82,9 +82,9 @@
         }
       },
       "refs": [
-        { "field": "goal", "to": "goal" },
-        { "field": "audience", "to": "segment" },
-        { "field": "channels[]", "to": "channel" },
+        { "field": "goal", "to": "goal", "edge": "on" },
+        { "field": "audience", "to": "segment", "edge": "on" },
+        { "field": "channels[]", "to": "channel", "edge": "naive:feeds" },
         { "field": "time_box", "to": "time-box" }
       ],
       "decision_class": "spend-money",
@@ -141,9 +141,9 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" }
       },
       "refs": [
-        { "field": "objectives[].goal", "to": "goal" },
-        { "field": "segments[]", "to": "segment" },
-        { "field": "campaigns[]", "to": "campaign" },
+        { "field": "objectives[].goal", "to": "goal", "edge": "on" },
+        { "field": "segments[]", "to": "segment", "edge": "on" },
+        { "field": "campaigns[]", "to": "campaign", "edge": "contains" },
         { "field": "budget", "to": "budget" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
@@ -178,8 +178,8 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" }
       },
       "refs": [
-        { "field": "audience", "to": "segment" },
-        { "field": "connection", "to": "connection" }
+        { "field": "audience", "to": "segment", "edge": "on" },
+        { "field": "connection", "to": "connection", "edge": "naive:feeds" }
       ],
       "need_now": { "discovery": 0.1, "validation": 0.3, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
       "why": "A business that is trying to be found needs each way of reaching people written down with what it costs and what it returns, or it keeps paying for the ones that never worked"
@@ -236,10 +236,10 @@
         "supersedes": { "type": "string", "description": "The price list id this one replaces" }
       },
       "refs": [
-        { "field": "segment", "to": "segment" },
+        { "field": "segment", "to": "segment", "edge": "on" },
         { "field": "lines[].product", "to": "product" },
         { "field": "lines[].offer", "to": "service-offer" },
-        { "field": "supersedes", "to": "price-list" }
+        { "field": "supersedes", "to": "price-list", "edge": "supersedes" }
       ],
       "decision_class": "strategy-or-constitution",
       "need_now": { "discovery": 0.0, "validation": 0.3, "beachhead": 0.7, "scale": 0.8, "platform": 0.8 },
@@ -342,7 +342,7 @@
         { "field": "supplier", "to": "supplier" },
         { "field": "opportunity", "to": "opportunity" },
         { "field": "lines[].product", "to": "product" },
-        { "field": "price_list", "to": "price-list" }
+        { "field": "price_list", "to": "price-list", "edge": "naive:cites" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
@@ -406,7 +406,7 @@
         { "field": "customer", "to": "customer" },
         { "field": "party", "to": "party" },
         { "field": "opportunity", "to": "opportunity" },
-        { "field": "quote", "to": "quote" },
+        { "field": "quote", "to": "quote", "edge": "derives" },
         { "field": "lines[].product", "to": "product" },
         { "field": "engagement", "to": "service-engagement" }
       ],
@@ -450,7 +450,7 @@
       "refs": [
         { "field": "icp", "to": "icp" },
         { "field": "market", "to": "market-anatomy" },
-        { "field": "study", "to": "market-study" }
+        { "field": "study", "to": "market-study", "edge": "derives" }
       ],
       "need_now": { "discovery": 0.2, "validation": 0.4, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
       "why": "A business that is deciding whom to sell to needs each group named once with a test for who belongs, so a campaign, a price and a journey can each say which buyers they are for"
@@ -548,7 +548,7 @@
       },
       "refs": [
         { "field": "market", "to": "market-anatomy" },
-        { "field": "segments[]", "to": "segment" }
+        { "field": "segments[]", "to": "segment", "edge": "on" }
       ],
       "need_now": { "discovery": 0.3, "validation": 0.4, "beachhead": 0.5, "scale": 0.5, "platform": 0.5 },
       "why": "A business sizing a market needs each study kept with its method and its limits, so a number in a plan can be traced to how it was found and reread when it goes stale"
@@ -591,10 +591,10 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" }
       },
       "refs": [
-        { "field": "segment", "to": "segment" },
-        { "field": "stages[].channel", "to": "channel" },
+        { "field": "segment", "to": "segment", "edge": "on" },
+        { "field": "stages[].channel", "to": "channel", "edge": "naive:feeds" },
         { "field": "stages[].message", "to": "marketing-message" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.6, "platform": 0.6 },
       "why": "Once buyers are arriving, the business needs the path they take written stage by stage with what counts each one, or it cannot tell where they are being lost"

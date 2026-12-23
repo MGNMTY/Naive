@@ -55,8 +55,8 @@
         "decision": { "type": "string", "description": "The decision record id the person settled it with" }
       },
       "refs": [
-        { "field": "supersedes", "to": "policy" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "supersedes", "to": "policy", "edge": "supersedes" },
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "strategy-or-constitution",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
@@ -85,10 +85,10 @@
         "decision": { "type": "string", "description": "The decision record id the person settled it with" }
       },
       "refs": [
-        { "field": "policy", "to": "policy" },
-        { "field": "compensating_controls[]", "to": "control" },
-        { "field": "risk", "to": "risk" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "policy", "to": "policy", "edge": "on" },
+        { "field": "compensating_controls[]", "to": "control", "edge": "naive:feeds" },
+        { "field": "risk", "to": "risk", "edge": "on" },
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "security-loosening",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.6 },
@@ -123,9 +123,9 @@
         "evidence": { "type": "string", "description": "What one run of it leaves behind that a test can read, named as a record route or a place, never a credential" }
       },
       "refs": [
-        { "field": "risks[]", "to": "risk" },
+        { "field": "risks[]", "to": "risk", "edge": "on" },
         { "field": "obligations[]", "to": "obligation" },
-        { "field": "connection", "to": "connection" }
+        { "field": "connection", "to": "connection", "edge": "naive:feeds" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.5, "scale": 0.6, "platform": 0.8 },
       "why": "A risk treated and a duty met both rest on something somebody does on a schedule, and that thing needs a name, an owner and a test date"
@@ -187,7 +187,7 @@
       },
       "refs": [
         { "field": "party", "to": "party" },
-        { "field": "findings[]", "to": "audit-finding" }
+        { "field": "findings[]", "to": "audit-finding", "edge": "contains" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.7 },
       "why": "An audit is the one place the evidence behind the duties marked met is opened and read, and what it finds has to outlive the run"
@@ -218,11 +218,11 @@
         "due": { "type": "string", "format": "date", "description": "When the answer is due" }
       },
       "refs": [
-        { "field": "audit", "to": "audit" },
-        { "field": "control", "to": "control" },
+        { "field": "audit", "to": "audit", "edge": "contains", "dependent": "other" },
+        { "field": "control", "to": "control", "edge": "on" },
         { "field": "obligation", "to": "obligation" },
-        { "field": "risk", "to": "risk" },
-        { "field": "corrective_action", "to": "corrective-action" }
+        { "field": "risk", "to": "risk", "edge": "on" },
+        { "field": "corrective_action", "to": "corrective-action", "edge": "on", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.7 },
       "why": "A finding is the part of an audit a business must answer, and it has to outlast the audit that raised it"
@@ -291,9 +291,9 @@
         "decision": { "type": "string", "description": "The decision record id the person settled the plan and its displacement with" }
       },
       "refs": [
-        { "field": "finding", "to": "audit-finding" },
-        { "field": "risk", "to": "risk" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "finding", "to": "audit-finding", "edge": "on" },
+        { "field": "risk", "to": "risk", "edge": "on" },
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.6 },
       "why": "After something goes wrong the dates, the owners and the cause are the part a handoff loses first, so they need a record that outlives the run"
@@ -349,11 +349,11 @@
         "decision": { "type": "string", "description": "The decision record id the person set the two limits with" }
       },
       "refs": [
-        { "field": "dependencies[].connection", "to": "connection" },
+        { "field": "dependencies[].connection", "to": "connection", "edge": "naive:feeds" },
         { "field": "dependencies[].party", "to": "party" },
         { "field": "obligations[]", "to": "obligation" },
-        { "field": "risks[]", "to": "risk" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "risks[]", "to": "risk", "edge": "on" },
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.7 },
       "why": "Once customers depend on the business, the few things it cannot stop doing need written limits and steps somebody could follow when the usual way in is gone"
@@ -395,8 +395,8 @@
         "raises": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The risk ids the result added or moved" }
       },
       "refs": [
-        { "field": "plan", "to": "continuity-plan" },
-        { "field": "raises[]", "to": "risk" }
+        { "field": "plan", "to": "continuity-plan", "edge": "instance-of" },
+        { "field": "raises[]", "to": "risk", "edge": "on" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.4, "platform": 0.6 },
       "why": "An untested plan is a belief, so each attempt records what it showed, how long it took and what it changed in the register"
@@ -447,7 +447,7 @@
       },
       "refs": [
         { "field": "counsel", "to": "party" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.5 },
@@ -521,10 +521,10 @@
         "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk id it raises or proves" }
       },
       "refs": [
-        { "field": "filing", "to": "filing" },
+        { "field": "filing", "to": "filing", "edge": "on" },
         { "field": "obligation", "to": "obligation" },
-        { "field": "decision", "to": "decision-record" },
-        { "field": "risk", "to": "risk" }
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" },
+        { "field": "risk", "to": "risk", "edge": "on" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "A letter from an authority carries a deadline, and the notice, the clock and the answer belong in one place a person can find in a hurry"

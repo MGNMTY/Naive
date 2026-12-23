@@ -46,7 +46,7 @@
       "refs": [
         { "field": "party", "to": "party" },
         { "field": "contacts[].party", "to": "party" },
-        { "field": "agreement", "to": "contract" },
+        { "field": "agreement", "to": "contract", "edge": "naive:cites" },
         { "field": "obligations", "to": "obligation" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
@@ -84,8 +84,8 @@
         "risk": { "type": "string", "description": "The risk id this position is read against, which is where a political risk assessment lives" }
       },
       "refs": [
-        { "field": "bodies", "to": "partner" },
-        { "field": "risk", "to": "risk" }
+        { "field": "bodies", "to": "partner", "edge": "on" },
+        { "field": "risk", "to": "risk", "edge": "on" }
       ],
       "decision_class": "public-commitment",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.2, "platform": 0.3 },
@@ -125,9 +125,9 @@
         "approval": { "type": "string", "description": "The decision id in which a person approved this exact text" }
       },
       "refs": [
-        { "field": "issued_to", "to": "partner" },
+        { "field": "issued_to", "to": "partner", "edge": "on" },
         { "field": "publication", "to": "publications" },
-        { "field": "approval", "to": "decision-record" }
+        { "field": "approval", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "public-commitment",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },
@@ -195,7 +195,7 @@
       "refs": [
         { "field": "board", "to": "board" },
         { "field": "materials", "to": "artifact" },
-        { "field": "decisions", "to": "decision-record" }
+        { "field": "decisions", "to": "decision-record", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "Once a business has a board, each meeting's notice, quorum, motions and minutes are what later shows a matter the board reserved was actually decided by it"
@@ -295,7 +295,7 @@
       "refs": [
         { "field": "counsel", "to": "party" },
         { "field": "counterparty", "to": "party" },
-        { "field": "risk", "to": "risk" }
+        { "field": "risk", "to": "risk", "edge": "on" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },

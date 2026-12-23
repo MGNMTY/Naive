@@ -182,6 +182,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "bodies",
+        "kind": "partner",
+        "edge": "on"
+      },
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -252,6 +264,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -363,6 +382,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "findings[]",
+        "kind": "audit-finding",
+        "edge": "contains"
+      }
     ]
   },
   {
@@ -467,6 +493,30 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "in-progress",
         "on": "withdraw",
         "to": "withdrawn"
+      }
+    ],
+    "refs": [
+      {
+        "field": "audit",
+        "kind": "audit",
+        "edge": "contains",
+        "dependent": "other"
+      },
+      {
+        "field": "control",
+        "kind": "control",
+        "edge": "on"
+      },
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
+      },
+      {
+        "field": "corrective_action",
+        "kind": "corrective-action",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -573,6 +623,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "withdraw",
         "to": "withdrawn"
       }
+    ],
+    "refs": [
+      {
+        "field": "filing",
+        "kind": "filing",
+        "edge": "on"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      },
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -677,6 +744,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "supersedes",
+        "kind": "bill-of-materials",
+        "edge": "supersedes"
       }
     ]
   },
@@ -787,6 +861,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "on-hold",
         "on": "cancel",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "decisions",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -1010,6 +1091,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "goal",
+        "kind": "goal",
+        "edge": "on"
+      },
+      {
+        "field": "audience",
+        "kind": "segment",
+        "edge": "on"
+      },
+      {
+        "field": "channels[]",
+        "kind": "channel",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -1125,6 +1223,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel-draft",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "services[]",
+        "kind": "service",
+        "edge": "on"
+      },
+      {
+        "field": "configuration_items[]",
+        "kind": "configuration-item",
+        "edge": "on"
+      },
+      {
+        "field": "release",
+        "kind": "software-release",
+        "edge": "member-of"
+      }
     ]
   },
   {
@@ -1196,6 +1311,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "audience",
+        "kind": "segment",
+        "edge": "on"
+      },
+      {
+        "field": "connection",
+        "kind": "connection",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -1266,6 +1393,24 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "connection",
+        "kind": "connection",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "depends_on[]",
+        "kind": "configuration-item",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "services[]",
+        "kind": "service",
+        "edge": "naive:feeds",
+        "dependent": "other"
       }
     ]
   },
@@ -1371,6 +1516,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "dependencies[].connection",
+        "kind": "connection",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "risks[]",
+        "kind": "risk",
+        "edge": "on"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -1556,6 +1718,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "risks[]",
+        "kind": "risk",
+        "edge": "on"
+      },
+      {
+        "field": "connection",
+        "kind": "connection",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -1665,6 +1839,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "on-hold",
         "on": "cancel",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -1776,6 +1957,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "finding",
+        "kind": "audit-finding",
+        "edge": "on"
+      },
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -1880,6 +2078,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "segment",
+        "kind": "segment",
+        "edge": "on"
+      },
+      {
+        "field": "stages[].channel",
+        "kind": "channel",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -1993,6 +2208,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "void-draft",
         "to": "void"
+      }
+    ],
+    "refs": [
+      {
+        "field": "payment",
+        "kind": "payment",
+        "edge": "requires"
       }
     ]
   },
@@ -2319,6 +2541,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "plan",
+        "kind": "continuity-plan",
+        "edge": "instance-of"
+      },
+      {
+        "field": "raises[]",
+        "kind": "risk",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -2433,6 +2667,19 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "cancel-draft",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "lines[].account",
+        "kind": "ledger-account",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "payment",
+        "kind": "payment",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -2723,6 +2970,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "figures[].account",
+        "kind": "ledger-account",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "translated_from",
+        "kind": "financial-statement",
+        "edge": "derives"
+      }
     ]
   },
   {
@@ -2828,6 +3087,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "lines[].account",
+        "kind": "ledger-account",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -2932,6 +3198,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "in-progress",
         "on": "withdraw",
         "to": "withdrawn"
+      }
+    ],
+    "refs": [
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      },
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
       }
     ]
   },
@@ -3061,6 +3339,25 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         ],
         "on": "reopen",
         "to": "active"
+      }
+    ],
+    "refs": [
+      {
+        "field": "parent",
+        "kind": "goal",
+        "edge": "contains",
+        "dependent": "other"
+      },
+      {
+        "field": "superseded_by",
+        "kind": "goal",
+        "edge": "supersedes",
+        "dependent": "other"
+      },
+      {
+        "field": "supersedes",
+        "kind": "goal",
+        "edge": "supersedes"
       }
     ]
   },
@@ -3238,6 +3535,30 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "withdraw",
         "to": "withdrawn"
       }
+    ],
+    "refs": [
+      {
+        "field": "services[]",
+        "kind": "service",
+        "edge": "naive:affects",
+        "dependent": "other"
+      },
+      {
+        "field": "configuration_items[]",
+        "kind": "configuration-item",
+        "edge": "naive:affects",
+        "dependent": "other"
+      },
+      {
+        "field": "connection",
+        "kind": "connection",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -3308,6 +3629,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "stale[].decision",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -3493,6 +3821,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "void-draft",
         "to": "void"
       }
+    ],
+    "refs": [
+      {
+        "field": "lines[].account",
+        "kind": "ledger-account",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -3677,6 +4012,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "void-draft",
         "to": "void"
       }
+    ],
+    "refs": [
+      {
+        "field": "lines[].account",
+        "kind": "ledger-account",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "reverses",
+        "kind": "journal-entry",
+        "edge": "derives"
+      }
     ]
   },
   {
@@ -3782,6 +4129,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "cases[]",
+        "kind": "support-case",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -3852,6 +4206,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "parent",
+        "kind": "ledger-account",
+        "edge": "contains",
+        "dependent": "other"
       }
     ]
   },
@@ -3963,6 +4325,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -4068,6 +4437,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "withdraw",
         "to": "withdrawn"
       }
+    ],
+    "refs": [
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -4138,6 +4514,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "item",
+        "kind": "inventory-item",
+        "edge": "instance-of"
+      },
+      {
+        "field": "production_order",
+        "kind": "production-order",
+        "edge": "derives"
+      },
+      {
+        "field": "consumed_lots",
+        "kind": "lot",
+        "edge": "derives"
       }
     ]
   },
@@ -4354,6 +4747,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "capital_lines[].goal",
+        "kind": "goal",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -4459,6 +4859,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "segments[]",
+        "kind": "segment",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -4563,6 +4970,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "objectives[].goal",
+        "kind": "goal",
+        "edge": "on"
+      },
+      {
+        "field": "segments[]",
+        "kind": "segment",
+        "edge": "on"
+      },
+      {
+        "field": "campaigns[]",
+        "kind": "campaign",
+        "edge": "contains"
       }
     ]
   },
@@ -4800,6 +5224,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "goal",
+        "kind": "goal",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -4871,6 +5302,29 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "unit_of",
+        "kind": "org-unit",
+        "edge": "contains",
+        "dependent": "other"
+      },
+      {
+        "field": "head.role",
+        "kind": "role",
+        "edge": "contains"
+      },
+      {
+        "field": "posts[].role",
+        "kind": "role",
+        "edge": "contains"
+      },
+      {
+        "field": "posts[].worker",
+        "kind": "worker",
+        "edge": "contains"
+      }
     ]
   },
   {
@@ -4941,6 +5395,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "agreement",
+        "kind": "contract",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -5057,6 +5518,24 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "tax_registration",
+        "kind": "tax-registration",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "payment",
+        "kind": "payment",
+        "edge": "contains"
+      },
+      {
+        "field": "journal_entry",
+        "kind": "journal-entry",
+        "edge": "on",
+        "dependent": "other"
+      }
     ]
   },
   {
@@ -5171,6 +5650,19 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "cancel-draft",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "invoice",
+        "kind": "invoice",
+        "edge": "derives"
+      },
+      {
+        "field": "journal_entry",
+        "kind": "journal-entry",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -5392,6 +5884,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "supersedes",
+        "kind": "policy",
+        "edge": "supersedes"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -5507,6 +6011,28 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel-draft",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "policy",
+        "kind": "policy",
+        "edge": "on"
+      },
+      {
+        "field": "compensating_controls[]",
+        "kind": "control",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "risk",
+        "kind": "risk",
+        "edge": "on"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -5620,6 +6146,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "void-draft",
         "to": "void"
       }
+    ],
+    "refs": [
+      {
+        "field": "issued_to",
+        "kind": "partner",
+        "edge": "on"
+      },
+      {
+        "field": "approval",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -5725,6 +6263,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "segment",
+        "kind": "segment",
+        "edge": "on"
+      },
+      {
+        "field": "supersedes",
+        "kind": "price-list",
+        "edge": "supersedes"
+      }
     ]
   },
   {
@@ -5829,6 +6379,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "risks",
+        "kind": "risk",
+        "edge": "on"
       }
     ]
   },
@@ -5945,6 +6502,19 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "bill_of_materials",
+        "kind": "bill-of-materials",
+        "edge": "instance-of"
+      },
+      {
+        "field": "lot",
+        "kind": "lot",
+        "edge": "derives",
+        "dependent": "other"
+      }
     ]
   },
   {
@@ -6055,6 +6625,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "benefits[].metric",
+        "kind": "metric",
+        "edge": "on"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -6125,6 +6707,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "project",
+        "kind": "project",
+        "edge": "contains",
+        "dependent": "other"
       }
     ]
   },
@@ -6310,6 +6900,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "void-draft",
         "to": "void"
       }
+    ],
+    "refs": [
+      {
+        "field": "price_list",
+        "kind": "price-list",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -6414,6 +7011,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "in-progress",
         "on": "withdraw",
         "to": "withdrawn"
+      }
+    ],
+    "refs": [
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -6714,6 +7318,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "informs[]",
+        "kind": "decision",
+        "edge": "naive:cites",
+        "dependent": "other"
+      }
     ]
   },
   {
@@ -6828,6 +7440,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "cancel-draft",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "case",
+        "kind": "support-case",
+        "edge": "on"
       }
     ]
   },
@@ -7018,6 +7637,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "void-draft",
         "to": "void"
       }
+    ],
+    "refs": [
+      {
+        "field": "quote",
+        "kind": "quote",
+        "edge": "derives"
+      }
     ]
   },
   {
@@ -7089,6 +7715,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "study",
+        "kind": "market-study",
+        "edge": "derives"
+      }
     ]
   },
   {
@@ -7159,6 +7792,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "connections[]",
+        "kind": "connection",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "configuration_items[]",
+        "kind": "configuration-item",
+        "edge": "naive:feeds"
       }
     ]
   },
@@ -7380,6 +8025,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel-draft",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "service",
+        "kind": "service",
+        "edge": "on"
+      },
+      {
+        "field": "connection",
+        "kind": "connection",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -7484,6 +8141,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "shifts[].role",
+        "kind": "role",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "shifts[].skill",
+        "kind": "skill",
+        "edge": "naive:feeds"
       }
     ]
   },
@@ -7671,6 +8340,25 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "needed_by[].role",
+        "kind": "role",
+        "edge": "naive:feeds",
+        "dependent": "other"
+      },
+      {
+        "field": "gap.decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      },
+      {
+        "field": "gap.blocks",
+        "kind": "goal",
+        "edge": "requires",
+        "dependent": "other"
+      }
     ]
   },
   {
@@ -7785,6 +8473,28 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "approved",
         "on": "cancel",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "services[]",
+        "kind": "service",
+        "edge": "on"
+      },
+      {
+        "field": "configuration_items[]",
+        "kind": "configuration-item",
+        "edge": "on"
+      },
+      {
+        "field": "changes[]",
+        "kind": "change-request",
+        "edge": "contains"
+      },
+      {
+        "field": "incidents[]",
+        "kind": "incident",
+        "edge": "on"
       }
     ]
   },
@@ -7904,6 +8614,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         ],
         "on": "close",
         "to": "closed"
+      }
+    ],
+    "refs": [
+      {
+        "field": "bug",
+        "kind": "bug",
+        "edge": "on"
+      },
+      {
+        "field": "refund.decision",
+        "kind": "decision",
+        "edge": "naive:cites"
       }
     ]
   },
@@ -8201,6 +8923,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel-draft",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "schedule",
+        "kind": "shift-schedule",
+        "edge": "instance-of"
+      }
     ]
   },
   {
@@ -8306,6 +9035,24 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "needs[].competency",
+        "kind": "skill",
+        "edge": "on"
+      },
+      {
+        "field": "needs[].blocks",
+        "kind": "goal",
+        "edge": "requires",
+        "dependent": "other"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
     ]
   },
   {
@@ -8410,6 +9157,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "systems[]",
+        "kind": "configuration-item",
+        "edge": "on"
       }
     ]
   },
@@ -8523,6 +9277,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "void-draft",
         "to": "void"
+      }
+    ],
+    "refs": [
+      {
+        "field": "wastes[].substance",
+        "kind": "hazardous-substance",
+        "edge": "on"
       }
     ]
   },
@@ -8638,6 +9399,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "cancel-draft",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "plan",
+        "kind": "maintenance-plan",
+        "edge": "instance-of"
       }
     ]
   }

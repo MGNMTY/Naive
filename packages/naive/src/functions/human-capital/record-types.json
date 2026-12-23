@@ -40,12 +40,12 @@
         "reports_to": { "type": "string", "description": "The unit or role this one reports into when that is not its parent" }
       },
       "refs": [
-        { "field": "unit_of", "to": "org-unit" },
+        { "field": "unit_of", "to": "org-unit", "edge": "contains", "dependent": "other" },
         { "field": "head.person", "to": "people" },
-        { "field": "head.role", "to": "role" },
-        { "field": "posts[].role", "to": "role" },
+        { "field": "head.role", "to": "role", "edge": "contains" },
+        { "field": "posts[].role", "to": "role", "edge": "contains" },
         { "field": "posts[].person", "to": "people" },
-        { "field": "posts[].worker", "to": "worker" },
+        { "field": "posts[].worker", "to": "worker", "edge": "contains" },
         { "field": "team", "to": "team" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.6 },
@@ -113,9 +113,9 @@
       },
       "refs": [
         { "field": "held_by[].person", "to": "people" },
-        { "field": "needed_by[].role", "to": "role" },
-        { "field": "gap.decision", "to": "decision-record" },
-        { "field": "gap.blocks", "to": "goal" }
+        { "field": "needed_by[].role", "to": "role", "edge": "naive:feeds", "dependent": "other" },
+        { "field": "gap.decision", "to": "decision-record", "edge": "naive:cites" },
+        { "field": "gap.blocks", "to": "goal", "edge": "requires", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "A business cannot say what to learn, hire or contract until the competencies its work takes are named once and mapped to who holds them"
@@ -178,11 +178,11 @@
         "decision": { "type": "string", "description": "The decision a person took to adopt the plan and its budget" }
       },
       "refs": [
-        { "field": "needs[].competency", "to": "skill" },
+        { "field": "needs[].competency", "to": "skill", "edge": "on" },
         { "field": "needs[].people", "to": "people" },
-        { "field": "needs[].blocks", "to": "goal" },
+        { "field": "needs[].blocks", "to": "goal", "edge": "requires", "dependent": "other" },
         { "field": "actions[].provider", "to": "party" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
@@ -294,8 +294,8 @@
       "refs": [
         { "field": "workplaces[].asset", "to": "fixed-asset" },
         { "field": "shifts[].person", "to": "people" },
-        { "field": "shifts[].role", "to": "role" },
-        { "field": "shifts[].skill", "to": "skill" },
+        { "field": "shifts[].role", "to": "role", "edge": "naive:feeds" },
+        { "field": "shifts[].skill", "to": "skill", "edge": "naive:feeds" },
         { "field": "rules[].obligation", "to": "obligation" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.5 },
@@ -340,7 +340,7 @@
         { "field": "person", "to": "people" },
         { "field": "approver", "to": "people" },
         { "field": "entries[].customer", "to": "customer" },
-        { "field": "schedule", "to": "shift-schedule" }
+        { "field": "schedule", "to": "shift-schedule", "edge": "instance-of" }
       ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.5 },

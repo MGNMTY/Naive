@@ -86,7 +86,7 @@
         "notified": { "type": "integer", "minimum": 0, "description": "How many holders were reached" },
         "remedied": { "type": "integer", "minimum": 0, "description": "How many units were remedied" }
       },
-      "refs": [{ "field": "product", "to": "product" }, { "field": "decision", "to": "decision-record" }],
+      "refs": [{ "field": "product", "to": "product" }, { "field": "decision", "to": "decision-record", "edge": "naive:cites" }],
       "decision_class": "public-commitment",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.3, "scale": 0.5, "platform": 0.5 },
       "why": "A business that ships physical products needs a record of each recall, from the decision to the last unit remedied"
@@ -119,7 +119,7 @@
         },
         "received": { "type": "string", "format": "date" }
       },
-      "refs": [{ "field": "customer", "to": "customer" }, { "field": "case", "to": "support-case" }],
+      "refs": [{ "field": "customer", "to": "customer" }, { "field": "case", "to": "support-case", "edge": "on" }],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that sells goods takes some back, and each return moves money and stock"

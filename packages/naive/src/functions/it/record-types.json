@@ -34,8 +34,8 @@
       },
       "refs": [
         { "field": "supplier", "to": "supplier" },
-        { "field": "connections[]", "to": "connection" },
-        { "field": "configuration_items[]", "to": "configuration-item" }
+        { "field": "connections[]", "to": "connection", "edge": "naive:feeds" },
+        { "field": "configuration_items[]", "to": "configuration-item", "edge": "naive:feeds" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
       "why": "Once anything the business runs can go down on a customer, it needs one list of what must stay up and who answers for each one"
@@ -66,10 +66,10 @@
       },
       "refs": [
         { "field": "supplier", "to": "supplier" },
-        { "field": "connection", "to": "connection" },
+        { "field": "connection", "to": "connection", "edge": "naive:feeds" },
         { "field": "fixed_asset", "to": "fixed-asset" },
-        { "field": "depends_on[]", "to": "configuration-item" },
-        { "field": "services[]", "to": "service" }
+        { "field": "depends_on[]", "to": "configuration-item", "edge": "naive:feeds" },
+        { "field": "services[]", "to": "service", "edge": "naive:feeds", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.7, "platform": 0.8 },
       "why": "A business cannot patch, restore or price what it has not written down, and the dependency list is the first thing a security question asks for"
@@ -99,10 +99,10 @@
         "postmortem": { "type": "string", "description": "The postmortem id, when the business wrote one" }
       },
       "refs": [
-        { "field": "services[]", "to": "service" },
-        { "field": "configuration_items[]", "to": "configuration-item" },
-        { "field": "connection", "to": "connection" },
-        { "field": "risk", "to": "risk" },
+        { "field": "services[]", "to": "service", "edge": "naive:affects", "dependent": "other" },
+        { "field": "configuration_items[]", "to": "configuration-item", "edge": "naive:affects", "dependent": "other" },
+        { "field": "connection", "to": "connection", "edge": "naive:feeds" },
+        { "field": "risk", "to": "risk", "edge": "on" },
         { "field": "postmortem", "to": "postmortem" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.8, "platform": 0.9 },
@@ -137,8 +137,8 @@
         "fulfilled_at": { "type": "string", "format": "date-time" }
       },
       "refs": [
-        { "field": "service", "to": "service" },
-        { "field": "connection", "to": "connection" }
+        { "field": "service", "to": "service", "edge": "on" },
+        { "field": "connection", "to": "connection", "edge": "naive:feeds" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.6 },
       "why": "Once more than one person works in the business, asks for access and tools need a queue with an approval rather than a message nobody can find"
@@ -183,9 +183,9 @@
         "outcome": { "enum": ["successful", "partly", "failed", "rolled-back"], "description": "How it went, reviewed after it was applied" }
       },
       "refs": [
-        { "field": "services[]", "to": "service" },
-        { "field": "configuration_items[]", "to": "configuration-item" },
-        { "field": "release", "to": "software-release" }
+        { "field": "services[]", "to": "service", "edge": "on" },
+        { "field": "configuration_items[]", "to": "configuration-item", "edge": "on" },
+        { "field": "release", "to": "software-release", "edge": "member-of" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
       "why": "Once a change can break what customers already use, each one needs a written reason, a window, a way back and a person who said yes"
@@ -217,10 +217,10 @@
       "refs": [
         { "field": "version_scope", "to": "version-scope" },
         { "field": "product", "to": "product" },
-        { "field": "services[]", "to": "service" },
-        { "field": "configuration_items[]", "to": "configuration-item" },
-        { "field": "changes[]", "to": "change-request" },
-        { "field": "incidents[]", "to": "incident" }
+        { "field": "services[]", "to": "service", "edge": "on" },
+        { "field": "configuration_items[]", "to": "configuration-item", "edge": "on" },
+        { "field": "changes[]", "to": "change-request", "edge": "contains" },
+        { "field": "incidents[]", "to": "incident", "edge": "on" }
       ],
       "decision_class": "production-ship",
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.6, "scale": 0.8, "platform": 0.9 },
@@ -245,7 +245,7 @@
         "conformance": { "type": "string", "description": "How a design or a change is judged against it" },
         "decision": { "type": "string", "description": "The decision id in which a person adopted it" }
       },
-      "refs": [{ "field": "decision", "to": "decision-record" }],
+      "refs": [{ "field": "decision", "to": "decision-record", "edge": "naive:cites" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "Once more than one person or agent builds in the same systems, the few rules they all build to are worth writing down rather than re-arguing"
     },
@@ -316,7 +316,7 @@
         },
         "systems": { "type": "array", "items": { "type": "string" }, "description": "The configuration item ids of the stores the data actually sits in" }
       },
-      "refs": [{ "field": "systems[]", "to": "configuration-item" }],
+      "refs": [{ "field": "systems[]", "to": "configuration-item", "edge": "on" }],
       "need_now": { "discovery": 0.0, "validation": 0.5, "beachhead": 0.6, "scale": 0.6, "platform": 0.7 },
       "why": "Before anything is built, the business has to say what it stores and what rules bind it, which is the question the 1B staffing gate asks and no other record answers"
     },
@@ -350,7 +350,7 @@
         "retired_reason": { "type": "string", "description": "Why a person retired it, when they did" }
       },
       "refs": [
-        { "field": "stale[].decision", "to": "decision-record" }
+        { "field": "stale[].decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"

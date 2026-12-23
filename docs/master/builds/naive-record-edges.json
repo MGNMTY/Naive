@@ -47,7 +47,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/record-edges-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "da3d1b45635c53aa7fb929d7d854bf3d5952c518",
     "frozen": [
       "packages/naive/src/engine/kinds/record-edges-test.ts"
     ],

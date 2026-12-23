@@ -26,8 +26,8 @@
 // Not built: a connection's own `timers`, so nothing marks a connection failing on its own; and `stored.intents`, so
 // a write is decoded into one event by the status pair, as a worker's write is.
 
-import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, CauseSeed, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { causeKey, describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -91,6 +91,8 @@ function readState(record: unknown): { s: ConnectionState; data: ConnectionData 
   return { s, data: { cluster: typeof r["cluster"] === "string" ? r["cluster"] : "", failed_why: null } };
 }
 
+const FAILING: CauseSeed = { kind: "anomaly", about: "calls fail", weight: "impaired" };
+
 export const connection: NodeKind<ConnectionState, ConnectionData, ConnectionEvents> = {
   id: KIND,
   source: "events",
@@ -124,6 +126,9 @@ export const connection: NodeKind<ConnectionState, ConnectionData, ConnectionEve
       default: return data;
     }
   },
+  // A tool whose calls fail harms what runs over it, so the connection says so until the calls succeed or it is revoked.
+  raises: (event) => (event.kind === "fail" ? [FAILING] : []),
+  clears: (event) => (event.kind === "recover" || event.kind === "revoke" ? [causeKey(FAILING.kind, FAILING.about)] : []),
   stored: {
     record: "connection",
     read: (record: unknown) => readState(record),

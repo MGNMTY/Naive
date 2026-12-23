@@ -474,16 +474,21 @@
         {
           "field": "parent",
           "to": "goal",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-goals.ts"
         },
         {
           "field": "superseded_by",
           "to": "goal",
+          "edge": "supersedes",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-goals.ts"
         },
         {
           "field": "supersedes",
           "to": "goal",
+          "edge": "supersedes",
           "checked_by": "packages/naive/src/checks/check-goals.ts"
         }
       ],
@@ -3151,11 +3156,13 @@
         {
           "field": "bug",
           "to": "bug",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "refund.decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -4701,6 +4708,7 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -4730,6 +4738,7 @@
         {
           "field": "case",
           "to": "support-case",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -4765,6 +4774,7 @@
         {
           "field": "plan",
           "to": "maintenance-plan",
+          "edge": "instance-of",
           "checked_by": null
         },
         {
@@ -4795,6 +4805,7 @@
         {
           "field": "capital_lines[].goal",
           "to": "goal",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -4899,6 +4910,7 @@
         {
           "field": "wastes[].substance",
           "to": "hazardous-substance",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5024,6 +5036,7 @@
         {
           "field": "cases[]",
           "to": "support-case",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -5047,11 +5060,13 @@
         {
           "field": "benefits[].metric",
           "to": "metric",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -5086,6 +5101,8 @@
         {
           "field": "project",
           "to": "project",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5119,6 +5136,7 @@
         {
           "field": "agreement",
           "to": "contract",
+          "edge": "naive:cites",
           "checked_by": null
         },
         {
@@ -5147,11 +5165,13 @@
         {
           "field": "bodies",
           "to": "partner",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5176,6 +5196,7 @@
         {
           "field": "issued_to",
           "to": "partner",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5186,6 +5207,7 @@
         {
           "field": "approval",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -5220,6 +5242,7 @@
         {
           "field": "decisions",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -5287,6 +5310,7 @@
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5339,6 +5363,8 @@
         {
           "field": "parent",
           "to": "ledger-account",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": null
         },
         {
@@ -5367,6 +5393,7 @@
         {
           "field": "lines[].account",
           "to": "ledger-account",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -5377,6 +5404,7 @@
         {
           "field": "reverses",
           "to": "journal-entry",
+          "edge": "derives",
           "checked_by": null
         }
       ],
@@ -5400,11 +5428,13 @@
         {
           "field": "figures[].account",
           "to": "ledger-account",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
           "field": "translated_from",
           "to": "financial-statement",
+          "edge": "derives",
           "checked_by": null
         },
         {
@@ -5448,6 +5478,7 @@
         {
           "field": "lines[].account",
           "to": "ledger-account",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -5491,6 +5522,7 @@
         {
           "field": "invoice",
           "to": "invoice",
+          "edge": "derives",
           "checked_by": null
         },
         {
@@ -5501,6 +5533,8 @@
         {
           "field": "journal_entry",
           "to": "journal-entry",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5530,6 +5564,7 @@
         {
           "field": "lines[].account",
           "to": "ledger-account",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -5540,6 +5575,8 @@
         {
           "field": "payment",
           "to": "payment",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         },
         {
@@ -5586,6 +5623,7 @@
         {
           "field": "lines[].account",
           "to": "ledger-account",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -5696,11 +5734,13 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         },
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5729,16 +5769,20 @@
         {
           "field": "tax_registration",
           "to": "tax-registration",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
           "field": "payment",
           "to": "payment",
+          "edge": "contains",
           "checked_by": null
         },
         {
           "field": "journal_entry",
           "to": "journal-entry",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5811,6 +5855,7 @@
         {
           "field": "payment",
           "to": "payment",
+          "edge": "requires",
           "checked_by": null
         }
       ],
@@ -5835,6 +5880,8 @@
         {
           "field": "unit_of",
           "to": "org-unit",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": null
         },
         {
@@ -5845,11 +5892,13 @@
         {
           "field": "head.role",
           "to": "role",
+          "edge": "contains",
           "checked_by": null
         },
         {
           "field": "posts[].role",
           "to": "role",
+          "edge": "contains",
           "checked_by": null
         },
         {
@@ -5860,6 +5909,7 @@
         {
           "field": "posts[].worker",
           "to": "worker",
+          "edge": "contains",
           "checked_by": null
         },
         {
@@ -5893,16 +5943,21 @@
         {
           "field": "needed_by[].role",
           "to": "role",
+          "edge": "naive:feeds",
+          "dependent": "other",
           "checked_by": null
         },
         {
           "field": "gap.decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         },
         {
           "field": "gap.blocks",
           "to": "goal",
+          "edge": "requires",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5926,6 +5981,7 @@
         {
           "field": "needs[].competency",
           "to": "skill",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5936,6 +5992,8 @@
         {
           "field": "needs[].blocks",
           "to": "goal",
+          "edge": "requires",
+          "dependent": "other",
           "checked_by": null
         },
         {
@@ -5946,6 +6004,7 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -6018,11 +6077,13 @@
         {
           "field": "shifts[].role",
           "to": "role",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
           "field": "shifts[].skill",
           "to": "skill",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6066,6 +6127,7 @@
         {
           "field": "schedule",
           "to": "shift-schedule",
+          "edge": "instance-of",
           "checked_by": null
         }
       ],
@@ -6095,11 +6157,13 @@
         {
           "field": "connections[]",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -6128,6 +6192,7 @@
         {
           "field": "connection",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6138,11 +6203,14 @@
         {
           "field": "depends_on[]",
           "to": "configuration-item",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
           "field": "services[]",
           "to": "service",
+          "edge": "naive:feeds",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -6166,21 +6234,27 @@
         {
           "field": "services[]",
           "to": "service",
+          "edge": "naive:affects",
+          "dependent": "other",
           "checked_by": null
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
+          "edge": "naive:affects",
+          "dependent": "other",
           "checked_by": null
         },
         {
           "field": "connection",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6209,11 +6283,13 @@
         {
           "field": "service",
           "to": "service",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "connection",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -6237,16 +6313,19 @@
         {
           "field": "services[]",
           "to": "service",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "release",
           "to": "software-release",
+          "edge": "member-of",
           "checked_by": null
         }
       ],
@@ -6280,21 +6359,25 @@
         {
           "field": "services[]",
           "to": "service",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "changes[]",
           "to": "change-request",
+          "edge": "contains",
           "checked_by": null
         },
         {
           "field": "incidents[]",
           "to": "incident",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -6319,6 +6402,7 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -6342,6 +6426,7 @@
         {
           "field": "systems[]",
           "to": "configuration-item",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -6408,16 +6493,19 @@
         {
           "field": "goal",
           "to": "goal",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "audience",
           "to": "segment",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "channels[]",
           "to": "channel",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6447,16 +6535,19 @@
         {
           "field": "objectives[].goal",
           "to": "goal",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "segments[]",
           "to": "segment",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "campaigns[]",
           "to": "campaign",
+          "edge": "contains",
           "checked_by": null
         },
         {
@@ -6485,11 +6576,13 @@
         {
           "field": "audience",
           "to": "segment",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "connection",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -6513,6 +6606,7 @@
         {
           "field": "segment",
           "to": "segment",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6528,6 +6622,7 @@
         {
           "field": "supersedes",
           "to": "price-list",
+          "edge": "supersedes",
           "checked_by": null
         }
       ],
@@ -6601,6 +6696,7 @@
         {
           "field": "price_list",
           "to": "price-list",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -6640,6 +6736,7 @@
         {
           "field": "quote",
           "to": "quote",
+          "edge": "derives",
           "checked_by": null
         },
         {
@@ -6684,6 +6781,7 @@
         {
           "field": "study",
           "to": "market-study",
+          "edge": "derives",
           "checked_by": null
         }
       ],
@@ -6712,6 +6810,7 @@
         {
           "field": "segments[]",
           "to": "segment",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -6735,11 +6834,13 @@
         {
           "field": "segment",
           "to": "segment",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "stages[].channel",
           "to": "channel",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6750,6 +6851,7 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -6774,11 +6876,13 @@
         {
           "field": "supersedes",
           "to": "policy",
+          "edge": "supersedes",
           "checked_by": null
         },
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -6804,21 +6908,25 @@
         {
           "field": "policy",
           "to": "policy",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "compensating_controls[]",
           "to": "control",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -6844,6 +6952,7 @@
         {
           "field": "risks[]",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6854,6 +6963,7 @@
         {
           "field": "connection",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -6912,6 +7022,7 @@
         {
           "field": "findings[]",
           "to": "audit-finding",
+          "edge": "contains",
           "checked_by": null
         }
       ],
@@ -6936,11 +7047,14 @@
         {
           "field": "audit",
           "to": "audit",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": null
         },
         {
           "field": "control",
           "to": "control",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6951,11 +7065,14 @@
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "corrective_action",
           "to": "corrective-action",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -6980,16 +7097,19 @@
         {
           "field": "finding",
           "to": "audit-finding",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -7014,6 +7134,7 @@
         {
           "field": "dependencies[].connection",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -7029,11 +7150,13 @@
         {
           "field": "risks[]",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -7058,11 +7181,13 @@
         {
           "field": "plan",
           "to": "continuity-plan",
+          "edge": "instance-of",
           "checked_by": null
         },
         {
           "field": "raises[]",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -7092,6 +7217,7 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -7147,6 +7273,7 @@
         {
           "field": "filing",
           "to": "filing",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7157,11 +7284,13 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         },
         {
           "field": "risk",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -7219,6 +7348,7 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -7253,6 +7383,8 @@
         {
           "field": "informs[]",
           "to": "decision-record",
+          "edge": "naive:cites",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -7370,6 +7502,7 @@
         {
           "field": "supersedes",
           "to": "bill-of-materials",
+          "edge": "supersedes",
           "checked_by": null
         }
       ],
@@ -7432,6 +7565,7 @@
         {
           "field": "risks",
           "to": "risk",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -7460,11 +7594,14 @@
         {
           "field": "bill_of_materials",
           "to": "bill-of-materials",
+          "edge": "instance-of",
           "checked_by": null
         },
         {
           "field": "lot",
           "to": "lot",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         },
         {
@@ -7493,6 +7630,7 @@
         {
           "field": "item",
           "to": "inventory-item",
+          "edge": "instance-of",
           "checked_by": null
         },
         {
@@ -7503,11 +7641,13 @@
         {
           "field": "production_order",
           "to": "production-order",
+          "edge": "derives",
           "checked_by": null
         },
         {
           "field": "consumed_lots",
           "to": "lot",
+          "edge": "derives",
           "checked_by": null
         },
         {
@@ -7586,6 +7726,7 @@
         {
           "field": "stale[].decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -7609,6 +7750,7 @@
         {
           "field": "goal",
           "to": "goal",
+          "edge": "on",
           "checked_by": null
         }
       ],

@@ -41,7 +41,7 @@
           }
         }
       },
-      "refs": [{ "field": "goal", "to": "goal" }],
+      "refs": [{ "field": "goal", "to": "goal", "edge": "on" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
       "why": "Once work repeats, the business needs one written definition per metric so two readings can be compared at all"
     },
@@ -147,7 +147,7 @@
       },
       "refs": [
         { "field": "product", "to": "product" },
-        { "field": "cases[]", "to": "support-case" }
+        { "field": "cases[]", "to": "support-case", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.7 },
       "why": "Once the same question is asked twice, the answer is worth writing once and finding again instead of being rewritten each time"
@@ -207,8 +207,8 @@
         "decision": { "type": "string", "description": "The decision id a person took to start it" }
       },
       "refs": [
-        { "field": "benefits[].metric", "to": "metric" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "benefits[].metric", "to": "metric", "edge": "on" },
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.5, "beachhead": 0.5, "scale": 0.6, "platform": 0.7 },
@@ -240,7 +240,7 @@
       "refs": [
         { "field": "party", "to": "party" },
         { "field": "person", "to": "people" },
-        { "field": "project", "to": "project" }
+        { "field": "project", "to": "project", "edge": "contains", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "A change lands or fails on the few people it affects, so each one is named with what they want and who is talking to them"

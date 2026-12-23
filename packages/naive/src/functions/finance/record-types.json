@@ -23,7 +23,7 @@
         "cost_driver": { "type": "string", "description": "What drives the cost on this account, in plain words, when it is a cost the business measures by driver" },
         "note": { "type": "string", "description": "What belongs on it and what does not" }
       },
-      "refs": [{ "field": "parent", "to": "ledger-account" }, { "field": "money_account", "to": "money-account" }],
+      "refs": [{ "field": "parent", "to": "ledger-account", "edge": "contains", "dependent": "other" }, { "field": "money_account", "to": "money-account" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },
       "why": "Once money moves in and out every week, the business needs one agreed list of accounts or every report counts the same cost twice"
     },
@@ -59,9 +59,9 @@
         "posted_on": { "type": "string", "format": "date", "description": "When it was posted in the bookkeeping system" }
       },
       "refs": [
-        { "field": "lines[].account", "to": "ledger-account" },
+        { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
         { "field": "exchange_rate", "to": "exchange-rate" },
-        { "field": "reverses", "to": "journal-entry" }
+        { "field": "reverses", "to": "journal-entry", "edge": "derives" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that keeps its own books needs each posting written down with the record it came from, or nobody can trace a figure back"
@@ -101,8 +101,8 @@
         "note": { "type": "string", "description": "What a reader must know to read it, such as an estimate or a change of basis" }
       },
       "refs": [
-        { "field": "figures[].account", "to": "ledger-account" },
-        { "field": "translated_from", "to": "financial-statement" },
+        { "field": "figures[].account", "to": "ledger-account", "edge": "naive:feeds" },
+        { "field": "translated_from", "to": "financial-statement", "edge": "derives" },
         { "field": "exchange_rate", "to": "exchange-rate" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
@@ -161,7 +161,7 @@
         { "field": "customer", "to": "customer" },
         { "field": "supplier", "to": "supplier" },
         { "field": "order", "to": "purchase-order" },
-        { "field": "lines[].account", "to": "ledger-account" },
+        { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
         { "field": "lines[].product", "to": "product" },
         { "field": "spend", "to": "spend-register" }
       ],
@@ -195,9 +195,9 @@
       "refs": [
         { "field": "money_account", "to": "money-account" },
         { "field": "counterparty", "to": "party" },
-        { "field": "invoice", "to": "invoice" },
+        { "field": "invoice", "to": "invoice", "edge": "derives" },
         { "field": "spend", "to": "spend-register" },
-        { "field": "journal_entry", "to": "journal-entry" }
+        { "field": "journal_entry", "to": "journal-entry", "edge": "on", "dependent": "other" }
       ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.7, "scale": 0.8, "platform": 0.8 },
@@ -238,9 +238,9 @@
       },
       "refs": [
         { "field": "person", "to": "people" },
-        { "field": "lines[].account", "to": "ledger-account" },
+        { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
         { "field": "money_account", "to": "money-account" },
-        { "field": "payment", "to": "payment" },
+        { "field": "payment", "to": "payment", "edge": "on", "dependent": "other" },
         { "field": "spend", "to": "spend-register" }
       ],
       "decision_class": "spend-money",
@@ -304,7 +304,7 @@
         "owner": { "type": "string", "description": "The person or role who answers for the figures" }
       },
       "refs": [
-        { "field": "lines[].account", "to": "ledger-account" },
+        { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
         { "field": "lines[].product", "to": "product" },
         { "field": "budget", "to": "budget" }
       ],
@@ -397,8 +397,8 @@
         { "field": "accounts[]", "to": "money-account" },
         { "field": "involves[]", "to": "party" },
         { "field": "reported_to", "to": "party" },
-        { "field": "decision", "to": "decision-record" },
-        { "field": "risk", "to": "risk" }
+        { "field": "decision", "to": "decision-record", "edge": "naive:cites" },
+        { "field": "risk", "to": "risk", "edge": "on" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.4 },
       "why": "A business that holds money will meet an attempt on it, and the case has to be written down once so the control that failed can be changed"
@@ -450,9 +450,9 @@
       },
       "refs": [
         { "field": "lines[].person", "to": "people" },
-        { "field": "tax_registration", "to": "tax-registration" },
-        { "field": "payment", "to": "payment" },
-        { "field": "journal_entry", "to": "journal-entry" }
+        { "field": "tax_registration", "to": "tax-registration", "edge": "naive:feeds" },
+        { "field": "payment", "to": "payment", "edge": "contains" },
+        { "field": "journal_entry", "to": "journal-entry", "edge": "on", "dependent": "other" }
       ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
@@ -532,7 +532,7 @@
         { "field": "importer", "to": "party" },
         { "field": "broker", "to": "party" },
         { "field": "screening", "to": "trade-screening" },
-        { "field": "payment", "to": "payment" }
+        { "field": "payment", "to": "payment", "edge": "requires" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.4 },

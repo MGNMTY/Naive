@@ -33,6 +33,7 @@ const EDGES = {
   "naive:binds": edgeWord("the dependent document prints a value of the other node", [{ when: { moved_past_pin: true }, cause: "stale", weight: "note" }]),
   "naive:decides": edgeWord("the dependent waits on the other node, a decision", [{ when: { stage: ["proposed", "open"] }, cause: "naive:undecided", weight: "note" }], { link: "person" }),
   "naive:follows": edgeWord("the dependent comes after the other node in an order", []),
+  "naive:affects": edgeWord("the dependent is harmed for as long as the other node, an incident, is open", [{ when: { stage: ["proposed", "open"] }, cause: "upstream", weight: "impaired" }]),
   "naive:accountable": edgeWord("the other node answers for the dependent", [{ when: { stage: ["absent", "gone"] }, cause: "naive:unowned", weight: "note" }]),
 } as const satisfies Readonly<Record<string, EdgeWord>>;
 

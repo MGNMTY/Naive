@@ -26,7 +26,7 @@
           "required": { "type": "array", "items": { "type": "string" } },
           "refs": {
             "type": "array",
-            "items": { "type": "object", "required": ["field", "to"], "additionalProperties": false, "properties": { "field": { "type": "string" }, "to": { "type": "string" } } }
+            "items": { "type": "object", "required": ["field", "to"], "additionalProperties": false, "properties": { "field": { "type": "string" }, "to": { "type": "string" }, "edge": { "type": "string", "description": "What the reference means on the graph: an edge word. Required when both record types have a node kind" }, "dependent": { "enum": ["other"], "description": "`other` when the record it names is the one that depends: the whole of a part, or what an incident harms" } } }
           },
           "decision_class": { "type": "string" },
           "writer": { "enum": ["function", "person"] },

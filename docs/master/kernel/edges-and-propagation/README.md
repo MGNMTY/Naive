@@ -9,11 +9,11 @@ Edges have one source of truth. An edge that a node's own state already implies 
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Structure of the executable model's graph, and how harm travels on it |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any product; white box specific to `effect@4.2.1` (`Graph`) |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for propagation, producers, relations and the Effect `Graph`; implementation for the producers of Naive's record kinds |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for propagation, producers, relations, the Effect `Graph` and the edges of Naive's records |
 | Verification method | analysis: [models/edges](../models/edges/Edges.tla) (design settles in 7 distinct states; `unstratified.cfg` oscillates in 2 steps); [Propagate.tla and Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (TLC); `Naive/Graph/Propagate.lean` (least fixpoint, proved) |
 | Evidence | the models above; `propagate-test.ts`; `model-graph-test.ts` |
 | Encoded as schema | `Edge` in `propagate.ts`, `EdgeRule` in the kernel's `word.ts`, `Producer` and `Produced` in `machine.ts`, and the relation's data in `relation.ts` |
-| Implemented | partial: the graph, the producers' contract, the `relation` kind and propagation in the kernel; the producers of Naive's hand-written kinds, which its graph read takes its edges from; the generated record kinds have none |
+| Implemented | partial: the graph, the producers' contract, the `relation` kind and propagation in the kernel; the producers of Naive's hand-written kinds, which its graph read takes its edges from; the producers of its generated record kinds, whose nodes reach a timeline once Naive writes through the kernel's door |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-354](../../../decisions/EE-354.json); EE-493 (open PR 1484) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. Takes over `A1-the-box-and-its-zones/models/graph-propagation` by the five-step pass |
 | Serves | FD1 (edges carry state) |
@@ -110,6 +110,19 @@ A kind whose data names another node declares `produces: producer(words, of)`. `
 
 A kind carries no schema of its data, so a missing producer is found on the data itself. `unproduced` lists each node that names another node of the model while its kind has no producer, with the field.
 
+#### The edges of Naive's records
+
+A record type names its references in Naive's data model, and each reference to a record that is a node says the edge word it means, beside the field that holds it. `dependent: other` marks a reference whose other end is the one that depends: a goal's `parent` contains it, and an incident's `services` are what it harms. The generator (`packages/naive/importers/record-kinds.ts`) refuses a reference to a node that names no word, and a word on a reference to no node. `producerOf` in `packages/naive/src/engine/kinds/record-edges.ts` turns the references of a record type into its kind's producer, and the node's data is what its record says, laid down by its moves, `amend` and `revise`.
+
+```mermaid
+flowchart LR
+  incident[incident/outage, open] -- "naive:affects" --> service
+  stripe[connection/stripe, failing] -- "feeds" --> api[configuration-item/billing-api]
+  api -- "feeds" --> service[service/subscriptions]
+```
+
+Harm runs along the arrows. A connection whose calls fail raises `anomaly` on itself and clears it when they succeed, so the service two steps away is impaired for as long as the tool is.
+
 #### The graph in Effect Graph
 
 `modelGraph` builds one Effect `Graph` (`tools/repos/effect/packages/effect/src/Graph.ts`) on every read: a node per live node, and an edge per produced edge and per `active` relation. Two edges are one when their word, dependent, on, pin and window are the same, so one node may cite two versions of another. The same nodes and edges in any order give the same graph.
@@ -124,7 +137,7 @@ Bound to `packages/kernel/src/machine/propagate.ts` (`Edge`, and `EDGE_RULES` re
 
 ### Derivation
 
-Bound to the `produces` of each of Naive's registered hand-written kinds in `packages/naive/src/engine/kinds/`, tested in `producers-test.ts` beside them, which lists each kind that has none and why. `graphOf` reads its edges from them. The kinds generated from record schemas have no producer, because their state holds their id alone: a producer for them is not built.
+Bound to the `produces` of each of Naive's registered hand-written kinds in `packages/naive/src/engine/kinds/`, tested in `producers-test.ts` beside them, which lists each kind that has none and why. `graphOf` reads its edges from them. The kinds generated from record schemas build theirs from the data model ([the edges of Naive's records](#the-edges-of-naives-records)).
 
 ### Effects
 
@@ -209,5 +222,4 @@ Effect `Graph` (the vendored source). The edge kinds follow EE-300; `realizes` a
 
 ## Open work
 
-- Producers on Naive's kinds, and Naive's reads taking their edges from the registry (not built).
 - Fold `A1-the-box-and-its-zones/models/graph-propagation` into this view (not built).

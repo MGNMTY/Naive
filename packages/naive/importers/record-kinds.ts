@@ -1,7 +1,8 @@
 // Turns every record schema's transitions block into a node kind of the venture graph (EE-300, EE-305). It reads
 // each packages/naive/src/records/*.schema.json for a top-level `transitions`, merges each block with the shared
 // lifecycle it extends (packages/naive/src/records/lifecycles.json), holds the result to blockProblems and to the
-// machine's own kindProblems, and writes:
+// machine's own kindProblems, gives it the edges its record type's references mean (the data model's `refs`,
+// engine/kinds/record-edges.ts), and writes:
 //
 //   packages/naive/src/engine/kinds/blocks.ts        the resolved blocks, which kinds/index.ts builds the kinds from
 //   packages/naive/src/checks/graph-coverage.json    each block's status key under covered, and out of exceptions
@@ -19,6 +20,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { blockProblems, coverageKey, describeBlock, resolve, type Block, type Catalog, type ResolvedBlock } from "../src/engine/kinds/record-kind.ts";
+import { kindOfRecord, withRefs, type ModelRef } from "../src/engine/kinds/record-edges.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
 import type { KindId, RegisteredKind } from "../../kernel/src/machine/machine.ts";
 import { parseFieldPath } from "../src/core/field-path.ts";
@@ -42,6 +44,12 @@ export function recordTypes(model: unknown): ReadonlyMap<string, string> {
   const out = new Map<string, string>();
   for (const r of records) if (r.schema) out.set(r.schema.replace(/^.*\//, ""), r.id);
   return out;
+}
+
+/** Each record type's references, from the data model. Pure. */
+export function recordRefs(model: unknown): ReadonlyMap<string, readonly ModelRef[]> {
+  const records = isObj(model) && Array.isArray(model["records"]) ? model["records"] as { id: string; refs?: ModelRef[] }[] : [];
+  return new Map(records.map((r) => [r.id, r.refs ?? []]));
 }
 
 /** The enum a status field declares, or null when the schema declares none there. */
@@ -72,10 +80,10 @@ export function shapeProblems(block: unknown, where: string, v: Validator): read
  * caller hands it the catalog, the data model's schema-to-record map and each schema it read, so the rules are
  * testable with no file on disk.
  */
-export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>, schemas: ReadonlyMap<string, unknown>, validator: Validator): {
+export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>, schemas: ReadonlyMap<string, unknown>, validator: Validator, refs: ReadonlyMap<string, readonly ModelRef[]> = new Map()): {
   readonly blocks: readonly ResolvedBlock[]; readonly problems: readonly string[];
 } {
-  const blocks: ResolvedBlock[] = [];
+  const own: ResolvedBlock[] = [];
   const problems: string[] = [];
   for (const file of [...schemas.keys()].sort()) {
     const schema = schemas.get(file);
@@ -90,9 +98,15 @@ export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>,
       const out = resolve(block, catalog, record, file);
       if ("error" in out) { problems.push(out.error); continue; }
       problems.push(...blockProblems(out.block, statusEnum(schema, out.block.field)));
-      blocks.push(out.block);
+      own.push(out.block);
     }
   }
+  const nodes = kindOfRecord(own);
+  const blocks = own.map((b) => {
+    const joined = withRefs(b, refs.get(b.record) ?? [], nodes);
+    problems.push(...joined.problems);
+    return joined.block;
+  });
   const kinds = new Map<KindId, RegisteredKind>();
   for (const b of blocks) {
     const described = describeBlock(b);
@@ -109,12 +123,12 @@ export const readBlocks = Effect.fnUntraced(function* (): Effect.fn.Return<
 > {
   const fs = yield* VentureFs;
   const catalog = (yield* read(CATALOG)) as Catalog;
-  const types = recordTypes(yield* read(`${RECORDS}/data-model.json`));
+  const model = yield* read(`${RECORDS}/data-model.json`);
   const schemas = new Map<string, unknown>();
   for (const file of (yield* fs.list(join(root, RECORDS))).filter((f) => f.endsWith(".schema.json"))) {
     schemas.set(file, yield* read(`${RECORDS}/${file}`));
   }
-  return blocksFrom(catalog, types, schemas, new Validator(registryOf(join(root, RECORDS))));
+  return blocksFrom(catalog, recordTypes(model), schemas, new Validator(registryOf(join(root, RECORDS))), recordRefs(model));
 });
 
 /** The generated module holding the resolved blocks. */

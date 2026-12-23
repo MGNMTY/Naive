@@ -123,7 +123,6 @@ Replay is a left fold, so the fold of a prefix is always a sound place to resume
 
 ## Not built
 
-- A producer for the kinds generated from record schemas. `graphOf` takes its edges from the kinds it is given, and the hand-written ones say theirs ([kinds](../../engine/kinds/README.md#edges)), but a generated kind's state holds its record's id alone, so what its record names is not on the graph. The route has none either: its `requires` edges would point at a capability and a prerequisite, and neither is a node kind yet.
 - The loop that notices a new fact or document and places it among the elements, the dimensions and the documents. Nothing detects a new entry and relates it to what is already there.
 - The whole business as of a date. One record reads as it stood at any past time (`readAsOf` in [`../../store/as-of.ts`](../../store/as-of.ts)) and the elements read as of a date (`naive effects --at <iso>`), but no command reads every node of a business as of one date.
 - Moving a checkpoint forward inside the append's lock. The router does not, so the cache is filled by the reads that use it; there are no periodic checkpoints every 500 lines, so an as-of read before the newest checkpoint replays from the first line.

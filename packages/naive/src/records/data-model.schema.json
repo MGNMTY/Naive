@@ -348,6 +348,14 @@
                   "type": "string",
                   "description": "A record type id, or a parenthesised name for a non-record target"
                 },
+                "edge": {
+                  "type": "string",
+                  "description": "What the reference means on the graph: an edge word. Required when both record types have a node kind (packages/naive/src/engine/kinds/record-edges.ts)"
+                },
+                "dependent": {
+                  "enum": ["other"],
+                  "description": "`other` when the record it names is the one that depends: the whole of a part, or what an incident harms"
+                },
                 "checked_by": {
                   "type": [
                     "string",

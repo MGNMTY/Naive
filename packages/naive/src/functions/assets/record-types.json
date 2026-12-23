@@ -67,7 +67,7 @@
       "refs": [
         { "field": "asset", "to": "fixed-asset" },
         { "field": "supplier", "to": "supplier" },
-        { "field": "plan", "to": "maintenance-plan" },
+        { "field": "plan", "to": "maintenance-plan", "edge": "instance-of" },
         { "field": "spend", "to": "spend-register" }
       ],
       "decision_class": "spend-money",
@@ -142,7 +142,7 @@
         "review_due": { "type": "string", "format": "date", "description": "When the plan is read again" }
       },
       "refs": [
-        { "field": "capital_lines[].goal", "to": "goal" },
+        { "field": "capital_lines[].goal", "to": "goal", "edge": "on" },
         { "field": "capital_lines[].replaces", "to": "fixed-asset" },
         { "field": "budget", "to": "budget" }
       ],
@@ -306,7 +306,7 @@
       "refs": [
         { "field": "transporter", "to": "supplier" },
         { "field": "facility", "to": "supplier" },
-        { "field": "wastes[].substance", "to": "hazardous-substance" },
+        { "field": "wastes[].substance", "to": "hazardous-substance", "edge": "on" },
         { "field": "assets", "to": "fixed-asset" },
         { "field": "spend", "to": "spend-register" }
       ],
