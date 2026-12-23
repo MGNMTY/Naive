@@ -79,6 +79,11 @@
       "why": "The generated tables and cases name the words as the kinds do, and their headers name the machine's new home."
     },
     {
+      "paths": "packages/naive/test/**",
+      "verdict": "add",
+      "why": "The kind registry's test over both products, with Daedalus on and off. Daedalus may not import Naive, and the engine importing Daedalus would close a cycle, so the test sits in the one folder that nothing imports."
+    },
+    {
       "paths": "packages/daedalus/**",
       "verdict": "keep",
       "why": "Daedalus declares its own edges as words and imports the machine from the kernel, so its list of imports from Naive shrinks."
