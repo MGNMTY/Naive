@@ -1,7 +1,8 @@
 {
   "realizes": [
     "kernel/releases-and-consumers",
-    "kernel/purpose-and-context"
+    "kernel/purpose-and-context",
+    "kernel/timeline"
   ],
   "zone": "product"
 }
