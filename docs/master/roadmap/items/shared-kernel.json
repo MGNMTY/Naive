@@ -42,6 +42,7 @@
     "kernel-step-guards",
     "kernel-kind-registry",
     "kernel-edges",
+    "naive-producers",
     "kernel-door",
     "kernel-durable-work"
   ],

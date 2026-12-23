@@ -2,8 +2,8 @@
   "id": "EE-529",
   "date": "2026-12-23",
   "decision": "Five additions to how the kernel does outside work, found by running it. (1) A run's key names the program and the event's place in its line, besides the node and the cause, because one event may start two programs and one line may carry two events. (2) A line records which programs its events start, so a release that adds a side effect starts nothing for past lines. (3) Reading an unknown outcome back belongs to each step of a program, not to a separate program per side effect. (4) A run goes on after the world answers (the event resume), and it remembers a cancel that came while the outcome was unknown. (5) A line a person signed is their approval of the irreversible work it starts; a timer's work and an agent's line wait for a person.",
-  "why": "Each was a fault when the kernel's durable work first ran whole. TLC shows three of them on models/outside-work: without a ticket per call a repeated activity pays twice (noticket), a run that forgot its engine pays twice (nodoubt), and a cancelled run hides a payment that stands (askfirst). Claude recommended this while Torian was away and acting on his standing word to go with its recommendations (2026-12-23 at 10:14Z). Torian has not read it, so it stays proposed until he does.",
-  "status": "proposed",
+  "why": "Each was a fault when the kernel's durable work first ran whole. TLC shows three of them on models/outside-work: without a ticket per call a repeated activity pays twice (noticket), a run that forgot its engine pays twice (nodoubt), and a cancelled run hides a payment that stands (askfirst). Claude recommended the five. Torian agreed on 2026-12-23 at 18:53Z (chat message cmsg_01TRojivaFzywKqAKrsycdv8WGwvn9hta3Ydh4vcNq4cqU), after a summary and a list of them, by saying to go with the recommendations.",
+  "status": "in-force",
   "related": [
     "EE-502",
     "EE-525"
