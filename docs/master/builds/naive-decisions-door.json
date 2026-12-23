@@ -1,0 +1,42 @@
+{
+  "id": "naive-decisions-door",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-306",
+    "EE-500",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B6-decisions/README.md",
+        "case": "a decision is asked, set aside, answered, changed, reopened and withdrawn, and reads back",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/B6-decisions/README.md",
+        "case": "only a person settles a decision, and an agent's draft changes nothing",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/B6-decisions/README.md",
+        "case": "a late reopen is judged on the phase and the one-way doors the timeline holds, whatever the write claims",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}

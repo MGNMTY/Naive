@@ -25,13 +25,13 @@ const business = () => Layer.mergeAll(memoryTimeline(), TestClock.layer(), regis
   Layer.succeed(Host, { source: "magnanimity", key: host.privateKey, limits: { perSigner: { lines: 100, windowSeconds: 60 }, envelopeBytes: 1_000_000 }, open: (p) => Effect.sync(() => JSON.parse(p)), ship: () => Effect.void }));
 
 let n = 0;
-const send = Effect.fnUntraced(function* (written: Written, by: { readonly actor: string; readonly entryclass: Envelope["entryclass"] } = { actor: "ada", entryclass: "act" }) {
+const send = Effect.fnUntraced(function* (written: Written, by: { readonly actor: string; readonly entryclass: Envelope["entryclass"] } = { actor: "ada", entryclass: "act" }, override: Envelope["events"][number]["override"] = null) {
   if ("refuse" in written) return assert.fail(written.refuse);
   const now = snapshotOf(yield* (yield* Timeline).read(0));
   const parts: Part[] = written.events.map((e, i) => ({ salt: `${++n}.${i}`, text: JSON.stringify(e.change) })), digests = parts.map(partDigest);
   return yield* admit({
     id: `write-${++n}`, source: "magnanimity", time: "2026-12-23T12:00:00.000Z", ...by, accepts: null, declines: null, traceparent: null, signature: "good",
-    events: written.events.map((e) => ({ node: e.node, kind: e.kind, event: e.event, seen: now.nodeSeq(e.node), override: null })),
+    events: written.events.map((e) => ({ node: e.node, kind: e.kind, event: e.event, seen: now.nodeSeq(e.node), override })),
     payloadDigest: payloadDigest(digests), payload: JSON.stringify({ digests, parts }),
   });
 });
@@ -73,7 +73,7 @@ const AGENT = { actor: "writer", entryclass: "draft" } as const;
 const byHand = (b: ResolvedBlock, s: string) => pathBetween(b, "absent", s)!.every((e) => typeof b.events[e]!.by === "string");
 const OWN = BLOCKS.filter((b) => b.list === null);
 /** The refusal of a write, or how it landed. */
-const outcome = (w: Written, by?: Parameters<typeof send>[1]) => send(w, by).pipe(Effect.map((a) => a.outcome._tag), Effect.catchTag("Refused", (e) => Effect.succeed(`${e.rule}: ${e.message}`)));
+const outcome = (w: Written, by?: Parameters<typeof send>[1], override?: Parameters<typeof send>[2]) => send(w, by, override).pipe(Effect.map((a) => a.outcome._tag), Effect.catchTag("Refused", (e) => Effect.succeed(`${e.rule}: ${e.message}`)));
 
 test("a record of every type is first written in each of its states, but one a system reports", async () => {
   await run(Effect.gen(function* () {
@@ -150,8 +150,59 @@ test("a running worker keeps the role it was deployed as and never gains reach, 
   }));
 });
 
-test("a kind whose guard reads the world says so instead of moving on a record alone", () => {
-  for (const record of ["permission", "signing-key", "decision-record"]) assert.match(String((eventsOf(record, null, { id: "a" }) as { refuse: string }).refuse), /moves on a fact its record does not hold/, record);
+/** The business's phase moves on, as a person moves it. */
+const phaseTo = (read: string, to: string): Written => ({ events: [{ node: "phase/magnanimity" as NodeId, kind: "phase", event: "advance", change: { set: { read, to, gate: true }, removed: [] } }] });
+const ASKED = { id: "price", question: "What price?", status: "open" }, DECIDED = { ...ASKED, status: "decided", answer: "$20", decided_by: "ada" };
+test("a decision is asked, set aside, answered, changed, reopened and withdrawn through the door, and reads back", async () => {
+  await run(Effect.gen(function* () {
+    yield* send(phaseTo("discovery", "validation"));
+    let now: Fields | null = null;
+    for (const [to, events] of [[ASKED, ["propose"]], [{ ...ASKED, question: "What monthly price?" }, ["amend"]], [{ ...ASKED, status: "deferred" }, ["amend", "defer"]], [ASKED, ["resume"]], [DECIDED, ["amend", "decide"]], [{ ...DECIDED, answer: "$25" }, ["revise"]], [ASKED, ["revise", "reopen"]], [{ ...ASKED, status: "withdrawn" }, ["withdraw"]]] as const) {
+      const w = eventsOf("decision-record", now, to);
+      assert.deepEqual("events" in w ? w.events.map((e) => e.event) : w, events);
+      assert.equal(yield* outcome(w), "moved", events.join());
+      assert.deepEqual(recordFrom("decision-record", "price", (yield* read).own), to);
+      now = to;
+    }
+  }));
+});
+
+test("only a person settles a decision, and an agent's draft of one changes nothing", async () => {
+  await run(Effect.gen(function* () {
+    yield* send(phaseTo("discovery", "validation"));
+    assert.equal(yield* outcome(eventsOf("decision-record", null, ASKED), AGENT), "moved");
+    assert.equal(yield* outcome(eventsOf("decision-record", ASKED, DECIDED), AGENT), "held");
+    assert.equal(yield* outcome(eventsOf("decision-record", ASKED, DECIDED)), "moved");
+    for (const to of [{ ...DECIDED, answer: "$1" }, ASKED]) assert.equal(yield* outcome(eventsOf("decision-record", DECIDED, to), AGENT), "held");
+    assert.deepEqual(recordFrom("decision-record", "price", (yield* read).own), DECIDED);
+  }));
+});
+
+test("a late reopen is judged on the phase and the one-way doors the timeline holds, whatever the write claims", async () => {
+  const late = /^guard: work has been built on this decision/, reason = { guard: "fluid", reason: "the market moved" };
+  const reopen = (from: Fields) => eventsOf("decision-record", from, { ...from, status: "open" });
+  await run(Effect.gen(function* () {
+    yield* send(eventsOf("decision-record", null, DECIDED));
+    assert.match(yield* outcome(reopen(DECIDED)), late, "nobody has said what phase the business is in");
+    yield* send(phaseTo("discovery", "validation"));
+    for (const said of [{ door: "one-way" }, { class: "production-ship" }, { class: "pricing" }]) {
+      const one = { ...DECIDED, id: Object.values(said)[0]!, ...said };
+      yield* send(eventsOf("decision-record", null, one));
+      if (said.class === "pricing") yield* send(eventsOf("delegation", null, { root: "founder", one_way_doors: ["pricing"], grants: [] }));
+      assert.match(yield* outcome(reopen(one)), late, one.id);
+      assert.match(yield* outcome(eventsOf("decision-record", one, { ...one, door: "two-way", class: "wording", status: "open" })), /^frozen/, "calling it another door is no way round");
+      assert.equal(yield* outcome(reopen(one), undefined, reason), "moved");
+    }
+    yield* send(phaseTo("validation", "beachhead"));
+    const w = reopen(DECIDED), claims = "events" in w ? { events: w.events.map((e) => ({ ...e, change: { set: { late: false, phase: "discovery" }, removed: [] } })) } : w;
+    assert.match(yield* outcome(claims), late);
+    assert.match(yield* outcome(w, AGENT, null), late);
+    assert.equal(yield* outcome(w, undefined, reason), "moved");
+  }));
+});
+
+test("a kind that still takes a fact from its write says so instead of moving on it", () => {
+  for (const record of ["permission", "signing-key"]) assert.match(String((eventsOf(record, null, { id: "a" }) as { refuse: string }).refuse), /moves on a fact its write only claims/, record);
 });
 
 const POLICY = { id: "refunds", status: "approved", rule: "30 days", owner: "ada" };
