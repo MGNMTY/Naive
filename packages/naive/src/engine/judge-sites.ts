@@ -1,5 +1,5 @@
 // The judge sites of the step checks (EE-254, EE-256, EE-258, EE-260, EE-262): the citation checks after a generate step
-// whose words cite records, customer case triage, spend matching, and every step whose judge questions are written
+// whose words cite records, spend matching, and every step whose judge questions are written
 // inline. The observed runner (packages/naive/src/engine/step-judge.ts) looks each up in SITES by its question file's
 // site; an inline step gets a question file built from its own questions (inlineFile). Each site reuses its module's
 // pure code and keeps every count, date and string comparison there, so the judge is asked only what code cannot settle.
@@ -8,9 +8,6 @@
 //   citation-check   88 steps after a generate step whose    no cited sentence; every quote     whether each cited field
 //                    words cite records                       verbatim or fabricated, and every supports the sentence
 //                                                             record missing (stringCheck)       code passed on
-//   case-triage      customer-service/case-triage classify   no support case went live since    severity, reason, what it
-//                    and route                                the last run; candidates by terms  concerns, repeats, the
-//                                                                                                escalation rules, route
 //   spend-match      finance/monthly-spend-review            no active spend line; a line       whether a line pays for a
 //                    find-unused, it/quarterly-access-review  naming a connection that is not    connection, and whether
 //                    match-spend                              connected; a line no tool shares   two lines pay for one tool
@@ -22,7 +19,7 @@
 //
 // citation-check and step-criteria act themselves: their call is the judge step's own, so a call that is not none runs
 // the step's own agent with the task (file an open decision per sentence sent back; do the step's work), and none
-// settles the step. case-triage and the access review's match-spend take their own call because those steps declare
+// settles the step. The access review's match-spend takes its own call because that step declares
 // writes; the monthly review's find-unused hands its call to propose-cuts after it. Only a person decides.
 
 import { Effect } from "effect";
@@ -32,8 +29,6 @@ import type { QuestionFile } from "../core/judge-questions.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { entriesEffect } from "../core/provenance.ts";
 import { ventureFile } from "../core/venture-paths.ts";
-import type { SupportCase } from "../records/types/records.d.ts";
-import { caseRequest, decideCase, isOpenCase, supportCases, triageContext, type CaseTriage } from "./case-triage.ts";
 import { parseCited, problems, readerFor, readSupport, stringCheck, strings, supportRequest, type Checked, type Read } from "./citations.ts";
 import { isConnected } from "./kinds/connection.ts";
 import { shareable, WORK, type Step } from "./run-proof.ts";
@@ -45,8 +40,6 @@ type Answers = Readonly<Record<string, JudgeAnswer>>;
 const LIVE = new Set(["write", "accept", "merge", "rollback"]);
 /** How much of one record's JSON goes into a state, so the state holds what the question needs and no more. */
 export const RECORD_CHARS = 4000;
-/** At most this many support cases are triaged in one step, one request each; the rest are named for the agent. */
-export const CASES_PER_STEP = 6;
 /** The site of a step whose judge questions are written inline. */
 export const INLINE = "step-criteria";
 const pct = (p: number | undefined | null) => (typeof p === "number" ? p.toFixed(2) : "unanswered");
@@ -114,49 +107,6 @@ const citationSite: JudgeSite = {
         const p = Math.min(...judged.map((j) => j.p ?? 0));
         const said = `the judge read ${plural(pending.length, "cited sentence")} at the line ${line.yes}: ${n("supported")} supported, ${n("contradicted")} contradicted, ${n("unsupported")} unsupported${byCode.length ? `; code found ${byCode.length} fabricated or unresolved` : ""}`;
         return { call: bad.length ? "send-back" : "none", p, said, task: bad.length ? citationTask(bad) : "" };
-      },
-    };
-  }),
-};
-
-// ---- case-triage ----------------------------------------------------------------------------------------------
-
-/** One case's request with each question keyed `<case>|<question>`, so the cases of one step never share an answer. Pure. */
-export const caseAsk = (c: SupportCase, ctx: Parameters<typeof caseRequest>[1]): Ask => {
-  const r = caseRequest(c, ctx);
-  return { state: r.state, questions: Object.fromEntries(Object.entries(r.questions).map(([k, q]) => [`${c.id}|${k}`, q])) };
-};
-/** One case's answers, its prefix taken off. Pure. */
-export const caseAnswers = (answers: Answers, id: string): Answers =>
-  Object.fromEntries(Object.entries(answers).filter(([k]) => k.startsWith(`${id}|`)).map(([k, a]) => [k.slice(id.length + 1), a]));
-
-/** One case's triage as a line the step's agent reads. Pure. */
-export function caseLine(t: CaseTriage): string {
-  const changes = t.changed.map((k) => `${k}=${String(t.proposed[k as keyof SupportCase])}`);
-  return `${t.case}: ${changes.length ? `set ${changes.join(", ")}` : "no field to set"}; route ${t.route ?? "unsure"}${t.left.length ? `; left for you: ${t.left.join(", ")}` : ""}${t.escalate.length ? `; to the founder, who decides the escalation: ${t.escalate.join(", ")}` : ""}`;
-}
-
-/** Whether a triage leaves the step nothing to do: no field to set, nothing left, no escalation, and no handoff to send. Pure. */
-export const caseSettled = (t: CaseTriage): boolean => !t.changed.length && !t.left.length && !t.escalate.length && (t.route === "neither");
-
-const caseSite: JudgeSite = {
-  prepare: Effect.fnUntraced(function* ({ dir, since }) {
-    const fresh = yield* liveSince(dir, "support/cases", since);
-    const cases = (yield* supportCases(dir)).filter((c) => isOpenCase(c) && fresh.has(`support/cases/${c.id}.json`));
-    if (!cases.length) return { rule: "no open support case went live since this workflow last finished, so there is no case to triage; code decided it and no judge was asked" };
-    const ctx = yield* triageContext(dir);
-    const asked = cases.slice(0, CASES_PER_STEP), rest = cases.slice(CASES_PER_STEP).map((c) => c.id);
-    let staged = 1;
-    return {
-      ask: caseAsk(asked[0], ctx),
-      next: () => (staged < asked.length ? caseAsk(asked[staged++], ctx) : null),
-      read: (answers, line) => {
-        const triages = asked.map((c) => decideCase(c, caseAnswers(answers, c.id), ctx, line));
-        const p = Math.min(...triages.flatMap((t) => t.labels.filter((l) => l.kind !== "noul").map((l) => l.p ?? 0)));
-        const said = `the judge triaged ${plural(asked.length, "support case")} at the line ${line.yes}${rest.length ? `, and ${rest.length} more went live than one step triages` : ""}`;
-        const call = !rest.length && triages.every(caseSettled) ? "none" : "triage";
-        const task = `Case triage read each new case against the reasons, the capabilities and open bugs, the earlier cases and the escalation rules:\n${bullets(triages.map(caseLine))}${rest.length ? `\nNot triaged by the judge, so classify them yourself: ${rest.join(", ")}.` : ""}\nWrite each proposed field through support/cases/<id>, set what is left from the case's own words, send a defect to products and buying interest to marketing and sales as handoffs when this step routes, and never decide an escalation: the founder does.`;
-        return { call, p, said, task };
       },
     };
   }),
@@ -255,4 +205,4 @@ const inlineSite: JudgeSite = {
 };
 
 /** The step checks' judge sites, by site. */
-export const STEP_SITES: Readonly<Record<string, JudgeSite>> = { "citation-check": citationSite, "case-triage": caseSite, "spend-match": spendSite, [INLINE]: inlineSite };
+export const STEP_SITES: Readonly<Record<string, JudgeSite>> = { "citation-check": citationSite, "spend-match": spendSite, [INLINE]: inlineSite };

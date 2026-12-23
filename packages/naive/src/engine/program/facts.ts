@@ -60,7 +60,7 @@ export const placeRouteOf = (routes: readonly RouteRow[], type: string): string 
 
 /** The record types one program's tasks write, with the routes of the types it carries, sorted. Pure. */
 const writesOf = (p: Program, names: Names): string[] => [...new Set([
-  ...Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => (t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))),
+  ...Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => (t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))),
   ...(p.writes ?? []).map(names.routeOf),
 ])].toSorted();
 

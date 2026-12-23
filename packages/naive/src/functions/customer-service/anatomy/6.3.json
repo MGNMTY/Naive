@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Warranty claims",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-3-2.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.3-service-products-after-sales/6.3.2-process-warranty-claims/program.ts",
       "note": "Each claim is validated against the published terms, its cause investigated, and its approval left to the founder."
     },
     {
       "name": "Product registration",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-3-1.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.3-service-products-after-sales/6.3.1-register-products/program.ts",
       "note": "What each customer bought is read from the records or asked of the founder, never assumed."
     }
   ],
