@@ -1,0 +1,60 @@
+{
+  "id": "customer-service-merge",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-customer-service-merge",
+  "decisions": [
+    "EE-523",
+    "EE-524",
+    "EE-340",
+    "EE-258"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/WorkflowEngine.ts",
+      "tools/repos/effect/packages/effect/src/ManagedRuntime.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "every hand-written rule of customer service is listed once, serves a customer service element, and answers for a business where it holds and one where it does not",
+        "test": "packages/naive/src/functions/customer-service/code-steps-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a label task asks once per record, writes only the sure fields through the door as the function's agent",
+        "test": "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a case that may match an escalation rule waits on a person, whose answer is written in their own name",
+        "test": "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "with no consent the judge is not asked and nothing is written; the case waits on a person, and the activity stays unmet until a reason and a severity are on it",
+        "test": "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a rule that asks for the last finished run finds the runs of its own program, because it is given the key the run log uses",
+        "test": "packages/naive/src/engine/program/run-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/customer-service/code-steps-test.ts",
+      "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage-test.ts",
+      "packages/naive/src/engine/program/run-test.ts"
+    ],
+    "skeleton": "00648ffc747c8771fdca65aabd637efc662b01d6",
+    "frozen": [
+      "packages/naive/src/functions/customer-service/code-steps-test.ts",
+      "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage-test.ts",
+      "packages/naive/src/engine/program/run-test.ts"
+    ],
+    "agreed_by": "EE-524"
+  }
+}

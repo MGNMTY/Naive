@@ -119,15 +119,16 @@ The checks still enforce three older schemes, and none of them names a zone yet 
 - Each checker's README says how to run it and its test.
   `node packages/naive/src/checks/check-graph-coverage.ts` reports the kinds and the coverage counts this file states.
 
-## How every agent works here: pstack
+## How every agent works here: pstack and Daedalus
 
-Every agent that works on this repository follows pstack, whatever harness runs it: Claude Code, Cursor, Hermes, Grok or a local model.
-pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the GitHub repository cursor/plugins; `.claude/settings.json` enables it for Claude Code.
+Every agent here follows both, whatever harness runs it: pstack says how to work, and Daedalus says what a finished design must contain (EE-527).
+pstack is the plugin `pstack@cursor-plugins` and Daedalus is `daedalus@naive`; `.claude/settings.json` enables both for Claude Code.
 
-- Before any design, spec, review or build work, read `skills/poteto-mode/SKILL.md` from pstack and follow it, then read each skill a step needs from the same `skills/` folder: architect before a design doc, statechart for any lifecycle or loop, swarm for parallel work.
+- Before any design, spec, review or build work, follow pstack's `skills/poteto-mode/SKILL.md` and [Daedalus's way in](./packages/daedalus/skills/daedalus/SKILL.md), then read each skill a step needs: architect before a design doc, statechart for any lifecycle or loop, swarm for parallel work.
+- Before anyone sees a design, run [check-design](./packages/daedalus/skills/check-design/SKILL.md) on it.
 - Never use interrogate (the adversarial review).
-- A harness with no adapter of its own in pstack's harness docs maps tools like `pstack/docs/harness/claude-code.md`.
-- The first message or pull request body of a task names the pstack skills it loaded.
+- A harness with no adapter in pstack maps tools like `pstack/docs/harness/claude-code.md`.
+- The first message or pull request body names the skills loaded.
 - A builder working from a build spec (`<id>.json`) runs poteto-mode's worker role, fills only skeleton bodies, and never edits frozen tests.
 
 ## Pick up a build

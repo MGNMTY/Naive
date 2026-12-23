@@ -21,13 +21,13 @@ The Daedalus partition is not yet read by the 13-section check (it reads only th
 
 Read these before you write, and follow them. They are copies of the work instructions Claude uses.
 
-- [master-design](./work-instructions/master-design.md): what a view is, where a fact goes, the view header.
-- [state-machines-and-effect](./work-instructions/state-machines-and-effect.md): every object is a node kind with a statechart, every workflow an Effect program.
-- [runtime-view](./work-instructions/runtime-view.md): every flow and loop walked end to end.
-- [gap-hunt](./work-instructions/gap-hunt.md): the concept families that govern the target's problem space, the 12 lifecycle questions and the gap table.
-- [concept-family](./work-instructions/concept-family.md): how a concept is best built, and our code run against it, before a person is asked to agree.
-- [decision-record](./work-instructions/decision-record.md) and [master-build](./work-instructions/master-build.md): how decisions are recorded, and what a later build will need from your spec.
-- [roadmap](./work-instructions/roadmap.md) and [critical-path](./work-instructions/critical-path.md): how to report progress. A roadmap is the usability story and hero's journey anchored to the coda and the standard of completion; a critical path is the pull request execution playbook (pull requests remaining, chain depth, concurrent width, checkpoint). Use each only for the question it answers.
+- [master-design](./skills/master-design/SKILL.md): what a view is, where a fact goes, the view header.
+- [state-machines-and-effect](./skills/state-machines-and-effect/SKILL.md): every object is a node kind with a statechart, every workflow an Effect program.
+- [runtime-view](./skills/runtime-view/SKILL.md): every flow and loop walked end to end.
+- [gap-hunt](./skills/gap-hunt/SKILL.md): the concept families that govern the target's problem space, the 12 lifecycle questions and the gap table.
+- [concept-family](./skills/concept-family/SKILL.md): how a concept is best built, and our code run against it, before a person is asked to agree.
+- [decision-record](./skills/decision-record/SKILL.md) and [master-build](./skills/master-build/SKILL.md): how decisions are recorded, and what a later build will need from your spec.
+- [roadmap](./skills/roadmap/SKILL.md) and [critical-path](./skills/critical-path/SKILL.md): how to report progress. A roadmap is the usability story and hero's journey anchored to the coda and the standard of completion; a critical path is the pull request execution playbook (pull requests remaining, chain depth, concurrent width, checkpoint). Use each only for the question it answers.
 - pstack: architect before any design, statechart for any lifecycle or loop (a TLA+ model with a bug config, run with `node packages/daedalus/scripts/tla.ts`). Never interrogate.
 
 ## Standing rules (Torian's)

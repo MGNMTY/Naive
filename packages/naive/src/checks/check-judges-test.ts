@@ -38,7 +38,7 @@ type Q = { site: string; module?: string; detector: string; line: { yes: number;
 const edit = <T>(d: string, rel: string, f: (j: T) => void) => { const p = join(d, rel); const j = JSON.parse(readFileSync(p, "utf8")) as T; f(j); writeFileSync(p, JSON.stringify(j, null, 2)); };
 const VT = "packages/naive/src/engine/venture-type.questions.json";
 const FR = "packages/naive/src/engine/feedback-route.questions.json";
-const CT = "packages/naive/src/engine/case-triage.questions.json";
+const CT = "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage.questions.json";
 
 const clean = copy();
 const base = run(clean);

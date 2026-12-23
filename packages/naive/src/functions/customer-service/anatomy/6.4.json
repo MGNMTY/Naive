@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Hazard assessment",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-4-2.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.4-manage-product-recalls-and-regulatory-audits/6.4.2-assess-the-likelihood-and-consequences-of-occurrence-of-any-hazards/program.ts",
       "note": "Each hazard gets a likelihood, a consequence and its evidence, ranked for the founder."
     },
     {
       "name": "Recall effectiveness",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-4-5.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.4-manage-product-recalls-and-regulatory-audits/6.4.5-monitor-and-audit-recall-effectiveness/program.ts",
       "note": "Reach, action and units still out are counted from the records each week the recall runs."
     }
   ],
