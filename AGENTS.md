@@ -99,7 +99,7 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   `node packages/daedalus/scripts/stack-rules.ts` fails on a model, harness or runtime file outside `packages/naive/src/interfaces/` that `packages/daedalus/scripts/stack-rules.json` does not list.
   That list may only shrink.
 - **Units.** `node packages/daedalus/scripts/dependency-rules.ts` fails on a new import cycle between units and on two versions of one dependency.
-  Today's cycles are in `packages/daedalus/scripts/dependency-rules.json`, and the list may only shrink.
+- **Place.** `node packages/daedalus/scripts/code-placement.ts`: code sits with all its users (EE-523).
 - `packages/naive/src/records/layers/` still sorts record types by the method's old layers; that is a filing scheme, not the architecture.
 
 ## Build and test

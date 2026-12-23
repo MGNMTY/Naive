@@ -7800,6 +7800,10 @@
       "reason": "The monorepo's known import cycles, read by packages/daedalus/scripts/dependency-rules.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/scripts/code-placement.json",
+      "reason": "The files that sit away from everything that uses them (EE-523), a list that may only shrink, read by packages/daedalus/scripts/code-placement.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/scripts/layers.json",
       "reason": "The layer of every source file (A record store, B framework, C harnesses, D agents), read by packages/daedalus/scripts/layer-rules.ts; repository tooling, not a record"
     },
