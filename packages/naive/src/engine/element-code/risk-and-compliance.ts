@@ -6,8 +6,7 @@ import { Effect } from "effect";
 import { now } from "../../platform/clock.ts";
 import type { Board, StakeholderUpdate, DecisionRecord, Risk, Obligation, DataMaster, Venture } from "../../records/types/records.d.ts";
 import { readRecord, recordsUnder, departmentsOf, atOrAfter, phaseOf } from "../workflow-facts.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // From the old workflow risk-and-compliance/11-1-1-establish-the-enterprise-risk-framework-and.
 //

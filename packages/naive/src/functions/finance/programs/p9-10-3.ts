@@ -3,7 +3,7 @@
 
 import { e9_10_3 } from "../pcf/p9-10-3.ts";
 import { CODE_STEPS } from "../../../engine/element-code/finance.ts";
-import { codeStep } from "../../../engine/element-code/index.ts";
+import { codeStep } from "../../../engine/program/code.ts";
 import { process } from "../../../engine/program/program.ts";
 import { E9_1_1 } from "../pcf/handles.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";

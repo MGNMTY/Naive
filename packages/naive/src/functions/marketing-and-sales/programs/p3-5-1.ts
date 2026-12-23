@@ -3,7 +3,7 @@
 
 import { e3_5_1 } from "../pcf/p3-5-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/marketing-and-sales.ts";
-import { codeStep } from "../../../engine/element-code/index.ts";
+import { codeStep } from "../../../engine/program/code.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 import { E3_1_1 } from "../pcf/handles.ts";
 import { Customer } from "../../../records/types/customer.record.ts";
