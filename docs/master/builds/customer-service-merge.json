@@ -49,7 +49,7 @@
       "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage-test.ts",
       "packages/naive/src/engine/program/run-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "00648ffc747c8771fdca65aabd637efc662b01d6",
     "frozen": [
       "packages/naive/src/functions/customer-service/code-steps-test.ts",
       "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage-test.ts",

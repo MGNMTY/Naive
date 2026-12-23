@@ -12,7 +12,6 @@
 //                     the weekly reviews (EE-263)                        packages/naive/src/engine/weekly-judges.ts
 //   citation-check    whether each record a run's words cite supports    packages/naive/src/engine/judge-sites.ts
 //                     them, after the string check in citations.ts
-//   case-triage       the new support cases' labels and route            packages/naive/src/engine/judge-sites.ts
 //   spend-match       which spend lines pay for which connected tool     packages/naive/src/engine/judge-sites.ts
 //   step-criteria     a step whose questions are written inline: whether packages/naive/src/engine/judge-sites.ts
 //                     what the run wrote already meets the criterion

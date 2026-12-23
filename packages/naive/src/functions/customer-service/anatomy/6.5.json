@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Satisfaction with support",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-5-1.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.5-evaluate-customer-service-operations-and-customer-satisfaction/6.5.1-measure-customer-satisfaction-with-customer-problems-requests-and-inquiries-handling/program.ts",
       "note": "What customers say about being helped is collected against their cases and the period's handling is counted."
     },
     {
       "name": "Satisfaction after purchase",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-5-3.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.5-evaluate-customer-service-operations-and-customer-satisfaction/6.5.3-measure-customer-satisfaction-with-products-and-services/program.ts",
       "note": "Feedback on the product and the service after buying is gathered in one place with a quote behind each finding."
     }
   ],

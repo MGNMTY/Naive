@@ -10,13 +10,18 @@ The customer service function (APQC 6.0, Manage Customer Service). Its governanc
 
 ## Where things are
 
-This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
+This function's work is its level 3 programs, one per APQC level 3 process of its category, in folders nested by level (B15, EE-340, EE-524): a folder per process group, process and activity, the program beside its process and the code of a task beside its activity. [`programs.ts`](./programs.ts) lists every program.
 Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
 `node packages/naive/importers/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
-The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/customer-service.ts`](../../engine/element-code/customer-service.ts), and [`engine/element-code/customer-service-test.ts`](../../engine/element-code/customer-service-test.ts) tests them.
-A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).
+The function's hand-written rules, each a body that settles a task or a test that says whether an activity is needed, are each in the folder of the element it serves (EE-523), and its program imports it.
+[`code-steps.ts`](./code-steps.ts) lists them for the check, [`code-steps-test.ts`](./code-steps-test.ts) tests them, and [`support-records.ts`](./support-records.ts) holds what more than one process reads.
+
+Case triage (EE-258) is activity 6.2.2.2, in [`case-triage.ts`](./6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage.ts) with its questions beside it.
+The program asks the judge one request per new case; code writes each sure label (reason, severity, bug, capability, repeat) through the door; and a person takes on each case that may match an escalation rule or has no sure reason or severity.
+The route the judge gives (defect, buying interest or neither) is in the run's trace only.
+Run it with `node packages/naive/importers/run-program.ts <business dir> 6.2.2`.
 
 | Path | Holds |
 |---|---|

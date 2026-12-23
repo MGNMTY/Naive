@@ -9,9 +9,9 @@ import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { now } from "../../platform/clock.ts";
 import { departmentsOf, lastFinished, nonFounders, peopleOf, readRecord, recordsUnder } from "../workflow-facts.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import type { Bet, Competitor, DecisionRecord, Handoff, IdeaGraph, Opportunity, ValidationInterview } from "../../records/types/records.d.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep } from "../program/code.ts";
 
 // The facts more than one strategy workflow turns on: how many lines the venture runs, and whether it has an idea
 // graph. Each is read in one place so two workflows cannot disagree about the same fact.

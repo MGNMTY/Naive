@@ -12,8 +12,7 @@ import { ventureFile } from "../../core/venture-paths.ts";
 import { addDays, localDate, now, zoneOf } from "../../platform/clock.ts";
 import type { ServiceEngagement, ServiceOffer, Venture } from "../../records/types/records.d.ts";
 import { readRuns } from "../due.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // ---- Readers the steps share (they were workflow-records.ts beside the workflows).
 

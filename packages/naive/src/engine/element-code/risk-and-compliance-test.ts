@@ -8,10 +8,10 @@
 import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 import { MemoryFs, NodeFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import type { Obligation } from "../../records/types/records.d.ts";
 import * as own from "./risk-and-compliance.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, riskProcessFollowed, riskToCoordinate, riskOutsideTheRegister, owesARiskReport, reportIsOwed, someoneToTell, entityOrValidation, risksWorthDrafting, alertDate, findDue } = own;
 
