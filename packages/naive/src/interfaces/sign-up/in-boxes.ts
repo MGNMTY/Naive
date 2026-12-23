@@ -19,7 +19,9 @@ const RecordRead = Schema.Struct({ record: Schema.Struct({ id: Schema.String, va
 export type RecordRead = typeof RecordRead.Type["record"];
 const RefusedBody = Schema.Struct({ refused: Schema.String, message: Schema.String });
 
-/** How often an act is sent again when the box says "not now", with a pause that doubles: about 25 seconds in all. */
+/** What a box said to one request. */
+interface Told { readonly status: number; readonly body: unknown }
+/** How often a request is sent again when the box says "not now", with a pause that doubles: about 25 seconds in all. */
 const SENDS = 8;
 const FIRST_PAUSE = 200;
 const SAYS_SO = 3;
@@ -41,31 +43,38 @@ const refusedBy = (body: unknown): Refused => {
   return new Refused({ rule: said.refused, message: said.message });
 };
 
-/** Sends one signed act until the box says it is kept for good, or refuses it. The same act sent twice counts once. */
-export const sends = Effect.fn("naive/sign-up.sends")(function* (hand: Hand, box: string, act: Envelope, to: "acts" | "found" = "acts") {
-  const text = JSON.stringify(act);
+const answered = ({ status }: Told): boolean => status !== 202 && status !== 503;
+/** Asks again for as long as the box says "not now" or nobody answers, and gives what was said last. */
+const persists = Effect.fnUntraced(function* (ask: ReturnType<typeof call>) {
   for (let n = 0; ; n++) {
-    const said = yield* call(hand, "POST", `/b/${box}/${to}`, {}, text).pipe(Effect.catch((e) => (n < SENDS ? Effect.succeed({ status: 503, body: null }) : Effect.fail(e))));
-    if (said.status === 200) return;
-    if (said.status !== 202 && said.status !== 503) return yield* refusedBy(said.body);
-    if (n === SENDS) return yield* new CannotRun({ message: "Naive could not store that just now. Nothing is lost: run the command again and it goes on where you stopped." });
+    const said = yield* ask.pipe(Effect.catch((e) => (n < SENDS ? Effect.succeed<Told>({ status: 503, body: null }) : Effect.fail(e))));
+    if (answered(said) || n === SENDS) return said;
     yield* pause(n);
   }
+});
+
+/** Sends one signed act until the box says it is kept for good, or refuses it. The same act sent twice counts once. */
+export const sends = Effect.fn("naive/sign-up.sends")(function* (hand: Hand, box: string, act: Envelope, to: "acts" | "found" = "acts") {
+  const said = yield* persists(call(hand, "POST", `/b/${box}/${to}`, {}, JSON.stringify(act)));
+  if (said.status === 200) return;
+  if (answered(said)) return yield* refusedBy(said.body);
+  return yield* new CannotRun({ message: "Naive could not store that just now. Nothing is lost: run the command again and it goes on where you stopped." });
 });
 
 const NOT_THERE = ["no-such-record", "no-such-business"];
 /** One read, signed. A box this device was never in is opened first, with what the passkey answered about its key. */
 const gets = Effect.fnUntraced(function* (hand: Hand, box: string, path: string) {
-  const get = Effect.suspend(() => call(hand, "GET", `/b/${box}/${path}`, readHeaders(box, path, hand.by, nowIso())));
+  const get = persists(Effect.suspend(() => call(hand, "GET", `/b/${box}/${path}`, readHeaders(box, path, hand.by, nowIso()))));
   const said = yield* get;
   if (said.status !== 403) return said;
   // Someone who is no founder there is told so, by what the box said first.
   const opened = yield* sends(hand, box, openBox(box, hand.by, hand.device.approved, nowIso())).pipe(Effect.as(true), Effect.catchTag("Refused", (e) => (e.rule === "unsigned" ? Effect.succeed(false) : Effect.fail(e))));
   return opened ? yield* get : said;
 });
-const readsOut = Effect.fnUntraced(function* (said: { readonly status: number; readonly body: unknown }) {
+const readsOut = Effect.fnUntraced(function* (said: Told) {
   if (said.status === 200) return said.body;
-  return yield* refusedBy(said.body);
+  if (answered(said)) return yield* refusedBy(said.body);
+  return yield* new CannotRun({ message: "Naive could not read that just now. Nothing is lost: run the command again and it goes on where you stopped." });
 });
 
 /** What a box answers for a type, or for one record of it, whole. */
