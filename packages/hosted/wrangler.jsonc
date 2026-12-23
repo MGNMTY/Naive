@@ -1,0 +1,18 @@
+// What Cloudflare needs to know to run the platform's Worker. Nothing here was deployed, and no secret is here: the
+// three secrets are named so a person can set them, and their values never enter a file.
+//
+// Not ready to deploy: the database is not made, so it has no `database_id`; src/worker.ts exports the platform over a founder's space that is not built, so there is no
+// default export yet, and the domain is not chosen.
+{
+  "name": "naive-platform",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [{ "binding": "ACCOUNTS", "database_name": "naive-accounts", "migrations_dir": "migrations" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "ratelimits": [{ "name": "PER_CONNECTION", "namespace_id": "1", "simple": { "limit": 10, "period": 60 } }],
+  // Variables a person sets before the first deploy: PLATFORM_ORIGIN, PASSKEY_DOMAIN and MAIL_FROM.
+  "secrets": { "required": ["ACCOUNTS_SECRET", "ADDRESS_KEY", "TOKEN_SIGNING_KEY"] }
+}

@@ -1,5 +1,6 @@
 // Type-checks the code with tsc (EE-087). tsconfig.json checks every file (allowJs and checkJs),
-// tsconfig.strict.json holds .ts files to strict mode, and no file may suppress an error.
+// tsconfig.strict.json holds .ts files to strict mode, packages/hosted/tsconfig.browser.json checks the hosted page's
+// script against the browser's types, and no file may suppress an error.
 //
 //   node packages/naive/src/checks/check-types.ts            (needs npm install for typescript and @types/node)
 
@@ -24,7 +25,9 @@ const run = (config: string) => {
 
 const all = run("tsconfig.json");
 const strict = run("tsconfig.strict.json");
-const failing = [...all.errors, ...strict.errors];
+// The one script that runs in a person's browser is checked alone, so the browser's globals reach no other file.
+const browser = run("packages/hosted/tsconfig.browser.json");
+const failing = [...all.errors, ...strict.errors, ...browser.errors];
 
 // tools/repos/ is vendored reference source (AGENTS.md, Vendored repositories), excluded in tsconfig.json too.
 const tracked = spawnSync("git", ["ls-files", "*.mjs", "*.ts", ":!tools/repos"], { cwd: root, encoding: "utf8" }).stdout.split("\n");
@@ -34,5 +37,5 @@ const suppressed = tracked.filter((f) => f && !f.startsWith("company/site/") && 
 for (const l of failing) console.log(`FAIL  ${l}`);
 for (const f of suppressed) console.log(`FAIL  ${f}: suppresses a type error`);
 console.log(`${failing.length} type errors`);
-const broken = (all.status !== 0 && all.errors.length === 0) || (strict.status !== 0 && strict.errors.length === 0);
+const broken = (all.status !== 0 && all.errors.length === 0) || (strict.status !== 0 && strict.errors.length === 0) || (browser.status !== 0 && browser.errors.length === 0);
 process.exit(failing.length || suppressed.length || broken ? 1 : 0);

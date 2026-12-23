@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.strict.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": []
+  },
+  "include": ["src/page/page.ts"],
+  "exclude": []
+}

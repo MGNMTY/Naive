@@ -15,5 +15,5 @@
     "skipLibCheck": true
   },
   "include": ["**/*.mjs", "**/*.ts"],
-  "exclude": ["node_modules", ".naive", "**/fixtures/**", "tools/repos", "company/site", "dist", ".dist-*"]
+  "exclude": ["node_modules", ".naive", "**/fixtures/**", "tools/repos", "company/site", "packages/hosted/src/page/page.ts", "dist", ".dist-*"]
 }
