@@ -1,0 +1,53 @@
+{
+  "id": "naive-status-rules",
+  "realizes": [
+    "kernel/door-and-entry-classes",
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-300",
+    "EE-501",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agent approves a purchase order, sends an update or takes a sale as won: the write waits for a person, and so does any other change it makes to one",
+        "test": "packages/naive/src/engine/kinds/status-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a purchase order goes from draft to sent with no approval, for a person too: refused",
+        "test": "packages/naive/src/engine/kinds/status-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a disposed asset, a cancelled order or a sent update is moved back: refused",
+        "test": "packages/naive/src/engine/kinds/status-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a supplier is retired while a service it runs is in use: the service shows it",
+        "test": "packages/naive/src/engine/kinds/status-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "an order is cancelled after the bill for it came: the bill has nothing behind it",
+        "test": "packages/naive/src/engine/kinds/status-rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/status-rules-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/status-rules-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
