@@ -1,4 +1,4 @@
-// The Durable Object of one box: its own SQLite, its lines in R2, its keys in Workers KV, and one alarm. This class is where
+// The Durable Object of one box, or of the platform itself (platform.ts): its own SQLite, its lines in R2, its keys in Workers KV, and one alarm. This class is where
 // the Effect program begins, so it runs effects and holds nothing else.
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { keyedCipher } from "../../../../kernel/src/ports/cipher.ts";
@@ -10,7 +10,8 @@ import { StoreFailed } from "../../../../kernel/src/ports/timeline.ts";
 import { nowMs } from "../../platform/clock.ts";
 import { notNow } from "./answers.ts";
 import { type BoxSettings, HostedBox, HostedBoxLive } from "./box.ts";
-import { KINDS, regionOf } from "./boxes.ts";
+import { KINDS, PLATFORM, PLATFORM_REGION, regionOf } from "./boxes.ts";
+import { HostedPlatformLive } from "./platform.ts";
 
 /** What is used of a Durable Object's state. */
 export interface ObjectState {
@@ -25,7 +26,7 @@ export interface ObjectState {
 export interface Objects {
   readonly jurisdiction: (region: string) => { readonly idFromName: (name: string) => unknown; readonly get: (id: unknown) => { readonly fetch: (request: Request) => Promise<Response> } };
 }
-/** The bindings of the Worker, by the names wrangler.jsonc gives them. */
+/** What a box is given, by the names packages/hosted/wrangler.jsonc gives them. */
 export interface BoxEnv {
   readonly BOXES: Objects;
   /** The lines of every box of a region, in a bucket that never leaves it. */
@@ -34,13 +35,21 @@ export interface BoxEnv {
   readonly KEYS: KeyValue;
   /** A secret: 32 bytes in base64. */
   readonly KEYS_MASTER: string;
+  /** The one page passkeys are used on, and the domain they belong to. A box checks each approval against them itself. */
+  readonly PLATFORM_ORIGIN: string;
+  readonly PASSKEY_DOMAIN: string;
 }
+/** The object of this name, in its region. */
+export const objectOf = (boxes: Objects, box: string) => {
+  const there = boxes.jurisdiction(regionOf(box) ?? PLATFORM_REGION);
+  return there.get(there.idFromName(box));
+};
 
 export const SETTINGS = { ...HOST, kinds: KINDS, soonMillis: 1_000, againMillis: 10_000 } satisfies Partial<BoxSettings>;
 
 export class BoxObject {
   readonly #runtime: ManagedRuntime.ManagedRuntime<"naive/HostedBox", unknown>;
-  constructor(state: ObjectState, env: BoxEnv, settings: Omit<BoxSettings, "box" | "wakeIn"> = SETTINGS) {
+  constructor(state: ObjectState, env: BoxEnv, settings: Omit<BoxSettings, "box" | "wakeIn" | "site"> = SETTINGS) {
     const { storage } = state, box = state.id.name ?? "", lines = regionOf(box) === "us" ? env.LINES_US : env.LINES_EU;
     const wakeIn = (millis: number) => Effect.tryPromise({
       try: () => storage.getAlarm().then((at) => { const next = nowMs() + millis; return at !== null && at <= next ? undefined : storage.setAlarm(next); }),
@@ -48,7 +57,9 @@ export class BoxObject {
     });
     const on = Layer.mergeAll(durableSql(storage), r2Outside(lines, `boxes/${box}/`));
     const keyed = Layer.provideMerge(keyedCipher, kvKeys({ kv: env.KEYS, master: Buffer.from(env.KEYS_MASTER, "base64"), box, answerMillis: settings.answerMillis }));
-    this.#runtime = ManagedRuntime.make(HostedBoxLive({ ...settings, box, wakeIn }).pipe(Layer.provide(keyed), Layer.provide(on)));
+    const all = { ...settings, box, wakeIn, site: { origin: env.PLATFORM_ORIGIN, passkeyDomain: env.PASSKEY_DOMAIN } };
+    const live = box === PLATFORM ? HostedPlatformLive(all, (name, request) => objectOf(env.BOXES, name).fetch(request)) : HostedBoxLive(all);
+    this.#runtime = ManagedRuntime.make(live.pipe(Layer.provide(keyed), Layer.provide(on)));
   }
 
   fetch(request: Request): Promise<Response> {

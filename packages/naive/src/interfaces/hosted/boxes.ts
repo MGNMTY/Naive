@@ -14,6 +14,7 @@ import { SigningKey } from "../../records/types/signing-key.record.ts";
 import { Venture } from "../../records/types/venture.record.ts";
 import { WorkspaceFounder } from "../../records/types/workspace-founder.record.ts";
 import type { Schema } from "../../records/validate.ts";
+import { notFacts } from "../sign-up/facts.ts";
 
 export const REGIONS = ["eu", "us"] as const;
 export type Region = typeof REGIONS[number];
@@ -23,6 +24,10 @@ export const regionOf = (box: string): Region | null => {
   const found = BOX.exec(box)?.[1];
   return REGIONS.find((r) => r === found) ?? null;
 };
+
+/** The object that knows which boxes there are (platform.ts). It is no box, and its name is no box's id. */
+export const PLATFORM = "platform";
+export const PLATFORM_REGION: Region = "eu";
 
 /** The key of a box for what is about no person. */
 export const BUSINESS_KEY = "business";
@@ -35,6 +40,8 @@ export interface HostedType {
   readonly about: (id: string) => string | null;
   /** Whether a record of this type is what brings its person into the box, and so has their key made. */
   readonly introduces: boolean;
+  /** Why a value its schema allows is not one, in a person's words, or null when it is. */
+  readonly wrong?: (value: Readonly<Record<string, unknown>>) => string | null;
 }
 /** A schema as the validator reads one: the type of an imported JSON file is narrower than JSON's. */
 const schema = (file: object): Schema => JSON.parse(JSON.stringify(file));
@@ -56,7 +63,7 @@ export const SPACE: BoxKind = {
   member: WorkspaceFounder,
   types: [
     { type: WorkspaceFounder, schema: schema(WorkspaceFounderSchema), about: person, introduces: true },
-    { type: FounderPrivate, schema: schema(FounderPrivateSchema), about: person, introduces: false },
+    { type: FounderPrivate, schema: schema(FounderPrivateSchema), about: person, introduces: false, wrong: notFacts },
     SIGNING_KEY,
   ],
 };
