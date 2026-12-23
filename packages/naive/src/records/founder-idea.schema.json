@@ -187,6 +187,7 @@
     {
       "field": "status",
       "says": "An idea is the founder's: only they start a business from it, shelve it or drop it",
+      "default": "open",
       "states": {
         "open": {
           "stage": "open",

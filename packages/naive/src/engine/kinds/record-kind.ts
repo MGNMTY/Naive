@@ -296,6 +296,10 @@ export function eventBetween(b: ResolvedBlock, from: string, to: string): string
 const NO_CLOCK = "" as Instant;
 const refuse = (rule: string, why: string): Admission => ({ then: "refuse", rule, why, run: null });
 
+/** Whether the business gives whoever writes the right to decide a class of decision with no person in between. */
+type Holds = (right: string) => boolean;
+const NONE: Holds = () => false;
+
 /** The record's own string fields, which fill `{name}` in a refusal, with `id` the node's key. */
 function payloadOf(body: unknown, key: string): BlockPayload {
   const out: Record<string, unknown> = {};
@@ -307,7 +311,7 @@ function payloadOf(body: unknown, key: string): BlockPayload {
 /** One node's hops admitted in turn, so a two-hop create is judged hop by hop and the first refusal is the write's. */
 function admitHops(
   b: ResolvedBlock, kinds: ReadonlyMap<KindId, RegisteredKind>, node: NodeId,
-  from: string, hops: readonly string[], payload: BlockPayload, actor: Actor,
+  from: string, hops: readonly string[], payload: BlockPayload, actor: Actor, holds: Holds,
 ): Admission {
   let at = from;
   const got: DoorIntent[] = [];
@@ -317,7 +321,8 @@ function admitHops(
       states: new Map([[node, { s: at, data: {}, causes: [] }]]),
       actor, at: NO_CLOCK, override: null, unverified_counts: true,
     }, kinds);
-    if (out.then !== "pass") return out;
+    const right = b.events[hop]?.right;
+    if (out.then !== "pass" && !(out.then === "hold" && right !== undefined && holds(right))) return out;
     got.push({ kind: hop, node, payload });
     const row = b.moves.find((m) => froms(m).includes(at) && m.on === hop);
     at = !row || row.to === SAME ? at : row.to;
@@ -331,10 +336,10 @@ function admitHops(
  * a person may make is held or refused for an agent as the event says. `before` is the record as it stands, null
  * when the file is not there yet.
  */
-export function recordAdmission(b: ResolvedBlock, kind: RegisteredKind, before: unknown, after: unknown, actor: Actor): Admission {
+export function recordAdmission(b: ResolvedBlock, kind: RegisteredKind, before: unknown, after: unknown, actor: Actor, holds: Holds = NONE): Admission {
   const kinds = new Map([[kind.id, kind]]);
   const key = (isObj(after) && typeof after["id"] === "string" && after["id"]) || (isObj(before) && typeof before["id"] === "string" && before["id"]) || b.record;
-  if (b.list !== null) return admitParts(b, kind, kinds, before, after, actor, key);
+  if (b.list !== null) return admitParts(b, kind, kinds, before, after, actor, key, holds);
   const from = before === null || before === undefined ? ABSENT : statusIn(b, before);
   const to = statusIn(b, after);
   if (from === null) return refuse("no-row", `${key} holds a ${b.at} the ${b.record} kind does not know, so the write is refused: fix the file first`);
@@ -342,13 +347,13 @@ export function recordAdmission(b: ResolvedBlock, kind: RegisteredKind, before: 
   if (from === to) return { then: "pass", events: [] };
   const hops = from === ABSENT ? pathBetween(b, from, to) : (eventBetween(b, from, to) ? [eventBetween(b, from, to)!] : null);
   if (!hops) return refuse("no-row", `${key} is ${from}: a ${b.record} does not go from ${from} to ${to}`);
-  return admitHops(b, kinds, nodeId(kind.id, key), from, hops, payloadOf(after, key), actor);
+  return admitHops(b, kinds, nodeId(kind.id, key), from, hops, payloadOf(after, key), actor, holds);
 }
 
 /** Each item of the list is its own node, so one write may move several and the first refusal is the write's. */
 function admitParts(
   b: ResolvedBlock, kind: RegisteredKind, kinds: ReadonlyMap<KindId, RegisteredKind>,
-  before: unknown, after: unknown, actor: Actor, key: string,
+  before: unknown, after: unknown, actor: Actor, key: string, holds: Holds,
 ): Admission {
   const idOf = b.part_id ?? "id";
   const items = (body: unknown): readonly Record<string, unknown>[] => {
@@ -369,7 +374,7 @@ function admitParts(
     const hops = from === ABSENT ? pathBetween(b, from, to) : (eventBetween(b, from, to) ? [eventBetween(b, from, to)!] : null);
     if (!hops) return refuse("no-row", `${key} item ${part} is ${from}: it does not go from ${from} to ${to}`);
     const node = nodeId(kind.id, key, part);
-    const one = admitHops(b, kinds, node, from, hops, payloadOf(item, part), actor);
+    const one = admitHops(b, kinds, node, from, hops, payloadOf(item, part), actor, holds);
     if (one.then !== "pass") return one;
     out.push(...one.events);
   }
@@ -380,7 +385,7 @@ function admitParts(
 export const describeBlock = (b: ResolvedBlock): RegisteredKind => describe(kindFrom(b));
 
 /** What one record type's door answers about a write. */
-export type RecordDoor = (before: unknown, after: unknown, actor: Actor) => Admission;
+export type RecordDoor = (before: unknown, after: unknown, actor: Actor, holds?: Holds) => Admission;
 
 /**
  * One door per record type, running every block that record's schema carries (a meeting has two: its own status
@@ -396,11 +401,11 @@ export function recordDoors(blocks: readonly ResolvedBlock[]): ReadonlyMap<strin
   }
   const out = new Map<string, RecordDoor>();
   for (const [record, list] of by) {
-    out.set(record, (before, after, actor) => {
+    out.set(record, (before, after, actor, holds) => {
       const events: DoorIntent[] = [];
       let held: Admission | null = null;
       for (const { block, kind } of list) {
-        const one = recordAdmission(block, kind, before, after, actor);
+        const one = recordAdmission(block, kind, before, after, actor, holds);
         if (one.then === "refuse") return one;
         if (one.then === "hold") { held ??= one; }
         events.push(...one.events);

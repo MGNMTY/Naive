@@ -140,12 +140,14 @@
         "add": {
           "by": "person",
           "agent": "hold",
-          "why": "a person records what the business pays for, and what an agent writes waits for one"
+          "right": "spend-register-upkeep",
+          "why": "a person, or the agent the business lets keep the register, records what it pays for"
         },
         "request-cancel": {
           "by": "person",
           "agent": "hold",
-          "why": "a person asks for {id} to be cancelled, and what an agent writes waits for one"
+          "right": "spend-register-upkeep",
+          "why": "a person, or the agent the business lets keep the register, asks for {id} to be cancelled"
         },
         "cancel": {
           "by": "person",

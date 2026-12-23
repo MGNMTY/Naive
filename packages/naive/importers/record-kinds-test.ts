@@ -8,7 +8,7 @@ import {
 } from "../src/engine/kinds/record-kind.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
 import { type Actor, type KindId } from "../../kernel/src/machine/machine.ts";
-import { readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
+import { mayLeaveOut, readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { registryOf, Validator } from "../src/records/validate.ts";
 import { RECORDS, readSchema } from "../src/records/index.ts";
@@ -129,6 +129,9 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
   expect("the machine finds no fault with it", kindProblems(new Map([[k.id, describeBlock(b)]])).length === 0);
   expect("a status the block does not know reads null", statusIn(b, { status: "nope" }) === null);
   expect("a record with no status reads null when the block has no default", statusIn(b, {}) === null);
+  const says = (required: string[], more: object = {}) => ({ required, properties: { status: { enum: ["open"] }, ...more } });
+  expect("a body may leave out a status its schema does not require", mayLeaveOut(says([]), "status") && !mayLeaveOut(says(["status"]), "status"));
+  expect("a list item's status is read from the item, not the list", mayLeaveOut(says(["parts"], { parts: { items: says([]) } }), "parts[].status") && !mayLeaveOut(says([], { parts: { items: says(["status"]) } }), "parts[].status"));
   expect("the way from absent to resolved is two hops", pathBetween(b, "absent", "resolved")?.length === 2);
   expect("one row carries open to working", eventBetween(b, "open", "working") === "start");
   expect("no row carries resolved to working", eventBetween(b, "resolved", "working") === null);

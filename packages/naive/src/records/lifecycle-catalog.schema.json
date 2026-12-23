@@ -48,6 +48,7 @@
         "agent": { "enum": ["hold", "refuse"], "default": "hold", "description": "What an actor who may not fire it gets: a hold is a draft a person accepts, a refusal is the end of the write. Read only when `by` is not anyone" },
         "refuse_rule": { "enum": ["door-elsewhere", "person-originates", "grants-reach", "wrong-party"], "description": "Which of the four reasons a refusal names. Required when `agent` is refuse and `by` is not anyone, and never given otherwise" },
         "overridable": { "const": true, "description": "A person may pass a failed guard with a reason. Never on a move into an absorbing state" },
+        "right": { "type": "string", "minLength": 1, "description": "A decision class (governance/decision-rights.json). An agent the business lets decide that class makes this move as itself; any other agent's waits for a person. Read only when `by` is person and `agent` is hold" },
         "why": { "type": "string", "minLength": 1, "description": "The rule in one sentence, which a refusal prints. `{id}` and any other `{name}` is filled from the record's own string fields" }
       }
     },
