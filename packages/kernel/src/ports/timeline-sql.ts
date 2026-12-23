@@ -146,7 +146,7 @@ export const nextToShip = transact("next to ship", (run) => {
   return next === null || next instanceof ChainBroken || brokenAt([next], before?.hash ?? null) === null ? next : new ChainBroken({ seq: next.seq });
 }).pipe(Effect.flatMap((next) => (next instanceof ChainBroken ? Effect.fail(next) : Effect.succeed(next))));
 
-/** Takes back a run of shipped lines whose chain was checked: those this store lacks are added and the last is shippedIn as
+/** Takes back a run of shipped lines whose chain was checked: those this store lacks are added and the last is noted as
  *  shipped, in one transaction. It answers the first sequence where this store holds another line, and then changes nothing. */
 export const takeBack = Effect.fnUntraced(function* (lines: readonly Line[]) {
   const done = yield* transact("take back", (run) => {
