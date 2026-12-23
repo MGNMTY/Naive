@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { open, type Element } from "../functions/metamodel/element.ts";
-import type { CodeStep } from "../engine/element-code/types.ts";
+import type { CodeStep } from "../engine/program/code.ts";
 import { activity, process, task, unchecked, unwritten, type Program } from "../engine/program/program.ts";
 import { holeCounts, programProblems, type Baseline } from "./check-programs.ts";
 import { elementId } from "../core/element-id.ts";

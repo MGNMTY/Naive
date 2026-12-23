@@ -4705,10 +4705,22 @@
           "activity": "6.2.2.1"
         },
         {
-          "id": "6.2.2.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "6.2.2.2"
+          "id": "6.2.2.2.N1",
+          "do": "Triage each new case",
+          "engine": "judge",
+          "activity": "6.2.2.2",
+          "writes": [
+            "support/cases/[id]"
+          ]
+        },
+        {
+          "id": "6.2.2.2.N2",
+          "do": "Take on a case that needs a person",
+          "engine": "person",
+          "activity": "6.2.2.2",
+          "writes": [
+            "support/cases/[id]"
+          ]
         },
         {
           "id": "6.2.2.3.N0",
@@ -5097,8 +5109,8 @@
           "activity": "6.5.1.1"
         },
         {
-          "id": "6.5.1.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "6.5.1.2.N1",
+          "do": "measure contacts",
           "engine": "code",
           "activity": "6.5.1.2"
         },

@@ -4,7 +4,7 @@ Up: [Daedalus](../../README.md)
 
 ## What this is
 
-How a thing is best built, researched before a person agrees to its design, and our own code run against it (EE-517). It serves [the build method as a program](../../../../docs/master/daedalus/build-method-program/README.md). The instruction a researcher follows is [concept-family](../../work-instructions/concept-family.md).
+How a thing is best built, researched before a person agrees to its design, and our own code run against it (EE-517). It serves [the build method as a program](../../../../docs/master/daedalus/build-method-program/README.md). The instruction a researcher follows is [concept-family](../../skills/concept-family/SKILL.md).
 
 ## Where things are
 

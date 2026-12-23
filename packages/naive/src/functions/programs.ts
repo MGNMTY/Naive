@@ -6,7 +6,7 @@ import { programs as products } from "./products/programs/index.ts";
 import { programs as marketing_and_sales } from "./marketing-and-sales/programs/index.ts";
 import { programs as supply_chain } from "./supply-chain/programs/index.ts";
 import { programs as service_delivery } from "./service-delivery/programs/index.ts";
-import { programs as customer_service } from "./customer-service/programs/index.ts";
+import { programs as customer_service } from "./customer-service/programs.ts";
 import { programs as human_capital } from "./human-capital/programs/index.ts";
 import { programs as it } from "./it/programs/index.ts";
 import { programs as finance } from "./finance/programs/index.ts";
