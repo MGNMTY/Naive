@@ -30,9 +30,10 @@
 //
 // Not built: the Stop citation hook of the claude-code adapter (EE-260), which is not named in .claude/settings.json
 // yet; a subagent per library role (92 of them, EE-229), since only the function agents are generated here; and
-// reading a person's edit to a rules file back into anything, because a rules file is not a record and has no route. A function folder's AGENTS.md is a generated file and not a record written
-// through the router: its logical path is a record of the route layout, which the hidden layout would file into the
-// store under .naive/records/, and the rules must stay where the harness reads them (section 5.1).
+// reading a person's edit to a rules file back into anything, because a rules file is not a record and has no route.
+// A function folder's AGENTS.md is a generated file and not a record written through the router: its logical path is
+// a record of the route layout, which the hidden layout would file into the store under .naive/records/, and the
+// rules must stay where the harness reads them (section 5.1).
 //
 // The pure half (rulesFor and the one function per file it calls) reads nothing and writes nothing; installRules
 // reads the business and writes the folder.
