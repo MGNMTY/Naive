@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/hosted/README.md",
+  "anchor": "101ddbf2fbc9b0f3",
+  "owner": "V5",
+  "text": "- The Naive platform's own list of boxes (`box/<id>`), closing or deleting a box, and moving one to another region (not built)."
+}

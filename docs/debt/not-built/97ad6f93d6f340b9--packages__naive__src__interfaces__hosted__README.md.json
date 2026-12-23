@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/hosted/README.md",
+  "anchor": "97ad6f93d6f340b9",
+  "owner": "V5",
+  "text": "One box on the hosted Naive platform: a Durable Object that keeps its records as signed lines in its own SQLite, copies each line to R2 before anyone hears of it, and encrypts what the lines say under keys in Workers KV ([EE-344](../../../../../docs/decisions/EE-344.json), [EE-386](../../../../../docs/decisions/EE-386.json)). A Worker in front finds out who is asking. It is the smallest box that founds, writes and reads back, and it is not deployed: nothing in this repository deploys it (not built)."
+}

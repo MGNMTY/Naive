@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/hosted/README.md",
+  "anchor": "dfe1f09f869ee7e0",
+  "owner": "V5",
+  "text": "- Erasing a person. `Keys.destroy` is there, and no act asks for it (not built)."
+}

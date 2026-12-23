@@ -76,6 +76,7 @@
     "packages/naive/src/checks/check-config.ts": "knowledge",
     "packages/naive/src/interfaces": "business",
     "packages/naive/src/interfaces/api": "knowledge",
+    "packages/naive/src/interfaces/hosted": "runtime",
     "packages/naive/src/functions": "business",
     "packages/naive/src/phases": "business",
     "packages/naive/src/roles": "business",

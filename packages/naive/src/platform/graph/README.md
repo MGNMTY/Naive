@@ -71,7 +71,7 @@ These files are the shared kernel's design written as the code it is ([the kerne
 | [`payload-parts.ts`](./payload-parts.ts) | What a line's payload holds: one part per event with its own key, salt and digest, holding what the event changed, and a node's content folded from the changes. Tested by [`payload-parts-test.ts`](./payload-parts-test.ts). Design for the kernel, not wired |
 | [`side-effect-run.ts`](./side-effect-run.ts), [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | A side effect's run and a program's cancel, the receiver's order rule for messages and what its door answers while it is paused or closing (`receiverAnswer`), and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
 | [`vocabulary-merge.ts`](./vocabulary-merge.ts) | One executable model's vocabulary: `mergeVocabulary` refuses a word outside its product's prefix, `storeOnce` keeps each vocabulary under its hash, `wordsFor` reads a line with its own. Tested by [`vocabulary-merge-test.ts`](./vocabulary-merge-test.ts) |
-| [`payload-sealed.ts`](./payload-sealed.ts) | A payload as the timeline stores it: `{ digests, parts: [{ key, sealed }] }`, each part encrypted under the key it names. `openPart` gives one event's change once its part is proved, and `PayloadDamaged` says why it cannot. The key store behind the `Cipher` port is not built |
+| [`payload-sealed.ts`](./payload-sealed.ts) | A payload as the timeline stores it: `{ digests, parts: [{ key, sealed }] }`, each part encrypted under the key it names. `openPart` gives one event's change once its part is proved, and `PayloadDamaged` says why it cannot. |
 | [`records-timeline.ts`](./records-timeline.ts) | `timelineRecords(meaning, lookups)`, the [`Records`](../../store/records.ts) of a business folded from its timeline, and `timelineRecordsAsOf(meaning, { known, on })`, the same as of a past time, without `find`. [What it answers](#records-from-the-timeline) is below. Tested by [`records-timeline-test.ts`](../../interfaces/tests/records-timeline-test.ts), which runs the suite the folder reader passes and compares both readers over random writes |
 | [`lookups.ts`](./lookups.ts) | `hostLookups(types, meaning, keys)`, the lookups a host keeps beside its timeline, from which `find` answers ([below](#a-record-found-by-a-declared-field)). Tested by [`lookups-test.ts`](../../interfaces/tests/lookups-test.ts), which walks random lives of a host beside the model field-lookup |
 | [`held-draft.ts`](./held-draft.ts) | An agent's held draft: `heldLine` moves nothing, and `accept` judges the drafted event again. Tested by [`held-draft-test.ts`](./held-draft-test.ts) |
@@ -91,14 +91,14 @@ A record of type `request` with the id `a` is the node `request/a`. Its value is
 
 ### A record found by a declared field
 
-`hostLookups` keeps one lookup for each one a record type declares, as rows in the host's own database. No host of a business builds it yet (not built).
+`hostLookups` keeps one lookup for each one a record type declares, as rows in the host's own database. The [hosted box](../../interfaces/hosted/README.md) builds it.
 
 - `lookup` holds the declaration, the name of its key, how far its build is and `through`, the last line it folded. `lookup_row` holds a keyed hash of the value, the date, and the record's node. `lookup_about` holds which records are about which person. No value is in any of them. The timeline does not know these tables, and tables of another version are dropped and built again.
 - `find` answers only when the lookup has folded every shipped line. It folds up to 2,000 lines itself first, and else fails with `LookupNotReady`. Each record it found is read again before it is given. When one does not hold the value, the lookup is dropped and built again, and an error is logged; raising a finding is not built.
-- `keep` does the next step and says when to call it again: at most 500 records read, 500 lines folded or 500 rows deleted. The host calls it from its alarm, which is not built. A record that cannot be read stops the lookups of its type, is named by `find`, and is tried again after a minute.
+- `keep` does the next step and says when to call it again: at most 500 records read, 500 lines folded or 500 rows deleted. The host calls it from its alarm. A record that cannot be read stops the lookups of its type, is named by `find`, and is tried again after a minute.
 - A lookup folds shipped lines only, so a row is deleted in the transaction that folds the line that changed it, and no row is kept for a reader further back.
 - Folding an erasure deletes the person's rows from every lookup. A `personal` lookup is also replaced under a new key, a day after its own key was made at the earliest, and the old one answers meanwhile, for a day at most. `forgot(line)` says when no lookup can test for the person any more.
-- `LookupKeys` is what it asks of the key store: make a key, and destroy every other. The key store is not built, and only a test fills it.
+- `LookupKeys` is what it asks of the key store: make a key, and destroy every other. The kernel's [key store](../../../../kernel/README.md#the-key-store) fills it.
 
 ## The three strata of a read
 

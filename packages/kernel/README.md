@@ -29,7 +29,10 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/ports/timeline-shipping.ts`](./src/ports/timeline-shipping.ts) | `TimelineHost`, the one way in and out of a hosted timeline ([below](#a-host-that-ships-its-timeline)) |
 | [`src/ports/timeline-shipping-cases.ts`](./src/ports/timeline-shipping-cases.ts), [`src/ports/timeline-shipping-test.ts`](./src/ports/timeline-shipping-test.ts) | What a storage outside and a shipping host must do, for any runtime to run, and their run over node:sqlite with each of the three storages |
 | [`src/ports/outside-files.ts`](./src/ports/outside-files.ts) | `OutsideFiles`, the bytes of files outside the host, which unlike lines can be removed. It is filled by a map, a folder or an R2 bucket |
-| [`src/ports/cipher.ts`](./src/ports/cipher.ts) | `Cipher`, encryption under a named key, with a version in memory. The key store that would fill it on a host is not built |
+| [`src/ports/cipher.ts`](./src/ports/cipher.ts) | `Cipher`, AES-256-GCM under a named key with WebCrypto, over the key store. [`cipher-memory.ts`](./src/ports/cipher-memory.ts) gives the same bytes in one step, for tests that replay by a seed |
+| [`src/ports/keys.ts`](./src/ports/keys.ts) | `Keys`, the key store of one executable model: a key, the word "destroyed", or nothing, which always means "not here yet" ([below](#the-key-store)). Also its version in memory |
+| [`src/ports/keys-kv.ts`](./src/ports/keys-kv.ts) | `kvKeys`, the key store in Workers KV |
+| [`src/ports/keys-cases.ts`](./src/ports/keys-cases.ts), [`src/ports/keys-test.ts`](./src/ports/keys-test.ts) | What the key store must do, for any runtime to run, and its run over node:sqlite and a map, with the bytes the encryption has always given |
 | [`src/ports/large-files.ts`](./src/ports/large-files.ts) | `LargeFiles`, which puts, gives back and removes a host's large files ([below](#large-files)) |
 | [`src/ports/large-files-cases.ts`](./src/ports/large-files-cases.ts), [`src/ports/large-files-test.ts`](./src/ports/large-files-test.ts) | What a storage for files and a host's large files must do, for any runtime to run, and their run over node:sqlite with each of the three storages |
 | [`src/ports/store-box-model.ts`](./src/ports/store-box-model.ts) | The TLA+ model store-box in TypeScript, for tests only: a host is walked beside it, and its state count and shortest bug paths must be TLC's own |
@@ -45,7 +48,7 @@ A line is final once it is also stored outside the host, as one object named by 
 - `ship` ships every line that waits, in order, one at a time. `show`, `showOf` for one node, and `shipped` give a reader outside the shipped lines and nothing after them.
 - At 100 lines that wait, `send` answers `NotShipped` to a new act and writes nothing. It takes acts again as soon as lines ship.
 - Another line outside at a sequence, a missing one or a damaged one is `HostStopped`, with the sequence. The host then serves nothing, and a person must look. Nothing outside is ever replaced.
-- The host asks to be called again through `later`, before a line lands. A Durable Object sets its alarm there, and its alarm calls `ship`. The Durable Object that does this is not built.
+- The host asks to be called again through `later`, before a line lands. A Durable Object sets its alarm there, and its alarm calls `ship`. The Durable Object that does this is Naive's [hosted box](../naive/src/interfaces/hosted/README.md).
 
 ## Large files
 
@@ -56,7 +59,16 @@ A large file is not on the timeline. `LargeFiles` stores it outside the host as 
 - `get(key, name)` gives the bytes, or `FileUnreadable` with the name: the file is missing, damaged or under another key. A key that is gone is `KeyUnavailable`.
 - `sweep`, asked for once a day, removes each file that no line names 30 days after it was last put. It drops the note first, then stores the mark `removed/<name>`, then removes the file. Marks stay for good, and a marked name is never used again: the same content put later is encrypted again and gets another name. So a removal that arrives late takes nothing anyone needs.
 - A host put back to an earlier day may still have a note of a file that was removed since, so `send` looks for the mark of each file that no line names yet. While storage outside does not answer, an act that names a new file is not taken.
-- The Durable Object that would ask for the sweep each day is not built.
+- Nothing asks for the sweep each day yet (not built): the [hosted box](../naive/src/interfaces/hosted/README.md) takes no files.
+
+## The key store
+
+`kvKeys` keeps the keys of one executable model in Workers KV, as `boxes/<box>/keys/<name>` ([EE-386](../../docs/decisions/EE-386.json)). The data key, `business`, is encrypted under a master key, which is a secret of the Worker. A person's key, `person/<id>`, and the one entry all lookups share are encrypted under the data key. An entry copied to another name does not open.
+
+- KV may answer an earlier value, or that nothing is there, for a minute or more after a write. So the host notes the hash of each key it made in its own database, and a number for the lookups' entry. What does not match the note is not here yet, and is asked for again.
+- `make` never replaces a key that was made or destroyed. It cannot see the lines, so a host asks for a key only with the act that first needs it.
+- `destroy` writes the word "destroyed". No act of a hosted box asks for it yet, because erasing a person is not built.
+- An opened key is kept in memory only.
 
 ## Run and test
 

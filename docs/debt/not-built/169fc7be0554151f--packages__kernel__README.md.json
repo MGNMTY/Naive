@@ -1,0 +1,6 @@
+{
+  "file": "packages/kernel/README.md",
+  "anchor": "169fc7be0554151f",
+  "owner": "V5",
+  "text": "- Nothing asks for the sweep each day yet (not built): the [hosted box](../naive/src/interfaces/hosted/README.md) takes no files."
+}

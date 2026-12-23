@@ -1,6 +1,6 @@
 // The lookups of a business on its timeline: rows beside the lines, in the host's own database, that say which records
 // hold a value, so `Records.find` reads no record that does not (docs/master/kernel/projections-and-reads/, EE-486).
-// Design for the kernel, not wired: no host of a business builds it yet (not built).
+// The hosted box (../../interfaces/hosted/README.md) builds them and keeps them from its alarm.
 //
 // A lookup is worked out from the lines and can be deleted at any time. It knows the timeline to one line, `through`, and
 // that number is saved in one transaction with the rows, so a stop costs a little work and never an answer. It folds
@@ -17,7 +17,7 @@ import { type Cursor, type LookedUpType, LookupNotReady, LookupUndeclared, type 
 import { parseNodeId } from "./machine.ts";
 import { type Meaning, timelineReader } from "./records-timeline.ts";
 
-/** What a lookup asks of the key store, which is not built. The names it gives are the keys the `Cipher` port marks under. */
+/** What a lookup asks of the key store. The names it gives are the keys the `Cipher` port marks under. */
 export interface LookupKeys {
   /** Makes a key no lookup had before, and gives its name. */
   readonly make: Effect.Effect<string, StoreFailed>;

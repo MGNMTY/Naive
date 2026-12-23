@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/platform/graph/README.md",
-  "anchor": "90599fb4f6019749",
-  "owner": "V5",
-  "text": "`hostLookups` keeps one lookup for each one a record type declares, as rows in the host's own database. No host of a business builds it yet (not built)."
-}

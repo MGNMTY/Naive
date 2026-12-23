@@ -1,6 +1,0 @@
-{
-  "file": "packages/kernel/README.md",
-  "anchor": "76c2589174bf9ec0",
-  "owner": "V5",
-  "text": "| [`src/ports/cipher.ts`](./src/ports/cipher.ts) | `Cipher`, encryption under a named key, with a version in memory. The key store that would fill it on a host is not built |"
-}

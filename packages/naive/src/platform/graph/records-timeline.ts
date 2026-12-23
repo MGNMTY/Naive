@@ -1,5 +1,5 @@
-// The records of a business read from its timeline, through the `Records` service (../../store/records.ts). Design for
-// the kernel, not wired: no host of a business builds it yet (not built).
+// The records of a business read from its timeline, through the `Records` service (../../store/records.ts), as
+// the hosted box (../../interfaces/hosted/README.md) serves them.
 //
 // A record's value is the fold of what the lines that touched its node changed. A whole type is read through every line
 // from the first, a page at a time, and one record through its own lines alone. Both read what the host shows, so a

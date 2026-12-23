@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/hosted/README.md",
+  "anchor": "d440e1e5d977787f",
+  "owner": "V5",
+  "text": "- Acts signed with a passkey's session key: the only keys a box takes are Ed25519 (not built)."
+}

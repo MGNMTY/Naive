@@ -49,6 +49,8 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/mcp": "the MCP server: one process serving tools",
   "packages/naive/src/interfaces/api": "the local HTTP API: one process serving requests",
   "packages/naive/src/core/effect/run.ts": "the runners themselves (EE-125)",
+  "packages/naive/src/interfaces/hosted/box-object.ts": "the Durable Object of one hosted box: Cloudflare calls its fetch and its alarm",
+  "packages/naive/src/interfaces/hosted/front.ts": "the Worker in front of the hosted boxes: Cloudflare calls its fetch",
   "packages/kernel/src/ports/run.ts": "neutral shared CLI Effect runner (EE-511)",
   "packages/daedalus/src/ports/cli.ts": "Daedalus CLI driving port (EE-392, EE-477)",
   "packages/daedalus/src/ports/mcp.ts": "Daedalus MCP stdio driving port (EE-392, EE-425)",

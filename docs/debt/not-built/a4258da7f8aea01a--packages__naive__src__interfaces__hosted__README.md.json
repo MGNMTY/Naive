@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/hosted/README.md",
+  "anchor": "a4258da7f8aea01a",
+  "owner": "V5",
+  "text": "- Who has an account. The deployed Worker lets nobody in until the sign-up gives it a layer of `Accounts` (not built)."
+}

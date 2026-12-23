@@ -1,0 +1,6 @@
+{
+  "file": "packages/kernel/README.md",
+  "anchor": "7a0eb8155bdae6a2",
+  "owner": "V5",
+  "text": "- `destroy` writes the word \"destroyed\". No act of a hosted box asks for it yet, because erasing a person is not built."
+}

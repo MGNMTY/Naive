@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/platform/graph/README.md",
-  "anchor": "85e4a7064b1b1922",
-  "owner": "V5",
-  "text": "- `LookupKeys` is what it asks of the key store: make a key, and destroy every other. The key store is not built, and only a test fills it."
-}
