@@ -6,14 +6,14 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Layer, Tracer } from "effect";
 import { CannotRun, IoError, isKernelError, NotFound } from "./errors.ts";
-import { MemoryFs, readJson, VentureFs, writeJson } from "./fs.ts";
-import { fakeProcess, NaiveProcess, ProcessFake, runProcess } from "./process.ts";
+import { MemoryFs, readJson, Files, writeJson } from "./fs.ts";
+import { fakeProcess, Process, ProcessFake, runProcess } from "./process.ts";
 import { describe, exitCode, runMain, runPromise } from "./run.ts";
 import { asKind, inSession, memoryTracer } from "./tracer.ts";
 
 test("packages/kernel exposes canonical Context.Service keys", () => {
-  assert.equal(VentureFs.key, "naive/VentureFs");
-  assert.equal(NaiveProcess.key, "naive/NaiveProcess");
+  assert.equal(Files.key, "kernel/Files");
+  assert.equal(Process.key, "kernel/Process");
 });
 
 test("packages/kernel source files never import packages/naive or packages/daedalus", () => {
@@ -62,7 +62,7 @@ test("ProcessFake records calls and returns scripted result", async () => {
   const res = await Effect.runPromise(
     Effect.provide(
       runProcess({ feature: "test", command: "git", args: ["status"] }),
-      Layer.succeed(NaiveProcess, fake),
+      Layer.succeed(Process, fake),
     ),
   );
   assert.equal(res.stdout, "ran:git");
