@@ -27,7 +27,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/done-order-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b70c0c55719421d532f9dc40c883cad6a6ca49c7",
     "frozen": [
       "packages/naive/src/platform/graph/done-order-test.ts"
     ],

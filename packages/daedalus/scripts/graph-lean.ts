@@ -4,8 +4,11 @@
 // `step`, and writes each result as a Lean `example` proved by `decide`, so `lake build` checks that the Lean model
 // gives the same answer.
 //
-//   node packages/daedalus/scripts/graph-lean.ts            write the two files below
+//   node packages/daedalus/scripts/graph-lean.ts            write the three files below
 //   node packages/daedalus/scripts/graph-lean.ts --check    exit 1 when a committed file differs from a fresh run
+//
+// The third file ties the Lean model of nested states (packages/naive/lean/Naive/Graph/Statechart.lean) to macrostep.ts,
+// from the charts in packages/naive/src/platform/graph/statechart-cases.ts, EE-499.
 //
 // A change to a kind's table changes the files, so --check fails until they are regenerated, and the regenerated
 // files fail `lake build` unless the Lean model agrees. A kind whose table breaks a rule of `kindProblems` is
@@ -19,7 +22,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { KINDS as LAYER_B } from "../../naive/src/engine/kinds/index.ts";
-import { REGISTERED as CONFORMANCE } from "../../naive/src/platform/graph/conformance.ts";
+import { REGISTERED as CONFORMANCE, renderStatechartCases, STATECHART_CASES } from "../../naive/src/platform/graph/conformance.ts";
 import { describe, kindProblems } from "../../naive/src/platform/graph/machine.ts";
 import type { Actor, Authority, Instant, KindId, RegisteredKind, StepCtx, SystemId } from "../../naive/src/platform/graph/machine.ts";
 
@@ -188,7 +191,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../..", import.meta.url).pathname;
   const problems = kindProblems(new Map(KINDS.map((k) => [k.id, k])));
   if (problems.length) { for (const p of problems) console.error(p); process.exit(1); }
-  const files: readonly (readonly [string, string])[] = [[TABLES, renderTables()], [CASES, renderCases()]];
+  const files: readonly (readonly [string, string])[] = [[TABLES, renderTables()], [CASES, renderCases()], [STATECHART_CASES, renderStatechartCases()]];
   if (process.argv.includes("--check")) {
     let stale = false;
     for (const [name, text] of files) {
@@ -197,9 +200,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (committed !== text) { console.error(`${name} is stale: run node packages/daedalus/scripts/graph-lean.ts`); stale = true; }
     }
     if (stale) process.exit(1);
-    console.log(`${TABLES} and ${CASES} match the kinds`);
+    console.log(`${TABLES} and ${CASES} match the kinds, and ${STATECHART_CASES} matches the charts`);
   } else {
     for (const [name, text] of files) writeFileSync(join(root, name), text);
-    console.log(`wrote ${TABLES} and ${CASES}`);
+    console.log(`wrote ${TABLES}, ${CASES} and ${STATECHART_CASES}`);
   }
 }

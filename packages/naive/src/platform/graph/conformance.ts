@@ -104,3 +104,6 @@ export const conformance: NodeKind<ConformanceState, ConformanceData, Conformanc
 
 /** The kinds this module offers the Lean generator, described. One entry per kind, as every kind module will have. */
 export const REGISTERED: readonly RegisteredKind[] = [describe(conformance)];
+
+/** The charts with nested states that the Lean model of the statechart machine is checked on, written by the same command. */
+export { renderStatechartCases, STATECHART_CASES } from "./statechart-cases.ts";

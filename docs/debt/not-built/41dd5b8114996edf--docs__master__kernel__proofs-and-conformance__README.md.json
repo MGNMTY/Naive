@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/proofs-and-conformance/README.md",
+  "anchor": "41dd5b8114996edf",
+  "owner": "F-master",
+  "text": "- Move `Naive/Graph/*.lean` into the kernel's Lean project; generator per product; conformance suite; a named test for every TLC bug config, with the check that fails a config that has none (not built)."
+}
