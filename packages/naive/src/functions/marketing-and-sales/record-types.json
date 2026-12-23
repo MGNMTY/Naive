@@ -31,6 +31,7 @@
         { "field": "campaign", "to": "campaign" },
         { "field": "channel", "to": "channel" }
       ],
+      "needs": { "lookups": [{ "by": ["direction", "channel"], "newestBy": "happened_at", "personal": false }] },
       "need_now": { "discovery": 0.2, "validation": 0.4, "beachhead": 0.7, "scale": 0.8, "platform": 0.8 },
       "why": "From the first outreach the business needs a dated line per conversation, so a pipeline stage, a campaign result and a piece of coverage each cite an exchange that happened"
     },

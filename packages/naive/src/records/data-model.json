@@ -3137,6 +3137,16 @@
         "instance/**/support/cases/*.json",
         "packages/naive/src/records/examples/**/support/cases/*.json"
       ],
+      "needs": {
+        "lookups": [
+          {
+            "by": [
+              "external_id"
+            ],
+            "personal": false
+          }
+        ]
+      },
       "refs": [
         {
           "field": "customer",
@@ -6388,7 +6398,19 @@
           "checked_by": null
         }
       ],
-      "note": "One dated exchange between the business and someone outside it: a call, a visit, an email, a post or a mention. It is appended once and never moved, and the pipeline, campaign and coverage counts are read from the interactions rather than stored."
+      "note": "One dated exchange between the business and someone outside it: a call, a visit, an email, a post or a mention. It is appended once and never moved, and the pipeline, campaign and coverage counts are read from the interactions rather than stored.",
+      "needs": {
+        "lookups": [
+          {
+            "by": [
+              "direction",
+              "channel"
+            ],
+            "newestBy": "happened_at",
+            "personal": false
+          }
+        ]
+      }
     },
     {
       "id": "campaign",

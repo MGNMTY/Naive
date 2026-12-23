@@ -1,6 +1,6 @@
 // What a record type needs from storage, what a store provides, and whether the store can hold the type (EE-486,
-// docs/master/B7-ownership-and-master-records/storage-needs.md). A record type declares three needs in its module:
-// volume, the record types it must change together with in one act, and numbering. A type that declares none takes
+// docs/master/B7-ownership-and-master-records/storage-needs.md). A record type declares its needs in its module:
+// volume, the record types it must change together with in one act, numbering, and the fields it is looked up by. A type that declares none takes
 // its data category's defaults. A store is a module that states what it provides. `fits` compares the two. Every
 // function here is pure: asking twice gives the same answer, and nothing is written.
 //
@@ -15,6 +15,16 @@ export type Numbering = "none" | "unique" | "gapless";
 /** How a store finds a record. A computed need, not compared yet. */
 export type Lookup = "by id" | "scan" | "indexed";
 
+/** One way a record type is looked up: an exact match on these fields, asked through `Records.find` (../store/records.ts). */
+export interface DeclaredLookup {
+  /** One to three fields of the record itself, compared whole and all together. */
+  readonly by: readonly [string, ...string[]];
+  /** A date field of the record, which says when the thing happened. The answer is then newest first. Left out, it is sorted by id. */
+  readonly newestBy?: string;
+  /** Whether somebody who knows the person, and has never seen the records, could work out a value. */
+  readonly personal: boolean;
+}
+
 /** The needs a record type's author declares in its module. Each one left out takes its category's default. */
 export interface DeclaredNeeds {
   readonly volume?: Volume;
@@ -22,16 +32,18 @@ export interface DeclaredNeeds {
    *  each other can both load. */
   readonly together?: () => readonly NeedsOf[];
   readonly numbering?: Numbering;
+  readonly lookups?: readonly DeclaredLookup[];
 }
 
 /** What this module reads of a record type's handle. */
 export type NeedsOf = Pick<RecordType<string, unknown>, "id" | "data" | "needs">;
 
-/** A record type's three declared needs, each one declared or its category's default. */
+/** A record type's declared needs, each one declared or its category's default. No category has a lookup by default. */
 export interface Needs {
   readonly volume: Volume;
   readonly together: readonly NeedsOf[];
   readonly numbering: Numbering;
+  readonly lookups: readonly DeclaredLookup[];
 }
 
 /** The volume each data category takes when its type declares none. A category not here gets no default. */
@@ -47,6 +59,7 @@ export function needsOf(type: NeedsOf): Needs | null {
     volume: declared?.volume ?? DEFAULT_VOLUME[category],
     together: declared?.together?.() ?? [],
     numbering: declared?.numbering ?? "none",
+    lookups: declared?.lookups ?? [],
   };
 }
 
@@ -106,6 +119,38 @@ export function togetherProblems(types: readonly NeedsOf[]): readonly string[] {
         problems.push(`${type.id} names ${other.id} under together, and ${other.id} does not name ${type.id} back`);
       }
     }
+  }
+  return problems;
+}
+
+const PLAIN = new Set(["string", "number", "integer", "boolean", "null"]);
+/** One field as a JSON Schema states it, whatever other words it uses. */
+interface Field { readonly [word: string]: unknown; readonly type?: string | readonly string[]; readonly enum?: readonly unknown[]; readonly format?: string }
+const typesOf = (f: Field): readonly string[] => (f.enum ? f.enum.map((v) => (v === null ? "null" : typeof v)) : f.type === undefined ? [] : [f.type].flat());
+
+/** Every declared lookup of a type that its JSON Schema does not allow (SN-10). A field that holds a name, a text a person
+ *  wrote or anything confidential is not told apart from an id here: that is for a person to see. */
+export function lookupProblems(type: NeedsOf, schema: { readonly properties?: Readonly<Record<string, Field>> }): readonly string[] {
+  const problems: string[] = [], lookups = type.needs?.lookups ?? [];
+  if (lookups.length > 4) problems.push(`${type.id} declares ${lookups.length} lookups, and four is the most`);
+  const taken = new Set<string>();
+  for (const { by, newestBy, personal } of lookups) {
+    const say = (why: string) => problems.push(`${type.id} is looked up by ${by.join(" and ")}: ${why}`);
+    const fields = [...new Set(by)].toSorted().join(" ");
+    if (new Set(by).size < by.length) say("a field is named twice");
+    if (by.length > 3) say("three fields are the most");
+    if (taken.has(fields)) say("another of its lookups has the same fields");
+    taken.add(fields);
+    for (const name of new Set(by)) {
+      const field = schema.properties?.[name], types = field ? typesOf(field) : [];
+      if (!field) say(`its schema has no field ${name}`);
+      else if (types.length === 0 || !types.every((t) => PLAIN.has(t))) say(`${name} is not a plain text, number or yes or no in its schema`);
+      else if (personal && (field.enum || types.includes("boolean"))) say(`every value of ${name} can be tried, so it cannot be personal`);
+    }
+    if (newestBy === undefined) continue;
+    const date = schema.properties?.[newestBy];
+    if (!date || !typesOf(date).includes("string") || (date.format !== "date" && date.format !== "date-time")) say(`${newestBy} is not a date in its schema`);
+    if (personal) say(`it is personal, and ${newestBy} would stand beside each value in the open`);
   }
   return problems;
 }

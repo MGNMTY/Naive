@@ -10,5 +10,6 @@ export const Interaction = recordType<Record>()({
   route: "customers/interactions",
   paths: ["instance/**/customers/interactions/*.json"],
   schema: "interaction.schema.json",
+  needs: {"lookups":[{"by":["direction","channel"],"newestBy":"happened_at","personal":false}]},
 });
 export type Interaction = Record;

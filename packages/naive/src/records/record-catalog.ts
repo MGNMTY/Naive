@@ -6,6 +6,8 @@
 //
 // Everything here is pure: the script reads the files and writes what these functions return.
 
+import type { DeclaredNeeds } from "./storage-needs.ts";
+
 /** One lifecycle shape: its states, where a record starts, which states absorb, and its rows. */
 export type LifecycleShape = {
   start: string;
@@ -38,6 +40,8 @@ export type CatalogEntry = {
   writer?: "function" | "person";
   /** Of record or mirrored (EE-390); left out while the type does not declare one yet. */
   source_role?: "of-record" | "mirrored";
+  /** The fields its records are looked up by (EE-486). */
+  needs?: Pick<DeclaredNeeds, "lookups">;
   need_now: Record<"discovery" | "validation" | "beachhead" | "scale" | "platform", number>;
   why: string;
 };
@@ -128,6 +132,7 @@ export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: stri
     note: e.description,
     ...(e.decision_class ? { decision_class: e.decision_class } : {}),
     ...(e.source_role ? { source_role: e.source_role } : {}),
+    ...(e.needs ? { needs: e.needs } : {}),
   };
 }
 

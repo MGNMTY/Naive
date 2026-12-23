@@ -10,5 +10,6 @@ export const SupportCase = recordType<Record>()({
   route: null,
   paths: ["instance/**/support/cases/*.json"],
   schema: "support-case.schema.json",
+  needs: {"lookups":[{"by":["external_id"],"personal":false}]},
 });
 export type SupportCase = Record;

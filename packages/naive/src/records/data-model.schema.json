@@ -292,6 +292,47 @@
             ],
             "description": "What the records are to the business, in data management's terms (DAMA-DMBOK). master: a lasting fact about the business or a party or thing it deals with, kept as one current record that is edited, such as a customer, a product or the goals. reference: a list or setting other records are read against, such as the glossary or naive.config.json. transactional: one event or one piece of work at a time, which accumulates and is not rewritten into another, such as a support case, a handoff, an interview or a signal. derived: computed from other records and never a source of truth, such as a summary. packages/naive/src/checks/check-data-model.ts requires it on every workspace and venture record type Naive ships, and holds a log to transactional. An app's record types may leave it out. Nothing reads it yet but the check and dataOf in packages/naive/src/records/index.ts"
           },
+          "needs": {
+            "type": "object",
+            "required": [
+              "lookups"
+            ],
+            "additionalProperties": false,
+            "description": "What the type needs from storage beyond its data category's defaults (EE-486), written into its module. Only `lookups` is declared here: the fields its records are looked up by, each an exact match on one to three fields together, asked through `Records.find`. packages/naive/src/records/check-storage-needs.ts holds each to the type's schema.",
+            "properties": {
+              "lookups": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "by",
+                    "personal"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "by": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "newestBy": {
+                      "type": "string",
+                      "description": "A date field that says when the thing happened: the answer is then newest first"
+                    },
+                    "personal": {
+                      "type": "boolean",
+                      "description": "Whether somebody who knows the person, and has never seen the records, could work out a value"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "source_role": {
             "enum": [
               "of-record",

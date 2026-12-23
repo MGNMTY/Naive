@@ -11,12 +11,13 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { readJson, VentureFs } from "../src/core/effect/fs.ts";
 import { runMain } from "../src/core/effect/run.ts";
+import type { DeclaredNeeds } from "../src/records/storage-needs.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 export const MODEL = "packages/naive/src/records/data-model.json";
 export const OUT = "packages/naive/src/records/types";
 
-export interface ModelRecord { id: string; function?: string | null; data?: string | null; route?: string | null; paths?: readonly string[]; schema?: string | null; note?: string; source_role?: "of-record" | "mirrored" }
+export interface ModelRecord { id: string; function?: string | null; data?: string | null; route?: string | null; paths?: readonly string[]; schema?: string | null; note?: string; source_role?: "of-record" | "mirrored"; needs?: Pick<DeclaredNeeds, "lookups"> }
 
 const pascal = (s: string) => s.split(/[^a-zA-Z0-9]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join("");
 
@@ -45,6 +46,7 @@ export function renderModule(r: ModelRecord): string {
     `  route: ${q(r.route)},`,
     `  paths: ${JSON.stringify((r.paths ?? []).filter((p) => !p.startsWith("packages/")))},`,
     `  schema: ${q(file)},`,
+    ...(r.needs ? [`  needs: ${JSON.stringify(r.needs)},`] : []),
     ...(r.source_role ? [`  sourceRole: ${q(r.source_role)},`] : []),
     `});`,
     `export type ${name} = Record;`,
