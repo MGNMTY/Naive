@@ -29,7 +29,7 @@
     "acceptance": [
       "packages/naive/src/platform/check-timeline-test.ts"
     ],
-    "skeleton": "065a73896c1955e2bd742ddfa0737da294360a9c",
+    "skeleton": "9917406a50fede351ecfc8eba8aea0445cef2095",
     "frozen": [
       "packages/naive/src/platform/check-timeline-test.ts"
     ],
