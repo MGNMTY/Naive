@@ -107,7 +107,6 @@ try {
   expect("a refused draft writes nothing", !decisionFile(dir, "staffing-plan") && !existsSync(join(dir, "operations/workers")));
 
   put("raw/dump.md", "Release notes write themselves.\n");
-  put("ideas/graph.json", { root: "release-notes" });
   put("strategy/problem.json", { venture: "lab", statement: "Release notes take a day.", segment: "maintainers", evidence: ["interview-1"] });
   put("strategy/telos.json", { statement: "s", end_state: "Every release explains itself.", measures: [], owner_outcome: "o" });
   const v = JSON.parse(readFileSync(join(dir, "venture.json"), "utf8")) as Record<string, unknown>;

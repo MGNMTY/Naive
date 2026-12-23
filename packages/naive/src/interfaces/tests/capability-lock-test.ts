@@ -122,7 +122,6 @@ expect("registered again, the capability lock is the one that answers", !onlyCap
 // ---------------------------------------------------------------------------------------------------------------
 // The records the checkpoints ask for, one subphase at a time, and the capabilities open in turn.
 
-write("ideas/graph.json", { venture: "acme", ideas: [{ id: "relay", statement: "Agents cannot tell what is blocked." }] });
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
 write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
 write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted" });
