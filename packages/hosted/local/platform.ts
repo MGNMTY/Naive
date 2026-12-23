@@ -16,7 +16,7 @@ import { Files } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import type { Site } from "../src/accounts/settings.ts";
 import type { Database } from "../src/accounts/rows.ts";
-import { buildWorker, type Entry, SETTINGS } from "./build.ts";
+import { buildWorker, SETTINGS } from "./build.ts";
 import { MIGRATIONS } from "./migrations.ts";
 import { localKeys, type Secrets } from "./secrets.ts";
 
@@ -42,10 +42,10 @@ export type LocalPlatform = {
 
 const attempt = <A>(what: string, call: () => Promise<A>): Effect.Effect<A, CannotRun> => Effect.tryPromise({ try: call, catch: (cause) => new CannotRun({ message: `${what}${cause instanceof Error ? `: ${cause.message}` : ""}`, cause }) });
 
-export const startPlatform = Effect.fn("hosted/startPlatform")(function* (options: { readonly port?: number; /** How much one connection may ask for in a minute. The live number is 10 (wrangler.jsonc). */ readonly perMinute?: number; /** Which Worker: the one for one machine, or the one a test can look inside. */ readonly entry?: Extract<Entry, "local" | "lab">; /** Where it says it is. This machine, unless a test asks it under another name. */ readonly site?: Site }): Effect.fn.Return<LocalPlatform, CannotRun, "kernel/Files" | Scope.Scope> {
+export const startPlatform = Effect.fn("hosted/startPlatform")(function* (options: { readonly port?: number; /** How much one connection may ask for in a minute. The live number is 10 (wrangler.jsonc). */ readonly perMinute?: number; /** Which Worker: the one for one machine, or the one a test can look inside. */ readonly entry?: URL; /** Where it says it is. This machine, unless a test asks it under another name. */ readonly site?: Site }): Effect.fn.Return<LocalPlatform, CannotRun, "kernel/Files" | Scope.Scope> {
   const files = yield* Files;
   const keys = yield* localKeys;
-  const script = yield* buildWorker(options.entry ?? "local");
+  const script = yield* buildWorker(options.entry ?? new URL("./worker.ts", import.meta.url));
   const port = options.port ?? 20_000 + Math.floor(Math.random() * 20_000);
   const { origin, passkeyDomain }: Site = options.site ?? { origin: `http://localhost:${port}`, passkeyDomain: "localhost" };
   const temp = yield* files.makeTempDirectory("naive-platform-").pipe(Effect.mapError((cause) => new CannotRun({ message: "no temporary folder", cause })));

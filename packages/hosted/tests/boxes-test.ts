@@ -14,7 +14,7 @@ import { makeAuth } from "../src/accounts/settings.ts";
 
 let platform: LocalPlatform;
 const scope = Effect.runSync(Scope.make());
-before(async () => { platform = await runPromise(startPlatform({ perMinute: 100_000, entry: "lab", site: SITE }).pipe(Effect.provideService(Scope.Scope, scope))); });
+before(async () => { platform = await runPromise(startPlatform({ perMinute: 100_000, entry: new URL("./lab-worker.ts", import.meta.url), site: SITE }).pipe(Effect.provideService(Scope.Scope, scope))); });
 after(() => Effect.runPromise(Scope.close(scope, Exit.void)));
 
 /** An account's session, made by Better Auth in the platform's own database, and sealed as the platform hands it out. */

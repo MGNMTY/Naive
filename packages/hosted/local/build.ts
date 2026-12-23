@@ -37,15 +37,11 @@ const one = Effect.fnUntraced(function* (options: BuildOptions) {
   return built.outputFiles![0]!.text;
 });
 
-/** The live entry, the one for one machine, or the one tests look inside. */
-const ENTRIES = { worker: "../src/worker.ts", local: "./worker.ts", lab: "../tests/lab-worker.ts" } as const;
-export type Entry = keyof typeof ENTRIES;
-
-/** The Worker as one module. */
-export const buildWorker = Effect.fn("hosted/build")(function* (entry: Entry) {
+/** The Worker as one module, from its entry: the live one, the one for one machine, or the one tests look inside. */
+export const buildWorker = Effect.fn("hosted/build")(function* (entry: URL) {
   const page = yield* one({ entryPoints: [at("../src/page/page.ts")], platform: "browser", format: "iife", target: "es2022" });
   return yield* one({
-    entryPoints: [at(ENTRIES[entry])],
+    entryPoints: [fileURLToPath(entry)],
     format: "esm",
     target: "es2022",
     platform: "neutral",

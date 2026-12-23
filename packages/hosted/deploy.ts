@@ -36,6 +36,8 @@ export type OwnerShape = {
 };
 export class Owner extends Context.Service<Owner, OwnerShape>()("hosted/Owner") {}
 
+/** The Worker that is published: `main` in wrangler.jsonc. */
+const LIVE = new URL("./src/worker.ts", import.meta.url);
 const DATABASE = SETTINGS.d1_databases[0];
 const KEYS_SPACE = "naive-box-keys";
 const ADDRESS = SETTINGS.routes[0].pattern;
@@ -69,7 +71,7 @@ const plan = Effect.fn("hosted/deploy.plan")(function* () {
   const { say } = yield* Owner;
   const names = (yield* files.list(MIGRATIONS)).filter((name) => name.endsWith(".sql"));
   const tables = yield* Effect.forEach(names, (name) => files.readText(`${MIGRATIONS}/${name}`).pipe(Effect.map((sql) => `     ${name}: ${[...sql.matchAll(/^(create table(?: if not exists)?|alter table) "?(\w+)"?/gim)].map(([, verb, table]) => (verb!.toLowerCase().startsWith("alter") ? `changes ${table}` : table)).join(", ")}`)));
-  const code = yield* buildWorker("worker");
+  const code = yield* buildWorker(LIVE);
   const step = ({ makes, command }: Step, at: number): string => `${String(at).padStart(2)}. ${makes}\n     ${shown(command)}`;
   const made = stores(NOTHING);
   const { vars } = SETTINGS;
@@ -203,7 +205,7 @@ const apply = Effect.fn("hosted/deploy.apply")(function* () {
   const live = { ...settings, main: "code/worker.js", d1_databases: [{ ...DATABASE, database_id: database }], kv_namespaces: [{ ...SETTINGS.kv_namespaces[0], id: space }] };
   const write = (value: object) => files.writeText(`${folder}/wrangler.json`, JSON.stringify(value, null, 2));
   const { routes: _routes, ...unaddressed } = live;
-  yield* files.writeText(`${folder}/code/worker.js`, yield* buildWorker("worker"));
+  yield* files.writeText(`${folder}/code/worker.js`, yield* buildWorker(LIVE));
   for (const name of yield* files.list(MIGRATIONS)) yield* files.writeText(`${folder}/${DATABASE.migrations_dir}/${name}`, yield* files.readText(`${MIGRATIONS}/${name}`));
   yield* write(live);
   yield* does(MIGRATE.command);

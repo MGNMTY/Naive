@@ -46,7 +46,7 @@ export type World = { readonly platform: LocalPlatform; readonly browser: Browse
 /** The platform and a browser, both running. */
 export const startWorld = async (perMinute = 10_000): Promise<World> => {
   const scope = Effect.runSync(Scope.make());
-  const platform = await runPromise(startPlatform({ perMinute, entry: "lab" }).pipe(Effect.provideService(Scope.Scope, scope)));
+  const platform = await runPromise(startPlatform({ perMinute, entry: new URL("./lab-worker.ts", import.meta.url) }).pipe(Effect.provideService(Scope.Scope, scope)));
   const browser = await chromium.launch({ executablePath: CHROMIUM! });
   return { platform, browser, end: async () => { await browser.close(); await Effect.runPromise(Scope.close(scope, Exit.void)); } };
 };
