@@ -3,7 +3,6 @@
   "configs": [
     "connector-key/nomark",
     "connector-key/nooverlap",
-    "kind/nostamp",
     "node-test/countonly",
     "node-test/kindchange",
     "node-test/nameonly",

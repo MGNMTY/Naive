@@ -116,11 +116,11 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the door today) and `pack
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/admit.ts`. The authority port and the observation entry class are not built.
+Bound to `packages/kernel/src/door/door.ts` (`Authority`, the port) and `packages/kernel/src/door/judge.ts` (the three entry classes).
 
 ### Behavior
 
-Bound to `packages/kernel/src/machine/machine.ts`. Compare and append and the per-line table version are not built.
+Bound to `packages/kernel/src/machine/machine.ts` and `packages/kernel/src/door/door.ts` (compare and append, and the table version on every line). The door refuses a model with a line judged under a table this release does not have; reading that line under its old table or through an upcaster is not built.
 
 ### Structure
 

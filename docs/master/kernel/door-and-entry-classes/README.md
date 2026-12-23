@@ -78,7 +78,7 @@ Provided: the refusal's sentence comes from the rule's `why`, never written by t
 
 ### Effects
 
-Provided: `admit` is an Effect program; its errors are tagged (`Refused` with its rule, `SubjectMoved`, `IdReused`, `DraftAnswered`, `KeyInactive`, `Unsigned`). `HeadMoved` never reaches the caller: the door judges again. A key revoked between signing and admission is refused with `KeyInactive` at the authority port. Required: a host entry point runs it.
+Provided: `admit` is an Effect program; its errors are tagged (`Refused` with its rule, `SubjectMoved`, `IdReused`, `DraftAnswered`, `KeyInactive`, `Unsigned`, `Unreadable`). `HeadMoved` never reaches the caller: the door judges again. `Unreadable` names a line that was judged under a table of its kind this release does not have: the door then judges nothing, because a changed row could undo what a person approved. A key revoked between signing and admission is refused with `KeyInactive` at the authority port. Required: a host entry point runs it.
 
 ### Observation
 
@@ -150,7 +150,7 @@ Bound to `packages/kernel/src/machine/machine.ts` (`EventSpec.why`).
 
 ### Effects
 
-Bound to `packages/kernel/src/ports/errors.ts` (`Refused`), `packages/kernel/src/ports/timeline.ts` (`HeadMoved`, `SubjectMoved`, `IdReused`, `DraftAnswered`) and `packages/kernel/src/door/door.ts` (`KeyInactive`, `Unsigned`, and `Host`, which ships a line outside the host before its receipt leaves).
+Bound to `packages/kernel/src/ports/errors.ts` (`Refused`), `packages/kernel/src/ports/timeline.ts` (`HeadMoved`, `SubjectMoved`, `IdReused`, `DraftAnswered`) and `packages/kernel/src/door/door.ts` (`KeyInactive`, `Unsigned`, `Unreadable`, and `Host`, which ships a line outside the host before its receipt leaves).
 
 ### Observation
 
@@ -213,6 +213,10 @@ Node a requires b, and b requires c. Writer A is judged to start a while nothing
 ### Failure scenario: approving a version never read (TLC bug path of models/seen-by-signer)
 
 A person reads version 1 of a draft and signs an approval. An editor amends the draft to version 2 before the approval is admitted. If the door judged the signed act again on its own (`judgedagain.cfg`), version 2 would be approved though nobody read it. The act names `seen`; the subject moved, so the append is refused with `SubjectMoved` and the act goes back to the person. End state: the approval names the version that was read.
+
+### Failure scenario (TLC bug path of models/kind, `nostamp.cfg`, 3 steps)
+
+A person approves a payment under version 1 of its kind. A release ships version 2, where approve leaves from another state. A door that read the old line under version 2 would find the payment still a draft, and would admit sending it from there. The line carries version 1, so the door answers `Unreadable` with the line's sequence and appends nothing. End state: the approval stands, and the model takes no act until it runs on a release that can read the line.
 
 ### Failure scenarios (TLC bug paths of models/connector-key)
 
