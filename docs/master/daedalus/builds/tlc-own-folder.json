@@ -1,0 +1,35 @@
+{
+  "id": "tlc-own-folder",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "the released kit's canary and the branch's own canary start TLC at the same moment on one machine: each run unpacks the standard modules in a folder of its own, so neither reads a file the other is still writing",
+        "test": "packages/daedalus/scripts/tla-test.ts"
+      },
+      {
+        "source": "EE-371",
+        "case": "two runs that both find no jar in the cache download it to two files, so neither truncates the other's",
+        "test": "packages/daedalus/scripts/tla-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/tla-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/scripts/tla-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

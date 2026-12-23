@@ -43,6 +43,16 @@ export function moduleFor(files: readonly string[], cfg: string): string | undef
 const cannot = (message: string) => (e: IoError | NotFound) => new CannotRun({ message: `${message}: ${e.message}`, cause: e });
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
+/** Java's arguments for one run of TLC. Pure. */
+export function tlcArgs(jar: string, meta: string, cfg: string, module: string): string[] {
+  return ["-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module];
+}
+
+/** Where one run writes the jar while it downloads. Pure. */
+export function partFor(jar: string, _pid: number): string {
+  return `${jar}.part`;
+}
+
 /**
  * The pinned jar's path, downloaded to the cache on first use. Its checksum is checked every time. It brings its own
  * services, because a released kit's canary calls it (packages/daedalus/src/testing/runner.ts) and that kit may know
@@ -55,7 +65,7 @@ export const tlaJar = Effect.fn("tla.jar")(function* () {
   const jar = given ?? join(cache, `tla2tools-${TLA2TOOLS_PIN.version}.jar`);
   if (given === undefined && !(yield* fs.exists(jar))) {
     yield* fs.makeDirectory(cache).pipe(Effect.mapError(cannot("cannot make the TLC cache")));
-    const part = `${jar}.part`;
+    const part = partFor(jar, process.pid);
     const r = yield* runProcess({ feature: "tla", command: "curl", args: ["-fsSL", "--retry", "3", "-o", part, TLA2TOOLS_PIN.url] });
     if (r.status !== 0) return yield* new CannotRun({ message: `tla: cannot download ${TLA2TOOLS_PIN.url}: ${r.stderr.trim()}` });
     yield* fs.rename(part, jar).pipe(Effect.mapError(cannot("cannot keep the downloaded jar")));
@@ -77,7 +87,7 @@ export const tlc = Effect.fn("tla.tlc")(function* (folder: string, cfg: string) 
   const meta = yield* fs.makeTempDirectory("naive-tlc-").pipe(Effect.mapError(cannot("tla: cannot make a TLC folder")));
   const r = yield* runProcess({
     feature: "tla", command: process.env["JAVA"] ?? "java", cwd: folder,
-    args: ["-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module],
+    args: tlcArgs(jar, meta, cfg, module),
   }).pipe(Effect.ensuring(Effect.ignore(fs.remove(meta))));
   const v = verdict(r.status);
   if (v === null) return yield* new CannotRun({ message: `tla: TLC exited ${r.status} on ${folder}/${cfg}: ${r.stdout.trim().split("\n").slice(-5).join(" | ")}` });
