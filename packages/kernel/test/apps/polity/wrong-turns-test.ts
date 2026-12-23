@@ -45,7 +45,7 @@ it("two parties consent at the same instant from the same read: one lands, the o
   assert.deepEqual([...(yield* contract).consents].sort(), ["ada", "ben"]);
 }));
 
-it("wording that changed after a party read it is nobody's consent", Effect.gen(function* () {
+it("wording that changed after a party read it is nobody's consent (models/agreed-together, kept, unread)", Effect.gen(function* () {
   yield* offered;
   yield* says("ada", [consent], "moved");
   const read = yield* signed("ben", [consent]);

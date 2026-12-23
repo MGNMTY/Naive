@@ -32,7 +32,7 @@ flowchart TD
 | [Purpose and context](purpose-and-context/README.md) | What the kernel is and is not; its black box across the eight aspects | admit, kind |
 | [Vocabulary](vocabulary/README.md) | Kernel words versus product words, namespaced | vocabulary-merge, node-test |
 | [The machine](the-machine/README.md) | Every kind a real statechart: compound, parallel, history, entry and exit, done events, timers | statechart, chained-timer |
-| [The door and entry classes](door-and-entry-classes/README.md) | Act, draft, observation; authority port; compare and append; who changes approved content | admit, content-change |
+| [The door and entry classes](door-and-entry-classes/README.md) | Act, draft, observation; authority port; compare and append; who changes approved content, and who keeps a node | admit, content-change, own-fields, agreed-together, keepers |
 | [The timeline](timeline/README.md) | The port and its adapters; envelope, Merkle log, bitemporal, erasure, table version per line | kind; D13 box-history and box-erasure |
 | [Edges and propagation](edges-and-propagation/README.md) | Derived edges from producers, asserted edges as relation nodes, Effect Graph, three strata | edges; A1 graph-propagation |
 | [Projections and reads](projections-and-reads/README.md) | Checkpoints, as-of reads, the projector port | valid-time; A1 Cache, D13 Bitemporal |

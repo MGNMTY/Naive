@@ -821,7 +821,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
     : null;
   const unread = (event: string, payload: unknown): string | null => {
     const read = kind.source === "events" ? kind.events[event as keyof M & string]?.parse(payload) : undefined;
-    return read && !read.ok ? read.why : null;
+    return read?.ok === false ? read.why : null;
   };
   const machine = shaOf(table), earlier = kind.source === "events" && kind.earlier ? { ...kind.earlier, kind: describe(kind.earlier.kind) } : null;
   const alone = (events: readonly Occurrence[], on: Instant, from?: NodeState<string, unknown>): Replayed<string, unknown> =>

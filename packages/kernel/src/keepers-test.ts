@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import { Effect, type Layer } from "effect";
-import { act, localModel, look, sign, type AnyKind, type Ask, type FieldPath, type KindId, type NodeKind, type Signer } from "../index.ts";
+import { act, localModel, look, sign, type AnyKind, type Ask, type FieldPath, type KindId, type NodeKind, type Signer } from "./index.ts";
 
 const names = { ada: "act", mal: "act", bot: "draft" } as const;
 type Who = keyof typeof names;

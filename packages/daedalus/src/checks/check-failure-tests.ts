@@ -46,12 +46,15 @@ export const readFailureTests = Effect.fn("readFailureTests")(function* (root: s
   const fs = yield* Files, configs: string[] = [], tests = new Map<string, string[]>();
   for (const { name, isDirectory } of yield* fs.listEntries(join(root, MODELS)))
     if (isDirectory) configs.push(...failing(name, yield* fs.readText(join(root, MODELS, name, "README.md"))));
-  for (const unit of (yield* fs.listEntries(join(root, "packages"))).filter((e) => e.isDirectory))
-    for (const path of yield* fs.listTree(join(root, "packages", unit.name, "src"))) {
+  for (const unit of (yield* fs.listEntries(join(root, "packages"))).filter((e) => e.isDirectory)) for (const at of ["src", "test"]) {
+    const under = join(root, "packages", unit.name, at);
+    if (!(yield* fs.exists(under))) continue;
+    for (const path of yield* fs.listTree(under)) {
       if (!TESTS.test(path)) continue;
-      const file = `packages/${unit.name}/src/${path}`;
+      const file = `packages/${unit.name}/${at}/${path}`;
       for (const c of named(yield* fs.readText(join(root, file)))) tests.set(c, [...(tests.get(c) ?? []), file]);
     }
+  }
   if (!configs.length) return yield* new CannotRun({ message: `${MODELS} holds no failing config, so there is nothing to check` });
   const list = yield* readJson(join(root, LIST)).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Listed)), Effect.mapError((e) => new CannotRun({ message: `${LIST}: ${e._tag === "SchemaError" ? e.message : describe(e)}`, cause: e })));
   return { configs, tests, list };

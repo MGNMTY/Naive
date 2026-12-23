@@ -32,7 +32,7 @@ test("a draft stays anyone's to change, also after a person returned it", () => 
   assert.deepEqual(changeOf(payment, "absent", ["draft"], agent), { then: "pass", event: "amend" });
 });
 
-test("what named parties agreed to is no one person's to change, and what a person alone approved still is", () => {
+test("what named parties agreed to is no one person's to change, and what a person alone approved still is (models/agreed-together, lone)", () => {
   const pact: Table = {
     states: [state("absent"), state("offered"), state("in_force"), state("noted")],
     events: [event("propose", "person"), event("consent", "party"), event("note", "person")],
