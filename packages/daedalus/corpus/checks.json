@@ -144,6 +144,18 @@
     }
   },
   {
+    "id": "daedalus:unread-fields",
+    "file": "packages/naive/src/checks/check-unread-fields.ts",
+    "about": "Every field an element or a program states is read by code that runs, so no module claims what no code does; the fields nothing read when the check started are listed by name and only shrink (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-unread-fields.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:owed-names",
     "file": "packages/naive/src/checks/check-owed-names.ts",
     "about": "Every name an element or a program uses for a thing with no module yet is counted by kind and function; one whose module exists, one owed as two kinds, or a report that is not today's counts fails (EE-483).",
