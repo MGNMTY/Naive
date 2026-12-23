@@ -9,11 +9,11 @@ Every event enters an executable model through one door. The door authenticates 
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Authority and admission |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any product and store; white box specific to `effect@4.2.1` (`Context`, `Layer`, `Schema`) |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; `admit` and `admitWrite` are in operation for six record types |
-| Verification method | analysis: [models/admit](../models/admit/Admit.tla) (design holds in 10 distinct states, `nocas.cfg` breaks in 4 steps); test today: `packages/naive/src/interfaces/tests/admit-test.ts` |
-| Evidence | the model; `packages/naive/src/platform/graph/admit.ts` |
-| Encoded as schema | partial: `Authority`, `RefuseRule`, `EventSpec` exist; the envelope, entry class and receipt schemas are not built |
-| Implemented | partial: the act and draft classes, for six record types |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | implementation; Naive's `admit` and `admitWrite` are in operation for six record types |
+| Verification method | analysis: [models/admit](../models/admit/Admit.tla) (design holds in 10 distinct states, `nocas.cfg` breaks in 4 steps); tests: `packages/kernel/src/door/door-test.ts`, and `packages/naive/src/interfaces/tests/admit-test.ts` for Naive's own |
+| Evidence | the models; `packages/kernel/src/door/door.ts`; `packages/naive/src/platform/graph/admit.ts` |
+| Encoded as schema | yes: `Envelope`, `Judged` and `Line` in `packages/kernel/src/ports/timeline.ts` |
+| Implemented | the kernel's door, on the timeline port; Naive still writes through its own, for six record types |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json), [EE-384](../../../decisions/EE-384.json), [EE-387](../../../decisions/EE-387.json), [EE-389](../../../decisions/EE-389.json), [EE-390](../../../decisions/EE-390.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part was added after that |
 | Serves | FD3 (only a person decides) |
@@ -47,7 +47,7 @@ Provided: one place where every write is judged, so no product, route or script 
 
 ### Function
 
-Provided: `admit(envelope, expected) -> Receipt`. Inputs: an envelope (events, each with its node, event and kind; entry class; `seen`; signature) and `expected`, the executable model's last sequence the writer read. Controls: the executable model's vocabulary and registry, the authority port, the table version. Outputs: a receipt (moved at sequence n with chain head h', or held with a draft id, or refused with a rule), one timeline line when moved or held: a held line moves no state and records the draft. Mechanism: Effect.
+Provided: `admit(envelope) -> Answer`. Input: an envelope (events, each with its node, event and kind; entry class; `seen`; signature). The door reads the executable model's last sequence itself, so a caller names none. Controls: the executable model's vocabulary and registry, the authority port, the table version. Outputs: the line's sequence, its outcome and a signed receipt, and one timeline line when moved or held: a held line moves no state and records the draft. A refusal is an error that names its rule and leaves no line, except where something waits on the answer: a refused accept, and a refused message from another executable model, each leave a refused line. Mechanism: Effect.
 
 ### Authority
 
@@ -62,7 +62,7 @@ Provided, the entry classes and what each may do:
 
 An import is one act (a person signs the folder's manifest) plus one observation per record citing it (EE-387). A mirrored record changes only by an observation (EE-390). Accepting a held draft is a new act by a person, judged again against the configuration at the head it reads. A message from another executable model is an act in the sender and an observation in the receiver, keyed by the sender's executable model and sequence ([models/two-doors](../models/two-doors/TwoDoors.tla)).
 
-Required: an authority port that answers who signed, whether the key is active, and which grants the actor holds.
+Required: an authority port that answers whether the envelope's actor signed it, as the class it claims, with a key that is active now. An agent's reach is a rule of the kind's table (`grants-reach`), so the port answers nothing about grants.
 
 ### Behavior
 
@@ -70,7 +70,7 @@ Provided: the judgment order: authenticate, class, kind known and enabled, trans
 
 ### Structure
 
-Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event, kind, `seen`, the node's sequence the signer read, and an optional override with its reason; `type` and `subject` name the first), `entryclass`, `accepts` (the held line an accept answers), `expected`, `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field but `expected`, and the payload only as a digest of its parts' salted digests, each salt inside its own encrypted part, so a line's signature still verifies, and every part still readable is still proved, after erasure deletes one part's key ([what the payload holds](../timeline/README.md#what-the-payload-holds)) (`signedBytes` in `packages/kernel/src/ports/timeline.ts`). The door stamps the table version of each event's kind, the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. Record time never goes backwards: the door stamps the later of its clock and the last line's record time (`recordTime`), because replay fires timers by it. Required: none.
+Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event, kind, `seen`, the node's sequence the signer read, and an optional override with its reason; `type` and `subject` name the first), `entryclass`, `accepts` (the held line an accept answers), `declines` (the held line a rejection or a withdrawal closes; such an envelope carries no event), `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field, and the payload only as a digest of its parts' salted digests, each salt inside its own encrypted part, so a line's signature still verifies, and every part still readable is still proved, after erasure deletes one part's key ([what the payload holds](../timeline/README.md#what-the-payload-holds)) (`signedBytes` in `packages/kernel/src/ports/timeline.ts`). The door stamps the table version of each event's kind, the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. The record time is the moment the door judged at (`Judged.recordedAt`), and never earlier than the last line's: replay fires the timers due by it, so a deadline that passed between the judgment and the append would leave a line replay cannot step. Required: none.
 
 ### Derivation
 
@@ -78,7 +78,7 @@ Provided: the refusal's sentence comes from the rule's `why`, never written by t
 
 ### Effects
 
-Provided: `admit` is an Effect program; its errors are tagged (`Refused`, `HeadMoved`, `UnknownKind`, `KeyInactive`, `Unsigned`). A key revoked between signing and admission is refused with `KeyInactive` at the authority port. Required: a host entry point runs it.
+Provided: `admit` is an Effect program; its errors are tagged (`Refused` with its rule, `SubjectMoved`, `IdReused`, `DraftAnswered`, `KeyInactive`, `Unsigned`, `Unreadable`). `HeadMoved` never reaches the caller: the door judges again. `Unreadable` names a line that was judged under a table of its kind this release does not have: the door then judges nothing, because a changed row could undo what a person approved. A key revoked between signing and admission is refused with `KeyInactive` at the authority port. Required: a host entry point runs it.
 
 ### Observation
 
@@ -92,11 +92,11 @@ Provided: one span per admission with the outcome, the rule and the node; the re
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/admit.ts` (`admit`, `admitRecord`, `admitWrite`). Compare and append and the receipt are not built.
+Bound to `packages/kernel/src/door/door.ts` (`admit`), which reads the model through `packages/kernel/src/reads/world.ts` (`worldAt`), judges with `packages/kernel/src/door/judge.ts` (`judge`, pure) and lands the line through the timeline port. Naive's own door is `packages/naive/src/platform/graph/admit.ts` (`admit`, `admitRecord`, `admitWrite`).
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/admit.ts` (`authorityTable`, the four refusal reasons) and `packages/naive/src/core/identity.ts` (`currentSigned`, Naive's half of the authority port today). The port, the observation class and the connector key are not built.
+Bound to `packages/kernel/src/door/door.ts` (`Authority`, the port), `packages/kernel/src/door/judge.ts` (the entry classes), `packages/naive/src/platform/graph/admit.ts` (`authorityTable`, the four refusal reasons) and `packages/naive/src/core/identity.ts` (`currentSigned`, what Naive's adapter of the port will read). The connector key is not built.
 
 #### Connector keys
 
@@ -110,15 +110,15 @@ One pure function, `planAppend`, holds every append rule in a fixed order: the s
 
 #### What a line says it did
 
-Every line carries an outcome: moved (per event, the guards that held and the guards a person overrode with their signed reason), held (with the draft) or refused (with its rule). Replay steps only moved lines (`stepsOnReplay`). It takes each guard's answer from the line (`answersFrom`), so an overridden move replays the row it allowed, and it runs the row's `reduce`, `raises` and `clears` as the live step did: unlike `stepByGuards`, which leaves them out because the Lean model covers control only, the replay step drops only the guard calls. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge; their guards read only the configuration and can run again.
+Every line carries an outcome: moved (per event, the guards that held and the guards a person overrode with their signed reason), held (with the draft) or refused (with its rule). Replay steps only moved lines, and takes each guard's answer from the line (`worldAt` in `packages/kernel/src/reads/world.ts`), so an overridden move replays the row it allowed, and it runs the row's `reduce`, `raises` and `clears` as the live step did: unlike `stepByGuards`, which leaves them out because the Lean model covers control only, the replay step drops only the guard calls. A timer and a done event have no line of their own, so their guards are given no dependency, live or in replay, and give one answer in both.
 
-Several events in one line are judged in order, each against the state the one before left, and the line is all or nothing: one refusal refuses the line (`judgeAll`). An act goes back to the person when any event's node moved since that event's `seen`.
+Several events in one line are judged in order, each against the state the one before left, and the line is all or nothing: one refusal refuses the line (`judge`). An act goes back to the person when any event's node moved since that event's `seen`.
 
-An accept names the held line it answers (`accepts`). Once a line accepts or rejects a draft, the door refuses any further answer with `draft-answered` (`accept` in `packages/naive/src/platform/graph/held-draft.ts`), so one held payment is never paid twice.
+An accept names the held line it answers (`accepts`) and carries the events the person agrees to, which are judged like any other act. A person rejects a draft, and the agent that drafted it withdraws it, with an envelope that names it in `declines` and carries no event; its line is refused with the rule `rejected` or `withdrawn`. Once a line answers a draft, any further answer is refused with `DraftAnswered` (`planAppend`), so one held payment is never paid twice.
 
 #### A change to what a person approved
 
-A write that changes a node's content and keeps its state is still an event: `amend`, or `revise` once a person has approved it. A state is settled when it can only be reached through an event a person or a named party fires. The door asks one question of the state before the write (`changeOf` in `packages/naive/src/platform/graph/content-change.ts`):
+A write that changes a node's content and keeps its state is still an event: `amend`, or `revise` once a person has approved it. A state is settled when it can only be reached through an event a person or a named party fires. The door asks one question of the state before the write (`changeOf` in `packages/kernel/src/door/content-change.ts`):
 
 | The state before the write | A person | A worker or agent |
 |---|---|---|
@@ -126,15 +126,15 @@ A write that changes a node's content and keeps its state is still an event: `am
 | settled, such as approved or active | `revise` lands | `revise` is held as a draft |
 | absorbing, such as paid | refused with `no-row` | refused with `no-row` |
 
-Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
+Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. In a kind with nested states a done event opens its target only when the final states behind it are open, so a region a person finished stays settled. The change itself is folded into the node's data, so a guard reads the amount as amended. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
 
 #### The same envelope twice
 
-The door checks the envelope id before the sequence. The same id with the same signed bytes is answered with the first line's receipt and appends nothing; the same id over other bytes is refused `id-reused`, so a caller is never told a new act landed when it did not (`IdReused`).
+The door checks the envelope id before anything else. The same id with the same signed bytes and signature is answered with the first line's receipt and appends nothing, also when its key was revoked since; the same id over other bytes is refused `id-reused`, so a caller is never told a new act landed when it did not (`IdReused`).
 
 #### Rate and size limits
 
-The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`packages/naive/src/platform/graph/door-limits.ts`, `limitRefusal`, five cases in `door-limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it. Because a refusal is never a line, a sender whose envelopes are all refused never fills the window; the host therefore also limits attempts before the door, per signer and per connection, counting in its own memory and never on the timeline.
+The door refuses before authority and the table when an envelope is larger than the host's limit or its signer already has the limit's number of lines in the window (`packages/kernel/src/door/limits.ts`, `limitRefusal`, five cases in `limits-test.ts`). A limit is a refusal, never a line, so replay never meets one, and the count comes from the timeline, so no counter is stored. The numbers are the host's, per plan, through the host port. A rate refusal carries `retryAfter`, the time the oldest line in the window leaves it. Because a refusal is never a line, a sender whose envelopes are all refused never fills the window; the host therefore also limits attempts before the door, per signer and per connection, counting in its own memory and never on the timeline.
 
 ### Behavior
 
@@ -142,7 +142,7 @@ Bound to `packages/kernel/src/machine/machine.ts` (`step`, `mayFire`).
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/timeline.ts` (today's line). The CloudEvents envelope is not built.
+Bound to `packages/kernel/src/ports/timeline.ts` (`Envelope`, `Line`) and `packages/naive/src/platform/graph/timeline.ts` (the lines Naive writes today).
 
 ### Derivation
 
@@ -150,11 +150,11 @@ Bound to `packages/kernel/src/machine/machine.ts` (`EventSpec.why`).
 
 ### Effects
 
-Bound to `packages/kernel/src/ports/errors.ts` (`Refused` exists). `HeadMoved`, `UnknownKind`, `KeyInactive` and `Unsigned` are not built.
+Bound to `packages/kernel/src/ports/errors.ts` (`Refused`), `packages/kernel/src/ports/timeline.ts` (`HeadMoved`, `SubjectMoved`, `IdReused`, `DraftAnswered`) and `packages/kernel/src/door/door.ts` (`KeyInactive`, `Unsigned`, `Unreadable`, and `Host`, which ships a line outside the host before its receipt leaves).
 
 ### Observation
 
-Bound to `packages/kernel/src/ports/tracer.ts`. The span per admission and the signed receipt are not built.
+Bound to `packages/kernel/src/door/door.ts` (the span `kernel/admit`, with the node, the outcome and the rule) and `packages/kernel/src/ports/timeline-proofs.ts` (the signed receipt).
 
 ## Relationships
 
@@ -162,7 +162,7 @@ Bound to `packages/kernel/src/ports/tracer.ts`. The span per admission and the s
 - **refines:** the Authority and Function faces of [Purpose and context](../purpose-and-context/README.md).
 - **uses:** [the machine](../the-machine/README.md), [the vocabulary](../vocabulary/README.md), the timeline port, durable work.
 - **realizes:** [EE-387](../../../decisions/EE-387.json) entry classes, [EE-300](../../../decisions/EE-300.json) one door.
-- **verify:** [models/admit](../models/admit/Admit.tla) (gray-box, door with timeline); `admit-test.ts`.
+- **verify:** [models/admit](../models/admit/Admit.tla) (gray-box, door with timeline); `door-test.ts`; `admit-test.ts`.
 - **allocation:** the record-to-event adapter (`Stored.intents`) to each product, outside the kernel. A record write with no event decoder becomes events through `Stored.intents` in `machine.ts`, which defaults to the one act between the two statuses, then `amend`; two candidate acts and no name is a refusal that asks for the event by name.
 
 ## Runtime view
@@ -196,7 +196,7 @@ Two writers read the model at its last sequence, 7, and are both judged against 
 
 ### Failure scenario: an accept after the node moved (TLC bug path of models/held-draft)
 
-An agent drafts closing a node while it is open, and the door writes a held line. A person then closes the node directly. Later a person accepts the draft. If the accept applied the drafted move as it was drafted (`blind.cfg`), a second close would land on a closed node. The accept is a new act judged again (`packages/naive/src/platform/graph/held-draft.ts`, `accept`), so it is refused with `no-row`. End state: one close, the draft decided.
+An agent drafts closing a node while it is open, and the door writes a held line. A person then closes the node directly. Later a person accepts the draft. If the accept applied the drafted move as it was drafted (`blind.cfg`), a second close would land on a closed node. The accept is a new act judged again (`packages/kernel/src/door/door.ts`, `admit`), so it is refused with `no-row`. End state: one close, the draft decided.
 
 ### Failure scenario: one draft accepted twice (TLC bug path of models/held-draft)
 
@@ -213,6 +213,10 @@ Node a requires b, and b requires c. Writer A is judged to start a while nothing
 ### Failure scenario: approving a version never read (TLC bug path of models/seen-by-signer)
 
 A person reads version 1 of a draft and signs an approval. An editor amends the draft to version 2 before the approval is admitted. If the door judged the signed act again on its own (`judgedagain.cfg`), version 2 would be approved though nobody read it. The act names `seen`; the subject moved, so the append is refused with `SubjectMoved` and the act goes back to the person. End state: the approval names the version that was read.
+
+### Failure scenario (TLC bug path of models/kind, `nostamp.cfg`, 3 steps)
+
+A person approves a payment under version 1 of its kind. A release ships version 2, where approve leaves from another state. A door that read the old line under version 2 would find the payment still a draft, and would admit sending it from there. The line carries version 1, so the door answers `Unreadable` with the line's sequence and appends nothing. End state: the approval stands, and the model takes no act until it runs on a release that can read the line.
 
 ### Failure scenarios (TLC bug paths of models/connector-key)
 
@@ -236,16 +240,16 @@ Security after [ISO/IEC 25010](ref:iso-iec-25010): no code path writes a line wi
 
 ## Standards
 
-CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-9162) (receipts), W3C Trace Context (`traceparent`). EE-384 adopted them; none is built.
+CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-9162) (receipts), W3C Trace Context (`traceparent`). EE-384 adopted them.
 
 ## Decisions
 
 | Decision | Enforcer |
 |---|---|
 | [EE-300](../../../decisions/EE-300.json) one door | `check-authority.ts` |
-| [EE-387](../../../decisions/EE-387.json) entry classes | the door's class table (not built) |
+| [EE-387](../../../decisions/EE-387.json) entry classes | `door-test.ts` |
 | [EE-525](../../../decisions/EE-525.json) approved content changes only by a person | [models/content-change](../models/content-change/ContentChange.tla); `content-change-test.ts` |
-| [EE-500](../../../decisions/EE-500.json) compare and append | the model; a frozen test replaying the bug path (not built) |
+| [EE-500](../../../decisions/EE-500.json) compare and append | the model; `door-test.ts` and `timeline-contract.ts`, which replay its bug path |
 
 ## Gap table
 
@@ -258,7 +262,7 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 | 5 | answered | A person or outside party answers late or never: a draft held for a person moves no state and stays held until a person's act accepts it; that act is judged again at the head it reads, so a late acceptance after the node moved is refused, never applied blind ([Admit.tla](../models/admit/Admit.tla), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 | 6 | answered | The same event arrives twice: a message from another executable model is keyed by the sender's executable model and sequence, so a retry after a lost acknowledgement is a duplicate and is admitted once ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), `unkeyed.cfg`; [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
 | 7 | answered | An answer is wrong, and how that is caught: a line signed with a stolen connector key is caught when the key is revoked from `compromised_from`: every line it signed since is marked suspect and the connector reads the originals again; a judgment against a node that has since moved is caught by compare and append ([ConnectorKey.tla](../models/connector-key/ConnectorKey.tla), [Admit.tla](../models/admit/Admit.tla)) |
-| 8 | answered | What bounds its cost and time: the door refuses an envelope larger than the host's limit, or from a signer already at its line limit in the window, before authority and the table, counting from the timeline ([door-limits-test.ts](../../../../packages/naive/src/platform/graph/door-limits-test.ts)) |
+| 8 | answered | What bounds its cost and time: the door refuses an envelope larger than the host's limit, or from a signer already at its line limit in the window, before authority and the table, counting from the timeline ([limits-test.ts](../../../../packages/kernel/src/door/limits-test.ts), [door-test.ts](../../../../packages/kernel/src/door/door-test.ts)) |
 | 9 | answered | What leaves the box and cannot be undone: only the receipt or the refusal goes back to the caller; a message to another executable model leaves through an outbox that sends only lines already appended ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), `sendfirst.cfg`) |
 | 10 | answered | Two of it run at once on the same thing: two writers judged against one configuration cannot both land, because the second append is refused with `HeadMoved`, judged again and answered ([Admit.tla](../models/admit/Admit.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: a connector key retires only after its successor is active, and a revoked key stops the connector until a person issues a new one; an extension turned off refuses its kind's events with `extension-off`; a crash that wrote a line and not the counter is repaired from the journal's tail ([ConnectorKey.tla](../models/connector-key/ConnectorKey.tla), [extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts), [timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
@@ -266,5 +270,4 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 
 ## Open work
 
-- Build the envelope, the entry class table, the authority port and compare and append (not built).
-- Move `Stored.intents` adapters to their products, and have the door ask `changeOf` of every write that changes content (not built).
+- Move Naive's writes onto the kernel's door, with the `Stored.intents` adapters in Naive (not built).

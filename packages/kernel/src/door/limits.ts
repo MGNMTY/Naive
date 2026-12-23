@@ -6,7 +6,7 @@
  * window before the envelope's record time), so there is no counter to store, lose or disagree with the history.
  * The numbers belong to the host (the hosted platform sets them per plan), and reach the door through the host port.
  */
-import type { Instant } from "../../../../kernel/src/machine/machine.ts";
+import type { Instant } from "../machine/machine.ts";
 
 export interface Limits {
   /** Most lines one signer may add in any window of `windowSeconds`. */
