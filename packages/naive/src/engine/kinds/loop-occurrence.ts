@@ -42,6 +42,7 @@
 
 import type { Actor, EventSpec, KindId, NodeKind, Parsed, RegisteredKind, StepCtx, Instant } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 /** The loop modes, as `loops` in naive.config.json names them. */
 export const MODES = ["manual", "ask", "auto"] as const;

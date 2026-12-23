@@ -30,6 +30,7 @@
 
 import type { Actor, EdgeKind, Effective, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "publication" as KindId;
 const NO_CLOCK = "" as Instant;
