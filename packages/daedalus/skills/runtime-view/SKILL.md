@@ -1,7 +1,11 @@
-<!-- Copied 2026-12-19 from Torian's account skill "runtime-view" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. -->
-
+---
+name: runtime-view
+description: "Use when writing or reviewing any design, spec or plan: walk each key scenario end to end as an arc42 runtime view, so every flow and loop is explicit."
+---
 
 # Runtime view
+
+Extends pstack's `principle-model-the-domain`.
 
 A design that lists parts (kinds, schemas, rules, routes) but never walks one run from start to finish is not done. The standard term is the runtime view (arc42 section 6): one scenario at a time, drawn as a sequence diagram. Use that term; do not coin another.
 
@@ -33,7 +37,7 @@ Write these in plain sentences, then draw them.
 7. **Failure path**: what happens when a step fails, times out or is refused, and how it fails closed.
 8. **For a loop**: what starts each turn, what state carries between turns, and what ends it (condition, budget or a person).
 9. **End state**: what is true when the scenario finishes, and what the person sees.
-10. **Built or not built**: mark every step. Cite the file or command for a built step; say "not built" for the rest.
+10. **Built or waiting**: mark every step. Cite the file or command for a built step; say `not built` for the rest.
 
 ## Every object is a node with a state
 
@@ -44,7 +48,7 @@ Every project, not only Naive, keeps its objects as stateful nodes of a graph ma
 
 ## Diagram
 
-One mermaid `sequenceDiagram` per scenario. On each arrow that writes, add a `Note` with the node and its state change, and the route's state (open, locked or held). Use `box` groups for where steps run (Local, Hosted, Outside). Use `alt` for the failure path and `loop` for loops, with the end condition written on the loop. Mark steps that are not built with `Note over ... : not built`.
+One mermaid `sequenceDiagram` per scenario. On each arrow that writes, add a `Note` with the node and its state change, and the route's state (open, locked or held). Use `box` groups for where steps run (Local, Hosted, Outside). Use `alt` for the failure path and `loop` for loops, with the end condition written on the loop. Mark each step still waiting for its build with `Note over ... : not built`.
 
 A state machine (`stateDiagram-v2`) does not replace a runtime view. It shows the states of one object; the runtime view shows the run across actors.
 

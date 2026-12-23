@@ -1,0 +1,11 @@
+{
+  "name": "daedalus",
+  "version": "0.3.3",
+  "description": "Daedalus, the architecture framework every design here follows: which instruction each step needs, and the checks a draft must pass before anyone sees it. Works beside pstack.",
+  "author": {
+    "name": "Torian Johnson",
+    "url": "https://github.com/tchjhnsn"
+  },
+  "repository": "https://github.com/MGNMTY/Naive",
+  "license": "UNLICENSED"
+}

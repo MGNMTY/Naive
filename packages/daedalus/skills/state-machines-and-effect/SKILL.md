@@ -1,7 +1,11 @@
-<!-- Copied 2026-12-19 from Torian's account skill "state-machines-and-effect" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. -->
-
+---
+name: state-machines-and-effect
+description: "Use when designing, specifying, reviewing or building anything in Naive (or any project on its graph machine): every object is a node kind with a statechart, every workflow is an Effect program."
+---
 
 # State machines and Effect code
+
+Extends pstack's `principle-model-the-domain`.
 
 This is the core of what Naive is. Two rules, no exceptions:
 
