@@ -317,6 +317,8 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   /** The edges a node's own state implies. A kind whose data names no other node leaves it out. */
   readonly produces?: Producer<S, D>;
   readonly level?: (state: NodeState<S, D>) => number;
+  /** What another node builds on when it pins this one, such as a text and not who approved it. Left out, all it says and its state. */
+  readonly says?: (state: NodeState<S, D>) => unknown;
   /** What its events do to the world outside the kernel. The door writes on each line which programs it starts. */
   readonly effects?: readonly SideEffect<keyof M & string>[];
   /** Moved up when a fold, a cause or a deadline's rule changes and no row does, so the kind still gets another table. */
@@ -712,6 +714,8 @@ export interface RegisteredKind {
   readonly derive: ((depends: (edge: EdgeKind) => readonly Effective[], on: Instant) => NodeState<string, unknown>) | null;
   /** The kind's producer with its types erased, or null for a kind that names no other node. */
   readonly produces: Producer<string, unknown> | null;
+  /** What another node builds on when it pins one of these. Null is all it says and its state. */
+  readonly says: ((state: NodeState<string, unknown>) => unknown) | null;
   readonly stored: { readonly record: string; readonly parts: FieldPath | null; readonly names_events: boolean } | null;
   /** What its events do outside the kernel. Empty for a derived kind. */
   readonly effects: readonly SideEffect[];
@@ -816,6 +820,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,
+    says: kind.source === "events" ? (kind.says as RegisteredKind["says"] | undefined) ?? null : null,
   };
   versions.set(machine, registered);
   return registered;

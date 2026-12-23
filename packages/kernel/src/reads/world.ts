@@ -2,10 +2,11 @@
 // Pure over the lines, so the door judges against the same state replay will reach. A guard's answer is read from the
 // line, never asked again, because what it read may have changed since (models/replay-guard).
 
-import { parseNodeId, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind } from "../machine/machine.ts";
+import { createHash } from "node:crypto";
+import { parseNodeId, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind, type Sha } from "../machine/machine.ts";
 import { answersFrom } from "../machine/index.ts";
 import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
-import type { Envelope, Line, MovedEvent } from "../ports/timeline.ts";
+import { canonical, type Envelope, type Line, type MovedEvent } from "../ports/timeline.ts";
 import type { Registry } from "../registry/kind-registry.ts";
 import type { Change } from "./payload-parts.ts";
 
@@ -38,10 +39,23 @@ export const contentOnly = (kind: RegisteredKind, event: string): boolean => (ev
 export const payloadOf = (kind: RegisteredKind | undefined, event: string, change: Change | null | undefined): unknown =>
   kind && contentOnly(kind, event) ? change ?? { set: {}, removed: [] } : change?.set ?? {};
 
+/**
+ * A node's version: the sha256 of what its kind says another node builds on, or of its state and all it says. An edge
+ * pinned to one is moved past once that differs, and is not once it is back. Its causes are left out, because harm to a
+ * node changes nothing it says.
+ */
+export const versionOf = (kind: Pick<RegisteredKind, "says">, own: NodeState<string, unknown>): Sha =>
+  createHash("sha256").update(canonical(kind.says ? kind.says(own) : { s: own.s, data: own.data, ...(own.cfg ? { active: own.cfg.active } : {}) })).digest("hex") as Sha;
+
 /** The world from every node's own state. */
 export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = [], fired: readonly Fired[] = []): World => {
   const { kinds, vocabulary } = model, edges = model.edgesOf(own);
-  const views = [...own].map(([id, state]) => ({ id, own: state, stage: kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
+  // Only a node some edge pins is hashed, because nothing else compares a version.
+  const pinned = new Set(edges.flatMap((e) => (e.pin === null ? [] : [e.on])));
+  const views = [...own].map(([id, state]) => {
+    const kind = kinds.get(parseNodeId(id)!.kind)!;
+    return { id, own: state, stage: kind.stageOf(state.s), level: null, version: pinned.has(id) ? versionOf(kind, state) : null };
+  });
   const states = graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) });
   return { at, own, broken, fired, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)),
     nodes: (kind) => (kinds.has(kind as KindId) ? [...states].flatMap(([id, node]) => (own.has(id) && parseNodeId(id)?.kind === kind ? [node] : [])) : null) };

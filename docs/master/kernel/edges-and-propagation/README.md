@@ -125,7 +125,7 @@ Harm runs along the arrows. A connection whose calls fail raises `anomaly` on it
 
 #### The graph in Effect Graph
 
-`modelGraph` builds one Effect `Graph` (`tools/repos/effect/packages/effect/src/Graph.ts`) on every read: a node per live node, and an edge per produced edge and per `active` relation. Two edges are one when their word, dependent, on, pin and window are the same, so one node may cite two versions of another. The same nodes and edges in any order give the same graph.
+`modelGraph` builds one Effect `Graph` (`tools/repos/effect/packages/effect/src/Graph.ts`) on every read: a node per live node, and an edge per produced edge and per `active` relation. Two edges are one when their word, dependent, on, pin and window are the same, so one node may cite two versions of another. A node's version is the sha256 of the state it is in and what it says, or of the part its kind names as what others build on, such as a document's text and not its approval (`versionOf` in [`world.ts`](../../../../packages/kernel/src/reads/world.ts)), worked out on each read for the nodes an edge pins. Once that differs from the pin the edge has moved past it, and once it is back it has not ([`node-version-test.ts`](../../../../packages/kernel/src/door/node-version-test.ts)). The same nodes and edges in any order give the same graph.
 
 #### Incremental propagation
 

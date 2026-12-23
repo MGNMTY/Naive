@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/kernel/src/door/node-version-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "4160e8a18d5abf8cf90fe970aaab0e336c3275b3",
     "frozen": [
       "packages/kernel/src/door/node-version-test.ts"
     ],
