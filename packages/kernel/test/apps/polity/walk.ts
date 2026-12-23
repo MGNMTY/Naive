@@ -41,7 +41,8 @@ const walk = Effect.gen(function* () {
   yield* at(15);
   yield* stands(ROPE, "late, impaired");
   yield* stands(WELL, "in_force, impaired");
-  yield* TestClock.adjust("1 second");
+  // The notice goes out beside the walk, so the walk waits for its run to read done.
+  yield* TestClock.adjust("1 second").pipe(Effect.andThen(look()), Effect.map((v) => v.nodes("run").some((r) => r.s === "done")), Effect.repeat({ until: (done) => done, times: 100 }));
   console.log(`   letters sent about: ${letters.join(", ")}`);
   assert.deepEqual(letters, [ROPE]);
   assert.ok((yield* lines).slice(before).every((l) => l.envelope.actor === "runner"), "no person had to say the date was missed");

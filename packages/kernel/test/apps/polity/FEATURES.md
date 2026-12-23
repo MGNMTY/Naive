@@ -89,6 +89,6 @@ stateDiagram-v2
 
 - **What it is.** A program the kernel starts once for a move, here the notice that a date was missed.
 - **How the application reaches it.** `effects` on the duty, and `perform` gives the program its body.
-- **How to run it.** The walk moves one second past the date and reads one letter.
+- **How to run it.** The walk moves past the date, waits until the run reads `done`, and reads one letter.
 - **What proves it.** The walk: one letter, about `duty/well/rope`.
-- **What goes wrong.** The letter is a list in memory, so no real message is sent. Any person may cancel or approve a run, whoever the parties are.
+- **What goes wrong.** The program runs beside whoever moved the clock, so a reader waits for its run and never for a fixed time. The letter is a list in memory, so no real message is sent. Any person may cancel or approve a run, whoever the parties are.
