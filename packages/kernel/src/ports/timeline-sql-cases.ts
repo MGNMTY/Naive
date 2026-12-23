@@ -195,8 +195,8 @@ const opened = Effect.fnUntraced(function* (store: Store, stopping: Store) {
  *  and its escape, two cases, and SQL. */
 const NAMES = ["a", "A", "a ", "\ud800", "\udc00", "\ufffd", "a\u0000b", "a\\u0000b", "a\u0000c", "é", "e\u0301", "", "'); DROP TABLE line;--", "node/1#part"];
 
-/** The same random operations against both, one answer compared at a time. A failure names its seed, which replays it. */
-const sameAsMemory = Effect.fnUntraced(function* (store: Store, seed: number) {
+/** Numbers below a bound, and members of a list, that one seed always gives in the same order. */
+export const randomFrom = (seed: number) => {
   let state = seed;
   const random = (below: number): number => {
     state = (state + 0x6d2b79f5) | 0;
@@ -204,7 +204,13 @@ const sameAsMemory = Effect.fnUntraced(function* (store: Store, seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) % below;
   };
-  const pick = <A>(from: readonly [A, ...A[]] | readonly A[]): A => { const got = from[random(from.length)]; assert.ok(got !== undefined); return got; };
+  const pick = <A>(from: readonly A[]): A => { const got = from[random(from.length)]; assert.ok(got !== undefined); return got; };
+  return { random, pick };
+};
+
+/** The same random operations against both, one answer compared at a time. A failure names its seed, which replays it. */
+const sameAsMemory = Effect.fnUntraced(function* (store: Store, seed: number) {
+  const { random, pick } = randomFrom(seed);
   const memory = yield* Timeline.pipe(Effect.provide(memoryTimeline()));
   let sql: Port = yield* open(store);
   const sent: Judged[] = [], seen = new Map<string, number>();
