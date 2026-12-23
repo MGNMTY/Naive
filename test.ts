@@ -564,6 +564,7 @@ export const steps: Step[] = [
   ["kernel design: the macrostep rests where XState rests on random charts, but on the one chart where XState departs from the standard (EE-526)", "node", ["packages/kernel/src/machine/macrostep-xstate-test.ts"]],
   ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
   ["a permission through the kernel's door: its ceiling is measured off the business's own roles, delegation and connections, never from what the write claims (EE-308, EE-500)", "node", ["packages/naive/src/engine/agents/ceiling-test.ts"]],
+  ["a document through the kernel's door: its rungs climb in order, go stale with what they were built from, and go out only on a person's decision for those exact words (EE-218, EE-497, EE-501, model rung)", "node", ["packages/naive/src/engine/kinds/document-door-test.ts"]],
   ["a guard reads every node of a kind from the timeline, never from what the sender claims (EE-500)", "node", ["packages/kernel/src/door/guard-reads-test.ts"]],
   ["an edge pinned to what a node said goes stale once the node says something else (EE-501)", "node", ["packages/kernel/src/door/node-version-test.ts"]],
   ["the kernel's door holds the rules a kind gives its fields: frozen, append only, never widens, only a person's (EE-500)", "node", ["packages/kernel/src/door/field-rules-test.ts"]],
