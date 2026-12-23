@@ -45,7 +45,7 @@
       "packages/naive/src/platform/graph/content-change-test.ts",
       "packages/naive/src/platform/graph/payload-parts-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "05cb7bb52898165ba51f4dce95d9439739b0cad7",
     "frozen": [
       "packages/naive/src/platform/graph/timers-test.ts",
       "packages/naive/src/platform/graph/valid-time-test.ts",

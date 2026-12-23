@@ -15,7 +15,7 @@ Every event enters an executable model through one door. The door authenticates 
 | Encoded as schema | partial: `Authority`, `RefuseRule`, `EventSpec` exist; the envelope, entry class and receipt schemas are not built |
 | Implemented | partial: the act and draft classes, for six record types |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json), [EE-384](../../../decisions/EE-384.json), [EE-387](../../../decisions/EE-387.json), [EE-389](../../../decisions/EE-389.json), [EE-390](../../../decisions/EE-390.json) |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part was added after that |
 | Serves | FD3 (only a person decides) |
 
 ## Stakeholders and concerns
@@ -70,7 +70,7 @@ Provided: the judgment order: authenticate, class, kind known and enabled, trans
 
 ### Structure
 
-Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event, kind, `seen`, the node's sequence the signer read, and an optional override with its reason; `type` and `subject` name the first), `entryclass`, `accepts` (the held line an accept answers), `expected`, `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field but `expected`, and the payload only as a salted digest whose salt sits inside the encrypted payload, so a line's signature still verifies after erasure deletes the payload's key (`signedFields` in `packages/naive/src/platform/graph/compare-append.ts`). The door stamps the table version of each event's kind, the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. Record time never goes backwards: the door stamps the later of its clock and the last line's record time (`recordTime`), because replay fires timers by it. Required: none.
+Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event, kind, `seen`, the node's sequence the signer read, and an optional override with its reason; `type` and `subject` name the first), `entryclass`, `accepts` (the held line an accept answers), `expected`, `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field but `expected`, and the payload only as a digest of its parts' salted digests, each salt inside its own encrypted part, so a line's signature still verifies, and every part still readable is still proved, after erasure deletes one part's key ([what the payload holds](../timeline/README.md#what-the-payload-holds)) (`signedFields` in `packages/naive/src/platform/graph/compare-append.ts`). The door stamps the table version of each event's kind, the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. Record time never goes backwards: the door stamps the later of its clock and the last line's record time (`recordTime`), because replay fires timers by it. Required: none.
 
 ### Derivation
 
@@ -115,6 +115,18 @@ Every line carries an outcome: moved (per event, the guards that held and the gu
 Several events in one line are judged in order, each against the state the one before left, and the line is all or nothing: one refusal refuses the line (`judgeAll`). An act goes back to the person when any event's node moved since that event's `seen`.
 
 An accept names the held line it answers (`accepts`). Once a line accepts or rejects a draft, the door refuses any further answer with `draft-answered` (`accept` in `packages/naive/src/platform/graph/held-draft.ts`), so one held payment is never paid twice.
+
+#### A change to what a person approved
+
+A write that changes a node's content and keeps its state is still an event: `amend`, or `revise` once a person has approved it. A state is settled when it can only be reached through an event a person or a named party fires. The door asks one question of the state before the write (`changeOf` in `packages/naive/src/platform/graph/content-change.ts`):
+
+| The state before the write | A person | A worker or agent |
+|---|---|---|
+| open, such as a draft | `amend` lands | `amend` lands |
+| settled, such as approved or active | `revise` lands | `revise` is held as a draft |
+| absorbing, such as paid | refused with `no-row` | refused with `no-row` |
+
+Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
 
 #### The same envelope twice
 
@@ -180,7 +192,7 @@ The node is `daedalus:check/docs-required`; its configuration moves from `{requi
 
 ### Failure scenario: the node moved (TLC bug path of models/admit)
 
-Two writers read the node at sequence 7 and are both judged against `open`. The first appends; the node moves to 8. The second append expects 7, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered. The bug path becomes the named test `admit/nocas` ([bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)).
+Two writers read the model at its last sequence, 7, and are both judged against `open`. The first appends, and the model's last sequence is 8. The second append expects 7, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered. The bug path becomes the named test `admit/nocas` ([bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)).
 
 ### Failure scenario: an accept after the node moved (TLC bug path of models/held-draft)
 
@@ -189,6 +201,10 @@ An agent drafts closing a node while it is open, and the door writes a held line
 ### Failure scenario: one draft accepted twice (TLC bug path of models/held-draft)
 
 An agent drafts a payment of 5 and the door holds it. Two people each accept it. Without `accepts` (`twice.cfg`), both accepts land and 10 is paid. With it, the second accept names a held line already answered and is refused with `draft-answered`. End state: one payment of 5.
+
+### Failure scenario: an approved payment rewritten (TLC bug paths of models/content-change)
+
+A person approves a payment of 5 and an agent then writes the same payment, still approved, with 50. If a write that keeps the state passes unread (`keepstate.cfg`, 3 states), 50 stands approved and nobody agreed to it. If only the move is judged (`carried.cfg`, 3 states), the agent changes the amount in the write that starts the sending. The design reads the state before the write, finds it settled and holds the agent's change as a draft. End state: 5 is approved, and 50 waits for a person.
 
 ### Failure scenario: harm two hops away (TLC bug paths of models/judge-at-head)
 
@@ -211,6 +227,7 @@ A person reads version 1 of a draft and signs an approval. An editor amends the 
 | [models/held-draft](../models/held-draft/HeldDraft.tla) | a held draft moves nothing; an accept is judged again where it lands; a draft is answered once, by an accept, a reject or the agent withdrawing it | `design.cfg`, 39 states | `blind.cfg`, `twice.cfg` |
 | [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) | every line is legal where it lands, and every writer is answered | `design.cfg`, `designlink.cfg` | `twohops.cfg`, `newedge.cfg` |
 | [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla) | an approval names the version its signer read | `design.cfg` | `judgedagain.cfg` |
+| [models/content-change](../models/content-change/ContentChange.tla) | past an approval, the content is what a person last agreed to | `design.cfg`, 16 states | `keepstate.cfg`, `carried.cfg` |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
 
 ## Quality
@@ -227,6 +244,7 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 |---|---|
 | [EE-300](../../../decisions/EE-300.json) one door | `check-authority.ts` |
 | [EE-387](../../../decisions/EE-387.json) entry classes | the door's class table (not built) |
+| [EE-525](../../../decisions/EE-525.json) approved content changes only by a person | [models/content-change](../models/content-change/ContentChange.tla); `content-change-test.ts` |
 | [EE-500](../../../decisions/EE-500.json) compare and append | the model; a frozen test replaying the bug path (not built) |
 
 ## Gap table
@@ -249,4 +267,4 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 ## Open work
 
 - Build the envelope, the entry class table, the authority port and compare and append (not built).
-- Move `Stored.intents` adapters to their products (not built).
+- Move `Stored.intents` adapters to their products, and have the door ask `changeOf` of every write that changes content (not built).

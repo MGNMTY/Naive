@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-content-change-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "content-change",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/content-change",
+      "design.cfg"
+    ],
+    "about": "content-change/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-content-change-keepstate",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "content-change",
+      "cfg": "keepstate.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/content-change",
+      "keepstate.cfg"
+    ],
+    "about": "content-change/keepstate.cfg is a bug config: TLC must find ApprovedIsAgreed broken.",
+    "expect": "fail",
+    "says": "breaks ApprovedIsAgreed"
+  },
+  {
+    "id": "model-content-change-carried",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "content-change",
+      "cfg": "carried.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/content-change",
+      "carried.cfg"
+    ],
+    "about": "content-change/carried.cfg is a bug config: TLC must find ApprovedIsAgreed broken.",
+    "expect": "fail",
+    "says": "breaks ApprovedIsAgreed"
+  }
+]

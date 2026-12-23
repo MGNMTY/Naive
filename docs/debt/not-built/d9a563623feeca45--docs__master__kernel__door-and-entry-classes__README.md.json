@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/door-and-entry-classes/README.md",
+  "anchor": "d9a563623feeca45",
+  "owner": "F-master",
+  "text": "- Move `Stored.intents` adapters to their products, and have the door ask `changeOf` of every write that changes content (not built)."
+}
