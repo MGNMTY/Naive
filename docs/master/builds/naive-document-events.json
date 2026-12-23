@@ -1,0 +1,79 @@
+{
+  "id": "naive-document-events",
+  "realizes": [
+    "kernel/door-and-entry-classes",
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-218",
+    "EE-497",
+    "EE-501",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "a site climbs from its reading copy to a live page, and each rung reads back as it was written",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "a rung waits for the words of the rung below it to be approved, and says which it was built on",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "a document goes stale when a record it was built from changes, and is drafted again before anyone approves or publishes it",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "a rung goes stale when the words below it change, and not when they are only approved or published",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "nothing goes out but the exact words a person decided to publish",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "only a person approves, whatever name a draft holds",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "a document says what it is: a kind and a format its catalog has, under its own name",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "an artifact of no document kind is one rung alone, held to its records and its decision",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "what names only a file cannot be approved, because nobody can say whether the file changed",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      },
+      {
+        "source": "docs/master/B9-documents-and-snapshots/README.md",
+        "case": "a business whose registry was handed no ladder drafts no document of a known kind",
+        "test": "packages/naive/src/engine/kinds/document-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/document-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/document-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
