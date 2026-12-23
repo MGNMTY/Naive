@@ -94,6 +94,8 @@ export const role: NodeKind<Phase, RoleData, RoleEvents> = {
     { from: ["temporary", "durable"], on: "retire", to: "retired" },
     { from: "proposed", on: "drop", to: "retired" },
   ],
+  /** The first event of a role carries what its record says. */
+  reduce: (data, event): RoleData => ({ ...data, ...event.payload }),
   stored: {
     record: "role",
     read: (record: unknown): { s: Phase; data: RoleData } | null => {

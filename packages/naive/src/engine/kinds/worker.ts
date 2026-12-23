@@ -19,8 +19,8 @@
 // packages/naive/src/engine/agents/workers.ts checks that the expiry has passed before firing it.
 //
 // Not built here, each with the unit of the venture graph's build that owns it: `timers`, so nothing fires the
-// expiry on its own yet (the eleventh unit); `stored.intents`, so a write is not yet decoded into events, and
-// `stored.write` projects the status alone while `movePlan` still stamps who activated or ended a worker and when
+// expiry on its own yet (the eleventh unit); `stored.intents`, so the router does not decode a write into events yet
+// (`eventsOf` in record-events.ts does, for the kernel's door), and `stored.write` projects the status alone while `movePlan` still stamps who activated or ended a worker and when
 // (the tenth); and the guard on `propose` that a deployer deploys only its own role or below, which is
 // `deployPlan`'s rule until the door lands (the seventh).
 
@@ -29,6 +29,7 @@ import type {
   Principal, RegisteredKind, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import { within } from "../../platform/access.ts";
 import { role } from "./role.ts";
 
 const id = (s: string): KindId => s as KindId;
@@ -55,7 +56,8 @@ export interface WorkerData {
   readonly role: string;
   readonly sponsor: string;
   readonly writes: readonly string[];
-  readonly expires: Instant | null;
+  /** Left out while nobody has said when it ends. */
+  readonly expires?: Instant | null;
   readonly deployed_by: string;
 }
 export type WorkerEvents = {
@@ -80,6 +82,7 @@ const act = <P,>(spec: Omit<EventSpec<P>, "class" | "parse">): EventSpec<P> => (
 const FIXED = {
   frozen: ["id", "role", "mode", "level", "sponsor", "started_at", "deployed_by", "task", "skills", "plan", "team", "element"].map(f),
   never_widens: [f("writes")],
+  covers: (had: unknown, given: unknown): boolean => typeof had === "string" && typeof given === "string" && within(given, had),
   person_only: { fields: [f("expires")], agent: "refuse" as const, refuse_rule: "grants-reach" as const },
 };
 
@@ -93,7 +96,7 @@ export const worker: NodeKind<Phase, WorkerData, WorkerEvents> = {
     suspended: { stage: "open" },
     ended: { stage: "gone", absorbing: true },
   },
-  initial: { s: "absent", data: { role: "", sponsor: "", writes: [], expires: null, deployed_by: "" } },
+  initial: { s: "absent", data: { role: "", sponsor: "", writes: [], deployed_by: "" } },
   events: {
     propose: act({ by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "a function agent deploys only itself, a lead or a person any agent role" }),
     activate: act({ by: { who: "person" }, agent: "refuse", refuse_rule: "grants-reach", why: "only a person activates a worker" }),

@@ -120,7 +120,7 @@ export const connection: NodeKind<ConnectionState, ConnectionData, ConnectionEve
   ],
   reduce: (data, event): ConnectionData => {
     switch (event.kind) {
-      case "declare": return { ...data, cluster: event.payload.cluster };
+      case "declare": return { ...data, ...event.payload };
       case "fail": return { ...data, failed_why: event.payload.why };
       case "recover": return { ...data, failed_why: null };
       default: return data;

@@ -256,7 +256,7 @@ export const keptBlock = (life: Lifecycle, k: KeptRecord): ResolvedBlock => ({
 });
 
 /** The events that take a node from one state to another, shortest first, or null when the table has no way. */
-export function pathBetween(b: ResolvedBlock, from: string, to: string): readonly string[] | null {
+export function pathBetween(b: Pick<ResolvedBlock, "moves">, from: string, to: string): readonly string[] | null {
   if (from === to) return [];
   const seen = new Set([from]);
   const queue: { readonly at: string; readonly hops: readonly string[] }[] = [{ at: from, hops: [] }];
