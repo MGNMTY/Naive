@@ -1,0 +1,45 @@
+{
+  "id": "kernel-scxml-order",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-22-kernel-design-closed",
+  "decisions": [
+    "EE-499"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-499",
+        "case": "two parallel regions pick transitions that conflict: the first in document order wins, whatever the depth of their sources",
+        "test": "packages/naive/src/platform/graph/macrostep-test.ts"
+      },
+      {
+        "source": "EE-499",
+        "case": "a plain transition into a state that declares history starts it afresh, and only one to its history resumes it",
+        "test": "packages/naive/src/platform/graph/macrostep-test.ts"
+      },
+      {
+        "source": "EE-499",
+        "case": "a child moves to its own parent's history: the parent is not left, so what it remembers is not overwritten",
+        "test": "packages/naive/src/platform/graph/macrostep-test.ts"
+      },
+      {
+        "source": "EE-499",
+        "case": "random charts give the same configuration, exit order, entry order and done events as SCXML's Appendix D written out on its own",
+        "test": "packages/naive/src/platform/graph/macrostep-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/macrostep-test.ts"
+    ],
+    "skeleton": "2445ece708cc5c8e6ab9ff14c656ce4d326fdbbd",
+    "frozen": [
+      "packages/naive/src/platform/graph/macrostep-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JtaKManDceMhjBzGiWrzCk"
+  }
+}

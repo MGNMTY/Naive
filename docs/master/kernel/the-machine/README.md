@@ -78,10 +78,10 @@ Provided, the statechart features, each in the conformance kind:
 |---|---|
 | Atomic, compound, parallel and final states | A state may hold children: one active at a time (compound) or all active at once (parallel). |
 | Initial child | Entering a compound state enters its initial child. |
-| Shallow and deep history | Re-entering through history restores the children active when the state was left. |
+| Shallow and deep history | A transition to a state's history restores the children active when the state was left. A plain transition to the state starts it afresh. |
 | Entry and exit actions | Pure: change the node's data, raise or clear causes. Never I/O. |
 | Done events | `done.<state>` when a compound state's final child is entered, or every region of a parallel state is final. |
-| Transition priority | A child's transition beats its ancestor's on the same event (SCXML conflict rule). |
+| Transition priority | A child's transition beats its ancestor's on the same event. Between two parallel regions that conflict, the first in document order wins (SCXML conflict rules). |
 | Guards | Named pure guards on a transition, as today. |
 | Internal and self transitions | A transition may stay inside its source without exiting it. |
 
@@ -111,7 +111,7 @@ Provided: a timeline line holds the external event only. Done events and the mic
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/macrostep.ts` (`microstep`, `macrostep`, `initialConfig`, `legal`): SCXML 1.0 Appendix D's algorithm, pure. The deepest enabled source wins and document order breaks ties; exit runs deepest first and records history; entry runs shallowest first and completes each compound by its history or initial state, and each parallel by every region; done events are raised and run in the same macrostep. A macrostep whose done events outrun twice the chart's state count ends `NoEnd`, and the event is refused. `macrostep-test.ts` checks every feature in the table above. `machine.ts` (`step`, `replay`) runs on it once the build swaps it in.
+Bound to `packages/naive/src/platform/graph/macrostep.ts` (`microstep`, `macrostep`, `initialConfig`, `legal`): SCXML 1.0 Appendix D's algorithm, pure. Each active leaf, in document order, picks the first enabled transition of itself or its nearest ancestor. When two picks would exit the same state, a source inside the other's source wins, and otherwise the pick made first wins, so depth never decides between two regions. Exit runs in reverse document order and records history. Entry runs in document order and completes each compound by its initial state, or by its history when the transition targets the history, and each parallel by every region. A child that moves to its own parent's history stays inside the parent; done events are raised and run in the same macrostep. A macrostep whose done events outrun twice the chart's state count ends `NoEnd`, and the event is refused. The trace lists the states in the order their exit and entry actions run, and `macrostep` runs no action itself. `macrostep-test.ts` holds the rest of the table above to the standard: it writes Appendix D out procedure by procedure, sharing no code with `macrostep.ts`, and seeded random charts must give the same configuration, exit order, entry order and done events on both. `machine.ts` (`step`, `replay`) runs on it once the build swaps it in.
 
 ### Authority
 
