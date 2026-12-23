@@ -1,7 +1,7 @@
 // A founder's first day on the shared kernel, on Naive's own shipped kinds and by the kernel's one way in: from an
 // empty model to a program run, a bet settled, a page published, and the same day read again after a restart.
 //
-//   node packages/naive/test/founder/kernel/first-day.ts
+//   node packages/naive/src/engine/kinds/first-day-door-test.ts
 //
 // Simulated: the keys, the clock, the words the agents write, and the runner's reports. The door, the timeline on
 // disk, the kinds, what a program waits for and who may do what are the real ones.
@@ -10,13 +10,14 @@ import { generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import test from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { act, filesTimeline, localModel, look, sign, type Ask, type Signer, type View } from "../../../../kernel/src/index.ts";
-import { NodeFs } from "../../../src/core/effect/fs.ts";
-import { naiveOver } from "../../../src/engine/kinds/index.ts";
-import { eventsOf, pinsOf, recordFrom } from "../../../src/engine/kinds/record-events.ts";
-import { shipped } from "../../../src/engine/library.ts";
+import { NodeFs } from "../../core/effect/fs.ts";
+import { naiveOver } from "./index.ts";
+import { eventsOf, pinsOf, recordFrom } from "./record-events.ts";
+import { shipped } from "../library.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
 const names = { ana: "act", "strategy-agent": "draft", "products-agent": "draft", "finance-agent": "draft", "marketing-and-sales-agent": "draft", runner: "observation" } as const;
@@ -57,7 +58,7 @@ const accepts = Effect.gen(function* () {
   assert.ok(draft?.asks && !draft.stale && more.length === 0, "one draft waits, and it is fresh");
   return yield* send("ana", draft.asks, draft.seq);
 });
-const example = (path: string): Fields => JSON.parse(readFileSync(new URL(`../../../src/records/examples/coaching/ventures/steadfast/strategy/${path}`, import.meta.url), "utf8")) as Fields;
+const example = (path: string): Fields => JSON.parse(readFileSync(new URL(`../../records/examples/coaching/ventures/steadfast/strategy/${path}`, import.meta.url), "utf8")) as Fields;
 const without = (o: Fields, ...keys: readonly string[]): Fields => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 const now = (v: View, record: string, id: string) => recordFrom(record, id, v.own);
 
@@ -127,10 +128,11 @@ const day = Effect.gen(function* () {
   console.log(`ok   the approved words now say they are out of date\n       -> ${words.standing}, ${words.causes.map((c) => `${c.kind}, from ${c.roots.join()}`).join()}`);
 });
 
-try {
+test("a founder's first day, from an empty model to an approved page, reads the same after a restart", { timeout: 60_000 }, async (t) => {
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
   const all = Effect.map(look(), (v) => ({ seq: v.seq, waiting: v.waiting, nodes: [...v.own.keys()].map((id) => v.node(id)) }));
   const before = await Effect.runPromise(Effect.andThen(day, all).pipe(Effect.provide(open())) as Effect.Effect<Effect.Success<typeof all>, unknown>);
   const after = await Effect.runPromise(Effect.andThen(at(12), all).pipe(Effect.provide(open())) as Effect.Effect<typeof before, unknown>);
   assert.deepEqual(after, before);
   console.log(`ok   after a restart the day reads the same: ${after.seq} lines, ${after.nodes.length} nodes, ${after.waiting.length} drafts waiting`);
-} finally { rmSync(folder, { recursive: true, force: true }); }
+});

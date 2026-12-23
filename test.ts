@@ -592,7 +592,7 @@ export const steps: Step[] = [
   ["the fields an event writes itself: an agent claims agreed work, in its own name and changing nothing else (EE-525)", "node", ["packages/kernel/src/own-fields-test.ts"]],
   ["a node's keepers: a stranger changes nothing it says, puts no edge on it and answers no draft of it (EE-525)", "node", ["packages/kernel/src/keepers-test.ts"]],
   ["Daedalus on the kernel: a build is cut, claimed, checked, merged and published (EE-497)", "node", ["packages/kernel/test/apps/build-kit.ts"]],
-  ["Naive on the kernel: a founder's first day on Naive's own kinds, and the same day after a restart (EE-497)", "node", ["packages/naive/test/founder/kernel/first-day.ts"]],
+  ["Naive on the kernel: a founder's first day on Naive's own kinds, and the same day after a restart (EE-497)", "node", ["packages/naive/src/engine/kinds/first-day-door-test.ts"]],
   ["lean canvas: the shared kernel, owners from the data model, the gate-first roadmap, unlocks, each box at its own route (EE-155)", "node", ["packages/naive/src/engine/lean-canvas-test.ts"]],
   ["venture anatomy: every cell unknown at init, a router write raises confidence, as-of and valid-at time travel, S-K coverage, views, routes (EE-157)", "node", ["packages/naive/src/engine/venture-anatomy-test.ts"]],
   ["gate strength: evidence ladders per gate item, policies and presets, enforcement in the lifecycle, the CLI and the route (EE-156)", "node", ["packages/naive/src/engine/phase-gate-test.ts"]],
