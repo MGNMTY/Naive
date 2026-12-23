@@ -18,4 +18,4 @@ Not modelled: upcasters, which are the other way to keep an old line readable (E
 
 ## The code it is held to
 
-- [Each line is stepped under the table it names, when the kind lists it](../../../../../packages/kernel/src/machine/machine.ts#L841-L850), the read in `ReadVersion` when `STAMP` is true.
+- [Each line is stepped under the table it names, when the kind lists it](../../../../../packages/kernel/src/machine/machine.ts#L869-L878), the read in `ReadVersion` when `STAMP` is true.

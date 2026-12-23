@@ -109,7 +109,7 @@ const rootsOf = (dep: Effective, startedHere: boolean): readonly NodeId[] => {
   return all.length ? all : [dep.id];
 };
 
-const heavier = (a: Weight, b: Weight): Weight => (WEIGHTS.indexOf(a) >= WEIGHTS.indexOf(b) ? a : b);
+export const heavier = (a: Weight, b: Weight): Weight => (WEIGHTS.indexOf(a) >= WEIGHTS.indexOf(b) ? a : b);
 
 /**
  * The causes one edge brings the dependent, by its rule. Two lines of one rule that raise the same cause are one

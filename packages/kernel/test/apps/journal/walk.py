@@ -52,8 +52,8 @@ class Host:
             prev = line["hash"]
         return lines
 
-    def node(self, node: str) -> dict:
-        return self.door.nodes().get(node, {"s": "absent", "seen": 0, "standing": "sound", "data": {}})
+    def node(self, node: str, who: Signer = ada) -> dict:
+        return self.door.nodes(who).get(node, {"s": "absent", "seen": 0, "standing": "sound", "data": {}})
 
 
 def whole(text: str) -> int | float:
@@ -89,16 +89,18 @@ with tempfile.TemporaryDirectory() as folder:
 
     def say(who: Signer, node: str, event: str, **fields: object) -> dict:
         """One act on what the signer just read, and the envelope they keep."""
-        envelope = sign(who, [ask(node, event, host.node(node)["seen"], **fields)])
-        print(f"{who.actor} {event} {node}\n   -> {told(host.door.send(envelope))}. It is {host.node(node)['s']}, {host.node(node)['standing']}")
+        owner = ben if who is ben else ada
+        envelope = sign(who, [ask(node, event, host.node(node, owner)["seen"], **fields)])
+        came, now = told(host.door.send(envelope)), host.node(node, owner)
+        print(f"{who.actor} {event} {node}\n   -> {came}. It is {now['s']}, {now['standing']}")
         return envelope
 
     def refused(what: str, envelope: object, tag: str, why: str = "") -> None:
         """A wrong turn: the door names it, and neither the timeline nor any node changes."""
-        before = (len(host.lines()), host.door.nodes())
+        before = (len(host.lines()), host.door.nodes(ada), host.door.nodes(ben))
         code, body = host.door.send(envelope)
         print(f"{what}\n   -> {told((code, body))}")
-        check("refused, and nothing changed", code == 422 and tag in (body["_tag"], body.get("rule")) and why in json.dumps(body, ensure_ascii=False) and (len(host.lines()), host.door.nodes()) == before)
+        check("refused, and nothing changed", code == 422 and tag in (body["_tag"], body.get("rule")) and why in json.dumps(body, ensure_ascii=False) and (len(host.lines()), host.door.nodes(ada), host.door.nodes(ben)) == before)
 
     try:
         print("# The walk")
@@ -106,13 +108,17 @@ with tempfile.TemporaryDirectory() as folder:
         read = {"owner": "ada", "entry": entry, "grant": grant}
         say(ada, entry, "start", words="I missed my sister today.")
         say(ada, entry, "write", words="Then I called her, though it was late.")
-        say(ada, grant, "give", entries=[entry])
+        check("the model reads nothing of hers before she lets it", host.door.nodes(reader) == {})
+        say(ada, grant, "give", entries=[entry], to="reader")
+        lent = host.door.nodes(reader)
+        check("under the grant it reads that entry and nothing else, not even the grant", list(lent) == [entry] and len(lent[entry]["data"]["parts"]) == 2)
         say(reader, r1, "propose", **read, element="attachment", amplitude=0.8, quote="missed my sister")
         say(reader, r2, "propose", **read, element="will", amplitude=0.4, quote="I called her")
         say(ada, r1, "confirm")
         say(ada, r2, "decline")
         check("the confirmed reading is sound while its grant is live", host.node(r1)["standing"] == "sound")
         say(ada, grant, "revoke")
+        check("the model reads nothing once she took the grant back", host.door.nodes(reader) == {})
         one = host.node(r1)
         check("the reading taken under it is impaired, and names the grant", one["s"] == "confirmed" and one["standing"] == "impaired" and one["causes"][0]["roots"] == [grant])
         check("the one she declined is over, so nothing reaches it", host.node(r2)["standing"] == "sound")
@@ -123,15 +129,17 @@ with tempfile.TemporaryDirectory() as folder:
         print("# Wrong turns")
         say(ada, "entry/b", "start", words="Work was slow.")
         say(ben, "entry/ben", "start", words="Ben's own day.")
-        say(ada, "grant/b", "give", entries=["entry/b"])
+        say(ada, "grant/b", "give", entries=["entry/b"], to="reader")
         b = {"owner": "ada", "entry": "entry/b", "grant": "grant/b", "element": "will", "amplitude": 0.5}
         say(reader, "reading/b", "propose", **b, quote="work was slow")
         now = host.node("reading/b")["seen"]
+        check("ben reads his own entry and nothing of hers", list(host.door.nodes(ben)) == ["entry/ben"])
+        check("ada's name over another key reads nothing", host.door.nodes(stranger) == {})
         refused("somebody else's key over ada's name", sign(stranger, [ask("reading/b", "confirm", now)]), "Unsigned", "not theirs")
         refused("another person confirms it", sign(ben, [ask("reading/b", "confirm", now)]), "wrong-party", "only ada")
         refused("the model confirms its own reading", sign(reader, [ask("reading/b", "confirm", now)]), "wrong-party", "only ada")
         refused("the model signs as a person", sign(Signer("reader", "act", reader.key), [ask("reading/b", "confirm", now)]), "Unsigned")
-        refused("another person's grant over ada's entry", sign(ben, [ask("grant/ben", "give", entries=["entry/b"])]), "guard", "not an entry of ben")
+        refused("another person's grant over ada's entry", sign(ben, [ask("grant/ben", "give", entries=["entry/b"], to="reader")]), "guard", "not an entry of ben")
         refused("a reading under the revoked grant", sign(reader, [ask("reading/late", "propose", **read, element="will", amplitude=0.4, quote="I called her")]), "guard", "no live grant")
         refused("a quote the entry does not hold", sign(reader, [ask("reading/late", "propose", **b, quote="work was quick")]), "guard", "not in the entry")
         refused("the model changes the quote it proposed", sign(reader, [ask("reading/b", "amend", now, quote="something else")]), "frozen")
@@ -167,7 +175,7 @@ with tempfile.TemporaryDirectory() as folder:
         node = "entry/été-📞-e\u0301"
         say(ada, node, "start", words=words)
         check("the words come back letter for letter", host.node(node)["data"]["parts"] == [words])
-        say(ada, "grant/été", "give", entries=[node])
+        say(ada, "grant/été", "give", entries=[node], to="reader")
         for i, x in enumerate([1.0, 0.0, -0.0, 1e-7, 0.1 + 0.2, 1]):
             sent = {"owner": "ada", "entry": node, "grant": "grant/été", "element": "will", "amplitude": x, "quote": "MANQUÉ. 妹に"}
             host.door.send(sign(reader, [ask(f"reading/n{i}", "propose", **sent)]))
@@ -197,11 +205,11 @@ with tempfile.TemporaryDirectory() as folder:
         print("# The process dies between two acts")
         say(ada, "entry/d", "start", words="before")
         kept = sign(ada, [ask("entry/d", "write", host.node("entry/d")["seen"], words="after")])
-        before = host.door.nodes()
+        before = host.door.nodes(ada)
         host.kill()
         (Path(folder) / ".half-written").write_text("{")
         host.start()
-        check("every node is as it was", host.door.nodes() == before)
+        check("every node is as it was", host.door.nodes(ada) == before)
         print(f"   ada's next act, signed before the crash -> {told(host.door.send(kept))}")
         check("it lands on what she had read", host.node("entry/d")["data"]["parts"] == ["before", "after"])
         # The answer is lost: the line landed, and the client heard nothing before the process died.

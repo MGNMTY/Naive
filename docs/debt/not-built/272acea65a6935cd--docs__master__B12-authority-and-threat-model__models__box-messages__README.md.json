@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/models/box-messages/README.md",
+  "anchor": "272acea65a6935cd",
+  "owner": "F-master",
+  "text": "- `AdmittedOnce` leans on the step context's `admitted` flag: [`StepCtx.admitted` in machine.ts](../../../../../packages/kernel/src/machine/machine.ts#L437-L441) marks an event already on the timeline, which the door passes as false; the pair of sending box and act id is not built."
+}

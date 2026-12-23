@@ -77,6 +77,14 @@ stateDiagram-v2
 - **What proves it.** The walk reads the contract impaired and then down, from `duty/well/rope`. "a duty done late" reads it sound again.
 - **What goes wrong.** A kind with no `keepers` lets any person assert a relation with the same word, and so show harm on what is not theirs. A contract's parties keep it, so a stranger's is refused. The contract's guards read only the duties and members its wording names, so one a party asserts opens no door either.
 
+## Who may read
+
+- **What it is.** An audience a kind gives its nodes, their history and any narrower field.
+- **How the application reaches it.** `visibility` on the kind, and `look({ actor, as })`. A contract is read by whoever its `parties` name, and a duty by whoever may read its contract.
+- **How to run it.** `mal`, a member and a party to nothing, looks at the model while a contract is in force and a date is missed.
+- **What proves it.** "a stranger reads no contract, no duty under it, no run for one and no draft of one, and a party reads them all".
+- **What goes wrong.** The host says who the reader is, so a host that takes a name on trust shows a contract to whoever claims to be a party. `look()` with no reader shows only the members.
+
 ## An agent that drafts
 
 - **What it is.** An agent's act that waits as a held line until a person signs it as their own.

@@ -51,7 +51,7 @@
     "acceptance": [
       "packages/kernel/src/visible-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "81bfb9b62a1ab7d1af834d7cf7b707a322fcbacc",
     "frozen": [
       "packages/kernel/src/visible-test.ts"
     ],

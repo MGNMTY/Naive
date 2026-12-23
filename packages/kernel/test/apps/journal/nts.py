@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from dataclasses import dataclass, field
@@ -63,6 +64,11 @@ def sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def instant() -> str:
+    """Now, as the kernel writes it."""
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 @dataclass
 class Signer:
     """Who signs, and as what: a person acts (`act`), a model drafts (`draft`)."""
@@ -91,7 +97,7 @@ def sign(who: Signer, asks: list[dict], source: str = "journal", salts: list[str
     digests = [sha(canonical([p["salt"], p["text"]])) for p in parts]
     envelope = {
         "id": str(uuid.uuid4()), "source": source, "actor": who.actor, "entryclass": who.entryclass,
-        "time": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "time": instant(),
         "events": [{"node": a["node"], "kind": a["node"].split("/")[0], "event": a["event"], "seen": a.get("seen", 0), "override": a.get("override")} for a in asks],
         "accepts": None, "declines": None, "payloadDigest": sha(canonical(digests)), "traceparent": None, **over,
     }
@@ -109,12 +115,15 @@ class Door:
         """The answer, or the refusal by its tag. Sending the same envelope again asks for the same answer."""
         return self._call(canonical(envelope).encode())
 
-    def nodes(self) -> dict[str, dict]:
-        return {n["id"]: n for n in self._call(None)[1]["nodes"]}
+    def nodes(self, who: Signer) -> dict[str, dict]:
+        """What this reader may read, asked under their signature."""
+        said = [who.actor, instant()]
+        signature = base64.b64encode(who.key.sign(canonical(["journal/read", *said]).encode())).decode()
+        return {n["id"]: n for n in self._call(None, " ".join(urllib.parse.quote(x, safe="") for x in (*said, signature)))[1]["nodes"]}
 
-    def _call(self, body: bytes | None) -> tuple[int, dict]:
+    def _call(self, body: bytes | None, reader: str = "") -> tuple[int, dict]:
         try:
-            with urllib.request.urlopen(urllib.request.Request(self.url, data=body), timeout=30) as res:
+            with urllib.request.urlopen(urllib.request.Request(self.url, data=body, headers={"authorization": reader}), timeout=30) as res:
                 return res.status, json.load(res)
         except urllib.error.HTTPError as e:
             return e.code, json.load(e)

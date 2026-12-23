@@ -18,5 +18,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [A run starts only when it needs no person or a person approved it](../../../../../packages/kernel/src/runs/run-kind.ts#L78-L78), the actions `Hold` and `Start`.
-- [An unknown outcome is asked of the world, and no row starts it again](../../../../../packages/kernel/src/runs/run-kind.ts#L70-L70), the action `Unknown`.
+- [A run starts only when it needs no person or a person approved it](../../../../../packages/kernel/src/runs/run-kind.ts#L81), the actions `Hold` and `Start`.
+- [An unknown outcome is asked of the world, and no row starts it again](../../../../../packages/kernel/src/runs/run-kind.ts#L73), the action `Unknown`.

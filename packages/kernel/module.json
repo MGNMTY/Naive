@@ -1,6 +1,7 @@
 {
   "realizes": [
     "kernel/edges-and-propagation",
+    "kernel/projections-and-reads",
     "kernel/purpose-and-context",
     "kernel/releases-and-consumers",
     "kernel/the-machine",

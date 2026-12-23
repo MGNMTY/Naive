@@ -42,13 +42,13 @@ It prints each act, each answer and each check, and exits 1 when a check fails. 
 - **What proves it works?** The same envelope three times is one line and one answer, the same id over other bytes is `IdReused`, a stale read is `SubjectMoved`, and a payload altered after signing is `Unsigned`.
 - **What goes wrong?** A client that lost the answer must send the envelope it kept. A new one with the same words is a new act.
 
-## Reading: `look`
+## Reading: `look` and `visibility`
 
-- **What is it?** Every node as the door would judge it now, with what reaches it and the `seen` to sign with.
-- **How does the app reach it?** `GET /`, which is `Door.nodes()` in `nts.py`.
+- **What is it?** Every node the reader may read, as the door would judge it now, with what reaches it and the `seen` to sign with.
+- **How does the app reach it?** `visibility` on each kind says who. `GET /` with the reader's signature, which is `Door.nodes(who)` in `nts.py`, and `serve.ts` hands the reader it proved to `look`.
 - **How do I run it?** The walk reads after every act.
-- **What proves it works?** After a restart it gives every node as before, from nothing but the files.
-- **What goes wrong?** `look` asks nobody who they are. `serve.ts` listens on this machine only, and a real host must decide who reads a journal.
+- **What proves it works?** The model reads nothing before the grant, one entry under it and nothing once it is revoked. Ben reads none of ada's nodes, and ada's name over another key reads nothing. After a restart every node is as before, from nothing but the files.
+- **What goes wrong?** The kernel takes the host's word for who reads, so a host that proves nobody shows a journal to whoever asks. What a model read under a grant it has read: revoking stops the next read.
 
 ## Lines in a folder: `filesTimeline`
 

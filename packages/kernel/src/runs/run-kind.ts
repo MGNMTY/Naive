@@ -2,7 +2,7 @@
 // person approves or cancels it. Models: side-effect, cancel.
 
 import { Schema } from "effect";
-import type { EventSpec, NodeKind, Parsed } from "../machine/machine.ts";
+import type { Audience, EventSpec, FieldPath, NodeKind, Parsed } from "../machine/machine.ts";
 import { RUN, RunKey } from "./run-key.ts";
 
 export type RunState = "absent" | "pending" | "held" | "running" | "cancelling" | "unknown" | "reconciling" | "done" | "failed" | "cancelled";
@@ -35,8 +35,11 @@ const reports = <P>(why: string, schema: Schema.Schema<P>): EventSpec<P> =>
   ({ class: "observation", by: { who: "system", id: "runner" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: parse(schema) });
 const decides = (why: string): EventSpec<object> => ({ class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why, parse: parse(Nothing) });
 
+/** A run says which node it works for and why it failed, so it is read by whoever may read that node. */
+const ITS_NODE: Audience = { who: "readers", of: ["key.node" as FieldPath] };
 export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
   id: RUN, source: "events",
+  visibility: { node: ITS_NODE, history: ITS_NODE },
   states: {
     absent: { stage: "absent" }, pending: { stage: "open" }, held: { stage: "proposed" }, running: { stage: "open" }, cancelling: { stage: "open" },
     unknown: { stage: "open" }, reconciling: { stage: "open" },

@@ -2,10 +2,10 @@
 // proposes under that grant. They are TypeScript because the machine runs only here (EE-512). The rules are NTS's own,
 // from NTS_core/nts/person.py and journal.py.
 import { Schema } from "effect";
-import { parseNodeId, producer, type AnyKind, type EventSpec, type FieldPath, type GuardCtx, type KindId, type NodeId, type NodeKind, type Product } from "../../../src/index.ts";
+import { parseNodeId, producer, type AnyKind, type Audience, type EventSpec, type FieldPath, type GuardCtx, type KindId, type NodeId, type NodeKind, type Product } from "../../../src/index.ts";
 
 const Words = Schema.Struct({ words: Schema.NonEmptyString }), Nothing = Schema.Struct({});
-const Given = Schema.Struct({ entries: Schema.Array(Schema.NonEmptyString) });
+const Given = Schema.Struct({ to: Schema.String, entries: Schema.Array(Schema.NonEmptyString) });
 /** What a model read in an entry: an element of the table, how strongly, and the words that show it. */
 const Read = Schema.Struct({ owner: Schema.String, entry: Schema.String, grant: Schema.String, element: Schema.NonEmptyString, amplitude: Schema.Number, quote: Schema.NonEmptyString });
 type Words = typeof Words.Type; type Nothing = typeof Nothing.Type; type Given = typeof Given.Type; type Read = typeof Read.Type;
@@ -22,10 +22,14 @@ const theirs = <P,>(does: string, schema: Schema.Codec<P>, sets: readonly string
 
 /** The person it belongs to keeps it: nobody else touches what it says or relates anything to it. */
 const keepers = "owner" as FieldPath;
+/** A journal is read by the person it belongs to. */
+const THEIRS: Audience = { who: "party", field: keepers }, visibility = { node: THEIRS, history: THEIRS };
+/** An entry is read by a model too, for as long as a grant of its owner's covers it. */
+const LENT: Audience = { who: "any", of: [THEIRS, { who: "granted", by: "grant" as KindId, over: "entries[]" as FieldPath, to: "to" as FieldPath }] };
 
 interface Entry { readonly owner?: string; readonly parts?: readonly string[] }
 export const entry: NodeKind<"absent" | "open" | "closed", Entry, { start: Words; write: Words; close: Nothing }> = {
-  id: "entry" as KindId, source: "events", keepers,
+  id: "entry" as KindId, source: "events", keepers, visibility: { node: LENT, history: THEIRS },
   states: { absent: { stage: "absent" }, open: { stage: "open" }, closed: { stage: "done", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: {
@@ -37,12 +41,12 @@ export const entry: NodeKind<"absent" | "open" | "closed", Entry, { start: Words
   reduce: (data, e, _, { by }) => (e.kind === "start" ? { owner: by.id, parts: [e.payload.words] } : e.kind === "write" ? { ...data, parts: [...data.parts ?? [], e.payload.words] } : data),
 };
 
-interface Grant { readonly owner?: string; readonly entries?: readonly string[] }
+interface Grant { readonly owner?: string; readonly to?: string; readonly entries?: readonly string[] }
 export const grant: NodeKind<"absent" | "live" | "revoked", Grant, { give: Given; revoke: Nothing }> = {
-  id: "grant" as KindId, source: "events", keepers,
+  id: "grant" as KindId, source: "events", keepers, visibility,
   states: { absent: { stage: "absent" }, live: { stage: "open" }, revoked: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: {} },
-  events: { give: starts("a person lets the model read their own entries", Given, ["owner", "entries"]), revoke: theirs("takes this grant back", Nothing) },
+  events: { give: starts("a person lets the model read their own entries", Given, ["owner", "to", "entries"]), revoke: theirs("takes this grant back", Nothing) },
   moves: [{ from: "absent", on: "give", to: "live", when: ["own-entries"] }, { from: "live", on: "revoke", to: "revoked" }],
   guards: {
     "own-entries": (c) => {
@@ -51,7 +55,7 @@ export const grant: NodeKind<"absent" | "live" | "revoked", Grant, { give: Given
       return other === undefined ? null : `${other} is not an entry of ${c.actor.id}`;
     },
   },
-  reduce: (data, e, _, { by }) => (e.kind === "give" ? { owner: by.id, entries: e.payload.entries } : data),
+  reduce: (data, e, _, { by }) => (e.kind === "give" ? { owner: by.id, to: e.payload.to, entries: e.payload.entries } : data),
   produces: producer(["on"], ({ data }) => (data.entries ?? []).map((e) => ({ kind: "on", on: e as NodeId, at: "entries[]" as FieldPath }))),
 };
 
@@ -61,7 +65,7 @@ type Reads = "absent" | "proposed" | "confirmed" | "declined" | "kept" | "remove
 const plain = (s: string): string => s.normalize("NFC").split(/\s+/).join(" ").toLowerCase();
 const at = (c: GuardCtx<Reads, Reading>, id: string) => c.nodes(parseNodeId(id)?.kind ?? "").find((n) => n.id === id);
 export const reading: NodeKind<Reads, Reading, { propose: Read; confirm: Nothing; decline: Nothing; keep: Nothing; remove: Nothing }> = {
-  id: "reading" as KindId, source: "events", keepers,
+  id: "reading" as KindId, source: "events", keepers, visibility,
   states: {
     absent: { stage: "absent" }, proposed: { stage: "proposed" }, confirmed: { stage: "done" }, declined: { stage: "gone", absorbing: true },
     kept: { stage: "done", absorbing: true }, removed: { stage: "gone", absorbing: true },

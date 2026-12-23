@@ -3,8 +3,7 @@
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
-import { look } from "../../../src/index.ts";
-import { at, begins, DIG, LINE, lines, polity, reads, ROPE, say, WELL, wording, type Told, type Who } from "./model.ts";
+import { at, begins, DIG, LINE, lines, polity, reads, ROPE, say, seenBy, WELL, wording, type Told, type Who } from "./model.ts";
 
 /** Says it, and holds what the timeline has after to what the walk expects. */
 const tell = Effect.fnUntraced(function* (who: Who, events: readonly Told[], want: string) {
@@ -13,7 +12,7 @@ const tell = Effect.fnUntraced(function* (who: Who, events: readonly Told[], wan
   assert.equal(came, want);
 });
 const stands = Effect.fnUntraced(function* (node: string, want: string) {
-  const now = yield* reads(node), causes = (yield* look()).node(node)?.causes ?? [];
+  const now = yield* reads(node), causes = (yield* seenBy("ada")).node(node)?.causes ?? [];
   console.log(`   ${node} is ${now}${causes.length ? `, ${causes.map((c) => `${c.kind} from ${c.roots.join(" ")}`).join(" and ")}` : ""}`);
   assert.equal(now, want);
 });
@@ -42,7 +41,7 @@ const walk = Effect.gen(function* () {
   yield* stands(ROPE, "late, impaired");
   yield* stands(WELL, "in_force, impaired");
   // The notice goes out beside the walk, so the walk waits for its run to read done.
-  yield* TestClock.adjust("1 second").pipe(Effect.andThen(look()), Effect.map((v) => v.nodes("run").some((r) => r.s === "done")), Effect.repeat({ until: (done) => done, times: 100 }));
+  yield* TestClock.adjust("1 second").pipe(Effect.andThen(seenBy("ada")), Effect.map((v) => v.nodes("run").some((r) => r.s === "done")), Effect.repeat({ until: (done) => done, times: 100 }));
   console.log(`   letters sent about: ${letters.join(", ")}`);
   assert.deepEqual(letters, [ROPE]);
   assert.ok((yield* lines).slice(before).every((l) => l.envelope.actor === "runner"), "no person had to say the date was missed");

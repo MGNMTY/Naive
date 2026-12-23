@@ -2,7 +2,7 @@
 // one owes under it. SPCT names the parts: entry is consented per party, an operation is assigned to one party, exit
 // is a party's own act, and authority is only what the contract gives. No founder decides for anybody.
 import { Schema } from "effect";
-import { causeKey, edgeWord, edgeWordsOf, nodeId, parseNodeId, producer, program, type AnyKind, type FieldPath, type GuardCtx, type Instant, type KindId, type NodeKind, type Parsed, type Product } from "../../../src/index.ts";
+import { causeKey, edgeWord, edgeWordsOf, nodeId, parseNodeId, producer, program, type AnyKind, type Audience, type FieldPath, type GuardCtx, type Instant, type KindId, type NodeKind, type Parsed, type Product } from "../../../src/index.ts";
 
 /** An event that says nothing beside its name. */
 const nothing = () => ({ ok: true, value: {} }) as const;
@@ -54,8 +54,10 @@ export const dutyOf = (contractId: string, name: string) => nodeId(DUTY, `${pars
 const duties = (c: C) => c.depends("polity:owes").flatMap((d) => (c.state.data.owes ?? []).filter((o) => d.id === dutyOf(c.node, o.duty)).map((o) => ({ ...o, s: d.own.s, stage: d.stage })));
 const away = (c: C) => (c.state.data.parties ?? []).filter((p) => !c.nodes("member").some((m) => m.id === nodeId(MEMBER, p) && m.own.s === "here"));
 
+/** A contract is its parties' own business. Anyone may see who is a member. */
+const PARTIES: Audience = { who: "party", field: path("parties[]") };
 export const contract: NodeKind<"absent" | "offered" | "in_force" | "kept" | "ended" | "fell", Contract, { propose: Wording; amend: Wording; consent: object; refuse: object; close: object; end: object; lapse: object }> = {
-  id: CONTRACT, source: "events", keepers: path("parties[]"),
+  id: CONTRACT, source: "events", keepers: path("parties[]"), visibility: { node: PARTIES, history: PARTIES },
   states: {
     absent: { stage: "absent" },
     offered: { stage: "proposed", timers: [{ timer: "offer", fires: "lapse", due: (_, d) => d.open_until as Instant }] },
@@ -115,9 +117,10 @@ const Duty = Schema.Struct({ contract: Schema.String, by: Schema.String, does: S
 type Duty = typeof Duty.Type;
 /** Tells the other parties that a date was missed. */
 export const Tell = program("polity/Tell");
+const OF_ITS_CONTRACT: Audience = { who: "readers", of: [path("contract")] };
 /** `owed` holds two states, and one row on `owed` lets its party do it in either. Done late, it is `repaired`. */
 export const duty: NodeKind<"absent" | "owed" | "running" | "late" | "done" | "repaired" | "broken", Partial<Duty>, { begin: Duty; perform: object; miss: object; fail: object }> = {
-  id: DUTY, source: "events", keepers: path("by"),
+  id: DUTY, source: "events", keepers: path("by"), visibility: { node: OF_ITS_CONTRACT, history: OF_ITS_CONTRACT },
   states: {
     absent: { stage: "absent" },
     owed: { stage: "open", type: "compound", initial: "running" },

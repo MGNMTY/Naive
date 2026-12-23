@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import { mayFire, parseNodeId, type FieldPath, type KindId, type NodeId, type StepCtx } from "../machine/machine.ts";
 import type { Change } from "../reads/index.ts";
 import { RELATION, type RelationData } from "../graph/relation.ts";
-import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
+import { actorOf, contentOnly, payloadOf, valuesAt, worldFrom, type Model, type World } from "../reads/index.ts";
 import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
 import { changeOf } from "./content-change.ts";
 import type { Registry } from "../registry/kind-registry.ts";
@@ -22,15 +22,7 @@ const off = (model: Model, kind: string): string | null => {
   return at < 0 || [...model.kinds.keys(), ...model.vocabulary.words.map((w) => w.word)].some((x) => x.startsWith(product)) ? null : kind.slice(0, at);
 };
 
-/** Whether the value at a path is this actor: `owner`, `claim.by`, or `approvers[]` for any item. */
-const names = (data: unknown, path: FieldPath, actor: string): boolean => {
-  let at: readonly unknown[] = [data];
-  for (const step of path.split(".")) {
-    const list = step.endsWith("[]"), key = list ? step.slice(0, -2) : step;
-    at = at.flatMap((x) => { const v = x !== null && typeof x === "object" ? (x as Record<string, unknown>)[key] : undefined; return list ? (Array.isArray(v) ? v : []) : [v]; });
-  }
-  return at.includes(actor);
-};
+const names = (data: unknown, path: FieldPath, actor: string): boolean => valuesAt(data, path).includes(actor);
 
 /**
  * The field that names who keeps a node, when this actor is not among them. A node nobody started has no keeper yet, so

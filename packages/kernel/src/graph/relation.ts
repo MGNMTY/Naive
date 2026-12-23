@@ -8,7 +8,7 @@
  * ends and the word never change: another edge is another relation. A person amends when it held.
  */
 import { Schema } from "effect";
-import type { EdgeKind, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, Window } from "../machine/machine.ts";
+import type { Audience, EdgeKind, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, Window } from "../machine/machine.ts";
 import { parseNodeId } from "../machine/machine.ts";
 
 export const RELATION = "relation" as KindId;
@@ -44,9 +44,13 @@ const why = reads<{ readonly why: string }>(Schema.is(Why), "end says why");
 const person = <P,>(rule: string, parse: EventSpec<P>["parse"]): EventSpec<P> => ({ class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: rule, parse });
 const connector = <P,>(rule: string, parse: EventSpec<P>["parse"]): EventSpec<P> => ({ class: "observation", by: { who: "system", id: "sync" }, agent: "refuse", refuse_rule: "wrong-party", why: rule, parse });
 
+const ENDS: Audience = { who: "readers", of: ["related.dependent" as FieldPath, "related.on" as FieldPath] };
+
 export const relation: NodeKind<RelationState, RelationData, RelationEvents> = {
   id: RELATION,
   source: "events",
+  // It names both its ends, so whoever may not read one of them does not read it.
+  visibility: { node: ENDS, history: ENDS },
   states: { absent: { stage: "absent" }, proposed: { stage: "proposed" }, active: { stage: "done" }, retracted: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: { related: null, observed: false } },
   events: {

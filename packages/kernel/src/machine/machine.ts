@@ -162,6 +162,30 @@ export type Authority =
   /** The actor a field of the node's data names: a handoff's requester or claimant, a signal's producer. */
   | { readonly who: "party"; readonly field: FieldPath }
   | { readonly who: "system"; readonly id: SystemId };
+/** Who may read: the read side of `Authority`. A reader the host proved is asked against what the node says. */
+export type Audience<R extends string = string> =
+  /** Anyone the host lets into the model. */
+  | { readonly who: "anyone" }
+  | { readonly who: "person" }
+  /** A word of the product's own, which the host says the reader holds. */
+  | { readonly who: "role"; readonly role: R }
+  /** Whoever a field of the node names. */
+  | { readonly who: "party"; readonly field: FieldPath }
+  /** Whoever may read every node these fields name: a duty is read by the readers of its contract. */
+  | { readonly who: "readers"; readonly of: readonly FieldPath[] }
+  /**
+   * Whoever a live node of the kind `by` names at `to`, while it names this node at `over`: a grant a person gives and
+   * takes back. That kind's own guards say who may give one over what.
+   */
+  | { readonly who: "granted"; readonly by: KindId; readonly over: FieldPath; readonly to: FieldPath }
+  /** Whoever any of these lets read. */
+  | { readonly who: "any"; readonly of: readonly Audience<R>[] };
+/** Who may read a node, what happened to it, and each field narrower than the node. Nobody reads a field of a node they may not read. */
+export interface Visibility<D = Readonly<Record<string, unknown>>, R extends string = string> {
+  readonly node: Audience<R>;
+  readonly history: Audience<R>;
+  readonly fields?: Partial<Readonly<Record<keyof D & string, Audience<R>>>>;
+}
 /** Why an agent's attempt is refused rather than held. The four reasons of the design's section 3.6. */
 export type RefuseRule = "door-elsewhere" | "person-originates" | "grants-reach" | "wrong-party";
 export type Parsed<P> = { readonly ok: true; readonly value: P } | { readonly ok: false; readonly why: string };
@@ -333,6 +357,8 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
    * down an agent's draft of either. Left out, any person may, as in a business where one founder decides.
    */
   readonly keepers?: FieldPath;
+  /** Who may read its nodes. Left out, anyone the host lets into the model. */
+  readonly visibility?: Visibility<D>;
   readonly stored?: Stored<S, D, M>;
   /** The edges a node's own state implies. A kind whose data names no other node leaves it out. */
   readonly produces?: Producer<S, D>;
@@ -723,6 +749,8 @@ export interface RegisteredKind {
   readonly fields: Readonly<Record<string, FieldRules>>;
   /** The field that names its keepers, or null when any person is one. Asked by the door as `fields` is, never by replay. */
   readonly keepers: FieldPath | null;
+  /** Who may read its nodes, or null when anyone in the model may. Asked by a read, never by replay or the door. */
+  readonly visibility: Visibility | null;
   /** The state a node of this kind is in before its first event. A derived kind has none. */
   readonly initial: NodeState<string, unknown> | null;
   /** The state the kind says a node starts in, as written. Null for a derived kind. */
@@ -851,7 +879,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const replayRaw = kind.source === "events" ? across : null;
   const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
   const registered: RegisteredKind = {
-    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, visibility: kind.source === "events" ? (kind.visibility as Visibility | undefined) ?? null : null, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,

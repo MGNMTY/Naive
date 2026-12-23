@@ -4,10 +4,10 @@
  * everywhere else. An aspect is never empty. Where a kind has nothing to say, it writes `none(reason)`, and the reason
  * is a closed type, so no aspect can be left out by accident.
  *
- * Design for the kernel (EE-497), not wired: today's `NodeKind` lacks the three written slots.
+ * Design for the kernel (EE-497), not wired: today's `NodeKind` may leave its two written slots out and names no guard's edges.
  */
 import type { SideEffect } from "../../../../kernel/src/runs/program.ts";
-import type { Authority, EdgeKind, FieldPath, Effective, EventOf, GuardCtx, KindId, NodeKind, NodeState } from "../../../../kernel/src/machine/machine.ts";
+import type { Authority, EdgeKind, FieldPath, Effective, EventOf, GuardCtx, KindId, NodeKind, NodeState, Visibility } from "../../../../kernel/src/machine/machine.ts";
 
 // ---------------------------------------------------------------- the deliberate absence
 
@@ -22,22 +22,6 @@ export interface None<R extends NoneReason = NoneReason> { readonly _tag: "None"
 export const none = <R extends NoneReason>(why: R): None<R> => ({ _tag: "None", why });
 
 // ---------------------------------------------------------------- written slots
-
-/**
- * Who may read. The write side is already each event's `by`. `R` is the product's own role type: the kernel names no
- * product's roles, and a product passes its role values in, so no role is a bare string.
- */
-export type Audience<R> =
-  | { readonly who: "box" }
-  | { readonly who: "role"; readonly role: R }
-  | { readonly who: "party"; readonly field: FieldPath }
-  | { readonly who: "person-only" };
-export interface Visibility<R, D> {
-  readonly node: Audience<R>;
-  readonly history: Audience<R>;
-  /** A field narrower than its node, keyed by the node data's own fields. Never wider: the check refuses that. */
-  readonly fields?: Partial<Readonly<Record<keyof D & string, Audience<R>>>>;
-}
 
 /**
  * A guard with the edges it reads. Today a guard calls `depends(edge)` on any edge, so what a kind reads cannot be
@@ -58,10 +42,10 @@ export const guard = <S extends string, D, const E extends EdgeKind>(
 ): DeclaredGuard<S, D, E> => ({ reads, test }) as DeclaredGuard<S, D, E>;
 
 /** The kernel's kind: today's fields, plus the three slots the world needs written. */
-export interface KernelKind<S extends string, D, M extends Record<string, unknown>, R = never> extends Omit<NodeKind<S, D, M>, "guards" | "effects"> {
+export interface KernelKind<S extends string, D, M extends Record<string, unknown>, R extends string = never> extends Omit<NodeKind<S, D, M>, "guards" | "effects" | "visibility"> {
   readonly guards?: Readonly<Record<string, DeclaredGuard<S, D>>>;
   readonly effects: readonly SideEffect<keyof M & string>[] | None<"no-outside-world">;
-  readonly visibility: Visibility<R, D> | None<"public-to-box" | "kernel-internal">;
+  readonly visibility: Visibility<D, R> | None<"public-to-box" | "kernel-internal">;
 }
 
 // ---------------------------------------------------------------- computed aspects
@@ -73,7 +57,7 @@ export interface Icom {
   readonly outputs: { readonly events: readonly string[]; readonly causes: boolean; readonly record: string | null };
   readonly mechanisms: readonly Authority[];
 }
-export const functionOf = <S extends string, D, M extends Record<string, unknown>, R>(k: KernelKind<S, D, M, R>): Icom => {
+export const functionOf = <S extends string, D, M extends Record<string, unknown>, R extends string>(k: KernelKind<S, D, M, R>): Icom => {
   const guards = Object.entries(k.guards ?? {});
   return {
     inputs: [...new Set(guards.flatMap(([, g]) => g.reads))].sort(),
@@ -94,18 +78,18 @@ export const purposeOf = (kind: KindId, reach: GoalReach): Purpose => {
 };
 
 /** All eight, each either a value or a reasoned none. Printing a kind's description reads only this. */
-export interface Aspects<M, R, D> {
+export interface Aspects<M, R extends string, D> {
   readonly structure: { readonly states: readonly string[]; readonly record: string | null };
   readonly behavior: { readonly initial: string; readonly rows: number; readonly timers: boolean };
   readonly function: Icom;
   readonly effects: readonly SideEffect<keyof M & string>[] | None;
   readonly derivation: { readonly reduce: boolean };
-  readonly authority: { readonly write: readonly Authority[]; readonly read: Visibility<R, D> | None };
+  readonly authority: { readonly write: readonly Authority[]; readonly read: Visibility<D, R> | None };
   /** Every admitted event is a line of the timeline. The kernel gives it to every kind, so a kind writes nothing. */
   readonly observation: { readonly timeline: true };
   readonly purpose: Purpose;
 }
-export const aspectsOf = <S extends string, D, M extends Record<string, unknown>, R>(k: KernelKind<S, D, M, R>, reach: GoalReach): Aspects<M, R, D> => {
+export const aspectsOf = <S extends string, D, M extends Record<string, unknown>, R extends string>(k: KernelKind<S, D, M, R>, reach: GoalReach): Aspects<M, R, D> => {
   const f = functionOf(k);
   return {
     structure: { states: Object.keys(k.states), record: k.stored?.record ?? null },

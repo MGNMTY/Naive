@@ -11,6 +11,9 @@ export type Who = keyof typeof names;
 const pairs = new Map(Object.keys(names).map((n) => [n, generateKeyPairSync("ed25519")]));
 export const signer = (actor: Who): Signer => ({ actor, as: names[actor], key: pairs.get(actor)!.privateKey });
 
+/** The model as one of them may read it. */
+export const seenBy = (actor: Who) => look({ actor, as: names[actor] });
+
 /** The clock is the test's, so a date comes when the walk says. `letters` stands for the notices the parties read. */
 export const polity = (letters: string[] = []) => localModel({
   source: "polity", products: [POLITY],
@@ -37,9 +40,12 @@ export interface Told { readonly node: string; readonly event: string; readonly 
 export const begins: readonly Told[] = wording.owes.map(({ duty, ...o }) => ({ node: dutyOf(WELL, duty), event: "begin", set: { ...o, contract: WELL, repair_days: wording.repair_days } }));
 
 export const lines = Effect.gen(function* () { return yield* (yield* Timeline).read(0); });
-/** Signed on what the caller reads now, unless it says what it read before. */
+/**
+ * Signed on what a party reads now, unless the caller says what it read before. A stranger reads no contract, so theirs
+ * stands for one who was told the number: the door has to refuse them for who they are and not for a stale read.
+ */
 export const signed = Effect.fnUntraced(function* (who: Who, events: readonly Told[], more: { readonly accepts?: number; readonly seen?: number; readonly id?: string } = {}) {
-  const now = yield* look(), { seen, ...rest } = more;
+  const now = yield* seenBy("ada"), { seen, ...rest } = more;
   return yield* sign(signer(who), { source: "polity", ...rest, events: events.map((e) => ({ ...e, seen: seen ?? now.node(e.node)?.seen ?? 0 })) });
 });
 
@@ -50,8 +56,8 @@ export const send = Effect.fnUntraced(function* (envelope: Envelope) {
   return line === undefined ? `no line, ${refused}` : line.outcome._tag === "refused" ? `refused line, ${line.outcome.rule}` : line.outcome._tag;
 });
 export const say = (who: Who, events: readonly Told[], more: Parameters<typeof signed>[2] = {}) => Effect.flatMap(signed(who, events, more), send);
-/** How a node reads: its innermost state, and its standing when it is not sound. */
+/** How a node reads to a party: its innermost state, and its standing when it is not sound. */
 export const reads = Effect.fnUntraced(function* (node: string) {
-  const n = (yield* look()).node(node);
+  const n = (yield* seenBy("ada")).node(node);
   return n === null ? "nothing" : `${n.active.at(-1)}${n.standing === "sound" ? "" : `, ${n.standing}`}`;
 });

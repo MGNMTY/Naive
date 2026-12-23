@@ -131,7 +131,7 @@ Bound to `packages/kernel/src/machine/machine.ts` (`nodeId`, `parseNodeId`). A m
 
 ### Derivation
 
-A person's account reads each executable model through that executable model's own read port, filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`). Nothing from two executable models is stored joined, and each answer is labelled with each executable model's sequence, because there is no as of across executable models.
+A person's account reads each executable model through that executable model's own read port, filtered by the node's visibility slot (`packages/kernel/src/machine/machine.ts`, `Visibility`). Nothing from two executable models is stored joined, and each answer is labelled with each executable model's sequence, because there is no as of across executable models.
 
 ### Effects
 

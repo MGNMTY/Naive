@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { act, look, sign } from "../../../src/index.ts";
-import { at, begins, date, DIG, lines, polity, reads, ROPE, say, send, signed, signer, WELL, wording, type Told, type Who } from "./model.ts";
+import { act, sign } from "../../../src/index.ts";
+import { at, begins, date, DIG, lines, polity, reads, ROPE, say, seenBy, send, signed, signer, WELL, wording, type Told, type Who } from "./model.ts";
 
 const consent: Told = { node: WELL, event: "consent" }, end: Told = { node: WELL, event: "end" }, perform: Told = { node: ROPE, event: "perform" };
 const says = Effect.fnUntraced(function* (who: Who, events: readonly Told[], want: string | RegExp, more: Parameters<typeof say>[2] = {}) {
@@ -13,8 +13,8 @@ const says = Effect.fnUntraced(function* (who: Who, events: readonly Told[], wan
   if (came.startsWith("no line")) assert.equal((yield* lines).length, before);
 });
 const declines = Effect.fnUntraced(function* (who: Who, draft: number) { return yield* send(yield* sign(signer(who), { source: "polity", declines: draft })); });
-const contract = Effect.map(look(), (v) => v.node(WELL)!.data as { readonly consents: readonly string[]; readonly repair_days: number });
-const waiting = Effect.map(look(), (v) => v.waiting.map((w) => [w.seq, w.by] as const));
+const contract = Effect.map(seenBy("ada"), (v) => v.node(WELL)!.data as { readonly consents: readonly string[]; readonly repair_days: number });
+const waiting = Effect.map(seenBy("ada"), (v) => v.waiting.map((w) => [w.seq, w.by] as const));
 
 const offered = Effect.gen(function* () {
   yield* at(1);
@@ -172,4 +172,17 @@ it("a stranger relates nothing to a contract, and what a party relates to it giv
   yield* says("mal", relate, /^no line, authority: only whoever contract\/well names at parties\[\] changes what it depends on/, { seen: 0 });
   yield* says("ada", relate, "moved", { seen: 0 });
   yield* says("ben", [end], /^no line, guard/);
+}));
+
+it("a stranger reads no contract, no duty under it, no run for one and no draft of one, and a party reads them all", Effect.gen(function* () {
+  yield* inForce;
+  yield* at(15);
+  yield* says("scout", [end], "held");
+  for (const who of ["mal", "scout", "ada"] as const) {
+    const v = yield* seenBy(who), ada = who === "ada";
+    assert.deepEqual([v.nodes("contract").length, v.nodes("duty").length, v.nodes("run").length > 0, v.history(WELL).length > 0, v.waiting.length], ada ? [1, 3, true, true, 1] : [0, 0, false, false, who === "scout" ? 1 : 0], who);
+    assert.equal(v.nodes("member").length, 4, who);
+    assert.equal(JSON.stringify([[...v.own], v.nodes("member"), who === "scout" ? [] : v.waiting]).includes("dig the well"), ada, who);
+  }
+  assert.deepEqual((yield* seenBy("ben")).history(WELL).map((h) => `${h.by} ${h.event}`), ["ada propose", "ada consent", "ben consent", "cyd consent"]);
 }));
