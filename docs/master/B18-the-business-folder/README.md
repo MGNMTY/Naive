@@ -129,7 +129,7 @@ stateDiagram-v2
   note right of kept: an agent's keep, revise or retire is held for a person
 ```
 
-Each record type is a kind of its own, because a kind is for life: when one gets a lifecycle of its own later, its history still reads. Every master record type with a schema and no lifecycle gets `kept` by a rule, so a new one cannot be missed. Two sorts do not get it. A type that has a status with no rules yet, such as a supplier, is owed rules of its own. A transactional record, such as a metric reading, is reported by code as well, and here only a person writes. The proofs, the contract and the gap table are written once, for `kept`.
+Each record type is a kind of its own, because a kind is for life: when one gets a lifecycle of its own later, its history still reads. Every master record type with a schema and no lifecycle gets `kept` by a rule, so a new one cannot be missed. Two sorts do not get it. A type that has a status, such as a supplier, has a lifecycle of its own ([records with a status](records-with-a-status.md)). A transactional record, such as a metric reading, is reported by code as well, and here only a person writes. The proofs, the contract and the gap table are written once, for `kept`.
 
 ## 4. The offline checker
 
