@@ -65,8 +65,8 @@ async function read(dir: string, id: string): Promise<Bet | null> {
   return answer.ok && answer.result ? answer.result as Bet : null;
 }
 
-const write = async (dir: string, id: string, next: Bet, note: string): Promise<BetAnswer> => {
-  const answer = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "write", actor: "person", input: next, provenance: { note } });
+const write = async (dir: string, id: string, next: Bet, note: string, by: string | undefined): Promise<BetAnswer> => {
+  const answer = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "write", actor: "person", input: next, provenance: { note, ...(by ? { agent: { id: by } } : {}) } });
   return answer.ok ? { ok: true, result: { written: route(id), status: statusOf(next) } } : { ok: false, error: errorOf(answer) };
 };
 
@@ -85,7 +85,7 @@ export async function register(dir: string, id: string, o: { by?: string; now?: 
   if (gaps.length) return { ok: false, error: `${id} is not ready to register`, errors: gaps };
   const at = o.now ?? nowIso();
   const next: Bet = { ...bet, status: "registered", status_by: o.by as string, status_at: at, registered_at: at, registered_by: o.by as string };
-  const answer = await write(dir, id, next, `naive bets register: ${o.by} fixed the claim of ${id}`);
+  const answer = await write(dir, id, next, `naive bets register: ${o.by} fixed the claim of ${id}`, o.by);
   return answer.ok ? { ok: true, result: { registered: route(id), at, by: o.by, form: statementForm(next) } } : answer;
 }
 
@@ -108,7 +108,7 @@ export async function confidence(dir: string, id: string, o: { p?: string; by?: 
   const entry = { p, set_by: o.by as string, at, data_seen: seen as NonNullable<Bet["confidence"]>[number]["data_seen"], ...(o.why ? { why: o.why } : {}) };
   const prior = !(bet.confidence ?? []).length;
   const next: Bet = { ...bet, confidence: [...(bet.confidence ?? []), entry] };
-  const answer = await write(dir, id, next, `naive bets confidence: ${o.by} put ${p} on ${id}, ${seen}`);
+  const answer = await write(dir, id, next, `naive bets confidence: ${o.by} put ${p} on ${id}, ${seen}`, o.by);
   return answer.ok ? { ok: true, result: { ...(answer.result as object), p, prior, data_seen: seen } } : answer;
 }
 
@@ -135,7 +135,7 @@ export async function resolve(dir: string, id: string, outcome: string, o: { by?
     resolution: { outcome: outcome as NonNullable<Bet["resolution"]>["outcome"], at, by: o.by as string,
       ...(observed === undefined ? {} : { observed }), ...(o.evidence?.length ? { evidence: o.evidence } : {}), ...(o.why ? { why: o.why } : {}) },
   };
-  const answer = await write(dir, id, next, `naive bets resolve: ${o.by} recorded ${outcome} on ${id}`);
+  const answer = await write(dir, id, next, `naive bets resolve: ${o.by} recorded ${outcome} on ${id}`, o.by);
   return answer.ok ? { ok: true, result: { ...(answer.result as object), outcome, score: brierOf(next) } } : answer;
 }
 

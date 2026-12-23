@@ -1,0 +1,38 @@
+{
+  "id": "person-act",
+  "realizes": [
+    "B12"
+  ],
+  "five_step": "2026-12-23-solo-founder-journey",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "once a person's key is active, a person's write that names nobody is refused and says how to name them",
+        "test": "packages/naive/src/interfaces/tests/signed-identity-test.ts"
+      },
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "a record write and an accept carry --by to the door, so they are signed as that person",
+        "test": "packages/naive/src/interfaces/tests/signed-identity-test.ts"
+      },
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "a worker that says it is acting cannot write or accept in the person's name, and the draft stays",
+        "test": "packages/naive/src/interfaces/tests/signed-identity-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/signed-identity-test.ts"
+    ],
+    "skeleton": "a7089d8c0fe9962e385b6b933eef4c975d27145d",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/signed-identity-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}
