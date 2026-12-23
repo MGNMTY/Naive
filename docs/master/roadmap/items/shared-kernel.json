@@ -42,7 +42,8 @@
     "kernel-step-guards",
     "kernel-kind-registry",
     "kernel-edges",
-    "kernel-door"
+    "kernel-door",
+    "kernel-durable-work"
   ],
   "scope": "Build the kernel package the kernel partition of the master design specifies (docs/master/kernel/, EE-497 to EE-502): the pure core and its Effect ports (vocabulary, kind registry per box, edge store, door with authority port, timeline port with the file adapter, projector port), statechart kinds over configurations (EE-499), compare and append with the table version on every line (EE-500), edge producers and relation nodes (EE-501), keyed durable work (EE-502), tagged errors in place of machine.ts throws, the kernel Lean project, and the move of every kernel import, shrinking the daedalus-naive-boundary list. Daedalus adopts it next (roadmap item daedalus-on-kernel), then Naive (naive-on-kernel).",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ"

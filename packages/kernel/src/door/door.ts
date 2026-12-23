@@ -42,6 +42,20 @@ export interface Answer { readonly seq: number; readonly outcome: Outcome; reado
 
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
+const openChanges = Effect.fnUntraced(function* (e: Envelope) {
+  const { digests, parts } = yield* (yield* Host).open(e.payload), out = openParts(e.payloadDigest, digests, parts);
+  if (out._tag === "NotSigned") return yield* new Unsigned({ actor: e.actor, why: "the payload is not what was signed" });
+  return out;
+});
+/** The model after these lines, opened with the keys the host still holds. */
+export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+  const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
+  if (other) return yield* new Unreadable(other);
+  const opened = new Map<number, readonly (Change | null)[]>();
+  for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
+  return worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at);
+});
+
 /** A field an envelope does not have would land with the line, and no later read of the timeline could decode it. */
 const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
 
@@ -75,11 +89,6 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   if (draft !== null && envelope.entryclass !== (closes ? envelope.entryclass : "act")) return yield* refuse("authority", "only a person accepts a draft");
   if (closes && envelope.entryclass === "observation") return yield* refuse("authority", "a system answers no draft");
 
-  const openChanges = Effect.fnUntraced(function* (e: Envelope) {
-    const { digests, parts } = yield* host.open(e.payload), out = openParts(e.payloadDigest, digests, parts);
-    if (out._tag === "NotSigned") return yield* new Unsigned({ actor: e.actor, why: "the payload is not what was signed" });
-    return out;
-  });
   const { changes, erased } = yield* openChanges(envelope);
   if (changes.length !== envelope.events.length || erased.length) return yield* new Unsigned({ actor: envelope.actor, why: "the payload does not hold one readable part for each event" });
 
@@ -99,16 +108,12 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
-    const other = unreadable(lines, model.kinds);
-    if (other) return yield* new Unreadable(other);
-    const opened = new Map<number, readonly (Change | null)[]>();
-    for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
-    const verdict = judge(envelope, changes, worldAt(lines, (l) => opened.get(l.seq) ?? [], model, recordedAt as Instant), model);
+    const verdict = judge(envelope, changes, yield* modelAt(lines, recordedAt as Instant), model);
     if (verdict._tag === "Line") return yield* land(verdict.outcome);
     // A refusal is a line only where something waits on the answer: a draft, or another model's next message.
     if (draft !== null || foreign) return yield* land({ _tag: "refused", rule: verdict.refusal.rule });
     return yield* refuse(verdict.refusal.rule, verdict.refusal.why);
   });
-  const landed: Effect.Effect<Line, Effect.Error<typeof once>, never> = once.pipe(Effect.catchTag("HeadMoved", () => landed));
+  const landed: Effect.Effect<Line, Effect.Error<typeof once>, Effect.Services<typeof once>> = once.pipe(Effect.catchTag("HeadMoved", () => landed));
   return yield* answer(yield* landed);
 }, Effect.tapError((e) => Effect.annotateCurrentSpan({ "kernel.outcome": "refused", "kernel.rule": e._tag === "Refused" ? e.rule : e._tag })));

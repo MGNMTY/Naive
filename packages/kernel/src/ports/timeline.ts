@@ -35,7 +35,9 @@ export type StartedTimer = typeof StartedTimer.Type;
 export const startTimer = (timer: string, rule: (at: number) => number, at: number): StartedTimer => ({ timer, due: rule(at) });
 
 /** What one event did. Replay reads the guards that held or were overridden and the due dates here, and runs neither rule again. */
-export const MovedEvent = Schema.Struct({ guardsHeld: Schema.Array(Schema.String), overridden: Schema.Array(Override), timers: Schema.Array(StartedTimer) });
+export const MovedEvent = Schema.Struct({ guardsHeld: Schema.Array(Schema.String), overridden: Schema.Array(Override), timers: Schema.Array(StartedTimer),
+  /** The programs its kind starts, by the event that starts them: this one, or one a timer fires before the node's next line. Absent when none. */
+  starts: Schema.optionalKey(Schema.Record(Schema.String, Schema.Array(Schema.String))) });
 export type MovedEvent = typeof MovedEvent.Type;
 export const dueOnReplay = (moved: MovedEvent, timer: string): number | undefined => moved.timers.find((t) => t.timer === timer)?.due;
 
