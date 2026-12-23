@@ -192,6 +192,8 @@ export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits
   const signOut = Effect.fn("hosted/Accounts.signOut")(function* (caller: { account: AccountId; token: string }, scope: SignOutScope) {
     const ctx = yield* context;
     yield* asked(() => (scope === "here" ? ctx.internalAdapter.deleteSession(caller.token) : ctx.internalAdapter.deleteUserSessions(caller.account))).pipe(orDown);
+    // With the sessions gone everywhere, no yes that was given to an assistant stands either.
+    if (scope === "everywhere") yield* rows.first(`delete from "oauthConsent" where "userId" = ?`, caller.account).pipe(Effect.mapError(() => down));
   });
 
   const link = Effect.fn("hosted/Accounts.link")(function* (sealed: string) {

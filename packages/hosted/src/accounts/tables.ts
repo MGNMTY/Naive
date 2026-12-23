@@ -42,6 +42,7 @@ export const TABLES: Readonly<Record<string, Readonly<Record<string, Kind>>>> = 
   oauthRefreshToken: { id: "id", token: "hash", clientId: "id", sessionId: "id", userId: "id", referenceId: "empty", authorizationCodeId: "id", resources: "word", requestedUserInfoClaims: "empty", expiresAt: "time", createdAt: "time", revoked: "time", rotatedAt: "time", rotationReplayResponse: "empty", rotationReplayExpiresAt: "empty", authTime: "time", confirmation: "empty", scopes: "word" },
   /** Access tokens are signed and not stored, so this stays empty. */
   oauthAccessToken: { id: "empty", token: "empty", clientId: "empty", sessionId: "empty", userId: "empty", referenceId: "empty", authorizationCodeId: "empty", resources: "empty", requestedUserInfoClaims: "empty", refreshId: "empty", expiresAt: "empty", createdAt: "empty", revoked: "empty", confirmation: "empty", scopes: "empty" },
+  /** A person's yes to an assistant, from the answer to the end of the same request: the question is asked every time. */
   oauthConsent: { id: "id", clientId: "id", userId: "id", referenceId: "empty", resources: "word", requestedUserInfoClaims: "empty", scopes: "word", createdAt: "time", updatedAt: "time" },
   oauthClientAssertion: { id: "empty", expiresAt: "empty" },
   /** The platform's own: what a passkey answered when its person let one assistant read, for the boxes to check. */

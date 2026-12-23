@@ -13,7 +13,7 @@ import { toBoxes } from "../../naive/src/interfaces/hosted/front.ts";
 import { TooMany } from "../../naive/src/interfaces/sign-up/contract.ts";
 import { Accounts, AccountsLive, Platform } from "./accounts/accounts.ts";
 import { ApiRoutes } from "./accounts/api.ts";
-import { type PageAnswer, STEPS } from "./accounts/browser.ts";
+import { type PageAnswer, shownName, STEPS } from "./accounts/browser.ts";
 import { Later } from "./accounts/later.ts";
 import { type Limits, LimitsInDatabase } from "./accounts/limits.ts";
 import { CloudflareMail, type EmailBinding, type Mail } from "./accounts/mail.ts";
@@ -83,11 +83,19 @@ const nameless = (request: Request): Request => {
   return new Request(request, { headers });
 };
 
-/** The parts of Better Auth that are open as they are. With `token` and `register` below they are all of it: OAuth for assistants, and nothing about codes or passkeys. */
+const AUTHORIZE = `${API_PATH}/oauth2/authorize`;
+/** The parts of Better Auth that are open as they are. With `authorize`, `token` and `register` below they are all of it: OAuth for assistants, and nothing about codes or passkeys. */
 const OPEN: Readonly<Record<string, string>> = {
-  [`${API_PATH}/oauth2/authorize`]: "GET",
   [`${API_PATH}/oauth2/revoke`]: "POST",
   [`${API_PATH}/jwks`]: "GET",
+};
+/** The person is asked about an assistant every time, so a yes given once is never used again unseen. An assistant that asks
+ *  not to have a question shown ("none") is told that one is needed: no yes is kept (browser.ts). */
+const authorize = (request: Request): Request => {
+  const url = new URL(request.url), prompt = (url.searchParams.get("prompt") ?? "").split(" ").filter(Boolean);
+  if (prompt.includes("none") || prompt.includes("consent")) return request;
+  url.searchParams.set("prompt", [...prompt, "consent"].join(" "));
+  return new Request(url, request);
 };
 /** What an assistant may say about itself. The rest of RFC 7591, an address to write to among it, is dropped unread. */
 const REGISTERS = ["client_name", "redirect_uris", "grant_types", "response_types", "token_endpoint_auth_method", "application_type", "scope"];
@@ -96,7 +104,7 @@ const register = Effect.fnUntraced(function* (request: Request) {
   yield* (yield* Doors).knock("register");
   const said: unknown = yield* Effect.promise(() => request.json().catch(() => null));
   if (typeof said !== "object" || said === null) return json({ error: "invalid_client_metadata" }, 400);
-  const kept = Object.fromEntries(Object.entries(said).filter(([name]) => REGISTERS.includes(name)));
+  const kept = Object.fromEntries(Object.entries(said).filter(([name]) => REGISTERS.includes(name)).map(([name, value]) => [name, name === "client_name" && typeof value === "string" ? shownName(value) : value]));
   const { auth } = yield* Platform;
   return yield* Effect.promise(() => auth.handler(new Request(request.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(kept) })));
 });
@@ -156,6 +164,7 @@ const route = Effect.fnUntraced(function* (request: Request, env: Env) {
   if (pathname === MCP_PATH) return request.method === "POST" ? yield* answerMcp(plain) : new Response(null, { status: 405, headers: { allow: "POST" } });
   if (pathname === `${API_PATH}/oauth2/register` && request.method === "POST") return yield* register(plain).pipe(Effect.catchTag("TooMany", (e) => Effect.succeed(tooMany(e))));
   if (pathname === `${API_PATH}/oauth2/token` && request.method === "POST") return yield* token(plain);
+  if (pathname === AUTHORIZE && request.method === "GET") return yield* Effect.promise(() => auth.handler(authorize(plain)));
   if (OPEN[pathname] === request.method || (request.method === "GET" && pathname.startsWith("/.well-known/"))) return yield* Effect.promise(() => auth.handler(plain));
   if (pathname.startsWith("/b/")) return yield* toBoxes(plain, env, (yield* Doors).knock("ask").pipe(Effect.as(null), Effect.catch((e) => Effect.succeed(tooMany(e))))).pipe(Effect.provideService(BoxAccounts, { who: accountOf(yield* Accounts) }));
   if (pathname.startsWith("/v1/")) {

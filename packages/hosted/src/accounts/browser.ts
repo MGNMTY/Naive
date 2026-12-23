@@ -39,6 +39,17 @@ const read = <S extends Schema.Constraint & { readonly DecodingServices: never }
 
 const down = new Unavailable({ message: "Naive could not answer just now. Try again in a minute." });
 
+/** An assistant's word for itself as a person may be shown it: one short line, and nothing in it that hides or turns round. */
+export const shownName = (said: string): string => {
+  const plain = [...said.replace(/\s+/g, " ").replace(/\p{C}/gu, "").trim()];
+  return plain.length === 0 ? "An assistant with no name" : plain.length <= 80 ? plain.join("") : `${plain.slice(0, 79).join("")}\u2026`;
+};
+/** Where an answer goes: the host, or the whole address when it has none, as an app's own address does. */
+const sendsTo = (address: string): string => {
+  const url = URL.parse(address);
+  return url === null ? "nowhere Naive can read" : url.host || `${url.protocol}${url.pathname}`;
+};
+
 /** The cookies of a request without the browser's own session, so whoever is signed in there has no part in a step. */
 const withoutSession = (cookie: string | null): string => (cookie ?? "").split(/;\s*/).filter((c) => c !== "" && !c.split("=")[0]!.endsWith("session_token")).join("; ");
 const isSessionCookie = (setCookie: string): boolean => setCookie.split(";")[0]!.split("=")[0]!.endsWith("session_token");
@@ -150,9 +161,9 @@ export const STEPS: Readonly<Record<string, Step>> = {
     yield* browserAccount(cookie ?? "");
     const { auth, site, keys } = yield* Platform;
     const client = yield* asked(() => auth.api.getOAuthClientPublic({ query: { client_id: id }, headers: new Headers({ cookie: cookie ?? "" }) })).pipe(Effect.mapError(() => new PageRefused({ why: "not-this-page", message: "Naive does not know that assistant. Go back to it and connect again." })));
-    const assistant = client.client_name ?? "An assistant with no name", statement = readingStatement(id, assistant, tokenKeyOf(keys.signing), yield* Clock.currentTimeMillis);
+    const assistant = shownName(client.client_name ?? ""), statement = readingStatement(id, assistant, tokenKeyOf(keys.signing), yield* Clock.currentTimeMillis);
     const grant = yield* seal(keys.accounts, "grant", JSON.stringify(statement));
-    return answer({ assistant, sends_to: new URL(params.get("redirect_uri") ?? "about:blank").host, until: statement.until, grant, options: optionsFor(site.passkeyDomain, statement) });
+    return answer({ assistant, sends_to: sendsTo(params.get("redirect_uri") ?? ""), until: statement.until, grant, options: optionsFor(site.passkeyDomain, statement) });
   }),
 
   [`${ALLOW_PAGE}/answer`]: Effect.fn("hosted/page.allowAnswer")(function* (body: unknown, cookie: string | null) {
@@ -166,6 +177,8 @@ export const STEPS: Readonly<Record<string, Step>> = {
       yield* rows.first(`insert or replace into "letIn" ("session", "client", "statement", "assertion") values (?, ?, ?, ?)`, session, statement.client, JSON.stringify(statement), JSON.stringify(assertion)).pipe(Effect.mapError(() => down));
     }
     const said = yield* through("/oauth2/consent", { accept: allow, oauth_query: query }, cookie ?? "").pipe(Effect.mapError(() => grantEnded));
+    // Better Auth keeps a yes, and would answer the next request with it. Here each request is a question of its own.
+    yield* (yield* Rows).first(`delete from "oauthConsent" where "userId" = ?`, account).pipe(Effect.mapError(() => down));
     return answer({ next: said.json["url"] ?? said.json["redirect_uri"] });
   }),
 };
