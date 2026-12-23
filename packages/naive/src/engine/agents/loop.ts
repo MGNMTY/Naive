@@ -214,7 +214,7 @@ export const reasoningLoop = Effect.fn("reasoningLoop")(function* (input: LoopIn
   const tools = modelTools(input.tools);
   const messages: ModelMessage[] = [{ role: "system", content: input.prompt }, { role: "user", content: opening(input) }];
   const turns: LoopTurn[] = [];
-  let state = loopStart(Math.max(0, Math.trunc(input.budget)));
+  let state = loopStart(Math.max(0, Math.trunc(input.budget)), { run: input.run, step: input.step });
   let output: unknown = null;
 
   while (!LOOP_ENDS.has(state.s)) {

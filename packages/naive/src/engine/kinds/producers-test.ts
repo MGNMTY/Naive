@@ -30,7 +30,6 @@ const NONE: Readonly<Record<string, string>> = {
   "loop-occurrence": "its state holds no data yet, so its loop is not in it",
   phase: "it is the business's own phase and depends on no node",
   publication: "its state holds the hash asked for and the hash served, and no node",
-  "reasoning-loop": "its state holds counts and the pending call, and no node",
   role: "its state holds its id alone, so what it answers for is not in it",
   "signing-key": "its state holds no data yet, so whose key it is is not in it",
   start: "it holds who claimed the folder, a person outside the model",

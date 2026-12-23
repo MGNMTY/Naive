@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "1e88dc61d8f31619",
+  "owner": "F-workflows",
+  "text": "- The reasoning loop has no record of its own, so in a folder it has no `stored` and no timeline line: the program holds its state while it runs. Its events go through the kernel's door, and `loop.ts` sending them there is not built. Its `stop` row is in the table and no surface fires it yet, so a running loop ends on its budget or its answer. One reply carries one tool call, because parallel calls in one reply are not built."
+}

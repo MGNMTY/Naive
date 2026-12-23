@@ -4,6 +4,11 @@
     "table": {
       "states": [
         {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
           "s": "asking",
           "stage": "open",
           "absorbing": false
@@ -32,12 +37,29 @@
           "s": "stopped",
           "stage": "gone",
           "absorbing": true
+        },
+        {
+          "s": "cut-off",
+          "stage": "gone",
+          "absorbing": true
         }
       ],
       "events": [
         {
+          "kind": "begin",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the runner reached a step a model answers, and opened a loop on it with the step's budget"
+        },
+        {
           "kind": "call-tool",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -49,7 +71,7 @@
         },
         {
           "kind": "router-answers",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -61,7 +83,7 @@
         },
         {
           "kind": "feed",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -73,7 +95,7 @@
         },
         {
           "kind": "answer",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -85,7 +107,7 @@
         },
         {
           "kind": "budget-out",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "runner"
@@ -94,6 +116,18 @@
           "refuse_rule": "wrong-party",
           "overridable": false,
           "why": "the step's call budget is spent, which fails the step"
+        },
+        {
+          "kind": "run-ended",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the program run it worked for finished, failed or was given up"
         },
         {
           "kind": "stop",
@@ -109,11 +143,21 @@
       ],
       "moves": [
         {
+          "from": "absent",
+          "on": "begin",
+          "to": "asking",
+          "when": [
+            "run-under-way",
+            "has-budget"
+          ]
+        },
+        {
           "from": "asking",
           "on": "call-tool",
           "to": "calling",
           "when": [
-            "within-budget"
+            "within-budget",
+            "run-under-way"
           ]
         },
         {
@@ -138,6 +182,7 @@
           "to": "done",
           "when": [
             "within-budget",
+            "run-under-way",
             "nothing-pending",
             "output-valid"
           ]
@@ -147,7 +192,9 @@
           "on": "answer",
           "to": "same",
           "when": [
-            "within-budget"
+            "within-budget",
+            "run-under-way",
+            "output-invalid"
           ]
         },
         {
@@ -182,20 +229,53 @@
           "when": [
             "names-who"
           ]
+        },
+        {
+          "from": "asking",
+          "on": "run-ended",
+          "to": "cut-off",
+          "when": [
+            "run-over"
+          ]
+        },
+        {
+          "from": "calling",
+          "on": "run-ended",
+          "to": "cut-off",
+          "when": [
+            "run-over"
+          ]
+        },
+        {
+          "from": "feeding",
+          "on": "run-ended",
+          "to": "cut-off",
+          "when": [
+            "run-over"
+          ]
         }
       ],
       "guards": [
         "budget-spent",
         "carries-the-answer",
+        "has-budget",
         "names-who",
         "nothing-pending",
+        "output-invalid",
         "output-valid",
+        "run-over",
+        "run-under-way",
         "says-what-happened",
         "within-budget"
       ]
     }
   },
   "events": [
+    {
+      "kind": "begin",
+      "payload": "LoopEvents.begin: { run, step, budget }, the program run and step the loop works for, and the model calls it may make",
+      "sender": "code"
+    },
     {
       "kind": "call-tool",
       "payload": "LoopEvents[\"call-tool\"]: { tool, route }, the tool the model's reply named",
@@ -222,8 +302,13 @@
       "sender": "code"
     },
     {
+      "kind": "run-ended",
+      "payload": "LoopEvents[\"run-ended\"]: { why? }",
+      "sender": "code"
+    },
+    {
       "kind": "stop",
-      "payload": "LoopEvents.stop: { by }, the person who stopped the loop",
+      "payload": "LoopEvents.stop: { by }, the person who sends it",
       "sender": "person"
     }
   ],
@@ -247,6 +332,16 @@
       "name": "no call after end",
       "tla": "NoCallAfterEnd",
       "predicate": "guard nothing-pending on answer -> done and on budget-out"
+    },
+    {
+      "name": "no call after the run",
+      "tla": "NoCallAfterTheRun",
+      "predicate": "guard run-under-way on begin, call-tool and answer reads the program run's own node"
+    },
+    {
+      "name": "done stands on the loop",
+      "tla": "DoneStandsOnTheLoop",
+      "predicate": "guard loop-passed on the workflow run's step-done: loopOwed over the loops the run contains"
     }
   ],
   "operations": [
@@ -376,6 +471,11 @@
       "path": "packages/naive/src/engine/kinds/reasoning-loop-test.ts",
       "scenario": "budget spent with no valid output",
       "end_state": "out-of-budget"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/loop-door-test.ts",
+      "scenario": "LoopInRun.tla unasked.cfg: the run is given up while the loop's call is out, and the loop asks again",
+      "end_state": "cut-off (call-tool refused by run-under-way, then run-ended)"
     }
   ],
   "model_steps": [

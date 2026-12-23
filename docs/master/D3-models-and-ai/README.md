@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Serves | FD7 (outside systems, people and models are reached through connections, channels and harnesses), and the quality attributes functional correctness and interoperability (A0) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Verification method | analysis: inspection (Torian verified 03:30Z) and [TLA+](ref:tla-plus) models in [models/workflows-as-effect/](models/workflows-as-effect/) (all 6 configs verified with TLC: 3 design configs hold, 3 bug configs break their named invariants) |
-| Evidence | [models/workflows-as-effect/](models/workflows-as-effect/), [kinds/reasoning-loop.json](kinds/reasoning-loop.json) |
+| Evidence | [models/workflows-as-effect/](models/workflows-as-effect/), [models/loop-in-a-run/](models/loop-in-a-run/README.md), [kinds/reasoning-loop.json](kinds/reasoning-loop.json) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 25 1. The problem; 25 2. Two directions |
@@ -125,7 +125,7 @@ The `reasoning-loop` kind is one run of the loop over one step. Its build contra
 
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|
-| 1 | the program, hosted run | the step's prompt, tools and output schema | nothing | `reasoning-loop`: asking |
+| 1 | the program, hosted run | the step's prompt, tools and output schema; its run, which is under way | the loop, with its step and budget | `reasoning-loop`: asking |
 | 2 | the model, behind the Model port | the messages so far | a reply that calls one route | `reasoning-loop`: calling |
 | 3 | the router, as the step's role | the route's gate | a write, held as a draft | `reasoning-loop`: feeding |
 | 4 | the program | the router's answer | the same answer, told to the model | `reasoning-loop`: asking |
@@ -135,7 +135,8 @@ The `reasoning-loop` kind is one run of the loop over one step. Its build contra
 - **Reads and writes:** the program reads the step's prompt, tool set, output schema, and router replies; writes draft records through the router and updates the `reasoning-loop` node state.
 - **Person decisions:** stopping a loop early (`stopped`) is person-only; releasing any held draft written by the loop is a separate person-signed act at the door.
 - **Failure path (the `ReasonDrop.cfg` bug path):** the router refuses the write and the program tells the model it was written. `EveryRefusalIsSeen` breaks in three moves. The design refuses it: `feed` must carry the outcome the router gave, so a loop that drops a refusal cannot leave `feeding`.
-- **End state:** `done` once the output passes the step's schema. The loop ends `out-of-budget` when its calls are spent, which fails the step, and `stopped` only by a person.
+- **A run that ends first ([`unasked.cfg`](models/loop-in-a-run/unasked.cfg)):** a person gives up the program run while a call is at the router. The call is answered and told back. The next `call-tool` reads the run's own node, finds it over and is refused, and the runner fires `run-ended`: `reasoning-loop` goes to cut-off. [`left-open.cfg`](models/loop-in-a-run/left-open.cfg) is the loop nobody closes, and [`on-trust.cfg`](models/loop-in-a-run/on-trust.cfg) a step reported done on a loop that never passed.
+- **End state:** `done` once the output passes the step's schema. The loop ends `out-of-budget` when its calls are spent, which fails the step, `stopped` only by a person, and `cut-off` with its run.
 
 ## Models
 
@@ -149,6 +150,7 @@ All six [TLA+](ref:tla-plus) configurations in [models/workflows-as-effect/](mod
 | | [RunNoCheck.cfg](models/workflows-as-effect/RunNoCheck.cfg) | breaks `AgentStartsOnce` (22 distinct states) |
 | [RunPlus.tla](models/workflows-as-effect/RunPlus.tla) | [RunPlus.cfg](models/workflows-as-effect/RunPlus.cfg) | holds (81 distinct states) |
 | | [RunPlusNoKey.cfg](models/workflows-as-effect/RunPlusNoKey.cfg) | breaks `OneChildPerStep` (73 distinct states) |
+| [LoopInRun.tla](models/loop-in-a-run/README.md) | [design.cfg](models/loop-in-a-run/design.cfg) | holds (`NoCallAfterTheRun`, `DoneStandsOnTheLoop`, `EveryLoopEnds`); its three bug configs break one each |
 
 Build contract: [kinds/reasoning-loop.json](kinds/reasoning-loop.json).
 
@@ -174,6 +176,7 @@ Build contract: [kinds/reasoning-loop.json](kinds/reasoning-loop.json).
 | D3-C9 | Every model call and elicitation races a deadline feeding `CircuitBreaker`, and every tool loop checks worst-case cost (`maxSteps` times output token cap) before running. | code predicate | none: pending implementation (see Open work) |
 | D3-C10 | The MCP tool set changes only with the Naive platform version, and every reply returns the node's new state and currently allowed events for the caller's role (EE-338). | code predicate | none: pending implementation (see Open work) |
 | D3-C11 | A harness and model pair is supported only when it clears the conformance threshold set by Torian, and each step's `ExecutionPlan` pins only model ids with a passing evaluation set. | code predicate | none: open decision (Gap 1) |
+| D3-C12 | A reasoning loop makes no model call once its program run is over, and a step it ran is done only on an output that passed. | model invariant | [design.cfg](models/loop-in-a-run/design.cfg) (`NoCallAfterTheRun`, `DoneStandsOnTheLoop`) |
 
 ## Standards
 

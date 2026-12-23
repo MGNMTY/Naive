@@ -65,7 +65,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/loop-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "656be1612dcf26a5e1500de8d83bf4d343a804ef",
     "frozen": [
       "packages/naive/src/engine/kinds/loop-door-test.ts"
     ],

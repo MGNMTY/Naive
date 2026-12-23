@@ -18,5 +18,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The guard a start asks](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L174-L177) is `There`, through the lock the kind is made with.
-- [The guard a rerun asks](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L202-L211) is `carried \subseteq first.settled`.
+- [The guard a start asks](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L175-L178) is `There`, through the lock the kind is made with.
+- [The guard a rerun asks](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L205-L214) is `carried \subseteq first.settled`.

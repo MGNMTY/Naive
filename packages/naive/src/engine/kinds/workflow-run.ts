@@ -57,6 +57,7 @@ import type {
   Actor, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
+import { loopOwed } from "./reasoning-loop.ts";
 
 /** The six states of a run. */
 export type RunState = "absent" | "running" | "waiting" | "finished" | "failed" | "abandoned";
@@ -149,7 +150,7 @@ export const workflowRunOver = (lock: Lock): NodeKind<RunState, RunData, RunEven
     { from: "absent", on: "start", to: "running", when: ["prerequisites-met"] },
     { from: "absent", on: "rerun", to: "running", when: ["carries-only-proven"] },
     { from: ["running", "waiting"], on: "step-start", to: "same", when: ["pinned-version", "group-joined"] },
-    { from: ["running", "waiting"], on: "step-done", to: "same", when: ["pinned-version"] },
+    { from: ["running", "waiting"], on: "step-done", to: "same", when: ["pinned-version", "loop-passed"] },
     { from: ["running", "waiting"], on: "await-person", to: "waiting", when: ["pinned-version"] },
     { from: ["running", "waiting"], on: "step-fail", to: "failed", when: ["pinned-version"] },
     { from: ["running", "waiting"], on: "child-started", to: "same", when: ["pinned-version", "one-child-per-step"] },
@@ -175,6 +176,8 @@ export const workflowRunOver = (lock: Lock): NodeKind<RunState, RunData, RunEven
       const named = payloadOf(payload)["workflow"];
       return typeof named === "string" && named !== "" ? lock(named, nodes) : "a start names the program it runs";
     },
+    /** A step a model answered is done only on a loop whose output passed (LoopInRun.tla's DoneStandsOnTheLoop). */
+    "loop-passed": ({ payload, depends }) => loopOwed(String(payloadOf(payload)["step"]), depends("contains")),
     "group-joined": (ctx) => {
       const after = payloadOf(ctx.payload)["after"];
       const left = (Array.isArray(after) ? after.map(String) : []).filter((s) => !ctx.state.data.settled.includes(s));

@@ -204,7 +204,8 @@
           "on": "step-done",
           "to": "same",
           "when": [
-            "pinned-version"
+            "pinned-version",
+            "loop-passed"
           ]
         },
         {
@@ -212,7 +213,8 @@
           "on": "step-done",
           "to": "same",
           "when": [
-            "pinned-version"
+            "pinned-version",
+            "loop-passed"
           ]
         },
         {
@@ -337,6 +339,7 @@
         "every-step-settled",
         "group-joined",
         "has-reason",
+        "loop-passed",
         "one-child-per-step",
         "pinned-version",
         "prerequisites-met"
@@ -445,6 +448,11 @@
       "name": "a rerun carries only proven steps",
       "tla": "RerunCarriesOnlyProven",
       "predicate": "the carries-only-proven guard on rerun reads the settled steps of the run it reruns, off that run's node"
+    },
+    {
+      "name": "a step a model answered is done only on a loop that passed",
+      "tla": "DoneStandsOnTheLoop",
+      "predicate": "the loop-passed guard on step-done reads the loops the run contains (docs/master/D3-models-and-ai/models/loop-in-a-run)"
     }
   ],
   "operations": [

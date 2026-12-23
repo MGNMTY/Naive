@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-loop-in-a-run-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop-in-a-run",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/loop-in-a-run",
+      "design.cfg"
+    ],
+    "about": "loop-in-a-run/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-loop-in-a-run-unasked",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop-in-a-run",
+      "cfg": "unasked.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/loop-in-a-run",
+      "unasked.cfg"
+    ],
+    "about": "loop-in-a-run/unasked.cfg is a bug config: TLC must find NoCallAfterTheRun broken.",
+    "expect": "fail",
+    "says": "breaks NoCallAfterTheRun"
+  },
+  {
+    "id": "model-loop-in-a-run-left-open",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop-in-a-run",
+      "cfg": "left-open.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/loop-in-a-run",
+      "left-open.cfg"
+    ],
+    "about": "loop-in-a-run/left-open.cfg is a bug config: TLC must find EveryLoopEnds broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-loop-in-a-run-on-trust",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "loop-in-a-run",
+      "cfg": "on-trust.cfg"
+    },
+    "args": [
+      "docs/master/D3-models-and-ai/models/loop-in-a-run",
+      "on-trust.cfg"
+    ],
+    "about": "loop-in-a-run/on-trust.cfg is a bug config: TLC must find DoneStandsOnTheLoop broken.",
+    "expect": "fail",
+    "says": "breaks DoneStandsOnTheLoop"
+  }
+]

@@ -157,13 +157,14 @@ flowchart LR
 
 Naive has its own agent loop, so a run with no harness can still do a step's work (the TLA+ model [`Reason.tla`](../../../../../docs/master/D3-models-and-ai/models/workflows-as-effect/Reason.tla), and the headless harness design of 2026-12-07, which is not in this repository). It is one implementation of the `agent` host hook and no replacement for the harnesses: a laptop keeps `NAIVE_AGENT_CMD` and nothing about that path changed. A host registers the loop with `registerHook("agent", reasoningLoopHook())`, and the observed runner ([`../workflow-run.ts`](../README.md)) sends a generate step to it when there is no harness command and that hook is the loop.
 
-Five rules hold, and each one is a row or a guard of the reasoning-loop kind rather than code here, so the TLC-checked `Reason.tla` and the Lean tables carry them:
+Six rules hold, and each one is a row or a guard of the reasoning-loop kind rather than code here, so the TLC-checked `Reason.tla` and the Lean tables carry them:
 
 - Every tool is a router route the step may read or write, so every write meets the gate and provenance. The loop names no file and holds no tool of its own, and a tool name the model invents is answered as a refusal and fed back.
 - Calls go to the router as the step's role, under the session `run:<run>/<step>`, so the step's evidence is gathered from the provenance log exactly as a harness run's is (EE-227).
 - Every router answer goes back to the model as its next input, written, held, read, refused or failed.
 - A final output counts only once it passes the step's output schema; otherwise the model is told why and asked again, which costs a call.
 - The call budget is never passed, and a loop with its budget spent ends out of budget, which fails the step. Only a person stops a loop.
+- A loop works for one step of one program run. It asks the model only while that run is under way, and the run reports the step done only on a loop that ended done.
 
 ```mermaid
 flowchart LR
@@ -176,6 +177,7 @@ flowchart LR
   schema -->|passes| done["done: the step is settled from the output"]
   schema -->|fails| back
   loop -->|budget spent| out["out of budget: the step fails"]
+  run["the program run ends"] -->|run-ended| cut["cut off"]
   person["a person"] -->|stop| stopped["stopped"]
 ```
 

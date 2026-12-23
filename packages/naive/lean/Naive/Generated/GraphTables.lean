@@ -2711,31 +2711,39 @@ def raise_target : Table := {
 /-- The reasoning-loop kind's table, as describe in machine.ts gives it. -/
 def reasoning_loop : Table := {
   states := [
+    { name := "absent", stage := .absent, absorbing := false },
     { name := "asking", stage := .«open», absorbing := false },
     { name := "calling", stage := .«open», absorbing := false },
     { name := "feeding", stage := .«open», absorbing := false },
     { name := "done", stage := .done, absorbing := true },
     { name := "out-of-budget", stage := .gone, absorbing := true },
-    { name := "stopped", stage := .gone, absorbing := true }
+    { name := "stopped", stage := .gone, absorbing := true },
+    { name := "cut-off", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "call-tool", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "router-answers", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "feed", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "answer", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "budget-out", cls := .reaction, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "begin", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "call-tool", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "router-answers", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "feed", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "answer", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "budget-out", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
+    { kind := "run-ended", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
     { kind := "stop", cls := .act, fire := .person, agent := .refuse, overridable := false }
   ],
   moves := [
-    { src := "asking", event := "call-tool", to := some "calling", guards := ["within-budget"] },
+    { src := "absent", event := "begin", to := some "asking", guards := ["run-under-way", "has-budget"] },
+    { src := "asking", event := "call-tool", to := some "calling", guards := ["within-budget", "run-under-way"] },
     { src := "calling", event := "router-answers", to := some "feeding", guards := ["says-what-happened"] },
     { src := "feeding", event := "feed", to := some "asking", guards := ["carries-the-answer"] },
-    { src := "asking", event := "answer", to := some "done", guards := ["within-budget", "nothing-pending", "output-valid"] },
-    { src := "asking", event := "answer", to := none, guards := ["within-budget"] },
+    { src := "asking", event := "answer", to := some "done", guards := ["within-budget", "run-under-way", "nothing-pending", "output-valid"] },
+    { src := "asking", event := "answer", to := none, guards := ["within-budget", "run-under-way", "output-invalid"] },
     { src := "asking", event := "budget-out", to := some "out-of-budget", guards := ["budget-spent", "nothing-pending"] },
     { src := "asking", event := "stop", to := some "stopped", guards := ["names-who"] },
     { src := "calling", event := "stop", to := some "stopped", guards := ["names-who"] },
-    { src := "feeding", event := "stop", to := some "stopped", guards := ["names-who"] }
+    { src := "feeding", event := "stop", to := some "stopped", guards := ["names-who"] },
+    { src := "asking", event := "run-ended", to := some "cut-off", guards := ["run-over"] },
+    { src := "calling", event := "run-ended", to := some "cut-off", guards := ["run-over"] },
+    { src := "feeding", event := "run-ended", to := some "cut-off", guards := ["run-over"] }
   ]
 }
 /-- The recall kind's table, as describe in machine.ts gives it. -/
@@ -3907,8 +3915,8 @@ def workflow_run : Table := {
     { src := "absent", event := "rerun", to := some "running", guards := ["carries-only-proven"] },
     { src := "running", event := "step-start", to := none, guards := ["pinned-version", "group-joined"] },
     { src := "waiting", event := "step-start", to := none, guards := ["pinned-version", "group-joined"] },
-    { src := "running", event := "step-done", to := none, guards := ["pinned-version"] },
-    { src := "waiting", event := "step-done", to := none, guards := ["pinned-version"] },
+    { src := "running", event := "step-done", to := none, guards := ["pinned-version", "loop-passed"] },
+    { src := "waiting", event := "step-done", to := none, guards := ["pinned-version", "loop-passed"] },
     { src := "running", event := "await-person", to := some "waiting", guards := ["pinned-version"] },
     { src := "waiting", event := "await-person", to := some "waiting", guards := ["pinned-version"] },
     { src := "running", event := "step-fail", to := some "failed", guards := ["pinned-version"] },
