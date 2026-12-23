@@ -24,22 +24,30 @@ sequenceDiagram
   C->>C: makes this device's key
   P->>C: the code
   C->>W: address, code and the key's public half
-  W-->>C: a page address, a code to compare, and what the passkey is about to approve
+  W-->>C: a page address, a code to type there, and what the passkey is about to approve
   C->>B: opens the page
-  P->>B: touches the passkey (adds it, when the account has none)
+  P->>B: types the code, then touches the passkey (adds it, when the account has none)
   B->>W: the passkey's signature over that statement
   C->>W: collect, every second
+  opt the passkey is new
+    W-->>C: it waits, and this is its mark
+    P->>C: yes, I made that one (no removes it)
+  end
   W-->>C: a session, and the passkey's signature
   C->>O: found my space: signed by the device, approved by the passkey
   O->>X: the founding act, as it was sent
   P->>C: name, country, time zone, the organization's name
   C->>X: each answer, as an act this device signs
+  P->>C: a second passkey now? (yes, or skip)
 ```
 
 - **A mailed code opens nothing.** It starts a request that only the account's passkey finishes. The one exception is an account that has never had a passkey: there the page adds the first. An account with a passkey never gets another from a mailed code, however the page is gone round.
+- **The page's address opens nothing.** Other programs on the computer can read it, so the page asks for a code that only the terminal shows. A passkey that was just made counts only after a yes at the terminal, which shows the passkey's mark. [How a person signs in](../../docs/master/D13-hosted-platform/signing-in.md) has the states, the limits and the models.
+- **A second passkey** is offered at the end of sign-up, and later with `naive passkey add`. An account has five at most and keeps its last one. An earlier passkey says yes to each change, and every box the person is in checks that answer itself ([B12](../../docs/master/B12-authority-and-threat-model/white-box-details.md#a-persons-passkeys-across-their-boxes)). Removing one ends every sign-in and assistant it let in.
+- **How many codes are mailed** is limited for one address, one place, all new addresses together and the day ([`limits.ts`](./src/accounts/limits.ts)). Part of the day's mail is kept for people who have an account.
 - **The Worker in front cannot act for anyone.** The device's key is made on the device and stays there. The passkey approves that key for 12 hours, and each box checks the passkey's signature itself.
 - **Which organizations a person has** stands in their own space and in no organization's box. The Naive platform's object knows which account founded which box, and not what it is called.
-- **A second computer** signs in with the address, a mailed code and the same passkey, and gets a key of its own. After 12 hours the passkey is asked again, and nothing is typed.
+- **A second computer** signs in with the address, a mailed code and the same passkey, and gets a key of its own. After 12 hours the passkey is asked again, and only the page's code is typed.
 - **An assistant** is let in on the same page, for 30 days, to read. It has three tools: `who_am_i`, `my_organizations` and `read_record`. Writing through an assistant is not built, because each write must first ask the person.
 
 ## Where things are
@@ -48,11 +56,13 @@ sequenceDiagram
 |---|---|
 | [`src/worker.ts`](./src/worker.ts) | The entry point: which paths are open, the headers on every answer, the services each request builds, and the class of the boxes |
 | [`src/accounts/settings.ts`](./src/accounts/settings.ts) | Better Auth's settings, and the first passkey's rule |
-| [`src/accounts/accounts.ts`](./src/accounts/accounts.ts) | The `Accounts` service: ask, start, approve, collect, who, let an assistant in, sign out |
+| [`src/accounts/accounts.ts`](./src/accounts/accounts.ts) | The `Accounts` service: ask, start, approve, say yes to a new passkey, collect, who, let an assistant in, sign out |
+| [`src/accounts/passkeys.ts`](./src/accounts/passkeys.ts) | A person's passkeys: which count, which waits, and every change with the answer that allowed it |
 | [`src/accounts/api.ts`](./src/accounts/api.ts), [`src/accounts/browser.ts`](./src/accounts/browser.ts), [`src/accounts/mcp.ts`](./src/accounts/mcp.ts) | The three doors: the command line's API, the page's steps, and the MCP endpoint |
 | [`src/accounts/boxes.ts`](./src/accounts/boxes.ts) | What the front may ask of the boxes itself: which space an account founded, and a read an assistant shows its approval for |
-| [`src/accounts/address.ts`](./src/accounts/address.ts), [`src/accounts/seal.ts`](./src/accounts/seal.ts), [`src/accounts/limits.ts`](./src/accounts/limits.ts), [`src/accounts/passkey-key.ts`](./src/accounts/passkey-key.ts) | The hash an address is kept as, the seals on everything handed out, how many codes may be asked for, and a passkey's public half in the form a box reads |
+| [`src/accounts/address.ts`](./src/accounts/address.ts), [`src/accounts/seal.ts`](./src/accounts/seal.ts), [`src/accounts/limits.ts`](./src/accounts/limits.ts), [`src/accounts/place.ts`](./src/accounts/place.ts), [`src/accounts/passkey-key.ts`](./src/accounts/passkey-key.ts) | The hash an address is kept as, the seals on everything handed out, how many codes may be asked for, which network a request comes from, and a passkey's public half in the form a box reads |
 | [`src/accounts/mail.ts`](./src/accounts/mail.ts), [`src/accounts/rows.ts`](./src/accounts/rows.ts) | Two ports: mail, over Cloudflare Email Service or a mailbox in memory, and the few rows this package writes beside Better Auth |
+| [`src/accounts/sweep.ts`](./src/accounts/sweep.ts), [`src/accounts/later.ts`](./src/accounts/later.ts) | What removes ended rows, and work done after the answer went out |
 | [`src/accounts/tables.ts`](./src/accounts/tables.ts) | Every table and column of the accounts database, and what each may hold |
 | [`src/page/`](./src/page) | The page: its words and look (`html.ts`) and its script (`page.ts`) |
 | [`migrations/`](./migrations) | The database: Better Auth's tables, made from the settings, and the Naive platform's own |
@@ -64,7 +74,7 @@ sequenceDiagram
 
 - `node packages/hosted/local/platform.ts` starts the Naive platform at `http://localhost:8787` and shows the mail it sends. In another terminal, `NAIVE_PLATFORM_URL=http://localhost:8787 node packages/naive/src/interfaces/cli/naive.ts sign-up` signs you up to it, with the passkey of the computer you sit at.
 - `node packages/hosted/tests/founder-run.ts <folder>` does a whole sign-up and every refusal as a person would, reads the records back after everything stopped and started, and writes what was seen, with pictures.
-- `node --test packages/hosted/tests/sign-up-test.ts`, and beside it `refusals-test.ts`, `devices-test.ts`, `assistant-test.ts`, `tables-test.ts`, `boxes-test.ts` and `deploy-test.ts`. All but the last two need Chromium, at `/opt/pw-browsers/chromium` or where `CHROMIUM` says, and pass without a run when there is none.
+- `node --test packages/hosted/tests/sign-up-test.ts`, and beside it `refusals-test.ts`, `limits-test.ts`, `passkeys-test.ts`, `devices-test.ts`, `assistant-test.ts`, `tables-test.ts`, `boxes-test.ts` and `deploy-test.ts`. All but `limits-test.ts` and the last two need Chromium, at `/opt/pw-browsers/chromium` or where `CHROMIUM` says, and pass without a run when there is none.
 - `node packages/hosted/local/migrations.ts --write` writes the tables again after a change of settings.
 
 ## How it connects
@@ -86,11 +96,13 @@ sequenceDiagram
 
 ## Not built
 
-- Adding a second passkey, taking one away, and getting back in after the only passkey is lost are not built. Until they are, a person who loses their only passkey loses the account and their boxes.
+- Getting back in after the only passkey is lost is not built. A person who loses their only passkey loses the account and their boxes, and the page says so.
+- Taking a passkey out of one box is not built. Whoever holds a stolen passkey can let one of their own into a box without the accounts hearing of it. The command line finds it after the next change of the person's passkeys, and says so.
+- Telling a person by mail that their passkeys changed is not built, and neither is a wait before a removal counts.
+- A puzzle or Cloudflare Turnstile before the first code is not built, so somebody with hundreds of networks can use up what is open for new addresses, hour after hour.
 - Linking accounts to their boxes again after the accounts database is lost is not built, and no copy of that database is made outside Cloudflare's own.
 - The address encrypted under the account's own key is not built, so the Naive platform can mail a person only while they are typing their address.
 - Changing the address and erasing an account are not built.
 - Client ID Metadata Documents, which MCP prefers to an assistant registering itself, are not built.
-- The sweep that removes ended codes, requests and sessions is not built. They open nothing, and they stay as rows.
 - Keeping the device's key in the operating system's key store is not built: it is a file that only its owner may read.
-- Tying the browser to the computer the command line runs on is not built. Without it, somebody who gets a person to read out a mailed code and then to touch their passkey on a page they were sent is signed in as them. The page and the mail warn of it.
+- An answer that only the computer itself can take, on an address of its own (RFC 8252), is not built. Without it, somebody who talks a person into reading out a mailed code, and then into typing another code and touching their passkey on a page they were sent, is signed in as them. The page and the mail warn of it.

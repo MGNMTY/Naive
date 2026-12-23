@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "d3d007bf4304df8c",
+  "owner": "F-master",
+  "text": "- Taking a passkey out of one box is not built. Whoever holds a stolen passkey can let one of their own into a box without the accounts hearing of it. The command line finds it after the next change of the person's passkeys, and says so."
+}

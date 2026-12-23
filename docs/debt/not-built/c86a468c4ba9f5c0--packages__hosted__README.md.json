@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "c86a468c4ba9f5c0",
+  "owner": "F-master",
+  "text": "- An answer that only the computer itself can take, on an address of its own (RFC 8252), is not built. Without it, somebody who talks a person into reading out a mailed code, and then into typing another code and touching their passkey on a page they were sent, is signed in as them. The page and the mail warn of it."
+}
