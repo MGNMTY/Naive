@@ -29,7 +29,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/counted-cases-test.ts"
     ],
-    "skeleton": "0",
+    "skeleton": "8226fb56192587f62f278dd7ac19a58c8e2afb6e",
     "frozen": [
       "packages/daedalus/src/testing/counted-cases-test.ts"
     ],
