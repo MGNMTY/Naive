@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/first-day-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b6f28dff265f4f857460e29cbc40a12cce5916ee",
     "frozen": [
       "packages/naive/src/engine/kinds/first-day-door-test.ts"
     ],
