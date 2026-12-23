@@ -5,12 +5,13 @@ import { HttpApiBuilder } from "effect/http-api";
 import { Caller, PlatformApi, Session, Unavailable, type Me, type SignOutScope } from "../../../naive/src/interfaces/sign-up/contract.ts";
 import { Boxes } from "./boxes.ts";
 import { Accounts, type NewDevice } from "./accounts.ts";
+import { Doors } from "./place.ts";
 
 const SignUpHandlers = HttpApiBuilder.group(PlatformApi, "signUp", Effect.fn(function* (handlers) {
-  const accounts = yield* Accounts;
+  const accounts = yield* Accounts, { knock, place } = yield* Doors;
   return handlers.handleAll({
-    code: ({ payload }) => accounts.ask(payload.address),
-    start: ({ payload }) => accounts.start(payload.address, payload.code, payload),
+    code: ({ payload }) => knock("ask").pipe(Effect.andThen(accounts.ask(payload.address, place))),
+    start: ({ payload }) => knock("ask").pipe(Effect.andThen(accounts.start(payload.address, payload.code, payload))),
     collect: ({ payload }) => accounts.collect(payload.device).pipe(Effect.map(Option.match({
       onNone: () => ({ state: "waiting" as const }),
       onSome: (collected) => ({ state: "signed-in" as const, ...collected }),
@@ -19,13 +20,13 @@ const SignUpHandlers = HttpApiBuilder.group(PlatformApi, "signUp", Effect.fn(fun
 }));
 
 const MeHandlers = HttpApiBuilder.group(PlatformApi, "me", Effect.fn(function* (handlers) {
-  const accounts = yield* Accounts, boxes = yield* Boxes;
+  const accounts = yield* Accounts, boxes = yield* Boxes, { knock } = yield* Doors;
   return handlers.handleAll({
     read: Effect.fn(function* () {
       const { account } = yield* Caller;
       return { account, space: yield* boxes.spaceOf(account).pipe(Effect.mapError(() => new Unavailable({ message: "Naive could not look up your space just now. Try again in a minute." }))) } satisfies Me;
     }),
-    device: Effect.fn(function* ({ payload }: { payload: NewDevice }) { return yield* accounts.again((yield* Caller).account, payload); }),
+    device: Effect.fn(function* ({ payload }: { payload: NewDevice }) { yield* knock("ask"); return yield* accounts.again((yield* Caller).account, payload); }),
     signOut: Effect.fn(function* ({ payload }: { payload: { scope: SignOutScope } }) {
       yield* (yield* Caller).signOut(payload.scope);
       return { signed_out: payload.scope };

@@ -5,20 +5,23 @@
 //
 // Each request builds its own services. Better Auth prepares itself with calls to the database, and on Workers a
 // promise started by one request may not be awaited by another.
-import { Effect, Layer, Logger, Option, Redacted, Schema } from "effect";
+import { Clock, Effect, Layer, Logger, Option, Redacted, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { AccountsUnavailable, Accounts as BoxAccounts } from "../../naive/src/interfaces/hosted/accounts.ts";
 import type { BoxEnv } from "../../naive/src/interfaces/hosted/box-object.ts";
 import { toBoxes } from "../../naive/src/interfaces/hosted/front.ts";
+import { TooMany } from "../../naive/src/interfaces/sign-up/contract.ts";
 import { Accounts, AccountsLive, Platform } from "./accounts/accounts.ts";
 import { ApiRoutes } from "./accounts/api.ts";
 import { type PageAnswer, STEPS } from "./accounts/browser.ts";
+import { Later } from "./accounts/later.ts";
 import { type Limits, LimitsInDatabase } from "./accounts/limits.ts";
 import { CloudflareMail, type EmailBinding, type Mail } from "./accounts/mail.ts";
 import { answerMcp } from "./accounts/mcp.ts";
+import { type DoorKind, Doors, placeOf } from "./accounts/place.ts";
 import { type Database, type Rows, RowsInDatabase } from "./accounts/rows.ts";
-import { mac } from "./accounts/seal.ts";
-import { ALLOW_PAGE, API_PATH, makeAuth, MCP_PATH, PASSKEY_PAGE } from "./accounts/settings.ts";
+import { sweep } from "./accounts/sweep.ts";
+import { ALLOW_PAGE, API_PATH, type Keys, makeAuth, MCP_PATH, PASSKEY_PAGE } from "./accounts/settings.ts";
 import { type Boxes, BoxesLive } from "./accounts/boxes.ts";
 import { PAGE, STYLE } from "./page/html.ts";
 
@@ -44,7 +47,10 @@ export type Env = BoxEnv & {
 
 const Text = Schema.Struct({ PLATFORM_ORIGIN: Schema.String.check(Schema.isPattern(/^https?:\/\/[^/]+$/)), PASSKEY_DOMAIN: Schema.NonEmptyString, MAIL_FROM: Schema.NonEmptyString, ACCOUNTS_SECRET: Schema.String.check(Schema.isMinLength(32)), ADDRESS_KEY: Schema.String.check(Schema.isMinLength(32)), TOKEN_SIGNING_KEY: Schema.NonEmptyString, KEYS_MASTER: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9+/]{43}=$/)) });
 
-type Services = Accounts | Platform | Boxes | Rows | Mail | Limits;
+/** What Workers give beside the request: a way to go on after the answer. */
+export type AfterAnswer = { readonly waitUntil: (work: Promise<unknown>) => void };
+
+type Services = Accounts | Platform | Boxes | Rows | Mail | Limits | Doors | Later;
 
 /** On every answer. The page may run its own script and nothing else, and no other site may frame it. */
 const GUARDS = {
@@ -66,6 +72,7 @@ const json = (body: unknown, status = 200, cookies: readonly string[] = []): Res
   for (const cookie of cookies) out.headers.append("set-cookie", cookie);
   return out;
 };
+const tooMany = ({ message }: TooMany): Response => json({ _tag: "TooMany", message }, 429);
 const file = (body: string, type: string): Response => new Response(body, { headers: { "content-type": `${type}; charset=utf-8` } });
 
 /** What names the caller's machine or network. It is taken off before any library sees the request. */
@@ -86,6 +93,7 @@ const OPEN: Readonly<Record<string, string>> = {
 const REGISTERS = ["client_name", "redirect_uris", "grant_types", "response_types", "token_endpoint_auth_method", "application_type", "scope"];
 
 const register = Effect.fnUntraced(function* (request: Request) {
+  yield* (yield* Doors).knock("register");
   const said: unknown = yield* Effect.promise(() => request.json().catch(() => null));
   if (typeof said !== "object" || said === null) return json({ error: "invalid_client_metadata" }, 400);
   const kept = Object.fromEntries(Object.entries(said).filter(([name]) => REGISTERS.includes(name)));
@@ -121,6 +129,7 @@ const step = Effect.fnUntraced(function* (request: Request, path: string) {
     Effect.catchTags({
       PageRefused: (e) => Effect.succeed(json({ why: e.why, message: e.message }, 422)),
       SignUpRefused: (e) => Effect.succeed(json({ why: e.why, message: e.message }, 422)),
+      TooMany: (e) => Effect.succeed(json({ why: "too-many", message: e.message }, 429)),
       Unavailable: (e) => Effect.succeed(json({ why: "unavailable", message: e.message }, 503)),
     }),
   );
@@ -145,10 +154,10 @@ const route = Effect.fnUntraced(function* (request: Request, env: Env) {
   if (request.method === "GET" && pathname === "/passkey.css") return file(STYLE, "text/css");
   if (request.method === "POST" && Object.hasOwn(STEPS, pathname)) return yield* step(plain, pathname);
   if (pathname === MCP_PATH) return request.method === "POST" ? yield* answerMcp(plain) : new Response(null, { status: 405, headers: { allow: "POST" } });
-  if (pathname === `${API_PATH}/oauth2/register` && request.method === "POST") return yield* register(plain);
+  if (pathname === `${API_PATH}/oauth2/register` && request.method === "POST") return yield* register(plain).pipe(Effect.catchTag("TooMany", (e) => Effect.succeed(tooMany(e))));
   if (pathname === `${API_PATH}/oauth2/token` && request.method === "POST") return yield* token(plain);
   if (OPEN[pathname] === request.method || (request.method === "GET" && pathname.startsWith("/.well-known/"))) return yield* Effect.promise(() => auth.handler(plain));
-  if (pathname.startsWith("/b/")) return yield* toBoxes(plain, env).pipe(Effect.provideService(BoxAccounts, { who: accountOf(yield* Accounts) }));
+  if (pathname.startsWith("/b/")) return yield* toBoxes(plain, env, (yield* Doors).knock("ask").pipe(Effect.as(null), Effect.catch((e) => Effect.succeed(tooMany(e))))).pipe(Effect.provideService(BoxAccounts, { who: accountOf(yield* Accounts) }));
   if (pathname.startsWith("/v1/")) {
     const context = yield* Effect.context<Services>();
     const api = HttpRouter.toWebHandler(ApiRoutes.pipe(Layer.provide(Layer.succeedContext(context)), Layer.provideMerge(HttpServer.layerServices)), { disableLogger: true });
@@ -157,32 +166,36 @@ const route = Effect.fnUntraced(function* (request: Request, env: Env) {
   return new Response("Not found\n", { status: 404 });
 });
 
-/** What a connection may do is counted by a hash of its network address, and only for the doors that cost something. */
-const COSTS = ["/v1/sign-up/code", "/v1/sign-up/start", "/v1/me/device", `${API_PATH}/oauth2/register`];
-const costs = (path: string): boolean => COSTS.includes(path) || /^\/b\/[^/]+\/found$/.test(path);
-const tooFast = Effect.fnUntraced(function* (env: Env, request: Request) {
-  const from = request.headers.get("cf-connecting-ip");
-  if (from === null || !costs(new URL(request.url).pathname)) return false;
-  const key = yield* Effect.promise(() => mac(Redacted.make(env.ACCOUNTS_SECRET), `naive/connection/${from}`));
-  return !(yield* Effect.promise(() => env.PER_CONNECTION.limit({ key }))).success;
+/** What one place asks for in a minute is counted by the hash of its network, for the doors that cost something. */
+const doorsOf = Effect.fnUntraced(function* (env: Env, keys: Keys, request: Request, later: Later["Service"]) {
+  const now = yield* Clock.currentTimeMillis, place = yield* placeOf(keys.accounts, request.headers.get("cf-connecting-ip") ?? "", now);
+  return Doors.of({
+    place,
+    knock: Effect.fnUntraced(function* (kind: DoorKind) {
+      const { success } = yield* Effect.promise(() => env.PER_CONNECTION.limit({ key: `${kind}/${place.near}` }));
+      if (!success) return yield* new TooMany({ message: "That is a lot of requests from one place. Wait a minute." });
+      yield* later(sweep(env.ACCOUNTS));
+    }),
+  });
 });
 
 /** The Worker. It fails closed: with a setting missing it answers nothing. */
 export default {
-  fetch: (request: Request, env: Env): Promise<Response> => {
+  fetch: (request: Request, env: Env, context: AfterAnswer): Promise<Response> => {
+    const logs = Logger.layer([Logger.consoleJson]);
+    const later = Later.of((work) => Effect.sync(() => context.waitUntil(Effect.runPromise(work.pipe(Effect.catchCause(() => Effect.logError("work after an answer failed")), Effect.provide(logs))))));
     const answer = Effect.gen(function* () {
       const text = yield* Schema.decodeUnknownEffect(Text)(env);
-      if (yield* tooFast(env, request)) return json({ _tag: "TooMany", message: "That is a lot of requests from one place. Wait a minute." }, 429);
       const site = { origin: text.PLATFORM_ORIGIN, passkeyDomain: text.PASSKEY_DOMAIN };
       const keys = { accounts: Redacted.make(text.ACCOUNTS_SECRET), address: Redacted.make(text.ADDRESS_KEY), signing: Redacted.make(text.TOKEN_SIGNING_KEY) };
-      const base = Layer.mergeAll(Layer.sync(Platform, () => ({ auth: makeAuth(site, keys, env.ACCOUNTS), site, keys })), CloudflareMail(env.EMAIL, text.MAIL_FROM), LimitsInDatabase(env.ACCOUNTS), RowsInDatabase(env.ACCOUNTS), BoxesLive(env));
+      const base = Layer.mergeAll(Layer.sync(Platform, () => ({ auth: makeAuth(site, keys, env.ACCOUNTS), site, keys })), CloudflareMail(env.EMAIL, text.MAIL_FROM), LimitsInDatabase(env.ACCOUNTS), RowsInDatabase(env.ACCOUNTS), BoxesLive(env), Layer.succeed(Later, later), Layer.effect(Doors, doorsOf(env, keys, request, later)));
       return yield* route(request, env).pipe(Effect.provide(AccountsLive.pipe(Layer.provideMerge(base))));
     });
     return Effect.runPromise(answer.pipe(
       Effect.map(guarded),
       // The cause may quote what a person sent, so only the fact is logged.
       Effect.catchCause(() => Effect.logError("a request failed").pipe(Effect.as(guarded(json({ _tag: "Unavailable", message: "Naive could not answer just now. Try again in a minute." }, 503))))),
-      Effect.provide(Logger.layer([Logger.consoleJson])),
+      Effect.provide(logs),
     ));
   },
 };

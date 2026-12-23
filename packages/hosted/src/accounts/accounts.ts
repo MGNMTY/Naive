@@ -16,11 +16,13 @@ import { Approved } from "../../../naive/src/interfaces/hosted/acts.ts";
 import { type ActsStatement, actsStatement, Assertion } from "../../../naive/src/interfaces/hosted/approval.ts";
 import { AccountId, CODE_MINUTES, SignedOut, SignUpRefused, TooMany, Unavailable, type SignOutScope, type Started } from "../../../naive/src/interfaces/sign-up/contract.ts";
 import { handleOf } from "./address.ts";
+import { Later } from "./later.ts";
 import { Limits } from "./limits.ts";
 import { codeLetter, Mail } from "./mail.ts";
+import type { Place } from "./place.ts";
 import { Rows } from "./rows.ts";
 import { seal, unseal } from "./seal.ts";
-import { COMMAND_LINE, PASSKEY_PAGE, type Auth, type DeviceRow, type Keys, type Site } from "./settings.ts";
+import { CODE_TRIES, COMMAND_LINE, PASSKEY_PAGE, type Auth, type DeviceRow, type Keys, type Site } from "./settings.ts";
 
 /** Better Auth refused, or could not answer. `code` is its own word for why. */
 export class AuthRefused extends Data.TaggedError("AuthRefused")<{ readonly code: string; readonly status: number; readonly cause: unknown }> {}
@@ -49,8 +51,9 @@ export type Collected = { readonly session: Redacted.Redacted<string>; readonly 
 const Kept = Schema.Struct({ status: Schema.String, expiresAt: Schema.Union([Schema.String, Schema.Number]), passkey: Schema.NullOr(Schema.String), assertion: Schema.NullOr(Schema.fromJsonString(Assertion)) });
 
 export type AccountsShape = {
-  /** Mails a code. The answer is the same whether or not the address has an account. */
-  readonly ask: (address: Redacted.Redacted<string>) => Effect.Effect<{ minutes: number }, TooMany | Unavailable>;
+  /** Mails a code. The answer is the same whether or not the address has an account: with `opens`, a code went out only if
+   *  it has one, and that is when more open for an address that does not. */
+  readonly ask: (address: Redacted.Redacted<string>, place: Place) => Effect.Effect<{ minutes: number; opens?: string }, TooMany | Unavailable>;
   /** Trades a right code for a link to the passkey page. It opens nothing by itself. */
   readonly start: (address: Redacted.Redacted<string>, code: Redacted.Redacted<string>, device: NewDevice) => Effect.Effect<Started, SignUpRefused | Unavailable>;
   /** The page again for someone signed in, whose device made a new key because the last one ran out. */
@@ -76,32 +79,38 @@ export const linkEnded = new SignUpRefused({ why: "expired-link", message: "That
 /** What a person is told for each of Better Auth's words about a code. Anything else is the platform's own fault. */
 const codeRefusal = (e: AuthRefused): SignUpRefused | Unavailable => {
   switch (e.code) {
-    case "INVALID_OTP": return new SignUpRefused({ why: "wrong-code", message: "That is not the code, or it was used already. Look at the newest mail from Naive." });
-    case "OTP_EXPIRED": return new SignUpRefused({ why: "expired-code", message: `That code has ended: a code works for ${CODE_MINUTES} minutes.` });
-    case "TOO_MANY_ATTEMPTS": return new SignUpRefused({ why: "too-many-tries", message: "That code was tried too often and no longer works." });
+    // One word for all of them. A second one would tell a stranger that this address asked for a code not long ago.
+    case "INVALID_OTP":
+    case "OTP_EXPIRED":
+    case "TOO_MANY_ATTEMPTS": return new SignUpRefused({ why: "wrong-code", message: `That code does not work. A code is good once, for ${CODE_MINUTES} minutes and ${CODE_TRIES} tries: look at the newest mail from Naive.` });
     default: return down;
   }
 };
 
-export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits | Rows> = Layer.effect(Accounts, Effect.gen(function* () {
+export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits | Rows | Later> = Layer.effect(Accounts, Effect.gen(function* () {
   const { auth, site, keys } = yield* Platform;
   const mail = yield* Mail;
   const limits = yield* Limits;
   const rows = yield* Rows;
+  const later = yield* Later;
   const context = asked(() => auth.$context).pipe(Effect.mapError(() => down));
   const orDown = Effect.mapError((_: AuthRefused): Unavailable => down);
 
-  const ask = Effect.fn("hosted/Accounts.ask")(function* (address: Redacted.Redacted<string>) {
+  const ask = Effect.fn("hosted/Accounts.ask")(function* (address: Redacted.Redacted<string>, place: Place) {
     const handle = yield* handleOf(keys.address, address);
-    yield* limits.code(handle).pipe(Effect.catchTags({
+    const has = yield* rows.first(`select 1 as "has" from "passkey" where "userId" = (select "id" from "user" where "email" = ?)`, handle).pipe(Effect.mapError(() => down));
+    const { mail: goes, opens } = yield* limits.code(handle, has !== null, place).pipe(Effect.catchTags({
       LimitReached: (e) => Effect.fail(new TooMany({ message: e.message })),
       LimitsUnavailable: () => Effect.fail(down),
     }));
     const code = yield* asked(() => auth.api.createVerificationOTP({ body: { email: handle, type: "sign-in" } })).pipe(orDown);
-    yield* mail.send(codeLetter(address, code, CODE_MINUTES)).pipe(
-      Effect.tapError((e) => Effect.logWarning("a code was not sent", e.code)),
-      Effect.mapError(() => new Unavailable({ message: "The code was not sent. Try again in a minute." })),
-    );
+    const sends = mail.send(codeLetter(address, code, CODE_MINUTES)).pipe(Effect.tapError((e) => Effect.logWarning("a code was not sent", e.code)));
+    // Sent after the answer, so neither the words nor the time they take say whether this address has an account.
+    if (opens !== undefined) {
+      if (goes) yield* later(sends);
+      return { minutes: CODE_MINUTES, opens: new Date(opens).toISOString() };
+    }
+    yield* sends.pipe(Effect.mapError(() => new Unavailable({ message: "The code was not sent. Try again in a minute." })));
     return { minutes: CODE_MINUTES };
   });
 

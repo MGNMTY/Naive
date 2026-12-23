@@ -6,9 +6,10 @@
 // it is given in the address, which servers log.
 import { Clock, Data, Effect, Schema } from "effect";
 import { challengeOf, notApproved, readingStatement, ReadingStatement, type Statement } from "../../../naive/src/interfaces/hosted/approval.ts";
-import { SignUpRefused, Unavailable } from "../../../naive/src/interfaces/sign-up/contract.ts";
+import { SignUpRefused, type TooMany, Unavailable } from "../../../naive/src/interfaces/sign-up/contract.ts";
 import { Accounts, asked, type AuthRefused, compareCode, linkEnded, Platform } from "./accounts.ts";
 import { spkiOf } from "./passkey-key.ts";
+import { Doors } from "./place.ts";
 import { Rows } from "./rows.ts";
 import { seal, unseal } from "./seal.ts";
 import { ALLOW_PAGE, API_PATH, PASSKEY_PAGE, tokenKeyOf } from "./settings.ts";
@@ -88,7 +89,7 @@ const browserAccount = Effect.fnUntraced(function* (cookie: string) {
 const Grant = Schema.fromJsonString(ReadingStatement);
 const grantEnded = new PageRefused({ why: "touch-again", message: "That request has ended. Go back to your assistant and connect again." });
 
-type Step = (body: unknown, cookie: string | null) => Effect.Effect<PageAnswer, PageRefused | SignUpRefused | Unavailable, Accounts | Platform | Rows>;
+type Step = (body: unknown, cookie: string | null) => Effect.Effect<PageAnswer, PageRefused | SignUpRefused | TooMany | Unavailable, Accounts | Platform | Rows | Doors>;
 
 export const STEPS: Readonly<Record<string, Step>> = {
   /** What the page shows first: which device asked, until when it may act, and whether a passkey is added before. */
@@ -100,6 +101,8 @@ export const STEPS: Readonly<Record<string, Step>> = {
   [`${PASSKEY_PAGE}/add/options`]: Effect.fn("hosted/page.addOptions")(function* (body: unknown, cookie: string | null) {
     const link = yield* (yield* Accounts).link((yield* read(LinkBody, body)).link);
     const { auth } = yield* Platform;
+    // Each question for a passkey is a row, so asking for one is counted.
+    yield* (yield* Doors).knock("page");
     const made = yield* asked(() => auth.api.generatePasskeyRegistrationOptions({ query: { context: link.userCode }, headers: new Headers({ cookie: withoutSession(cookie) }), returnHeaders: true })).pipe(Effect.mapError(passkeyRefusal));
     return answer(made.response, made.headers.getSetCookie());
   }),
@@ -115,6 +118,7 @@ export const STEPS: Readonly<Record<string, Step>> = {
   [`${PASSKEY_PAGE}/touch/options`]: Effect.fn("hosted/page.touchOptions")(function* (body: unknown, cookie: string | null) {
     const { link } = yield* read(TouchOptions, body), { auth, site } = yield* Platform;
     if (link !== undefined) return answer(optionsFor(site.passkeyDomain, (yield* (yield* Accounts).link(link)).statement));
+    yield* (yield* Doors).knock("page");
     const made = yield* asked(() => auth.api.generatePasskeyAuthenticationOptions({ headers: new Headers({ cookie: withoutSession(cookie) }), returnHeaders: true })).pipe(Effect.mapError(passkeyRefusal));
     return answer(made.response, made.headers.getSetCookie());
   }),

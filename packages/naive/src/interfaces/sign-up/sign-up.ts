@@ -50,7 +50,8 @@ const proveMailbox = Effect.fn("naive/sign-up.proveMailbox")(function* (made: Ne
     address = yield* Schema.decodeUnknownEffect(TypedAddress)(yield* ask("Your email address:")).pipe(Effect.option);
   }
   const to = address.value;
-  const send = signUp.code({ payload: { address: to } }).pipe(Effect.mapError(said), Effect.tap(({ minutes }) => say(`Naive sent a code to that address. It works for ${minutes} minutes.`)));
+  const send = signUp.code({ payload: { address: to } }).pipe(Effect.mapError(said), Effect.tap(({ minutes, opens }) => say(opens === undefined ? `Naive sent a code to that address. It works for ${minutes} minutes.`
+    : `Naive has sent what it sends to new addresses for now. If this address has an account, a code is on its way, and it works for ${minutes} minutes. If it does not, nothing was sent: run naive sign-up again after ${localDateTime(opens).slice(11, 16)}.`)));
   yield* send;
   while (true) {
     const typed = yield* ask("The code (or press Enter for a new one):", "");

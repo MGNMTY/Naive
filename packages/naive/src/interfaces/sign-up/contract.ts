@@ -35,7 +35,7 @@ export const Me = Schema.Struct({ account: AccountId, space: Schema.NullOr(Space
 export type Me = typeof Me.Type;
 
 /** Why a step of signing up is refused. */
-export const Why = Schema.Literals(["wrong-code", "expired-code", "too-many-tries", "expired-link", "closed-by-person"]);
+export const Why = Schema.Literals(["wrong-code", "expired-link", "closed-by-person"]);
 export type Why = typeof Why.Type;
 
 /** A step the platform will not take, with the reason a person can act on. */
@@ -46,6 +46,10 @@ export class SignedOut extends Schema.TaggedError<SignedOut>()("SignedOut", { me
 export class TooMany extends Schema.TaggedError<TooMany>()("TooMany", { message: Schema.String }, { httpApiStatus: 429 }) {}
 /** The platform could not answer. Nothing about the cause is sent. */
 export class Unavailable extends Schema.TaggedError<Unavailable>()("Unavailable", { message: Schema.String }, { httpApiStatus: 503 }) {}
+
+/** A code was asked for. With `opens`, Naive has no mail left for new addresses until then, and a code went out only if the
+ *  address has an account. The answer is the same for both, so it tells nobody which addresses have one. */
+export const CodeAsked = Schema.Struct({ minutes: Schema.Number, opens: Schema.optionalKey(Schema.String) });
 
 /** What the command line gets once the mailed code was right: a page to open, and a secret only it can collect with. */
 export const Started = Schema.Struct({
@@ -84,7 +88,7 @@ export class Session extends HttpApiMiddleware.Service<Session, { provides: Call
 
 export class SignUpGroup extends HttpApiGroup.make("signUp")
   .add(
-    HttpApiEndpoint.post("code", "/code", { payload: Schema.Struct({ address: TypedAddress }), success: Schema.Struct({ minutes: Schema.Number }), error: [TooMany, Unavailable] }),
+    HttpApiEndpoint.post("code", "/code", { payload: Schema.Struct({ address: TypedAddress }), success: CodeAsked, error: [TooMany, Unavailable] }),
     HttpApiEndpoint.post("start", "/start", { payload: Schema.Struct({ address: TypedAddress, code: Schema.RedactedFromValue(Schema.String), key: DeviceKey, device: DeviceLabel }), success: Started, error: [SignUpRefused, TooMany, Unavailable] }),
     HttpApiEndpoint.post("collect", "/collect", { payload: Schema.Struct({ device: Schema.RedactedFromValue(Schema.String) }), success: Collected, error: [SignUpRefused, Unavailable] }),
   )
@@ -94,7 +98,7 @@ export class MeGroup extends HttpApiGroup.make("me")
   .add(
     HttpApiEndpoint.get("read", "/me", { success: Me, error: Unavailable }),
     /** The same person on the same device after its key ran out: the page again, without a mailed code. */
-    HttpApiEndpoint.post("device", "/me/device", { payload: Schema.Struct({ key: DeviceKey, device: DeviceLabel }), success: Started, error: Unavailable }),
+    HttpApiEndpoint.post("device", "/me/device", { payload: Schema.Struct({ key: DeviceKey, device: DeviceLabel }), success: Started, error: [TooMany, Unavailable] }),
     HttpApiEndpoint.post("signOut", "/sign-out", { payload: Schema.Struct({ scope: SignOutScope }), success: Schema.Struct({ signed_out: SignOutScope }), error: Unavailable }),
   )
   .middleware(Session)
