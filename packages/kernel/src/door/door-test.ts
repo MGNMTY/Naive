@@ -350,7 +350,8 @@ const behind = (event: string, late: () => Envelope) => {
   return (t: TimelineShape): TimelineShape => ({ ...t, append: (j, x) => {
     if (!once || j.envelope.events[0]?.event !== event) return t.append(j, x);
     once = false;
-    return t.append({ ...j, envelope: late(), outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
+    const envelope = late();
+    return t.append({ ...j, envelope, tableVersions: envelope.events.map((e) => kinds.get(e.kind as KindId)!.machine), outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
   } });
 };
 it("a part that breaks two steps away sends the start back, and it is refused (models/judge-at-head, twohops)", Effect.gen(function* () {
