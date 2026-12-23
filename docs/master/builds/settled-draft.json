@@ -1,0 +1,38 @@
+{
+  "id": "settled-draft",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-23-solo-founder-journey",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "a draft a person accepted has left the folder and is not missing",
+        "test": "packages/naive/src/platform/check-timeline-test.ts"
+      },
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "a draft that vanished with no accept, or was written after the accept, is still an error",
+        "test": "packages/naive/src/platform/check-timeline-test.ts"
+      },
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "accepting one record settles no other record's draft",
+        "test": "packages/naive/src/platform/check-timeline-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/check-timeline-test.ts"
+    ],
+    "skeleton": "065a73896c1955e2bd742ddfa0737da294360a9c",
+    "frozen": [
+      "packages/naive/src/platform/check-timeline-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}
