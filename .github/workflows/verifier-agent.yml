@@ -55,7 +55,9 @@ jobs:
           run commits git log --format='%h %an <%ae>%n%B' "$BASE..$HEAD"
           git diff "$BASE...$HEAD" > "$RUNNER_TEMP/evidence/change.diff"
           run install npm ci
-          run quick-check node packages/daedalus/scripts/quick-check.ts --body "$RUNNER_TEMP/evidence/pull-request-body.md"
+          # A wide change can outlast this job, and a job cut off hands the verifier nothing. So the quick check stops first,
+          # and the steps it did not reach are left to the required checks, which run them on this head anyway.
+          run quick-check timeout --kill-after=10s 12m node packages/daedalus/scripts/quick-check.ts --body "$RUNNER_TEMP/evidence/pull-request-body.md"
           run preflight node packages/daedalus/scripts/preflight.ts --base "$BASE"
           run not-built node packages/daedalus/src/checks/check-not-built.ts
           run docs-claims node packages/daedalus/src/checks/check-docs-claims.ts

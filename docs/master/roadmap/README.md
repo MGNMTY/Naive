@@ -100,7 +100,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `healing-and-learning`: Healing and learning: the build kit repairs a failed check and learns from it (waiting, until every item it comes after is done)
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier (in progress, 9 builds merged, until a person's `closed_by` says its scope is built)
+- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier (in progress, 10 builds merged, until a person's `closed_by` says its scope is built)
 - `quality-management`: Quality management: Daedalus ships code right the first time (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
 - `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
