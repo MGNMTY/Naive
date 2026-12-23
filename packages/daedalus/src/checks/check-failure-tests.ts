@@ -53,7 +53,7 @@ export const readFailureTests = Effect.fn("readFailureTests")(function* (root: s
       for (const c of named(yield* fs.readText(join(root, file)))) tests.set(c, [...(tests.get(c) ?? []), file]);
     }
   if (!configs.length) return yield* new CannotRun({ message: `${MODELS} holds no failing config, so there is nothing to check` });
-  const list = yield* readJson(join(root, LIST)).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Listed)), Effect.mapError((e) => new CannotRun({ message: `${LIST}: ${describe(e)}`, cause: e })));
+  const list = yield* readJson(join(root, LIST)).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Listed)), Effect.mapError((e) => new CannotRun({ message: `${LIST}: ${e._tag === "SchemaError" ? e.message : describe(e)}`, cause: e })));
   return { configs, tests, list };
 });
 
