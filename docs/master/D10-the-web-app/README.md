@@ -100,7 +100,7 @@ For the object in view, the server returns its kind, its state, and the events t
 
 ### Keys in the browser
 
-- **Sign-in.** The page generates a non-extractable session key and asks the person's passkey to approve it (a WebAuthn assertion over the session key's digest); signing out revokes it.
+- **Sign-in.** The page generates a non-extractable session key and asks the person's passkey to approve it (a WebAuthn assertion over the session key's digest); signing out revokes it. The account session that comes first is [D13's](../D13-hosted-platform/accounts-and-businesses.md#5-sessions-and-how-fast-an-ending-counts) (2026-12-23, not verified).
 - **Enrolment.** A new passkey is enrolled only by an act signed with a passkey the person already holds; the first one is enrolled at setup, with the second passkey and the recovery person ([B12 section 8](../B12-authority-and-threat-model/README.md#55-keys-enrolment-verification-and-recovery), EE-342). The page that adds a passkey builds that act like any other.
 - **Recovery.** The recovery person signs the recovery act on the object page `/o/recovery/[id]`; the founder sees the waiting recovery and a Cancel button on every page while it waits 7 days. Naive staff have no button and no route for it.
 

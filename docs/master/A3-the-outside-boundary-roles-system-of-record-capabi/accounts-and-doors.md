@@ -18,6 +18,8 @@ Companion to [the outside boundary view](README.md). Torian agreed these points 
 
 The Naive platform authenticates. Authorization comes from the box's role records, and enforcement reads the box and copies nothing.
 
+Where an account and the list of businesses are kept, and what is never kept there, is on [the hosted platform's page](../D13-hosted-platform/accounts-and-businesses.md) (2026-12-23, not verified).
+
 ## Account and person pointer
 
 An account on the Naive platform maps to a person pointer in a box. The pointer's lifecycle is invited, joined, suspended, removed, as [the operators view](../B14-operators/README.md) states it. Suspending or removing a person revokes that person's workers' outside credentials in the same act.

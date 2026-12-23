@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "555e8337152ebb81",
+  "owner": "F-identity",
+  "text": "The guards: `stamped`, `found` and `close` carry the instant the door admits them, so a close is never back-dated into its grace period; `close-right`, the person is the founder or holds the close right (gap row 12); `with-folder`, the founding act carried a folder; `grace-over`, 30 days have passed since the close; `final-archive`, the final signed archive reached the owner after the close, since each close clears it. That a person's act is signed (section 4) is not a guard of this kind: the door judges a signature for every kind (EE-300), and a kind that reads the actor itself fails the one authority point check. The door refusing an unsigned person's event is not built: `admit` applies `unverified_counts` to field checks only."
+}

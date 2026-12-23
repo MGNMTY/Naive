@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | partial (`target-part` and `gap` kinds encoded; cost entry and meter open) |
 | Implemented | partial (`target-part`, `gap`, door refusals, gap engine, and phase gate built; meter and cost entries open) |
 | Sources | new 2026-12-15 (Torian 05:05Z, confirmed 05:49Z); pstack review 2026-12-15 13:45Z; EE-266; EE-269; R1, R3, R8 gap triage 2026-12-15 |
-| Fold pass | new 2026-12-15, verified by Torian 05:49Z; 13-section spec pass 2026-12-19 |
+| Fold pass | new 2026-12-15, verified by Torian 05:49Z; 13-section spec pass 2026-12-19. One sentence on the bill, 2026-12-23, is not verified |
 
 Serves driver: performance efficiency, resource utilization: cost per verified outcome below a general harness ([A0](../A0-architecture-drivers/README.md), the bet cheaper-verified-outcomes).
 
@@ -71,7 +71,7 @@ Activity-based costing (Kaplan and Cooper): cost is traced to the activities tha
 - **Cost entry.** One entry per step attempt (level 6, retries included), keyed by run, step, and attempt. It names the engine (code, judge, model generating, person) and the resources used: model tokens in and out at the provider's price, compute time, outside fees, and person time (minutes a person spent, at a rate the business sets) (confirmed by Torian 05:49Z).
 - **Stored, not estimated.** A cost entry is a Stored record ([B4](../B4-output-types-and-derivation/README.md)) taken from the engine's own report (the provider's usage report for a model call), never a model's estimate. Prices are records with a valid-from date (confirmed by Torian 05:49Z).
 - **Retries count.** A retry really spent money, so it is a separate entry. A replay of the same attempt after a crash is not new spend and must not add an entry (Section 8.1).
-- **Shared cost.** Cost that no single run caused (idle hosting, a sync poll) is allocated by a rule the business sees, or reported apart. It is never hidden in one run (confirmed by Torian 05:49Z).
+- **Shared cost.** Cost that no single run caused (idle hosting, a sync poll) is allocated by a rule the business sees, or reported apart. It is never hidden in one run (confirmed by Torian 05:49Z). What the Naive platform charges a business is a separate fact, summed from these entries once a month ([usage for the bill](../D13-hosted-platform/reports-across-businesses.md#2-the-closed-list-of-facts), 2026-12-23, not verified).
 - **Subscription model access.** Model access billed by subscription (a lab partner sign-in, one of the three model adapters) has no per-token price, so a run that uses it would otherwise cost zero and skew the bet. The subscription fee for each period is a shared cost, allocated to runs by their token usage through that adapter, using the provider's per-token list price as the weight. Each such cost entry still records its tokens (Torian's yes 2026-12-15 13:45Z).
 
 ### 5.3 Cost per verified outcome

@@ -1,0 +1,37 @@
+{
+  "id": "EE-533",
+  "date": "2026-12-23",
+  "decision": "A hosted business keeps a record once, as the changes on its timeline lines. No table and no file of records exists beside the timeline. The read-only service Records is the one way a program, the door or a document reads a record, and a cache or an index beside it is derived, safe to delete and never read as authority.",
+  "why": "Two stored copies of a record can disagree after a crash, and then nobody can say which one is true. Torian, 2026-12-23 05:32Z (cmsg_01TRojivaFzywKqAKrsycdv842tXGtALxEHYHH5an1SwDa): \"Let's do as you recommended\", in answer to a summary of nine storage changes that asked for his yes. He agreed to the summary and has not read every line of the views. This was item 1.",
+  "status": "in-force",
+  "related": [
+    "EE-300",
+    "EE-344",
+    "EE-384"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/projections-and-reads/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/hosts-and-boxes/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A table or file in a hosted business that holds a record's content beside the timeline and is read as the record, or a program that reads records any other way than through Records.",
+    "owner": "F-master"
+  }
+}

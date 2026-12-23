@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/hosts-and-boxes/README.md",
+  "anchor": "461503b09071efd2",
+  "owner": "F-master",
+  "text": "One Durable Object per executable model. Its SQLite storage holds the executable model's timeline ([the SQL adapter's tables](../timeline/README.md#the-sql-adapters-tables)), its checkpoints, its outbox, the rows of its [declared lookups](../projections-and-reads/lookup-details.md#the-tables-of-a-lookup) and its [search index](../projections-and-reads/search.md). No table holds records: a record is content on its lines ([projections and reads](../projections-and-reads/README.md#the-records-service)). A Durable Object runs one request at a time, so compare and append is a read of the executable model's last sequence and an insert in one storage transaction ([the door](../door-and-entry-classes/README.md#compare-and-append-at-the-models-head)). Its one alarm is set to the executable model's earliest owed timer ([Timer wake-ups](../durable-work/README.md#timer-wake-ups)), or, when that is sooner, to the next turn of a lookup's or the search index's build, or to the next try at [lines waiting to be shipped](../timeline/shipping.md#the-alarm). Cloudflare tries a failed alarm again 6 times and then drops it, so the handler catches each failure and sets the alarm again. Draft PR 638 is the spike. The Durable Object class is not built."
+}

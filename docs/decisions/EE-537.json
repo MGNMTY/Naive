@@ -1,0 +1,36 @@
+{
+  "id": "EE-537",
+  "date": "2026-12-23",
+  "decision": "Naive never works out what a law requires, how long a record must be kept included. A keeping period comes from a connected vendor or from a person who enters it. When a person is erased and a vendor holds a record about them, Naive erases its own copy and tells the person that the vendor still keeps theirs. Where no vendor holds a record that has to stay, it is kept under a second key until its period is over, and the person is told what stays and until when. This replaces one sentence of EE-386: a record type no longer declares how long it must be kept.",
+  "why": "Torian, 2026-12-23 07:13Z (cmsg_01TRojivaFzywKqAKrsycdv8W2G5nYWC3ysVeS5D1X23io), asked about a second key: \"We agreed that we weren't really building stuff for if something is required by law. That's something where we would connect to a vendor. I do agree, though, with what you're describing, and I think we should build our system this way. However, we should also keep in mind that this is something that they may be able to connect to a vendor for.\" One key for each person cannot close half of what is about them, so a record that stays needs a key of its own. The steps, and what happens when a vendor is silent or nobody entered a period, were worked out after that and wait for his check. TLC on docs/master/D13-hosted-platform/models/kept-records: an unset period taken for none erases a record nobody decided about (unsetisnone.cfg), and an answer from before the erasure erases one that the vendor no longer holds (oldanswer.cfg).",
+  "status": "in-force",
+  "related": [
+    "EE-386",
+    "EE-390",
+    "EE-535"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/keys-and-erasure.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/models/kept-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/D13-hosted-platform/models/kept-records/unsetisnone.cfg"
+  }
+}

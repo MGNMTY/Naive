@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-The model behind erasing one person's data from a box ([the hosted Naive platform view, section 4.1](../../README.md#41-erasing-one-persons-data-ee-386), EE-386). A box's timeline is append-only and signed checkpoints of it leave the box, so erasure cannot remove a line. Each person's data is written under that person's own key, and erasure deletes the key and appends a tombstone.
+The model behind erasing one person's data from a box ([the hosted Naive platform view, section 4.1](../../README.md#41-erasing-one-persons-data-ee-386), EE-386). A box's timeline is append-only and signed checkpoints of it leave the box, so erasure cannot remove a line. Each person's data is written under that person's own key, and erasure appends a tombstone and destroys the key. The model takes the two as one step. Their order, and the other stores, are in [person-erasure](../person-erasure/README.md).
 
 ## Erasure.tla: erased data is unreadable in every copy, and the chain still verifies
 
@@ -15,7 +15,7 @@ There are two copies of the box: the live timeline and the owner's signed archiv
 | Erasure-rewrite.cfg | erasure drops the person's lines | `ChainVerifies` breaks in 3 steps: a line, a checkpoint goes out, erasure removes the line, and the published checkpoint no longer matches |
 | Erasure-archkeys.cfg | the archive copies live keys | `ErasedUnreadable` breaks in 3 steps: a line, the archive copies it with its key, erasure, and the archive still reads it |
 
-Not modelled: several people in one line, a key that is restored from backup, and records that the law requires the business to keep after a person asks for erasure.
+Not modelled: several people in one line, and a key that is restored from backup. A record that has to stay after a person asks for erasure is in [kept-records](../kept-records/README.md).
 
 ## Where the code holds each action today
 

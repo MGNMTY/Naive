@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | partly: a level 3 program run lives on `SingleRunner` over SQLite ([`engine/program/run.ts`](../../../packages/naive/src/engine/program/run.ts), section 3); the digital worker kind is built (section 5); the Business entity, `DeliverAt`, `ClusterCron` and Effect workers are not built |
 | Sources | 25 3. Cluster and durability; 25 3b. Effect cluster explained (Torian asked 03:21Z); 25 3c. Effect workers (agreed 03:25Z) |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; hosted runner agreed 2026-12-23 05:32Z as part of a summary, its lines not read |
 
 **Binds:** [B1](../B1-levels-0-to-6/README.md) level 0 (the door), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (durable hand-off, lifetime), [C4](../C4-meetings-and-scheduling/README.md) (timed sends, obligation cadence), the digital worker (a performer, [D1](../D1-the-levels-in-effect/README.md) level 5).
 
@@ -34,7 +34,7 @@ The entity of interest is Naive's durability, clustering, and worker execution l
 |---|---|---|
 | Founders and outside doors (CLI, MCP, HTTP) | Outside the box | Signed acts, person retry/end answers, and worker activation/suspension/resumption commands. |
 | External providers and OpenShell sandboxes | Outside the Naive platform | Idempotent outbound sends keyed by send id, and sandbox create/stop/delete operations synced by the sandbox bridge. |
-| Timeline store and SQL journal (`MessageStorage`) | Inside the Naive platform | Direct read queries to the store; persisted entity messages and workflow journals in SQLite (local) or Postgres (hosted). |
+| Timeline store and SQL journal (`MessageStorage`) | Inside the Naive platform | Reads; entity messages and workflow journals in SQLite. |
 | Level 3 programs and level 5 performers ([B15](../B15-programs/README.md), [D1](../D1-the-levels-in-effect/README.md), [B14](../B14-operators/README.md)) | Inside the Naive platform | Workflow runs, keyed `DurableDeferred` waits, `DurableQueue` worker tasks, and staffing plans. |
 
 ## Black box
@@ -45,7 +45,7 @@ The entity of interest is Naive's durability, clustering, and worker execution l
 | Function | Serialize writes per business through a concurrency-1 `Business` entity (`SubmitAct`, `Tick`, `Send`); journal level 3 workflow runs across process restarts; offload pure compute to scoped Effect worker pools; manage the `worker` node kind and sandbox lifecycle. |
 | Authority | The Business entity verifies signatures and gates every act; `effect/rpc` is internal only. A person activates, suspends, and resumes digital workers and answers retry/end waits; staffing rules propose and end workers; the clock expires them. |
 | Behavior | Every persisted entity message carries a `PrimaryKey` so crash redelivery is idempotent; each person wait gets a unique name `end-or-retry/<activity>/<n>`; dead-lettered queue items stay as evidence and are never requeued; workers move through `proposed -> active <-> suspended -> ended`. |
-| Structure | Two stores, one truth: `MessageStorage` is an execution journal, while facts live only on the timeline. Reads bypass entities directly to the store. Digital workers live at `operations/workers/<id>.json` with sandbox logs in `.naive/sandboxes.jsonl`. |
+| Structure | Two stores, one truth: `MessageStorage` is an execution journal, while facts live only on the timeline. Reads go to the store, or its hosted object. Digital workers live at `operations/workers/<id>.json` with sandbox logs in `.naive/sandboxes.jsonl`. |
 | Derivation | Persisted message schemas are append-only across deploys (R5); program versions run side by side under pinned workflow names; owner changes and schema migrations arrive as `SubmitAct` messages. |
 | Effects | Outbound `Send` messages append a send-attempt fact before calling out and pass send id as the provider's idempotency key (holding for a person if the provider has none); the sandbox bridge syncs OpenShell create/stop/delete operations without leaving orphaned sandboxes. |
 | Observation | Verified by 27 [TLA+](ref:tla-plus) configs across 5 model suites (`door-entity`, `durable-run`, `hosted-worker`, `staffing`, `team-seat`) plus integration tests `run-test.ts` and `openshell-bridge-test.ts`. |
@@ -58,7 +58,7 @@ The entity of interest is Naive's durability, clustering, and worker execution l
 | Function | Business door binds `tools/repos/effect/packages/effect/src/cluster/Entity.ts`, `ClusterSchema.ts`, `Envelope.ts`, `DeliverAt.ts`, `ClusterCron.ts`; durable runs bind `ClusterWorkflowEngine.ts` in `packages/naive/src/engine/program/run.ts`; digital worker binds `D4:worker` (`packages/naive/src/engine/kinds/worker.ts`). |
 | Authority | Person-only gates on `activate`, `suspend`, `resume`, and wait answers bind `B12:permission` and [kinds/worker.json](kinds/worker.json); internal entity protocols bind `tools/repos/effect/packages/effect/src/rpc/` (never exposed externally). |
 | Behavior | Crash-safe redelivery is proved in [DoorEntity.tla](models/door-entity/DoorEntity.tla), [Tick.tla](models/door-entity/Tick.tla), and [Send.tla](models/door-entity/Send.tla); multi-day replay in [DurableRun.tla](models/durable-run/DurableRun.tla); sandbox and staffing lifecycles in [Worker.tla](models/hosted-worker/Worker.tla), [Staffing.tla](models/staffing/Staffing.tla), and [models/team-seat/](models/team-seat/). |
-| Structure | Local runs use `tools/repos/effect/packages/effect/src/cluster/SingleRunner.ts` over SQLite; hosted runs use `HttpRunner.ts` over Postgres; pure compute binds `tools/repos/effect/packages/effect/src/rpc/RpcServer.ts` and `RpcClient.ts` behind a compute port. |
+| Structure | Local runs use `tools/repos/effect/packages/effect/src/cluster/SingleRunner.ts` over SQLite; hosted runs use `CloudflareCluster.ts` and `CloudflareWorkflowEngine.ts`, one object per business and run ([EE-344](../D13-hosted-platform/README.md)) (fallback: `HttpRunner.ts` over Postgres); pure compute binds `RpcServer.ts` and `RpcClient.ts` behind a compute port. |
 | Derivation | Append-only persisted RPC schemas, side-by-side versioned workflow registrations, and migration acts via `SubmitAct` bind [B1](../B1-levels-0-to-6/README.md) R5 and [B7](../B7-ownership-and-master-records/README.md) R4. |
 | Effects | `DurableQueue` runs on `tools/repos/effect/packages/effect/src/persistence/PersistedQueue.ts` (no requeue); `DurableDeferred` completes only after timeline append; `packages/naive/src/engine/agents/openshell-bridge-test.ts` verifies sandbox cleanup on failed create and resume. |
 | Observation | TLC verification via `packages/daedalus/scripts/tla.ts` and direct pinned TLC across all 27 configs in [tlc-catalog.md](tlc-catalog.md); missing span attributes on `deploy`, `move`, and `expireAll` are tracked in section 5.3. |

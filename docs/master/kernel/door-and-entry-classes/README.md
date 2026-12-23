@@ -15,7 +15,7 @@ Every event enters an executable model through one door. The door authenticates 
 | Encoded as schema | partial: `Authority`, `RefuseRule`, `EventSpec` exist; the envelope, entry class and receipt schemas are not built |
 | Implemented | partial: the act and draft classes, for six record types |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json), [EE-384](../../../decisions/EE-384.json), [EE-387](../../../decisions/EE-387.json), [EE-389](../../../decisions/EE-389.json), [EE-390](../../../decisions/EE-390.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part was added after that |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part was added after that. `files`, and the mark that says whether an event moves its node, were added later that day and are not verified |
 | Serves | FD3 (only a person decides) |
 
 ## Stakeholders and concerns
@@ -70,7 +70,7 @@ Provided: the judgment order: authenticate, class, kind known and enabled, trans
 
 ### Structure
 
-Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event, kind, `seen`, the node's sequence the signer read, and an optional override with its reason; `type` and `subject` name the first), `entryclass`, `accepts` (the held line an accept answers), `expected`, `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field but `expected`, and the payload only as a digest of its parts' salted digests, each salt inside its own encrypted part, so a line's signature still verifies, and every part still readable is still proved, after erasure deletes one part's key ([what the payload holds](../timeline/README.md#what-the-payload-holds)) (`signedBytes` in `packages/kernel/src/ports/timeline.ts`). The door stamps the table version of each event's kind, the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. Record time never goes backwards: the door stamps the later of its clock and the last line's record time (`recordTime`), because replay fires timers by it. Required: none.
+Provided: the envelope as one schema, after CloudEvents 1.0: `id`, `source` (executable model), `type` (`<kind>.<event>`), `subject` (node id), `time`, plus our attributes `events` (each with its node, event, kind, `seen`, the node's sequence the signer read, and an optional override with its reason; `type` and `subject` name the first), `entryclass`, `accepts` (the held line an accept answers), `files` (the [large files](../hosts-and-boxes/README.md#large-files) its parts mention), `expected`, `actor`, `payloadDigest`, `signature`, `traceparent`. The signer signs every field but `expected`, and the payload only as a digest of its parts' salted digests, each salt inside its own encrypted part, so a line's signature still verifies, and every part still readable is still proved, after erasure deletes one part's key ([what the payload holds](../timeline/README.md#what-the-payload-holds)) (`signedBytes` in `packages/kernel/src/ports/timeline.ts`). The door stamps the table version of each event's kind, whether each event moves its node or only corrects it ([why](../timeline/README.md#what-the-payload-holds), not built), the vocabulary hash, the sequence and the record time, because a release can land between signing and judging, and the receipt's signature covers them. Record time never goes backwards: the door stamps the later of its clock and the last line's record time (`recordTime`), because replay fires timers by it. Required: none.
 
 ### Derivation
 
@@ -182,7 +182,7 @@ sequenceDiagram
   Door->>Auth: is ci the system this event names, is the key active
   Auth-->>Door: yes
   Door->>M: step(cfg {required, passing}, observed-failure)
-  M-->>Door: moved to {required, failing}; raises cause daedalus:check-failing
+  M-->>Door: moved to {required, failing}, raises cause daedalus:check-failing
   Door->>TL: compare and append at the model's last sequence 41
   TL-->>Door: seq n, head h'
   Door-->>Host: receipt

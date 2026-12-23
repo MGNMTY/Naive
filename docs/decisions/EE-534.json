@@ -1,0 +1,31 @@
+{
+  "id": "EE-534",
+  "date": "2026-12-23",
+  "decision": "On a timeline, each section of a master record is its own node, keyed by its record type's one id, and each keyed entry in a section is a part of that node with its own state and history. The master record file is written only in a business folder or an export, by gathering the sections of its owner.",
+  "why": "The ownership view already gives every section its own state, history and lock, which is what a node is, so keeping the whole file as one node would make two people who change different sections refuse each other. Torian, 2026-12-23 05:32Z (cmsg_01TRojivaFzywKqAKrsycdv842tXGtALxEHYHH5an1SwDa): \"Let's do as you recommended\", in answer to a summary of nine storage changes that asked for his yes. He agreed to the summary and has not read every line of the views. This was item 2.",
+  "status": "in-force",
+  "related": [
+    "EE-184",
+    "EE-390",
+    "EE-533"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/projections-and-reads/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A hosted business that keeps a master record file as one node, or an owner change that copies the content of a section.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "9f13834f69c2bf18",
+  "owner": "F-master",
+  "text": "A lookup's rows sit in the database that holds the timeline's tables ([the three tables](lookup-details.md#the-tables-of-a-lookup), not built). A row names a record, the hash of the value, the line from which the record holds it and the line from which it no longer does. A read at line L takes the rows that hold at L, so a value that changed on a line not shipped yet is still found under the old value. An ended row is deleted once the line that ended it is shipped: a row is never the history of a record."
+}

@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | partial (route kind encoded) |
 | Implemented | partial (route kind and per-file door built) |
 | Sources | 16 s5; 20 s1, s2, s4; T5 decision 12-14 05:12Z; EE-184; EE-305; EE-390; R1 and R3 gap triage 2026-12-15 |
-| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; 13-section spec pass 2026-12-19 |
+| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; 13-section spec pass 2026-12-19; the hosted form of a section agreed 2026-12-23 ([EE-534](../../decisions/EE-534.json)) as part of a summary, its lines not read |
 
 ## 2. Stakeholders and concerns
 
@@ -51,7 +51,7 @@ Each record type has one owner, and any step of the owner may write it (T5, deci
 - The only folder is the function. Inside it, each process group (level 2) is a view, its master document ([B9](../B9-documents-and-snapshots/README.md)), and has one master record behind it. The master record is a single JSON file.
 - Folders and files are named, never numbered. The name is the head-noun title of the process group, also used as the master document's title. APQC ids stay inside the modules.
 - Names are unique within a function (decided 12-14 15:15Z). The check that enforces it is not built (owner F-master).
-- Each top-level key of a master record is a section, such as mission, values or vision. The section, not the file, is the unit that has state. Each section has its own lifecycle, owner check, gate hold, hash, lock and history line.
+- Each top-level key of a master record is a section, such as mission, values or vision. The section, not the file, is the unit that has state. Each section has its own lifecycle, owner check, gate hold, hash, lock and history line. In a hosted box each section is [a node on the timeline](../kernel/projections-and-reads/README.md#a-section-of-a-master-record), and the file is written only on export.
 - Where a record type lives follows its `data` category, already declared on every record type (EE-184, the master data management terms; "golden record" is MDM's name for a master record reconciled from two or more sources):
   - master (a lasting fact, one current version, edited): a section of the master record.
   - reference (a list or setting others are read against): a section too.

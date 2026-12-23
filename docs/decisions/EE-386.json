@@ -5,7 +5,8 @@
   "why": "Torian chose \"Per-person key, tombstone\" on a card on 2026-12-17 09:17Z (cmsg_01TRojivaFzywKqAKrsycdv8Lru3cn66pHg798t3oVwkrU), in the disputation on whether a box should be a git repository. The timeline is append-only and each line is hashed into the one before, so a rewrite breaks every later hash and any checkpoint already taken. TLC on docs/master/models/box-erasure: plain-text personal data stays readable after erasure (Erasure-plain.cfg), dropping lines breaks ChainVerifies (Erasure-rewrite.cfg), and an archive holding live keys still reads erased data (Erasure-archkeys.cfg).",
   "status": "in-force",
   "related": [
-    "EE-344"
+    "EE-344",
+    "EE-537"
   ],
   "affects": [
     {

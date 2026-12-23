@@ -6,6 +6,10 @@
       "why": "Who may found, close, cancel, suspend and resume a box: the close right."
     },
     {
+      "member": "B12:signing-key",
+      "why": "The door checks a passkey and a session key from the box's own records, never an account's row in D1."
+    },
+    {
       "member": "B1:element",
       "why": "The import's dry run replays each record through its kind's machine."
     },
@@ -14,7 +18,18 @@
       "why": "A missing input to a box's program fails as a request to its owner."
     }
   ],
-  "off_graph": [],
+  "off_graph": [
+    {
+      "view": "A3",
+      "rule": "an account on the Naive platform maps to a person pointer in a box",
+      "why": "Accounts are kept in D1, outside every box, and no kind describes one."
+    },
+    {
+      "view": "B14",
+      "rule": "the door reads only the box, and a person pointer moves only by acts",
+      "why": "The list of businesses copies person pointers, whose kind is not built."
+    }
+  ],
   "requests": [
     {
       "id": "R1",
