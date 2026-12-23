@@ -238,19 +238,22 @@ test("replay goes on from a checkpoint and gives the state the whole log gives",
   assert.deepEqual(from.state, replay(conformance, all, on).state);
 });
 
-/** A kind whose state keeps naming a timer: the one shape replay bounds rather than looping. */
-const forever: NodeKind<"on", null, { tick: Record<string, never> }> = {
+/** A kind whose timer starts itself again with no time passing: the one shape replay bounds rather than looping. */
+const forever: NodeKind<"off" | "on", null, { begin: Record<string, never>; tick: Record<string, never> }> = {
   id: "forever" as KindId,
   source: "events",
-  states: { on: { stage: "open" } },
-  initial: { s: "on", data: null },
-  events: { tick: { class: "timer", by: { who: "system", id: "clock" }, agent: "refuse", refuse_rule: "wrong-party", why: "the clock ticks", parse: (raw: unknown): Parsed<Record<string, never>> => ({ ok: true, value: raw as Record<string, never> }) } },
-  moves: [{ from: "on", on: "tick", to: "same" }],
-  timers: () => [{ at: "2026-01-01T00:00:00Z" as Instant, fire: { kind: "tick", payload: {} } }],
+  states: { off: { stage: "absent" }, on: { stage: "open", timers: [{ timer: "again", fires: "tick", due: (entered) => entered }] } },
+  initial: { s: "off", data: null },
+  events: {
+    begin: { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone begins it", parse: (raw: unknown): Parsed<Record<string, never>> => ({ ok: true, value: raw as Record<string, never> }) },
+    tick: { class: "timer", by: { who: "system", id: "clock" }, agent: "refuse", refuse_rule: "wrong-party", why: "the clock ticks", parse: (raw: unknown): Parsed<Record<string, never>> => ({ ok: true, value: raw as Record<string, never> }) },
+  },
+  moves: [{ from: "off", on: "begin", to: "on" }, { from: "on", on: "tick", to: "on" }],
 };
 
-test("a state that keeps naming one timer is an anomaly, not a loop", () => {
-  const out = replay(forever, [], "2026-01-02T00:00:00Z" as Instant);
+test("a timer that keeps starting itself is an anomaly, not a loop", () => {
+  const begin: Occurrence = { node: nodeId("forever" as KindId, "f"), kind: "begin", payload: {}, actor: PERSON, at: "2026-01-01T00:00:00Z" as Instant, override: null };
+  const out = replay(forever, [begin], "2026-01-02T00:00:00Z" as Instant);
   assert.equal(out.anomalies.length, 1);
   assert.match(out.anomalies[0]?.refusal.why ?? "", /fired 1000 timers/);
 });
