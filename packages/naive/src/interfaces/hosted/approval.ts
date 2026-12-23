@@ -1,6 +1,6 @@
-// What a person's passkey approves, and the check that it did (WebAuthn level 3, EE-342). A passkey approves two things: a
-// key made on a device, which then signs the person's acts for some hours, and one assistant, which may then read what they
-// may read. Each is a statement, and the passkey signs the statement's hash as its challenge, so an approval is good for the
+// What a person's passkey approves, and the check that it did (WebAuthn level 3, EE-342). A passkey approves three things: a
+// key made on a device, which then signs the person's acts for some hours; one assistant, which may then read what they may
+// read; and that another passkey of the same person is added or removed. Each is a statement, and the passkey signs the statement's hash as its challenge, so an approval is good for the
 // words the page showed and for nothing else.
 //
 // The page, the Worker, the command line and every box use this one check. A box checks again with the passkey's public
@@ -24,7 +24,11 @@ export type ActsStatement = typeof ActsStatement.Type;
 /** An assistant may read as this person: its id at the platform, its own name for itself, and the key its tokens are signed with. */
 export const ReadingStatement = Schema.Struct({ v: Schema.Literal(1), approves: Schema.Literal("reading"), client: Schema.NonEmptyString, assistant: Schema.String, key: Schema.NonEmptyString, from: Schema.String, until: Schema.String });
 export type ReadingStatement = typeof ReadingStatement.Type;
-export type Statement = ActsStatement | ReadingStatement;
+/** Another passkey of this person counts from now on, or no longer does: its public half, and since when. It has no end, because a
+ *  box that could not be reached hears of it later. It cannot be used for a removed passkey again: no key comes back. */
+export const PasskeyStatement = Schema.Struct({ v: Schema.Literal(1), approves: Schema.Literal("passkey"), does: Schema.Literals(["adds", "removes"]), passkey: Schema.NonEmptyString, from: Schema.String });
+export type PasskeyStatement = typeof PasskeyStatement.Type;
+export type Statement = ActsStatement | ReadingStatement | PasskeyStatement;
 
 /** What an authenticator gives back, each part in base64url as a browser gives it. */
 export const Assertion = Schema.Struct({ client_data: Schema.NonEmptyString, authenticator_data: Schema.NonEmptyString, signature: Schema.NonEmptyString });
@@ -35,6 +39,9 @@ export const actsStatement = (key: string, device: string, now: number): ActsSta
   ({ v: 1, approves: "acts", key, device, from: new Date(now).toISOString(), until: new Date(now + ACT_HOURS * HOUR).toISOString() });
 export const readingStatement = (client: string, assistant: string, key: string, now: number): ReadingStatement =>
   ({ v: 1, approves: "reading", client, assistant, key, from: new Date(now).toISOString(), until: new Date(now + READ_DAYS * 24 * HOUR).toISOString() });
+
+export const passkeyStatement = (does: PasskeyStatement["does"], passkey: string, now: number): PasskeyStatement =>
+  ({ v: 1, approves: "passkey", does, passkey, from: new Date(now).toISOString() });
 
 /** The challenge a passkey signs for a statement, in base64url. */
 export const challengeOf = (statement: Statement): string => createHash("sha256").update(canonical(statement)).digest("base64url");
@@ -65,7 +72,7 @@ export const notApproved = (site: Site, passkey: string, statement: Statement, {
 };
 
 /** Why a statement does not hold now, or null when it does. `hours` is the longest it may run. */
-export const notNowApproved = (statement: Statement, now: number): string | null => {
+export const notNowApproved = (statement: ActsStatement | ReadingStatement, now: number): string | null => {
   const from = Date.parse(statement.from), until = Date.parse(statement.until), most = statement.approves === "acts" ? ACT_HOURS * HOUR : READ_DAYS * 24 * HOUR;
   if (!(until - from <= most) || !(from <= now + AHEAD_MS)) return "the approval runs longer than one touch allows";
   return until <= now ? "the approval ran out; use your passkey again" : null;

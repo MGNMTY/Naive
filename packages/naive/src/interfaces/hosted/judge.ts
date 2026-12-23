@@ -13,7 +13,7 @@ import { type Change, contentOf, openParts, type Part, partDigest } from "../../
 import type { SigningKey } from "../../records/types/signing-key.record.ts";
 import { type Json, Validator } from "../../records/validate.ts";
 import { Plain } from "./acts.ts";
-import { notApproved, notNowApproved, type Site } from "./approval.ts";
+import { notApproved, notNowApproved, type PasskeyStatement, type Site } from "./approval.ts";
 import { keysAuthority, signerOf, Unsigned } from "./authority.ts";
 import { type BoxKind, BUSINESS_KEY, type HostedType, personKey } from "./boxes.ts";
 import type { World } from "./world.ts";
@@ -28,8 +28,9 @@ export interface Judgment {
   /** The keys this act is the first to need. No other act may have one made, so a key that does not answer is never replaced. */
   readonly makes: readonly string[];
   readonly kind: BoxKind;
-  /** The passkey that let in the key this act brings, or null for an act that brings none. */
-  readonly passkey: string | null;
+  /** The passkey that let in the device's key this act brings, and the first one its line of passkeys goes back to when the act
+   *  founds a box. Null for an act that brings no device's key. */
+  readonly passkey: { readonly id: string; readonly first: string } | null;
 }
 
 const refuse = (rule: string, message: string) => new Refused({ rule, message });
@@ -50,6 +51,13 @@ const notLetIn = (site: Site, passkey: SigningKey, { public_key, label, expires,
   if (approval === undefined || expires === undefined || label === undefined) return "a device's key is let in by a touch of your passkey";
   const { from, ...assertion } = approval, statement = { v: 1, approves: "acts", key: public_key, device: label, from, until: expires } as const;
   return notApproved(site, passkey.public_key, statement, assertion) ?? notNowApproved(statement, nowMs());
+};
+
+/** Why this passkey did not say that another one is added, or removed, or null when it did. */
+const notChanged = (site: Site, by: SigningKey, does: PasskeyStatement["does"], passkey: string, approval: SigningKey["approval"]): string | null => {
+  if (approval === undefined) return "it takes a touch of your passkey";
+  const { from, ...assertion } = approval;
+  return notApproved(site, by.public_key, { v: 1, approves: "passkey", does, passkey, from }, assertion);
 };
 
 /** The door's judgment over these kinds of box, for the one site where their people's passkeys are used. */
@@ -85,25 +93,32 @@ export const judgeOver = (kinds: readonly BoxKind[], site: Site) => {
       if (failures(keyType, value).length === 0) brought.set(x.node, value as unknown as SigningKey); else brought.delete(x.node);
     }
     const entering = [...brought.values()], theirs = (k: SigningKey) => k.alg === "webauthn" && k.holder.kind === "person" && k.holder.id === e.actor && k.status === "active" && keyIdOf(k.public_key) === k.id;
+    const passkeys = entering.filter((k) => k.alg === "webauthn"), alone = refuse("step-up", "adding or removing a passkey, or letting in a device, takes a touch of your passkey for that alone, and nothing else changes with it");
 
-    /** Who signed comes before anything is said of what the box holds. The key is one the box has, or one the act brings in
-     *  that a passkey of the same person approved: the first passkey when the act founds the box, and one the box has after. */
-    const { signer, voucher } = yield* Effect.gen(function* () {
-      const own = signerOf(e, entering), passkey = own === null ? undefined : (founding ? entering : world.keys).find(theirs);
-      if (own === null || passkey === undefined) {
-        yield* keysAuthority(founding ? [] : world.keys).proves(e);
-        if (!world.people.includes(e.actor)) return yield* refuse("not-in-this-business", `${e.actor} is not in this business`);
-        return { signer: signerOf(e, world.keys)!, voucher: null };
-      }
-      const no = notLetIn(site, passkey, own);
-      if (no !== null) return yield* refuse("approval", no);
-      return { signer: own, voucher: passkey };
-    });
-    // Whoever may add a passkey, or a key for another person, has to touch a passkey for that act alone. That is not built,
-    // so a stolen device key makes no key here, and the first passkey of a box is its only one.
-    if (entering.some((k) => k.id !== signer.id && k.id !== voucher?.id) || (founding ? entering.length !== 2 : entering.length > 0 && e.events.length !== 2)) {
-      return yield* refuse("step-up", "adding a passkey or another key takes a touch of your passkey for that alone, which Naive cannot take yet");
+    /** Who signed comes before anything is said of what the box holds. The key is one the box has, or one the act brings in that a
+     *  passkey of the same person approved: one the box has, the first passkey when the act founds the box, or one that such a
+     *  passkey let in just before, in this act. Each link is checked here, by the passkey's own answer. */
+    const own = signerOf(e, entering), first = founding ? passkeys.find((k) => k.activated?.by === "bootstrap" && theirs(k)) : undefined;
+    // Somebody with no passkey here is told no more than that nobody here signed it, whatever they bring.
+    if (own === null || (!founding && !world.keys.some(theirs))) {
+      yield* keysAuthority(founding ? [] : world.keys).proves(e);
+      if (!world.people.includes(e.actor)) return yield* refuse("not-in-this-business", `${e.actor} is not in this business`);
     }
+    const trusted = new Map((founding ? [first].filter((k) => k !== undefined) : world.keys.filter(theirs)).map((k) => [k.id, k]));
+    for (const k of passkeys) if (k !== first) {
+      if (k.approval === undefined || !theirs(k)) return yield* alone;
+      const by = trusted.get(k.activated?.by ?? ""), no = by === undefined ? "the passkey that is said to have let another one in is none of yours here" : notChanged(site, by, "adds", k.public_key, k.approval);
+      if (no !== null) return yield* refuse("approval", no);
+      trusted.set(k.id, k);
+    }
+    const voucher = own === null ? null : trusted.get(own.activated?.by ?? "") ?? null;
+    if (own !== null) {
+      const no = voucher === null ? "the passkey that is said to have let this device in is none of yours here" : notLetIn(site, voucher, own);
+      if (no !== null) return yield* refuse("approval", no);
+    }
+    const signer = own ?? signerOf(e, world.keys)!;
+    // A device's key brings in no other device. What comes in, comes in alone, but for the records of a founding.
+    if (entering.some((k) => k.alg !== "webauthn" && k.id !== signer.id) || (founding ? own === null || first === undefined : entering.length > 0 && e.events.length !== 2 * entering.length)) return yield* alone;
 
     /** What each record this act touches holds after the events so far. */
     const now = new Map<string, Value>();
@@ -129,11 +144,22 @@ export const judgeOver = (kinds: readonly BoxKind[], site: Site) => {
       if (not !== null) return yield* refuse("not-a-fact", not);
       if (hosted.type.id === "signing-key") {
         const key = after as unknown as SigningKey;
-        // A device's key ends by itself within hours, so the passkey is what keeps a person in, and it is never ended here.
-        if (event === "revoke" && (key.alg === "webauthn" || key.holder.id !== e.actor)) return yield* refuse("step-up", "ending a passkey or another person's key takes a touch of your passkey for that alone, which Naive cannot take yet");
+        // What vouches for a key is a passkey: the one that let it in, and for one that goes the one that said so.
+        let vouches = event === "activate" ? (key.id === first?.id ? first.id : key.activated?.by ?? signer.id) : signer.id;
+        if (event === "revoke") {
+          if (key.holder.id !== e.actor) return yield* refuse("step-up", "ending another person's key takes a touch of their passkey");
+          if (key.alg === "webauthn") {
+            const approval = key.revoked?.approval, by = keys.get(key.revoked?.by ?? "");
+            if (approval === undefined || e.events.some((x) => x.kind !== "signing-key")) return yield* alone;
+            const no = by === undefined || !theirs(by) ? "the passkey that is said to have removed another one is none of yours here" : notChanged(site, by, "removes", key.public_key, approval);
+            if (no !== null) return yield* refuse("approval", no);
+            // Whoever has no passkey left could never come back in.
+            if (![...keys.values()].some((k) => k.id !== id && theirs(k))) return yield* refuse("keep-last", "this is your only passkey, so it stays: add another one first");
+            vouches = by!.id;
+          }
+        }
         const guards = keyEvent(id, event, before, after, { business: box, keys: [...keys.values()], people: [...world.people, e.actor], roots: founding ? [e.actor] : world.people },
-          // What vouches for a key is the passkey: for the first passkey itself, and for the key it approved.
-          event === "revoke" || voucher === null ? signed : { ...signed, key: voucher.id });
+          { ...signed, key: vouches });
         if (guards instanceof Refused) return yield* guards;
         held.push([...guards]);
         keys.set(id, after as unknown as SigningKey);
@@ -150,7 +176,7 @@ export const judgeOver = (kinds: readonly BoxKind[], site: Site) => {
       outcome: { _tag: "moved", events: held.map((guardsHeld) => ({ guardsHeld, overridden: [], timers: [] })) },
       // Only the signing key has a table of its own here; a record without one changes by `amend` alone.
       tableVersions: events.map((x) => REGISTERED.find((k) => k.id === x.hosted.type.id)?.machine ?? ""),
-      vocabulary: vocabulary.get(kind) ?? "", makes: [...makes], kind, passkey: voucher?.id ?? null,
+      vocabulary: vocabulary.get(kind) ?? "", makes: [...makes], kind, passkey: voucher === null ? null : { id: voucher.id, first: first?.id ?? voucher.id },
     } satisfies Judgment;
   });
 };

@@ -9,7 +9,7 @@
 // it was founded and writes the second. It cannot found the box itself: the act names its founder, so it is not kept here,
 // and the founder's device sends it again.
 import { createHash, randomBytes } from "node:crypto";
-import { Cause, Data, Effect, Layer, Option, Stream } from "effect";
+import { Cause, Data, Effect, Layer, Option, Schema, Stream } from "effect";
 import { Keys } from "../../../../kernel/src/ports/keys.ts";
 import { SqlStore } from "../../../../kernel/src/ports/sql.ts";
 import { HostStopped } from "../../../../kernel/src/ports/timeline-shipping.ts";
@@ -19,7 +19,10 @@ import { nowIso } from "../../platform/clock.ts";
 import { type Part, partDigest, payloadDigest } from "../../platform/graph/payload-parts.ts";
 import { sealPayload } from "../../platform/graph/payload-sealed.ts";
 import { Refused } from "../../core/effect/errors.ts";
+import { keyIdOf } from "../../core/signing.ts";
+import { PasskeyChange } from "./acts.ts";
 import { answer, answered, FOUND, readEnvelope, refusal } from "./answers.ts";
+import { notApproved } from "./approval.ts";
 import { type BoxSettings, HostedBox } from "./box.ts";
 import { BUSINESS_KEY, PLATFORM, regionOf } from "./boxes.ts";
 import { judgeOver } from "./judge.ts";
@@ -38,8 +41,9 @@ const TRIES = 50;
 
 /** What is known of a box here: `box/<id>`. Nothing about who the founder is or what the business is called. */
 export interface Listed { readonly id: string; readonly state: "provisioning" | "active"; readonly kind: "space" | "business"; readonly account: string; readonly person: string; readonly passkey: string }
-/** What an account has founded: `account/<id>`, and the passkey its space was founded with, which every later founding needs. */
-interface Owner { readonly id: string; readonly space: string; readonly passkey: string; readonly boxes: number }
+/** What an account has founded: `account/<id>`, and its passkeys, one of which every later founding needs: the first, which its
+ *  space goes back to, those that count now, those that were removed, and how many changes of them were told. */
+interface Owner { readonly id: string; readonly space: string; readonly passkey: string; readonly boxes: number; readonly passkeys?: readonly string[]; readonly removed?: readonly string[]; readonly told?: number }
 /** What the front tells an account of its own: their space, or null before it is founded. */
 export interface OwnSpace { readonly box: string; readonly person: string; readonly state: Listed["state"] }
 
@@ -48,6 +52,7 @@ class BoxSilent extends Data.TaggedError("BoxSilent")<{ readonly cause: unknown 
 /** Sends a request to one box. */
 export type AskBox = (box: string, request: Request) => Promise<Response>;
 
+const readChanges = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Struct({ changes: Schema.Array(PasskeyChange) })));
 const VOCABULARY = createHash("sha256").update("the platform's boxes and accounts, version 1").digest("hex");
 interface Change { readonly node: string; readonly event: string; readonly seen: number; readonly set: object }
 
@@ -106,18 +111,19 @@ export const HostedPlatformLive = (settings: BoxSettings, ask: AskBox) => Layer.
       const { seq } = yield* timeline.head, there = yield* over(at<Listed>("box", box)), owner = yield* over(at<Owner>("account", account));
       if (there.value !== null) {
         const { value } = there;
-        return value.account === account && value.person === act.actor && value.passkey === passkey && value.kind === kind.kind ? value : yield* new Refused({ rule: "someone-elses", message: `${box} is somebody's already` });
+        return value.account === account && value.person === act.actor && value.passkey === passkey.first && !(owner.value?.removed ?? []).includes(passkey.id) && value.kind === kind.kind ? value : yield* new Refused({ rule: "someone-elses", message: `${box} is somebody's already` });
       }
       if (kind.kind === "space" && owner.value !== null) return yield* new Refused({ rule: "has-space", message: "this account has its space already" });
       if (kind.kind !== "space" && owner.value === null) return yield* new Refused({ rule: "no-space", message: "a person's own space comes before their first organization" });
-      // A session alone founds nothing under an account: it takes the passkey its space was founded with.
-      if (owner.value !== null && owner.value.passkey !== passkey) return yield* new Refused({ rule: "approval", message: "this is not the passkey this account's space was founded with" });
+      // A session alone founds nothing under an account: it takes a passkey that goes back to the one its space was founded with.
+      if (owner.value !== null && owner.value.passkey !== passkey.first) return yield* new Refused({ rule: "approval", message: "this passkey does not go back to the one this account's space was founded with" });
+      if ((owner.value?.removed ?? []).includes(passkey.id)) return yield* new Refused({ rule: "approval", message: "this passkey was removed from the account" });
       if ((owner.value?.boxes ?? 0) >= MOST_BOXES) return yield* new Refused({ rule: "too-many", message: `one account founds ${MOST_BOXES} at most` });
-      const value: Listed = { id: box, state: "provisioning", kind: kind.kind, account, person: act.actor, passkey };
+      const value: Listed = { id: box, state: "provisioning", kind: kind.kind, account, person: act.actor, passkey: passkey.first };
       const told = yield* host.send(yield* over(lineOf(`found-${box}`, { actor: act.actor, entryclass: "act", time: act.time }, [
         // The proof that a person founded it is the act itself, which is the box's first line. This names it.
         { node: `box/${box}`, event: "found", seen: 0, set: { ...value, act: { id: act.id, payload_digest: act.payloadDigest, signature: act.signature } } },
-        { node: `account/${account}`, event: "amend", seen: owner.seen, set: { id: account, space: owner.value?.space ?? box, passkey, boxes: (owner.value?.boxes ?? 0) + 1 } satisfies Owner },
+        { node: `account/${account}`, event: "amend", seen: owner.seen, set: { ...owner.value, id: account, space: owner.value?.space ?? box, passkey: passkey.first, boxes: (owner.value?.boxes ?? 0) + 1 } satisfies Owner },
       ])), seq);
       waiting.set(box, 0);
       return told._tag === "Kept" ? null : value;
@@ -129,6 +135,33 @@ export const HostedPlatformLive = (settings: BoxSettings, ask: AskBox) => Layer.
     return new Response(said.text, { status: said.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
   });
 
+  /** Hears of every change of an account's passkeys, from the first on, and takes those it did not have. Each proves itself, so it
+   *  is worth the same whoever brings it, and one that was said already changes nothing. */
+  const passkeys = Effect.fn("hosted/platform.passkeys")(function* (account: string, text: string) {
+    const said = Option.getOrNull(readChanges(text));
+    if (said === null) return refusal("malformed", "the changes of an account's passkeys are what its passkeys answered");
+    if (!(yield* life.begun)) return answer({ told: 0 });
+    const { host, timeline, over, made: { at } } = yield* life.wake;
+    return yield* Effect.gen(function* () {
+      const { seq } = yield* timeline.head, { value, seen } = yield* over(at<Owner>("account", account));
+      // Before its space is founded an account has nothing here to protect, and the space's own act brings its passkeys.
+      if (value === null) return answer({ told: 0 });
+      const { told = 0 } = value, counts = new Set(value.passkeys ?? [value.passkey]), removed = new Set(value.removed);
+      if (said.changes.length <= told) return answer({ told });
+      for (const { by, statement, assertion } of said.changes.slice(told)) {
+        const id = keyIdOf(statement.passkey), adds = statement.does === "adds";
+        const no = !counts.has(keyIdOf(by)) ? "that passkey is none of this account's" : notApproved(settings.site, by, statement, assertion);
+        if (no !== null) return yield* new Refused({ rule: "approval", message: no });
+        if (adds ? counts.has(id) || removed.has(id) : !counts.has(id) || counts.size === 1) return yield* new Refused({ rule: "approval", message: "that passkey cannot be added or removed" });
+        if (adds) counts.add(id); else { counts.delete(id); removed.add(id); }
+      }
+      const kept = yield* host.send(yield* over(lineOf(`passkeys-${account}-${said.changes.length}`, { actor: "door", entryclass: "observation", time: nowIso() }, [
+        { node: `account/${account}`, event: "amend", seen, set: { passkeys: [...counts], removed: [...removed], told: said.changes.length } },
+      ])), seq);
+      return kept._tag === "Kept" ? answer({ waits: true, message: "the change is kept and not confirmed yet; send the same again" }, 202) : answer({ told: said.changes.length });
+    }).pipe(Effect.retry({ while: (e) => e._tag === "HeadMoved" || e._tag === "SubjectMoved", times: TRIES }));
+  });
+
   const own = Effect.fn("hosted/platform.own")(function* (account: string) {
     if (!(yield* life.begun)) return answer({ space: null });
     const { over, made: { at } } = yield* life.wake, owner = (yield* over(at<Owner>("account", account))).value;
@@ -138,9 +171,11 @@ export const HostedPlatformLive = (settings: BoxSettings, ask: AskBox) => Layer.
 
   const route = Effect.fnUntraced(function* (request: Request) {
     const [, of, id = "", path] = new URL(request.url).pathname.split("/"), account = request.headers.get(ACCOUNT);
+    const body = Effect.tryPromise({ try: () => request.text(), catch: (cause) => new StoreFailed({ op: "read the request", cause }) });
     if (request.method === "GET" && of === "accounts") return yield* own(id);
+    if (request.method === "POST" && of === "accounts" && path === "passkeys") return yield* passkeys(id, yield* body);
     if (request.method !== "POST" || of !== "b" || path !== FOUND || account === null || regionOf(id) === null) return refusal("no-such-path", "there is nothing here");
-    return yield* found(id, account, yield* Effect.tryPromise({ try: () => request.text(), catch: (cause) => new StoreFailed({ op: "read the request", cause }) }));
+    return yield* found(id, account, yield* body);
   });
 
   return {

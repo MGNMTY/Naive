@@ -57,6 +57,6 @@ export const readRefusal = (box: string, site: Site, world: World, path: string,
   const judged = judgeSigned({ business: box, keys: world.keys, people: world.people, roots: world.people }, raw, { route: path, action: "read", input: null, holder }, nowMs());
   if (judged.ok === false) return judged.rule === "identity-unknown-key" ? refuse("not-in-this-business", `${holder.id} is not in this business`) : refuse(judged.rule, judged.why);
   // The statement's own time is the device's word. The clock here is what ends a key.
-  if (!countsNow(judged.key)) return refuse("identity-expired", `${judged.key.id} ran out; use your passkey again`);
+  if (!countsNow(judged.key, world.keys)) return refuse("identity-expired", `${judged.key.id} ran out, or its passkey was removed; use your passkey again`);
   return holder.kind === "person" && world.people.includes(holder.id) ? null : refuse("not-in-this-business", `${holder.id} is not in this business`);
 };

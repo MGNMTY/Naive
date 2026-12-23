@@ -23,14 +23,17 @@ const verifies = (publicKey: string, bytes: string, signature: string): boolean 
 export const signerOf = (e: Envelope, keys: readonly SigningKey[]): SigningKey | null =>
   keys.find((k) => k.alg === "ed25519" && k.holder.kind === "person" && k.holder.id === e.actor && keyIdOf(k.public_key) === k.id && verifies(k.public_key, signedBytes(e), e.signature)) ?? null;
 
-/** Whether a key counts now. The clock ends one that has an end, whether or not a line says so. */
-export const countsNow = (key: SigningKey): boolean => key.status === "active" && (key.expires === undefined || Date.parse(key.expires) > nowMs());
+/** Whether a key counts now, among all the keys of its box. The clock ends one that has an end, whether or not a line says so. A
+ *  device's key counts only as long as the passkey that let it in: when that one is removed, whatever it let in ends. */
+export const countsNow = (key: SigningKey, keys: readonly SigningKey[]): boolean =>
+  key.status === "active" && (key.expires === undefined || Date.parse(key.expires) > nowMs())
+  && (key.alg === "webauthn" || key.approval === undefined || keys.some((k) => k.alg === "webauthn" && k.id === key.activated?.by && k.status === "active"));
 
 /** Authority as the signing keys of one box give it. */
 export const keysAuthority = (keys: readonly SigningKey[]): typeof Authority.Service => ({
   proves: Effect.fnUntraced(function* (e) {
     const key = signerOf(e, keys);
     if (key === null) return yield* new Unsigned({ actor: e.actor, why: `no key that ${e.actor} holds in this business signed this act` });
-    if (!countsNow(key)) return yield* new KeyInactive({ actor: e.actor, key: key.id });
+    if (!countsNow(key, keys)) return yield* new KeyInactive({ actor: e.actor, key: key.id });
   }),
 });
