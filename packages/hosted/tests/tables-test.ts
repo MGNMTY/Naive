@@ -105,8 +105,8 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
   }
   assert.deepEqual(found, []);
   // The run filled what it should have, so the lines above looked at something.
-  for (const at of ["user.email", "session.token", "passkey.publicKey", "deviceCode.userCode", "verification.value", "oauthClient.name", "oauthRefreshToken.token", "oauthConsent.scopes", "codeCount.who", "deviceCode.passkey", "deviceCode.assertion", "letIn.statement", "letIn.assertion"]) assert.ok(filled.has(at), `${at} was filled`);
-  for (const table of ["account", "jwks", "oauthAccessToken", "oauthClientAssertion"]) assert.equal((await all(`select * from "${table}"`)).length, 0, `${table} stays empty`);
+  for (const at of ["user.email", "session.token", "passkey.publicKey", "deviceCode.userCode", "verification.value", "oauthClient.name", "oauthRefreshToken.token", "codeCount.who", "deviceCode.passkey", "deviceCode.assertion", "letIn.statement", "letIn.assertion"]) assert.ok(filled.has(at), `${at} was filled`);
+  for (const table of ["account", "jwks", "oauthAccessToken", "oauthClientAssertion", "oauthConsent"]) assert.equal((await all(`select * from "${table}"`)).length, 0, `${table} holds nothing`);
   // The assistant's own words, whole: its name, and where it is sent back to. Its mail address was dropped.
   const [client] = await all(`select * from "oauthClient"`);
   assert.equal(client!["name"], "Desk Assistant");

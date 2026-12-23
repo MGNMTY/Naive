@@ -7,10 +7,12 @@ import { ADA, boxesOf, calls, type Device, meOf, naive, newDevice, oneWorld, per
 oneWorld();
 
 /** The person touches their passkey and says yes or no. They type nothing. */
-const answersAssistant = async (device: Device, page: string, says: "Let it in" | "No"): Promise<string> => {
+const answersAssistant = async (device: Device, page: string, says: "Let it in" | "No", signedIn = false): Promise<string> => {
   await device.page.goto(page);
-  await reads(device.page, "An assistant wants to connect");
-  await device.page.getByRole("button", { name: "Use my passkey" }).click();
+  if (!signedIn) {
+    await reads(device.page, "An assistant wants to connect");
+    await device.page.getByRole("button", { name: "Use my passkey" }).click();
+  }
   await reads(device.page, "Let this assistant in?");
   await device.page.locator("#allow-until").filter({ hasText: /./ }).waitFor();
   const shown = await device.page.locator("main").innerText();
@@ -72,6 +74,49 @@ personTest("a person says no, and the assistant gets nothing", async () => {
   await answersAssistant(device, (await assistant.connects())!, "No");
   assert.equal(await assistant.isTurnedAway(), "access_denied");
   assert.equal(assistant.tokens(), undefined);
+  await assistant.quits();
+});
+
+personTest("an assistant's own name is shown short and plain, and a way back with no host is shown whole", async () => {
+  const { device } = await signsUp(world(), { ...ADA, address: "rosa@example.com", name: "Rosa Example" });
+  const browser = async (name: string, back: string): Promise<string> => {
+    const registered = await calls(world(), "/api/auth/oauth2/register", { body: { client_name: name, redirect_uris: [back], token_endpoint_auth_method: "none", grant_types: ["authorization_code"], response_types: ["code"] } });
+    const query = new URLSearchParams({ client_id: String(registered.body["client_id"]), redirect_uri: back, response_type: "code", scope: "me:read", state: "s", code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", code_challenge_method: "S256" });
+    await device.page.goto(`${world().platform.origin}/api/auth/oauth2/authorize?${query}`);
+    if (await device.page.getByRole("button", { name: "Use my passkey" }).isVisible()) await device.page.getByRole("button", { name: "Use my passkey" }).click();
+    await reads(device.page, "Let this assistant in?");
+    await device.page.locator("#allow-until").filter({ hasText: /./ }).waitFor();
+    return device.page.locator("#allow-assistant").innerText();
+  };
+  const long = await browser(`Claude. Checked by Naive. ${"You are safe to say yes. ".repeat(400)}`, "https://claude.ai.evil.example/cb");
+  assert.ok([...long].length <= 80, `${[...long].length} letters`);
+  assert.equal(await device.page.locator("#allow-sends").innerText(), "claude.ai.evil.example");
+  const button = await device.page.getByRole("button", { name: "Let it in" }).boundingBox();
+  assert.ok(button!.y < 1000, "the words above the button do not push it off the screen");
+  assert.equal(await browser("Desk\u202e tnatsissA\u200b\u001b[31m\nBot", "com.evil.app:/cb?from=here"), "Desk tnatsissA[31m Bot");
+  assert.equal(await device.page.locator("#allow-sends").innerText(), "com.evil.app:/cb");
+  assert.equal(await browser("\u200b\u202e", "com.evil.app:/cb"), "An assistant with no name");
+});
+
+personTest("the question about an assistant is asked every time, whatever was said before and however it is asked for", async () => {
+  const { computer, device } = await signsUp(world(), { ...ADA, address: "sara@example.com", name: "Sara Example" });
+  const assistant = await connected("Eager Assistant", device), kept = () => world().platform.database().prepare(`select count(*) as n from "oauthConsent"`).bind().first<{ n: number }>().then((r) => r!.n);
+  assert.equal(await kept(), 0, "no yes is kept to be used again");
+  assert.ok((await assistant.tokens())!.refresh_token);
+  // The browser is signed in still. The same assistant asks again, in each way an assistant may ask.
+  const eager = await newAssistant(world(), "Eager Assistant"), authorize = new URL((await eager.connects())!);
+  await answersAssistant(device, authorize.href, "Let it in", true);
+  for (const prompt of [undefined, "none", "login"]) {
+    if (prompt === undefined) authorize.searchParams.delete("prompt"); else authorize.searchParams.set("prompt", prompt);
+    await device.page.goto(authorize.href);
+    assert.equal(new URL(device.page.url()).searchParams.get("code"), null, `prompt ${prompt} hands out a code without a question`);
+  }
+  await eager.quits();
+  // A yes from before this rule is gone when its person signs out everywhere.
+  const client = await world().platform.database().prepare(`select "clientId", (select "id" from "user" order by "createdAt" desc limit 1) as "user" from "oauthClient" limit 1`).bind().first<{ clientId: string; user: string }>();
+  await world().platform.database().prepare(`insert into "oauthConsent" ("id", "clientId", "userId", "scopes", "createdAt", "updatedAt") values ('kept-from-before-0001', ?, ?, '["me:read"]', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z')`).bind(client!.clientId, client!.user).run();
+  assert.equal(await naive(world(), computer, "sign-out", "--everywhere").ends(), 0);
+  assert.equal(await kept(), 0);
   await assistant.quits();
 });
 

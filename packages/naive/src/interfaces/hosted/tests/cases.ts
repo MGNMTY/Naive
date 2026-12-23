@@ -244,8 +244,14 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
 
   it("a person's own facts are facts, whoever sends them", async () => {
     const ines = signer(), { box } = await emptySpaceOf(who, ines);
-    for (const [key, value] of [["country", "Portugal"], ["time_zone", "Lisbon"], ["name", ""], ["name", " Ines"]] as const) await refused(who.act(box, facts(box, ines, { [key]: value })), 422, "not-a-fact");
-    assert.equal((await who.act(box, facts(box, ines, { name: "Ines" }))).status, 200);
+    for (const [key, value] of [["country", "Portugal"], ["time_zone", "Lisbon"], ["name", ""], ["name", " Ines"],
+      // Two letters that are no country, and names that show as nothing, backwards, or as commands to a terminal.
+      ["country", "ZZ"], ["country", "UK"], ["name", "\u200b"], ["name", "\u3164"], ["name", "Ines\u202eitnavom"], ["name", "I\u001b[2J\u001b[31mnes"]] as const) await refused(who.act(box, facts(box, ines, { [key]: value })), 422, "not-a-fact");
+    assert.equal((await who.act(box, facts(box, ines, { name: "Ines", country: "GB" }))).status, 200);
+    // An organization's name and its founder's are held to the same.
+    const omar = signer(), named = (name: string, founder: string) => { const id = newBoxId("eu"); return who.found(id, foundBusiness(id, omar, omar.approved, { name, country: "PT", founder }, now())); };
+    await emptySpaceOf(who, omar);
+    for (const [name, founder] of [["\u200b", "Omar"], ["Lamp\u202e Works", "Omar"], ["Lamp Works", "O\u001b[2Jmar"]] as const) await refused(named(name, founder), 422, "not-a-fact");
   });
 
   it("an assistant reads what its person's passkey let it read, and is refused for anything else, writing too", async () => {
