@@ -1,10 +1,10 @@
-// Driven port for Git repository mechanics (EE-423, EE-477, EE-479).
+// Driven port for Git repository mechanics (EE-423, EE-477, EE-511).
 // Provides both a deterministic in-memory adapter for unit tests and a real git worktree adapter over NaiveProcess and VentureFs.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
-import { CannotRun, type Refused } from "../../../effect-core/src/errors.ts";
-import { VentureFs } from "../../../effect-core/src/fs.ts";
-import { NaiveProcess, runProcess } from "../../../effect-core/src/process.ts";
+import { CannotRun, type Refused } from "../../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { NaiveProcess, runProcess } from "../../../kernel/src/ports/process.ts";
 
 export type GitRepoPortShape = {
   readonly headCommit: (repoRoot: string) => Effect.Effect<string, CannotRun | Refused>;
@@ -51,7 +51,7 @@ export const MemoryGitRepoPort = (fixtures: Readonly<Record<string, MemoryGitFix
     },
   });
 
-/** Real git adapter backed by NaiveProcess and VentureFs from packages/effect-core (zero direct node:fs calls). */
+/** Real git adapter backed by NaiveProcess and VentureFs from packages/kernel (zero direct node:fs calls). */
 export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "naive/NaiveProcess" | "naive/VentureFs"> = Layer.effect(
   GitRepoPort,
   Effect.gen(function* () {

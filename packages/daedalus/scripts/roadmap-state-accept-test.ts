@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive, planChanges, problems, roadmapState, type Facts, type Item, type Roadmap } from "./roadmap-state.ts";
-import { runPromise } from "../../effect-core/src/run.ts";
+import { runPromise } from "../../kernel/src/ports/run.ts";
 
 const AGREED = "cmsg_agreed";
 const plan = { says: "", phases: [{ phase: 0, title: "zero" }], agreed_by: "EE-1" };

@@ -5,8 +5,8 @@
 // Default mode is --dry-run (read-only). --check exits 1 when any migration has pending changes.
 import { Effect } from "effect";
 import { resolve } from "node:path";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { runMain } from "../../../effect-core/src/run.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 import { MIGRATIONS, runMigrations } from "./registry.ts";
 import type { MigrationMode, MigrationPlan } from "./schema.ts";
 

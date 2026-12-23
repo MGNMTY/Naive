@@ -18,10 +18,10 @@
 // branch of a step's code. The quick check's naming rule still runs beside the map, and the map is as old as main's
 // last traced run.
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../../effect-core/src/errors.ts";
-import { VentureFs } from "../../../effect-core/src/fs.ts";
-import { NaiveProcess } from "../../../effect-core/src/process.ts";
-import { runMain } from "../../../effect-core/src/run.ts";
+import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { NaiveProcess } from "../../../kernel/src/ports/process.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 import { FILE, folderOf, REF, type ReadsMap } from "./step-reads-map.ts";
 
 export { FILE, readsOf, REF, selects, type ReadsMap, type StepReads } from "./step-reads-map.ts";

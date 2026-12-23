@@ -4,8 +4,8 @@
 //   node packages/daedalus/scripts/check-extensions.ts
 
 import { Effect, type Layer } from "effect";
-import { NodeFs } from "../../effect-core/src/fs.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { NodeFs } from "../../kernel/src/ports/fs.ts";
+import { runMain } from "../../kernel/src/ports/run.ts";
 import { checkExtensions } from "../../naive/src/engine/kinds/extension-install-check.ts";
 import { bundle } from "../../naive/src/platform/extensions/bundled.ts";
 import { DAEDALUS } from "../src/extension.ts";

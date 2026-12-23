@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/door-and-entry-classes/README.md",
+  "anchor": "b90597f1b7f63388",
+  "owner": "F-master",
+  "text": "Bound to `packages/kernel/src/ports/tracer.ts`. The span per admission and the signed receipt are not built."
+}

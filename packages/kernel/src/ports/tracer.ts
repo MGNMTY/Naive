@@ -1,4 +1,4 @@
-// Neutral shared Effect tracer primitives (EE-479).
+// Neutral shared Effect tracer primitives (EE-511).
 // Holds the shared span attribute keys and an in-memory tracer for Daedalus ports and unit tests.
 import { Exit, Option, Tracer } from "effect";
 

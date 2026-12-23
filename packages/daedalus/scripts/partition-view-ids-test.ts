@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Layer } from "effect";
-import { MemoryFs } from "../../effect-core/src/fs.ts";
-import { ProcessFake } from "../../effect-core/src/process.ts";
+import { MemoryFs } from "../../kernel/src/ports/fs.ts";
+import { ProcessFake } from "../../kernel/src/ports/process.ts";
 import { decodeManifest, place, readRepository } from "../src/placement.ts";
 import { topicOf } from "./catch-up.ts";
 import { designOf } from "./context-pack.ts";

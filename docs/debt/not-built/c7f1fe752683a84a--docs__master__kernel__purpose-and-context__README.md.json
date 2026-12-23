@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/purpose-and-context/README.md",
-  "anchor": "c7f1fe752683a84a",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/timeline.ts` (hash chain) and `packages/effect-core/src/tracer.ts`. The envelope, Merkle checkpoints, receipts and spans per event are not built."
-}

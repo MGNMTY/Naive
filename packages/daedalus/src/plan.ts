@@ -9,9 +9,9 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { MANIFEST, ZONE_ROOT, type ModuleManifest } from "./manifest.ts";
 import { checkPlacement, decodeManifest, type Placement } from "./placement.ts";
-import { Refused, type IoError } from "../../effect-core/src/errors.ts";
-import { VentureFs } from "../../effect-core/src/fs.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { Refused, type IoError } from "../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** One line of the plan. */
 export interface Step {

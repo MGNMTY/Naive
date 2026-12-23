@@ -1,4 +1,4 @@
-// Neutral shared Effect core primitives (EE-479).
+// Neutral shared Effect core primitives (EE-511).
 export * from "./errors.ts";
 export * from "./fs.ts";
 export * from "./process.ts";
