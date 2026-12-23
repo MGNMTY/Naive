@@ -1,0 +1,48 @@
+{
+  "id": "checks-find-hidden-business",
+  "realizes": [
+    "B18"
+  ],
+  "five_step": "2026-12-23-founder-run-reads",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-founder-run-reads",
+        "case": "the provenance check reads the log on the hidden layout",
+        "test": "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-run-reads",
+        "case": "the traces check reads a trace on the hidden layout",
+        "test": "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-run-reads",
+        "case": "the sources check reads the source map on the hidden layout",
+        "test": "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-run-reads",
+        "case": "the where-used check reads its list on the hidden layout",
+        "test": "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-run-reads",
+        "case": "the timeline check finds a hidden business from the folder above it",
+        "test": "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
+    ],
+    "skeleton": "508dc331fa1ef3e4628b12ce6d32007cec343b19",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LA7Cv7fQBtD1jfW7Rqzsnk"
+  }
+}
