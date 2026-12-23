@@ -39,6 +39,31 @@
       "why": "One solo founder's journey through the platform as a program on the real command line. Each case passes or fails, and a feature's prose only points to its case."
     },
     {
+      "paths": "packages/naive/src/platform/check-timeline*",
+      "verdict": "keep",
+      "why": "A draft leaves the folder when a person accepts its record, and the check called it missing, so one accept made naive check fail."
+    },
+    {
+      "paths": "packages/naive/src/platform/README.md",
+      "verdict": "keep",
+      "why": "Says what the timeline check holds."
+    },
+    {
+      "paths": "packages/naive/src/engine/workspace*.ts",
+      "verdict": "keep",
+      "why": "The workspace is the organization. It could not be named without a first venture, and the organization comes before its offerings."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "Its help names each way to make a workspace."
+    },
+    {
+      "paths": "packages/create-venture/index.mjs",
+      "verdict": "keep",
+      "why": "Joins a new venture to the workspace above it."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "The suite's step list."
