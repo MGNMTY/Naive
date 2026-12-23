@@ -118,7 +118,7 @@ An accept names the held line it answers (`accepts`) and carries the events the 
 
 #### What a guard reads
 
-A guard answers from what the timeline holds, never from what the sender says of it. It reads the node's own data, what the node depends on over an edge, and, for a rule about the whole model such as "never revoke the last active key", every node of a kind (`nodes` in `GuardCtx`, `packages/kernel/src/machine/machine.ts`). The payload says what the sender asks for, so a payload that claims another key is active changes nothing. A guard that asks for a kind this model does not have does not hold, because an empty answer would read as "there is none". The append lands only at the head the judgment read, so a key revoked in between is judged again ([models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla)). A timer and a done event have no line to record an answer on, so their guards may ask for no other node: a move that needs one is reported by the clock as an observation.
+A guard answers from what the timeline holds, never from what the sender says of it. It reads the node's own data, what the node depends on over an edge, and, for a rule about the whole model such as "never revoke the last active key", every node of a kind that something was written of, which a node only a reference names is not (`nodes` in `GuardCtx`, `packages/kernel/src/machine/machine.ts`). The payload says what the sender asks for, so a payload that claims another key is active changes nothing. A guard that asks for a kind this model does not have does not hold, because an empty answer would read as "there is none". The append lands only at the head the judgment read, so a key revoked in between is judged again ([models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla)). A timer and a done event have no line to record an answer on, so their guards may ask for no other node: a move that needs one is reported by the clock as an observation.
 
 #### A change to what a person approved
 
@@ -143,7 +143,7 @@ A kind may say, for each state, what a write may do to a field. The door asks th
 | never widens, such as the files a worker may write | narrowing | refused `never-widens` | refused `never-widens` |
 | only a person's, such as when a worker expires | a person's change | lands | held or refused, as the kind says |
 
-A rule broken for everyone is refused and never held, because a person who accepted the draft would break it too. Taking a field away changes it. A system's report is held to the same rules, and a report that breaks one is refused. What covers what is the kind's own reading (`covers`), because only the product knows that one glob takes in another. The rules are no part of a kind's table: replay reads what the door let in and never asks them again.
+A rule broken for everyone is refused and never held, because a person who accepted the draft would break it too. Taking a field away changes it. A system's report is held to the same rules, and a report that breaks one is refused. What covers what is the kind's own reading (`covers`), because only the product knows that one glob takes in another. A kind may read the field whole instead (`wider`), because a list left out can mean everything. The rules are no part of a kind's table: replay reads what the door let in and never asks them again.
 
 #### A record's write
 

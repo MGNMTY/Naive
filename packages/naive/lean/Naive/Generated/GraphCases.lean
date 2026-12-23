@@ -8875,7 +8875,7 @@ example : step payment "absent" "no-such-event" { principal := .agent, system :=
 example : step payment "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step payment "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
-/-! ## permission: 152 cases over 5 states and 7 events -/
+/-! ## permission: 156 cases over 5 states and 7 events -/
 
 example : step permission "absent" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
 example : step permission "absent" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
@@ -8989,10 +8989,14 @@ example : step permission "widening" "allow" { principal := .person, system := "
 example : step permission "widening" "allow" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["within-ceiling"] : List String).contains n) = { to := "widening", verdict := .refused .authority } := by decide
 example : step permission "widening" "allow" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["within-ceiling"] : List String).contains n) = { to := "widening", verdict := .refused .authority } := by decide
 example : step permission "widening" "allow" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["within-ceiling"] : List String).contains n) = { to := "widening", verdict := .refused .authority } := by decide
-example : step permission "widening" "deny" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .moved } := by decide
-example : step permission "widening" "deny" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .authority } := by decide
-example : step permission "widening" "deny" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .authority } := by decide
-example : step permission "widening" "deny" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .authority } := by decide
+example : step permission "widening" "deny" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .guard } := by decide
+example : step permission "widening" "deny" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .guard } := by decide
+example : step permission "widening" "deny" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .guard } := by decide
+example : step permission "widening" "deny" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .guard } := by decide
+example : step permission "widening" "deny" { principal := .person, system := "", party := false, overriding := false } (fun n => (["within-ceiling"] : List String).contains n) = { to := "active", verdict := .moved } := by decide
+example : step permission "widening" "deny" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["within-ceiling"] : List String).contains n) = { to := "widening", verdict := .refused .authority } := by decide
+example : step permission "widening" "deny" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["within-ceiling"] : List String).contains n) = { to := "widening", verdict := .refused .authority } := by decide
+example : step permission "widening" "deny" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["within-ceiling"] : List String).contains n) = { to := "widening", verdict := .refused .authority } := by decide
 example : step permission "widening" "supersede" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .noRow } := by decide
 example : step permission "widening" "supersede" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .noRow } := by decide
 example : step permission "widening" "supersede" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "widening", verdict := .refused .noRow } := by decide

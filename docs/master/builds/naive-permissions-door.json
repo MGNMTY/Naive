@@ -48,7 +48,7 @@
       "packages/naive/src/engine/kinds/producers-test.ts",
       "packages/naive/src/engine/kinds/record-events-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "fe5f58d36e7ccc66f42f91af1da01fef21db33d5",
     "frozen": [
       "packages/naive/src/engine/agents/ceiling-test.ts",
       "packages/kernel/src/door/guard-reads-test.ts",

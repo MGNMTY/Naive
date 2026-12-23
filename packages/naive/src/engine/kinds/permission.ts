@@ -21,12 +21,12 @@
 // so only `it-agent` or a person writes one (`writerRule` in ../gate.ts), because the it function owns identity and
 // access. The authority column below is about the events, which is why `draft` and `tighten` read `anyone`.
 //
-// The ceiling is passed in, never read here: this file is pure and imports only the machine and the door, and it
-// holds no glob arithmetic of its own. A caller measures the write with `reachCheck` in ../permissions.ts and gives
-// `wider`, the globs the input asks for that the role's own reach and the business's delegation do not cover,
-// `added`, the globs this write adds to the ones the stored record already covered, and `unknown` when it could not
-// work the ceiling out. Both activate and allow carry the `within-ceiling` guard, so a record wider than the
-// delegation is refused at the door and an unknown ceiling fails closed.
+// The ceiling is measured by a function the kind is made with (`permissionOver`): it reads the business's roles, its
+// delegation and its connections as nodes, and never a claim in the write. `ceilingOver` in ../permissions.ts is that
+// measure over the graph, and engine/agents/ceiling.ts hands it what Naive's role library derives. The router, which
+// holds files, measures one write with `reachCheck` and hands the answer. Every way into active carries the
+// `within-ceiling` guard, so a record wider than the delegation is refused at the door, and a kind made with no
+// measure activates nothing.
 //
 // The model this table follows is Permission.tla of the plugin setup design, checked with TLC; it is not a file of
 // this repository. Its two invariants are WithinCeiling (the reach never passes the ceiling) and OnlyWhatWasGranted
@@ -49,10 +49,11 @@
 // with; and a command that drafts, activates or widens one, so a write a person makes does it.
 
 import type {
-  Actor as GraphActor, EventOf, EventSpec, FieldPath, Instant, KindId, Move, NodeKind, NodeState, Parsed, Principal,
+  Actor as GraphActor, EventOf, EventSpec, FieldPath, GuardCtx, Instant, KindId, Move, NodeKind, NodeState, Parsed, Principal,
   RegisteredKind, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import { narrowWrites } from "../../platform/access.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { admit } from "../../platform/graph/admit.ts";
 import { decision } from "./decision.ts";
@@ -73,20 +74,13 @@ export type PermissionEvent = typeof EVENTS[number];
 export type Actor = Exclude<Principal, "system">;
 export const ACTORS: readonly Actor[] = ["person", "agent"];
 
-/** What a permission's events leave behind: the role governed and the decision a widening waits on. */
-export interface PermissionData {
-  readonly role: string;
-  readonly decision: string | null;
-}
-export type PermissionEvents = {
-  draft: { readonly role: string };
-  activate: { readonly role: string };
-  tighten: { readonly role: string };
-  "ask-to-widen": { readonly role: string; readonly decision: string };
-  allow: { readonly role: string; readonly decision: string };
-  deny: { readonly role: string; readonly decision: string };
-  supersede: { readonly role: string };
-};
+/** What a permission says: its record, without the status. */
+export type PermissionData = Readonly<Record<string, unknown>>;
+export type PermissionEvents = Record<PermissionEvent, PermissionData>;
+/** Why a record is wider than its ceiling, or null when it is inside it. It reads other nodes and the day, and no file. */
+export type Measure = (record: PermissionData, read: Pick<GuardCtx<Phase, PermissionData>, "nodes" | "at">) => string | null;
+/** The measure of a registry nobody handed one, so a record it cannot measure activates nothing. */
+const UNMEASURED: Measure = () => "the ceiling this record sits under could not be read, so it is not activated";
 
 /** The payload a caller hands in is taken as it stands: nothing parses one yet. */
 const asIs = <P,>(): ((_raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
@@ -98,9 +92,16 @@ const denyWhy = "only a person answers the security-loosening decision {decision
 
 /** The fields a permission record may never widen while it is active: the write reach, the decision rights (EE-309)
  *  and the tooling it may reach (EE-311). Each of the three is reach, so each goes through a person to widen. */
-const ACTIVE_FIELDS = { never_widens: [f("writes"), f("decision_rights"), f("tooling.connections")] };
+const ACTIVE_FIELDS = {
+  never_widens: [f("writes"), f("decision_rights"), f("tooling.connections")],
+  wider: (field: FieldPath, had: unknown, given: unknown): readonly string[] =>
+    field === "writes" ? narrowWrites(globs({ writes: given }), globs({ writes: had })).wider
+    : field === "decision_rights" ? rightsAdded({ decision_rights: had }, { decision_rights: given })
+    : toolingAdded({ tooling: { connections: had } }, { tooling: { connections: given } }),
+};
 
-export const permission: NodeKind<Phase, PermissionData, PermissionEvents> = {
+/** The kind, with the measure of the ceiling its guard asks. The measure is no part of its table. */
+export const permissionOver = (measure: Measure): NodeKind<Phase, PermissionData, PermissionEvents> => ({
   id: id("permission"),
   source: "events",
   states: {
@@ -110,7 +111,7 @@ export const permission: NodeKind<Phase, PermissionData, PermissionEvents> = {
     widening: { stage: "open" },
     superseded: { stage: "gone", absorbing: true },
   },
-  initial: { s: "absent", data: { role: "", decision: null } },
+  initial: { s: "absent", data: {} },
   events: {
     draft: act({ by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "it-agent or a person drafts a permission configuration for a role; a drafted record grants nothing, so the event itself asks for no person" }),
     activate: act({ by: { who: "person" }, agent: "refuse", refuse_rule: "grants-reach", why: activateWhy }),
@@ -126,46 +127,43 @@ export const permission: NodeKind<Phase, PermissionData, PermissionEvents> = {
     { from: "active", on: "tighten", to: "same" },
     { from: "active", on: "ask-to-widen", to: "widening" },
     { from: "widening", on: "allow", to: "active", when: ["within-ceiling"] },
-    { from: "widening", on: "deny", to: "active" },
+    { from: "widening", on: "deny", to: "active", when: ["within-ceiling"] },
     { from: "active", on: "supersede", to: "superseded" },
   ],
   guards: {
-    // The ceiling the caller worked out, carried on the payload: the globs the input asks for that the role's own
-    // reach does not cover, whatever else the delegation does not back, and whether the ceiling could be read at
-    // all. Fails closed: a ceiling nobody could read activates nothing.
-    "within-ceiling": (ctx) => {
-      const p = (ctx.payload ?? {}) as { wider?: unknown; beyond?: unknown; unknown?: unknown; why?: unknown };
-      const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-      if (p.unknown === true) return typeof p.why === "string" && p.why ? p.why : "the ceiling this record sits under could not be read, so it is not activated";
-      const wider = texts(p.wider), beyond = texts(p.beyond);
-      if (wider.length) return `${wider.join(", ")} is outside the reach the role derives, and the delegation is the ceiling`;
-      return beyond.length ? beyond.join("; ") : null;
-    },
+    // Asked on every way into active, a denial too: what a person changed while the asking waited is measured as well.
+    "within-ceiling": ({ state, payload, nodes, at }) => measure({ ...state.data, ...(payload as PermissionData | null) }, { nodes, at }),
   },
   /** A permission is about one role. While it widens it waits on a decision, which is its ground from then on. */
-  produces: producer(["on", "naive:decides", "naive:cites"], ({ s, data }) => [
-    ...(data.role ? [{ kind: "on" as const, on: nodeId(role.id, data.role), at: f("role") }] : []),
-    ...(data.decision ? [{ kind: s === "widening" ? "naive:decides" as const : "naive:cites" as const, on: nodeId(decision.id, data.decision), at: f("decision") }] : []),
-  ]),
-  reduce: (data, event): PermissionData => ({
-    role: event.payload.role || data.role,
-    decision: event.kind === "ask-to-widen" ? event.payload.decision : event.kind === "allow" || event.kind === "deny" ? null : data.decision,
+  produces: producer(["on", "naive:decides", "naive:cites"], ({ s, data }) => {
+    const { role: about, decision: asked } = says(data);
+    return [
+      ...(about ? [{ kind: "on" as const, on: nodeId(role.id, about), at: f("role") }] : []),
+      ...(asked ? [{ kind: s === "widening" ? "naive:decides" as const : "naive:cites" as const, on: nodeId(decision.id, asked), at: f("widening.decision") }] : []),
+    ];
   }),
+  reduce: (data, event): PermissionData => ({ ...data, ...event.payload }),
   fields: { active: ACTIVE_FIELDS },
   stored: {
     record: "permission",
     intents: (before, after, named) => storedIntents(before, after, named),
-    read: (record: unknown): { s: Phase; data: PermissionData } | null => readStored(record),
+    read: (record: unknown): { s: Phase; data: PermissionData } | null => {
+      const read = readStored(record);
+      return read && { s: read.s, data: record as PermissionData };
+    },
     // The status is the one field the machine decides. Who activated a record and when are the write's own stamps
     // until the tenth unit of the venture graph moves them here.
     write: (state: NodeState<Phase, PermissionData>): Readonly<Record<string, unknown>> => ({ status: state.s }),
   },
-};
+});
+/** The kind as every table, contract and proof reads it. Its guard activates nothing until a registry hands it a measure. */
+export const permission = permissionOver(UNMEASURED);
 
 const described: RegisteredKind = describe(permission);
 /** The kind described, for the Lean generator, the authority page and the door. */
 export const REGISTERED: readonly RegisteredKind[] = [described];
-const KINDS = new Map(REGISTERED.map((k) => [k.id, k]));
+/** The kind with its ceiling already measured, for a caller that holds files and asks about one write. */
+const measured = (why: string | null): RegisteredKind => describe(permissionOver(() => why));
 
 /** No guard of this kind reads the clock. */
 const NO_CLOCK = "" as Instant;
@@ -175,10 +173,10 @@ const ctxOf = (by: Actor): StepCtx => ({ actor: asGraphActor(by), at: NO_CLOCK, 
 
 /**
  * One step of the machine as the permission commands ask it: total, and a refused move leaves the status with the
- * reason. The ceiling guard is driven by the payload, so a step that names no ceiling is inside it.
+ * reason. It is asked of a record inside its ceiling.
  */
 export function transition(from: Phase, event: PermissionEvent, by: Actor): { to: Phase; refused: string | null } {
-  const out = described.stepRaw({ s: from, data: permission.initial.data, causes: [] }, event, { role: "{role}", decision: "{decision}" }, ctxOf(by));
+  const out = measured(null).stepRaw({ s: from, data: permission.initial.data, causes: [] }, event, { role: "{role}", decision: "{decision}" }, ctxOf(by));
   if (out.moved) return { to: out.to.s as Phase, refused: null };
   if (from === "superseded") return { to: from, refused: "a superseded permission configuration stays superseded: write the record that replaced it" };
   return { to: from, refused: out.refused?.why ?? permission.events[event].why };
@@ -197,14 +195,18 @@ export function statusOf(record: unknown): PermissionStatus | null {
   const read = readStored(record);
   return read ? read.s as PermissionStatus : null;
 }
-const readStored = (record: unknown): { s: Phase; data: PermissionData } | null => {
+const readStored = (record: unknown): { s: Phase; data: { readonly role: string; readonly decision: string | null } } | null => {
   if (record === null || typeof record !== "object") return null;
   const r = record as Record<string, unknown>;
   const s = r["status"];
   if (typeof s !== "string" || !(STATUSES as readonly string[]).includes(s)) return null;
+  return { s: s as Phase, data: says(r) };
+};
+/** The role a record governs and the decision a widening of it asks for, as its fields say them. */
+const says = (r: PermissionData): { readonly role: string; readonly decision: string | null } => {
   const w = r["widening"];
-  const decision = w !== null && typeof w === "object" && typeof (w as Record<string, unknown>)["decision"] === "string" ? (w as { decision: string }).decision : null;
-  return { s: s as Phase, data: { role: typeof r["role"] === "string" ? r["role"] : "", decision } };
+  const asked = w !== null && typeof w === "object" ? (w as PermissionData)["decision"] : null;
+  return { role: typeof r["role"] === "string" ? r["role"] : "", decision: typeof asked === "string" ? asked : null };
 };
 
 const globs = (record: unknown): readonly string[] => {
@@ -230,6 +232,8 @@ const rights = (record: unknown): StoredRight[] => {
       ? [{ class: o["class"], level: o["level"], approver: typeof o["approver"] === "string" ? o["approver"] : null }] : [];
   });
 };
+const listed = (record: unknown, field: string): boolean =>
+  record !== null && typeof record === "object" && Array.isArray((record as Record<string, unknown>)[field]);
 const stamp = (r: StoredRight): string => `${r.class}\u0000${r.level}\u0000${r.approver ?? ""}`;
 /**
  * How much authority a level carries. A class the record did not name sits at the floor, where escalate sits,
@@ -244,9 +248,10 @@ const authority = (level: string | null): number =>
  * The decision rights this write gives the role that the stored record did not: a class it held at a level with less
  * authority, or one it held none over at a level above escalate. A right taken away, lowered, or handed to another
  * approver is not added, so a business may tighten or re-point one in place; the approver is still held to a live
- * grant of the class at rest.
+ * grant of the class at rest. Taking the whole list away hands the role back the framework's own rights, so it adds.
  */
 export const rightsAdded = (before: unknown, after: unknown): string[] => {
+  if (listed(before, "decision_rights") && !listed(after, "decision_rights")) return ["every right the framework gives the role"];
   const was = new Map(rights(before).map((r) => [r.class, r] as const));
   return rights(after)
     .filter((r) => authority(r.level) > authority(was.get(r.class)?.level ?? null))
@@ -263,15 +268,17 @@ const connections = (record: unknown): readonly string[] => {
   const c = t !== null && typeof t === "object" ? (t as Record<string, unknown>)["connections"] : null;
   return Array.isArray(c) ? c.filter((x): x is string => typeof x === "string") : [];
 };
+const EVERY_CONNECTION = "every connection its function owns";
 /**
  * The connections this write lets the role reach that the stored record did not (EE-311). A record that named no
  * tooling at all reached every connected connection its function owned, so a write that starts naming them narrows
- * rather than widens and adds nothing; from then on each new id is one more tool and goes through a person.
+ * rather than widens and adds nothing; from then on each new id is one more tool and goes through a person, and so
+ * does taking the list away, which would hand every one of them back.
  */
 export const toolingAdded = (before: unknown, after: unknown): string[] => {
-  const t = before !== null && typeof before === "object" ? (before as Record<string, unknown>)["tooling"] : null;
-  const named = t !== null && typeof t === "object" && Array.isArray((t as Record<string, unknown>)["connections"]);
-  if (!named) return [];
+  const named = (record: unknown): boolean => record !== null && typeof record === "object" && listed((record as Record<string, unknown>)["tooling"], "connections");
+  if (!named(before)) return [];
+  if (!named(after)) return [EVERY_CONNECTION];
   const was = new Set(connections(before));
   return connections(after).filter((id) => !was.has(id));
 };
@@ -350,12 +357,19 @@ export interface ReachCheck {
 /** A write that adds nothing and sits inside its ceiling, for a caller with nothing to measure. */
 export const WITHIN: ReachCheck = { wider: [], added: [], beyond: [], tooling: [], unknown: false, why: null };
 
+/** What a measurement says is wrong, in one sentence, or null when the write sits inside its ceiling. */
+export const beyondCeiling = (reach: ReachCheck): string | null =>
+  reach.unknown ? reach.why || "the ceiling this record sits under could not be read, so it is not activated"
+  : reach.tooling?.length ? reach.tooling.join("; ")
+  : reach.wider.length ? `${reach.wider.join(", ")} is outside the reach the role derives, and the delegation is the ceiling`
+  : reach.beyond?.length ? reach.beyond.join("; ") : null;
+
 const refuse = (rule: string, why: string): Admission => ({ then: "refuse", rule, why, run: null });
 
 /**
  * What the door says about a write of a business's permission record (it/permissions/<role>.json). `storedIntents`
  * says which event the write is, and `admit` says who may fire it; the reach the caller measured rides on the
- * payload, where the `within-ceiling` guard reads it. A write that keeps the status, the globs and the decision
+ * kind the door is handed, whose `within-ceiling` guard answers with it. A write that keeps the status, the globs and the decision
  * rights is no event and passes; one that narrows either while the record is active is `tighten`; one that adds to
  * either in place is refused, naming the way on, which is to ask. The decision rights are measured here, because
  * what counts as more authority is the kind's own rule and needs no file (EE-309). A tool outside the role's own
@@ -381,15 +395,15 @@ export function permissionAdmission(stored: unknown, input: unknown, actor: Grap
   }
   const moreTools = from === "active" && statusOf(input) === "active" && holdsTooling(from) ? toolingAdded(stored, input) : [];
   if (moreTools.length) {
-    return refuse("never-widens", `${role}'s tooling never widens in place: connection ${moreTools.join(", ")} is new, so write the record with status widening and the security-loosening decision that asks for it, and a person allows it`);
+    return refuse("never-widens", `${role}'s tooling never widens in place: ${moreTools[0] === EVERY_CONNECTION ? "" : "connection "}${moreTools.join(", ")} is new, so write the record with status widening and the security-loosening decision that asks for it, and a person allows it`);
   }
   const decoded = storedIntents(stored, input);
   if ("refuse" in decoded) return refuse("no-row", decoded.refuse);
   if (!decoded.length) return { then: "pass", events: [] };
   const node = nodeId(permission.id, role === "the role" ? "permission" : role);
   return admit({
-    intents: decoded.map((e) => ({ node, kind: e.kind, payload: { ...e.payload, wider: reach.wider, beyond: reach.beyond ?? [], unknown: reach.unknown, why: reach.why } })),
+    intents: decoded.map((e) => ({ node, kind: e.kind, payload: e.payload })),
     states: new Map([[node, { s: from ?? "absent", data: {}, causes: [] }]]),
     actor, at: NO_CLOCK, override: null, unverified_counts: true,
-  }, KINDS);
+  }, new Map([[permission.id, measured(beyondCeiling(reach))]]));
 }

@@ -33,7 +33,7 @@ export const fieldsOf = (rules: readonly FieldRules[], data: unknown, change: Ch
       if (!items(at(before, f)).every((v, i) => isDeepStrictEqual(v, now[i]))) return refuse("append-only", `${f} may be added to, and what it says already stays`);
     }
     for (const f of r.never_widens ?? []) {
-      const had = items(at(before, f)), wider = items(at(after, f)).filter((v) => !had.some((h) => (r.covers ?? isDeepStrictEqual)(h, v)));
+      const had = items(at(before, f)), wider: readonly unknown[] = r.wider ? r.wider(f, at(before, f), at(after, f)) : items(at(after, f)).filter((v) => !had.some((h) => (r.covers ?? isDeepStrictEqual)(h, v)));
       if (wider.length) return refuse("never-widens", `${f} never widens: ${wider.map((v) => (typeof v === "string" ? v : JSON.stringify(v))).join(", ")} is not in what it was given`);
     }
     const own = r.person_only;

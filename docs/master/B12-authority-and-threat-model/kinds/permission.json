@@ -147,7 +147,9 @@
           "from": "widening",
           "on": "deny",
           "to": "active",
-          "when": []
+          "when": [
+            "within-ceiling"
+          ]
         },
         {
           "from": "active",
@@ -202,7 +204,7 @@
     {
       "name": "the reach never passes the delegation's ceiling",
       "tla": "WithinCeiling",
-      "predicate": "the within-ceiling guard on activate and allow in packages/naive/src/engine/kinds/permission.ts, fed by reachCheck in packages/naive/src/engine/permissions.ts"
+      "predicate": "the within-ceiling guard on activate, allow and deny in packages/naive/src/engine/kinds/permission.ts, which measures the record by ceilingOver in packages/naive/src/engine/permissions.ts"
     },
     {
       "name": "the reach is never more than a person granted",
@@ -344,6 +346,11 @@
   ],
   "fixtures": [
     {
+      "path": "packages/naive/src/engine/agents/ceiling-test.ts",
+      "scenario": "a write claims it sits inside a ceiling it is wider than",
+      "end_state": "refused, drafted, reach unchanged"
+    },
+    {
       "path": "packages/naive/src/engine/kinds/permission-test.ts",
       "scenario": "AgentWidens.cfg: an active record is written wider by a plain write",
       "end_state": "refused, active, reach unchanged"
@@ -372,6 +379,7 @@
     "paths": [
       "packages/naive/src/engine/kinds/permission.ts",
       "packages/naive/src/engine/permissions.ts",
+      "packages/naive/src/engine/agents/ceiling.ts",
       "packages/naive/src/records/permission.schema.json"
     ],
     "non_goals": [

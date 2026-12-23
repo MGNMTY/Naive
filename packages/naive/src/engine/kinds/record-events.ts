@@ -41,10 +41,10 @@ const lifeOf = (b: ResolvedBlock): Life => ({ kind: b.kind, at: b.at, part_id: b
 /** Why the calls to a connection last failed is what a system saw, and no field of its record. */
 const BESIDE: Readonly<Record<string, readonly string[]>> = { connection: ["failed_why"] };
 /**
- * The record types whose kind is written by hand, one node to a record. Two are left out: a guard of theirs still
- * takes a fact from the payload, which whoever sends the event writes, such as whether the role's ceiling allows it.
+ * The record types whose kind is written by hand, one node to a record. The signing key is left out: a guard of its
+ * still takes a fact from the payload, which whoever sends the event writes, such as whether another key vouches.
  */
-const TOLD: ReadonlySet<string> = new Set(["permission", "signing-key"]);
+const TOLD: ReadonlySet<string> = new Set(["signing-key"]);
 const byHand = KINDS.flatMap((k): readonly (readonly [string, Life])[] => {
   const record = k.source === "events" ? k.stored?.record : undefined;
   if (k.source !== "events" || !k.stored || !record || BY_HAND[record] !== k.id || TOLD.has(k.id)) return [];

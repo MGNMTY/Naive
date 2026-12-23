@@ -1782,7 +1782,7 @@ def permission : Table := {
     { src := "active", event := "tighten", to := none, guards := [] },
     { src := "active", event := "ask-to-widen", to := some "widening", guards := [] },
     { src := "widening", event := "allow", to := some "active", guards := ["within-ceiling"] },
-    { src := "widening", event := "deny", to := some "active", guards := [] },
+    { src := "widening", event := "deny", to := some "active", guards := ["within-ceiling"] },
     { src := "active", event := "supersede", to := some "superseded", guards := [] }
   ]
 }

@@ -165,38 +165,47 @@ export const functionClusters = Effect.fnUntraced(function* (fn: string, root: s
   return Array.isArray(c) ? c.filter(text) : [];
 });
 
-/** The function a role is the agent of, by its id alone: `<function>-agent` with a module on disk. */
-const agentFunction = Effect.fnUntraced(function* (role: string, root: string): Effect.fn.Return<string | null, IoError, "kernel/Files"> {
-  const fn = /^(.+)-agent$/.exec(role)?.[1] ?? null;
-  if (!fn || !/^[a-z][a-z-]*$/.test(fn)) return null;
-  const fs = yield* VentureFs;
-  return (yield* fs.exists(join(root, "packages/naive/src/functions", fn, "function.json"))) ? fn : null;
+/** Whether a function has a module on disk. */
+const hasModule = Effect.fnUntraced(function* (fn: string, root: string): Effect.fn.Return<boolean, IoError, "kernel/Files"> {
+  if (!/^[a-z][a-z-]*$/.test(fn)) return false;
+  return yield* (yield* VentureFs).exists(join(root, "packages/naive/src/functions", fn, "function.json"));
 });
+
+/** What each function module relies on, read once: its clusters, or null for a function with no module. */
+export interface FunctionTools { readonly vocab: ToolVocab; readonly clustersOf: (fn: string) => readonly string[] | null }
 
 /**
  * The tools in force over a role: its own `tools` when it declares any, else its function module's clusters for a
- * `<function>-agent`, else every cluster its portfolio's functions rely on as preferred for a lead, else none.
- * `dir` reads a business's own role overlay beside the library. `root` names another copy of the repository.
+ * `<function>-agent`, else every cluster its portfolio's functions rely on as preferred for a lead, else none. Pure.
+ */
+export const toolsFrom = (role: string, r: Role | undefined, { vocab, clustersOf }: FunctionTools): DeclaredTools => {
+  const own = declared(r), from = `packages/naive/src/roles/${role}/role.json`;
+  if (own) return { source: "role", from, ...own };
+  const fn = /^(.+)-agent$/.exec(role)?.[1], relies = fn === undefined ? null : clustersOf(fn);
+  if (relies) return { source: "function", from: `packages/naive/src/functions/${fn}/function.json`, ...clusterTools(relies, vocab) };
+  const portfolio = r?.portfolio ?? [];
+  if (!portfolio.length) return { source: "none", from: null, required: [], preferred: [] };
+  // A lead sends, pays and signs nothing itself, so every cluster its portfolio relies on is preferred for it.
+  const { required, preferred } = clusterTools(portfolio.flatMap((f) => clustersOf(f) ?? []), vocab);
+  return { source: "portfolio", from, required: [], preferred: [...required, ...preferred] };
+};
+
+/** What these functions rely on, read from a copy of the repository. */
+export const readFunctionTools = Effect.fnUntraced(function* (functions: readonly string[], root: string = naiveRoot): Effect.fn.Return<FunctionTools, IoError | ParseError, "kernel/Files"> {
+  const clusters = new Map<string, readonly string[]>();
+  for (const f of functions) if (yield* hasModule(f, root)) clusters.set(f, yield* functionClusters(f, root));
+  return { vocab: yield* readToolVocab(root), clustersOf: (fn) => clusters.get(fn) ?? null };
+});
+const NOTHING_READ: FunctionTools = { vocab: vocabFrom(null, null), clustersOf: () => null };
+
+/**
+ * `toolsFrom`, with what it needs read from files. `dir` reads a business's own role overlay beside the library.
+ * `root` names another copy of the repository.
  */
 export const toolsOf = Effect.fnUntraced(function* (role: string, dir?: string | null, { root = naiveRoot }: { root?: string } = {}): Effect.fn.Return<DeclaredTools, IoError | ParseError, "kernel/Files"> {
-  const r = loadRoles(dir ?? undefined).get(role);
-  const own = declared(r);
-  if (own) return { source: "role", from: `packages/naive/src/roles/${role}/role.json`, ...own };
-  const fn = yield* agentFunction(role, root);
-  if (fn) {
-    const vocab = yield* readToolVocab(root);
-    return { source: "function", from: `packages/naive/src/functions/${fn}/function.json`, ...clusterTools(yield* functionClusters(fn, root), vocab) };
-  }
-  const portfolio = r?.portfolio ?? [];
-  if (portfolio.length) {
-    const vocab = yield* readToolVocab(root);
-    const clusters: string[] = [];
-    for (const f of portfolio) clusters.push(...(yield* functionClusters(f, root)));
-    const { required, preferred } = clusterTools(clusters, vocab);
-    // A lead sends, pays and signs nothing itself, so every cluster its portfolio relies on is preferred for it.
-    return { source: "portfolio", from: `packages/naive/src/roles/${role}/role.json`, required: [], preferred: [...required, ...preferred] };
-  }
-  return { source: "none", from: null, required: [], preferred: [] };
+  const r = loadRoles(dir ?? undefined).get(role), fn = /^(.+)-agent$/.exec(role)?.[1];
+  const functions = declared(r) ? [] : [...(fn === undefined ? [] : [fn]), ...(r?.portfolio ?? [])];
+  return toolsFrom(role, r, functions.length ? yield* readFunctionTools(functions, root) : NOTHING_READ);
 });
 
 /** What the cap and the fill read of one connection: its id, the cluster it fills and where it stands. */

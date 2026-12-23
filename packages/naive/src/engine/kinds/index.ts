@@ -30,7 +30,7 @@ import { gap } from "./gap.ts";
 import { ideaSlot } from "./idea-slot.ts";
 import { loopOccurrence } from "./loop-occurrence.ts";
 import { metricStateKind } from "./metric-state.ts";
-import { permission } from "./permission.ts";
+import { permission, permissionOver, type Measure } from "./permission.ts";
 import { phase } from "./phase.ts";
 import { publication } from "./publication.ts";
 import { reasoningLoopKind } from "./reasoning-loop.ts";
@@ -73,6 +73,9 @@ export const LIFECYCLES: ReadonlyMap<KindId, RegisteredKind> = (() => {
 /** Naive as one product of an executable model: its words and its kinds. */
 export const NAIVE: Product = { ...NAIVE_WORDS, kinds: KINDS as readonly unknown[] as readonly AnyKind[] };
 
-/** The registry of one business's executable model: Naive's kinds, and those of the extensions a person switched on for it. */
-export const registryFor = (enabled: readonly Extension[] = []): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> =>
-  KindRegistry.layer([NAIVE, ...enabled.map(productOf)]);
+/**
+ * The registry of one business's executable model: Naive's kinds, and those of the extensions a person switched on for
+ * it. `measure` is what the permission kind measures a role's ceiling with; left out, no permission is activated.
+ */
+export const registryFor = (enabled: readonly Extension[] = [], measure?: Measure): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> =>
+  KindRegistry.layer([measure ? { ...NAIVE, kinds: NAIVE.kinds.map((k) => (k.id === permission.id ? permissionOver(measure) as unknown as AnyKind : k)) } : NAIVE, ...enabled.map(productOf)]);

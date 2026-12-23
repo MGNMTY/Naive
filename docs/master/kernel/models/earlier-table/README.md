@@ -19,4 +19,4 @@ Not modelled: a deadline both tables have, which keeps its date, and a chain of 
 
 ## The code it is held to
 
-- [Each line is stepped under its own table, and the state is carried once](../../../../../packages/kernel/src/machine/machine.ts#L781-L790), `Read` when `CARRY` is `"line"`.
+- [Each line is stepped under its own table, and the state is carried once](../../../../../packages/kernel/src/machine/machine.ts#L802-L811), `Read` when `CARRY` is `"line"`.

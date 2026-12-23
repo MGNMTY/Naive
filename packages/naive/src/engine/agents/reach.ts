@@ -50,7 +50,7 @@ import { reachOf } from "../kinds/worker.ts";
 import { reachOf as permissionReach } from "../kinds/permission.ts";
 import { PERMISSIONS, readPermission } from "../permissions.ts";
 import { isPersonRole, loadRoles } from "../../roles/roles.ts";
-import type { DataModel, Worker } from "../../records/types/records.d.ts";
+import type { DataModel, Role, Worker } from "../../records/types/records.d.ts";
 import { nowIso } from "../../platform/clock.ts";
 
 const cache = new Map<string, string[]>();
@@ -169,14 +169,18 @@ const isFunction = (id: string | undefined): id is string => !!id && catalog().s
  * portfolio have none to give: null, so a worker of it is refused. The venture's own roles overlay the library, so a
  * temporary role a lead wrote counts. This is the ceiling a permission record is held to (EE-308).
  */
-export function derivedReach(role: string, dir?: string | null, seen: ReadonlySet<string> = new Set()): string[] | null {
+export function derivedReach(role: string, dir?: string | null): string[] | null {
+  return functionOfAgent(role) ? deriveReach(role, new Map()) : deriveReach(role, loadRoles(dir ?? undefined));
+}
+/** The same derivation over roles already read, the library's with the business's own over them. */
+export function deriveReach(role: string, roles: ReadonlyMap<string, Role>, seen: ReadonlySet<string> = new Set()): string[] | null {
   const fn = functionOfAgent(role);
   if (fn) return functionWrites(fn);
   if (seen.has(role)) return null;
-  const r = loadRoles(dir ?? undefined).get(role);
+  const r = roles.get(role);
   if (!r || isPersonRole(r)) return null;
   if (r.merged_from?.length) {
-    const parents = r.merged_from.map((p) => derivedReach(p, dir, new Set([...seen, role])));
+    const parents = r.merged_from.map((p) => deriveReach(p, roles, new Set([...seen, role])));
     return parents.every((p): p is string[] => p !== null) ? union(parents as string[][]) : null;
   }
   if (r.portfolio?.length) return leadOwn(r.id);
@@ -187,8 +191,8 @@ export function derivedReach(role: string, dir?: string | null, seen: ReadonlySe
  * The globs a role may write when it is deployed: the ones its active permission configuration names (EE-308), else
  * the ones it derives. A business that writes no permission record keeps the derivation it had.
  */
-export function roleReach(role: string, dir?: string | null, seen: ReadonlySet<string> = new Set()): string[] | null {
-  return permissionWrites(role, dir) ?? derivedReach(role, dir, seen);
+export function roleReach(role: string, dir?: string | null): string[] | null {
+  return permissionWrites(role, dir) ?? derivedReach(role, dir);
 }
 
 /** The functions a lead's portfolio names, or null when the role is not a lead. */

@@ -247,6 +247,11 @@ export interface FieldRules {
   readonly never_widens?: readonly FieldPath[];
   /** Whether what a `never_widens` field had takes in what it is now given, such as a glob over a path. Left out, they are equal. */
   readonly covers?: (had: unknown, given: unknown) => boolean;
+  /**
+   * What a write adds to a `never_widens` field, in words, for a kind that reads the field whole and not item by item:
+   * a field left out may mean everything, and an item may be worth nothing. Given, it is asked in place of `covers`.
+   */
+  readonly wider?: (field: FieldPath, had: unknown, given: unknown) => readonly string[];
 }
 /** How a node shows in a record. The record is a projection of the node and never its authority. */
 export interface Stored<S extends string, D, M> {

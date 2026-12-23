@@ -58,9 +58,9 @@ import { type IoError, ParseError } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { FUNCTIONS, grantBacked, liveGrant, scopeWithin, ventureFile } from "../core/venture-paths.ts";
 import { narrowWrites } from "../platform/access.ts";
-import { statusOf, type ReachCheck } from "./kinds/permission.ts";
+import { beyondCeiling, statusOf, type Measure, type ReachCheck } from "./kinds/permission.ts";
 import { capErrors, readConnections, toolsOf, type ConnectionFacts, type RoleTools } from "./role-tools.ts";
-import type { Delegation, Permission } from "../records/types/records.d.ts";
+import type { Delegation, Permission, Role } from "../records/types/records.d.ts";
 
 const naiveRoot = new URL("../../../..", import.meta.url).pathname;
 
@@ -384,6 +384,27 @@ export function reachCheck(stored: unknown, input: unknown, ceiling: Ceiling): R
   const added = stored === null || stored === undefined ? [] : narrowWrites(asks, globs(stored)).wider;
   return { wider, beyond: classes, tooling: tools, added, unknown: false, why: null };
 }
+
+/** What Naive's own library says of a role, over the library's roles and a business's own. */
+export interface Library {
+  readonly reachOf: (role: string, own: ReadonlyMap<string, Role>) => string[] | null;
+  readonly toolsOf: (role: string, own: ReadonlyMap<string, Role>) => RoleTools;
+}
+/**
+ * The ceiling measured off the graph: the business's own roles, its delegation and its connections are nodes, and the
+ * library is what Naive ships. It is what the permission kind's guard asks in the kernel's door. Pure.
+ */
+export const ceilingOver = (library: Library): Measure => (record, { nodes, at }) => {
+  const live = (kind: string) => nodes(kind).filter((n) => n.stage !== "gone").map((n) => n.own);
+  const own = new Map(live("role").map((r) => { const role = r.data as Role; return [role.id, role] as const; }));
+  const connections = nodes("connection").map(({ own: c }) => ({ ...(c.data as { readonly id: string; readonly cluster: string }), status: c.s }));
+  return beyondCeiling(reachCheck(null, record, {
+    reachOf: (role) => library.reachOf(role, own),
+    delegation: (live("delegation")[0]?.data ?? null) as Delegation | null,
+    today: at.slice(0, 10),
+    toolCap: (role, asks) => capErrors(role, asks, library.toolsOf(role, own), connections),
+  }));
+};
 
 /**
  * Every sentence a permission record at rest is wrong about, for check-delegation.ts. It reads the record as it
