@@ -232,6 +232,8 @@ export interface Move<S extends string, M> {
  */
 export interface DoneMove<S extends string> extends Omit<Move<S, Record<string, unknown>>, "on"> { readonly on: `done.${S}` }
 export interface GuardCtx<S extends string, D> {
+  /** The node itself, for a rule that ties what it says to its own key. A guard on a timer or a done event is given none, as with `nodes`. */
+  readonly node: NodeId;
   readonly state: NodeState<S, D>;
   readonly payload: unknown;
   readonly actor: Actor;
@@ -382,6 +384,8 @@ export interface StepCtx {
   readonly at: Instant;
   /** The effective state of what the node depends on, read by the guards. */
   readonly depends: (edge: EdgeKind) => readonly Effective[];
+  /** The node stepped, for its guards. A guard that asks where nobody says fails. */
+  readonly node?: NodeId;
   /** Every node of a kind, or null for a kind the model does not have. A guard that asks where nobody answers fails. */
   readonly nodes?: (kind: string) => readonly Effective[] | null;
   /** A person's reason for passing a failed guard on an overridable event. */
@@ -502,17 +506,19 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   let now = state;
   // Only the event's own rows may read another node. A done event has no line to record an answer on, so its guards
   // see no dependency and may ask for no node, live or in replay.
-  const why = (name: string, depends: StepCtx["depends"], nodes: StepCtx["nodes"]): string | null => {
+  const why = (name: string, { node, nodes, depends }: Pick<StepCtx, "node" | "nodes" | "depends">): string | null => {
     const guard = kind.guards?.[name];
     if (!guard) return `${kind.id} has no guard ${name}`;
     let unread: string | null = null;
-    const said = guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends, nodes: (of) => nodes?.(of) ?? (unread = of, []) });
+    const said = guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends,
+      get node() { return node ?? (unread = "its own node's id, and nothing here can say it", "" as NodeId); },
+      nodes: (of) => nodes?.(of) ?? (unread = `every ${of}, and nothing here can say which there are`, []) });
     // An empty answer would read as "there is none", so a rule that could not look is a rule that did not hold.
-    return unread === null ? said : `${name} reads every ${String(unread)}, and nothing here can say which there are`;
+    return unread === null ? said : `${name} reads ${String(unread)}`;
   };
   const named = [...new Set(rows.flatMap((t) => k.when.get(t) ?? []))].sort();
   const failures = new Map(named.flatMap((name) => {
-    const no = ctx.guards ? (ctx.guards(name) ? null : `${name} did not hold when the event was judged`) : why(name, ctx.depends, ctx.nodes);
+    const no = ctx.guards ? (ctx.guards(name) ? null : `${name} did not hold when the event was judged`) : why(name, ctx);
     return no === null ? [] : [[name, no] as const];
   }));
   const guards: GuardAnswers = { held: named.filter((g) => !failures.has(g)), failed: named.filter((g) => failures.has(g)) };
@@ -521,7 +527,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   /** Why the first guard that stops a transition does, or null when none does. */
   const failed = (t: Transition<string, string>): string | null => {
     for (const name of k.when.get(t) ?? []) {
-      const no = t.on === event.kind ? (passed(name) ? null : failures.get(name) ?? null) : why(name, () => [], undefined);
+      const no = t.on === event.kind ? (passed(name) ? null : failures.get(name) ?? null) : why(name, { depends: () => [] });
       if (no !== null) return no;
     }
     return null;
