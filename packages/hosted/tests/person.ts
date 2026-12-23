@@ -155,33 +155,76 @@ export const provesMailbox = async (world: World, terminal: Terminal, address: s
   terminal.types((await readMail(world, address, before)).code);
   await terminal.sees("Waiting for your passkey.");
 };
+/** The last of what the terminal shows that looks like this. */
+const last = (terminal: Terminal, looks: RegExp): string => { const found = [...terminal.screen().matchAll(looks)].at(-1)?.[1]; if (found === undefined) throw new Error(`the terminal shows nothing like ${looks}:\n${terminal.screen()}`); return found; };
+/** The page the terminal shows, and the code it says to type there. */
+export const shownPage = (terminal: Terminal): string => last(terminal, /(http\S+\/passkey#\S+)/g);
+export const shownCode = (terminal: Terminal): string => last(terminal, /The page asks for this code: ([A-Z2-9]{4}-[A-Z2-9]{4})/g);
+/** Opens the page of the terminal and types the code there, as somebody does who looks at both. */
+export const opensPage = async (terminal: Terminal, { page }: Device): Promise<void> => {
+  await page.goto(shownPage(terminal));
+  await reads(page, "Type the code from your command line");
+  await page.getByLabel("The code").fill(shownCode(terminal));
+  await page.getByRole("button", { name: "Go on" }).click();
+};
+/** The terminal says which passkey was made, the page shows the same letters, and the person says that it is theirs. */
+export const saysMine = async (terminal: Terminal, device: Device): Promise<string> => {
+  await reads(device.page, "Done");
+  const mark = await device.page.locator("#done-mark").innerText();
+  await terminal.sees(`A passkey was made on the page: ${mark}`);
+  await terminal.sees("Did you make it yourself"); terminal.types("yes");
+  return mark;
+};
 /** Adds the first passkey on the page the command line opened, and then lets the command line in with it. */
-export const addsPasskey = async (computer: Computer, device: Device): Promise<void> => {
-  await device.page.goto(await openedPage(computer));
+export const addsPasskey = async (terminal: Terminal, device: Device): Promise<void> => {
+  await opensPage(terminal, device);
   await device.page.getByRole("button", { name: "Add a passkey" }).click();
   await reads(device.page, "Let your command line in?");
   await device.page.getByRole("button", { name: "Use my passkey" }).click();
-  await reads(device.page, "Done");
+  await saysMine(terminal, device);
 };
-export const usesPasskey = async (computer: Computer, device: Device): Promise<void> => {
-  await device.page.goto(await openedPage(computer));
+export const usesPasskey = async (terminal: Terminal, device: Device): Promise<void> => {
+  await opensPage(terminal, device);
   await reads(device.page, "Let your command line in?");
   await device.page.getByRole("button", { name: "Use my passkey" }).click();
 };
-/** Answers where the records are kept, and the four questions about the person and the organization. */
+/** The new passkey on one device, and then the yes of an earlier one on another: the page is opened on both. */
+export const addsSecond = async (terminal: Terminal, fresh: Device, had: Device): Promise<string> => {
+  await terminal.sees("Waiting for your passkey.");
+  await opensPage(terminal, fresh);
+  await reads(fresh.page, "Add a second passkey");
+  await fresh.page.getByRole("button", { name: "Add a passkey" }).click();
+  await reads(fresh.page, "Is the new passkey yours?");
+  await opensPage(terminal, had);
+  await reads(had.page, "Is the new passkey yours?");
+  await had.page.getByRole("button", { name: "Use my passkey" }).click();
+  return saysMine(terminal, had);
+};
+/** Says with one passkey that another one goes. Gives what the page showed. */
+export const saysGone = async (terminal: Terminal, by: Device): Promise<string> => {
+  await terminal.sees("Waiting for your passkey.");
+  await opensPage(terminal, by);
+  const shown = await reads(by.page, "Remove this passkey?");
+  await by.page.getByRole("button", { name: "Use my passkey" }).click();
+  return shown;
+};
+/** Says no for now to the second passkey that is offered. */
+export const skipsSecond = async (terminal: Terminal): Promise<void> => { await terminal.sees("Add a second passkey now"); terminal.types(""); };
+/** Answers where the records are kept, the four questions about the person and the organization, and the offer of a second passkey. */
 export const answers = async (terminal: Terminal, who: Who): Promise<void> => {
   await terminal.sees("eu or us?"); terminal.types(who.region ?? "");
   await terminal.sees("What is your name?"); terminal.types(who.name);
   await terminal.sees("Which country do you live in?"); terminal.types(who.country);
   await terminal.sees("Which time zone are you in?"); terminal.types(who.zone);
   await terminal.sees("What is your organization called?"); terminal.types(who.organization);
+  await skipsSecond(terminal);
 };
 /** The whole sign-up, start to end. */
 export const signsUp = async (world: World, who: Who, computer = newComputer(), device?: Device): Promise<{ computer: Computer; device: Device; terminal: Terminal }> => {
   const theirs = device ?? await newDevice(world);
   const terminal = naive(world, computer, "sign-up");
   await provesMailbox(world, terminal, who.address);
-  await addsPasskey(computer, theirs);
+  await addsPasskey(terminal, theirs);
   await answers(terminal, who);
   await terminal.sees(`Welcome, ${who.name}.`);
   await terminal.ends();

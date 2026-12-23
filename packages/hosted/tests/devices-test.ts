@@ -7,7 +7,7 @@ import { keyIdOf, newKeyPair } from "../../naive/src/core/signing.ts";
 import { type Approved, foundBusiness, foundSpace, newBoxId, openBox, readHeaders, signedAct, type Signer } from "../../naive/src/interfaces/hosted/acts.ts";
 import { actsStatement } from "../../naive/src/interfaces/hosted/approval.ts";
 import { softPasskey } from "../../naive/src/interfaces/hosted/tests/passkey.ts";
-import { actsIn, ADA, addsPasskey, behind, boxesOf, calls, type Computer, cuts, type Device, keptOn, mailCount, meOf, naive, newComputer, newDevice, oneWorld, personTest, provesMailbox, readsIn, sessionOf, sessionPath, signerOf, signsUp, storedFor, usesPasskey, valueIn, type Who, world } from "./person.ts";
+import { actsIn, ADA, addsPasskey, behind, boxesOf, calls, type Computer, cuts, type Device, keptOn, mailCount, meOf, naive, newComputer, newDevice, oneWorld, personTest, provesMailbox, readsIn, sessionOf, sessionPath, signerOf, signsUp, skipsSecond, storedFor, usesPasskey, valueIn, type Who, world } from "./person.ts";
 
 oneWorld();
 const now = (): string => new Date().toISOString();
@@ -24,7 +24,7 @@ const madeUp = (id: string, millis?: number): { by: Signer; approved: Approved }
 const signsInAgain = async (who: Who, device: Device, computer = newComputer()): Promise<Computer> => {
   const terminal = naive(world(), computer, "sign-in");
   await provesMailbox(world(), terminal, who.address);
-  await usesPasskey(computer, device);
+  await usesPasskey(terminal, device);
   await terminal.sees(`Welcome, ${who.name}.`);
   assert.equal(await terminal.ends(), 0);
   return computer;
@@ -95,7 +95,7 @@ personTest("a stolen device key without a session, or without the passkey's appr
   // Finn founds his own space with a program of his, whose passkey says two seconds.
   const finn = person("Finn"), theirs = newComputer(), terminal = naive(world(), theirs, "sign-up");
   await provesMailbox(world(), terminal, finn.address);
-  await addsPasskey(theirs, await newDevice(world()));
+  await addsPasskey(terminal, await newDevice(world()));
   await terminal.sees("eu or us?"); await terminal.closes();
   const short = madeUp("p-finn0001", 2_500), box = newBoxId("eu"), his = sessionOf(theirs)!;
   assert.equal((await actsIn(world(), box, foundSpace(box, short.by, short.approved, now()), his, "found")).status, 200);
@@ -114,7 +114,7 @@ personTest("after twelve hours the passkey is asked again, with nothing mailed a
   const terminal = naive(world(), computer, "whoami");
   await terminal.sees("they are over");
   await terminal.sees("Waiting for your passkey.");
-  await usesPasskey(computer, device);
+  await usesPasskey(terminal, device);
   assert.equal(await terminal.ends(), 0);
   assert.match(terminal.screen(), /Gita's Works/);
   assert.equal(await mailCount(world(), "gita@example.com"), mails);
@@ -143,7 +143,7 @@ personTest("a sign-up whose boxes end at every step, and whose storage goes away
   const jade = person("Jade"), computer = newComputer(), device = await newDevice(world()), start = () => naive(world(), computer, "sign-up");
   let terminal = start();
   await provesMailbox(world(), terminal, jade.address);
-  await addsPasskey(computer, device);
+  await addsPasskey(terminal, device);
   await terminal.sees("eu or us?");
   // The platform's own object ends at one step after the next, and the command line sends the same founding again by itself.
   await cuts(world(), "platform", { endAt: 6 });
@@ -170,6 +170,7 @@ personTest("a sign-up whose boxes end at every step, and whose storage goes away
   await terminal.sees("What is your organization called?");
   await cuts(world(), "platform", { endAt: 9 });
   terminal.types(jade.organization);
+  await skipsSecond(terminal);
   await terminal.sees("Welcome, Jade Example. Jade's Works is ready.");
   assert.equal(await terminal.ends(), 0);
   const { organizations } = await boxesOf(world(), computer);
@@ -209,8 +210,10 @@ personTest("signing out everywhere ends every device's key in every box, and a c
 
 personTest("a page opened for a key is for that key alone", async () => {
   const { computer, device } = await signsUp(world(), person("Nela"));
-  const pair = newKeyPair(), session = sessionOf(computer)!, asked = (await calls(world(), "/v1/me/device", { session, body: { key: pair.publicKey, device: "a Mac" } })).body as { page: string; device: string; statement: Approved["statement"] };
+  const pair = newKeyPair(), session = sessionOf(computer)!, asked = (await calls(world(), "/v1/me/device", { session, body: { key: pair.publicKey, device: "a Mac" } })).body as { page: string; device: string; code: string; statement: Approved["statement"] };
   await device.page.goto(asked.page);
+  await device.page.getByLabel("The code").fill(asked.code);
+  await device.page.getByRole("button", { name: "Go on" }).click();
   await device.page.getByRole("button", { name: "Use my passkey" }).click();
   await device.page.getByRole("heading", { name: "Done" }).waitFor();
   const { approved } = (await calls(world(), "/v1/sign-up/collect", { body: { device: asked.device } })).body as { approved: Omit<Approved, "statement"> };

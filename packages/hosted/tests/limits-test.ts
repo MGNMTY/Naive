@@ -21,9 +21,10 @@ const fresh = (): Database => {
   const prepare = (sql: string, values: readonly (string | number)[] = []): ReturnType<Database["prepare"]> => ({
     bind: (...more) => prepare(sql, more),
     first: <T>() => Promise.resolve((db.prepare(sql).get(...values) ?? null) as T | null),
+    all: () => Promise.resolve({ results: db.prepare(sql).all(...values) }),
     run: () => Promise.resolve(db.prepare(sql).run(...values)),
   });
-  return { prepare };
+  return { prepare, batch: async (all) => { for (const one of all) await one.run(); } };
 };
 type Asks = { readonly who?: string; readonly has?: boolean; readonly near?: string; readonly wide?: string };
 type Said = "mailed" | "held" | "refused";

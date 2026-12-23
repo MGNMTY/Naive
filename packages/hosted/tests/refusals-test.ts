@@ -1,7 +1,7 @@
 // What the Naive platform refuses, each time by someone who tries it: a wrong code, an ended one, a mailbox without the
 // passkey, another person's passkey, a stolen session, a sign-up cut short (D13, EE-363).
 import assert from "node:assert/strict";
-import { addsPasskey, boxesOf, calls, mailCount, mailRefuses, naive, newComputer, newDevice, oneWorld, openedPage, personTest, provesMailbox, readMail, reads, sessionOf, signerOf, signsUp, startWorld, trouble, usesPasskey, valueIn, type Who, world } from "./person.ts";
+import { addsPasskey, boxesOf, calls, mailCount, mailRefuses, naive, newComputer, newDevice, oneWorld, openedPage, opensPage, personTest, provesMailbox, readMail, reads, saysMine, sessionOf, shownCode, shownPage, signerOf, signsUp, skipsSecond, startWorld, trouble, usesPasskey, valueIn, type Who, world } from "./person.ts";
 
 oneWorld();
 const from = { get origin() { return world().platform.origin; } };
@@ -94,30 +94,33 @@ personTest("the mailbox alone does not open an account that has a passkey, and c
   const terminal = naive(world(), computer, "sign-in");
   await provesMailbox(world(), terminal, ada.address);
   assert.match(terminal.screen(), /a mailed code alone does not/);
-  const page = await openedPage(computer);
-  await thief.page.goto(page);
+  await opensPage(terminal, thief);
   assert.match(await reads(thief.page, "Let your command line in?"), /A mailed code alone does not open an account/);
   assert.equal(await thief.page.getByRole("button", { name: "Add a passkey" }).isVisible(), false);
   await thief.page.getByRole("button", { name: "Use my passkey" }).click();
   assert.match(await trouble(thief.page), /No passkey was used/);
   // Going round the page does not help either.
-  const added = await calls(world(), "/passkey/add/options", { body: { link: linkOf(page) }, headers: from });
+  const added = await calls(world(), "/passkey/add/options", { body: { link: linkOf(shownPage(terminal)), typed: shownCode(terminal) }, headers: from });
   assert.equal(added.status, 422);
   assert.equal(added.body["why"], "has-passkey");
   assert.equal(sessionOf(computer), undefined);
   await terminal.closes();
 });
 
-personTest("two pages open for a new account add one passkey between them", async () => {
+personTest("two pages open for a new account: two passkeys are made, both owners say yes at once, and one counts", async () => {
   const [a, b] = [newComputer(), newComputer()];
   const [phone, laptop] = [await newDevice(world(), "phone"), await newDevice(world())];
   const first = naive(world(), a, "sign-up"); await provesMailbox(world(), first, "race@example.com");
   const second = naive(world(), b, "sign-up"); await provesMailbox(world(), second, "race@example.com");
-  await phone.page.goto(await openedPage(a)); await laptop.page.goto(await openedPage(b));
+  await opensPage(first, phone); await opensPage(second, laptop);
   await reads(phone.page, "Add your passkey"); await reads(laptop.page, "Add your passkey");
   await Promise.all([phone, laptop].map((d) => d.page.getByRole("button", { name: "Add a passkey" }).click()));
-  await Promise.all([phone, laptop].map((d) => d.page.locator("#touch:visible, #trouble:visible").waitFor()));
-  const row = await one<{ n: number }>(`select count(*) as n from "passkey" where "userId" = (select "userId" from "deviceCode" order by rowid desc limit 1)`);
+  await Promise.all([phone, laptop].map(async (d) => { await reads(d.page, "Let your command line in?"); await d.page.getByRole("button", { name: "Use my passkey" }).click(); }));
+  await first.sees("Did you make it yourself"); await second.sees("Did you make it yourself");
+  first.types("yes"); second.types("yes");
+  const said = await Promise.all([first, second].map((t) => t.sees(/You are signed in\.|Your passkeys changed in between, so nothing was done here/)));
+  assert.equal(said.filter((screen) => screen.includes("You are signed in.")).length, 1);
+  const row = await one<{ n: number }>(`select count(*) as n from "passkey" where "name" = 'first' and "userId" = (select "userId" from "deviceCode" order by rowid desc limit 1)`);
   assert.equal(row!.n, 1);
   await first.closes(); await second.closes();
 });
@@ -129,14 +132,14 @@ personTest("another account's passkey does not finish the request, and nobody is
   const computer = newComputer();
   const terminal = naive(world(), computer, "sign-in");
   await provesMailbox(world(), terminal, grace.address);
-  await usesPasskey(computer, linusDevice);
+  await usesPasskey(terminal, linusDevice);
   assert.match(await trouble(linusDevice.page), /That passkey belongs to another account, so nothing was signed in/);
   assert.equal(sessionOf(computer), undefined);
   assert.equal((await linusDevice.context.cookies()).some((c) => c.name.endsWith("session_token")), false, "the browser is not left signed in");
   await terminal.closes();
 });
 
-personTest("a person sent someone else's page does not sign that person in, and the page shows a code to compare", async () => {
+personTest("a person sent someone else's page cannot open it, and is told to close it; with the code too, their passkey is another account's", async () => {
   const [ruth, eve] = [person("Ruth"), person("Eve")];
   const { device: ruthDevice } = await signsUp(world(), ruth);
   await signsUp(world(), eve);
@@ -144,11 +147,13 @@ personTest("a person sent someone else's page does not sign that person in, and 
   const eveComputer = newComputer();
   const eveTerminal = naive(world(), eveComputer, "sign-in");
   await provesMailbox(world(), eveTerminal, eve.address);
-  await ruthDevice.page.goto(await openedPage(eveComputer));
-  const shown = await reads(ruthDevice.page, "Let your command line in?");
-  assert.match(shown, /If somebody sent you this page, close it/);
-  const compare = /only if it is the same: ([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(eveTerminal.screen())![1]!;
-  assert.ok(shown.includes(compare), "the page shows the code of the terminal that asked");
+  await ruthDevice.page.goto(shownPage(eveTerminal));
+  assert.match(await reads(ruthDevice.page, "Type the code from your command line"), /If somebody sent you this page or a code, close the page/);
+  await ruthDevice.page.getByLabel("The code").fill("ABCD-EFGH");
+  await ruthDevice.page.getByRole("button", { name: "Go on" }).click();
+  assert.match(await trouble(ruthDevice.page), /not the code your command line shows/);
+  // She sends the code as well, and Ruth types it.
+  await opensPage(eveTerminal, ruthDevice);
   await ruthDevice.page.getByRole("button", { name: "Use my passkey" }).click();
   assert.match(await trouble(ruthDevice.page), /belongs to another account/);
   assert.equal(sessionOf(eveComputer), undefined);
@@ -164,7 +169,7 @@ personTest("an ended page adds nothing, and the command line says how to go on",
   const device = await newDevice(world(), "phone");
   const terminal = naive(world(), computer, "sign-up");
   await provesMailbox(world(), terminal, "slow@example.com");
-  await device.page.goto(await openedPage(computer));
+  await opensPage(terminal, device);
   await reads(device.page, "Add your passkey");
   await run(`update "deviceCode" set "expiresAt" = ? where "status" = 'pending'`, PAST);
   await device.page.getByRole("button", { name: "Add a passkey" }).click();
@@ -175,16 +180,58 @@ personTest("an ended page adds nothing, and the command line says how to go on",
 });
 
 personTest("a page whose secret was changed or guessed opens nothing", async () => {
-  const computer = newComputer();
-  const terminal = naive(world(), computer, "sign-up");
+  const terminal = naive(world(), newComputer(), "sign-up");
   await provesMailbox(world(), terminal, "forge@example.com");
-  const [code, seal] = linkOf(await openedPage(computer)).split(".") as [string, string];
+  const typed = shownCode(terminal), [code, seal] = linkOf(shownPage(terminal)).split(".") as [string, string];
   for (const link of [code, `${code}.`, `${code}.${seal.slice(0, -1)}`, `${code}.${"A".repeat(seal.length)}`, "", "."]) {
-    const said = await calls(world(), "/passkey/request", { body: { link }, headers: from });
+    const said = await calls(world(), "/passkey/request", { body: { link, typed }, headers: from });
     assert.equal(said.status, 422, link);
     assert.equal(said.body["why"], "expired-link");
   }
   await terminal.closes();
+});
+
+// Every program on a computer can read what another was started with, and the command line starts a browser with the page.
+personTest("the address a browser was started with opens nothing and adds nothing without the code", async () => {
+  const computer = newComputer(), terminal = naive(world(), computer, "sign-up");
+  await provesMailbox(world(), terminal, "argv@example.com");
+  const seen = await openedPage(computer), link = linkOf(seen), code = shownCode(terminal);
+  assert.equal(seen, shownPage(terminal), "it is the page the terminal shows");
+  assert.equal(seen.includes(code) || seen.includes(code.replace("-", "")), false);
+  assert.equal(Buffer.from(link.split(".")[0]!, "base64url").toString().includes(code.replace("-", "")), false, "nor is the code inside the link");
+  for (const typed of ["", "AAAA-AAAA", code.slice(0, 8)]) for (const path of ["/passkey/request", "/passkey/add/options", "/passkey/touch/options", "/passkey/refuse"]) {
+    const said = await calls(world(), path, { body: { link, typed }, headers: from });
+    assert.deepEqual([said.status, said.body["why"]], [422, "not-typed"], `${path} with "${typed}"`);
+  }
+  // Typed as a person does, in small letters and with a space.
+  assert.equal((await calls(world(), "/passkey/request", { body: { link, typed: code.toLowerCase().replace("-", " ") }, headers: from })).status, 200);
+  await terminal.closes();
+});
+
+personTest("a passkey that somebody else made on the page counts for nothing: the terminal says which was made, and its owner says no", async () => {
+  const opal = person("Opal"), computer = newComputer(), theirs = await newDevice(world()), terminal = naive(world(), computer, "sign-up");
+  await provesMailbox(world(), terminal, opal.address);
+  // Somebody who sees her screen is first.
+  await opensPage(terminal, theirs);
+  await theirs.page.getByRole("button", { name: "Add a passkey" }).click();
+  await reads(theirs.page, "Let your command line in?");
+  await theirs.page.getByRole("button", { name: "Use my passkey" }).click();
+  await terminal.sees(/A passkey was made on the page: \S+, added [\d: -]+, kept /);
+  assert.equal(sessionOf(computer), undefined, "nobody is signed in before the answer");
+  await terminal.sees("Did you make it yourself"); terminal.types("maybe");
+  await terminal.sees("Type yes if you made it");
+  await terminal.sees("Did you make it yourself"); terminal.types("no");
+  await terminal.sees("that passkey was thrown away");
+  assert.equal(await terminal.ends(), 1);
+  assert.equal(sessionOf(computer), undefined);
+  // The account has no passkey, so its owner adds her own, and the other one opens nothing.
+  const { device } = await signsUp(world(), opal, computer);
+  assert.equal((await device.passkeys()).length, 1);
+  const again = naive(world(), newComputer(), "sign-in");
+  await provesMailbox(world(), again, opal.address);
+  await usesPasskey(again, theirs);
+  assert.match(await trouble(theirs.page), /./);
+  await again.closes();
 });
 
 personTest("a session ends at once when its owner signs out, and a stolen copy ends with it", async () => {
@@ -199,7 +246,7 @@ personTest("a session ends at once when its owner signs out, and a stolen copy e
   assert.equal((await calls(world(), "/v1/me/device", { session: stolen, body: { key: "A".repeat(59) + "=", device: "a Mac" } })).status, 401);
   const who = naive(world(), computer, "whoami");
   assert.equal(await who.ends(), 1);
-  assert.match(who.screen(), /you are not signed in here/);
+  assert.match(who.screen(), /you are not signed in here\. New to Naive\? Run naive sign-up\. If you have an account, run naive sign-in\./);
 });
 
 personTest("signing out everywhere ends the account's other sessions, for a laptop that is lost", async () => {
@@ -208,7 +255,7 @@ personTest("signing out everywhere ends the account's other sessions, for a lapt
   const kept = newComputer();
   const terminal = naive(world(), kept, "sign-in");
   await provesMailbox(world(), terminal, mary.address);
-  await usesPasskey(kept, device);
+  await usesPasskey(terminal, device);
   await terminal.sees("Welcome, Mary Example.");
   await terminal.ends();
   const out = naive(world(), kept, "sign-out", "--everywhere");
@@ -224,7 +271,7 @@ personTest("signing up again with the same address is the same account, and asks
   const second = newComputer();
   const terminal = naive(world(), second, "sign-up");
   await provesMailbox(world(), terminal, "Joan@Example.com ".trim());
-  await usesPasskey(second, device);
+  await usesPasskey(terminal, device);
   await terminal.sees("Welcome, Joan Example. Joan's Works is ready.");
   await terminal.ends();
   assert.doesNotMatch(terminal.screen(), /What is your name/);
@@ -258,23 +305,25 @@ personTest("a sign-up cut short at any step goes on from there", async () => {
 
   terminal = start();
   await provesMailbox(world(), terminal, katie.address);
-  const page = await openedPage(computer);
-  await terminal.closes(); // the passkey is added after the terminal closed, so nobody collects the session
-  await device.page.goto(page);
+  await terminal.closes(); // the passkey is added after the terminal closed, so nobody says that it is theirs
+  await opensPage(terminal, device);
   await device.page.getByRole("button", { name: "Add a passkey" }).click();
   await reads(device.page, "Let your command line in?"); // the page is closed between its two touches
   assert.equal(sessionOf(computer), undefined);
 
   terminal = start();
   await provesMailbox(world(), terminal, katie.address);
-  await usesPasskey(computer, device);
-  await reads(device.page, "Done");
-  await terminal.closes(); // touched, and closed perhaps before it collected
+  await addsPasskey(terminal, device); // the one from before never counted, and the phone puts this one in its place
+  assert.equal((await device.passkeys()).length, 1);
+  await terminal.closes(); // the person said yes, and it closed perhaps before it collected
 
   terminal = start();
   if (sessionOf(computer) === undefined) {
     await provesMailbox(world(), terminal, katie.address);
-    await usesPasskey(computer, device); // the account has its passkey now, so it is used and not added
+    // Closed before the yes arrived it is added once more, and after it, it is used.
+    await opensPage(terminal, device);
+    await device.page.locator("#add:visible, #touch:visible").waitFor();
+    if (await device.page.getByRole("button", { name: "Add a passkey" }).isVisible()) await addsPasskey(terminal, device); else await usesPasskey(terminal, device);
   }
   await terminal.sees("eu or us?");
   await terminal.closes(); // signed in, before the space is founded
@@ -306,6 +355,7 @@ personTest("a sign-up cut short at any step goes on from there", async () => {
 
   terminal = start();
   await terminal.sees("What is your organization called?"); terminal.types(katie.organization);
+  await skipsSecond(terminal);
   await terminal.sees("Welcome, Katie Example. Katie's Works is ready.");
   assert.equal(await terminal.ends(), 0);
   const { person: id, space, organizations: [org, ...more] } = await boxesOf(world(), computer), by = await signerOf(world(), computer), session = sessionOf(computer)!;
@@ -320,7 +370,7 @@ personTest("a fact that is not one is refused in plain words and asked again", a
   await terminal.sees("Your email address:"); terminal.types("not an address");
   await terminal.sees("That does not look like an email address.");
   await provesMailbox(world(), terminal, "facts@example.com");
-  await addsPasskey(computer, await newDevice(world()));
+  await addsPasskey(terminal, await newDevice(world()));
   await terminal.sees("eu or us?"); terminal.types("");
   await terminal.sees("What is your name?"); terminal.types("Fay Example");
   await terminal.sees("Which country do you live in?"); terminal.types("Texas");
@@ -346,9 +396,9 @@ personTest("the page under another name of the platform is turned away, and the 
 });
 
 personTest("only the page's own steps are open to a browser, and only from the page", async () => {
-  const link = "A.B";
-  assert.equal((await calls(world(), "/passkey/request", { body: { link } })).status, 403, "no origin");
-  assert.equal((await calls(world(), "/passkey/request", { body: { link }, headers: { origin: "https://evil.example" } })).status, 403, "another site");
+  const link = "A.B", typed = "AAAA-AAAA";
+  assert.equal((await calls(world(), "/passkey/request", { body: { link, typed } })).status, 403, "no origin");
+  assert.equal((await calls(world(), "/passkey/request", { body: { link, typed }, headers: { origin: "https://evil.example" } })).status, 403, "another site");
   for (const path of ["device/code", "device/token", "device/approve", "sign-in/email-otp", "email-otp/send-verification-otp", "passkey/generate-register-options", "passkey/verify-registration", "passkey/verify-authentication", "get-session", "list-sessions", "update-user", "token", "sign-up/email", "oauth2/create-client", "admin/oauth2/create-client"]) {
     assert.equal((await calls(world(), `/api/auth/${path}`, { body: { client_id: "naive-command-line", user_id: "x" }, headers: from })).status, 404, `POST ${path}`);
     assert.equal((await calls(world(), `/api/auth/${path}`)).status, 404, `GET ${path}`);

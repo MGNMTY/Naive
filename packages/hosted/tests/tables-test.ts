@@ -10,7 +10,7 @@ import { runPromise } from "../../kernel/src/ports/run.ts";
 import { fromSettings, MIGRATIONS } from "../local/migrations.ts";
 import { differences, type Kind, TABLES } from "../src/accounts/tables.ts";
 import { newAssistant } from "./assistant.ts";
-import { ADA, boxesOf, calls, type Device, keptOn, naive, newComputer, oneWorld, openedPage, personTest, provesMailbox, readMail, reads, sessionOf, signsUp, usesPasskey, world } from "./person.ts";
+import { ADA, addsSecond, boxesOf, calls, type Device, keptOn, naive, newComputer, newDevice, oneWorld, personTest, provesMailbox, readMail, reads, saysGone, sessionOf, shownCode, shownPage, signsUp, usesPasskey, world } from "./person.ts";
 
 type Row = Record<string, string | number | null>;
 type Query = { bind: () => { all: () => Promise<{ results: Row[] }> } };
@@ -44,10 +44,11 @@ const IS: Readonly<Record<Kind, (v: string | number) => boolean>> = {
   time: (v) => typeof v === "number" || !Number.isNaN(Date.parse(String(v))),
   number: (v) => typeof v === "number",
   "yes-no": (v) => v === 0 || v === 1,
-  word: (v) => String(v).split(/[^\w:./-]+/).filter(Boolean).every((w) => ["first", "internal", "hybrid", "singleDevice", "multiDevice", "pending", "approved", "denied", "naive-command-line", "public", "me:read", "offline_access", "none", "authorization_code", "refresh_token", "code", "native", "web", world().platform.origin + "/mcp"].includes(w)),
+  word: (v) => String(v).split(/[^\w:./-]+/).filter(Boolean).every((w) => ["first", "further", "waiting", "signs-in", "adds", "removes", "internal", "hybrid", "singleDevice", "multiDevice", "pending", "approved", "denied", "naive-command-line", "public", "me:read", "offline_access", "none", "authorization_code", "refresh_token", "code", "native", "web", world().platform.origin + "/mcp"].includes(w)),
   assistant: () => true,
   // It says which page the passkey was used on, and the hash of what it approved. Chromium adds a line of its own.
   answer: (v) => { const { client_data, ...rest } = JSON.parse(String(v)) as Record<string, string>; return Object.keys(rest).sort().join() === "authenticator_data,signature" && Object.keys(JSON.parse(Buffer.from(client_data!, "base64url").toString()) as object).every((k) => ["type", "challenge", "origin", "crossOrigin", "other_keys_can_be_added_here"].includes(k)); },
+  statement: (v) => { const { v: one, approves, does, passkey, from, ...rest } = JSON.parse(String(v)) as Record<string, string>; return String(one) === "1" && approves === "passkey" && /^(adds|removes)$/.test(does!) && /^[A-Za-z0-9+/=]+$/.test(passkey!) && !Number.isNaN(Date.parse(from!)) && Object.keys(rest).length === 0; },
   challenge: () => true,
   empty: () => false,
 };
@@ -73,16 +74,19 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
   const touched = newComputer(), left = naive(world(), touched, "sign-in");
   await provesMailbox(world(), left, ADA.address);
   await left.closes();
-  await usesPasskey(touched, device);
+  await usesPasskey(left, device);
   await reads(device.page, "Done");
+  // Added and removed again, so what an account keeps of a change is there.
+  const adding = naive(world(), computer, "passkey", "add"), mark = await addsSecond(adding, await newDevice(world()), device); await adding.ends();
+  const removing = naive(world(), computer, "passkey", "remove", mark); await saysGone(removing, device); await removing.ends();
   await calls(world(), "/v1/sign-up/code", { body: { address: "cy@example.com" } });
   const unused = await readMail(world(), "cy@example.com");
   const { computer: gone } = await signsUp(world(), { ...ADA, address: "dee@example.com", name: "Dee Example", organization: "Lamp Works", country: "FR", zone: "Europe/Paris" });
   const out = naive(world(), gone, "sign-out"); await out.ends();
 
-  const link = (await openedPage(half)).split("#")[1]!;
+  const link = shownPage(waiting).split("#")[1]!, code = shownCode(waiting);
   const typed = [ADA.address, "bea@example.com", "cy@example.com", "dee@example.com", "writer@example.com", ADA.name, "Dee Example", ADA.organization, "Lamp Works", ADA.zone, "Europe/Paris"];
-  const secrets = { "the session": session, "the link": link, "the assistant's access token": assistant.tokens()!.access_token, "the assistant's refresh token": assistant.tokens()!.refresh_token! };
+  const secrets = { "the session": session, "the link": link, "the code to type on the page": code.replace("-", ""), "the assistant's access token": assistant.tokens()!.access_token, "the assistant's refresh token": assistant.tokens()!.refresh_token! };
   const network = ["127.0.0.1", "::1", "Mozilla", "node"];
 
   const found: string[] = [];
@@ -105,7 +109,7 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
   }
   assert.deepEqual(found, []);
   // The run filled what it should have, so the lines above looked at something.
-  for (const at of ["user.email", "session.token", "passkey.publicKey", "deviceCode.userCode", "verification.value", "oauthClient.name", "oauthRefreshToken.token", "codeCount.who", "deviceCode.passkey", "deviceCode.assertion", "letIn.statement", "letIn.assertion"]) assert.ok(filled.has(at), `${at} was filled`);
+  for (const at of ["user.email", "session.token", "passkey.publicKey", "deviceCode.userCode", "verification.value", "oauthClient.name", "oauthRefreshToken.token", "codeCount.who", "deviceCode.passkey", "deviceCode.assertion", "letIn.statement", "letIn.assertion", "letInBy.passkey", "passkeyChange.by", "passkeyChange.statement", "passkeyChange.assertion"]) assert.ok(filled.has(at), `${at} was filled`);
   for (const table of ["account", "jwks", "oauthAccessToken", "oauthClientAssertion", "oauthConsent"]) assert.equal((await all(`select * from "${table}"`)).length, 0, `${table} holds nothing`);
   // The assistant's own words, whole: its name, and where it is sent back to. Its mail address was dropped.
   const [client] = await all(`select * from "oauthClient"`);
@@ -117,7 +121,7 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
   for (const row of await all(`select "token" from "session"`)) for (const guess of guesses(row["token"])) assert.equal((await calls(world(), "/v1/me", { session: guess })).status, 401);
   for (const row of await all(`select "deviceCode", "userCode" from "deviceCode"`)) {
     for (const guess of guesses(row["deviceCode"])) assert.equal((await calls(world(), "/v1/sign-up/collect", { body: { device: guess } })).status, 422);
-    for (const guess of guesses(row["userCode"])) assert.equal((await calls(world(), "/passkey/request", { body: { link: guess }, headers: { origin: world().platform.origin } })).status, 422);
+    for (const guess of guesses(row["userCode"])) assert.equal((await calls(world(), "/passkey/request", { body: { link: guess, typed: code }, headers: { origin: world().platform.origin } })).status, 422);
   }
   await waiting.closes();
   await assistant.quits();
