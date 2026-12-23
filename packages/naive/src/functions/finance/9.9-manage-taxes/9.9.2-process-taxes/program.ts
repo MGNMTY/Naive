@@ -1,11 +1,10 @@
 // finance 9.9.2 "Process taxes". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e9_9_2 } from "../../pcf/p9-9-2.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/finance.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e9_9_2 } from "./element.ts";
+import { monitorTaxComplianceRule } from "./9.9.2.6-monitor-tax-compliance/monitor-tax-compliance.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../pcf/handles.ts";
+import { E9_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
@@ -47,7 +46,7 @@ export const program = process(e9_9_2, {
       entry: unwritten,
       exit: unchecked,
       tasks: {
-        "9.9.2.6.N1": task.code.rule("monitor tax compliance", codeStep(CODE_STEPS, "finance/9-9-2-process-taxes", "monitor-tax-compliance", "body")),
+        "9.9.2.6.N1": task.code.rule("monitor tax compliance", monitorTaxComplianceRule),
       },
     }),
     "9.9.2.7": activity({

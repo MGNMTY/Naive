@@ -7,9 +7,10 @@
 // each is B7's to name. Until one exists their guard is unwritten, so a run ends waiting on them by name and never
 // writes their findings into a record that does not fit.
 
-import { e1_1_1 } from "../../pcf/p1-1-1.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/strategy.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e1_1_1 } from "./element.ts";
+import { predictNextMoveRule } from "./1.1.1.2-analyze-and-evaluate-competition/new-signals.ts";
+import { identifySocialAndCulturalChangesRule } from "./1.1.1.7-identify-social-and-cultural-changes/identify-social-and-cultural-changes.ts";
+import { identifySocialAndCulturalChangesCheckCitationsRule } from "./heard-since-last-run.ts";
 import { citationProblem } from "../../../../engine/program/sources.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
@@ -190,7 +191,7 @@ export const program = process(e1_1_1, {
   title: "Assess the external environment",
   // A test from the competitor review: whether new competitor signals arrived. It guards predicting a competitor's next
   // move, which is a task 1.1.1.2 does not hold yet, so it stays with the process until that task is written.
-  unplaced: [codeStep(CODE_STEPS, "strategy/competitor-review", "predict-next-move", "test")],
+  unplaced: [predictNextMoveRule],
   inputs: [
     { type: "strategy/problem", required: true },
     { type: "strategy/icp", required: true },
@@ -269,8 +270,8 @@ export const program = process(e1_1_1, {
       entry: unwritten,
       exit: unchecked,
       when: [
-        asWhen(codeStep(CODE_STEPS, "strategy/1-1-1-assess-the-external-environment", "identify-social-and-cultural-changes")),
-        asWhen(codeStep(CODE_STEPS, "strategy/1-1-1-assess-the-external-environment", "identify-social-and-cultural-changes-check-citations")),
+        asWhen(identifySocialAndCulturalChangesRule),
+        asWhen(identifySocialAndCulturalChangesCheckCitationsRule),
       ],
       tasks: { "1.1.1.7.N1": task.hole("Draft the social and cultural changes", "no record type holds social and cultural changes; B7 names one") },
     }),

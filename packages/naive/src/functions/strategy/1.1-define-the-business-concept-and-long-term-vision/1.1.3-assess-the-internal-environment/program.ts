@@ -10,8 +10,8 @@
 //
 // The contract also asks who may lift each constraint. The constraints schema has no field for it, so no check reads it.
 
-import { e1_1_3 } from "../../pcf/p1-1-3.ts";
-import { E1_1_1 } from "../../pcf/handles.ts";
+import { e1_1_3 } from "./element.ts";
+import { E1_1_1 } from "../../handles.ts";
 import { activity, both, every, has, judged, met, process, task, unchecked, unwritten, type Check } from "../../../../engine/program/program.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";

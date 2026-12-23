@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { E5, E5_1, E5_3_4 } from "../functions/service-delivery/pcf/handles.ts";
+import { E5, E5_1, E5_3_4 } from "../functions/service-delivery/handles.ts";
 import { hole, open, objectOf, proposed, type Element } from "../functions/metamodel/element.ts";
 import { Governance } from "../functions/metamodel/head-nouns.ts";
 import { computation } from "../records/computation.ts";

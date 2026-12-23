@@ -1,11 +1,10 @@
 // it 8.1.2 "Identify IT customer transformation needs". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e8_1_2 } from "../../pcf/p8-1-2.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/it.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e8_1_2 } from "./element.ts";
+import { developItVisioningRule } from "./8.1.2.3-develop-it-visioning/past-validation-or-four-paid-systems.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E8_1_1 } from "../../pcf/handles.ts";
+import { E8_1_1 } from "../../handles.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
@@ -28,7 +27,7 @@ export const program = process(e8_1_2, {
       title: "Develop IT visioning",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "it/8-1-2-identify-it-customer-transformation-needs", "develop-it-visioning", "test"))],
+      when: [asWhen(developItVisioningRule)],
       tasks: {},
     }),
     "8.1.2.4": activity({

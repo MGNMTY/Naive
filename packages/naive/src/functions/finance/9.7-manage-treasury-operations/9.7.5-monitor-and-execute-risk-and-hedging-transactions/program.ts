@@ -1,11 +1,10 @@
 // finance 9.7.5 "Monitor and execute risk and hedging transactions". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e9_7_5 } from "../../pcf/p9-7-5.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/finance.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e9_7_5 } from "./element.ts";
+import { foreignExchangeRiskRule } from "./9.7.5.3-manage-foreign-exchange-risk/foreign-exchange-risk.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../pcf/handles.ts";
+import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e9_7_5, {
@@ -32,7 +31,7 @@ export const program = process(e9_7_5, {
       title: "Manage foreign exchange risk",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "finance/9-7-5-monitor-and-execute-risk-and-hedging-transactions", "foreign-exchange-risk", "test"))],
+      when: [asWhen(foreignExchangeRiskRule)],
       tasks: {
         "9.7.5.3.1": task.hole("Manage foreign exchange market data", "not written yet"),
         "9.7.5.3.2": task.hole("Determine foreign exchange exposure for all currencies", "not written yet"),

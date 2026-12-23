@@ -1,11 +1,10 @@
 // marketing-and-sales 3.4.1 "Develop sales forecast". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e3_4_1 } from "../../pcf/p3-4-1.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/marketing-and-sales.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e3_4_1 } from "./element.ts";
+import { gatherCurrentAndHistoricOrderInformationRule } from "./3.4.1.1-gather-current-and-historic-order-information/order-information.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E3_1_1 } from "../../pcf/handles.ts";
+import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e3_4_1, {
@@ -16,7 +15,7 @@ export const program = process(e3_4_1, {
       entry: unwritten,
       exit: unchecked,
       tasks: {
-        "3.4.1.1.N1": task.code.rule("gather current and historic order information", codeStep(CODE_STEPS, "marketing-and-sales/3-4-1-develop-sales-forecast", "gather-current-and-historic-order-information", "body")),
+        "3.4.1.1.N1": task.code.rule("gather current and historic order information", gatherCurrentAndHistoricOrderInformationRule),
       },
     }),
     "3.4.1.2": activity({

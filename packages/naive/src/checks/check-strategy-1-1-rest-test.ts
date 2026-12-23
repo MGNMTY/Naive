@@ -26,7 +26,7 @@ import { pcfElements } from "../functions/metamodel/pcf-elements.ts";
 import { ourDefinition, ourName, oursComment, valueOf } from "../functions/metamodel/prose.ts";
 import { rewriteProblems, unwritten as notRewritten } from "../functions/metamodel/rewritten.ts";
 import { allPrograms } from "../functions/programs.ts";
-import { e5_1_1 } from "../functions/service-delivery/pcf/p5-1-1.ts";
+import { e5_1_1 } from "../functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts";
 import { Vision } from "../records/types/vision.record.ts";
 import { BUSINESS } from "../core/element-id.ts";
 import { asWritten, contractProblems, triggerCycles, typeOfPlace, unionProblems } from "./check-programs.ts";

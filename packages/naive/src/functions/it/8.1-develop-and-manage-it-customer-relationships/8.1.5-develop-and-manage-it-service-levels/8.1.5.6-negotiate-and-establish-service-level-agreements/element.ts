@@ -1,0 +1,38 @@
+import { E8_1_5, E8_1_7_1 } from "../../../handles.ts";
+import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "../../../../metamodel/derivations.ts";
+import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
+import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
+import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
+import { BreachActionDecision, Founder, ItServiceLevel, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
+import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Service } from "../../../../../records/types/service.record.ts";
+
+// APQC PCF 8.0, element 20638, name: "Negotiate and establish service level agreements"
+// APQC PCF 8.0, element 20638, definition: "Establish a service level agreement, which is a negotiated agreement designed to create a common understanding about services, priorities, and responsibilities."
+// Ours, printed from the slots below, name: "Settle the agreement on one IT service with the people who use it"
+// Ours, printed from the slots below, definition: "Settle the agreement on one IT service with the people who use it, so that each side knows what it promised about one IT service with the people who use it, and can hold the other to it. Who is bound is stated by the service record. What each side must do is stated by the it service level record. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the it service level record. Whether it is kept is seen from it service performance, which activity 8.1.7.1 computes. What follows when it is not kept is stated by the breach action decision. It starts when the service record is written. It reads the service and it service level records. It is held to the decision rights record. The founder performs it. It writes the it service level record."
+export const e8_1_5_6: Element = {
+  id: "8.1.5.6", level: 4, parent: E8_1_5,
+  pcf_id: 20638,
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("settle", TEMPLATE_DRAFT) },
+  object: proposed(objectOf(AgreementTemplate, { of: ItServiceLevel, words: "one IT service with the people who use it" }, {
+    parties: proposed({ record: Service }, TEMPLATE_DRAFT),
+    promises: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    signed: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
+    term: proposed({ record: ItServiceLevel }, TEMPLATE_DRAFT),
+    kept: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
+    broken: proposed({ decision: BreachActionDecision }, TEMPLATE_DRAFT),
+  }), TEMPLATE_DRAFT),
+  outputs: proposed([{ record: ItServiceLevel, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Service, place: "inside" },
+    { record: ItServiceLevel, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E8_1_5 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: derived(opensOnWhatItReads),
+  conditions: derived(readsAndWritesExist),
+  purpose: proposed("to create a common understanding about services , priorities , and responsibilities", DEFINITION_CUE, 0.99),
+  arrows: derived(readersOfWhatItWrites),
+};

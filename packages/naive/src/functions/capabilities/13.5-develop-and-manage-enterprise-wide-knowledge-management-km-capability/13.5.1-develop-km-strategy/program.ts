@@ -1,11 +1,10 @@
 // capabilities 13.5.1 "Develop KM strategy". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e13_5_1 } from "../../pcf/p13-5-1.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/capabilities.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e13_5_1 } from "./element.ts";
+import { defineCoreAndUnitRolesRule } from "./13.5.1.2-define-roles-and-accountability-of-core-group-versus-operating-units/three-or-more-functions.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E13_1_1 } from "../../pcf/handles.ts";
+import { E13_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
@@ -23,7 +22,7 @@ export const program = process(e13_5_1, {
       title: "Define roles and accountability of core group versus operating units",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "capabilities/13-5-1-develop-km-strategy", "define-core-and-unit-roles", "test"))],
+      when: [asWhen(defineCoreAndUnitRolesRule)],
       tasks: {},
     }),
     "13.5.1.3": activity({

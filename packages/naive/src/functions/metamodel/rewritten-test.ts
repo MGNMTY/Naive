@@ -11,7 +11,7 @@ import { Governance, HEAD_NOUNS, headNoun, headNounProblems } from "./head-nouns
 import { definitionPieces, OURS, OURS_FILE, oursComment, oursProblems, oursSource, ourDefinition, ourName, withOurs } from "./prose.ts";
 import { rewriteProblems, unwritten } from "./rewritten.ts";
 import { pcfElements } from "./pcf-elements.ts";
-import { e5_1_1 } from "../service-delivery/pcf/p5-1-1.ts";
+import { e5_1_1 } from "../service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts";
 import { ServiceLevel } from "../../records/types/service-level.record.ts";
 import { elementId } from "../../core/element-id.ts";
 

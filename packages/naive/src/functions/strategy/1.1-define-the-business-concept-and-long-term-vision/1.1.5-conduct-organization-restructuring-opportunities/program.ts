@@ -16,8 +16,8 @@
 // An investment and a wind down are corporate transactions too, and neither is one of the ways 1.1.5 evaluates, so the
 // program leaves those records alone.
 
-import { e1_1_5 } from "../../pcf/p1-1-5.ts";
-import { E1_1_1, E1_1_4 } from "../../pcf/handles.ts";
+import { e1_1_5 } from "./element.ts";
+import { E1_1_1, E1_1_4 } from "../../handles.ts";
 import { activity, every, has, met, process, task, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 

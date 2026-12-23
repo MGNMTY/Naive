@@ -1,9 +1,9 @@
 // customer-service 6.2.2 "Manage customer service problems, requests, and inquiries". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e6_2_2 } from "../../pcf/p6-2-2.ts";
+import { e6_2_2 } from "./element.ts";
 import { activity, has, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E6_1_1 } from "../../pcf/handles.ts";
+import { E6_1_1 } from "../../handles.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { takeOn, triage, triaged } from "./6.2.2.2-analyze-problems-requests-and-inquiries/case-triage.ts";
 

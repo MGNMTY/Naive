@@ -37,7 +37,7 @@ A program attaches each one to its element ([the element code README](../../engi
 
 ## Its APQC elements as code
 
-[`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+[`pcf/`](./elements.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
 Process group 1.1 is written in the agreed shape (EE-483): the outputs, inputs, controls, mechanism and trigger of its five processes come from [the Strategy view's contracts](../../../../../docs/master/C2-1-strategy-apqc-1-0/processes.md), all suggestions until a person confirms them, and an activity's outputs and inputs from the view and its written program.
 All 35 of its elements have an object, and so a name and a definition of ours, each a proposal until a person reads it.
 [`check-programs-1-1-test.ts`](../../checks/check-programs-1-1-test.ts) lists every slot still open and holds each written program to its element both ways.

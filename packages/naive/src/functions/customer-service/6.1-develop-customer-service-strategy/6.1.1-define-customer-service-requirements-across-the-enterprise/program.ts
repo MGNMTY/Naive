@@ -1,7 +1,7 @@
 // customer-service 6.1.1 "Define customer service requirements across the enterprise". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e6_1_1 } from "../../pcf/p6-1-1.ts";
+import { e6_1_1 } from "./element.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";

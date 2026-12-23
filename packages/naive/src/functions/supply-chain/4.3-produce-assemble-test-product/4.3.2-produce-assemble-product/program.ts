@@ -1,11 +1,10 @@
 // supply-chain 4.3.2 "Produce/Assemble product". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e4_3_2 } from "../../pcf/p4-3-2.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/supply-chain.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e4_3_2 } from "./element.ts";
+import { reportMaintenanceIssuesRule } from "./4.3.2.3-report-maintenance-issues/report-maintenance-issues.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E4_1_1 } from "../../pcf/handles.ts";
+import { E4_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e4_3_2, {
@@ -27,7 +26,7 @@ export const program = process(e4_3_2, {
       title: "Report maintenance issues",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "supply-chain/4-3-2-produce-assemble-product", "report-maintenance-issues", "test"))],
+      when: [asWhen(reportMaintenanceIssuesRule)],
       tasks: {},
     }),
     "4.3.2.4": activity({

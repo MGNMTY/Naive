@@ -1,10 +1,14 @@
 // A frozen copy of strategy/competitor-review as a TypeScript module, kept only to test the observed runner: its code
 // steps settle by rule, and a step to consider whose test does not hold is not needed (step-judge-test.ts,
 // workflow-module-test.ts). Row D2 deleted the shipped workflow; competitor-review.json beside it is the copy of the
-// JSON generated from it. The bodies live in packages/naive/src/engine/element-code/strategy.ts.
+// JSON generated from it. The bodies live in packages/naive/src/functions/strategy/code-steps.ts and the files it lists.
 
 import { code, consider, generate, group, judge, person, workflow } from "../../../../../src/engine/workflow-module.ts";
-import { anyClosedWithReason, checkSources, nameTheDecision, newSignals, winLoss } from "../../../../../src/engine/element-code/strategy.ts";
+import { anyClosedWithReason } from "../../../../../src/functions/strategy/any-closed-with-reason.ts";
+import { checkSources } from "../../../../../src/functions/strategy/check-sources.ts";
+import { nameTheDecision } from "../../../../../src/functions/strategy/name-the-decision.ts";
+import { newSignals } from "../../../../../src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/1.1.1.2-analyze-and-evaluate-competition/new-signals.ts";
+import { winLoss } from "../../../../../src/functions/strategy/win-loss.ts";
 
 export default workflow({
   id: "competitor-review",

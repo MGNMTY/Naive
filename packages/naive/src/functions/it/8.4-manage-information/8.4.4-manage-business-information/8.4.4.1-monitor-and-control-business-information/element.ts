@@ -1,0 +1,38 @@
+import { E8_4_4, E8_4_4_1 } from "../../../handles.ts";
+import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../metamodel/derivations.ts";
+import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
+import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
+import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
+import { InformationHealth, InformationHealthComputation, ItAgent, SystemOfRecord } from "../../../../shared/owed.ts";
+import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
+import { Connection } from "../../../../../records/types/connection.record.ts";
+
+// APQC PCF 8.0, element 20780, name: "Monitor and control business information"
+// APQC PCF 8.0, element 20780, definition: "Defining the rules, diction, and logic that make up the framework of the organization's information architecture. Monitoring and controlling information attributes that flow through the IT framework."
+// Ours, printed from the slots below, name: "Keep up the assessment of the freshness of business information"
+// Ours, printed from the slots below, definition: "Keep up the assessment of the freshness of business information, so that whether the freshness of business information is good enough is known from evidence, and something is done about it. What is looked at is stated by the system of record. It is held against the connection record. The evidence is stated by the connection record. What was found is stated by information health, which activity 8.4.4.1 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the connection record. It starts when a sync cadence passes or a connection fails. It reads the system of record and connection records. The IT agent performs it. It computes information health."
+export const e8_4_4_1: Element = {
+  id: "8.4.4.1", level: 4, parent: E8_4_4,
+  pcf_id: 20780,
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("keep up", TEMPLATE_DRAFT) },
+  object: proposed(objectOf(AssessmentTemplate, { of: SystemOfRecord, words: "the freshness of business information" }, {
+    of: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
+    against: proposed({ record: Connection }, TEMPLATE_DRAFT),
+    evidence: proposed({ record: Connection }, TEMPLATE_DRAFT),
+    found: proposed({ computed: InformationHealthComputation, from: E8_4_4_1 }, TEMPLATE_DRAFT),
+    by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
+    next: proposed({ record: Connection }, TEMPLATE_DRAFT),
+  }), TEMPLATE_DRAFT),
+  outputs: proposed([{ record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation }], CONTRACT_CHOICE),
+  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: SystemOfRecord, place: "inside" },
+    { record: Connection, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: derived(heldLikeItsParent),
+  mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: derived(opensOnWhatItReads),
+  conditions: derived(readsAndWritesExist),
+  purpose: derived(servesItsParent),
+  arrows: derived(readersOfWhatItWrites),
+};
