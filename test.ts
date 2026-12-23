@@ -572,6 +572,7 @@ export const steps: Step[] = [
   ["a decision a person gave away before: at the kernel's door an agent makes the moves of the class it holds, at the head they are judged at, and rewrites nothing a person approved (EE-017, EE-525, model delegated-right)", "node", ["packages/kernel/src/door/delegated-right-test.ts"]],
   ["the finance agent keeps the spend register through the kernel's door until the founder takes the right back (EE-017)", "node", ["packages/naive/src/engine/kinds/rights-door-test.ts"]],
   ["a bet and the plan that tests it: the claim and what counts as proof are fixed before the evidence, at the kernel's door (EE-220, EE-221, model test-plan)", "node", ["packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"]],
+  ["Naive on the kernel: a founder's first day on Naive's own kinds, and the same day after a restart (EE-497)", "node", ["packages/naive/src/engine/kinds/first-day-door-test.ts"]],
   ["a guard reads every node of a kind from the timeline, never from what the sender claims (EE-500)", "node", ["packages/kernel/src/door/guard-reads-test.ts"]],
   ["an edge pinned to what a node said goes stale once the node says something else (EE-501)", "node", ["packages/kernel/src/door/node-version-test.ts"]],
   ["the kernel's door holds the rules a kind gives its fields: frozen, append only, never widens, only a person's (EE-500)", "node", ["packages/kernel/src/door/field-rules-test.ts"]],
