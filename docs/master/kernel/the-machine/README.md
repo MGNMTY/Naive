@@ -128,6 +128,18 @@ Replay takes each guard's answer from the moved line, held or overridden with a 
 
 A state lists its timers, each with the event it fires and a rule for its due date. `timersAfter` in `packages/naive/src/platform/graph/timers.ts` works them out from a macrostep's trace: the timers of the states it left are gone, and the timers of the states it entered start. A paused node therefore has no deadline of the state it paused in, and resuming through history starts that deadline again in full. A kind whose date must survive a pause keeps the date in the node's data, and its rule reads it from there.
 
+```mermaid
+stateDiagram-v2
+  state open {
+    [*] --> drafting
+    drafting --> review: submit (starts the limit)
+  }
+  open --> paused: pause (drops the limit)
+  paused --> open: resume (history, the limit starts again in full)
+  review --> late: the limit passes (starts the grace period)
+  late --> expired: the grace period ends
+```
+
 `fireDue` fires what is due, earliest first, each at its own due date and not at the time the host woke. One timer's move can start another: a limit passes, and a grace period starts. No line records that second date, because a timer that fires is never a line. So a release compares the dates a node waits on besides its state, and a release that moves a grace period already running needs a new table version ([models/chained-timer](../models/chained-timer/ChainedTimer.tla)).
 
 ### Structure
