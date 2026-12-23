@@ -41,7 +41,7 @@
     "acceptance": [
       "packages/kernel/src/machine/guard-answers-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "7a24143cbff96f931184f4a87972b956c796ea53",
     "frozen": [
       "packages/kernel/src/machine/guard-answers-test.ts"
     ],

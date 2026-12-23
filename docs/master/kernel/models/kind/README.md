@@ -18,4 +18,4 @@ Not modelled: upcasters, which are the other way to keep an old line readable (E
 
 ## The code it is held to
 
-- [Replay folds every line with the one current kind](../../../../../packages/kernel/src/machine/machine.ts#L492-L495), the read in `ReadVersion` when `STAMP` is false.
+- [Replay folds every line with the one current kind](../../../../../packages/kernel/src/machine/machine.ts#L539-L542), the read in `ReadVersion` when `STAMP` is false.

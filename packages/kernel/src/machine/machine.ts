@@ -24,7 +24,7 @@
 // the control: the status it reaches and whether the event moved, was held or was refused. It does not model `data`,
 // `reduce`, `raises` or the refusal text.
 
-import { Data } from "effect";
+import { Data, Schema } from "effect";
 import { createHash } from "node:crypto";
 import { chartOf, configAt, legal, macrostep, microstep, ROOT, type Chart, type Config, type Root, type StateShape, type Trace, type Transition } from "./macrostep.ts";
 import { unknownWords, type Use } from "../vocabulary/vocabulary.ts";
@@ -304,7 +304,12 @@ export interface Outcome<S extends string, D> {
   readonly moved: boolean;
   readonly held: boolean;
   readonly refused: Refusal | null;
+  /** The answer of every guard the event's rows name, from the states the node was in, each name once and sorted. */
+  readonly guards: GuardAnswers;
 }
+/** Which guards held and which failed. The line of a moved event records them, and replay reads them back (`StepCtx.guards`). */
+export interface GuardAnswers { readonly held: readonly string[]; readonly failed: readonly string[] }
+const NO_GUARDS: GuardAnswers = { held: [], failed: [] };
 export interface StepCtx {
   readonly actor: Actor;
   readonly at: Instant;
@@ -312,6 +317,13 @@ export interface StepCtx {
   readonly depends: (edge: EdgeKind) => readonly Effective[];
   /** A person's reason for passing a failed guard on an overridable event. */
   readonly override: string | null;
+  /** The guards that reason is for, by name. Any other failed guard still refuses. Absent, it is for every one. */
+  readonly passes?: readonly string[];
+  /**
+   * The guards' answers as the event's line recorded them. Given, no guard of the event's rows runs: a guard may read
+   * what the node depended on then, which replay does not have. The reduce, raises and clears run as they did.
+   */
+  readonly guards?: (name: string) => boolean;
   /** Whether the actor is the party the field names. The door answers this; the machine only asks. */
   readonly party: (field: FieldPath) => boolean;
   /**
@@ -325,7 +337,7 @@ export interface StepCtx {
 /** A timer a line started, with its date as the rule gave it then. */
 export interface StartedAt { readonly timer: string; readonly due: Instant }
 
-const stay = <S extends string, D>(state: NodeState<S, D>, refusal: Refusal): Outcome<S, D> => ({ to: state, moved: false, held: false, refused: refusal });
+const stay = <S extends string, D>(state: NodeState<S, D>, refusal: Refusal, guards: GuardAnswers = NO_GUARDS): Outcome<S, D> => ({ to: state, moved: false, held: false, refused: refusal, guards });
 const froms = <S extends string>(m: { readonly from: S | readonly S[] }): readonly S[] => (Array.isArray(m.from) ? m.from : [m.from as S]);
 
 /** A kind's chart, with the guard names of each transition and whether any state is nested. Built once per kind. */
@@ -407,9 +419,10 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   if (event.kind === "baseline" && kind.stored && kind.events[event.kind as keyof M & string] === undefined) {
     const read = kind.stored.read(event.payload);
     if (!read) return stay(state, { rule: "no-event", why: `${kind.id} cannot read what the record claims`, refuse_rule: null });
-    return { to: arriveAt(kind, read.s, read.data, ctx), moved: true, held: false, refused: null };
+    return { to: arriveAt(kind, read.s, read.data, ctx), moved: true, held: false, refused: null, guards: NO_GUARDS };
   }
   const spec: EventSpec<unknown> | undefined = kind.events[event.kind];
+  if (!spec && isContentEvent(event.kind)) return changeContent(kind, state, event.payload, event.kind);
   if (!spec) return stay(state, { rule: "no-event", why: `${kind.id} has no event ${event.kind}`, refuse_rule: null });
   const k = chartFor(kind as never);
   const from = configOf(k, state as NodeState<string, unknown>);
@@ -418,23 +431,34 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
 
   /** The node as the microsteps so far left it, which is what the next one's guards read. */
   let now = state;
+  // Only the event's own rows may read what the node depends on. A done event has no line to record an answer on, so
+  // its guards see no dependency, live or in replay.
+  const why = (name: string, depends: StepCtx["depends"]): string | null => {
+    const guard = kind.guards?.[name];
+    return guard ? guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends }) : `${kind.id} has no guard ${name}`;
+  };
+  const named = [...new Set(rows.flatMap((t) => k.when.get(t) ?? []))].sort();
+  const failures = new Map(named.flatMap((name) => {
+    const no = ctx.guards ? (ctx.guards(name) ? null : `${name} did not hold when the event was judged`) : why(name, ctx.depends);
+    return no === null ? [] : [[name, no] as const];
+  }));
+  const guards: GuardAnswers = { held: named.filter((g) => !failures.has(g)), failed: named.filter((g) => failures.has(g)) };
+  const mayPass = spec.overridable === true && ctx.override !== null && ctx.actor.kind === "person";
+  const passed = (name: string): boolean => mayPass && ctx.passes?.includes(name) === true;
+  /** Why the first guard that stops a transition does, or null when none does. */
   const failed = (t: Transition<string, string>): string | null => {
-    const guardCtx: GuardCtx<S, D> = { state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends: ctx.depends };
     for (const name of k.when.get(t) ?? []) {
-      const guard = kind.guards?.[name];
-      if (!guard) return `${kind.id} has no guard ${name}`;
-      const why = guard(guardCtx);
-      if (why !== null) return why;
+      const no = t.on === event.kind ? (passed(name) ? null : failures.get(name) ?? null) : why(name, () => []);
+      if (no !== null) return no;
     }
     return null;
   };
-  const overridden = microstep(k.chart, from, event.kind, (t) => failed(t) === null) === null;
-  if (overridden && !(spec.overridable === true && ctx.override !== null && ctx.actor.kind === "person")) {
-    return stay(state, { rule: "guard", why: failed(rows[0]!) ?? "a guard failed", refuse_rule: null });
-  }
+  const blocked = microstep(k.chart, from, event.kind, (t) => failed(t) === null) === null;
+  const overridden = blocked && mayPass && ctx.passes === undefined;
+  if (blocked && !overridden) return stay(state, { rule: "guard", why: failed(rows[0]!) ?? "a guard failed", refuse_rule: null }, guards);
   if (!ctx.admitted && !mayFire(spec.by, ctx)) {
-    if (spec.agent === "hold") return { to: state, moved: false, held: true, refused: null };
-    return stay(state, { rule: "authority", why: spec.why, refuse_rule: spec.refuse_rule });
+    if (spec.agent === "hold") return { to: state, moved: false, held: true, refused: null, guards };
+    return stay(state, { rule: "authority", why: spec.why, refuse_rule: spec.refuse_rule }, guards);
   }
 
   const act = (action: Action<D> | undefined, on: { readonly kind: string; readonly payload: unknown }): void => {
@@ -452,8 +476,29 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     for (const s of did.trace.entered) act(kind.states[s as S]?.entry, cause);
     now = { ...now, ...waitingAfter(kind, waiting ? { ...now, waiting } : now, did.trace as Trace<S>, ctx) };
   });
-  if (out._tag !== "Moved") return stay(state, { rule: "no-end", why: `${event.kind} sets off done events of ${kind.id} that never settle`, refuse_rule: null });
-  return { to: now, moved: true, held: false, refused: null };
+  if (out._tag !== "Moved") return stay(state, { rule: "no-end", why: `${event.kind} sets off done events of ${kind.id} that never settle`, refuse_rule: null }, guards);
+  return { to: now, moved: true, held: false, refused: null, guards };
+}
+
+/** The two events that change a node's content and keep its state: `revise` once a person has approved it, `amend` before. */
+const isContentEvent = (kind: string): kind is "amend" | "revise" => kind === "amend" || kind === "revise";
+/** What a content event carries: the fields it sets and the ones it takes away. */
+const ContentChange = Schema.Struct({ set: Schema.Record(Schema.String, Schema.Unknown), removed: Schema.Array(Schema.String) });
+export type ContentChange = typeof ContentChange.Type;
+const isContentChange = Schema.is(ContentChange);
+/**
+ * Every kind takes a content event, as every kind takes baseline, unless it defines its own. The data changes, so a
+ * later guard reads what the node says now. The state, its causes and its timers stay. Who may change what is the
+ * door's question (`content-change.ts`), because it turns on whether a person approved the state.
+ */
+function changeContent<S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M>, state: NodeState<S, D>, payload: unknown, event: string): Outcome<S, D> {
+  const at = kind.states[state.s];
+  if (at.absorbing === true || at.stage === "absent") return stay(state, { rule: "no-row", why: `a ${state.s} ${kind.id} has no ${event}`, refuse_rule: null });
+  if (!isContentChange(payload) || typeof state.data !== "object" || state.data === null || Array.isArray(state.data)) {
+    return stay(state, { rule: "no-event", why: `${kind.id} cannot read what the ${event} changes`, refuse_rule: null });
+  }
+  const kept = Object.entries(state.data).filter(([field]) => !payload.removed.includes(field));
+  return { to: { ...state, data: { ...Object.fromEntries(kept), ...payload.set } as D }, moved: true, held: false, refused: null, guards: NO_GUARDS };
 }
 
 /** One logged event of one node, as the machine needs it. The timeline's stamp is timeline.ts; occurrenceOf adapts one. */
@@ -467,6 +512,8 @@ export interface Occurrence {
   readonly override: string | null;
   /** The dates of the timers its line started, when the line recorded them. */
   readonly timers?: readonly StartedAt[];
+  /** The answers of its guards, when the line recorded them (`answersFrom`). */
+  readonly guards?: (name: string) => boolean;
 }
 export interface Replayed<S extends string, D> {
   readonly state: NodeState<S, D>;
@@ -521,7 +568,7 @@ export function replay<S extends string, D, M extends Record<string, unknown>>(
   };
   for (const e of events) {
     fireTimers(e.at < on ? e.at : on);
-    const out = step(kind, state, { kind: e.kind, payload: e.payload } as EventOf<M>, { ...ctx(e.actor, e.at, e.override), ...(e.timers ? { started: e.timers } : {}) });
+    const out = step(kind, state, { kind: e.kind, payload: e.payload } as EventOf<M>, { ...ctx(e.actor, e.at, e.override), ...(e.timers ? { started: e.timers } : {}), ...(e.guards ? { guards: e.guards } : {}) });
     if (out.moved) state = out.to;
     else if (out.refused) anomalies.push({ at: e.at, kind: e.kind, refusal: out.refused });
   }

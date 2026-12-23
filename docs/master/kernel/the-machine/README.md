@@ -82,7 +82,7 @@ Provided, the statechart features, each in the conformance kind:
 | Entry and exit actions | Pure: change the node's data, raise or clear causes. Never I/O. |
 | Done events | `done.<state>` when a compound state's final child is entered, or every region of a parallel state is final. |
 | Transition priority | A child's transition beats its ancestor's on the same event. Between two parallel regions that conflict, the first in document order wins (SCXML conflict rules). |
-| Guards | Named pure guards on a transition, as today. |
+| Guards | Named pure guards on a transition. Every step says which of the event's guards held and which failed. |
 | Internal and self transitions | A transition may stay inside its source without exiting it. |
 | Timers | A timer belongs to one state. Entering the state starts it, leaving drops it, and entering again starts it afresh, also through history. |
 
@@ -122,7 +122,9 @@ Bound to `packages/kernel/src/machine/machine.ts` (`EventSpec.by`, `mayFire`), u
 
 Bound to two conformance kinds. `packages/kernel/src/machine/conformance.ts` is flat and exercises the interface of a kind: who may act, guards, overrides, causes and field rules. `packages/kernel/src/machine/conformance-nested.ts` uses every feature in the table above. `packages/kernel/src/machine/conformance-features-test.ts` reads the features from that table, so a feature written there with no case fails, and each case must fail on the same kind with its feature taken out.
 
-Replay takes each guard's answer from the moved line, held or overridden with a signed reason (`answersFrom` in `packages/kernel/src/machine/compare-append.ts`), and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency. It still runs the row's `reduce`, `raises` and `clears`, so the data replays as it was. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge.
+Replay takes each guard's answer from the moved line, held or overridden with a signed reason (`answersFrom` in `packages/kernel/src/machine/compare-append.ts`), and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency. It still runs the row's `reduce`, `raises` and `clears`, so the data replays as it was. A timer and a done event have no line of their own, so their guards are given no dependency, live or in replay, and give one answer in both. A person's reason passes the guards it names (`StepCtx.passes`), and any other failed guard still refuses.
+
+A content event, `amend` or `revise`, is taken by every kind, as `baseline` is, unless the kind defines its own. It lays the fields it sets over the node's data and takes away the ones it removes, so the next guard reads the amended amount. The state, its causes and its timers stay. An absent node and an absorbing state refuse it with `no-row`. Who may change what is [the door's question](../door-and-entry-classes/README.md#a-change-to-what-a-person-approved). Tested by `packages/kernel/src/machine/guard-answers-test.ts`.
 
 #### Timers
 
