@@ -1,0 +1,47 @@
+{
+  "id": "2026-12-23-solo-founder-journey",
+  "date": "2026-12-23",
+  "about": "One solo founder of a software startup walked through the platform on the real command line, from signing up to leaving. Question: a person's act must come from that person, so a call that names nobody, or that a worker sends in a person's name, is refused once signing is on. Delete: the way around signing, which was to leave the name out. Simplify: every command hands the name to the one identity hook, and the hook alone judges it. Accelerate: the journey runs in under a minute with no outside service. Automate: each thing a founder does is a case that passes or fails, so a stop is found by a run and not by a reader.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/router/identity.ts",
+      "verdict": "keep",
+      "why": "Proves who a call is for. It let a person's write that names nobody through, and signed for a worker running on the person's laptop."
+    },
+    {
+      "paths": "packages/naive/src/router/README.md",
+      "verdict": "keep",
+      "why": "Says what the identity hook refuses. The two refusals join it."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/bets.ts",
+      "verdict": "keep",
+      "why": "Knew the person's name and dropped it before the door."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/pre-registration.ts",
+      "verdict": "keep",
+      "why": "Knew the person's name and dropped it before the door."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/mentura.ts",
+      "verdict": "keep",
+      "why": "Dropped --by on a record write and on an accept, and let a worker accept in the person's name."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/signed-identity-test.ts",
+      "verdict": "keep",
+      "why": "The end to end test of signed identity. The new cases join it."
+    },
+    {
+      "paths": "packages/naive/test/founder/platform/**",
+      "verdict": "add",
+      "why": "One solo founder's journey through the platform as a program on the real command line. Each case passes or fails, and a feature's prose only points to its case."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list."
+    }
+  ]
+}
