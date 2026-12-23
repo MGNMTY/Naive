@@ -1,0 +1,41 @@
+{
+  "id": "naive-hand-records",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a connection, a role and a worker are written in each state, moved along each row and read back",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a running worker keeps its role and never gains reach, and an agent does not extend it",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a kind whose guard reads the world says so instead of moving on a record alone",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}

@@ -7,14 +7,14 @@ import test from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { admit, Authority, Host, type Answer } from "../../../../kernel/src/door/index.ts";
-import type { Instant, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Instant, KindId, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { memoryTimeline } from "../../../../kernel/src/ports/timeline-memory.ts";
 import { snapshotOf, Timeline, type Envelope } from "../../../../kernel/src/ports/timeline.ts";
 import { partDigest, payloadDigest, worldAt, type Part, type World } from "../../../../kernel/src/reads/index.ts";
 import { KindRegistry } from "../../../../kernel/src/registry/kind-registry.ts";
 import { globRegExp, readDataModel, ROOT, venturePaths } from "../../records/index.ts";
 import { BLOCKS, KEPT_RECORDS } from "./blocks.ts";
-import { registryFor } from "./index.ts";
+import { REGISTERED, registryFor } from "./index.ts";
 import { pathBetween, type ResolvedBlock } from "./record-kind.ts";
 import { eventsOf, recordFrom, recordKey, WRITTEN_AS_EVENTS, type Written } from "./record-events.ts";
 
@@ -60,13 +60,15 @@ test("every example record goes through the door and reads back as it was writte
         const place = file.split("/").slice(-2).join("~"), key = recordKey(record, body, place)!, w = eventsOf(record, null, body, [], place);
         const a: Answer = yield* send(w);
         assert.equal(a.outcome._tag, "moved");
-        assert.deepEqual(recordFrom(record, key, (yield* read).own), { ...(BLOCKS.some((b) => b.kind === record) ? { status: BLOCKS.find((b) => b.kind === record)!.fallback } : {}), ...body });
+        assert.deepEqual(recordFrom(record, key, (yield* read).own), { ...(KEPT_RECORDS.some((k) => k.record === record) ? {} : { status: record === "role" ? "durable" : BLOCKS.find((b) => b.kind === record)?.fallback ?? "declared" }), ...body });
       }));
     } catch (e) { bad.push(`${file}: ${(e as Error).message?.slice(0, 200)} ${JSON.stringify(e).slice(0, 200)}`); }
   }
   assert.deepEqual(bad, []);
 });
 
+/** An agent, whose every write is a draft of what it asks. */
+const AGENT = { actor: "writer", entryclass: "draft" } as const;
 /** The states a record type's own events reach with no system: the ones a person may write a record down in. */
 const byHand = (b: ResolvedBlock, s: string) => pathBetween(b, "absent", s)!.every((e) => typeof b.events[e]!.by === "string");
 const OWN = BLOCKS.filter((b) => b.list === null);
@@ -106,6 +108,52 @@ test("every move of every record type is one write, which may also change and ta
   assert.ok(moves > 300, String(moves));
 });
 
+const BY_HAND = ["connection", "role", "worker"].map((k) => REGISTERED.get(k as KindId)!);
+test("a connection, a role and a worker are written in each state and moved along each row, and read back", async () => {
+  let moves = 0;
+  for (const kind of BY_HAND) for (const m of kind.table.moves) {
+    const by = kind.table.events.find((e) => e.kind === m.on)!.by, body = (s: string) => ({ id: "one", status: s, note: "as it is" });
+    // What only a system reports is written down by nobody, so a node gets there by its own events.
+    const reports = (s: string) => pathBetween(kind.table as never, "absent", s)!.some((e) => kind.table.events.find((x) => x.kind === e)!.by.who === "system");
+    await run(Effect.gen(function* () {
+      if (m.from !== "absent") {
+        if (reports(m.from)) {
+          yield* send(eventsOf(kind.id, null, body("connected")));
+          yield* send(eventsOf(kind.id, body("connected"), body(m.from)), { actor: "naive:evidence", entryclass: "observation" });
+        } else yield* send(eventsOf(kind.id, null, body(m.from)));
+      }
+      const w = eventsOf(kind.id, m.from === "absent" ? null : body(m.from), body(m.to), [m.on]), at = `${kind.id} ${m.from} ${m.on}`;
+      assert.ok("events" in w && w.events.at(-1)!.event === m.on, `${at}: ${JSON.stringify(w)}`);
+      if (kind.table.events.find((e) => e.kind === m.on)!.class === "timer") return assert.match(yield* outcome(w), /^authority: .* is raised by replay, never sent/);
+      moves++;
+      const as = by.who === "system" ? { actor: by.id as string, entryclass: "observation" as const } : undefined;
+      const got = [yield* outcome(w, as), recordFrom(kind.id, "one", (yield* read).own)];
+      assert.deepEqual(got, ["moved", { ...REQUIRED[kind.id], ...body(m.to) }], at);
+    }));
+  }
+  assert.ok(moves >= 17, String(moves));
+});
+/** What a node says of itself before its record does, for the fields the record's schema requires. */
+const REQUIRED: Readonly<Record<string, Fields>> = { connection: { cluster: "" }, worker: { role: "", sponsor: "", writes: [], deployed_by: "" } };
+
+const WORKER = { id: "w1", role: "sales-rep", sponsor: "ada", writes: ["campaigns/**"], deployed_by: "ada", expires: "2027-01-01T00:00:00Z", status: "active" };
+test("a running worker keeps the role it was deployed as and never gains reach, and an agent does not extend it", async () => {
+  await run(Effect.gen(function* () {
+    assert.equal(yield* outcome(eventsOf("worker", null, WORKER), AGENT), "grants-reach: only a person activates a worker");
+    yield* send(eventsOf("worker", null, WORKER));
+    const told = (change: Fields, by?: Parameters<typeof send>[1]) => outcome(eventsOf("worker", WORKER, { ...WORKER, ...change }), by);
+    assert.match(yield* told({ role: "cfo" }), /^frozen: worker\/w1: role stays as it was/);
+    assert.match(yield* told({ writes: ["campaigns/**", "finance/**"] }), /^never-widens: .*finance\/\*\* is not in what it was given/);
+    assert.match(yield* told({ expires: "2030-01-01T00:00:00Z" }, AGENT), /^grants-reach/);
+    assert.deepEqual(recordFrom("worker", "w1", (yield* read).own), WORKER);
+    assert.deepEqual([yield* told({ writes: ["campaigns/spring/**"] }), yield* told({ expires: "2026-12-31T00:00:00Z" })], ["moved", "moved"]);
+  }));
+});
+
+test("a kind whose guard reads the world says so instead of moving on a record alone", () => {
+  for (const record of ["permission", "signing-key", "decision-record"]) assert.match(String((eventsOf(record, null, { id: "a" }) as { refuse: string }).refuse), /moves on a fact its record does not hold/, record);
+});
+
 const POLICY = { id: "refunds", status: "approved", rule: "30 days", owner: "ada" };
 test("an agent's change to an approved policy waits for a person, and the policy stands", async () => {
   await run(Effect.gen(function* () {
@@ -143,8 +191,6 @@ test("a write that is no event says why", () => {
   assert.equal(recordFrom("policy", "refunds", new Map()), null);
 });
 
-/** An agent, whose every write is a draft of what it asks. */
-const AGENT = { actor: "writer", entryclass: "draft" } as const;
 test("a record with no status is a person's: an agent's write of it waits, and so does a change and an end", async () => {
   for (const { record, key } of KEPT_RECORDS) await run(Effect.gen(function* () {
     const place = key === "given" ? "first" : undefined, id = key === "id" ? { id: "one" } : {};
