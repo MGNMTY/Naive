@@ -1,0 +1,45 @@
+{
+  "id": "kernel-published-envelope",
+  "realizes": [
+    "kernel/releases-and-consumers"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-512"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/releases-and-consumers/README.md",
+        "case": "the published files are what the code writes today",
+        "test": "packages/kernel/src/published-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/releases-and-consumers/README.md",
+        "case": "a client makes each envelope from its act alone, one step at a time",
+        "test": "packages/kernel/src/published-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/releases-and-consumers/README.md",
+        "case": "the door takes the published envelopes as signed",
+        "test": "packages/kernel/src/published-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/releases-and-consumers/README.md",
+        "case": "the published schema and the door refuse the same envelopes",
+        "test": "packages/kernel/src/published-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/published-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/published-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
