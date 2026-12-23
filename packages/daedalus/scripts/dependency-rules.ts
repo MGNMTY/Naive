@@ -251,7 +251,7 @@ export function checkForbidden(root: string, rules: Readonly<Record<string, Forb
     const seen = new Set<string>();
     for (const file of files) {
       if (!within(file, from) || !CODE.test(file) || file.includes("node_modules/") || !fileExists(join(root, file))) continue;
-      for (const m of allSpecifiers(readText(join(root, file)))) {
+      for (const m of readText(join(root, file)).matchAll(SPECIFIER)) {
         const target = normalize(join(dirname(file), m[1]));
         if (!within(target, to) || !fileExists(join(root, target))) continue;
         const edge = `${file} -> ${target}`;
