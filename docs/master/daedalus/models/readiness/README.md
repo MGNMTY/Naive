@@ -24,5 +24,5 @@ Not modelled: a rung that falls when a fact falls (a canary case deleted, a rele
 ## Where the code holds each action
 
 - Provenance, fact 1 of a real use: [`kitRun` in packages/daedalus/src/testing/kit.ts](../../../../../packages/daedalus/src/testing/kit.ts#L78-L87) answers `release` or `branch` for one check from the kit checkout, the pin and the release that may judge the tree with it, and says why when it is the branch.
-- The person's signature, checked by form alone: [`wellFormedAgreement` in packages/daedalus/scripts/preflight.ts](../../../../../packages/daedalus/scripts/preflight.ts#L193-L195) takes an EE id or a person's message id and resolves nothing further.
-- The rung itself, derived the way the module rule is: [`moduleState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L79-L84). The capability kind is not built.
+- The person's signature, checked by form alone: [`wellFormedAgreement` in packages/daedalus/scripts/preflight.ts](../../../../../packages/daedalus/scripts/preflight.ts#L197-L199) takes an EE id or a person's message id and resolves nothing further.
+- The rung itself, derived the way the module rule is: [`moduleState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L82-L87). The capability kind is not built.

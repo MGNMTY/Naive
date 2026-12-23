@@ -21,8 +21,8 @@ Not modelled: a relationship that ends while a message is in flight (the door re
 
 ## Where the code holds each action today
 
-- `Deliver`'s guard that a message never decides leans on the machine's authority rule: [`mayFire` in machine.ts](../../../../../packages/kernel/src/machine/machine.ts#L385-L392) lets a `person` event fire only for a person actor, so an observation the Naive platform admits for another box can never fire one.
-- `AdmittedOnce` leans on the step context's `admitted` flag: [`StepCtx.admitted` in machine.ts](../../../../../packages/kernel/src/machine/machine.ts#L319-L323) marks an event already on the timeline, which the door passes as false; the pair of sending box and act id is not built.
+- `Deliver`'s guard that a message never decides leans on the machine's authority rule: [`mayFire` in machine.ts](../../../../../packages/kernel/src/machine/machine.ts#L383-L390) lets a `person` event fire only for a person actor, so an observation the Naive platform admits for another box can never fire one.
+- `AdmittedOnce` leans on the step context's `admitted` flag: [`StepCtx.admitted` in machine.ts](../../../../../packages/kernel/src/machine/machine.ts#L317-L321) marks an event already on the timeline, which the door passes as false; the pair of sending box and act id is not built.
 
 Not built: messages between boxes. The door has no message entry, no relationship check for a sending box and no idempotence key per sending box and act (owner F-master).
 
