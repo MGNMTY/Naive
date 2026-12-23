@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-lost-test.ts"
     ],
-    "skeleton": "6a646e10669cad5fab128fe9a5b1263ab41686d1",
+    "skeleton": "2f4b06e44589c9729611e9b4409b2b779333c23c",
     "frozen": [
       "packages/daedalus/scripts/preflight-lost-test.ts"
     ],

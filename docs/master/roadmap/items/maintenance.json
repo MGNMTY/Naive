@@ -45,7 +45,8 @@
     "render-bound-sections",
     "decided-names-person",
     "watchdog-silent-stalls",
-    "view-lost-sentences"
+    "view-lost-sentences",
+    "preflight-nothing-lost"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
