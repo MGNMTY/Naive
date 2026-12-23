@@ -1,0 +1,104 @@
+{
+  "id": "kernel-delegated-rights",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-017",
+    "EE-497",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agent that was given the right makes the move itself, and the line says under which right",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "with no right given, another agent's, or one taken back, the move waits for a person",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "the agent's word that it holds the right counts for nothing",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a right covers the moves that name it and no other",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a right to move a record is no right to change what a person approved in it",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a right passes no guard, and a person needs none",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a model whose products say nothing of rights lets no agent make a person's move",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "only an act of a person's that an agent may ask for can be given away",
+        "test": "packages/kernel/src/door/delegated-right-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "the finance agent keeps the spend register itself, and the line says on whose word",
+        "test": "packages/naive/src/engine/kinds/rights-door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "another agent's write waits for a person",
+        "test": "packages/naive/src/engine/kinds/rights-door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a founder who takes the right back is asked again from then on",
+        "test": "packages/naive/src/engine/kinds/rights-door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a founder gives the right to another role, and the first one loses it",
+        "test": "packages/naive/src/engine/kinds/rights-door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agent gives itself no right: its write of the rights waits, and changes nothing meanwhile",
+        "test": "packages/naive/src/engine/kinds/rights-door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "what a person approved stays theirs to change, the register's keeper included",
+        "test": "packages/naive/src/engine/kinds/rights-door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agent decides on what it read: a record that changed since goes back to it",
+        "test": "packages/naive/src/engine/kinds/rights-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/door/delegated-right-test.ts",
+      "packages/naive/src/engine/kinds/rights-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/door/delegated-right-test.ts",
+      "packages/naive/src/engine/kinds/rights-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
