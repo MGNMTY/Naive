@@ -44,14 +44,14 @@ assert.deepEqual(set(cfg), ["ended", "root"]);                                  
 assert.equal(macrostep(chart, cfg, "next")._tag, "NoTransition");
 console.log("macrostep: 11 checks pass");
 // A flat kind replays to the same status on both machines.
-import { fromFlat } from "./macrostep.ts";
+import { chartOf } from "./macrostep.ts";
 const flat = { states: { open: {}, held: {}, closed: { absorbing: true as const } }, initial: "open" as const,
   moves: [{ from: ["open", "held"] as const, on: "close" as const, to: "closed" as const }, { from: "open" as const, on: "hold" as const, to: "held" as const }, { from: "held" as const, on: "hold" as const, to: "same" as const }] };
-const fc = fromFlat(flat);
+const fc = chartOf(flat);
 let f = initialConfig(fc);
 for (const ev of ["hold", "hold", "close"] as const) { const m = macrostep(fc, f, ev); assert.equal(m._tag, "Moved"); if (m._tag === "Moved") f = m.cfg; }
-assert.deepEqual([...f.active].sort(), ["closed", "kind"]);
-console.log("fromFlat: replay matches the flat table");
+assert.deepEqual([...f.active].sort(), ["#", "closed"]);
+console.log("chartOf: replay matches the flat table");
 // Deep history remembers a leaf below a child compound: work > review > r2, pause, resume brings back r2 with review.
 type D = "root" | "work" | "drafting" | "review" | "r1" | "r2" | "paused";
 const deep: Chart<D, "go" | "next" | "pause" | "resume"> = { root: "root", states: {

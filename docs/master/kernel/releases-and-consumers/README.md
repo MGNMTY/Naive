@@ -136,7 +136,7 @@ An executable model pins one kernel version, a field of the executable model rec
 Adoption, in order:
 
 1. The kernel package is created and the effect core's pieces move into it as driven ports; Naive's `core/effect/*` re-exports keep the 117 importers working, then move.
-2. The flat machine runs on `macrostep.ts` through `fromFlat`, and every fixture timeline replays the same.
+2. Every flat kind runs on `macrostep.ts` through `chartOf`, and follows its table in every case ([`flat-on-macrostep-test.ts`](../../../../packages/naive/src/engine/kinds/flat-on-macrostep-test.ts)).
 3. Daedalus registers its first kernel kinds from its own models, first as EE-497 orders: the check run, the build, the claim and the spec's life (`docs/master/daedalus/models/check-run`, `build`, `claim`, `spec-life`).
 4. Naive's product words move out of the kernel unions under the `naive:` prefix, in one wave ([the vocabulary](../vocabulary/README.md)). Old lines that use a moved word read through its successor ([Moving a word into the kernel](../vocabulary/README.md#moving-a-word-into-the-kernel)).
 5. Products in other repositories move at their intake: a second interpreter (Mentura3's) is deleted and its kinds registered on the kernel; Polity's act log becomes events through the door on the Postgres host ([hosts](../hosts-and-boxes/README.md#the-postgres-host)).

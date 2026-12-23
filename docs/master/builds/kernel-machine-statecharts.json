@@ -1,0 +1,55 @@
+{
+  "id": "kernel-machine-statecharts",
+  "realizes": [
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-499"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/models/statechart/Statechart.tla",
+        "case": "noexit: a pause leaves every nested state, and what each region remembers is kept",
+        "test": "packages/naive/src/platform/graph/machine-statechart-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/models/statechart/Statechart.tla",
+        "case": "nohistory: a resume through history brings the review back, and a plain start does not",
+        "test": "packages/naive/src/platform/graph/machine-statechart-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/models/statechart/Statechart.tla",
+        "case": "earlydone: the node is done only when both regions are, and in the same step as the last one",
+        "test": "packages/naive/src/platform/graph/machine-statechart-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "replay from a checkpoint read back as JSON gives the node the whole log gives",
+        "test": "packages/naive/src/platform/graph/machine-statechart-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "done events that never settle refuse the event, and the node is unchanged",
+        "test": "packages/naive/src/platform/graph/machine-statechart-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "kindProblems reports a tree that breaks a rule",
+        "test": "packages/naive/src/platform/graph/machine-statechart-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/machine-statechart-test.ts"
+    ],
+    "skeleton": "71fa7d03153d4aebf65e5c64ef6b100fa2120914",
+    "frozen": [
+      "packages/naive/src/platform/graph/machine-statechart-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SLbpVyesBHZiubVDBinmKw"
+  }
+}

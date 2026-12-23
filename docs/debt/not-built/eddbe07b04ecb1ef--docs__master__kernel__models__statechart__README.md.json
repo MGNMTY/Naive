@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/models/statechart/README.md",
-  "anchor": "eddbe07b04ecb1ef",
-  "owner": "F-master",
-  "text": "- [A state today is one atomic spec with a stage](../../../../../packages/naive/src/platform/graph/machine.ts#L184-L184), which the state tree of EE-499 replaces; the actions `Pause`, `Resume` and `DoneOpen` are not built."
-}

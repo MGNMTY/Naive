@@ -20,4 +20,4 @@ Not modelled: deep history, guards, conflicting transitions at two levels.
 
 ## The code it is held to
 
-- [A state today is one atomic spec with a stage](../../../../../packages/naive/src/platform/graph/machine.ts#L184-L184), which the state tree of EE-499 replaces; the actions `Pause`, `Resume` and `DoneOpen` are not built.
+- [A state may sit in a parent, hold regions and act on entry and exit](../../../../../packages/naive/src/platform/graph/machine.ts#L197-L197), the state tree of EE-499. `Pause`, `Resume` and `DoneOpen` are rows of the example kind in [`machine-statechart-test.ts`](../../../../../packages/naive/src/platform/graph/machine-statechart-test.ts), whose tests noexit, nohistory and earlydone are the three bug paths.

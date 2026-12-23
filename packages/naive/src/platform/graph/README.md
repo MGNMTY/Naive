@@ -59,11 +59,11 @@ flowchart TD
 
 ## The kernel's design, as code
 
-These files are the shared kernel's design written as the code it is ([the kernel partition](../../../../../docs/master/kernel/README.md)). Nothing here imports them yet: `machine.ts` keeps running the flat table until the kernel build swaps them in.
+These files are the shared kernel's design written as the code it is ([the kernel partition](../../../../../docs/master/kernel/README.md)). `machine.ts` runs on `macrostep.ts`; nothing imports the others yet.
 
 | Path | Holds |
 |---|---|
-| [`macrostep.ts`](./macrostep.ts) | The Harel statechart machine with SCXML's algorithm: `microstep`, `macrostep`, `initialConfig`, `legal`, and `fromFlat`, which puts a flat kind on it. Tested by [`macrostep-test.ts`](./macrostep-test.ts), which also holds it to SCXML's own procedures on seeded random charts |
+| [`macrostep.ts`](./macrostep.ts) | The Harel statechart machine with SCXML's algorithm: `microstep`, `macrostep`, `initialConfig`, `legal`, and `chartOf`, which puts a flat kind on it. Tested by [`macrostep-test.ts`](./macrostep-test.ts), which also holds it to SCXML's own procedures on seeded random charts. `step` and `replay` over a kind with nested states are tested by [`machine-statechart-test.ts`](./machine-statechart-test.ts) |
 | [`kind-aspects.ts`](./kind-aspects.ts) | The kernel kind contract: side effects and visibility written, or `none` with a reason; guards that name the edges they read; function, purpose and the other aspects computed. [`kind-aspects-probe-test.ts`](./kind-aspects-probe-test.ts) compiles five broken kinds and requires tsc to refuse each |
 | [`kernel-goal.ts`](./kernel-goal.ts) | The goal kind: measures that read kinds, the person's `life` region and the computed `progress` region, and which goals a kind serves; [`kernel-goal-test.ts`](./kernel-goal-test.ts) holds each guard |
 | [`timers.ts`](./timers.ts), [`valid-time.ts`](./valid-time.ts) | Which timers run after a macrostep, firing what is due, the dates a release compares and the key of the work a timer starts; and which lines a read as of a valid time folds. Tested by [`timers-test.ts`](./timers-test.ts) and [`valid-time-test.ts`](./valid-time-test.ts). Design for the kernel, not wired |
@@ -129,7 +129,7 @@ Replay is a left fold, so the fold of a prefix is always a sound place to resume
 ## How it connects
 
 - Called by: [`admit.ts`](./admit.ts), the door, [`../../engine/kinds/worker.ts`](../../engine/kinds/README.md), the worker kind, through `describe`, and [`kinds/gap.ts`](../../engine/kinds/gap.ts), which describes the gap kind and folds its events through `step`. The kinds register when [`../../engine/agents/workers.ts`](../../engine/agents/workers.ts) loads, which the router already imports. The timeline is called by `appendAnswer` in `../engine/judge-answers.ts`, `recordRun` in `../engine/due.ts`, `record` in `../../core/provenance.ts` through the port this module registers, the router's append action for a detector's ledger and the recipe route for an experiment log. `propagate.ts` is called by `checkpoints.ts` and by [`../../engine/kinds/document.ts`](../../engine/kinds/document.ts), whose rungs read their staleness and their ladder from `EDGE_RULES` rather than from a cascade of their own.
-- Calls: `machine.ts` imports `node:crypto` alone, for the sha256 of a kind's table, and no other unit, so layer A's rule holds. `propagate.ts` imports `machine.ts` and nothing else, and is pure. `timeline.ts` imports `effect`, the clock, the provenance lock and `run-chain.ts`, and `checkpoints.ts` adds the blob store and `VentureFs`. None imports a unit above platform.
+- Calls: `machine.ts` imports `macrostep.ts` and `node:crypto`, for the sha256 of a kind's table, and no other unit, so layer A's rule holds. `propagate.ts` imports `machine.ts` and nothing else, and is pure. `timeline.ts` imports `effect`, the clock, the provenance lock and `run-chain.ts`, and `checkpoints.ts` adds the blob store and `VentureFs`. None imports a unit above platform.
 - Records: the cache alone, at `.naive/graph/checkpoints.json`, a derived file safe to delete: a read with no checkpoint replays from the first line. A kind says in its `stored` which record projects it, and the projection is the door's work, not the machine's.
 
 ## Not built

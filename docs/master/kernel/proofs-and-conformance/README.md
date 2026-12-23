@@ -126,7 +126,7 @@ The generated cases (`GraphCases.lean`) become pairs of a configuration and an e
 
 ### The statechart-claim check
 
-`check-statechart-claims` reads every kind registered with the kernel, every TLA model folder and every doc line in the master design that says "statechart". It fails a claim when the thing claimed has no compound or parallel state and is not a flat kind passed through `fromFlat`, and when a model named a statechart has no region or hierarchy in its states. A kind that is flat by design says so in its contract (`behavior: flat`), and the check then refuses the word "statechart" for it.
+`check-statechart-claims` reads every kind registered with the kernel, every TLA model folder and every doc line in the master design that says "statechart". It fails a claim when the thing claimed has no compound or parallel state and is not a flat kind passed through `chartOf`, and when a model named a statechart has no region or hierarchy in its states. A kind that is flat by design says so in its contract (`behavior: flat`), and the check then refuses the word "statechart" for it.
 
 ### Conformance across adapters
 
