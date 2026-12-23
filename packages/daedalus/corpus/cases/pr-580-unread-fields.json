@@ -1,0 +1,47 @@
+[
+  {
+    "id": "unread-fields-hold",
+    "check": "daedalus:unread-fields",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every field an element or a program states is read by code that runs, or is listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "pr-580-a-verb-no-code-reads",
+    "check": "daedalus:unread-fields",
+    "source": {
+      "_tag": "pr",
+      "number": 580
+    },
+    "about": "The element's verb went in as a string that no code read, and stayed so for eight days while the elements were called code. Here nothing lists it, as on the day it merged.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/unread-fields.json",
+        "from": "    \"Element.verb.generic\",\n",
+        "to": ""
+      }
+    ],
+    "expect": "fail",
+    "says": "Element.verb.generic is stated and no code that runs reads it"
+  },
+  {
+    "id": "pr-615-a-deadline-no-code-enforces",
+    "check": "daedalus:unread-fields",
+    "source": {
+      "_tag": "pr",
+      "number": 615
+    },
+    "about": "A person task stated a deadline that nothing enforced. Here nothing lists it, as on the day it merged.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/checks/unread-fields.json",
+        "from": "    \"PersonTask.deadline\",\n",
+        "to": ""
+      }
+    ],
+    "expect": "fail",
+    "says": "PersonTask.deadline is stated and no code that runs reads it"
+  }
+]

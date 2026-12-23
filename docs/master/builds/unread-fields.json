@@ -1,0 +1,53 @@
+{
+  "id": "unread-fields",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-correction-checks",
+  "decisions": [
+    "EE-483",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-483",
+        "case": "an element states a verb that no running code reads, and the check names it",
+        "test": "packages/naive/src/checks/check-unread-fields-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a field read by access, by destructuring, or under a narrower type it was handed to is not reported",
+        "test": "packages/naive/src/checks/check-unread-fields-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a field of the same name on another type is no reader",
+        "test": "packages/naive/src/checks/check-unread-fields-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "tests, checks, element declarations and importers do not count as code that runs",
+        "test": "packages/naive/src/checks/check-unread-fields-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a listed field passes, and one more fails even when another left the list",
+        "test": "packages/naive/src/checks/check-unread-fields-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-unread-fields-test.ts"
+    ],
+    "skeleton": "3520f1bc62b8a2e7cf5c1eb34ca4a007f616d75c",
+    "frozen": [
+      "packages/naive/src/checks/check-unread-fields-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81y4thLJBTMBaJy199KYcMX"
+  }
+}
