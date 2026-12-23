@@ -62,6 +62,9 @@ const typesOf = (t: string | readonly string[] | undefined): readonly string[] =
 
 const sameJson = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+/** The values a schema allows when it names them: a const is a list of one. */
+const valuesOf = (schema: JsonSchemaObject): readonly unknown[] | undefined => schema.enum ?? (schema.const === undefined ? undefined : [schema.const]);
+
 /**
  * Detects structural breaking changes between two JSON Schema versions.
  * Breaking: removed property, new required property without default, narrowed or changed type,
@@ -85,16 +88,15 @@ export function breakingChanges(prev: JsonSchemaObject, next: JsonSchemaObject, 
     reasons.push(`${path}: type constrained to ${nextTypes.join("|")}`);
   }
 
-  if (prev.const !== undefined && !sameJson(prev.const, next.const)) {
+  const prevValues = valuesOf(prev), nextValues = valuesOf(next);
+  if (prev.const !== undefined && (nextValues === undefined || (next.const !== undefined && !sameJson(prev.const, next.const)))) {
     reasons.push(`${path}: const changed from ${JSON.stringify(prev.const)} to ${JSON.stringify(next.const)}`);
-  }
-
-  if (next.enum !== undefined) {
-    if (prev.enum === undefined) {
+  } else if (nextValues !== undefined) {
+    if (prevValues === undefined) {
       reasons.push(`${path}: enum restriction added`);
     } else {
-      for (const allowed of prev.enum) {
-        if (!next.enum.some((x) => sameJson(x, allowed))) {
+      for (const allowed of prevValues) {
+        if (!nextValues.some((x) => sameJson(x, allowed))) {
           reasons.push(`${path}: enum value removed (${JSON.stringify(allowed)})`);
         }
       }
