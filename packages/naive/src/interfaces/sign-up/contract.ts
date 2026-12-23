@@ -5,11 +5,13 @@
 // What a person may know about a refusal is `why`, a closed list. `message` is the sentence the command line prints.
 import { Context, type Effect, Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSecurity } from "effect/http-api";
-import { Approved } from "../hosted/acts.ts";
+import { Approved, PasskeyChange } from "../hosted/acts.ts";
 import { ActsStatement } from "../hosted/approval.ts";
 
 /** How long a mailed code can be used. */
 export const CODE_MINUTES = 5;
+/** How many wrong tries end a mailed code. */
+export const CODE_TRIES = 3;
 /** How long the page's link can be used. */
 export const LINK_MINUTES = 10;
 /** How long a session on a command line lasts. */
@@ -30,12 +32,8 @@ export const DeviceLabel = Schema.String.check(Schema.isPattern(/^[\w .,()-]{1,6
 /** A person's own space: its box, who they are in it, and whether its founding is finished. Null before it is founded. */
 export const Space = Schema.Struct({ box: Schema.NonEmptyString, person: Schema.NonEmptyString, state: Schema.Literals(["provisioning", "active"]) });
 export type Space = typeof Space.Type;
-/** All the platform itself can say of the caller. Who they are and what they run is in their boxes, which answer to a signature only. */
-export const Me = Schema.Struct({ account: AccountId, space: Schema.NullOr(Space) });
-export type Me = typeof Me.Type;
-
 /** Why a step of signing up is refused. */
-export const Why = Schema.Literals(["wrong-code", "expired-link", "closed-by-person"]);
+export const Why = Schema.Literals(["wrong-code", "expired-link", "closed-by-person", "passkey"]);
 export type Why = typeof Why.Type;
 
 /** A step the platform will not take, with the reason a person can act on. */
@@ -51,24 +49,43 @@ export class Unavailable extends Schema.TaggedError<Unavailable>()("Unavailable"
  *  address has an account. The answer is the same for both, so it tells nobody which addresses have one. */
 export const CodeAsked = Schema.Struct({ minutes: Schema.Number, opens: Schema.optionalKey(Schema.String) });
 
-/** What the command line gets once the mailed code was right: a page to open, and a secret only it can collect with. */
-export const Started = Schema.Struct({
-  /** What the passkey will be asked to approve: this device's key, what the device is called, and until when. */
-  statement: ActsStatement,
+/** A page to open, and a secret only this command line can collect with. */
+const Page = {
   /** Known only to this command line. With it, and after the passkey is touched, it collects its session once. */
   device: Schema.RedactedFromValue(Schema.NonEmptyString),
-  /** The page to open. The part after # is a secret and never reaches a server's log. */
+  /** The page to open. By itself it opens nothing: it asks for the code. Other programs on a computer can see an address that a
+   *  browser is started with, so the address may not be what lets somebody in. */
   page: Schema.NonEmptyString,
-  /** The short code the page shows too, so the person sees that the page belongs to this command line. */
-  compare: Schema.NonEmptyString,
+  /** The code a person reads on this command line and types on the page, so that the page belongs to whoever sits here. */
+  code: Schema.NonEmptyString,
+  poll_seconds: Schema.Number,
+};
+/** What the command line gets once the mailed code was right. */
+export const Started = Schema.Struct({
+  ...Page,
+  /** What the passkey will be asked to approve: this device's key, what the device is called, and until when. */
+  statement: ActsStatement,
   /** True when the account has no passkey yet, so the page adds the first one. */
   first: Schema.Boolean,
-  poll_seconds: Schema.Number,
 });
 export type Started = typeof Started.Type;
+/** The page for a change of somebody's passkeys. */
+export const Opened = Schema.Struct(Page);
+export type Opened = typeof Opened.Type;
+
+/** A passkey as its person tells it from another: a short mark worked out from its public half, when it was added, and whether
+ *  it is kept in an account that syncs or on one device. `here` is the one that let this command line in. */
+export const Held = Schema.Struct({ mark: Schema.NonEmptyString, added_at: Schema.String, synced: Schema.Boolean, here: Schema.Boolean });
+export type Held = typeof Held.Type;
+/** The mark of a passkey: eight letters and digits of its id, in two halves. The command line works it out itself for what it sends to a box. */
+export const markOf = (keyId: string): string => { const mark = keyId.slice(4, 12).toUpperCase(); return `${mark.slice(0, 4)}-${mark.slice(4)}`; };
 
 export const Collected = Schema.Union([
   Schema.Struct({ state: Schema.Literal("waiting") }),
+  /** A passkey was added on the page. It counts for nothing until whoever sits here says that it is theirs. */
+  Schema.Struct({ state: Schema.Literal("confirm"), passkey: Held }),
+  /** The change of the person's passkeys is made. */
+  Schema.Struct({ state: Schema.Literal("changed") }),
   /** The session, and what the passkey answered. The device keeps the answer: it lets the device's key into each box. */
   Schema.Struct({ state: Schema.Literal("signed-in"), session: Schema.RedactedFromValue(Schema.NonEmptyString), approved: Schema.Struct({ passkey: Approved.fields.passkey, assertion: Approved.fields.assertion }) }),
 ]);
@@ -76,10 +93,15 @@ export const Collected = Schema.Union([
 export const SignOutScope = Schema.Literals(["here", "everywhere"]);
 export type SignOutScope = typeof SignOutScope.Type;
 
-/** The account a request's session belongs to, and the one act on that session: ending it. */
-export class Caller extends Context.Service<Caller, { readonly account: AccountId; readonly signOut: (scope: SignOutScope) => Effect.Effect<void, Unavailable> }>()("hosted/Caller") {}
+/** All the platform itself can say of the caller: their account, their space, their passkeys, and every change of those since the
+ *  first, as a passkey answered it. Who they are and what they run is in their boxes, which answer to a signature only. */
+export const Me = Schema.Struct({ account: AccountId, space: Schema.NullOr(Space), passkeys: Schema.Array(Held), changes: Schema.Array(PasskeyChange) });
+export type Me = typeof Me.Type;
 
-/** Every endpoint but the three of signing in asks for a session. */
+/** The account a request's session belongs to, and the one act on that session: ending it. */
+export class Caller extends Context.Service<Caller, { readonly account: AccountId; readonly session: string; readonly signOut: (scope: SignOutScope) => Effect.Effect<void, Unavailable> }>()("hosted/Caller") {}
+
+/** Every endpoint but the four of signing in asks for a session. */
 export class Session extends HttpApiMiddleware.Service<Session, { provides: Caller; requires: never }>()("hosted/Session", {
   requiredForClient: true,
   security: { bearer: HttpApiSecurity.bearer },
@@ -91,6 +113,8 @@ export class SignUpGroup extends HttpApiGroup.make("signUp")
     HttpApiEndpoint.post("code", "/code", { payload: Schema.Struct({ address: TypedAddress }), success: CodeAsked, error: [TooMany, Unavailable] }),
     HttpApiEndpoint.post("start", "/start", { payload: Schema.Struct({ address: TypedAddress, code: Schema.RedactedFromValue(Schema.String), key: DeviceKey, device: DeviceLabel }), success: Started, error: [SignUpRefused, TooMany, Unavailable] }),
     HttpApiEndpoint.post("collect", "/collect", { payload: Schema.Struct({ device: Schema.RedactedFromValue(Schema.String) }), success: Collected, error: [SignUpRefused, Unavailable] }),
+    /** Whoever sits at the command line says whether the passkey that was just added is theirs. */
+    HttpApiEndpoint.post("confirm", "/confirm", { payload: Schema.Struct({ device: Schema.RedactedFromValue(Schema.String), yes: Schema.Boolean }), success: Schema.Struct({ counts: Schema.Boolean }), error: [SignUpRefused, Unavailable] }),
   )
   .prefix("/v1/sign-up") {}
 
@@ -99,6 +123,8 @@ export class MeGroup extends HttpApiGroup.make("me")
     HttpApiEndpoint.get("read", "/me", { success: Me, error: Unavailable }),
     /** The same person on the same device after its key ran out: the page again, without a mailed code. */
     HttpApiEndpoint.post("device", "/me/device", { payload: Schema.Struct({ key: DeviceKey, device: DeviceLabel }), success: Started, error: [TooMany, Unavailable] }),
+    /** The page for one more passkey, or for one that goes, by its mark. */
+    HttpApiEndpoint.post("passkeys", "/me/passkeys", { payload: Schema.Union([Schema.Struct({ does: Schema.Literal("adds") }), Schema.Struct({ does: Schema.Literal("removes"), mark: Schema.String })]), success: Opened, error: [SignUpRefused, TooMany, Unavailable] }),
     HttpApiEndpoint.post("signOut", "/sign-out", { payload: Schema.Struct({ scope: SignOutScope }), success: Schema.Struct({ signed_out: SignOutScope }), error: Unavailable }),
   )
   .middleware(Session)

@@ -1,6 +1,6 @@
-// The one page's script, run in the person's browser. It does two things: it touches a passkey, and it asks the person
-// about an assistant. It holds no secret longer than it must: the link's secret comes after the # of the address, so no
-// server sees it in an address, and it leaves the address bar at once.
+// The one page's script, run in the person's browser. It does two things: it makes and touches passkeys, and it asks the person
+// about an assistant. What says which request the page is for comes after the # of the address, so no server sees it in an
+// address, and it leaves the address bar at once. It opens nothing without the code the person types.
 //
 // build.ts compiles this file alone and the Worker serves it as /passkey.js.
 
@@ -37,21 +37,23 @@ const busy = (button: HTMLButtonElement, work: () => Promise<void>): void => {
     button.disabled = true;
     work().catch((e: unknown) => {
       const name = e instanceof Error ? e.name : "";
-      refused({ status: 0, body: { message: name === "NotAllowedError" ? "No passkey was used. Try again when you are ready." : name === "SecurityError" ? "This page is not at the address your passkey belongs to. Open the address from your command line." : name === "InvalidStateError" ? "This device already holds a Naive passkey for this account." : "This browser could not use a passkey. Try another browser, or your phone." } });
+      refused({ status: 0, body: { message: name === "NotAllowedError" ? "No passkey was used. Try again when you are ready." : name === "SecurityError" ? "This page is not at the address your passkey belongs to. Open the address from your command line." : name === "InvalidStateError" ? "This device has a passkey for this account already. Use another device, or a security key." : "This browser could not use a passkey. Try another browser, or your phone." } });
     }).finally(() => { button.disabled = false; });
   });
 };
 const button = (id: string): HTMLButtonElement => at(id) as HTMLButtonElement;
 
-const create = (link: string): Promise<Said> =>
-  post("/passkey/add/options", { link }).then((o) => {
+/** The page's own request, and the code that was typed for it. */
+type Linked = { readonly link: string; readonly typed: string };
+const create = (linked: Linked): Promise<Said> =>
+  post("/passkey/add/options", linked).then((o) => {
     if (o.status !== 200) return o;
     return navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(o.body as unknown as Options) })
-      .then((made) => post("/passkey/add/verify", { link, response: (made as PublicKeyCredential).toJSON() }));
+      .then((made) => post("/passkey/add/verify", { ...linked, response: (made as PublicKeyCredential).toJSON() }));
   });
 
-const touch = (asked: { link?: string; query?: string }): Promise<Said> =>
-  post("/passkey/touch/options", asked.link === undefined ? {} : { link: asked.link }).then((o) => {
+const touch = (asked: Linked | { readonly query: string }): Promise<Said> =>
+  post("/passkey/touch/options", "link" in asked ? asked : {}).then((o) => {
     if (o.status !== 200) return o;
     return navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(o.body as unknown as Options) })
       .then((used) => post("/passkey/touch/verify", { ...asked, response: (used as PublicKeyCredential).toJSON() }));
@@ -60,7 +62,22 @@ const touch = (asked: { link?: string; query?: string }): Promise<Said> =>
 const follow = (said: Said): void => {
   if (said.status !== 200) return refused(said);
   const next = said.body["next"];
-  if (typeof next === "string") location.assign(next); else show("done");
+  if (typeof next === "string") return location.assign(next);
+  const mark = said.body["mark"];
+  if (typeof mark === "string") { text("done-mark", mark); at("done-made").hidden = false; }
+  show("done");
+};
+
+/** The page for one request, once the right code was typed. */
+const goesOn = (linked: Linked, { does, first, device, until, mark, added_at }: Record<string, unknown>): void => {
+  const lets = (made: unknown): void => { text("let-mark", String(made)); show("let"); };
+  if (does === "signs-in") { text("touch-device", String(device)); text("touch-until", day(until)); show(first === true ? "add" : "touch"); }
+  else if (does === "removes") { text("gone-mark", String(mark)); text("gone-added", day(added_at)); show("gone"); }
+  else if (mark === undefined) show("more"); else lets(mark);
+  busy(button("add-go"), () => create(linked).then((r) => (r.status === 200 ? show("touch") : refused(r))));
+  busy(button("more-go"), () => create(linked).then((r) => (r.status === 200 ? lets(r.body["mark"]) : refused(r))));
+  for (const id of ["touch-go", "let-go", "gone-go"]) busy(button(id), () => touch(linked).then(follow));
+  for (const id of ["add-no", "touch-no", "more-no", "let-no", "gone-no"]) busy(button(id), () => post("/passkey/refuse", linked).then((r) => (r.status === 200 ? show("refused") : refused(r))));
 };
 
 const passkeyPage = (): void => {
@@ -68,16 +85,16 @@ const passkeyPage = (): void => {
   const query = location.search.slice(1);
   history.replaceState(null, "", location.pathname + location.search);
   if (link) {
-    void post("/passkey/request", { link }).then((said) => {
-      if (said.status !== 200) { show("ended"); return refused(said); }
-      const first = said.body["first"] === true;
-      text("touch-device", String(said.body["device"])); text("touch-until", day(said.body["until"]));
-      text("add-compare", String(said.body["compare"])); text("touch-compare", String(said.body["compare"]));
-      show(first ? "add" : "touch");
-      busy(button("add-go"), () => create(link).then((r) => (r.status === 200 ? show("touch") : refused(r))));
-      busy(button("touch-go"), () => touch({ link }).then(follow));
-      for (const id of ["add-no", "touch-no"]) busy(button(id), () => post("/passkey/refuse", { link }).then((r) => (r.status === 200 ? show("refused") : refused(r))));
-    });
+    const typed = at("typed") as HTMLInputElement;
+    show("code");
+    typed.focus();
+    // A person ends a line with Enter, as on the command line the code comes from.
+    typed.addEventListener("keydown", (e) => { if (e.key === "Enter") button("code-go").click(); });
+    busy(button("code-go"), () => post("/passkey/request", { link, typed: typed.value }).then((said) => {
+      if (said.status === 200) return goesOn({ link, typed: typed.value }, said.body);
+      if (said.body["why"] === "expired-link") show("ended");
+      refused(said);
+    }));
   } else if (query.includes("client_id=")) {
     show("assistant");
     busy(button("assistant-go"), () => touch({ query }).then(follow));

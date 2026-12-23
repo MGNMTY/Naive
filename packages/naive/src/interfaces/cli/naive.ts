@@ -19,6 +19,8 @@
 //   naive mcp                                       serve the venture to an agent over MCP (stdio)
 //   naive sign-up | sign-in | whoami | records <type> [<id>] [--in <box>] | sign-out [--everywhere]
 //                                                   your account on the Naive platform: a mailed code, then a passkey in the browser (EE-363)
+//   naive passkey list | add | remove <mark>        the passkeys that open that account: a second one, or one that goes (EE-342)
+//   naive organization rename "<name>" [--in <box>] another name for your organization on the platform
 //   naive types                                     the venture types, each with its roles, packages and first decisions (EE-082)
 //   naive setup [state|artifact|answer|point|confirm]  set the venture up: the state, an artifact of it, and
 //                                                   confirming the answers the model relayed (EE-083)
@@ -547,7 +549,7 @@ else if (cmd === "types") {
 else if (cmd === "api") {
   // The local HTTP API with the capability registry's route lock registered (packages/naive/src/interfaces/cli/api.ts).
   process.exit(run("packages/naive/src/interfaces/cli/api.ts", rest));
-} else if (cmd === "sign-up" || cmd === "sign-in" || cmd === "whoami" || cmd === "records" || cmd === "sign-out") {
+} else if (cmd === "sign-up" || cmd === "sign-in" || cmd === "whoami" || cmd === "records" || cmd === "passkey" || cmd === "organization" || cmd === "sign-out") {
   process.exit(run("packages/naive/src/interfaces/sign-up/sign-up.ts", [cmd, ...rest]));
 } else if (cmd === "mcp") {
   // The MCP server, on the venture this runs in: `claude mcp add naive -- npx naive mcp`. Outside a

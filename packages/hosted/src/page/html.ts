@@ -1,10 +1,5 @@
 // The one page, as plain HTML with no framework. It is served for /passkey and for /allow, and it shows one part at a
-// time. Every word a person reads is here; the script only fills in the two codes and the assistant's own words.
-
-const compare = (id: string) => `
-      <p class="label">Your command line shows this code</p>
-      <p class="code" id="${id}-compare"></p>
-      <p>Go on only if the two codes are the same and you started this yourself. If somebody sent you this page, close it: they would be signed in as you.</p>`;
+// time. Every word a person reads is here; the script only fills in a passkey's mark, the device, the time and the assistant's own words.
 
 export const PAGE = `<!doctype html>
 <html lang="en">
@@ -19,9 +14,17 @@ export const PAGE = `<!doctype html>
 <header>Naive</header>
 <main>
   <section id="loading"><p>One moment.</p></section>
+  <section id="code" hidden>
+    <h1>Type the code from your command line</h1>
+    <p>Your command line shows a code of eight letters and digits. Type it here, on this computer or on your phone.</p>
+    <label class="label" for="typed">The code</label>
+    <input id="typed" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" autofocus>
+    <p>Type it only if you started this yourself and the code is on a screen in front of you. If somebody sent you this page or a code, close the page: they would be signed in as you. Nobody from Naive asks for it.</p>
+    <button id="code-go">Go on</button>
+  </section>
   <section id="add" hidden>
     <h1>Add your passkey</h1>
-    <p>A passkey is how you sign in to Naive. Your phone or computer keeps it, and asks for your face, your finger or its screen lock. There is no password.</p>${compare("add")}
+    <p>A passkey is how you sign in to Naive. Your phone or computer keeps it, and asks for your face, your finger or its screen lock. There is no password.</p>
     <p>After that you use it once, to let your command line in.</p>
     <button id="add-go">Add a passkey</button>
     <button id="add-no" class="plain">This was not me</button>
@@ -33,9 +36,33 @@ export const PAGE = `<!doctype html>
       <dt>Until</dt><dd id="touch-until"></dd>
       <dt>It may</dt><dd>read and change what is yours on Naive, as you</dd>
     </dl>
-    <p>Naive itself holds no key that signs as you. A mailed code alone does not open an account: your passkey does.</p>${compare("touch")}
+    <p>Naive itself holds no key that signs as you. A mailed code alone does not open an account: your passkey does.</p>
     <button id="touch-go">Use my passkey</button>
     <button id="touch-no" class="plain">This was not me</button>
+    <p class="small">Lost your passkey? If you added a second one, use that. There is no other way back into an account yet, not by mail and not by asking Naive.</p>
+  </section>
+  <section id="more" hidden>
+    <h1>Add a second passkey</h1>
+    <p>Use another device than the one that has your passkey now: another phone or computer, or a security key. If you lose one, the other still opens your account.</p>
+    <button id="more-go">Add a passkey</button>
+    <button id="more-no" class="plain">This was not me</button>
+  </section>
+  <section id="let" hidden>
+    <h1>Is the new passkey yours?</h1>
+    <dl><dt>The new passkey</dt><dd id="let-mark" class="mark"></dd></dl>
+    <p>Now use a passkey you had before. It says that the new one opens your account too.</p>
+    <button id="let-go">Use my passkey</button>
+    <button id="let-no" class="plain">This was not me</button>
+  </section>
+  <section id="gone" hidden>
+    <h1>Remove this passkey?</h1>
+    <dl>
+      <dt>The passkey</dt><dd id="gone-mark" class="mark"></dd>
+      <dt>Added</dt><dd id="gone-added"></dd>
+    </dl>
+    <p>It will open nothing any more, and every sign-in it made ends: on each computer, and for each assistant. Use one of your passkeys to say so.</p>
+    <button id="gone-go">Use my passkey</button>
+    <button id="gone-no" class="plain">Keep it</button>
   </section>
   <section id="assistant" hidden>
     <h1>An assistant wants to connect</h1>
@@ -58,11 +85,15 @@ export const PAGE = `<!doctype html>
   </section>
   <section id="done" hidden>
     <h1>Done</h1>
+    <div id="done-made" hidden>
+      <dl><dt>The passkey you added</dt><dd id="done-mark" class="mark"></dd></dl>
+      <p>Your command line shows the same letters and asks if it is yours. Say yes there. Until then it opens nothing.</p>
+    </div>
     <p>Go back to your command line. You can close this page.</p>
   </section>
   <section id="refused" hidden>
     <h1>Nothing was signed in</h1>
-    <p>The request is closed. If you did not start it, somebody typed your address and read a code from your mailbox: check who else can read your mail.</p>
+    <p>The request is closed. If you did not start it, somebody else did, and got a code from your mailbox or from your screen: check who can read your mail.</p>
   </section>
   <section id="ended" hidden>
     <h1>This page has ended</h1>
@@ -91,6 +122,9 @@ main { padding-top: 2rem; padding-bottom: 3rem; }
 h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; text-wrap: balance; }
 p { margin: 0 0 1rem; }
 .label, dt { color: var(--soft); font-size: .9375rem; margin: 1.5rem 0 .25rem; }
+.mark { font-family: ui-monospace, monospace; letter-spacing: .06em; }
+input { display: block; width: 100%; min-height: 3.25rem; padding: 0 .875rem; border: 1px solid var(--soft); border-radius: .5rem; background: none; color: var(--ink); text-transform: uppercase; }
+input:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
 .code { font: 600 1.875rem/1.2 ui-monospace, monospace; letter-spacing: .06em; margin: 0 0 1rem; }
 dl { margin: 0 0 1.5rem; } dt { margin: 1rem 0 .125rem; } dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .small { color: var(--soft); font-size: .9375rem; margin-top: 1.5rem; }

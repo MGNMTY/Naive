@@ -21,7 +21,7 @@ export const mac = (key: Redacted.Redacted<string>, text: string): Promise<strin
 export const hmac = (key: Redacted.Redacted<string>, text: string): Effect.Effect<string> => Effect.promise(() => mac(key, text));
 
 /** Compares two texts of one length without stopping at the first difference. */
-const same = (a: string, b: string): boolean => {
+export const same = (a: string, b: string): boolean => {
   if (a.length !== b.length) return false;
   let differs = 0;
   for (let i = 0; i < a.length; i++) differs |= a.charCodeAt(i) ^ b.charCodeAt(i);

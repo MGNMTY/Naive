@@ -13,10 +13,11 @@
  *   word       one of a few words the code itself writes
  *   assistant  what an assistant said about itself when it connected: its name and where it is sent back to
  *   answer     what a passkey answered to one statement: proof of a touch, and useless without the key it was about
+ *   statement  what a passkey is asked to say about another passkey: that one's public half, and since when
  *   challenge  one passkey question, gone when it is answered or after five minutes
  *   empty      a column Better Auth has and the platform never fills
  */
-export type Kind = "id" | "hash" | "stored" | "public-key" | "time" | "number" | "yes-no" | "word" | "assistant" | "answer" | "challenge" | "empty";
+export type Kind = "id" | "hash" | "stored" | "public-key" | "time" | "number" | "yes-no" | "word" | "assistant" | "answer" | "statement" | "challenge" | "empty";
 
 export const TABLES: Readonly<Record<string, Readonly<Record<string, Kind>>>> = {
   /** The account. `email` is a keyed hash in the shape of an address. */
@@ -28,7 +29,7 @@ export const TABLES: Readonly<Record<string, Readonly<Record<string, Kind>>>> = 
   verification: { id: "id", identifier: "hash", value: "challenge", expiresAt: "time", createdAt: "time", updatedAt: "time" },
   passkey: { id: "id", name: "word", publicKey: "public-key", userId: "id", credentialID: "id", counter: "number", deviceType: "word", backedUp: "yes-no", transports: "word", createdAt: "time", aaguid: "id" },
   /** A command line's request, while it waits, and what the passkey answered about its key until it is collected. */
-  deviceCode: { id: "id", deviceCode: "stored", userCode: "stored", userId: "id", expiresAt: "time", status: "word", lastPolledAt: "time", pollingInterval: "number", clientId: "word", scope: "empty", passkey: "public-key", assertion: "answer" },
+  deviceCode: { id: "id", deviceCode: "stored", userCode: "stored", userId: "id", expiresAt: "time", status: "word", lastPolledAt: "time", pollingInterval: "number", clientId: "word", scope: "empty", passkey: "public-key", assertion: "answer", does: "word", about: "id", statement: "statement", touched: "id" },
   /** Better Auth keeps signing keys here by default. The platform's key is a secret of the Worker, so this stays empty. */
   jwks: { id: "empty", publicKey: "empty", privateKey: "empty", createdAt: "empty", expiresAt: "empty", alg: "empty", crv: "empty" },
   oauthClient: {
@@ -47,7 +48,11 @@ export const TABLES: Readonly<Record<string, Readonly<Record<string, Kind>>>> = 
   oauthClientAssertion: { id: "empty", expiresAt: "empty" },
   /** The platform's own: what a passkey answered when its person let one assistant read, for the boxes to check. */
   letIn: { session: "id", client: "id", statement: "assistant", assertion: "answer" },
-  /** The platform's own: how many codes were asked for, by hashed address (limits.ts). */
+  /** The platform's own: every change of an account's passkeys since the first, for the boxes to check (passkeys.ts). */
+  passkeyChange: { account: "id", n: "number", by: "public-key", statement: "statement", assertion: "answer" },
+  /** The platform's own: which passkey let a session in. */
+  letInBy: { session: "id", passkey: "id" },
+  /** The platform's own: how many codes were asked for, by hashed address and by hashed place (limits.ts), and when the sweep ran. */
   codeCount: { who: "hash", until: "time", count: "number" },
 };
 

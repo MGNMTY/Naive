@@ -10,14 +10,16 @@ import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { deviceAuthorization, emailOTP, jwt } from "better-auth/plugins";
 import { Redacted, Schema } from "effect";
-import { CODE_MINUTES, LINK_MINUTES, SESSION_DAYS } from "../../../naive/src/interfaces/sign-up/contract.ts";
+import { CODE_MINUTES, CODE_TRIES, LINK_MINUTES, SESSION_DAYS } from "../../../naive/src/interfaces/sign-up/contract.ts";
 import { mac } from "./seal.ts";
 
 /** The one client that may use the device grant: Naive's own command line. */
 export const COMMAND_LINE = "naive-command-line";
 /** The name of an account's first passkey. The database allows one row of this name per account (migrations/0002). */
 export const FIRST_PASSKEY = "first";
-export const CODE_TRIES = 3;
+/** The name of each later one, and of one that was made on the page and that nobody at the command line said yes to yet. */
+export const FURTHER_PASSKEY = "further";
+export const WAITING_PASSKEY = "waiting";
 /** What an assistant may ask for. `offline_access` lets it stay connected without asking again. */
 export const SCOPES = ["me:read", "offline_access"] as const;
 export const API_PATH = "/api/auth";
@@ -52,24 +54,25 @@ export const tokenKeyOf = (signing: Redacted.Redacted<string>): string => {
 
 const refused = (code: string): APIError => new APIError("FORBIDDEN", { code, message: code });
 
-/** The rows Better Auth's adapter gives back for the two models the first passkey is judged on. */
-type Rows = { readonly findOne: <T>(q: { model: string; where: { field: string; value: string }[] }) => Promise<T | null> };
+/** The rows Better Auth's adapter gives back for the two models a new passkey is judged on. */
+type Rows = { readonly findOne: <T>(q: { model: string; where: { field: string; value: string }[] }) => Promise<T | null>; readonly findMany: <T>(q: { model: string; where: { field: string; value: string }[] }) => Promise<T[]> };
 export type DeviceRow = { readonly userId: string | null; readonly userCode: string; readonly status: string; readonly expiresAt: Date | string };
 
-/** The account a link was made for, while the link still stands. */
-export const accountOfLink = (rows: Rows, userCode: string | null | undefined): Promise<string> =>
-  rows.findOne<DeviceRow>({ model: "deviceCode", where: [{ field: "userCode", value: userCode ?? "" }] }).then((row) => {
-    if (!row?.userId || row.status !== "pending" || new Date(row.expiresAt).getTime() <= Date.now()) throw refused("LINK_ENDED");
-    return row.userId;
-  });
+/** What a page adds a passkey for: the first one, for somebody who only read a mail, or one more, for somebody signed in. */
+export const addingFor = (does: "signs-in" | "adds", userCode: string): string => `${does}/${userCode}`;
 
-/** The same account, only while it has no passkey: a mailed code adds the first one and never another. */
-const accountWithoutPasskey = (rows: Rows, userCode: string | null | undefined): Promise<string> =>
-  accountOfLink(rows, userCode).then((account) =>
-    rows.findOne({ model: "passkey", where: [{ field: "userId", value: account }] }).then((held) => {
-      if (held) throw refused("HAS_PASSKEY");
+/** The account a new passkey is for, while its request stands. A mailed code adds the first one and never another. */
+const accountFor = (rows: Rows, adding: string | null | undefined): Promise<string> => {
+  const [does, userCode = ""] = (adding ?? "").split("/");
+  return rows.findOne<DeviceRow>({ model: "deviceCode", where: [{ field: "userCode", value: userCode }] }).then((row) => {
+    if (!row?.userId || row.status !== "pending" || new Date(row.expiresAt).getTime() <= Date.now()) throw refused("LINK_ENDED");
+    const account = row.userId;
+    return rows.findMany<{ name: string }>({ model: "passkey", where: [{ field: "userId", value: account }] }).then((all) => {
+      if (does !== "adds" && all.some((p) => p.name !== WAITING_PASSKEY)) throw refused("HAS_PASSKEY");
       return account;
-    }));
+    });
+  });
+};
 
 export const settings = (site: Site, keys: Keys, database: BetterAuthOptions["database"]) => {
   const secret = Redacted.value(keys.accounts);
@@ -105,8 +108,8 @@ export const settings = (site: Site, keys: Keys, database: BetterAuthOptions["da
         authenticatorSelection: { residentKey: "required", userVerification: "required" },
         registration: {
           requireSession: false,
-          resolveUser: ({ ctx, context }) => accountWithoutPasskey(ctx.context.adapter, context).then((id) => ({ id, name: `Naive account, made ${new Date().toISOString().slice(0, 10)}` })),
-          afterVerification: ({ ctx, context }) => accountWithoutPasskey(ctx.context.adapter, context).then((userId) => ({ userId, name: FIRST_PASSKEY })),
+          resolveUser: ({ ctx, context }) => accountFor(ctx.context.adapter, context).then((id) => ({ id, name: `Naive account, made ${new Date().toISOString().slice(0, 10)}` })),
+          afterVerification: ({ ctx, context }) => accountFor(ctx.context.adapter, context).then((userId) => ({ userId, name: WAITING_PASSKEY })),
         },
       }),
       deviceAuthorization({ verificationUri: PASSKEY_PAGE, expiresIn: `${LINK_MINUTES}m`, interval: "1s", validateClient: (id) => id === COMMAND_LINE }),

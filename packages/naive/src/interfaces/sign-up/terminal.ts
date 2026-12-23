@@ -5,10 +5,11 @@ import { CannotRun } from "../../core/effect/errors.ts";
 import { runProcess } from "../../core/effect/process.ts";
 
 export type TerminalShape = {
-  /** Asks one question and gives the line typed. An empty line gives `otherwise`, or asks again when there is none. */
+  /** Asks one question and gives the line typed. An empty line gives `otherwise`, or stays empty: whoever asked says what to do then. */
   readonly ask: (question: string, otherwise?: string) => Effect.Effect<string, CannotRun>;
   readonly say: (line: string) => Effect.Effect<void>;
-  /** Opens an address in the person's browser. False when no browser could be started, so the person opens it. */
+  /** Opens an address in the person's browser. Every program on the computer can read it there, so it never holds a secret that
+   *  opens something by itself. False when no browser could be started, so the person opens it. */
   readonly open: (address: string) => Effect.Effect<boolean>;
 };
 export class PersonsTerminal extends Context.Service<PersonsTerminal, TerminalShape>()("naive/PersonsTerminal") {}
@@ -30,11 +31,7 @@ export const NodeTerminal: Layer.Layer<PersonsTerminal, never, "kernel/Process">
   const say = (line: string) => Effect.sync(() => void process.stdout.write(`${line.replace(/[^\n\P{C}]/gu, "")}\n`));
   const line = Effect.tryPromise({ try: () => input.lines.next().then((n) => (n.done ? Promise.reject("ended") : n.value)), catch: () => new CannotRun({ message: "the terminal closed. Run the command again: it goes on where you stopped." }) });
   const ask = (question: string, otherwise?: string): Effect.Effect<string, CannotRun> =>
-    Effect.sync(() => void process.stdout.write(`${question}${otherwise ? ` [${otherwise}]` : ""} `)).pipe(
-      Effect.andThen(line),
-      Effect.map((typed) => typed.trim() || otherwise || ""),
-      Effect.flatMap((typed) => (typed === "" && otherwise === undefined ? ask(question) : Effect.succeed(typed))),
-    );
+    Effect.sync(() => void process.stdout.write(`${question}${otherwise ? ` [${otherwise}]` : ""} `)).pipe(Effect.andThen(line), Effect.map((typed) => typed.trim() || otherwise || ""));
   const open = (address: string) => {
     const [command, args] = opener(address);
     return runProcess({ feature: "opening your browser", command, args, stdout: "ignore", stderr: "ignore" }).pipe(Effect.map((r) => r.status === 0), Effect.orElseSucceed(() => false), Effect.provideContext(context));

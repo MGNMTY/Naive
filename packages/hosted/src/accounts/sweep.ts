@@ -12,6 +12,8 @@ const ENDED = [
   `delete from "verification" where "expiresAt" < ?1`,
   `delete from "deviceCode" where "expiresAt" < ?1`,
   `delete from "oauthRefreshToken" where "expiresAt" < ?1 or "sessionId" is null`,
+  // Made on a page, and never said yes to at the command line that asked for it.
+  `delete from "passkey" where "name" = 'waiting' and "createdAt" < ?1 and "id" not in (select "about" from "deviceCode" where "about" is not null)`,
   // What a session let in goes with it (0003).
   `delete from "session" where "expiresAt" < ?1`,
 ];

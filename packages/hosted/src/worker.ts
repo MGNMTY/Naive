@@ -18,11 +18,12 @@ import { Later } from "./accounts/later.ts";
 import { type Limits, LimitsInDatabase } from "./accounts/limits.ts";
 import { CloudflareMail, type EmailBinding, type Mail } from "./accounts/mail.ts";
 import { answerMcp } from "./accounts/mcp.ts";
+import { Passkeys, PasskeysLive } from "./accounts/passkeys.ts";
 import { type DoorKind, Doors, placeOf } from "./accounts/place.ts";
 import { type Database, type Rows, RowsInDatabase } from "./accounts/rows.ts";
 import { sweep } from "./accounts/sweep.ts";
 import { ALLOW_PAGE, API_PATH, type Keys, makeAuth, MCP_PATH, PASSKEY_PAGE } from "./accounts/settings.ts";
-import { type Boxes, BoxesLive } from "./accounts/boxes.ts";
+import { Boxes, BoxesLive } from "./accounts/boxes.ts";
 import { PAGE, STYLE } from "./page/html.ts";
 
 /** The class of every box and of the platform's own object, by the name wrangler.jsonc gives it. */
@@ -50,7 +51,7 @@ const Text = Schema.Struct({ PLATFORM_ORIGIN: Schema.String.check(Schema.isPatte
 /** What Workers give beside the request: a way to go on after the answer. */
 export type AfterAnswer = { readonly waitUntil: (work: Promise<unknown>) => void };
 
-type Services = Accounts | Platform | Boxes | Rows | Mail | Limits | Doors | Later;
+type Services = Accounts | Passkeys | Platform | Boxes | Rows | Mail | Limits | Doors | Later;
 
 /** On every answer. The page may run its own script and nothing else, and no other site may frame it. */
 const GUARDS = {
@@ -143,6 +144,13 @@ const step = Effect.fnUntraced(function* (request: Request, path: string) {
   );
 });
 
+/** Before an account founds a box: it is counted, and the platform's own object hears of the passkeys the account has now. */
+const founds = (doors: Doors["Service"], passkeys: Passkeys["Service"], boxes: Boxes["Service"]) => (account: string): Effect.Effect<Response | null> => doors.knock("ask").pipe(
+  Effect.andThen(passkeys.changes(account)), Effect.flatMap((changes) => boxes.tells(account, changes)), Effect.as(null),
+  Effect.catchTag("TooMany", (e) => Effect.succeed(tooMany(e))),
+  Effect.catch(() => Effect.succeed(json({ refused: "not-now", message: "this cannot be answered now; send the same again" }, 503))),
+);
+
 /** The account whose session a request to a box carries. A cookie is never read here. */
 const accountOf = (accounts: Accounts["Service"]) => (headers: Headers) => {
   const session = /^Bearer (\S+)$/i.exec(headers.get("authorization") ?? "")?.[1];
@@ -166,7 +174,7 @@ const route = Effect.fnUntraced(function* (request: Request, env: Env) {
   if (pathname === `${API_PATH}/oauth2/token` && request.method === "POST") return yield* token(plain);
   if (pathname === AUTHORIZE && request.method === "GET") return yield* Effect.promise(() => auth.handler(authorize(plain)));
   if (OPEN[pathname] === request.method || (request.method === "GET" && pathname.startsWith("/.well-known/"))) return yield* Effect.promise(() => auth.handler(plain));
-  if (pathname.startsWith("/b/")) return yield* toBoxes(plain, env, (yield* Doors).knock("ask").pipe(Effect.as(null), Effect.catch((e) => Effect.succeed(tooMany(e))))).pipe(Effect.provideService(BoxAccounts, { who: accountOf(yield* Accounts) }));
+  if (pathname.startsWith("/b/")) return yield* toBoxes(plain, env, founds(yield* Doors, yield* Passkeys, yield* Boxes)).pipe(Effect.provideService(BoxAccounts, { who: accountOf(yield* Accounts) }));
   if (pathname.startsWith("/v1/")) {
     const context = yield* Effect.context<Services>();
     const api = HttpRouter.toWebHandler(ApiRoutes.pipe(Layer.provide(Layer.succeedContext(context)), Layer.provideMerge(HttpServer.layerServices)), { disableLogger: true });
@@ -198,7 +206,7 @@ export default {
       const site = { origin: text.PLATFORM_ORIGIN, passkeyDomain: text.PASSKEY_DOMAIN };
       const keys = { accounts: Redacted.make(text.ACCOUNTS_SECRET), address: Redacted.make(text.ADDRESS_KEY), signing: Redacted.make(text.TOKEN_SIGNING_KEY) };
       const base = Layer.mergeAll(Layer.sync(Platform, () => ({ auth: makeAuth(site, keys, env.ACCOUNTS), site, keys })), CloudflareMail(env.EMAIL, text.MAIL_FROM), LimitsInDatabase(env.ACCOUNTS), RowsInDatabase(env.ACCOUNTS), BoxesLive(env), Layer.succeed(Later, later), Layer.effect(Doors, doorsOf(env, keys, request, later)));
-      return yield* route(request, env).pipe(Effect.provide(AccountsLive.pipe(Layer.provideMerge(base))));
+      return yield* route(request, env).pipe(Effect.provide(AccountsLive.pipe(Layer.provideMerge(PasskeysLive), Layer.provideMerge(base))));
     });
     return Effect.runPromise(answer.pipe(
       Effect.map(guarded),
