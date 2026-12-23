@@ -129,7 +129,7 @@ const rows = (store: Store): Effect.Effect<Rows, unknown> => store.transact((sql
 const putBack = (store: Store, to: Rows) => store.transact((sql) => {
   for (const [name, all] of to) {
     sql(`DELETE FROM ${name}`);
-    for (const row of all) sql(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row).map((v) => (typeof v === "number" || v === null ? v : String(v))));
+    for (const row of all) sql(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row).map((v) => (typeof v === "number" ? v : v === null ? null : String(v))));
   }
 });
 /** The same storage outside, seen as another empty one. */
