@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const repo = fileURLToPath(new URL("../../../..", import.meta.url));
 const BAD_JS = "/** @type {number} */\nconst n = 'x';\nexport default n;\n";
+const PAGE = "packages/hosted/src/page/page.ts";
 const BAD_TYPE = "const n: number = 'x';\nexport default n;\n";
 
 function gateExit(files: Record<string, string>): number {
@@ -19,9 +20,10 @@ function gateExit(files: Record<string, string>): number {
     cpSync(join(repo, "packages/naive/src/checks/check-types.ts"), join(dir, "packages/naive/src/checks/check-types.ts"));
     cpSync(join(repo, "tsconfig.json"), join(dir, "tsconfig.json"));
     cpSync(join(repo, "tsconfig.strict.json"), join(dir, "tsconfig.strict.json"));
+    cpSync(join(repo, "packages/hosted/tsconfig.browser.json"), join(dir, "packages/hosted/tsconfig.browser.json"));
     writeFileSync(join(dir, "package.json"), '{ "type": "module" }\n');
     symlinkSync(join(repo, "node_modules"), join(dir, "node_modules"));
-    for (const [rel, text] of Object.entries(files)) {
+    for (const [rel, text] of Object.entries({ [PAGE]: "document.title = 'ok';\nexport {};\n", ...files })) {
       mkdirSync(join(dir, rel, ".."), { recursive: true });
       writeFileSync(join(dir, rel), text);
     }
@@ -36,6 +38,7 @@ const cases: [string, Record<string, string>, number][] = [
   ["a type error in JavaScript fails", { "scripts/bad.mjs": BAD_JS }, 1],
   ["a type error in a new top-level folder fails", { "brand-new/bad.ts": BAD_TYPE }, 1],
   ["a type error in a root file fails", { "bad.ts": BAD_TYPE }, 1],
+  ["a type error in the script a browser runs fails", { [PAGE]: "document.title = 1;\nexport {};\n" }, 1],
   ["a syntax error fails", { "scripts/broken.mjs": "const = ;\n" }, 1],
 ];
 
