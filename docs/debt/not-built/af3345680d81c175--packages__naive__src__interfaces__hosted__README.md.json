@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/interfaces/hosted/README.md",
-  "anchor": "af3345680d81c175",
-  "owner": "V5",
-  "text": "- A check that a founder's country and time zone are real: the schema of `founder-private` leaves its fields open (not built)."
-}

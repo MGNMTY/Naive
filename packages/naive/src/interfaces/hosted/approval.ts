@@ -1,7 +1,7 @@
 // What a person's passkey approves, and the check that it did (WebAuthn level 3, EE-342). A passkey approves three things: a
 // key made on a device, which then signs the person's acts for some hours; one assistant, which may then read what they may
-// read; and that another passkey of the same person is added or removed. Each is a statement, and the passkey signs the statement's hash as its challenge, so an approval is good for the
-// words the page showed and for nothing else.
+// read; and that another passkey of the same person is added or removed. Each is a statement, and the passkey signs the
+// statement's hash as its challenge, so an approval is good for the words the page showed and for nothing else.
 //
 // The page, the Worker, the command line and every box use this one check. A box checks again with the passkey's public
 // half that it holds itself, and takes nobody's word for it. Pure.
