@@ -1,0 +1,77 @@
+{
+  "id": "naive-gaps-door",
+  "realizes": [
+    "B11"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-269",
+    "EE-300",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a reading is compared with the business's own records, so a match they do not show is refused (models/gap-reading, claimed.cfg)",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "only the evidence reader reads a gap, and only on a part a person accepted, as it says now",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a person's choice is the answer on the question the gap asks, and an agent makes none",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "changing the target needs the person's reason, read off their decision",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a changed target ends its gap, and the part has a new one once it says something new (models/gap-reading, same-words.cfg)",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a part has one gap at a time, and a question asks about one gap",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a gap that opens again asks again, because the last answer was about the last time (models/gap-reading, old-answer.cfg)",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a gap goes stale when its part or its evidence moves, and nobody chooses on it until it is read again (models/gap-reading, stale-choice.cfg)",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a gap on a linked part is what its record's status says",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a gap whose part was taken off its target is read no more",
+        "test": "packages/naive/src/engine/kinds/gap-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/gap-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/gap-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
