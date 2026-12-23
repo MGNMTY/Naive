@@ -28,6 +28,8 @@ export interface Judgment {
   /** The keys this act is the first to need. No other act may have one made, so a key that does not answer is never replaced. */
   readonly makes: readonly string[];
   readonly kind: BoxKind;
+  /** The passkey that let in the key this act brings, or null for an act that brings none. */
+  readonly passkey: string | null;
 }
 
 const refuse = (rule: string, message: string) => new Refused({ rule, message });
@@ -148,7 +150,7 @@ export const judgeOver = (kinds: readonly BoxKind[], site: Site) => {
       outcome: { _tag: "moved", events: held.map((guardsHeld) => ({ guardsHeld, overridden: [], timers: [] })) },
       // Only the signing key has a table of its own here; a record without one changes by `amend` alone.
       tableVersions: events.map((x) => REGISTERED.find((k) => k.id === x.hosted.type.id)?.machine ?? ""),
-      vocabulary: vocabulary.get(kind) ?? "", makes: [...makes], kind,
+      vocabulary: vocabulary.get(kind) ?? "", makes: [...makes], kind, passkey: voucher?.id ?? null,
     } satisfies Judgment;
   });
 };

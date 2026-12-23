@@ -61,7 +61,7 @@ export const HostedBoxLive = (settings: BoxSettings) => Layer.effect(HostedBox, 
     if (!(yield* life.begun)) { if (founding) yield* judge(box, NOBODY, act); else return noBusiness(box); }
     const { host, over, made: { world } } = yield* awake, before = yield* over(lineOfAct(act.id));
     const land = Effect.gen(function* () {
-      const now = yield* world, { parts, makes, kind: _, ...judged } = yield* judge(box, now, act);
+      const now = yield* world, { parts, makes, kind: _, passkey: __, ...judged } = yield* judge(box, now, act);
       yield* Effect.forEach(makes, keys.make, { discard: true });
       return yield* host.send({ ...judged, envelope: { ...act, payload: (yield* over(sealPayload(parts))).payload } }, now.head);
     });

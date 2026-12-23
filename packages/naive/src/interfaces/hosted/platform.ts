@@ -37,9 +37,9 @@ const HOUR = 3_600_000;
 const TRIES = 50;
 
 /** What is known of a box here: `box/<id>`. Nothing about who the founder is or what the business is called. */
-export interface Listed { readonly id: string; readonly state: "provisioning" | "active"; readonly kind: "space" | "business"; readonly account: string; readonly person: string }
-/** What an account has founded: `account/<id>`. */
-interface Owner { readonly id: string; readonly space: string; readonly boxes: number }
+export interface Listed { readonly id: string; readonly state: "provisioning" | "active"; readonly kind: "space" | "business"; readonly account: string; readonly person: string; readonly passkey: string }
+/** What an account has founded: `account/<id>`, and the passkey its space was founded with, which every later founding needs. */
+interface Owner { readonly id: string; readonly space: string; readonly passkey: string; readonly boxes: number }
 /** What the front tells an account of its own: their space, or null before it is founded. */
 export interface OwnSpace { readonly box: string; readonly person: string; readonly state: Listed["state"] }
 
@@ -97,7 +97,8 @@ export const HostedPlatformLive = (settings: BoxSettings, ask: AskBox) => Layer.
     const act = Option.getOrNull(readEnvelope(text));
     if (act === null) return refusal("malformed", "an act is a signed envelope");
     // The act proves itself before anything is stored: it is whole, it is signed, and a passkey approved the key that signed.
-    const { kind } = yield* judge(box, NOBODY, act);
+    const { kind, passkey } = yield* judge(box, NOBODY, act);
+    if (passkey === null) return refusal("step-up", "a founding brings the passkey that founds it");
     // The first line of all needs this object's key, and no later one may have it made.
     if (!(yield* life.begun)) yield* keys.make(BUSINESS_KEY);
     const { host, timeline, over, made: { at, waiting } } = yield* life.wake;
@@ -105,16 +106,18 @@ export const HostedPlatformLive = (settings: BoxSettings, ask: AskBox) => Layer.
       const { seq } = yield* timeline.head, there = yield* over(at<Listed>("box", box)), owner = yield* over(at<Owner>("account", account));
       if (there.value !== null) {
         const { value } = there;
-        return value.account === account && value.person === act.actor && value.kind === kind.kind ? value : yield* new Refused({ rule: "someone-elses", message: `${box} is somebody's already` });
+        return value.account === account && value.person === act.actor && value.passkey === passkey && value.kind === kind.kind ? value : yield* new Refused({ rule: "someone-elses", message: `${box} is somebody's already` });
       }
       if (kind.kind === "space" && owner.value !== null) return yield* new Refused({ rule: "has-space", message: "this account has its space already" });
       if (kind.kind !== "space" && owner.value === null) return yield* new Refused({ rule: "no-space", message: "a person's own space comes before their first organization" });
+      // A session alone founds nothing under an account: it takes the passkey its space was founded with.
+      if (owner.value !== null && owner.value.passkey !== passkey) return yield* new Refused({ rule: "approval", message: "this is not the passkey this account's space was founded with" });
       if ((owner.value?.boxes ?? 0) >= MOST_BOXES) return yield* new Refused({ rule: "too-many", message: `one account founds ${MOST_BOXES} at most` });
-      const value: Listed = { id: box, state: "provisioning", kind: kind.kind, account, person: act.actor };
+      const value: Listed = { id: box, state: "provisioning", kind: kind.kind, account, person: act.actor, passkey };
       const told = yield* host.send(yield* over(lineOf(`found-${box}`, { actor: act.actor, entryclass: "act", time: act.time }, [
         // The proof that a person founded it is the act itself, which is the box's first line. This names it.
         { node: `box/${box}`, event: "found", seen: 0, set: { ...value, act: { id: act.id, payload_digest: act.payloadDigest, signature: act.signature } } },
-        { node: `account/${account}`, event: "amend", seen: owner.seen, set: { id: account, space: owner.value?.space ?? box, boxes: (owner.value?.boxes ?? 0) + 1 } satisfies Owner },
+        { node: `account/${account}`, event: "amend", seen: owner.seen, set: { id: account, space: owner.value?.space ?? box, passkey, boxes: (owner.value?.boxes ?? 0) + 1 } satisfies Owner },
       ])), seq);
       waiting.set(box, 0);
       return told._tag === "Kept" ? null : value;
