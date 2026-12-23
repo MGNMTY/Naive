@@ -19,7 +19,7 @@ const LAYERS_TEXT = JSON.stringify({
   may_import: { A: ["A"], B: ["A", "B"], C: ["A", "B", "C"], D: ["A", "B", "C", "D"] },
   tests: "-test\\.ts$",
   excluded: {},
-  paths: { "packages/naive": "B", [`${N}/platform`]: "A", [`${N}/interfaces`]: "C" },
+  paths: { "packages/naive": "B", [`${N}/records`]: "A", [`${N}/interfaces`]: "C" },
 });
 
 /** A tree from paths to texts: every path is tracked, and the .ts files are its code. */
@@ -125,8 +125,8 @@ test("a file only a route uses is told both places it may go", () => {
 });
 
 test("no file is told to move to a folder of another layer", () => {
-  const t = tree({ [`${N}/platform/merge.ts`]: "", [`${N}/engine/a.ts`]: uses("../platform/merge.ts"), [`${N}/engine/show.ts`]: "", [`${N}/interfaces/mcp/s.ts`]: uses("../../engine/show.ts") });
-  assert.equal(reason(t, `${N}/platform/merge.ts`), "other-layer");
+  const t = tree({ [`${N}/records/merge.ts`]: "", [`${N}/engine/a.ts`]: uses("../records/merge.ts"), [`${N}/engine/show.ts`]: "", [`${N}/interfaces/mcp/s.ts`]: uses("../../engine/show.ts") });
+  assert.equal(reason(t, `${N}/records/merge.ts`), "other-layer");
   assert.equal(reason(t, `${N}/engine/show.ts`), "other-layer");
 });
 

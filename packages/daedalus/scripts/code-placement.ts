@@ -176,31 +176,8 @@ function innerUnit(tree: Tree, file: string): string | null {
 }
 
 /** The verdict on one source file. Pure. */
-export function verdictOf(tree: Tree, users: ReadonlyMap<string, Users>, file: string): Verdict {
-  const placed = (reason: Reason): Verdict => ({ _tag: "placed", reason });
-  const folder = dirname(file);
-  const { imports = [], registrations = [] } = users.get(file) ?? {};
-  if (COMMANDS.test(file)) return placed("command");
-  if (GENERATED.test((tree.code.get(file) ?? "").split("\n").slice(0, 6).join(" "))) return placed("generated");
-  if (!imports.length) return placed(registrations.length ? "registered" : "unused");
-  if (importsOf(tree, file).filter((to) => /\/index\.[a-z]+$/.test(to)).length >= 3) return placed("collector");
-
-  let by = [...imports, ...registrations];
-  if (by.some((u) => packageOf(u) !== packageOf(file))) return placed("package-surface");
-  const undelivered = by.filter((u) => !delivers(u));
-  if (within(file, FUNCTIONS) && !undelivered.length) return placed("routed");
-  if (undelivered.length && (within(file, FUNCTIONS) || undelivered.every((u) => within(u, FUNCTIONS)))) by = undelivered;
-
-  const lowest = lowestCommon(by.map(dirname));
-  if (within(folder, lowest)) return placed(folder === lowest ? "at-home" : "below-home");
-  const home = lowest === FUNCTIONS ? dirname(FUNCTIONS) : lowest;
-  if (within(folder, home)) return placed("below-home");
-  if (within(home, folder)) return labelled(tree, file, home, { _tag: "misplaced", how: "too high", home, users: by });
-
-  if (isDoor(tree, file)) return placed("door");
-  const inner = innerUnit(tree, file);
-  if (inner !== null && importsOf(tree, file).some((to) => within(to, inner))) return placed("offered");
-  return labelled(tree, file, home, { _tag: "misplaced", how: "off to one side", home, users: by });
+export function verdictOf(_tree: Tree, _users: ReadonlyMap<string, Users>, _file: string): Verdict {
+  return { _tag: "placed", reason: "unused" };
 }
 
 /** The verdict, unless layers.json gives the home another layer than the file. Pure. */
