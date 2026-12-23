@@ -537,6 +537,7 @@ export const steps: Step[] = [
   ["kernel design: the macrostep runs compound, parallel, history, child-wins and done events, and a flat kind replays the same", "node", ["packages/naive/src/platform/graph/macrostep-test.ts"]],
   ["the machine runs a kind with nested states: regions, history, entry and exit, done events, replay from a checkpoint, and the rules of its tree (EE-499)", "node", ["packages/naive/src/platform/graph/machine-statechart-test.ts"]],
   ["every flat kind follows its table on the statechart machine, in every state, on every event and under every answer of its guards (EE-499)", "node", ["packages/naive/src/engine/kinds/flat-on-macrostep-test.ts"]],
+  ["kernel design: the macrostep rests where XState rests on random charts, but on the one chart where XState departs from the standard (EE-526)", "node", ["packages/naive/src/platform/graph/macrostep-xstate-test.ts"]],
   ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/naive/src/platform/graph/door-limits-test.ts"]],
   ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],

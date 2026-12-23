@@ -13,6 +13,8 @@ export const VENDORED = [
   { dir: "tools/repos/effect", manifest: "packages/effect/package.json", dependency: "effect" },
   // The Node child-process spawner, the one platform package Naive installs: the same monorepo at the same tag.
   { dir: "tools/repos/effect", manifest: "packages/platform/node-shared/package.json", dependency: "@effect/platform-node-shared" },
+  // The reference the kernel's statechart is compared with in tests. No product code imports it.
+  { dir: "tools/repos/xstate", manifest: "packages/core/package.json", dependency: "xstate" },
 ];
 
 type Manifest = { version?: unknown; dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>; peerDependencies?: Record<string, unknown> };

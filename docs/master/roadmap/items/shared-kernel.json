@@ -25,9 +25,10 @@
     "partition-view-ids",
     "kernel-restore-and-pin",
     "kernel-package",
+    "kernel-scxml-order",
+    "xstate-reference",
     "kernel-service-keys",
     "kernel-view-gaps",
-    "kernel-scxml-order",
     "kernel-machine-statecharts",
     "lost-sentences-partitions"
   ],
