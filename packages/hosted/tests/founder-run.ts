@@ -26,7 +26,7 @@ mkdirSync(folder, { recursive: true });
 const lines: string[] = [];
 const now = (): string => new Date().toISOString();
 const put = (...text: string[]): void => { lines.push(...text, ""); };
-const hideLink = (text: string): string => text.replace(/(\/passkey#[A-Z0-9]{2})\S+/g, "$1... (secret, left out)");
+const hideLink = (text: string): string => text.replace(/(\/passkey#)\S+/g, "$1... (secret, left out)");
 const part = (title: string): void => put(`## ${title}`);
 const shows = (where: string, text: string): void => put(`**${where}**`, "```text\n" + hideLink(text).trimEnd() + "\n```");
 /** What one try was answered, in one line. */
