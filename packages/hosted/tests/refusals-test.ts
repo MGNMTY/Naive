@@ -179,6 +179,20 @@ personTest("an ended page adds nothing, and the command line says how to go on",
   assert.equal((await device.passkeys()).length, 0);
 });
 
+personTest("a page that cannot reach Naive says that, and the same button works when the connection is back", async () => {
+  const terminal = naive(world(), newComputer(), "sign-up"), { page } = await newDevice(world(), "phone");
+  await provesMailbox(world(), terminal, "train@example.com");
+  await page.route("**/passkey/request", (route) => route.abort());
+  await page.goto(shownPage(terminal));
+  await page.getByLabel("The code").fill(shownCode(terminal));
+  await page.getByRole("button", { name: "Go on" }).click();
+  assert.match(await trouble(page), /Naive could not be reached\. Check your connection and try again\./);
+  await page.unroute("**/passkey/request");
+  await page.getByRole("button", { name: "Go on" }).click();
+  await reads(page, "Add your passkey");
+  await terminal.closes();
+});
+
 personTest("a page whose secret was changed or guessed opens nothing", async () => {
   const terminal = naive(world(), newComputer(), "sign-up");
   await provesMailbox(world(), terminal, "forge@example.com");
