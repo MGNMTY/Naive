@@ -20,7 +20,7 @@
 
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { extname, join } from "node:path";
+import { extname, join, relative } from "node:path";
 import { entries, type Entry } from "../core/provenance.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import type { PublicAssets, PublicAssetsFacts, RawSource } from "../records/types/records.d.ts";
@@ -127,9 +127,9 @@ export const altStatement = (path: string, text: string) => `alt-${createHash("s
 
 /** The files in public/, relative to the venture folder, without the register itself. */
 export function publicFiles(dir: string): string[] {
-  const root = join(dir, "public");
+  const root = ventureFile(dir, "public");
   const walk = (d: string): string[] => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name.startsWith(".") ? [] : e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]) : [];
-  return walk(root).map((f) => f.slice(dir.length + 1)).filter((f) => f !== REGISTER).sort();
+  return walk(root).map((f) => `public/${relative(root, f)}`).filter((f) => f !== REGISTER).sort();
 }
 
 export const registerOf = (dir: string) => existsSync(ventureFile(dir, REGISTER)) ? load(ventureFile(dir, REGISTER)) as PublicAssets : null;
