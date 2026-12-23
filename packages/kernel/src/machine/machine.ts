@@ -422,7 +422,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     return { to: arriveAt(kind, read.s, read.data, ctx), moved: true, held: false, refused: null, guards: NO_GUARDS };
   }
   const spec: EventSpec<unknown> | undefined = kind.events[event.kind];
-  if (!spec && isContentEvent(event.kind)) return changeContent(kind, state, event.payload, event.kind);
+  if (!spec && isContentEvent(event.kind) && !ownsItsContent(kind)) return changeContent(kind, state, event.payload, event.kind);
   if (!spec) return stay(state, { rule: "no-event", why: `${kind.id} has no event ${event.kind}`, refuse_rule: null });
   const k = chartFor(kind as never);
   const from = configOf(k, state as NodeState<string, unknown>);
@@ -482,6 +482,8 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
 
 /** The two events that change a node's content and keep its state: `revise` once a person has approved it, `amend` before. */
 const isContentEvent = (kind: string): kind is "amend" | "revise" => kind === "amend" || kind === "revise";
+/** Whether a kind defines a content event of its own. It then says itself what may change, so the machine's two are not its events. */
+const ownsItsContent = (kind: { readonly events: object }): boolean => "amend" in kind.events || "revise" in kind.events;
 /** What a content event carries: the fields it sets and the ones it takes away. */
 const ContentChange = Schema.Struct({ set: Schema.Record(Schema.String, Schema.Unknown), removed: Schema.Array(Schema.String) });
 export type ContentChange = typeof ContentChange.Type;
