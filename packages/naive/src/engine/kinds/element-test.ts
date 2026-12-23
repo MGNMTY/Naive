@@ -2,9 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Effective, KindId, NodeId } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems, kinds } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { nodeId } from "../../../../kernel/src/machine/machine.ts";
-import { registerKinds } from "./index.ts";
+import { REGISTERED } from "./index.ts";
 import { element, elementState } from "./element.ts";
 
 const slot = (key: string, s: string, kind = "element-slot"): Effective => ({
@@ -13,10 +13,9 @@ const slot = (key: string, s: string, kind = "element-slot"): Effective => ({
 const of = (...xs: Effective[]) => elementState((e) => (e === "contains" ? xs : []));
 
 test("the kind is registered and derived", () => {
-  registerKinds();
-  assert.equal(kinds().get("element" as KindId)?.source, "edges");
-  assert.deepEqual(kindProblems(kinds()).filter((p) => p.startsWith("element:")), []);
-  assert.equal(kinds().get("element" as KindId)?.stepRaw({ s: "hole", data: {}, causes: [] }, "declare", {}, { actor: { kind: "person", id: "p", verified: true }, at: "" as never, depends: () => [], override: null, party: () => false, admitted: false }).moved, false);
+  assert.equal(REGISTERED.get("element" as KindId)?.source, "edges");
+  assert.deepEqual(kindProblems(REGISTERED).filter((p) => p.startsWith("element:")), []);
+  assert.equal(REGISTERED.get("element" as KindId)?.stepRaw({ s: "hole", data: {}, causes: [] }, "declare", {}, { actor: { kind: "person", id: "p", verified: true }, at: "" as never, depends: () => [], override: null, party: () => false, admitted: false }).moved, false);
 });
 
 test("the weakest slot wins", () => {

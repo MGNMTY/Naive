@@ -14,7 +14,7 @@ import { Bundled } from "../../platform/extensions/bundled.ts";
 import type { Core, Problem } from "../../platform/extensions/rules.ts";
 import { problems } from "../../platform/extensions/rules.ts";
 import { readDataModel } from "../../records/index.ts";
-import { registerKinds } from "./index.ts";
+import { REGISTERED } from "./index.ts";
 
 /** APQC's framework as Naive carries it. Read as data, because the functions unit sits after the engine's. */
 const PCF = "packages/naive/src/functions/pcf.json";
@@ -25,12 +25,11 @@ const Pcf = Schema.Struct({ elements: Schema.Array(Schema.Struct({ id: Schema.St
 export const coreHolds = Effect.fn("coreHolds")(function* () {
   const raw = yield* readJson(join(root, PCF)).pipe(Effect.mapError((e) => new CannotRun({ message: `${PCF}: ${describe(e)}`, cause: e })));
   const pcf = yield* Schema.decodeUnknownEffect(Pcf)(raw).pipe(Effect.mapError((e) => new CannotRun({ message: `${PCF}: ${String(e)}`, cause: e })));
-  const registered = registerKinds();
   const core: Core = {
-    kinds: new Set(registered.map((k) => k.id as string)),
+    kinds: new Set(REGISTERED.keys()),
     recordTypes: new Set(readDataModel().records.map((r) => r.id)),
     elements: new Set(pcf.elements.map((e) => e.id)),
-    personActs: new Set(authorityTable(new Map(registered.map((k) => [k.id, k]))).filter((r) => r.by.who === "person").map((r) => r.event)),
+    personActs: new Set(authorityTable(REGISTERED).filter((r) => r.by.who === "person").map((r) => r.event)),
   };
   return core;
 });

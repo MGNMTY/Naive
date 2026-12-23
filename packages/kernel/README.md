@@ -4,7 +4,7 @@ Up: [the repository](../../README.md)
 
 ## What this is
 
-The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, the timeline port with its adapters in memory and in a folder, the vocabulary, and the machine with propagation. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
+The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, the timeline port with its adapters in memory and in a folder, the vocabulary, the machine with propagation, and the registry of the kinds one executable model runs. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
 
 ## Where things are
 
@@ -22,6 +22,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/vocabulary/word.ts`](./src/vocabulary/word.ts) | A word's schema: its group, its meaning, an edge's propagation rule, and its life (active, deprecated, retired) |
 | [`src/vocabulary/kernel-words.ts`](./src/vocabulary/kernel-words.ts) | The kernel's own words, each with its meaning |
 | [`src/vocabulary/vocabulary.ts`](./src/vocabulary/vocabulary.ts), [`src/vocabulary/vocabulary-test.ts`](./src/vocabulary/vocabulary-test.ts) | `merge`, one vocabulary from the kernel's words and each product's; `unknownWords`; and the store that keeps each vocabulary under its hash |
+| [`src/registry/kind-registry.ts`](./src/registry/kind-registry.ts), [`src/registry/kind-registry-test.ts`](./src/registry/kind-registry-test.ts) | `KindRegistry`, the service that holds one executable model's kinds and vocabulary, built as a layer from the products it enables. It refuses a kind that breaks a rule of the machine or uses a word none of those products has |
 | [`src/machine/machine.ts`](./src/machine/machine.ts) | The interpreter. Node ids (`nodeId`, `parseNodeId`), actors and principals (a system actor is one of the systems the kernel's and the products' words name), the five stages, the cause list (`raiseCauses`, `clearCauses`, `standingOf`), the edge kinds, a kind's table (`NodeKind`, `DerivedKind`, `Move`, `EventSpec`, `Authority`), `mayFire`, `step`, `replay`, `describe` and `kindProblems`, which holds kinds to the words it is given. |
 | [`src/machine/conformance.ts`](./src/machine/conformance.ts) | One node kind whose only job is to exercise every feature of the interface: an act anyone may fire and an act only a person may, an act only the party a field names may fire, an observation, a timer, an overridable act, a guard, a self move, an absorbing state, a cause raised and cleared, a reduce and a field rule that never widens. A fixture: it holds no `stored`, so no record projects it and no route serves it. It is shipped rather than kept in a test because `lake build` checks the Lean cases generated from its table, and a case file is only worth building when the table it came from is the committed one. |
 | [`src/machine/conformance-nested.ts`](./src/machine/conformance-nested.ts) | The conformance kind with nested states: one kind that uses every statechart feature [the machine view](../../docs/master/kernel/the-machine/README.md#behavior) lists. [`conformance-features-test.ts`](./src/machine/conformance-features-test.ts) names a case for each feature and takes the feature out to show the case then fails, and `StatechartCases.lean` checks the Lean model on every row of its chart |
@@ -40,6 +41,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
 - `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
+- `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node packages/naive/test/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
 - `node packages/kernel/src/machine/machine-test.ts` runs the machine's tests, and `node packages/daedalus/scripts/graph-lean.ts --check` holds every kind's cases to the Lean model.
 - `node packages/daedalus/scripts/dependency-rules.ts` holds the package as a leaf unit: it imports nothing from the repository.
 

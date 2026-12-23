@@ -197,7 +197,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts`: a checkpoint holds 
 
 ### Effects
 
-Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `KindInvalid` from `register`, replacing the five throws. Not built.
+Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `KindsRefused`, which names every rule a kind breaks, when the registry in `packages/kernel/src/registry/kind-registry.ts` is built. Building a kind throws nothing.
 
 ### Observation
 

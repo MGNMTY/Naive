@@ -41,7 +41,7 @@
       "packages/kernel/src/registry/kind-registry-test.ts",
       "packages/naive/test/naive-with-daedalus-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "dca2f78b2de580632e61f756749c39400bff63d4",
     "frozen": [
       "packages/kernel/src/registry/kind-registry-test.ts",
       "packages/naive/test/naive-with-daedalus-test.ts"

@@ -4,7 +4,7 @@
 //
 //   node packages/naive/src/engine/kinds/publication-test.ts
 
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { REGISTERED, STATUSES, publication, statusOf, transition } from "./publication.ts";
 
 let failed = 0;

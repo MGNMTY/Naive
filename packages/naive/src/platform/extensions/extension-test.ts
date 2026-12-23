@@ -6,9 +6,10 @@
 //   node packages/naive/src/platform/extensions/extension-test.ts
 
 import type { EventSpec, KindId, NodeKind } from "../../../../kernel/src/machine/machine.ts";
-import { kinds } from "../graph/registry.ts";
+import { Effect } from "effect";
+import { registryOf } from "../../../../kernel/src/registry/kind-registry.ts";
 import type { Extension as Ext } from "./extension.ts";
-import { Extension, extensionOf, idsOf, load, qualify } from "./extension.ts";
+import { Extension, extensionOf, idsOf, productOf, qualify } from "./extension.ts";
 import type { Core } from "./rules.ts";
 import { e1, e2, e3, e4, migrateState, problems } from "./rules.ts";
 
@@ -111,10 +112,15 @@ expect("E4 fails a later version that drops a whole kind", e4(v1, Extension.make
 expect("problems is empty over a clean extension and its migrated release", problems([v2], core, [v1]).length === 0, problems([v2], core, [v1]));
 expect("problems carries E4 from the released version", problems([v2NoMigration], core, [v1]).some((p) => p.rule === "E4"));
 
-// Loading
-const loaded = load(v1);
-expect("load puts the extension's kinds in the one registry under their namespaced ids", loaded.length === 1 && kinds().has(loaded[0]!.id) && loaded[0]!.id === "sample:ticket");
-expect("loading one extension twice is refused, since the registry holds its kinds already", throws(() => load(v1)));
+// The registry of a business that enables it
+const word = { group: "system", word: "sample:clerk", means: "who files the tickets", life: { s: "active" } } as const;
+const withWord = Extension.make({ ...base, version: "1.0.0", kinds: [ticketV1], words: [word] });
+const registry = Effect.runSync(registryOf([productOf(withWord)]));
+expect("a business that enables an extension registers its kinds and its words under its name",
+  registry.kinds.has(ticketV1.id) && registry.vocabulary.words.some((w) => w.word === word.word));
+expect("an extension that declares no words brings none", productOf(v1).words.length === 0);
+expect("enabling one extension twice is refused, since its kinds are registered already",
+  /registered already/.test(Effect.runSync(registryOf([productOf(v1), productOf(v1)]).pipe(Effect.flip)).message));
 
 const _types: Ext = v1;
 void _types;
