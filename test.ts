@@ -592,6 +592,7 @@ export const steps: Step[] = [
   ["kernel design: a payload holds one part per event, what it changed, with its own salt, digest and key", "node", ["packages/kernel/src/reads/payload-parts-test.ts"]],
   ["the kernel's one way in: a model over a folder goes on after a restart, and a payload that does not open is refused", "node", ["packages/kernel/src/index-test.ts"]],
   ["the published envelope: its JSON Schema and its signed examples are what the door reads today, so a client in any language can check its bytes (EE-512)", "node", ["packages/kernel/src/published-test.ts"]],
+  ["who may read: what a reader may not read changes nothing in what they read, and a hidden node brings harm without its name (EE-497)", "node", ["packages/kernel/src/visible-test.ts"]],
   ["the fields an event writes itself: an agent claims agreed work, in its own name and changing nothing else (EE-525)", "node", ["packages/kernel/src/own-fields-test.ts"]],
   ["a node's keepers: a stranger changes nothing it says, puts no edge on it and answers no draft of it (EE-525)", "node", ["packages/kernel/src/keepers-test.ts"]],
   ["Daedalus on the kernel: a build is cut, claimed, checked, merged and published (EE-497)", "node", ["packages/kernel/test/apps/build-kit.ts"]],

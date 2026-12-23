@@ -1,0 +1,60 @@
+{
+  "id": "kernel-reads-by-reader",
+  "realizes": [
+    "kernel/projections-and-reads"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "what a reader may not read changes nothing in what they read",
+        "test": "packages/kernel/src/visible-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "harm from a node they may not read is shown, and the node is not named",
+        "test": "packages/kernel/src/visible-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "the owner reads all of it, drafts too, and an agent reads the draft it made",
+        "test": "packages/kernel/src/visible-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a role reads what its audience names, and a person's history is no agent's",
+        "test": "packages/kernel/src/visible-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "nodes that name each other as whose readers they have are read by nobody, and one written before what it names is read with it",
+        "test": "packages/kernel/src/visible-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "an edge a person asserted is read by whoever may read both its ends",
+        "test": "packages/kernel/src/visible-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a grant lets whoever it names read what it covers, until it is taken back",
+        "test": "packages/kernel/src/visible-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/visible-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/visible-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
