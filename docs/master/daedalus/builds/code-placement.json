@@ -1,0 +1,54 @@
+{
+  "id": "code-placement",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-23-code-placement",
+  "decisions": [
+    "EE-523",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-523",
+        "case": "a file in the engine that one function alone uses fails, and the message names the function's folder and the user",
+        "test": "packages/daedalus/scripts/code-placement-test.ts"
+      },
+      {
+        "source": "EE-523",
+        "case": "a helper at a function's root that one process alone reads fails, and one two processes read passes",
+        "test": "packages/daedalus/scripts/code-placement-test.ts"
+      },
+      {
+        "source": "EE-523",
+        "case": "code that two functions use passes in the engine",
+        "test": "packages/daedalus/scripts/code-placement-test.ts"
+      },
+      {
+        "source": "EE-524",
+        "case": "a route beside one function's use does not make the code shared",
+        "test": "packages/daedalus/scripts/code-placement-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "the list fails on a new file and on a stale line, and --fix only lowers it",
+        "test": "packages/daedalus/scripts/code-placement-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/code-placement-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/code-placement-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81y4thLJBTMBaJy199KYcMX"
+  }
+}
