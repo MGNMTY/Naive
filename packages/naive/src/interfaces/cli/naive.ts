@@ -53,7 +53,7 @@
 //                                                   venture it fits, or in the workspace inbox when unsure
 //   naive capture resolve <idea> --venture <dir> --by <person> [--override --why <text>]
 //                                                   mark the moment an idea became that business (EE-271), a person's
-//   naive idea <show|next|read|listen|set|confirm|clear> <idea> [<slot>]
+//   naive idea <new|show|next|read|listen|set|confirm|clear> <idea> [<slot>]
 //                                                   the slots of an idea's profile, which only its person confirms (EE-279)
 //   naive inbox [list | assign <chunk> <venture>]   the chunks waiting for the founder, and choosing their venture
 //   naive read <venture> <path>                     read another venture's published artifact, if the workspace allows
@@ -259,8 +259,8 @@
 //                                                   met, ended, closed or cancelled) and each exit criterion met,
 //                                                   unmet or unresolved (EE-264). One whose criteria are all met
 //                                                   covers no workflow, and a person closes the record
-//   naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
-//                                                   a workspace with its clock and its first venture
+//   naive workspace init [<dir>] --name <name> | [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
+//                                                   a workspace with its clock, and its first venture when one is named
 //   naive workspace rename <name>                   rename the workspace this runs in (logged in its meta/provenance.jsonl)
 //   naive bugs [--all]                              open P0 and P1 bugs; stable means none
 //   naive handoff run <id> [--runner <id>]           a handoff's done-criteria, durable when naive.config.json sets durable.engine (EE-161)
@@ -534,6 +534,24 @@ function upgradeFramework(dir: string): number {
   return spawnSync(pm, args, { cwd: dir, stdio: "inherit" }).status ?? 1;
 }
 
+/** Every command's own lines from the top of this file, then the record commands' from mentura.ts, each named naive. */
+const help = (): string[] => {
+  const lines = (file: URL, from: string): string[] => readFileSync(file, "utf8").split("\n").filter((l) => l.startsWith("//   ")).map((l) => (from ? l.slice(5).replace(from, "naive ") : l.slice(5)));
+  return [...lines(new URL(import.meta.url), ""), "", "Record commands (the same as mentura <command>):", ...lines(new URL("./mentura.ts", import.meta.url), "mentura ")];
+};
+/** One command's lines with the lines that continue them, or none when no line names it. */
+const helpFor = (command: string): string[] => {
+  let ours = false;
+  return help().filter((l) => { if (/^\S/.test(l)) ours = l === `naive ${command}` || l.startsWith(`naive ${command} `); return ours && l !== ""; });
+};
+
+// Asking what a command does never runs it. naive new prints its own help (packages/create-venture/index.mjs).
+if (cmd && cmd !== "new" && rest.includes("--help")) {
+  const own = helpFor(cmd);
+  console.error((own.length ? own : help()).join("\n"));
+  process.exit(0);
+}
+
 if (cmd === "dev") await dev(here());
 else if (cmd === "check") process.exit(check(here()));
 else if (cmd === "types") {
@@ -678,7 +696,7 @@ else if (cmd === "build" || cmd === "start") {
     if (!ws) { console.error("no naive-workspace.json here or above"); process.exit(1); }
     process.exit(run("packages/naive/src/engine/workspace.ts", ["rename", ws, ...args.filter((a, i) => a !== "--workspace" && args[i - 1] !== "--workspace")]));
   }
-  console.error("naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
+  console.error("naive workspace init [<dir>] --name <name>\nnaive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
   process.exit(2);
 } else if (cmd === "bugs") {
   // The bug summary (packages/naive/src/engine/bugs.ts).
@@ -1043,13 +1061,11 @@ else if (cmd === "build" || cmd === "start") {
   if (rest[0] !== "retrieval") { console.error("usage: naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]"); process.exit(2); }
   const args = rest.slice(1);
   process.exit(run("packages/naive/src/engine/retrieval-export.ts", args.length && !args[0].startsWith("--") ? args : [here(), ...args]));
-} else if (cmd && cmd !== "help" && cmd !== "--help" && !rest.includes("--help")) {
+} else if (cmd && cmd !== "help" && cmd !== "--help") {
   // Every other command is a record command: the routes, drafts, decisions and freshness over the router (EE-030).
   // They live in mentura.ts, and naive runs them, so one CLI covers the whole venture; mentura stays as an alias.
   process.exit(run("packages/naive/src/interfaces/cli/mentura.ts", [cmd, ...rest]));
 } else {
-  const lines = (file: URL, from: string): string[] => readFileSync(file, "utf8").split("\n").filter((l) => l.startsWith("//   ")).map((l) => (from ? l.slice(5).replace(from, "naive ") : l.slice(5)));
-  const records = lines(new URL("./mentura.ts", import.meta.url), "mentura ");
-  console.error([...lines(new URL(import.meta.url), ""), "", "Record commands (the same as mentura <command>):", ...records].join("\n"));
-  process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 1 : cmd ? 0 : 2);
+  console.error(help().join("\n"));
+  process.exit(cmd ? 0 : 2);
 }

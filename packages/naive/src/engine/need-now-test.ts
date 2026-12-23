@@ -73,7 +73,7 @@ const priorsOrder = (rows: readonly string[]) => rows.join() === PRIORS.filter((
 
 const d1 = needNow(dir);
 expect("D1's exit is the checkpoint in the way, and its records come first, in the order it named them",
-  types(d1.needs) === "idea-graph,founder,goal,pre-registration" && top(d1, 4) === "idea-graph,founder,goal,pre-registration", { needs: types(d1.needs), rows: top(d1, 4) });
+  types(d1.needs) === "founder,goal,pre-registration" && top(d1, 3) === "founder,goal,pre-registration", { needs: types(d1.needs), rows: top(d1, 3) });
 expect("each ranked row says which checkpoint needs it, what would produce it and what meeting it unlocks",
   d1.rows[0].needed_by?.subphase === "d1-frame" && d1.rows[0].needed_by?.checkpoint === "exit"
   && d1.rows[0].needed_by?.unlocks.join() === "strategy-intake,interviews"
@@ -84,11 +84,10 @@ expect("a record a checkpoint needs keeps the status and the probability its pri
 expect("the venture is not at its gate while a checkpoint is unmet", !d1.at_gate);
 
 // A held draft is not live, so the checkpoint still needs it (the EE-217 lock's own rule, through positionOf).
-write("_drafts/ideas/graph.json", { venture: "acme", ideas: [] });
-expect("a draft the gate holds does not clear a checkpoint, so the record stays ranked first", top(needNow(dir), 1) === "idea-graph");
+write("_drafts/people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
+expect("a draft the gate holds does not clear a checkpoint, so the record stays ranked first", top(needNow(dir), 1) === "founder");
 
-// D1's four records, live: D2's three regions open at once, so there are three next checkpoints.
-write("ideas/graph.json", { venture: "acme", ideas: [{ id: "relay", statement: "Agents cannot tell what is blocked." }] });
+// D1's three records, live: D2's three regions open at once, so there are three next checkpoints.
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
 write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
 write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", thesis: "Teams want one-step installs." });
@@ -97,7 +96,7 @@ expect("a parallel group's open regions each put their own checkpoint in the way
   [...new Set(d2.needs.map((n) => n.subphase))].join() === "d2-customer,d2-problem,d2-alternatives", d2.needs.map((n) => `${n.subphase} ${n.ref}`));
 expect("and their records come first, every region's before the priors",
   types(d2.needs) === "icp,validation-problem,competitor,market-anatomy" && top(d2, 4) === "icp,validation-problem,competitor,market-anatomy", { needs: types(d2.needs), rows: top(d2, 4) });
-expect("D1's records are no longer ranked, since its checkpoint is met", !d2.rows.slice(0, 4).some((x) => x.type === "idea-graph") && d2.rows.find((x) => x.type === "idea-graph")?.needed_by === null);
+expect("D1's records are no longer ranked, since its checkpoint is met", !d2.rows.slice(0, 4).some((x) => x.type === "goal") && d2.rows.find((x) => x.type === "goal")?.needed_by === null);
 expect("every other row still keeps the priors' order", priorsOrder(rest(d2)), rest(d2).slice(0, 8));
 expect("the last region's records are ranked with the first's, not after the priors",
   d2.rows.find((x) => x.type === "market-anatomy")?.needed_by?.subphase === "d2-alternatives", d2.rows.find((x) => x.type === "market-anatomy"));

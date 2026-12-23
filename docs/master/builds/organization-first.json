@@ -1,0 +1,28 @@
+{
+  "id": "organization-first",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-23-solo-founder-journey",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-solo-founder-journey",
+        "case": "a workspace is made and named with no venture in it, and a venture made later joins it",
+        "test": "packages/naive/src/engine/workspace-init-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/workspace-init-test.ts"
+    ],
+    "skeleton": "5de7cf6237acdfb0774e9129c6caeedabfce48c7",
+    "frozen": [
+      "packages/naive/src/engine/workspace-init-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}

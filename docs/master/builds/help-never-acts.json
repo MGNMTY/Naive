@@ -1,0 +1,28 @@
+{
+  "id": "help-never-acts",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-23-exit-and-help",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-exit-and-help",
+        "case": "--help after a command prints that command's lines, writes nothing and exits 0",
+        "test": "packages/naive/src/interfaces/tests/naive-cli-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/naive-cli-test.ts"
+    ],
+    "skeleton": "6e39a5fef5223ea46d9f8e2d88d353e8ff442008",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/naive-cli-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}
