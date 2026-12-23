@@ -2,18 +2,16 @@
 // Pure over the lines, so the door judges against the same state replay will reach. A guard's answer is read from the
 // line, never asked again, because what it read may have changed since (models/replay-guard).
 
-import { parseNodeId, type Actor, type EdgeKind, type Effective, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind } from "../machine/machine.ts";
+import { parseNodeId, type Actor, type EdgeKind, type Effective, type Instant, type KindId, type NodeId, type NodeState, type Occurrence } from "../machine/machine.ts";
 import { answersFrom } from "../machine/compare-append.ts";
-import { edgeRules, graphStates, unknownNode, type Edge } from "../machine/propagate.ts";
+import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
 import type { Envelope, Line, MovedEvent } from "../ports/timeline.ts";
-import type { Vocabulary } from "../vocabulary/vocabulary.ts";
+import type { Registry } from "../registry/kind-registry.ts";
 import type { Change } from "./payload-parts.ts";
 
-export type Kinds = ReadonlyMap<KindId, RegisteredKind>;
-/** The edges of a model, worked out from where its nodes are. */
-export type EdgesOf = (own: ReadonlyMap<NodeId, NodeState<string, unknown>>) => readonly Edge[];
+export type Kinds = Registry["kinds"];
 /** What a model is read by: its kinds, its edges, and the words whose rules carry harm along them. */
-export interface Model { readonly kinds: Kinds; readonly edgesOf: EdgesOf; readonly vocabulary: Vocabulary }
+export type Model = Pick<Registry, "kinds" | "edgesOf" | "vocabulary">;
 
 export interface World {
   readonly at: Instant;

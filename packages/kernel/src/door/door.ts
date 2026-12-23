@@ -9,7 +9,7 @@ import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
 import { answers, IdReused, movedSince, signedBytes, snapshotOf, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, type Change, type Part } from "../reads/payload-parts.ts";
-import { worldAt, type EdgesOf, type Model } from "../reads/world.ts";
+import { worldAt, type Model } from "../reads/world.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
@@ -34,8 +34,6 @@ export interface HostShape {
   readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
 }
 export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
-/** How one model's nodes hang together, until its kinds say so themselves. */
-export const Edges = Context.Service<"kernel/Edges", { readonly edgesOf: EdgesOf }>("kernel/Edges");
 
 export interface Answer { readonly seq: number; readonly outcome: Outcome; readonly receipt: Receipt }
 
@@ -47,7 +45,7 @@ const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" }
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
   yield* whole(envelope).pipe(Effect.mapError((e) => new Unsigned({ actor: String(envelope?.actor), why: `it is not an envelope: ${e.message}` })));
-  const model: Model = { ...(yield* KindRegistry), ...(yield* Edges) };
+  const model: Model = yield* KindRegistry;
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
     const receipt = receiptFor(host.source, (yield* timeline.read(0)).slice(0, line.seq), host.key)!;
