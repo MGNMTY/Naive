@@ -1,0 +1,74 @@
+{
+  "id": "naive-loops-door",
+  "realizes": [
+    "D3",
+    "B15",
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-227",
+    "EE-300",
+    "EE-497"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "a loop runs a step from its first question to an output that passed, and reads back as it went",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "a loop begins only for a run that is under way, on a step not settled, with calls to spend",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "only the runner says how a loop goes",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "what the door said goes back to the model as it was said",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "the calls a loop was given are never passed",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "a person stops a loop in their own name, and an agent never does",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "a step is not reported done while its loop is open, nor on a loop with no output that passed",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "a run given up makes no more model calls, and its loop ends with it",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      },
+      {
+        "source": "docs/master/D3-models-and-ai/README.md",
+        "case": "a run contains the loops its steps ran",
+        "test": "packages/naive/src/engine/kinds/loop-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/loop-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/loop-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
