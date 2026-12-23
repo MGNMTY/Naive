@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "ITIL 4 service level management",
-      "ref": "packages/naive/src/functions/it/programs/p8-1-5.ts",
+      "ref": "packages/naive/src/functions/it/8.1-develop-and-manage-it-customer-relationships/8.1.5-develop-and-manage-it-service-levels/program.ts",
       "note": "The work takes ITIL 4's shape for a level: agree what is measured, then measure what happened, and bring any promise to the founder."
     }
   ],

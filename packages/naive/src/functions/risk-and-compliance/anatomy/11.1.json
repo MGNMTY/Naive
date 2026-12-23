@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Quarterly risk review",
-      "ref": "packages/naive/src/functions/risk-and-compliance/programs/p11-1-2.ts",
+      "ref": "packages/naive/src/functions/risk-and-compliance/11.1-manage-enterprise-risk/11.1.2-oversee-and-coordinate-enterprise-risk-management-activities/program.ts",
       "note": "The register is re-scored and ranked by expected loss each quarter, and the top risks get treatments proposed with their cost."
     }
   ],

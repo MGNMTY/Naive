@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "COSO internal control",
-      "ref": "packages/naive/src/functions/finance/programs/p9-8-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.8-manage-internal-controls/9.8.1-establish-internal-controls-policies-and-procedures/program.ts",
       "note": "Controls are worked from what could go wrong to what stands in the way, using COSO's five components, with tolerances set as numbers by the founder."
     }
   ],

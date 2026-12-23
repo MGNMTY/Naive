@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Monthly spend review",
-      "ref": "packages/naive/src/functions/finance/programs/p9-1-4.ts",
+      "ref": "packages/naive/src/functions/finance/9.1-perform-planning-and-management-accounting/9.1.4-perform-cost-management/program.ts",
       "note": "Each month balances are brought current, every unused, duplicated or renewing cost is kept with a reason or raised as a decision, and runway is recomputed."
     },
     {
       "name": "Finance intake",
-      "ref": "packages/naive/src/functions/finance/programs/p9-1-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.1-perform-planning-and-management-accounting/9.1.1-develop-and-manage-financial-resources-strategy/program.ts",
       "note": "When the venture has no money records, the intake asks the founder only what the records cannot tell, most needed first."
     }
   ],

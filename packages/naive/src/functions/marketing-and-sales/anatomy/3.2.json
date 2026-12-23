@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Value proposition program",
-      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-2-1.ts",
+      "ref": "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.1-define-offering-and-customer-value-proposition/program.ts",
       "note": "Positioning comes first and every clause cites its record. A citation check runs after each drafting step."
     }
   ],

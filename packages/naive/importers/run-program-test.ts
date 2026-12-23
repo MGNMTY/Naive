@@ -50,7 +50,7 @@ test("real runs on a copy of the coaching example record themselves, and due rea
   assert.match(empty.stdout, /has no activity written yet/);
   assert.deepEqual(lines(dir).map((l) => [l.workflow, l.outcome]), [["strategy/1.3.6", "failed"]]);
 
-  const fixtures = join(ROOT, "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json");
+  const fixtures = join(ROOT, "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/fixtures/p1-1-1.json");
   const first = run(dir, "1.1.1", "--fixtures", fixtures);
   const last = lines(dir).at(-1);
   // Some of 1.1.1's activities are still holes (row B6), so the run waits on records and is recorded failed with the

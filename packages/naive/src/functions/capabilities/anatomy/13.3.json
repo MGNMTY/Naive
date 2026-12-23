@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Establish quality requirements",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-3-1.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.3-manage-enterprise-quality/13.3.1-establish-quality-requirements/program.ts",
       "note": "What the customer counts as good becomes characteristics with a line each, which the founder approves."
     },
     {
       "name": "Blameless postmortem",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-3-3.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.3-manage-enterprise-quality/13.3.3-manage-non-conformance/program.ts",
       "note": "Non-conformance is reviewed without blame, and the lesson is written into the process record it touches."
     }
   ],

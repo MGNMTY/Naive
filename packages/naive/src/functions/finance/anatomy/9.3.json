@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "GAAP and IFRS",
-      "ref": "packages/naive/src/functions/finance/programs/p9-3-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.3-perform-general-accounting-and-reporting/9.3.1-manage-financial-policies-and-procedures/program.ts",
       "note": "Each policy is drafted as a choice with its trade-off, such as cash or accrual, and the founder sets it with their accountant before the first close."
     }
   ],

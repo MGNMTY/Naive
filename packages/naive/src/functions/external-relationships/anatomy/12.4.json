@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Create ethics policies",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-4-1.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.1-create-ethics-policies/program.ts",
       "note": "Each rule is written with a real case it would have decided differently, and the founder adopts it."
     },
     {
       "name": "Negotiate and document agreements and contracts",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-4-9.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.9-negotiate-and-document-agreements-contracts/program.ts",
       "note": "Contracts are marked up against the venture's records, and the founder signs."
     }
   ],

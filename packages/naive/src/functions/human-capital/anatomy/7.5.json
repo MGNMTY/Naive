@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Pay structure",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-5-1.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.5-reward-and-retain-employees/7.5.1-develop-and-manage-reward-recognition-and-motivation-programs/program.ts",
       "note": "Pay ranges are checked against public ranges and the runway before the founder decides them."
     },
     {
       "name": "Payroll preparation",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-5-4.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.5-reward-and-retain-employees/7.5.4-administer-payroll/program.ts",
       "note": "Each amount is checked with its arithmetic and every difference from the agreement or the last run is explained before anyone pays it."
     }
   ],

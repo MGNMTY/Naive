@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Portfolio program",
-      "ref": "packages/naive/src/functions/products/programs/p2-1-1.ts",
+      "ref": "packages/naive/src/functions/products/2.1-govern-and-manage-product-service-development-program/2.1.1-manage-product-and-service-portfolio/program.ts",
       "note": "Performance against the opportunity and alignment with a live goal are checked first, then concepts are ranked for the founder, who sets the targets."
     }
   ],
