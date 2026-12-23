@@ -84,6 +84,18 @@
     }
   },
   {
+    "id": "daedalus:code-placement",
+    "file": "packages/daedalus/scripts/code-placement.ts",
+    "about": "Every source file under packages/ sits in the lowest folder that contains everything using it, or below it, or is on a shrink-only list (EE-523).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/scripts/code-placement.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:config-manifest",
     "file": "packages/daedalus/src/checks/check-config-manifest.ts",
     "about": "The canonical repository manifest daedalus.manifest.json, the allowed top-level folders, and package.json and plugin.json metadata agree with it and with disk (EE-471).",
@@ -140,6 +152,18 @@
       "argv": [
         "node",
         "packages/naive/src/checks/check-program-places.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:unread-fields",
+    "file": "packages/naive/src/checks/check-unread-fields.ts",
+    "about": "Every field an element or a program states is read by code that runs, so no module claims what no code does; the fields nothing read when the check started are listed by name and only shrink (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-unread-fields.ts"
       ]
     }
   },
