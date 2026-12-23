@@ -1,0 +1,207 @@
+// Work that touches the world, beside the pure machine. `settle` reads what the timeline owes and starts it, once
+// each, however often it is called: after every admission, when the alarm rings, and when a host starts again.
+
+import { randomUUID } from "node:crypto";
+import { Cause, Clock, Context, Data, Duration, Effect, Exit, Layer, Schedule, Schema } from "effect";
+import * as Activity from "effect/workflow/Activity";
+import * as DurableClock from "effect/workflow/DurableClock";
+import * as DurableDeferred from "effect/workflow/DurableDeferred";
+import * as Workflow from "effect/workflow/Workflow";
+import { admit, Host, modelAt } from "../door/index.ts";
+import type { Instant } from "../machine/machine.ts";
+import { answers, Timeline, type Envelope } from "../ports/timeline.ts";
+import type { Change } from "../reads/index.ts";
+import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
+import { runsOwed } from "./owed.ts";
+import { Cancelled, Failed, type Program, type SideEffect } from "../runs/program.ts";
+import { idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
+import type { RunData, RunState } from "../runs/run-kind.ts";
+
+/** What the runner says, before the host seals its payload and signs it. */
+export interface Report { readonly id: string; readonly source: string; readonly time: Instant; readonly events: Envelope["events"]; readonly changes: readonly Change[] }
+/** What a host fills: the runner's signature, and one alarm for each executable model. */
+export const Runner = Context.Service<"kernel/Runner", {
+  readonly sign: (report: Report) => Effect.Effect<Envelope>;
+  /** Rings once at this time and calls `settle`. Null when nothing is due. A later call replaces it. */
+  readonly alarm: (at: Instant | null) => Effect.Effect<void>;
+}>("kernel/Runner");
+
+/** A line owes a program that no kind of this release brings. */
+export class ProgramMissing extends Data.TaggedError("ProgramMissing")<{ readonly program: string; readonly node: string }> {}
+
+/** The door refused how a run ended, so the run would read as open for ever. */
+export class EndRefused extends Data.TaggedError("EndRefused")<{ readonly run: string; readonly end: string }> {}
+
+const effectOf = (registry: Registry, program: string): SideEffect | undefined =>
+  [...registry.kinds.values()].flatMap((k) => k.effects).find((x) => x.program._tag === program);
+const nowIs = Effect.map(Clock.currentTimeMillis, (t) => new Date(t).toISOString() as Instant);
+
+/** One run as the timeline has it. */
+const readRun = Effect.fnUntraced(function* (key: RunKey) {
+  const lines = yield* (yield* Timeline).read(0), own = (yield* modelAt(lines, yield* nowIs)).own.get(runNode(key));
+  return { s: (own?.s ?? "absent") as RunState, data: own?.data as RunData | undefined };
+});
+/** A store that failed is asked again, so a run waits for it and never ends on it. */
+const again = Schedule.min([Schedule.exponential("1 second"), Schedule.spaced("1 minute")]);
+const until = <A, E extends { readonly _tag: string }, R>(ask: Effect.Effect<A, E, R>) => Effect.orDie(Effect.retry(ask, again));
+
+const FORGOT = "the host lost its memory of this run";
+/** One engine's memory of a run. An engine that forgot the run starts a new one, and the door then judges its reports afresh. */
+const life = Activity.make({ name: "life", success: Schema.String, execute: Effect.sync(() => randomUUID()) });
+/** Reports an event of the run. False when the door refused it, because the run is not where the report supposes. */
+const tell = Effect.fnUntraced(function* (key: RunKey, event: string, set: Change["set"] = {}, step = "") {
+  const id = `${idOf(key)}/${yield* life}/${event}/${step}`;
+  return yield* Activity.make({ name: `tell/${event}/${step}`, success: Schema.Boolean, execute: until(Effect.gen(function* () {
+    if ((yield* (yield* Timeline).read(0)).some((l) => l.envelope.id === id)) return true;
+    const envelope = yield* (yield* Runner).sign({ id, source: key.source, time: yield* nowIs, events: [{ node: runNode(key), kind: RUN, event, seen: 0, override: null }], changes: [{ set, removed: [] }] });
+    return yield* admit(envelope).pipe(Effect.as(true), Effect.catchTag("Refused", (e) => (e.rule === "rate-limited" ? Effect.fail(e) : Effect.succeed(false))));
+  })) });
+});
+
+/** The program that carries one run from its cause to its end. */
+const Run = Workflow.make("kernel/Run", { payload: RunKey, idempotencyKey: idOf });
+const Approval = DurableDeferred.make("approval", { success: Schema.Literals(["approved", "cancelled"]) });
+
+const run = Effect.fnUntraced(function* (key: RunKey) {
+  const effect = effectOf(yield* KindRegistry, key.program);
+  if (!effect) return yield* Effect.die(new ProgramMissing({ program: key.program, node: key.node }));
+  const needs_person = effect.approval === "person";
+  // A line a person signed is their approval. A timer or an agent's own line approves nothing.
+  const approved = yield* Activity.make({ name: "approved", success: Schema.Boolean, execute: until(Effect.gen(function* () {
+    const { cause } = key;
+    return cause._tag === "Line" && (yield* (yield* Timeline).read(0)).some((l) => l.envelope.id === cause.envelope && l.envelope.entryclass === "act");
+  })) });
+  yield* tell(key, "owe", { key, needs_person, approved });
+  if (needs_person && !approved) {
+    yield* tell(key, "hold");
+    if ((yield* DurableDeferred.await(Approval)) === "cancelled") return;
+  }
+  // Refused, the run is past its start, so the engine that started it is gone: what the steps did is read back.
+  if (!(yield* tell(key, "start"))) {
+    yield* tell(key, "lose", { why: FORGOT });
+    yield* tell(key, "ask");
+  }
+  const outcome = yield* effect.program.execute(key).pipe(Effect.match({ onSuccess: () => null, onFailure: (e) => e }));
+  const ended = yield* outcome === null ? tell(key, "finish")
+    : outcome._tag === "Failed" ? tell(key, "fail", { why: outcome.why, stays: outcome.stays })
+    : tell(key, "stop", { stays: outcome.stays });
+  if (!ended) return yield* Effect.die(new EndRefused({ run: runNode(key), end: outcome?._tag ?? "Done" }));
+});
+
+// ---------------------------------------------------------------- what a program calls
+
+/** The work did not happen, and the program knows it did not. */
+export class NotDone extends Data.TaggedError("NotDone")<{ readonly why: string }> {}
+/** The world was asked and its answer never came, so the work may have happened. */
+export class Lost extends Data.TaggedError("Lost")<{ readonly why: string }> {}
+
+/** Calls this process was about to make. A call with no ticket here may have been made by a process that is gone. */
+export const Tickets = Context.Service<"kernel/Tickets", Set<string>>("kernel/Tickets");
+export const ticketsLayer = Layer.sync(Tickets, () => new Set<string>());
+
+export interface Step<R1, R2, R3> {
+  readonly name: string;
+  readonly run: Effect.Effect<void, NotDone | Lost, R1>;
+  /** Asks the world whether it happened. Null while the world does not say; false only when it never will have. */
+  readonly happened: Effect.Effect<boolean | null, never, R2>;
+  /** Safe to run twice. "stays" when nothing can undo it. */
+  readonly undo: Effect.Effect<void, never, R3> | "stays";
+}
+const Called = Schema.Struct({ is: Schema.Literals(["done", "not-done", "lost"]), why: Schema.String });
+
+/**
+ * Gives a program its body. The body touches the world only through `step`, which starts nothing after a cancel, calls
+ * the world at most once and reads a lost answer back. When the body ends without its work, each finished step that
+ * can be undone is, newest first.
+ */
+export const perform = <Tag extends string, R>(program: Program<Tag>, body: (
+  key: RunKey, step: <R1, R2, R3>(it: Step<R1, R2, R3>) => ReturnType<ReturnType<typeof stepOf<R1, R2, R3>>>,
+) => Effect.Effect<void, NotDone | Cancelled, R>) => program.toLayer((key) => {
+  const run: Performing = { key, stays: [], doubt: false, missing: [] };
+  // An engine that forgot this run is told what each step did by the world, because it cannot say which it had begun.
+  return Activity.make({ name: "doubt", success: Schema.Boolean, execute: until(Effect.map(readRun(key), ({ s }) => s !== "running" && s !== "cancelling")) }).pipe(
+    Effect.andThen((doubt) => body(key, (it) => stepOf({ ...run, doubt })(it as never) as never)),
+    Effect.andThen(Effect.suspend(() => (run.missing.length === 0 ? Effect.void : Effect.flatMap(cancelled(key, "end"), (yes): Effect.Effect<never, NotDone | Cancelled> =>
+      Effect.fail(yes ? new Cancelled({ stays: [...run.stays] }) : new NotDone({ why: `${FORGOT}, and the world says ${run.missing.join(", ")} did not happen` })))))),
+    Effect.catchTag("NotDone", (e) => Effect.fail(new Failed({ why: e.why, stays: [...run.stays] }))),
+    Effect.catchDefect((d) => Effect.fail(new Failed({ why: `the program broke: ${String(d)}`, stays: [...run.stays] }))),
+  );
+});
+
+interface Performing { readonly key: RunKey; readonly stays: string[]; readonly doubt: boolean; /** In doubt, the steps the world says did not happen. */ readonly missing: string[] }
+const cancelled = (key: RunKey, when: string) => Activity.make({ name: `cancelled/${when}`, success: Schema.Boolean, execute: until(Effect.map(readRun(key), ({ data }) => data?.cancel ?? false)) });
+const stepOf = <R1, R2, R3>({ key, stays, doubt, missing }: Performing) => Effect.fnUntraced(function* (it: Step<R1, R2, R3>) {
+  if (!doubt && (yield* cancelled(key, it.name))) return yield* new Cancelled({ stays: [...stays] });
+  const seconds = effectOf(yield* KindRegistry, key.program)!.bound.seconds, ticket = `${idOf(key)}/${it.name}`;
+  yield* Activity.make({ name: `ticket/${it.name}`, execute: Effect.map(Tickets, (t) => { t.add(ticket); }) });
+  const doing = Effect.gen(function* () {
+    const called = doubt ? { is: "lost" as const, why: FORGOT } : yield* Activity.make({ name: it.name, success: Called, execute: Effect.gen(function* () {
+      if (!(yield* Tickets).delete(ticket)) return { is: "lost" as const, why: "the host stopped during the call" };
+      return yield* it.run.pipe(
+        Effect.as({ is: "done" as const, why: "" }),
+        Effect.timeoutOrElse({ duration: Duration.seconds(seconds), orElse: () => Effect.fail(new Lost({ why: `no answer in ${seconds} seconds` })) }),
+        Effect.catchTags({ NotDone: (e) => Effect.succeed({ is: "not-done" as const, why: e.why }), Lost: (e) => Effect.succeed({ is: "lost" as const, why: e.why }) }),
+        Effect.catchDefect((d) => Effect.succeed({ is: "lost" as const, why: `the call broke: ${String(d)}` })),
+      );
+    }) });
+    if (called.is === "not-done") return yield* new NotDone({ why: called.why });
+    if (called.is === "done") return true;
+    yield* tell(key, "lose", { why: called.why }, it.name);
+    yield* tell(key, "ask", {}, it.name);
+    for (let n = 0; ; n++) {
+      const happened = yield* Activity.make({ name: `happened/${it.name}/${n}`, success: Schema.NullOr(Schema.Boolean), execute: it.happened });
+      // In doubt every later step is asked about too, so what the run says at its end leaves out nothing that stands.
+      if (happened === false && doubt) { missing.push(it.name); return false; }
+      if (happened === false) return yield* new NotDone({ why: `${called.why}, and the world says ${it.name} did not happen` });
+      if (happened) return yield* Effect.as(tell(key, "resume", {}, it.name), true);
+      yield* DurableClock.sleep({ name: `ask/${it.name}/${n}`, duration: Duration.minutes(Math.min(60, 2 ** n)) });
+    }
+  });
+  const { undo } = it;
+  // A host that stops interrupts the program, which goes on when a host starts. Only an end undoes.
+  if (undo === "stays") { if (yield* doing) stays.push(it.name); return; }
+  yield* Workflow.withCompensation(doing, (did, cause) => (!did || Cause.hasInterruptsOnly(cause) ? Effect.void : Activity.make({ name: `undo/${it.name}`, execute: undo })));
+});
+
+/** What became of a held draft: a person accepted it and the line moved, or it was answered without a move. */
+const Answered = Schema.Struct({ seq: Schema.Int, accepted: Schema.Boolean });
+const Draft = Workflow.make("kernel/HeldDraft", { payload: { source: Schema.String, draft: Schema.Int }, success: Answered, idempotencyKey: (d) => `${d.source}/${d.draft}` });
+const Answer = DurableDeferred.make("answer", { success: Answered });
+/** Waits until a held draft is answered, for as long as that takes. */
+export const answerTo = (source: string, draft: number) => Draft.execute({ source, draft });
+
+// ---------------------------------------------------------------- what a host calls
+
+/** The kernel's own programs. A product's come from its own layers. */
+export const layer = Layer.mergeAll(Run.toLayer((key) => run(key)), Draft.toLayer(() => DurableDeferred.await(Answer)));
+
+export const settle = Effect.fn("kernel/settle")(function* () {
+  const host = yield* Host, registry = yield* KindRegistry, lines = yield* (yield* Timeline).read(0), now = yield* nowIs;
+  const last = lines.at(-1);
+  if (last) yield* host.ship(last.seq);
+  const world = yield* modelAt(lines, now), stateOf = (key: RunKey) => world.own.get(runNode(key))?.s as RunState | undefined;
+  for (const key of runsOwed(host.source, lines, world.fired)) {
+    const s = stateOf(key);
+    if (s === "done" || s === "failed") continue;
+    if (!effectOf(registry, key.program)) return yield* new ProgramMissing({ program: key.program, node: key.node });
+    if (s !== "cancelled") yield* Run.execute(key, { discard: true });
+    const data = world.own.get(runNode(key))?.data as RunData | undefined;
+    if (!data?.needs_person || !(data.approved || s === "cancelled")) continue;
+    yield* DurableDeferred.succeed(Approval, { token: yield* DurableDeferred.tokenFromPayload(Approval, { workflow: Run, payload: key }), value: s === "cancelled" ? "cancelled" : "approved" });
+  }
+  for (const l of lines) {
+    const draft = answers(l.envelope);
+    if (draft === null || l.outcome._tag === "held") continue;
+    yield* DurableDeferred.done(Answer, { token: yield* DurableDeferred.tokenFromPayload(Answer, { workflow: Draft, payload: { source: host.source, draft } }), exit: Exit.succeed({ seq: l.seq, accepted: l.outcome._tag === "moved" }) });
+  }
+  const due = [...world.own.values()].flatMap((n) => (n.waiting ?? []).map((w) => w.due)).sort()[0] ?? null;
+  yield* (yield* Runner).alarm(due);
+  return { due };
+});
+
+/** Admits an envelope and starts what its line owes. */
+export const act = Effect.fnUntraced(function* (envelope: Envelope) {
+  const answer = yield* admit(envelope);
+  yield* settle();
+  return answer;
+});

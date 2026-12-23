@@ -2,7 +2,7 @@
 // Pure over the lines, so the door judges against the same state replay will reach. A guard's answer is read from the
 // line, never asked again, because what it read may have changed since (models/replay-guard).
 
-import { parseNodeId, type Actor, type EdgeKind, type Effective, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind } from "../machine/machine.ts";
+import { parseNodeId, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind } from "../machine/machine.ts";
 import { answersFrom } from "../machine/index.ts";
 import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
 import type { Envelope, Line, MovedEvent } from "../ports/timeline.ts";
@@ -19,7 +19,10 @@ export interface World {
   readonly depends: (node: NodeId, edge: EdgeKind) => readonly Effective[];
   /** The nodes with a line their kind could not replay. The door admits no such line, so any is a fault. */
   readonly broken: readonly NodeId[];
+  /** Every timer that fired, with the node's last line before it and that line's event. */
+  readonly fired: readonly Fired[];
 }
+export interface Fired extends FiredTimer { readonly node: NodeId; readonly after: Line; readonly index: number }
 
 /** Who a line says acted. The authority port proved it when the line was admitted. */
 export const actorOf = (e: Pick<Envelope, "entryclass" | "actor">): Actor =>
@@ -34,23 +37,24 @@ export const payloadOf = (kind: RegisteredKind | undefined, event: string, chang
   kind && contentOnly(kind, event) ? change ?? { set: {}, removed: [] } : change?.set ?? {};
 
 /** The world from every node's own state. */
-export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = []): World => {
+export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = [], fired: readonly Fired[] = []): World => {
   const { kinds, vocabulary } = model, edges = model.edgesOf(own);
   const views = [...own].map(([id, state]) => ({ id, own: state, stage: kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
   const states = graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) });
-  return { at, own, broken, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)) };
+  return { at, own, broken, fired, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)) };
 };
 
 /** The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per event. */
 export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null)[], model: Model, at: Instant): World => {
   const { kinds } = model;
-  const events = new Map<NodeId, Occurrence[]>();
+  const events = new Map<NodeId, Occurrence[]>(), from = new Map<NodeId, { readonly after: Line; readonly index: number }[]>(), fired: Fired[] = [];
   for (const l of lines) {
     if (l.outcome._tag !== "moved") continue;
     const changes = opened(l), did: readonly MovedEvent[] = l.outcome.events;
     for (const [i, e] of l.envelope.events.entries()) {
       const node = e.node as NodeId, kind = kinds.get(e.kind as KindId), moved = did[i]!;
-      if (!events.has(node)) events.set(node, []);
+      if (!events.has(node)) { events.set(node, []); from.set(node, []); }
+      from.get(node)!.push({ after: l, index: i });
       events.get(node)!.push({
         node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null,
         guards: answersFrom(moved),
@@ -62,7 +66,9 @@ export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (C
   for (const [id, log] of events) {
     const now = kinds.get(parseNodeId(id)!.kind)?.replayRaw?.(log, at);
     if (now) own.set(id, now.state);
+    // No timer runs before a node's first line, because no event enters its first state.
+    for (const f of now?.fired ?? []) fired.push({ ...f, node: id, ...from.get(id)![f.before - 1]! });
     if (!now || now.anomalies.length) broken.push(id);
   }
-  return worldFrom(own, model, at, broken);
+  return worldFrom(own, model, at, broken, fired);
 };

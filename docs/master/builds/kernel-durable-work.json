@@ -109,7 +109,7 @@
       "packages/kernel/src/durable/durable-test.ts",
       "packages/naive/src/core/effect/kernel-restart-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "7a2642e8b7b76503edfd39ad31452429e3095c04",
     "frozen": [
       "packages/kernel/src/durable/durable-test.ts",
       "packages/naive/src/core/effect/kernel-restart-test.ts"

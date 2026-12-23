@@ -61,9 +61,12 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     if (out.held && envelope.entryclass === "observation") return refuse("authority", spec?.why ?? "");
     if (out.held || said?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
     const before = state.waiting ?? [];
+    const starts: Record<string, string[]> = {};
+    for (const x of kind.effects) if (x.on === e.event || kind.table.events.some((t) => t.class === "timer" && t.kind === x.on)) (starts[x.on] ??= []).push(x.program._tag);
     did.push({
       guardsHeld: out.guards.held, overridden: named && out.guards.failed.includes(named.guard) ? [named] : [],
       timers: (out.to.waiting ?? []).filter((w) => !before.includes(w)).map((w) => ({ timer: w.timer, due: Date.parse(w.due) })),
+      ...(Object.keys(starts).length ? { starts } : {}),
     });
     world = worldFrom(new Map(world.own).set(node, out.to), model, world.at);
   }
