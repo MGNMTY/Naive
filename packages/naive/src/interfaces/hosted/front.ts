@@ -1,6 +1,6 @@
 // The Worker in front of the boxes: it finds out who is asking and which box they mean, and passes the request on as it is.
 // Whether they may do what they ask is for the box to say.
-import { type Layer, Effect, ManagedRuntime, Option } from "effect";
+import { Cause, Effect, type Layer, ManagedRuntime, Option } from "effect";
 import { LIMITS } from "../../../../kernel/src/ports/timeline-sql.ts";
 import { Accounts } from "./accounts.ts";
 import { noBusiness, notNow, refusal } from "./answers.ts";
@@ -18,9 +18,8 @@ const pass = Effect.fn("hosted/front")(function* (request: Request, env: Pick<Bo
     if (Number.isNaN(length)) return refusal("no-length", "say how long the act is");
     if (length > LIMITS.envelopeBytes) return refusal("too-large", `an act holds ${LIMITS.envelopeBytes} bytes at most`);
   }
-  const there = env.BOXES.jurisdiction(region);
-  return yield* Effect.tryPromise(() => there.get(there.idFromName(box)).fetch(request));
-}, Effect.catch((e) => Effect.as(Effect.logWarning("a box was not reached", e._tag), notNow())));
+  return yield* Effect.tryPromise(() => { const there = env.BOXES.jurisdiction(region); return there.get(there.idFromName(box)).fetch(request); });
+}, Effect.catchCause((cause) => Effect.as(Effect.logWarning("a box was not reached", Cause.pretty(cause)), notNow())));
 
 /** The Worker over whoever answers for the accounts. */
 export const platform = (accounts: Layer.Layer<"naive/Accounts">) => {

@@ -1,0 +1,50 @@
+// The Worker run-workerd.ts starts: the deployed front and box, with the lab's own two paths beside them.
+import type { DurableStorage } from "../../../../../kernel/src/ports/sql.ts";
+import type { BoxEnv, ObjectState } from "../box-object.ts";
+import { platform } from "../front.ts";
+import { cutOf, cutOff, LabBox, labAccounts } from "./lab-box.ts";
+
+interface State extends ObjectState {
+  readonly storage: ObjectState["storage"] & DurableStorage & { readonly deleteAll: () => Promise<void>; readonly deleteAlarm: () => Promise<void> };
+  readonly abort: (why: string) => void;
+}
+export class Box extends LabBox {
+  readonly state: State;
+  constructor(state: State, env: BoxEnv) { super(state, env, () => state.abort("ended by the lab")); this.state = state; }
+  override fetch(request: Request): Promise<Response> { return new URL(request.url).pathname.startsWith("/lab/") ? this.lab(request) : super.fetch(request); }
+  async lab(request: Request): Promise<Response> {
+    const box = this.state.id.name ?? "", { storage } = this.state;
+    if (request.method === "POST") {
+      const what = JSON.parse(await request.text());
+      cutOff(box, what);
+      if ("empty" in what) { await storage.deleteAlarm(); await storage.deleteAll(); }
+      if ("end" in what || "empty" in what) this.end();
+      return Response.json({});
+    }
+    const rows = (text: string) => storage.sql.exec(text).toArray();
+    const names = rows("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_cf\\_%' ESCAPE '\\'").map((r) => String(r["name"]));
+    return Response.json({ life: this.life, endAt: cutOf(box).endAt, alarm: (await storage.getAlarm()) !== null, tables: Object.fromEntries(names.map((n) => [n, rows(`SELECT * FROM ${n}`)])) });
+  }
+}
+
+type Listed = { readonly keys?: readonly { readonly name: string }[] };
+const front = platform(labAccounts);
+/** workerd on a laptop says "Jurisdiction restrictions are not implemented", so here a region is only part of a box's id. */
+type Here = ReturnType<BoxEnv["BOXES"]["jurisdiction"]>;
+export default {
+  async fetch(request: Request, real: Omit<BoxEnv, "BOXES"> & { readonly BOXES: Here } & { readonly KEYS: { list(o: { prefix: string }): Promise<Listed> } }): Promise<Response> {
+    const env = { ...real, BOXES: { jurisdiction: (_region: string) => real.BOXES } };
+    const [, lab, box = ""] = new URL(request.url).pathname.split("/");
+    if (lab !== "lab") return front.fetch(request, env);
+    const there = env.BOXES.jurisdiction(box.slice(0, 2)), answer = await there.get(there.idFromName(box)).fetch(request).catch(() => Response.json({}));
+    if (request.method === "POST") return answer;
+    const prefix = `boxes/${box}/`, objects: Record<string, string> = {}, keys: Record<string, string> = {}, bucket = box.startsWith("us") ? env.LINES_US : env.LINES_EU;
+    for (let cursor: string | undefined, more = true; more;) {
+      const page = await bucket.list({ prefix, limit: 1000, ...(cursor === undefined ? {} : { cursor }) });
+      for (const { key } of page.objects) objects[key] = await (await bucket.get(key))!.text();
+      more = page.truncated && (cursor = page.cursor) !== undefined;
+    }
+    for (const { name } of (await env.KEYS.list({ prefix })).keys ?? []) keys[name] = (await env.KEYS.get(name)) ?? "";
+    return Response.json({ ...await answer.json() as object, objects, keys });
+  },
+};

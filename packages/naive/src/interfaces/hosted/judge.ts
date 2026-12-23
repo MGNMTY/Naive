@@ -66,6 +66,14 @@ export const judgeOver = (kinds: readonly BoxKind[]) => {
     const opened = changesOf(e);
     if (opened === null) return yield* new Unsigned({ actor: e.actor, why: "the payload is not the one that was signed" });
 
+    /** Who signed comes before anything is said of what the box holds. A founding act proves itself with the key it brings in. */
+    const provenBy = Effect.fnUntraced(function* (keys: readonly SigningKey[]) {
+      yield* keysAuthority(keys).proves(e);
+      if (!founding && !world.people.includes(e.actor)) return yield* refuse("not-in-this-business", `${e.actor} is not in this business`);
+      return signerOf(e, keys)!;
+    });
+    const known = founding ? null : yield* provenBy(world.keys);
+
     /** What each record this act touches holds after the events so far. */
     const now = new Map<string, Value>();
     const events: { hosted: HostedType; id: string; node: string; event: string; before: Value | null; after: Value }[] = [];
@@ -77,13 +85,7 @@ export const judgeOver = (kinds: readonly BoxKind[]) => {
       events.push({ hosted, id: at.key, node, event, before, after });
     }
 
-    // Who signed comes before what is wrong with it: a founding act proves itself with the key it brings in.
-    const brought = events.filter((x) => x.hosted.type.id === "signing-key" && failures(x.hosted, x.after).length === 0).map((x) => x.after as unknown as SigningKey);
-    const known = founding ? brought.toReversed() : world.keys;
-    yield* keysAuthority(known).proves(e);
-    const signer = signerOf(e, known)!;
-    if (!founding && !world.people.includes(e.actor)) return yield* refuse("not-in-this-business", `${e.actor} is not in this business`);
-
+    const signer = known ?? (yield* provenBy(events.filter((x) => x.hosted.type.id === "signing-key" && failures(x.hosted, x.after).length === 0).map((x) => x.after as unknown as SigningKey).toReversed()));
     const signed: SignedAct = { act: { v: ACT_VERSION, business: box, route: e.events[0].node, action: "write", input: null, holder: { kind: "person", id: e.actor }, at: e.time, nonce: e.id }, key: signer.id, alg: ALG, sig: e.signature };
     const keys = new Map(world.keys.map((k) => [k.id, k])), held: string[][] = [], makes = new Set<string>(founding ? [BUSINESS_KEY] : []);
     for (const { hosted, id, node, event, before, after } of events) {

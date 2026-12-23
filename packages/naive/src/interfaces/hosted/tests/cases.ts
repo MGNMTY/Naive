@@ -225,6 +225,22 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     assert.deepEqual([(await who.act(box, next)).body.receipt.seq, linesIn(await lab.stored(box)).held], [2, 2]);
   });
 
+  it("the door judges by the lines that still wait too: a key revoked while R2 is down signs nothing from then on", async () => {
+    const ines = signer(), phone = signer(ines.person), { box } = await businessOf(who, ines), at = now(), id = keyIdOf(phone.publicKey), node = `signing-key/${id}`;
+    const by = keyIdOf(ines.publicKey);
+    assert.equal((await who.act(box, change(box, ines,
+      { node, seen: 0, event: "propose", set: { id, holder: { kind: "person", id: ines.person }, alg: "ed25519", public_key: phone.publicKey, status: "proposed", proposed_at: at } },
+      { node, seen: 0, event: "activate", set: { status: "active", activated: { by, person: ines.person, at } } }))).status, 200);
+    await lab.control(box, { r2: "down" });
+    const revoke = change(box, ines, { node, seen: 2, event: "revoke", set: { status: "revoked", revoked: { by, person: ines.person, at, why: "stolen" } } });
+    assert.equal((await who.act(box, revoke)).status, 202);
+    await refused(who.act(box, renamed(box, phone, "Taken", 1)), 401, "key-inactive");
+    assert.equal((await who.act(box, renamed(box, ines, "Mine", 1))).status, 202);
+    await lab.control(box, { r2: "up" });
+    assert.deepEqual([(await who.act(box, revoke)).body.receipt.seq, (await who.read(box, `records/venture/${box}`, ines)).status], [3, 200]);
+    await until(() => who.read(box, `records/venture/${box}`, ines), (a) => a.body.record.value.name === "Mine");
+  });
+
   it("while R2 is down a founding is refused or waits, and is never taken for a box nobody founded", async () => {
     const ines = signer(), box = newBoxId("eu"), act = foundBusiness(box, ines, LANTERN, now());
     await lab.control(box, { r2: "down" });
