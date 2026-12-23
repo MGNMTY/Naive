@@ -53,7 +53,8 @@
     "watchdog-silent-stalls",
     "view-lost-sentences",
     "preflight-nothing-lost",
-    "tlc-own-folder"
+    "tlc-own-folder",
+    "due-new-business"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
