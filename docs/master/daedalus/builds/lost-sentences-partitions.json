@@ -26,7 +26,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/lost-sentences-partitions-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3b8921c67c70a85ab2a5000d15e1273ecdadd641",
     "frozen": [
       "packages/daedalus/src/checks/lost-sentences-partitions-test.ts"
     ],
