@@ -33,7 +33,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/record-events-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "423addcbdfa9d00242cc6ddd5a434d3efa1c0dd6",
     "frozen": [
       "packages/naive/src/engine/kinds/record-events-test.ts"
     ],

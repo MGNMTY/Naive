@@ -41,12 +41,13 @@ const lifeOf = (b: ResolvedBlock): Life => ({ kind: b.kind, at: b.at, part_id: b
 /** Why the calls to a connection last failed is what a system saw, and no field of its record. */
 const BESIDE: Readonly<Record<string, readonly string[]>> = { connection: ["failed_why"] };
 /**
- * The record types whose kind is written by hand, one node to a record. A kind with a guard is left out: its guard
- * reads a fact about the world that a record's write does not hold, such as whether the role's ceiling allows it.
+ * The record types whose kind is written by hand, one node to a record. Two are left out: a guard of theirs still
+ * takes a fact from the payload, which whoever sends the event writes, such as whether the role's ceiling allows it.
  */
+const TOLD: ReadonlySet<string> = new Set(["permission", "signing-key"]);
 const byHand = KINDS.flatMap((k): readonly (readonly [string, Life])[] => {
   const record = k.source === "events" ? k.stored?.record : undefined;
-  if (k.source !== "events" || !k.stored || !record || BY_HAND[record] !== k.id || k.guards) return [];
+  if (k.source !== "events" || !k.stored || !record || BY_HAND[record] !== k.id || TOLD.has(k.id)) return [];
   const { [ABSENT]: _none, ...states } = k.states as Readonly<Record<string, { readonly absorbing?: true }>>, read = k.stored.read;
   return [[record, { kind: k.id, at: "status", part_id: null, silent: false, states, moves: k.moves as unknown as ResolvedBlock["moves"], stands: (body) => read(body)?.s ?? null, beside: BESIDE[k.id] ?? [] }]];
 });
@@ -112,7 +113,7 @@ export const recordKey = (record: string, body: unknown, place?: string): string
  */
 export function eventsOf(record: string, before: unknown, after: unknown, named: readonly string[] = [], place?: string): Written {
   const shape = SHAPES.get(record);
-  if (!shape) return { refuse: record in BY_HAND ? `a ${record} moves on a fact its record does not hold, so its own door judges the write` : `a ${record} has no lifecycle, so its write is no event` };
+  if (!shape) return { refuse: record in BY_HAND ? `a ${record} moves on a fact its write only claims, so its own door judges the write` : `a ${record} has no lifecycle, so its write is no event` };
   const was = isObj(before) ? before : null, over = after === null && shape.own.silent && was !== null;
   if (!isObj(after) && !over) return { refuse: `a ${record} is an object` };
   const id = recordKey(record, isObj(after) ? after : was, place);

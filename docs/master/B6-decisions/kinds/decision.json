@@ -42,17 +42,6 @@
           "why": "anyone proposes a decision; an agent's wording waits for a person to approve it"
         },
         {
-          "kind": "amend",
-          "class": "act",
-          "by": {
-            "who": "anyone"
-          },
-          "agent": "hold",
-          "refuse_rule": null,
-          "overridable": false,
-          "why": "anyone rewords an open decision or adds an idea to it"
-        },
-        {
           "kind": "defer",
           "class": "act",
           "by": {
@@ -86,17 +75,6 @@
           "why": "only a person decides a decision"
         },
         {
-          "kind": "revise",
-          "class": "act",
-          "by": {
-            "who": "person"
-          },
-          "agent": "hold",
-          "refuse_rule": null,
-          "overridable": false,
-          "why": "only a person changes a decided answer, as its next version"
-        },
-        {
           "kind": "withdraw",
           "class": "act",
           "by": {
@@ -128,18 +106,6 @@
         },
         {
           "from": "open",
-          "on": "amend",
-          "to": "same",
-          "when": []
-        },
-        {
-          "from": "deferred",
-          "on": "amend",
-          "to": "same",
-          "when": []
-        },
-        {
-          "from": "open",
           "on": "defer",
           "to": "deferred",
           "when": []
@@ -160,12 +126,6 @@
           "from": "deferred",
           "on": "decide",
           "to": "decided",
-          "when": []
-        },
-        {
-          "from": "decided",
-          "on": "revise",
-          "to": "same",
           "when": []
         },
         {
@@ -201,11 +161,6 @@
       "sender": "code"
     },
     {
-      "kind": "amend",
-      "payload": "decision record: the question reworded, or an idea or candidate added to an open or deferred decision",
-      "sender": "person"
-    },
-    {
       "kind": "defer",
       "payload": "decision record: status deferred",
       "sender": "person"
@@ -221,18 +176,13 @@
       "sender": "person"
     },
     {
-      "kind": "revise",
-      "payload": "decision record: a changed answer as the next version, with the old version kept in versions",
-      "sender": "person"
-    },
-    {
       "kind": "withdraw",
       "payload": "decision record: status withdrawn, withdrawn_by, withdrawn_at, and duplicate_of when it duplicates another",
       "sender": "person"
     },
     {
       "kind": "reopen",
-      "payload": "reopen: late (past Validation, or a one-way door) and, when late, the person's override with a reason",
+      "payload": "decision record: status open again. Whether it comes late is read off the business's phase, its delegation and the decision itself, and a late one needs the person's override with a reason",
       "sender": "person"
     }
   ],
@@ -240,7 +190,7 @@
     {
       "name": "only a person decides",
       "tla": "OnlyPersonDecides",
-      "predicate": "decision.events decide, revise, withdraw and reopen are a person's with agent hold in packages/naive/src/engine/kinds/decision.ts; decisionAdmission in the router holds an agent's write that decides as a draft"
+      "predicate": "decision.events decide, withdraw and reopen are a person's with agent hold in packages/naive/src/engine/kinds/decision.ts, and a change to a decided answer is a person's by the kernel's rule for approved content; decisionAdmission in the router holds an agent's write that decides as a draft"
     },
     {
       "name": "every decided decision is a person's, through watching and its outcome",

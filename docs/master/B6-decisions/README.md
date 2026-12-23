@@ -66,7 +66,7 @@ Each decision record is a node of the `decision` kind, with five states:
 - **Decided.** A person approved an answer. A changed answer is the decision's next version, so the decision stays decided.
 - **Withdrawn.** A person took the question off the table. Nothing reopens a withdrawn decision, so the same question asked again is a new decision.
 
-Code decides who may move a decision. The decision step proposes a decision and drafts its frame, with a person's or a model's words. Only a person decides, revises a decided answer, withdraws or reopens, and an agent's attempt at any of the four is held as a draft for a person to accept. Reopening is the one guarded move. In Discovery and Validation a person reopens as a matter of course. Past Validation, or for a one-way door in any phase, a person reopens only with an override and a reason, because work has been built on the answer.
+Code decides who may move a decision. The decision step proposes a decision and drafts its frame, with a person's or a model's words. Only a person decides, revises a decided answer, withdraws or reopens, and an agent's attempt at any of the four is held as a draft for a person to accept. Reopening is the one guarded move, and its guard reads the business's phase, the one-way doors its delegation names and the decision itself, never what the write claims. A decided decision keeps its door and its class, so nobody reopens a one-way door by calling it another. In Discovery and Validation a person reopens as a matter of course. Past Validation, or for a one-way door in any phase, a person reopens only with an override and a reason, because work has been built on the answer.
 
 ```mermaid
 stateDiagram-v2
@@ -307,7 +307,7 @@ How each face above is met, taken from the same kind contracts. Each row names i
 | Purpose | Binding: none: no record holds a purpose for this view yet; the weights are the venture's and lie off the graph. |
 | Function | The steps of part 1.1, each a step of the deciding element's program ([the programs view](../B15-programs/README.md)). Binding: [program.ts](../../../packages/naive/src/engine/program/program.ts). |
 | Authority | The door admits each event by its `by` and `agent` fields; `reopen` is overridable by a person with a reason when the decision is late. Binding: [the decision contract](./kinds/decision.json). |
-| Behavior | The kind's move table, 11 moves over 5 states; the argument kind's for part 6. Binding: [the decision contract](./kinds/decision.json), [the argument contract](./kinds/argument.json). |
+| Behavior | The kind's move table, 8 moves over 5 states, and the kernel's own `amend` and `revise` for what a decision says; the argument kind's for part 6. Binding: [the decision contract](./kinds/decision.json), [the argument contract](./kinds/argument.json). |
 | Structure | The decision record, owned by the deciding element at level 1 or 2 (T8), written by that element through the router. Binding: [decision-record.schema.json](../../../packages/naive/src/records/decision-record.schema.json). |
 | Derivation | Decision state and `late`, each with its formula and worked examples in the kind contract. Binding: [the decision contract](./kinds/decision.json). |
 | Effects | `Refused` on a stale version retries; every other failure fails the call; one model step drafts a frame and is held for a person. Binding: [fs.ts](../../../packages/naive/src/core/effect/fs.ts). |

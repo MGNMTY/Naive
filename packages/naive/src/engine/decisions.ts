@@ -1005,7 +1005,7 @@ export function reopen(dir: string, id: string, { by, why, override = false, via
   if (oneWay && !override) return { ok: false, error: `${id} is a one-way door: reopening it is the founder's own call, with the override (--override)` };
   if (oneWay && !signers(dir).has(by)) return { ok: false, error: `${id} is a one-way door: only a founder reopens it` };
   if (!fluid && !override) return { ok: false, error: `${id} was decided and ${phase} is past Validation: work has been built on it. Reopen it with the override (--override) if you mean to change it` };
-  const moved = transition("decided", "reopen", "person", { late: oneWay || !fluid }, override ? (why?.trim() || null) : null);
+  const moved = transition("decided", "reopen", "person", { phase, doors: [...oneWayDoors(dir)] }, override ? (why?.trim() || null) : null, d as unknown as Readonly<Record<string, unknown>>);
   if (moved.refused) return { ok: false, error: override && !why?.trim() ? `${id} is reopened with the override only with your reason: add --why <text>` : `${id}: ${moved.refused.why}` };
   const from = d.version ?? 1;
   const { decided_by: _by, ...cur } = nextVersion(d);

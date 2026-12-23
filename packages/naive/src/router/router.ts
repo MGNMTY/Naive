@@ -927,10 +927,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     claimBase = current;
     const phase: unknown = yield* fs.readText(ventureFile(dir, "venture.json")).pipe(
       Effect.flatMap((t) => Effect.try({ try: (): unknown => JSON.parse(t).phase ?? null, catch: () => null })), Effect.orElseSucceed(() => null));
-    const cls = stored?.class ?? rec.class;
-    const late = !(phase === "discovery" || phase === "validation") || (stored?.door ?? rec.door) === "one-way" || (typeof cls === "string" && oneWayDoors(dir).has(cls));
     const reason = actor === "person" && provenance.override?.why ? provenance.override.why : null;
-    const admission = decisionAdmission(stored, rec, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null }, { late, override: reason });
+    const admission = decisionAdmission(stored, rec, { actor, acting: !!actingAgent(provenance.agent?.id), id: actor_id ?? provenance.agent?.id ?? null }, { phase: typeof phase === "string" ? phase : null, doors: [...oneWayDoors(dir)] }, reason);
     if (admission.then === "refuse") return { ok: false, error: admission.why, gate_rule: "decision-lifecycle", refused_by: "decision", ...deprecated };
     decisionHeld = admission.then === "hold";
   }

@@ -58,6 +58,8 @@ export interface AdmitInput {
   readonly fields?: readonly FieldCheck[];
   readonly agentSelf?: AgentSelf | null;
   readonly depends?: (node: NodeId, edge: EdgeKind) => readonly Effective[];
+  /** Every node of a kind, as the caller read the business. Left out, a guard that asks for one does not hold. */
+  readonly nodes?: StepCtx["nodes"];
   readonly actor: Actor;
   readonly at: Instant;
   readonly override: string | null;
@@ -154,7 +156,7 @@ export function admit(input: AdmitInput, all: ReadonlyMap<KindId, RegisteredKind
     }
     const ctx: StepCtx = {
       actor: input.actor, at: input.at, override: input.override, party: () => false, admitted: false,
-      depends: (edge) => lookup(intent.node, edge),
+      depends: (edge) => lookup(intent.node, edge), ...(input.nodes ? { nodes: input.nodes } : {}),
     };
     const out = kind.stepRaw(input.states.get(intent.node) ?? EMPTY, intent.kind, intent.payload, ctx);
     const why = fill(out.refused?.why ?? kind.table.events.find((e) => e.kind === intent.kind)?.why ?? "", intent.payload);
