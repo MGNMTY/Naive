@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "a428840414102725",
+  "owner": "F-master",
+  "text": "| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition. The machine, propagation, the vocabulary and the ports are in operation in `packages/kernel`; the registry and the door are not built there |"
+}

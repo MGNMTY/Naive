@@ -17,8 +17,10 @@
 //                 outside itself. packages/naive/src/records, the record types' resolver, is one: every unit reads the record
 //                 types through it, so it must sit below them all.
 //   imports only  A folder listed under `imports_only` in packages/daedalus/scripts/dependency-rules.json imports nothing in the
-//                 repository outside itself and the units it names. packages/naive/src/platform, the record store
-//                 (layer A), is one: it imports only core, records and store.
+//                 repository outside itself, the units it names and the leaves. A leaf imports nothing outside itself, so an
+//                 import of one brings in none of the units the folder is kept from. packages/naive/src/platform,
+//                 the record store (layer A), is one: it imports only core, records, store and the leaves, the
+//                 kernel among them.
 //   private       A folder listed under `private` in packages/daedalus/scripts/dependency-rules.json is imported only by its own files and
 //                 by its front door, the module of the same name beside it (packages/naive/src/engine/signals.ts for
 //                 packages/naive/src/engine/signals). packages/naive/src/engine/signals, the pure signal render, is one:
@@ -182,10 +184,11 @@ export function checkLeaves(root: string, leaves: Readonly<Record<string, string
   return Object.keys(leaves).sort().flatMap((leaf) => checkBound(root, leaf, { units: [], why: leaves[leaf] }, "leaf", "leaves", files));
 }
 
-/** Findings for the imports-only rule: an import from a listed folder to a file outside it and the units it names,
- *  or a listed folder that holds no code. */
-export function checkImportsOnly(root: string, folders: Readonly<Record<string, Bound>>, files = tracked(root)): Finding[] {
-  return Object.keys(folders).sort().flatMap((folder) => checkBound(root, folder, folders[folder], "imports-only", "imports_only", files));
+/** Findings for the imports-only rule: an import from a listed folder to a file outside it, the units it names and the
+ *  leaves, or a listed folder that holds no code. */
+export function checkImportsOnly(root: string, folders: Readonly<Record<string, Bound>>, files = tracked(root), leaves: readonly string[] = []): Finding[] {
+  return Object.keys(folders).sort().flatMap((folder) =>
+    checkBound(root, folder, { ...folders[folder], units: [...folders[folder].units, ...leaves] }, "imports-only", "imports_only", files));
 }
 
 /** The front doors of a private folder: the module of the same name beside it. */
@@ -295,7 +298,7 @@ export function checkVersions(root: string): Finding[] {
 
 export function check(root: string): Finding[] {
   const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8")) as Rules;
-  return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkVersions(root)];
+  return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}, undefined, Object.keys(rules.leaves ?? {})), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkVersions(root)];
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {

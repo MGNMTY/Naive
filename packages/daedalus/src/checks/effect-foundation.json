@@ -253,7 +253,6 @@
     "packages/naive/src/platform/check-write-scope.ts": { "fs-sync": 3, "async-fn": 2 },
     "packages/naive/src/platform/clock.ts": { "fs-sync": 2, "throw-error": 1 },
     "packages/naive/src/platform/effect-pin.ts": { "fs-sync": 2, "throw-error": 1 },
-    "packages/naive/src/platform/graph/machine.ts": { "throw-error": 5 },
     "packages/naive/src/platform/worker-tokens.ts": { "fs-sync": 6 },
     "packages/naive/src/records/index.ts": { "fs-sync": 5, "throw-error": 5 },
     "packages/naive/src/records/record-types.ts": { "fs-sync": 5, "throw-error": 5, "console": 3 },

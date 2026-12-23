@@ -1,8 +1,9 @@
 // The route kind's rule (EE-305): locked beats held beats open, and the route has no events of its own.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Cause, CauseKey, EdgeKind, Effective, Instant, NodeId } from "../../platform/graph/machine.ts";
-import { graphStates, type Edge, type OwnView } from "../../platform/graph/propagate.ts";
+import type { Cause, CauseKey, EdgeKind, Effective, Instant, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import { graphStates, type Edge, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
+import { EDGE_RULES } from "../../platform/graph/naive-words.ts";
 import { REGISTERED, routeState } from "./route.ts";
 
 const node = (id: string, stage: Effective["stage"], held = false): Effective => ({
@@ -47,19 +48,19 @@ test("graphStates derives a route from its edges", () => {
 
   const open = graphStates({
     own: [view("capability/site-build", "done"), view("version-scope/v1", "open")],
-    edges: [edge("requires", "capability/site-build"), edge("contains", "version-scope/v1")], kinds, on: at,
+    edges: [edge("requires", "capability/site-build"), edge("contains", "version-scope/v1")], kinds, on: at, rules: EDGE_RULES,
   });
   assert.equal((open.get(route) as Effective).own.s, "open");
 
   const drafted = graphStates({
     own: [view("capability/site-build", "done"), view("version-scope/v1", "open", [held])],
-    edges: [edge("requires", "capability/site-build"), edge("contains", "version-scope/v1")], kinds, on: at,
+    edges: [edge("requires", "capability/site-build"), edge("contains", "version-scope/v1")], kinds, on: at, rules: EDGE_RULES,
   });
   assert.equal((drafted.get(route) as Effective).own.s, "held");
 
   const shut = graphStates({
     own: [view("capability/site-build", "proposed"), view("version-scope/v1", "open", [held])],
-    edges: [edge("requires", "capability/site-build"), edge("contains", "version-scope/v1")], kinds, on: at,
+    edges: [edge("requires", "capability/site-build"), edge("contains", "version-scope/v1")], kinds, on: at, rules: EDGE_RULES,
   });
   assert.equal((shut.get(route) as Effective).own.s, "locked");
   // And the third stratum still runs over it: the unmet requirement brings the route itself down.

@@ -34,7 +34,7 @@ import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
-import type { EdgeKind, Effective, Instant, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
+import type { EdgeKind, Effective, Instant, NodeId } from "../../kernel/src/machine/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
 import { orderItems, readItemRank } from "./roadmap-rank.ts";
 import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";
@@ -332,7 +332,7 @@ export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> =
     if (known) return known;
     const i = byId.get(id)!;
     const follows = i.after.map((a) => effective(`roadmap-item/${a}`, stateOf(a).state));
-    const edges: Partial<Record<EdgeKind, Effective[]>> = { follows, requires: requiresOf(i, f) };
+    const edges: Partial<Record<EdgeKind, Effective[]>> = { "naive:follows": follows, requires: requiresOf(i, f) };
     const k = roadmapItemState((e) => edges[e] ?? []);
     const levels = Object.fromEntries(list(i.views).map((v) => [v, viewLevel(f.views.get(v))] as const));
     const verificationLevel = resolveVerificationLevel(i);

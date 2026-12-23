@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { changeOf, settledStates } from "./content-change.ts";
-import type { MachineTable } from "./machine.ts";
+import type { MachineTable } from "../../../../kernel/src/machine/machine.ts";
 
 type Table = Pick<MachineTable, "states" | "events" | "moves">;
 const event = (kind: string, who: "anyone" | "person") => ({ kind, class: "act" as const, by: { who }, agent: "hold" as const, refuse_rule: null, overridable: false, why: "" });

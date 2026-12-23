@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { goalReach, lifeStep, progressOf, type GoalState, type Measure } from "./kernel-goal.ts";
-import type { Effective, Instant, KindId } from "./machine.ts";
+import type { Effective, Instant, KindId } from "../../../../kernel/src/machine/machine.ts";
 import type { GoalRef } from "./kind-aspects.ts";
 
 const at = "2026-12-22T12:00:00Z" as Instant;

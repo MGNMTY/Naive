@@ -1,6 +1,6 @@
 /-
   The kernel's statechart machine over configurations (EE-499). This file models the algorithm of
-  `packages/naive/src/platform/graph/macrostep.ts`, which is SCXML 1.0's Appendix D, as executable definitions, and
+  `packages/kernel/src/machine/macrostep.ts`, which is SCXML 1.0's Appendix D, as executable definitions, and
   proves its properties for every chart, configuration and event. `Naive/Generated/StatechartCases.lean` holds results
   of the TypeScript, and `lake build` checks each one against the definitions here.
 

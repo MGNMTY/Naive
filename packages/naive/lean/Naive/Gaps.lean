@@ -3,7 +3,7 @@
   between one part of a target architecture and its baseline, read from cited evidence.
 
   The gap is a node kind of the venture graph now, so its machine is the one machine every kind runs
-  (`Naive/Graph/Machine.lean`, modelling `packages/naive/src/platform/graph/machine.ts`) and its table is generated
+  (`Naive/Graph/Machine.lean`, modelling `packages/kernel/src/machine/machine.ts`) and its table is generated
   from the TypeScript kind (`packages/naive/src/engine/kinds/gap.ts`) into `Naive/Generated/GraphTables.lean`, with
   every case of its `step` into `Naive/Generated/GraphCases.lean`. This file holds no machine of its own: it keeps
   the two properties the gap is named for, each as a corollary of a generic theorem or a decided fact of the table.

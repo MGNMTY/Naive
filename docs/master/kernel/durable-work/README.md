@@ -87,7 +87,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` and `tools/repos/effect/pa
 
 ### Behavior
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`Replayed.owed`, reactions).
+Bound to `packages/kernel/src/machine/machine.ts` (`Replayed.owed`, reactions).
 
 ### Structure
 
@@ -98,13 +98,13 @@ type Cause = { readonly _tag: "Line"; readonly envelope: EnvelopeId } | { readon
 interface RunKey { readonly box: BoxId; readonly node: NodeId; readonly cause: Cause; readonly table: TableVersion }
 ```
 
-The due date is in the key (`timerCause` in `packages/naive/src/platform/graph/timers.ts`) because a repeating timer comes due many times after one line, and a timer that fires is never a line. With the sequence alone, the second week's work would find the first week's run and never start.
+The due date is in the key (`timerCause` in `packages/kernel/src/machine/timers.ts`) because a repeating timer comes due many times after one line, and a timer that fires is never a line. With the sequence alone, the second week's work would find the first week's run and never start.
 
 `table` is the kind's table version when the run started; the run keeps it to the end ([models/kind](../models/kind/KindVersion.tla)).
 
 ### Derivation
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`replay`).
+Bound to `packages/kernel/src/machine/machine.ts` (`replay`).
 
 ### Effects
 
@@ -214,7 +214,7 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 | 9 | answered | What leaves the box and cannot be undone: an irreversible side effect, such as a payment, which runs only after a person approves it, is never retried blind, and on a cancel is listed on the run instead of undone ([SideEffect.tla](../models/side-effect/SideEffect.tla), [Cancel.tla](../models/cancel/Cancel.tla), [`kind-aspects-probe-test.ts`](../../../../packages/naive/src/platform/graph/kind-aspects-probe-test.ts)) |
 | 10 | answered | Two of it run at once on the same thing: the second start of one program finds the first by its `RunKey`, and a second process that tries the same durable run is refused while the first runs ([Timer.tla](../models/timer/Timer.tla), [`durable-signals-test.ts`](../../../../packages/naive/src/interfaces/tests/durable-signals-test.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: a cancel stops new steps at the next boundary, a step in flight finishes or is reconciled, and finished reversible steps are compensated newest first; a run killed part way resumes without redoing a finished step ([Cancel.tla](../models/cancel/Cancel.tla), [DurableRun.tla](../../D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla), [`durable-handoff-test.ts`](../../../../packages/naive/src/interfaces/tests/durable-handoff-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: a program acts through the door as a system actor for code steps and as a worker for model steps, whose output is a draft; only the waiting person's signed act completes a `DurableDeferred` ([PersonWait.tla](../../B15-programs/models/person-wait/PersonWait.tla), [`machine-test.ts`](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: a program acts through the door as a system actor for code steps and as a worker for model steps, whose output is a draft; only the waiting person's signed act completes a `DurableDeferred` ([PersonWait.tla](../../B15-programs/models/person-wait/PersonWait.tla), [`machine-test.ts`](../../../../packages/kernel/src/machine/machine-test.ts)) |
 
 ## Open work
 

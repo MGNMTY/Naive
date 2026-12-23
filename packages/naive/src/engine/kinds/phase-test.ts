@@ -7,7 +7,7 @@
 //   node packages/naive/src/engine/kinds/phase-test.ts
 
 import { readFileSync } from "node:fs";
-import { kindProblems } from "../../platform/graph/machine.ts";
+import { kindProblems } from "../../platform/graph/registry.ts";
 import { runSync } from "../../core/effect/run.ts";
 import { loadPhases } from "../../phases/phases.ts";
 import { PHASE_IDS, REGISTERED, phase, transition, type PhaseId } from "./phase.ts";

@@ -4,7 +4,7 @@
 //
 //   node packages/naive/src/engine/kinds/loop-occurrence-test.ts
 
-import { kindProblems } from "../../platform/graph/machine.ts";
+import { kindProblems } from "../../platform/graph/registry.ts";
 import { EVENTS, MODES, REGISTERED, STATES, loopOccurrence, nextEvent, occurrenceState, transition } from "./loop-occurrence.ts";
 import type { OccurrencePayload } from "./loop-occurrence.ts";
 

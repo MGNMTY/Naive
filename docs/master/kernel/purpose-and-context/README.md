@@ -9,11 +9,11 @@ The shared kernel is the runtime every product runs on: one machine of stateful 
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Context and boundary of the runtime, with Effect bindings in the white box |
 | Layer (MOF) | M2 for the kernel's vocabulary and kind interface; M1 for each product's kinds, which live in the product |
 | Platform (MDA, relative) | Black box independent of any product and of any store; white box specific to the Effect platform (`effect@4.2.1`) and to the three storage adapters |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition. The pure core is in operation inside `packages/naive`; the package, the ports and the adapters are not built |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition. The machine, propagation, the vocabulary and the ports are in operation in `packages/kernel`; the registry and the door are not built there |
 | Verification method | analysis: [models/admit](../models/admit/Admit.tla) (design holds in 10 distinct states, `nocas.cfg` breaks in 4 steps) and [models/kind](../models/kind/KindVersion.tla) (design holds in 5 distinct states, `nostamp.cfg` breaks in 3 steps), TLC 1.7.4; the existing Lean model `packages/naive/lean/Naive/Graph/` |
-| Evidence | the two models above; `packages/naive/src/platform/graph/machine-test.ts`, `propagate-test.ts`, `checkpoints-test.ts` |
-| Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; the vocabulary, registry and port types are not built |
-| Implemented | partial: the pure core runs inside `packages/naive/src/platform/graph/`; `packages/kernel` holds the driven ports |
+| Evidence | the two models above; `packages/kernel/src/machine/machine-test.ts`, `propagate-test.ts`, `checkpoints-test.ts` |
+| Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; `Word` and `Vocabulary` are schemas; the registry's type is not built |
+| Implemented | partial: `packages/kernel` holds the machine, propagation, the vocabulary and the driven ports; the door and the checkpoints run in `packages/naive/src/platform/graph/` |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json) to [EE-391](../../../decisions/EE-391.json), [EE-511](../../../decisions/EE-511.json), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 03:32Z |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
@@ -112,7 +112,7 @@ Provided: the timeline as the record of everything admitted, in CloudEvents enve
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/admit.ts` (the door today) and `packages/naive/src/platform/graph/machine.ts` (`step`, `replay`). The single IDEF0 box above is not built as one module.
+Bound to `packages/naive/src/platform/graph/admit.ts` (the door today) and `packages/kernel/src/machine/machine.ts` (`step`, `replay`). The single IDEF0 box above is not built as one module.
 
 ### Authority
 
@@ -120,11 +120,11 @@ Bound to `packages/naive/src/platform/graph/admit.ts`. The authority port and th
 
 ### Behavior
 
-Bound to `packages/naive/src/platform/graph/machine.ts`. Compare and append and the per-line table version are not built.
+Bound to `packages/kernel/src/machine/machine.ts`. Compare and append and the per-line table version are not built.
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/machine.ts` and `packages/naive/src/platform/graph/propagate.ts`.
+Bound to `packages/kernel/src/machine/machine.ts` and `packages/kernel/src/machine/propagate.ts`.
 
 #### The kind registry per executable model
 
@@ -132,11 +132,11 @@ The registry is a value, not a module-level map: `KindRegistry` is an Effect ser
 
 ### Derivation
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` and `packages/naive/src/platform/graph/propagate.ts`. The projector port is not built.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` and `packages/kernel/src/machine/propagate.ts`. The projector port is not built.
 
 ### Effects
 
-Bound to `packages/kernel/src/ports/errors.ts` and `packages/naive/src/platform/graph/timeline.ts`. The five plain throws in `machine.ts` are not tagged yet.
+Bound to `packages/kernel/src/ports/errors.ts` and `packages/naive/src/platform/graph/timeline.ts`. The machine throws two tagged errors of its own, `NotANodeId` and `NoSuchState`.
 
 ### Observation
 
@@ -218,16 +218,16 @@ Targets after [ISO/IEC 25010](ref:iso-iec-25010): functional correctness (the Ty
 |---|---|---|
 | 1 | answered | The definition changes while an instance is live: a release changes a kind's table while an executable model has lines under the old one; each line carries the table version it was judged under, and replay reads it with that version or through an upcaster ([KindVersion.tla](../models/kind/KindVersion.tla), [upcasters-test.ts](../../../../packages/naive/src/platform/graph/upcasters-test.ts)) |
 | 2 | answered | Something it read changes: the node, or a node a guard read, moved after the door judged the event; compare and append refuses the line and the door judges the event again against the state it would land on ([Admit.tla](../models/admit/Admit.tla), [JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)) |
-| 3 | answered | What starts it, and can it start itself: only an event at the door starts a move, in three classes (a person's act, a worker's draft, a connector's observation); the kernel never starts itself, because timers and reactions are raised by replay from lines already admitted, and the work a timer starts runs once per entry into its state ([Timer.tla](../models/timer/Timer.tla), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
-| 4 | answered | An input is missing: an event its node's state has no row for, a failed guard or a signer the event's authority does not name is refused with the named rule and the state is unchanged; a kind whose table misses a rule is refused when it is registered (`kindProblems`) ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
-| 5 | answered | A person or outside party answers late or never: nothing inside the kernel waits on them; an agent's act that needs a person is held and the node stays where it is, an irreversible side effect waits for a person's approval, and an outside call whose outcome never comes is read back, never retried blind ([SideEffect.tla](../models/side-effect/SideEffect.tla), [durable-design-test.ts](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: only an event at the door starts a move, in three classes (a person's act, a worker's draft, a connector's observation); the kernel never starts itself, because timers and reactions are raised by replay from lines already admitted, and the work a timer starts runs once per entry into its state ([Timer.tla](../models/timer/Timer.tla), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
+| 4 | answered | An input is missing: an event its node's state has no row for, a failed guard or a signer the event's authority does not name is refused with the named rule and the state is unchanged; a kind whose table misses a rule is refused when it is registered (`kindProblems`) ([machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: nothing inside the kernel waits on them; an agent's act that needs a person is held and the node stays where it is, an irreversible side effect waits for a person's approval, and an outside call whose outcome never comes is read back, never retried blind ([SideEffect.tla](../models/side-effect/SideEffect.tla), [durable-design-test.ts](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 | 6 | answered | The same event arrives twice: it is admitted once; an append under a key already on the timeline returns the same line, a message between executable models is keyed by sender and sequence so a repeat is a duplicate, and the work a timer or a side effect starts is keyed so replay never starts it again ([timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts), [TwoDoors.tla](../models/two-doors/TwoDoors.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
-| 7 | answered | An answer is wrong, and how that is caught: every case of a registered kind's `step` is generated into the Lean project and `lake build` checks it against the Lean machine, so the TypeScript and Lean machines cannot drift apart unseen; a table that breaks a machine rule fails `kindProblems`, and every refusal names the rule that refused ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: every case of a registered kind's `step` is generated into the Lean project and `lake build` checks it against the Lean machine, so the TypeScript and Lean machines cannot drift apart unseen; a table that breaks a machine rule fails `kindProblems`, and every refusal names the rule that refused ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 | 8 | answered | What bounds its cost and time: the door refuses an event over the per-signer rate or the envelope size limit before it judges authority, counted from the timeline; a read replays from a checkpoint, not from the first line, and sealed segments move to the archive with their checkpoint ([door-limits-test.ts](../../../../packages/naive/src/platform/graph/door-limits-test.ts), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [Archive.tla](../models/archive/Archive.tla)) |
 | 9 | answered | What leaves the box and cannot be undone: a message to another executable model, sent only from a line already on the timeline, and a side effect, which runs at most once and, when irreversible, only after a person approves ([SideEffect.tla](../models/side-effect/SideEffect.tla), [TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
 | 10 | answered | Two of it run at once on the same thing: two writers judged against one state of one node; compare and append lets the first line land and sends the second back to the door, which judges it against the state the first left ([Admit.tla](../models/admit/Admit.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: a cancelled program starts no step after the cancel and undoes its finished reversible steps, newest first; a disabled product's lines stay readable under the vocabulary they were written with; a retired word refuses new lines while old lines still read; a crash between a line and the counter is repaired from the timeline's tail ([Cancel.tla](../models/cancel/Cancel.tla), [VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts), [timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: each event's authority column names who may fire it; only a person fires a person's act, an agent's act is held or refused with its rule, and the kernel never grants itself ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts), [admit-test.ts](../../../../packages/naive/src/interfaces/tests/admit-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: each event's authority column names who may fire it; only a person fires a person's act, an agent's act is held or refused with its rule, and the kernel never grants itself ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts), [admit-test.ts](../../../../packages/naive/src/interfaces/tests/admit-test.ts)) |
 
 ## Open work
 

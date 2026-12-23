@@ -7,7 +7,7 @@
  * any other state anyone may. In an absorbing state nobody may. This is worked out from the kind's own table, so
  * no kind has to declare it and none can forget to.
  */
-import { personOrHeld, type Actor, type MachineTable } from "./machine.ts";
+import { personOrHeld, type Actor, type MachineTable } from "../../../../kernel/src/machine/machine.ts";
 
 /** The states reached only through a person's or a party's event. Pure. */
 export const settledStates = (table: Pick<MachineTable, "states" | "events" | "moves">, initial: string): ReadonlySet<string> => {

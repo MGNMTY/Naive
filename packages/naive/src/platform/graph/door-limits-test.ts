@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { limitRefusal, type Limits } from "./door-limits.ts";
-import type { Instant } from "./machine.ts";
+import type { Instant } from "../../../../kernel/src/machine/machine.ts";
 const at = (s: string) => `2026-12-22T08:00:${s}Z` as Instant;
 const L: Limits = { perSigner: { lines: 2, windowSeconds: 10 }, envelopeBytes: 100 };
 // under the limit

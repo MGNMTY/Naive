@@ -13,8 +13,8 @@
 // The rules a definition is held to when the platform is built, E1 to E4, are rules.ts beside this one.
 
 import { Schema } from "effect";
-import type { DerivedKind, NodeKind, RegisteredKind } from "../graph/machine.ts";
-import { register } from "../graph/machine.ts";
+import type { DerivedKind, NodeKind, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { register } from "../graph/registry.ts";
 
 /** The separator of a namespaced id: `<extension>:<id>`. */
 export const SEP = ":";

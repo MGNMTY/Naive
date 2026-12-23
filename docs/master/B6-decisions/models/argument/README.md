@@ -4,7 +4,7 @@ Up: [the master design](../../../README.md)
 
 The model of the argument graph, the rationale layer of [Decisions](../../README.md) (part 6, EE-370). Two decisions and two arguments. One argument may be linked from both decisions. Stale is derived from a pin, never stored.
 
-The decide guards it checks extend the decision kind's [decide move](../../../../../packages/naive/src/engine/kinds/decision.ts#L86-L86), which only a person makes today. The `grounds` edge it asks for differs from [the `cites` row of `EDGE_RULES` in propagate.ts](../../../../../packages/naive/src/platform/graph/propagate.ts#L105-L108), which re-pins itself (`link: "auto"`). autolink.cfg is that difference.
+The decide guards it checks extend the decision kind's [decide move](../../../../../packages/naive/src/engine/kinds/decision.ts#L86-L86), which only a person makes today. The `grounds` edge it asks for differs from [the rule of `naive:cites` in naive-words.ts](../../../../../packages/naive/src/platform/graph/naive-words.ts#L28-L31), which re-pins itself (`link: "auto"`). autolink.cfg is that difference.
 
 | Config | Rule | Result |
 |---|---|---|

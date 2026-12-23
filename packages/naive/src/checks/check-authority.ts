@@ -1,5 +1,5 @@
 // One authority point (EE-300). A write is admitted in packages/naive/src/platform/graph/admit.ts, and the machine
-// in packages/naive/src/platform/graph/machine.ts is what that door asks. This check fails when other code reads
+// in packages/kernel/src/machine/machine.ts is what that door asks. This check fails when other code reads
 // the actor to decide who may do what: a call of a refusal the door replaced, or a comparison of the actor's
 // kind. The allow list is the refusals the next two rows of the venture graph still own. Those rows empty it.
 //
@@ -34,7 +34,7 @@ export const ALLOW: Readonly<Record<string, string>> = {
 /** The door and the machine it asks. They are the authority point, not exceptions the later rows delete. */
 export const DOOR = [
   "packages/naive/src/platform/graph/admit.ts",
-  "packages/naive/src/platform/graph/machine.ts",
+  "packages/kernel/src/machine/machine.ts",
 ];
 
 const CODE = /\.(mjs|ts)$/;

@@ -15,7 +15,8 @@
 //   view, check, standard
 //             cites     the one record node the kind is about, whose data holds the facts read from that record
 
-import type { DerivedKind, EdgeKind, Effective, KindId } from "../../naive/src/platform/graph/machine.ts";
+import type { DaedalusEdge } from "./words.ts";
+import type { DerivedKind, EdgeKind as NaiveEdgeKind, Effective, KindId } from "../../kernel/src/machine/machine.ts";
 import { qualify } from "../../naive/src/platform/extensions/extension.ts";
 
 export const EXTENSION = "daedalus";
@@ -24,8 +25,10 @@ export const VIEW = `${EXTENSION}:view/`;
 export const FOLDER = "folder/";
 const isFolderData = (u: unknown): u is { readonly code: boolean } => typeof u === "object" && u !== null && typeof (u as { code?: unknown }).code === "boolean";
 
+/** The edges a kind of Daedalus may read. */
+export type EdgeKind = NaiveEdgeKind | DaedalusEdge;
 /** The edge a module reads its views over (EE-354). */
-export const REALIZES: EdgeKind = "realizes";
+export const REALIZES = "daedalus:realizes" satisfies DaedalusEdge;
 
 export const MODULE_STATES = ["absent", "declared", "scaffolded", "built", "misplaced", "orphan"] as const;
 export type ModuleState = typeof MODULE_STATES[number];
@@ -117,7 +120,7 @@ export function moduleFacts(depends: (edge: EdgeKind) => readonly Effective[]): 
 
 /** The facts the one cited record node carries, or `none` (nothing known) when it cites no record or more than one. Pure. */
 export function recordFacts<F>(depends: (edge: EdgeKind) => readonly Effective[], none: F): F {
-  const cited = depends("cites");
+  const cited = depends("naive:cites");
   return cited.length === 1 ? (cited[0]!.own.data as F) : none;
 }
 
@@ -127,7 +130,7 @@ const NO_STANDARD: StandardFacts = { adopted: false, checked: null };
 
 const kindId = (name: string): KindId => qualify(EXTENSION, name) as KindId;
 
-export const module: DerivedKind<ModuleState, ModuleFacts> = {
+export const module: DerivedKind<ModuleState, ModuleFacts, EdgeKind> = {
   id: kindId("module"),
   source: "edges",
   states: {
@@ -139,30 +142,30 @@ export const module: DerivedKind<ModuleState, ModuleFacts> = {
   derive: (depends) => { const f = moduleFacts(depends); return { s: moduleState(f), data: f }; },
 };
 
-export const view: DerivedKind<ViewState, ViewFacts> = {
+export const view: DerivedKind<ViewState, ViewFacts, EdgeKind> = {
   id: kindId("view"),
   source: "edges",
   // A view that exists is never stage absent: the realizes edge reads absent or gone as a deleted view (step 6b).
   states: { undesigned: { stage: "proposed" }, designed: { stage: "proposed" }, verified: { stage: "open" }, built: { stage: "open" }, done: { stage: "done" } },
-  reads: ["cites"],
+  reads: ["naive:cites"],
   after: [],
   derive: (depends) => { const f = recordFacts(depends, NO_VIEW); return { s: viewState(f), data: f }; },
 };
 
-export const check: DerivedKind<CheckState, CheckFacts> = {
+export const check: DerivedKind<CheckState, CheckFacts, EdgeKind> = {
   id: kindId("check"),
   source: "edges",
   states: { written: { stage: "proposed" }, registered: { stage: "open" }, required: { stage: "done" }, failing: { stage: "open" } },
-  reads: ["cites"],
+  reads: ["naive:cites"],
   after: [],
   derive: (depends) => { const f = recordFacts(depends, NO_CHECK); return { s: checkState(f), data: f }; },
 };
 
-export const standard: DerivedKind<StandardState, StandardFacts> = {
+export const standard: DerivedKind<StandardState, StandardFacts, EdgeKind> = {
   id: kindId("standard"),
   source: "edges",
   states: { recorded: { stage: "proposed" }, checked: { stage: "done" }, unchecked: { stage: "open" } },
-  reads: ["cites"],
+  reads: ["naive:cites"],
   after: [],
   derive: (depends) => { const f = recordFacts(depends, NO_STANDARD); return { s: standardState(f), data: f }; },
 };

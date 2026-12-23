@@ -7,7 +7,7 @@
  * Design for the kernel (EE-497), not wired: today's `NodeKind` lacks the three written slots.
  */
 import type * as Workflow from "effect/workflow/Workflow";
-import type { Authority, EdgeKind, FieldPath, Effective, EventOf, GuardCtx, KindId, NodeKind, NodeState } from "./machine.ts";
+import type { Authority, EdgeKind, FieldPath, Effective, EventOf, GuardCtx, KindId, NodeKind, NodeState } from "../../../../kernel/src/machine/machine.ts";
 
 // ---------------------------------------------------------------- the deliberate absence
 

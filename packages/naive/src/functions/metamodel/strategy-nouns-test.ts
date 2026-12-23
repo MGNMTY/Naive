@@ -14,7 +14,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import type { Actor, Instant, NodeState } from "../../platform/graph/machine.ts";
+import type { Actor, Instant, NodeState } from "../../../../kernel/src/machine/machine.ts";
 import type { Decision, OntologyMetamodel, Standard } from "../../records/types/records.d.ts";
 import { readSchema } from "../../records/index.ts";
 import { HEAD_NOUNS } from "./head-nouns.ts";
@@ -37,7 +37,7 @@ const CARDS: readonly string[] = [ISO_CARD, HELD_CARD, OWN_CARD];
 const AT = "2026-12-22T03:34:00.000Z" as Instant;
 const person: Actor = { kind: "person", id: "torian", verified: true };
 const agent: Actor = { kind: "agent", id: "terms-agent", session: null };
-const evaluator: Actor = { kind: "system", id: "evaluator" };
+const evaluator: Actor = { kind: "system", id: "naive:evaluator" };
 
 /** Each admitted noun: the card that admitted it, its one top category and the standard its meaning rests on. */
 const ADMITTED: readonly { readonly noun: string; readonly card: string; readonly top: string; readonly standard: string }[] = [

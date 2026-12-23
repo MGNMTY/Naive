@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/consumer-readiness/README.md",
-  "anchor": "6857a7432025ac3f",
-  "owner": "F-master",
-  "text": "| The `uses` edge kind | not built: `EdgeKind` in [`machine.ts`](../../../../packages/naive/src/platform/graph/machine.ts) lists fourteen kinds without it, although the [interfaces view](../interfaces/README.md) describes `uses` edges throughout | the edge the rule walks once capability nodes are on the graph |"
-}

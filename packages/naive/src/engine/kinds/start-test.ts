@@ -13,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import { hostname } from "node:os";
 import { Effect } from "effect";
 import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
-import { kindProblems } from "../../platform/graph/machine.ts";
+import { kindProblems } from "../../platform/graph/registry.ts";
 import { LOCK, checkFolder, claimFolder, observe, release, undo } from "../start-claim.ts";
 import { EVENTS, PHASES, REGISTERED, observed, transition } from "./start.ts";
 import type { By } from "./start.ts";
@@ -50,7 +50,7 @@ expect("nothing finishes or fails a start that holds no claim", ["unclaimed", "u
 // stale; a later run takes over a stale folder that holds nothing but the lock, and is refused, naming the dead pid,
 // when the folder holds what that run wrote.
 expect("die is the evidence's observation, which no run fires", all.filter((x) => x.e === "die").every((x) => x.r.to === x.p && x.r.refused !== null));
-const killed = REGISTERED[0]!.stepRaw({ s: "writing", data: { claimant: "a" }, causes: [] }, "die", {}, { actor: { kind: "system", id: "evidence" }, at: "" as never, depends: () => [], override: null, party: () => false, admitted: false });
+const killed = REGISTERED[0]!.stepRaw({ s: "writing", data: { claimant: "a" }, causes: [] }, "die", {}, { actor: { kind: "system", id: "naive:evidence" }, at: "" as never, depends: () => [], override: null, party: () => false, admitted: false });
 expect("the evidence moves a writing start to stale, and the claim still names the dead run", killed.moved && killed.to.s === "stale" && (killed.to.data as { claimant: string }).claimant === "a", killed);
 expect("NeverStuck: a stale folder that holds nothing but the lock is taken over", transition("stale", "claim", owner).to === "writing");
 const leftBehind = transition("stale", "claim", { owner: true, entries: ["venture.json"], pid: 4242 });
