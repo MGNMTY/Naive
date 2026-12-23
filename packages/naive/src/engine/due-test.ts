@@ -149,6 +149,13 @@ try {
   const text = cli("--at", now);
   expect("the plain listing gives one line per program with its title and why", text.status === 0 && /blocked\s+strategy\/1\.3\.6\s+Review execution of strategic initiatives\s+It runs monthly and has never run\. It is blocked: /.test(text.stdout), text.stdout);
   expect("a bad outcome and a missing target are usage errors", cli("record", "strategy/1.1.1", "--outcome", "maybe").status === 2 && cli("record").status === 2);
+  const fresh = join(dir, "fresh");
+  mkdirSync(fresh);
+  writeFileSync(join(fresh, "venture.json"), JSON.stringify({ id: "n", name: "N", phase: "discovery" }));
+  const firstDay = runSync(dueFor(fresh, now));
+  expect("a new business that lists no function hears what its phase makes due", by(firstDay)["strategy/1.1.1"]?.status === "due" && firstDay.every((e) => e.in_phase), firstDay.map((e) => e.workflow));
+  expect("and naming a function it does not list still narrows to nothing", runSync(dueFor(fresh, now, "strategy")).length === 0);
+  expect("and a run of what it was told is due is recorded, so it is not named again", runSync(recordRun(fresh, { workflow: "strategy/1.1.1", at: now, outcome: "done", by: "person" })).outcome === "done" && by(runSync(dueFor(fresh, now)))["strategy/1.1.1"]?.status === "not-due");
 } finally { rmSync(dir, { recursive: true, force: true }); }
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }

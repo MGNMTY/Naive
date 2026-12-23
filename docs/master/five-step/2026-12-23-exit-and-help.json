@@ -1,0 +1,107 @@
+{
+  "id": "2026-12-23-exit-and-help",
+  "date": "2026-12-23",
+  "about": "Second pass over the solo founder's journey, for what the first entry did not name: two fixes' tests, and the same business opened in Claude Code, Cursor and Codex. Question: a founder leaves a step of a phase when the records it asks for exist, so an exit may only name a record something writes, and asking for help must never act. Delete: the first subphase's demand for an idea graph, whose builder #617 removed, and the tests that pinned it. Simplify: one rule for help in the command line's entry, before any command is chosen. Accelerate: these tests run in seconds with no outside service. Automate: the tests that walk Discovery hold the exit, and one test asks every command for help and checks that nothing was written. The new business connects Naive's server for Claude Code alone, so its install writes the same connection where Cursor and Codex look.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/need-now-test.ts",
+      "verdict": "keep",
+      "why": "Walks Discovery's first subphase by writing the idea graph. It writes only what the exit asks for."
+    },
+    {
+      "paths": "packages/naive/src/engine/staffing-test.ts",
+      "verdict": "keep",
+      "why": "Reaches later work through the same subphase, so it writes the same records."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/capability-lock-test.ts",
+      "verdict": "keep",
+      "why": "Opens a locked capability by leaving the same subphase."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Tests the command line's own words. The case that help never acts joins it: naive capture --help saved the text --help as an idea."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/rules.ts",
+      "verdict": "keep",
+      "why": "Writes the rules and the connection a harness reads in the business folder, for Claude Code alone. Cursor and Codex are told to write through a server nothing connects."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/rules-test.ts",
+      "verdict": "keep",
+      "why": "Tests that install. The two connections join it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/README.md",
+      "verdict": "keep",
+      "why": "Says the Codex config is a machine-level file. Codex also reads .codex/config.toml in a trusted project."
+    },
+    {
+      "paths": "packages/naive/src/engine/harness-sandbox*.ts",
+      "verdict": "keep",
+      "why": "Holds the one text of each harness's settings, which the install reads."
+    },
+    {
+      "paths": "packages/naive/src/core/venture-paths.ts",
+      "verdict": "keep",
+      "why": "Lists the folders that stay at the top of a hidden business, where a harness looks. Codex's joins them."
+    },
+    {
+      "paths": "packages/naive/src/core/hidden-layout-test.ts",
+      "verdict": "keep",
+      "why": "Tests that list."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/hidden-layout-test.ts",
+      "verdict": "keep",
+      "why": "Tests what the top of a hidden business holds."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/folders-test.ts",
+      "verdict": "keep",
+      "why": "Tests what the top of a rendered business holds."
+    },
+    {
+      "paths": "packages/naive/src/platform/direct-writes.json",
+      "verdict": "keep",
+      "why": "Names each file the install writes."
+    },
+    {
+      "paths": "packages/naive/test/founder/platform/**",
+      "verdict": "add",
+      "why": "One business opened through the file each harness reads, as a program on the real command line."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "The command line's entry. It ran the command when a founder asked it for help."
+    },
+    {
+      "paths": "packages/naive/src/engine/README.md",
+      "verdict": "keep",
+      "why": "Its example of an exit names the deleted idea graph."
+    },
+    {
+      "paths": "packages/naive/src/phases/discovery/phase.json",
+      "verdict": "keep",
+      "why": "Its first subphase exits only on an idea graph, whose builder was deleted in #617, so no founder can leave it. The exit asks for something a founder can make."
+    },
+    {
+      "paths": "packages/naive/src/phases/spec-gates.json",
+      "verdict": "keep",
+      "why": "Reads the same idea graph for one of its answers."
+    },
+    {
+      "paths": "packages/naive/src/engine/position*.ts",
+      "verdict": "keep",
+      "why": "Judges that exit, so its test holds the new condition."
+    },
+    {
+      "paths": "packages/create-venture/test.ts",
+      "verdict": "keep",
+      "why": "Lists what stands at the top of a new business folder. Codex reads its connection there, so .codex joins the list beside .claude and .cursor."
+    }
+  ]
+}
