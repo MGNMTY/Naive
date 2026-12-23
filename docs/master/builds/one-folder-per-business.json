@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/venture-copy-test.ts"
     ],
-    "skeleton": "479daa409646ced9647850038065356c7c5c4262",
+    "skeleton": "9480f9a81d5a87e37f2bb950f81a5e55d72089ba",
     "frozen": [
       "packages/naive/src/interfaces/tests/venture-copy-test.ts"
     ],
