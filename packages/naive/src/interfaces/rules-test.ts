@@ -78,6 +78,11 @@ expect("a business gets one rules file and one subagent per function it runs, an
 expect("it gets the rules at the top, both harness folders and the MCP server, and every file says why it is there",
   ["AGENTS.md", ".claude/CLAUDE.md", ".claude/settings.json", ".mcp.json", CURSOR_RULE].every((p) => planned.some((f) => f.path === p))
   && planned.every((f) => f.why.length > 10), planned.map((f) => f.path).join(", "));
+const connects = (path: string): string => planned.find((f) => f.path === path)?.text ?? "";
+expect("Cursor and Codex get the naive MCP server where each looks for it, the same one Claude Code gets",
+  connects(".cursor/mcp.json") !== "" && connects(".cursor/mcp.json") === connects(".mcp.json")
+  && connects(".codex/config.toml").includes('[mcp_servers.naive]\ncommand = "npx"\nargs = ["naive", "mcp"]') && connects(".codex/config.toml").includes('sandbox_mode = "read-only"'),
+  `${connects(".cursor/mcp.json")}\n${connects(".codex/config.toml")}`);
 expect("no rules file is written inside the hidden store, because a harness does not look there",
   planned.every((f) => !f.path.startsWith(".naive/")), planned.map((f) => f.path).join(", "));
 const settings = JSON.parse(planned.find((f) => f.path === ".claude/settings.json")?.text ?? "{}") as { permissions: { allow: string[]; deny: string[] }; sandbox: { filesystem: { denyWrite: string[] } } };
@@ -110,7 +115,7 @@ const deny = (JSON.parse(readFileSync(join(dir, ".claude/settings.json"), "utf8"
 expect("one install settles the deny list: it covers the store, the rules at the top and each function folder it just wrote",
   deny.includes("Edit(/.naive/**)") && deny.includes("Edit(/AGENTS.md)") && deny.includes("Edit(/Strategy/**)"), deny.join(", "));
 expect("it covers the rules files themselves, so an agent cannot lift its own rules",
-  deny.includes("Edit(/.claude/**)") && deny.includes("Edit(/.cursor/**)") && deny.includes("Edit(/.mcp.json)"), deny.join(", "));
+  deny.includes("Edit(/.claude/**)") && deny.includes("Edit(/.cursor/**)") && deny.includes("Edit(/.codex/**)") && deny.includes("Edit(/.mcp.json)"), deny.join(", "));
 expect("the marker lives in the hidden store and names every rules file with the sha256 it wrote",
   MARKER.startsWith(".naive/") && Object.keys((JSON.parse(readFileSync(join(dir, MARKER), "utf8")) as { files: Record<string, string> }).files).length === first.files.length);
 expect("one subagent per function the business runs", readdirSync(join(dir, SUBAGENTS)).sort().join(",") === "products-agent.md,strategy-agent.md");
@@ -179,9 +184,9 @@ expect("a settings file a person changed is kept, and an element install rewrite
   && (theirs.wrote.includes(".claude/settings.json") || theirs.current.includes(".claude/settings.json")),
   `wrote ${theirs.wrote.join(", ")}, kept ${theirs.kept.map((k) => k.path).join(", ")}`);
 const codexRefused = await runPromise(Effect.result(installSandbox(flat, { harness: "codex" })));
-expect("Codex is refused, because its settings are a machine-level file outside the business folder",
+expect("Codex is refused off the hidden layout, and the words say which file holds its settings",
   codexRefused._tag === "Failure" && codexRefused.failure._tag === "Refused" && codexRefused.failure.rule === "sandbox-install-harness"
-  && /~\/\.codex\/config\.toml/.test(codexRefused.failure.message));
+  && /\.codex\/config\.toml/.test(codexRefused.failure.message));
 const hiddenWorker = await runPromise(Effect.result(installSandbox(dir, { harness: "claude-code", worker: "w-1" })));
 const hiddenPlain = await runPromise(installSandbox(dir, { harness: "claude-code" })) as Installed;
 expect("on the hidden layout a worker's install is refused and a plain one is the rules install",
