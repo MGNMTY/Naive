@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Target service levels",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-1-5.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.1-develop-customer-service-strategy/6.1.5-establish-target-service-level-for-each-customer-segment/program.ts",
       "note": "Each segment gets a first response and a resolution target, and the cases say whether today's replies meet it."
     },
     {
       "name": "Support policies and procedures",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-1-4.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.1-develop-customer-service-strategy/6.1.4-define-customer-service-policies-and-procedures/program.ts",
       "note": "Each rule in the policy names the decision or the person that approved it."
     }
   ],

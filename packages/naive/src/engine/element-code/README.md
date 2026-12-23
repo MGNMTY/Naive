@@ -16,15 +16,16 @@ came from, its kind and the function itself. The element programs attach each en
 process to that program's `unplaced` list. The entries that name no element, the intakes' and reviews' steps, wait on
 the intake and review mapping and are listed in [`programs.json`](../../checks/programs.json).
 
+`CodeStep`, the shape of a rule, and `codeStep`, the lookup a program attaches one by, are in [`../program/code.ts`](../program/code.ts).
+[`../../functions/code-steps.ts`](../../functions/code-steps.ts) lists every rule of the 13 functions, so the engine imports none of them.
+Customer service no longer has a file here: its rules are in its own element folders ([its README](../../functions/customer-service/README.md)).
+
 ## Where things are
 
 | Path | Holds |
 |---|---|
-| [`index.ts`](./index.ts) | `ALL_CODE_STEPS`, and `codeStep`, the lookup a program attaches one by |
-| [`types.ts`](./types.ts) | `CodeStep`: the element, the workflow and step it came from, `body` or `test`, and the function |
 | [`assets.ts`](./assets.ts) | 1 code step |
 | [`capabilities.ts`](./capabilities.ts) | 5 code steps |
-| [`customer-service.ts`](./customer-service.ts) | 9 code steps |
 | [`external-relationships.ts`](./external-relationships.ts) | 4 code steps |
 | [`finance.ts`](./finance.ts) | 17 code steps |
 | [`human-capital.ts`](./human-capital.ts) | 4 code steps |

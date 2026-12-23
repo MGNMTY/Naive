@@ -6,8 +6,7 @@ import { Effect } from "effect";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import type { FixedAsset, Supplier } from "../../records/types/records.d.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // From functions/supply-chain/workflow-rules.ts, which the workflow modules shared.
 //

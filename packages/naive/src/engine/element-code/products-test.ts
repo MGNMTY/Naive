@@ -8,9 +8,9 @@
 
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import * as own from "./products.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, aProductInUse, checkTouchpoints, moreThanOneOffering, validationOrAProductInUse } = own;
 

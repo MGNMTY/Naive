@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { open, type Element } from "./element.ts";
 import { elementId } from "../../core/element-id.ts";
-import type { CodeStep } from "../../engine/element-code/types.ts";
+import type { CodeStep } from "../../engine/program/code.ts";
 import { activity, process, task, unchecked, unwritten, type Step } from "../../engine/program/program.ts";
 import { ENGINES, LEVEL_LIMITS, OPERATIONS, OPERATION_LIMITS, PERFORMER_ENGINES, limitsOf, programEngineProblems, stepEngineProblems } from "./level-limits.ts";
 

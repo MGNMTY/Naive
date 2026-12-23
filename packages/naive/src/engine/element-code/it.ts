@@ -22,8 +22,7 @@ import { ventureFile } from "../../core/venture-paths.ts";
 import { loadPhases } from "../../phases/phases.ts";
 import type { Connection, SpendRegister, SupportCase, Venture } from "../../records/types/records.d.ts";
 import { readRuns } from "../due.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 /** Every JSON record in one logical folder of the business, each with its file name. Unreadable files are left out. */
 export const recordsIn = Effect.fnUntraced(function* <T>(dir: string, folder: string, suffix = ".json") {

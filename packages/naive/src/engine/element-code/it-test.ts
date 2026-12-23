@@ -11,10 +11,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { MemoryFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import { phasesDir } from "../../phases/phases.ts";
 import * as own from "./it.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, anyCaseSinceLastRun, anyFailingSystemOrCase, pastValidationOrFourPaidSystems, pastValidationOrFourSystems, paysOrDependsOnAProvider, ranBeforeOrAnyConnection, validationOrAnyConnection } = own;
 
