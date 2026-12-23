@@ -819,8 +819,10 @@ def document : Table := {
   moves := [
     { src := "missing", event := "draft", to := some "drafted", guards := ["below-approved"] },
     { src := "stale", event := "draft", to := some "drafted", guards := ["below-approved"] },
-    { src := "drafted", event := "approve", to := some "approved", guards := [] },
-    { src := "approved", event := "publish", to := some "published", guards := ["publicly-committed"] },
+    { src := "approved", event := "draft", to := some "drafted", guards := ["below-approved"] },
+    { src := "published", event := "draft", to := some "drafted", guards := ["below-approved"] },
+    { src := "drafted", event := "approve", to := some "approved", guards := ["current"] },
+    { src := "approved", event := "publish", to := some "published", guards := ["current", "publicly-committed"] },
     { src := "drafted", event := "bound-record-changed", to := some "stale", guards := [] },
     { src := "approved", event := "bound-record-changed", to := some "stale", guards := [] },
     { src := "published", event := "bound-record-changed", to := some "stale", guards := [] }

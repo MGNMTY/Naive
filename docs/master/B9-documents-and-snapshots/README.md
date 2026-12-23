@@ -55,7 +55,7 @@ A working copy is an editable rendered document kept inside the box for design w
 
 ### 4.3 Rungs, copy elements, publications, and AI controls
 
-- **Document rungs ([document](kinds/document.json)):** ladder of missing, drafted, approved, stale, published; drafting a higher rung requires the rung below to be approved (LadderHolds).
+- **Document rungs ([document](kinds/document.json)):** ladder of missing, drafted, approved, stale, published; drafting a higher rung requires the rung below to be approved (LadderHolds). At the kernel's door an artifact's write is its rung's events. `built_from` pins the version of each node the rung was built from, the rung below included. A change to any of them leaves the rung where it is with the cause `stale`, and nobody approves or publishes it until it is drafted again (BuiltOnWhatStands). A release needs a decided public-commitment decision naming this artifact and the sha256 of its words (WordsWereDecided, [Rung](models/rung/README.md)).
 - **Copy elements ([copy-element](kinds/copy-element.json)):** marketing words move on Decisions view events (decide, withdraw, reopen); the copy gate advises only valid moves (AdviceWorks) and rechecks at build time so the manifest never records a retracted choice (RecordTrue).
 - **Publications ([publication](kinds/publication.json)):** move through unpublished, requested, deploying, live, stale, failed; a publication needs a decided public-commitment decision covering the exact sha256 (PublishedNeedsDecision, LiveWasDecided) and moves to live only after read-back confirms the host serves those bytes (LiveIsServed).
 - **AI publication controls (EE-400, EE-401):** every publication computes its AI share from timeline entry classes (EE-387); policy fields cap AI share (LiveWithinCap), require two distinct person approvers above the second-approver line (EnoughApprovers), and recheck policy before going live. See [runtime-and-controls.md](runtime-and-controls.md) for the full policy table and EU AI Act labelling rule.
@@ -77,7 +77,7 @@ A rendering presents records and adds no facts; its three kinds are the document
 | Purpose | the publication policy's AI fields, signed by a person; the AI share derived from the timeline's entry classes ([AiShare](models/ai-share/AiShare.tla), [runtime-and-controls.md](runtime-and-controls.md)) |
 | Function | master and key documents rendered from records via [document](kinds/document.json), working copies via [Snapshot](models/snapshot/Snapshot.tla), copy elements via [copy-element](kinds/copy-element.json), and publications via [publication](kinds/publication.json) |
 | Authority | the door refuses publish and rollback unless a person originates them, enforces per-passage wording and record authority ([Snapshot](models/snapshot/Snapshot.tla)), and checks distinct deciders above the AI-share line ([AiShare](models/ai-share/AiShare.tla)) |
-| Behavior | the move tables in [document](kinds/document.json) (7 moves), [publication](kinds/publication.json) (14 moves), and [copy-element](kinds/copy-element.json) (21 moves) |
+| Behavior | the move tables in [document](kinds/document.json) (9 moves), [publication](kinds/publication.json) (14 moves), and [copy-element](kinds/copy-element.json) (21 moves) |
 | Structure | artifact owned by the function declaring the document kind (level 1) or by the view owning its bound kind ([document](kinds/document.json)); publications manifest and marketing messages owned by Marketing and sales ([publication](kinds/publication.json), [copy-element](kinds/copy-element.json)) |
 | Derivation | rung state (5 worked examples), unmet section requirements (2), publication state (3), element state (6), and copy gate shut check (2) encoded in [document](kinds/document.json), [publication](kinds/publication.json), and [copy-element](kinds/copy-element.json) |
 | Effects | a refused publish or deploy failure raises a request ([B8](../B8-inputs-import-fail-request/README.md)); I/O errors retry; deploy read-back verifies served bytes before marking live ([Publish](models/publish/Publish.tla)) |
@@ -85,7 +85,7 @@ A rendering presents records and adds no facts; its three kinds are the document
 
 Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built.
 
-Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
+Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; and a superseded state for a rung that a newer document replaces.
 
 Not built (owner F-master): the drafter as the one sender of a draft and a person as the one sender of a merge, because the code still lets anyone fire both; element events on the timeline, because the state is read back from the business folder on each call; and the door admitting a message record's write through the element.
 
@@ -118,7 +118,7 @@ Marketing drafts copy elements, a person decides them, and the site build merges
 
 ### 7.3 The site goes from records to a live page (rungs and publications)
 
-Records compile through the document-rung ladder, a person approves and signs a public-commitment decision for the target sha256, and the deployer verifies served bytes by read-back before marking the publication live. Failure paths: [DocumentNoLadder.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.cfg) breaks LadderHolds in 1 step (live page drafted while reading copy missing); [PublishNoVerify.cfg](models/publish/PublishNoVerify.cfg) breaks LiveIsServed in 4 steps (manifest marked live without read-back).
+Records compile through the document-rung ladder, a person approves and signs a public-commitment decision for the target sha256, and the deployer verifies served bytes by read-back before marking the publication live. Failure paths: [DocumentNoLadder.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.cfg) breaks LadderHolds in 1 step (live page drafted while reading copy missing); [PublishNoVerify.cfg](models/publish/PublishNoVerify.cfg) breaks LiveIsServed in 4 steps (manifest marked live without read-back); [nopin.cfg](models/rung/nopin.cfg) breaks BuiltOnWhatStands in 7 states (a page approved over a copy whose words changed under it; refused because the page pins the version of the copy); [unasked.cfg](models/rung/unasked.cfg) breaks it in 4 states (a record changed between draft and approval; refused because approving asks the pins again); [anywords.cfg](models/rung/anywords.cfg) breaks WordsWereDecided in 8 states (a decision for an earlier draft lets the new one out; refused because the decision names the sha256).
 
 ### 7.4 A blog post an agent mostly wrote (AI publication controls)
 
@@ -126,7 +126,7 @@ An agent drafts a blog post whose AI share exceeds the second-approver line; two
 
 ## 8. Models
 
-All 16 configurations across the four local TLA+ models were re-verified on TLC 1.7.4 on 2026-12-19:
+The configurations of the local TLA+ models, run on TLC 1.7.4:
 
 | Model | Config | Result | Rule / Finding |
 |---|---|---|---|
@@ -137,6 +137,8 @@ All 16 configurations across the four local TLA+ models were re-verified on TLC 
 | [Copy](models/copy/Copy.tla) | [Copy.cfg](models/copy/Copy.cfg), [CopyRecord.cfg](models/copy/CopyRecord.cfg) | both break | AdviceWorks (2 steps), RecordTrue (4 steps) |
 | [Publish](models/publish/Publish.tla) | [Publish.cfg](models/publish/Publish.cfg) | holds (44 distinct states) | PublishedNeedsDecision, LiveWasDecided, LiveIsServed |
 | [Publish](models/publish/Publish.tla) | [PublishNoVerify.cfg](models/publish/PublishNoVerify.cfg) | breaks (4 steps) | LiveIsServed |
+| [Rung](models/rung/README.md) | [design.cfg](models/rung/design.cfg) | holds (2,622 distinct states) | BuiltOnWhatStands, WordsWereDecided |
+| [Rung](models/rung/README.md) | [nopin.cfg](models/rung/nopin.cfg), [anywords.cfg](models/rung/anywords.cfg), [unasked.cfg](models/rung/unasked.cfg) | all 3 break | BuiltOnWhatStands (7 and 4 steps), WordsWereDecided (8 steps) |
 | [AiShare](models/ai-share/AiShare.tla) | [AiShare.cfg](models/ai-share/AiShare.cfg), [AiShareNoRecount.cfg](models/ai-share/AiShareNoRecount.cfg), [AiShareChart.cfg](models/ai-share/AiShareChart.cfg) | all 3 hold | LiveWithinCap, EnoughApprovers (deploy recheck guards both; LiveWasDecided handles byte changes; AiShareChart draws the chart, 496 states) |
 | [AiShare](models/ai-share/AiShare.tla) | [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg), [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg), [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) | all 3 break | EnoughApprovers (5 and 6 steps), LiveWithinCap (6 steps) |
 
@@ -188,7 +190,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 All tracked unbuilt items belong to owner F-master:
 
 1. **Master/key document views, working copies, and drift detection:** implement compiled views, per-passage permissions, drift detection, and R5 rebinding when a document definition or bound field schema changes (row 1).
-2. **Door admission for rungs and copy elements:** enforce code-only draft senders, drafter/person senders on copy elements, timeline element events, and superseded rung state.
+2. **Door admission for copy elements, and the senders of both:** enforce code-only draft senders, drafter/person senders on copy elements, timeline element events, and superseded rung state.
 3. **Channel publish serialization and hosted deploy hook:** serialize concurrent publishes per channel and wire the hosted deploy host hook.
 4. **AI publication controls and publication policy kind (EE-400, EE-401):** implement AI policy fields as a node kind, AI-share derivation, request guard, deploy recheck, publish card share line, and detector step, plus close outgoing requests AP1 and AP2.
 

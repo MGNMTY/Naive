@@ -24,7 +24,7 @@ const NOW = "2026-12-23T12:00:00.000Z", host = generateKeyPairSync("ed25519");
 const MEASURE = await Effect.runPromise(libraryCeiling().pipe(Effect.provide(NodeFs)));
 
 /** One business with an empty timeline, whose registry measures a permission with what Naive ships, or with nothing. */
-const business = (measure: Measure | null) => Layer.mergeAll(memoryTimeline(), TestClock.layer(), registryFor([], measure ?? undefined), Layer.succeed(Authority, { proves: () => Effect.void }),
+const business = (measure: Measure | null) => Layer.mergeAll(memoryTimeline(), TestClock.layer(), registryFor([], measure ? { measure } : {}), Layer.succeed(Authority, { proves: () => Effect.void }),
   Layer.succeed(Host, { source: "magnanimity", key: host.privateKey, limits: { perSigner: { lines: 100, windowSeconds: 60 }, envelopeBytes: 1_000_000 }, open: (p) => Effect.sync(() => JSON.parse(p)), ship: () => Effect.void }));
 const run = <A,>(body: Effect.Effect<A, unknown, Layer.Success<ReturnType<typeof business>>>, measure: Measure | null = MEASURE): Promise<A> =>
   Effect.runPromise(body.pipe(Effect.provide(business(measure))) as Effect.Effect<A, unknown>);

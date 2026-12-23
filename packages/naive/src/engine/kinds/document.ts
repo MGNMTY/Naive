@@ -43,21 +43,26 @@
 // still answered from the rungs pass one already read, because a rung's own status is the first stratum and
 // propagation is the third.
 //
-// Not built. The door does not admit an artifact write through this kind yet, so `stored.intents` is not built and
-// `check-documents.ts` still holds the ladder at rest. A `superseded` state, for a rung a newer document replaces,
-// is not built. Nothing reads `requires.status` at a write: `unmetStatus` is the rule, written once, and a
-// venture's section requirements are checked at rest by `check-documents.ts`.
+// At the kernel's door nothing is read from a file (`documentOver`). A rung's own artifact record becomes its events, the
+// ladder is handed to the registry, and three guards read the graph: the rung stands where the ladder has it on the
+// approved words of the rung below, nothing it was built from has changed since, and a release has a person's decision
+// for exactly these words. There a rung is never in the state `stale`, because a reaction is on no line: it carries the
+// cause, which its edges bring, and is drafted again from any state. An artifact of no document kind is one rung alone.
+//
+// Not built. A `superseded` state, for a rung a newer document replaces, is not built. Nothing reads `requires.status`
+// at a write: `unmetStatus` is the rule, written once, and a venture's section requirements are checked at rest by
+// `check-documents.ts`.
 
 import type {
-  Actor, EdgeKind, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
+  Actor, EdgeKind, Effective, EventOf, EventSpec, FieldPath, GuardCtx, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
   RegisteredKind, Sha, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 import { EDGE_RULES } from "../../platform/graph/naive-words.ts";
 import { propagate, type Edge, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
-import { climbTo, kind as documentKind, type Kind, type Section } from "../documents.ts";
+import { climbTo, format as formatOf, kind as documentKind, type Kind, type Section } from "../documents.ts";
 import { artifactPath } from "../documents.ts";
-import type { DocumentCatalog } from "../../records/types/records.d.ts";
+import type { Artifact, DocumentCatalog } from "../../records/types/records.d.ts";
 
 const id = (s: string): KindId => s as KindId;
 const KIND = id("document");
@@ -75,20 +80,20 @@ export type RungStatus = typeof STATUSES[number];
 export const EVENTS = ["draft", "approve", "publish", "bound-record-changed"] as const;
 export type RungEvent = typeof EVENTS[number];
 
-/** One record a rung was built from, and the hash it had then, as an artifact's `built_from` holds it. */
-export interface BuiltFrom { readonly record: string; readonly sha256?: string }
-/** What a rung's own events leave behind. */
-export interface RungData {
-  readonly approved_by: string | null;
-  /** The records the rung was built from, and the hash each had then. */
-  readonly built_from: readonly BuiltFrom[];
+/** One record a rung was built from: the hash its file had then, and the version each of its nodes had on the graph. */
+export interface BuiltFrom { readonly record: string; readonly sha256?: string; readonly nodes?: readonly { readonly id: string; readonly version: string }[] }
+/** What a rung's own events leave behind: what its artifact record says, as far as it says it. */
+export interface RungData extends Readonly<Partial<Omit<Artifact, "built_from" | "approved_by">>> {
+  readonly approved_by?: string | null;
+  /** The records the rung was built from. */
+  readonly built_from?: readonly BuiltFrom[];
   /** The bound records whose bytes have moved since it was built, in the order they were read. */
-  readonly changed: readonly string[];
+  readonly changed?: readonly string[];
 }
 export type RungEvents = {
-  draft: { readonly built_from: readonly BuiltFrom[] };
-  approve: { readonly by: string };
-  publish: { readonly decision: string };
+  draft: RungData;
+  approve: Pick<RungData, "approved_by">;
+  publish: Pick<RungData, "published">;
   "bound-record-changed": { readonly record: string };
 };
 
@@ -97,9 +102,13 @@ const asIs = <P,>(): ((_raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P>
 const act = <P,>(spec: Omit<EventSpec<P>, "class" | "parse">): EventSpec<P> => ({ class: "act", parse: asIs<P>(), ...spec });
 
 type Bound = { readonly kind: typeof BINDS; readonly on: NodeId; readonly pin: Sha; readonly at: FieldPath };
-/** The edge to each record a rung was built from, pinned to the hash it had then. One with no hash was never bound. */
-const bound = (from: readonly BuiltFrom[]): readonly Bound[] => from.flatMap((b) =>
-  (typeof b.sha256 === "string" ? [{ kind: BINDS, on: recordNode(b.record), pin: b.sha256 as Sha, at: "built_from" as FieldPath }] : []));
+/**
+ * The edge to what a rung was built from: each of a record's nodes at the version it had then, or the record's file at
+ * the hash it had. A record with neither was never bound.
+ */
+const bound = (from: readonly BuiltFrom[]): readonly Bound[] => from.flatMap((b): readonly Bound[] => (b.nodes?.length
+  ? b.nodes.map((n) => ({ kind: BINDS, on: n.id as NodeId, pin: n.version as Sha, at: "built_from.nodes" as FieldPath }))
+  : typeof b.sha256 === "string" ? [{ kind: BINDS, on: recordNode(b.record), pin: b.sha256 as Sha, at: "built_from" as FieldPath }] : []));
 
 /** The sentence an agent hears when it tries to publish. */
 export const PUBLISH_IS_A_PERSON_S = "publishing is a public commitment a person makes: a person publishes it, and only once a public-commitment decision is decided";
@@ -107,7 +116,82 @@ export const PUBLISH_IS_A_PERSON_S = "publishing is a public commitment a person
 /** The node of one rung of one document kind: `document/<kind>#<rung>`. */
 export const rungNode = (kindId: string, rung: string): NodeId => nodeId(KIND, kindId, rung);
 
-export const document: NodeKind<RungStatus, RungData, RungEvents> = {
+/** The node an artifact record is: its rung, or itself when it is of no document kind. Null when its id names no rung. */
+export const artifactNode = (a: Pick<RungData, "id" | "document_kind">): NodeId | null => {
+  const { id: own, document_kind: of } = a;
+  if (!own) return null;
+  if (!of) return nodeId(KIND, own);
+  return own.startsWith(`${of}-`) && own.length > of.length + 1 ? rungNode(of, own.slice(of.length + 1)) : null;
+};
+
+/** Where a rung stands on its document's ladder: the rung it is built on, or null for the first, or why it is no rung. */
+export type Ladder = (rung: RungData) => { readonly below: NodeId | null } | { readonly refuse: string };
+
+/** The ladder of a catalog. An artifact of no document kind stands on nothing. Pure. */
+export const ladderOf = (c: DocumentCatalog): Ladder => (a) => {
+  if (!a.document_kind) return { below: null };
+  const k = documentKind(c, a.document_kind);
+  if (!k) return { refuse: `no document kind ${a.document_kind}` };
+  const f = a.format && k.formats.includes(a.format) ? formatOf(c, a.format) : null;
+  if (!f) return { refuse: `${k.title} is not made as ${a.format ?? "a format it does not name"}: it is made as ${k.formats.join(", ")}` };
+  const climb = climbTo(c, f.rung), first = `${k.id}-${f.rung}`;
+  if (!climbTo(c, k.highest_rung).some((r) => r.id === f.rung)) return { refuse: `${k.title} stops at ${k.highest_rung}, below ${f.rung}` };
+  if (a.id !== first && !k.audience.some((who) => a.id === `${first}-for-${who}`)) return { refuse: `${a.id} is no name of ${k.title} as ${a.format}: it is ${first}, or ${first}-for- one of ${k.audience.join(", ")}` };
+  const under = climb.at(-2);
+  return { below: under ? rungNode(k.id, under.id) : null };
+};
+/** A registry nobody handed a ladder: no rung of a document kind goes anywhere. */
+const UNREAD: Ladder = (a) => (a.document_kind ? { refuse: "the ladder this document climbs could not be read" } : { below: null });
+
+type Ctx = GuardCtx<RungStatus, RungData>;
+const rungs = (c: Ctx): readonly { readonly id: NodeId; readonly stage: string; readonly causes: Effective["causes"]; readonly own: NodeState<RungStatus, RungData> }[] => c.nodes(KIND) as never;
+/** What the graph's guards ask. A folder's answers come from its files (`IN_FOLDER`). */
+interface Asks { readonly below: (c: Ctx) => string | null; readonly current: (c: Ctx) => string | null; readonly committed: (c: Ctx) => string | null }
+
+/** Why a rung does not stand on the words a person approved for the rung below it, as `a` says what it was built from. */
+const standsOn = (ladder: Ladder, a: RungData, c: Ctx): string | null => {
+  const at = ladder(a);
+  if ("refuse" in at) return at.refuse;
+  if (at.below === null) return null;
+  const under = rungs(c).find((r) => r.id === at.below);
+  if (under?.stage !== "done" || under.causes.length) return `the rung below is not approved yet: ${at.below}${under?.causes.length ? `, which is ${under.causes[0]!.kind}` : ""}`;
+  return a.built_from?.some((b) => b.nodes?.some((n) => n.id === at.below)) ? null : `a rung is built on the words of the rung below, and this one names no version of ${at.below} in built_from`;
+};
+const onGraph = (ladder: Ladder): Asks => ({
+  below: (c) => standsOn(ladder, { ...c.state.data, ...(c.payload as RungData | null) }, c),
+  current: (c) => {
+    const a = c.state.data, own = artifactNode(a), gone = c.depends(BINDS).find((d) => d.stage === "absent"), file = a.built_from?.find((b) => !b.nodes?.length);
+    const moved = rungs(c).find((r) => r.id === own)?.causes.filter((x) => x.kind === "stale").map((x) => x.about.slice(BINDS.length + 1)) ?? [];
+    return file ? `built_from names the file ${file.record} and none of its nodes, so nobody can say whether it changed since`
+      : moved.length ? `it was built from what has changed since: ${moved.join(", ")}. Draft it again first`
+      : gone ? `built_from names ${gone.id}, which nobody has written`
+      : standsOn(ladder, a, c);
+  },
+  committed: (c) => {
+    const { id: own, output } = c.state.data;
+    const covers = (d: unknown): boolean => {
+      const { class: of, answer, publish } = d as { readonly class?: string; readonly answer?: string; readonly publish?: { readonly artifact?: string; readonly sha256?: string } };
+      return of === "public-commitment" && answer === "publish" && publish?.artifact === own && publish?.sha256 === output?.sha256;
+    };
+    return output && c.nodes("decision").some((d) => d.own.s === "decided" && covers(d.own.data)) ? null
+      : `publishing waits on a decided public-commitment decision for exactly these words${output ? ` (${output.sha256.slice(0, 12)})` : ", and this artifact says no output"}`;
+  },
+});
+/** The same three, where the caller has read the files and hands in what the rung depends on. */
+const IN_FOLDER: Asks = {
+  below: ({ depends }) => {
+    const undone = depends("requires").filter((d) => d.stage !== "done");
+    return undone.length ? `the rung below is not approved yet: ${undone.map((d) => d.id).join(", ")}` : null;
+  },
+  // A folder's rung whose records moved is in the state `stale`, which has no row to approved or published.
+  current: () => null,
+  committed: ({ depends }) => {
+    const open = depends("naive:decides").filter((d) => d.stage !== "done");
+    return open.length ? `publishing waits on a decided public-commitment decision: ${open.map((d) => d.id).join(", ")}` : null;
+  },
+};
+
+const documentWith = (asks: Asks, ladder: Ladder): NodeKind<RungStatus, RungData, RungEvents> => ({
   id: KIND,
   source: "events",
   states: {
@@ -117,7 +201,7 @@ export const document: NodeKind<RungStatus, RungData, RungEvents> = {
     stale: { stage: "open" },
     published: { stage: "done" },
   },
-  initial: { s: "missing", data: { approved_by: null, built_from: [], changed: [] } },
+  initial: { s: "missing", data: {} },
   events: {
     draft: act({ by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone drafts a rung from the business's records, once the rung below it is approved" }),
     approve: act({ by: { who: "person" }, agent: "hold", refuse_rule: null, why: "only a person approves a rung, by writing approved_by on its artifact record" }),
@@ -125,31 +209,33 @@ export const document: NodeKind<RungStatus, RungData, RungEvents> = {
     "bound-record-changed": { class: "reaction", by: { who: "system", id: "projector" }, agent: "refuse", refuse_rule: "wrong-party", why: "a record the rung binds was written, so the rung and every rung above it are stale", parse: asIs() },
   },
   moves: [
-    { from: ["missing", "stale"], on: "draft", to: "drafted", when: ["below-approved"] },
-    { from: "drafted", on: "approve", to: "approved" },
-    { from: "approved", on: "publish", to: "published", when: ["publicly-committed"] },
+    { from: ["missing", "stale", "approved", "published"], on: "draft", to: "drafted", when: ["below-approved"] },
+    { from: "drafted", on: "approve", to: "approved", when: ["current"] },
+    { from: "approved", on: "publish", to: "published", when: ["current", "publicly-committed"] },
     { from: ["drafted", "approved", "published"], on: "bound-record-changed", to: "stale" },
   ],
   guards: {
-    // The ladder, fail closed: everything this rung requires, the rung below it first, has reached `done`.
-    "below-approved": ({ depends }) => {
-      const undone = depends("requires").filter((d) => d.stage !== "done");
-      return undone.length ? `the rung below is not approved yet: ${undone.map((d) => d.id).join(", ")}` : null;
-    },
-    // The public commitment: every decision this rung's publication waits on has been decided.
-    "publicly-committed": ({ depends }) => {
-      const open = depends("naive:decides").filter((d) => d.stage !== "done");
-      return open.length ? `publishing waits on a decided public-commitment decision: ${open.map((d) => d.id).join(", ")}` : null;
-    },
+    // The ladder, fail closed: the rung below has reached `done`, and this one is built on its words.
+    "below-approved": asks.below,
+    // Nothing the rung was built from says something else now.
+    current: asks.current,
+    // The public commitment: a person decided to publish these words.
+    "publicly-committed": asks.committed,
   },
-  /** A rung prints values of the records it was built from, each at the hash it had then. */
-  produces: producer([BINDS], ({ data }) => bound(data.built_from)),
+  /** A rung prints values of what it was built from, each as it was then, and stands on the rung below it. */
+  produces: producer([BINDS, "requires"], ({ data }) => {
+    const at = ladder(data), below = "refuse" in at ? null : at.below;
+    return [...bound(data.built_from ?? []), ...(below ? [{ kind: "requires" as const, on: below, at: "document_kind" as FieldPath }] : [])];
+  }),
+  /** What others build on is a document's words. Its approval and its release change none of them. */
+  says: ({ data }) => data.output?.sha256 ?? data,
+  // What document it is stands. A person writes another one instead.
+  fields: Object.fromEntries((["drafted", "approved", "published"] as const).map((x) => [x, { frozen: ["document_kind" as FieldPath] }])),
   reduce: (data, event): RungData => {
     switch (event.kind) {
-      case "draft": return { approved_by: null, built_from: event.payload.built_from, changed: [] };
-      case "approve": return { ...data, approved_by: event.payload.by };
-      case "bound-record-changed": return { ...data, changed: [...data.changed, event.payload.record] };
-      default: return data;
+      case "draft": { const { approved_by: _by, changed: _changed, ...rest } = data; return { ...rest, ...event.payload }; }
+      case "bound-record-changed": return { ...data, changed: [...(data.changed ?? []), event.payload.record] };
+      default: return { ...data, ...event.payload };
     }
   },
   stored: {
@@ -164,18 +250,24 @@ export const document: NodeKind<RungStatus, RungData, RungEvents> = {
       const by = typeof r["approved_by"] === "string" && r["approved_by"].trim() ? r["approved_by"] : null;
       const built = Array.isArray(r["built_from"]) ? r["built_from"].filter(isBuiltFrom) : [];
       const s: RungStatus = r["published"] === true ? "published" : by !== null ? "approved" : "drafted";
-      return { s, data: { approved_by: by, built_from: built, changed: [] } };
+      return { s, data: { ...(r as RungData), approved_by: by, built_from: built } };
     },
     write: (state: NodeState<RungStatus, RungData>): Readonly<Record<string, unknown>> =>
-      ({ ...(state.data.approved_by === null ? {} : { approved_by: state.data.approved_by }), published: state.s === "published" }),
+      ({ ...(typeof state.data.approved_by !== "string" ? {} : { approved_by: state.data.approved_by }), published: state.s === "published" }),
   },
-};
+});
+/** The kind a registry holds, with the ladder its rungs climb. The ladder is no part of its table. */
+export const documentOver = (ladder: Ladder): NodeKind<RungStatus, RungData, RungEvents> => documentWith(onGraph(ladder), ladder);
+/** The kind as every table, contract and proof reads it. No rung of a document kind moves until a registry hands it a ladder. */
+export const document = documentOver(UNREAD);
+/** The kind as a folder's reader steps it. */
+const inFolder = documentWith(IN_FOLDER, UNREAD);
 
 const isBuiltFrom = (x: unknown): x is BuiltFrom =>
   x !== null && typeof x === "object" && typeof (x as { record?: unknown }).record === "string";
 
 /** The kind described: its table, its sha and its raw step. The Lean generator and `rungStates` share this one. */
-const described: RegisteredKind = describe(document);
+const described: RegisteredKind = describe(document), folder = describe(inFolder);
 /** The kinds this module offers the registry, described. */
 export const REGISTERED: readonly RegisteredKind[] = [described];
 
@@ -199,7 +291,7 @@ export function transition(from: RungStatus, event: RungEvent, by: "person" | "a
     return [];
   };
   const actor = document.events[event].class === "reaction" ? PROJECTOR : by === "person" ? PERSON("a person") : AGENT;
-  const out = described.stepRaw({ s: from, data: document.initial.data, causes: [] }, event, {}, ctxOf(actor, depends));
+  const out = folder.stepRaw({ s: from, data: document.initial.data, causes: [] }, event, {}, ctxOf(actor, depends));
   if (out.moved) return { to: out.to.s as RungStatus, held: false, refused: null };
   if (out.held) return { to: from, held: true, refused: null };
   return { to: from, held: false, refused: { rule: out.refused?.rule ?? "no-row", refuse_rule: out.refused?.refuse_rule ?? null, why: out.refused?.why ?? document.events[event].why } };
@@ -252,10 +344,10 @@ export function rungEvents(input: RungInput): readonly Fired[] {
   if (a === null) return [];
   const out: Fired[] = [{ event: { kind: "draft", payload: { built_from: a.built_from ?? [] } }, actor: AGENT }];
   const by = typeof a.approved_by === "string" && a.approved_by.trim() ? a.approved_by : null;
-  if (by !== null) out.push({ event: { kind: "approve", payload: { by } }, actor: PERSON(by) });
+  if (by !== null) out.push({ event: { kind: "approve", payload: { approved_by: by } }, actor: PERSON(by) });
   // Publishing has its own approver, in governance/publications.json, which this does not read: the artifact says
   // it went out, so the person who published it is read as the person who approved the rung.
-  if (a.published === true) out.push({ event: { kind: "publish", payload: { decision: "public-commitment" } }, actor: PERSON(by ?? "a person") });
+  if (a.published === true) out.push({ event: { kind: "publish", payload: {} }, actor: PERSON(by ?? "a person") });
   return out;
 }
 
@@ -287,7 +379,7 @@ export function rungStates(c: DocumentCatalog, kindId: string, read: (_rung: str
       return [];
     };
     let state: NodeState<RungStatus, RungData> = { s: document.initial.s, data: document.initial.data, causes: [] };
-    for (const { event, actor } of rungEvents(input)) state = step(document, state, event, ctxOf(actor, depends)).to;
+    for (const { event, actor } of rungEvents(input)) state = step(inFolder, state, event, ctxOf(actor, depends)).to;
     own.set(r.id, state);
     claimed.set(r.id, state.s);
   }
@@ -310,7 +402,7 @@ export function rungStates(c: DocumentCatalog, kindId: string, read: (_rung: str
     settle();
     const seen = propagate([...views.values()], edges, EDGE_RULES, NO_CLOCK).get(node);
     const stale = (record: string): void => {
-      state = step(document, state, { kind: "bound-record-changed", payload: { record } }, ctxOf(PROJECTOR, () => [])).to;
+      state = step(inFolder, state, { kind: "bound-record-changed", payload: { record } }, ctxOf(PROJECTOR, () => [])).to;
     };
     for (const cause of seen?.causes ?? []) {
       if (cause.kind === "stale" && cause.about.startsWith(`${BINDS}:`)) stale(recordOf(cause.about));

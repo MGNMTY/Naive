@@ -22,7 +22,7 @@ import { claimKind } from "./claim.ts";
 import { connection } from "./connection.ts";
 import { copyElement } from "./copy-element.ts";
 import { decision } from "./decision.ts";
-import { document } from "./document.ts";
+import { document, documentOver, type Ladder } from "./document.ts";
 import { element } from "./element.ts";
 import { extensionInstall } from "./extension-install.ts";
 import { elementSlot } from "./element-slot.ts";
@@ -73,9 +73,13 @@ export const LIFECYCLES: ReadonlyMap<KindId, RegisteredKind> = (() => {
 /** Naive as one product of an executable model: its words and its kinds. */
 export const NAIVE: Product = { ...NAIVE_WORDS, kinds: KINDS as readonly unknown[] as readonly AnyKind[] };
 
+/** What Naive ships that a guard reads and no file is opened for while the door judges: a role's ceiling, and the documents' ladder. */
+export interface Library { readonly measure?: Measure; readonly ladder?: Ladder }
 /**
  * The registry of one business's executable model: Naive's kinds, and those of the extensions a person switched on for
- * it. `measure` is what the permission kind measures a role's ceiling with; left out, no permission is activated.
+ * it. With no `measure` no permission is activated, and with no `ladder` no document of a known kind is drafted.
  */
-export const registryFor = (enabled: readonly Extension[] = [], measure?: Measure): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> =>
-  KindRegistry.layer([measure ? { ...NAIVE, kinds: NAIVE.kinds.map((k) => (k.id === permission.id ? permissionOver(measure) as unknown as AnyKind : k)) } : NAIVE, ...enabled.map(productOf)]);
+export const registryFor = (enabled: readonly Extension[] = [], { measure, ladder }: Library = {}): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> => {
+  const over = new Map<KindId, unknown>([...(measure ? [[permission.id, permissionOver(measure)] as const] : []), ...(ladder ? [[document.id, documentOver(ladder)] as const] : [])]);
+  return KindRegistry.layer([{ ...NAIVE, kinds: NAIVE.kinds.map((k) => (over.get(k.id) ?? k) as AnyKind) }, ...enabled.map(productOf)]);
+};

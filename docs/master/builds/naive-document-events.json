@@ -70,7 +70,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/document-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "4885d92967931648597415bbe6a50f06223cc653",
     "frozen": [
       "packages/naive/src/engine/kinds/document-door-test.ts"
     ],

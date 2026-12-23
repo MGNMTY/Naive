@@ -49,7 +49,8 @@ const EXAMPLES = (() => {
   // A file is the type whose path says most about it: a department's file for the products function is no product.
   const says = (glob: string) => glob.replace(/\*/g, "").length, model = readDataModel().records.map((r) => ({ id: r.id, paths: (r.paths ?? []).map((p) => ({ is: globRegExp(p), says: says(p) })) }));
   const typeOf = new Map(files.map((f) => [f, model.flatMap((r) => r.paths.filter((p) => p.is.test(f)).map((p) => ({ id: r.id, says: p.says }))).sort((a, b) => b.says - a.says)[0]?.id]));
-  return readDataModel().records.filter((r) => WRITTEN_AS_EVENTS.has(r.id)).flatMap((r) => {
+  // An example artifact names the files it was built from and no node, so it is written with them in document-door-test.ts.
+  return readDataModel().records.filter((r) => WRITTEN_AS_EVENTS.has(r.id) && r.id !== "artifact").flatMap((r) => {
     return files.filter((f) => !basename(f).startsWith("_") && typeOf.get(f) === r.id).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }));
   });
 })();

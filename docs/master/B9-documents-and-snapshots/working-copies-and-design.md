@@ -231,7 +231,7 @@ The white-box view: how each face above is met, from the same kind contracts.
 | Purpose | the publication policy's AI fields, signed by a person; the AI share derived from the timeline's entry classes ([AI publication controls](#ai-publication-controls)) |
 | Function | the two kinds of document in [Two kinds of document, one kind of view](#two-kinds-of-document-one-kind-of-view), rendered from records |
 | Authority | the door refuses `publish` and `rollback` unless a person originates them, and every system event from the wrong party |
-| Behavior | the move tables: document 7 moves, publication 14, copy element 21 |
+| Behavior | the move tables: document 9 moves, publication 14, copy element 21 |
 | Structure | artifact owned by the function declaring the document kind (level 1), or by the view that owns the bound kind; the publications manifest and marketing messages owned by Marketing and sales |
 | Derivation | rung state (5 worked examples), unmet section requirements (2), publication state (3), element state (6), whether the copy gate is shut (2) |
 | Effects | a refused publish raises a request; `DeployFailed` raises a request; an `IoError` retries; `VentureFs`, `NaiveProcess` run, `Deployer` deploy and served, `PublishLock` |

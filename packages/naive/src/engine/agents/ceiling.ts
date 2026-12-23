@@ -1,7 +1,7 @@
 // What Naive's own library says a role may reach, read once when a business's registry is built, so the permission
 // kind's guard reads the business off the graph and no file while the door judges (EE-308, EE-500).
 //
-//   const measure = yield* libraryCeiling()     // hand it to registryFor([], measure)
+//   const measure = yield* libraryCeiling()     // hand it to registryFor([], { measure })
 
 import { Effect } from "effect";
 import type { IoError, ParseError } from "../../core/effect/errors.ts";

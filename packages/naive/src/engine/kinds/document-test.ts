@@ -117,8 +117,8 @@ const bound: readonly [string, string][] = [["marketing/message/hero.json", "11"
   });
   expect("a bound record moving marks the rung stale", states.get("reading-copy")?.s === "stale");
   expect("and every rung above it with it", states.get("interactive")?.s === "stale", [...states].map(([k, v]) => [k, v.s]));
-  expect("the rung names the record that moved", states.get("reading-copy")?.data.changed.join() === "marketing/message/hero.json");
-  expect("a rung above names the rung below's artifact as what moved under it", states.get("interactive")?.data.changed.join() === "artifacts/site-copy-reading-copy.json");
+  expect("the rung names the record that moved", states.get("reading-copy")?.data.changed?.join() === "marketing/message/hero.json");
+  expect("a rung above names the rung below's artifact as what moved under it", states.get("interactive")?.data.changed?.join() === "artifacts/site-copy-reading-copy.json");
 }
 {
   const states = ladder({ "reading-copy": { artifact: { built_from: [] }, hashes: new Map() }, interactive: { artifact: approved([]), hashes: new Map() } });
@@ -162,8 +162,8 @@ const asBuilt = new Map((artifact.built_from ?? []).flatMap((b) => (typeof b.sha
 const read = (hashes: ReadonlyMap<string, string>) => rungStates(c, "one-pager", (r) => (r === "reading-copy" ? { artifact, hashes } : { artifact: null, hashes: new Map() }));
 expect("the example's one-pager reads approved against the hashes it was built from", read(asBuilt).get("reading-copy")?.s === "approved");
 const live = read(now).get("reading-copy");
-expect("and stale against the records as they stand, because one of them moved since", live?.s === "stale" && live.data.changed.length > 0, { changed: live?.data.changed });
-expect("the record that moved is named", live?.data.changed.join() === "venture.json", live?.data.changed);
+expect("and stale against the records as they stand, because one of them moved since", live?.s === "stale" && (live.data.changed?.length ?? 0) > 0, { changed: live?.data.changed });
+expect("the record that moved is named", live?.data.changed?.join() === "venture.json", live?.data.changed);
 
 console.log(failed ? `\n${failed} failed` : "\ndocument kind: all passed");
 process.exit(failed ? 1 : 0);

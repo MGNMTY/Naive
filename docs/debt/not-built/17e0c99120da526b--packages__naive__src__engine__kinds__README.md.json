@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "17e0c99120da526b",
+  "owner": "V1",
+  "text": "- The router does not admit an artifact write through the document kind, so in a folder [`../../checks/check-documents.ts`](../../checks/README.md) still holds the ladder at rest. A `superseded` state, for a rung a newer document replaces, is not built, and nothing reads a section's `requires.status` at a write."
+}
