@@ -69,7 +69,7 @@ export function loadWorkspace(root: string) {
   const ventures: Record<string, string> = {};
   const walk = (d: string, depth: number) => {
     if (!existsSync(d) || depth > 4) return;
-    if (isVentureDir(d)) { const v = read(join(d, "venture.json")) ?? {}; ventures[v.id ?? basename(d)] = d; }
+    if (isVentureDir(d)) { const v = read(ventureFile(d, "venture.json")) ?? {}; ventures[v.id ?? basename(d)] = d; }
     for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory() && !/^(node_modules|\.|_private|raw|inbox|meta)/.test(e.name)) walk(join(d, e.name), depth + 1);
   };
   for (const v of ws.ventures ?? []) walk(join(root, v), 0);
