@@ -1,0 +1,73 @@
+{
+  "id": "naive-occurrences-door",
+  "realizes": [
+    "B15",
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-183",
+    "EE-300",
+    "EE-497"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "the loop asks, a person answers start, and the loop starts the run it names",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "the sender's word on the mode, the answer or the last run counts for nothing",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "a business with no mode, or a mode nobody set, starts nothing on its own",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "auto starts a due program, and asks first once its last run failed",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "an answer acts once: each run is followed by one occurrence, and each question asks about one",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "an occurrence follows a run of its own program that ended, with none under way",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "a started occurrence fails only when its own run did, and only the evidence reader says so",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "an agent does not answer the question for the person",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "an occurrence waits on its question and holds the run it started",
+        "test": "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/occurrence-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
