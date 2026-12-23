@@ -27,7 +27,7 @@ import { localDateTime, nowIso, nowMs, systemZone } from "../../platform/clock.t
 import { foundBusiness, foundSpace, newBoxId, newPersonId } from "../hosted/acts.ts";
 import { type Region, REGIONS, regionOf } from "../hosted/boxes.ts";
 import { clientLayer, PlatformClient, platformUrl } from "./client.ts";
-import { CODE_TRIES, type Held, type Me, type Opened, type SignOutScope, SignUpRefused, type Space, type Started, TypedAddress } from "./contract.ts";
+import { CODE_TRIES, type Held, markOf, type Me, type Opened, type SignOutScope, SignUpRefused, type Space, type Started, TypedAddress } from "./contract.ts";
 import { FACT_KEYS, FACTS, type FactKey, NAME_REFUSAL, OrganizationName } from "./facts.ts";
 import { changes, endsKeys, type Hand, handOf, reads, recordOf, sends, tellsPasskeys } from "./in-boxes.ts";
 import { type Device, forgetDevice, storedDevice, storeDevice } from "./session.ts";
@@ -184,7 +184,9 @@ const organizations = Effect.fn("naive/sign-up.organizations")(function* (hand: 
 /** Every box of the person hears of the passkeys that were added or removed while it was away. Gives the boxes that did not answer. */
 const tellsBoxes = Effect.fn("naive/sign-up.tellsBoxes")(function* (hand: Hand, space: string) {
   if (hand.changes.length === 0) return;
-  const { say } = yield* PersonsTerminal, tells = (box: string) => tellsPasskeys(hand, box).pipe(Effect.as<readonly string[]>([]), Effect.catch(() => Effect.succeed([box])));
+  const { say } = yield* PersonsTerminal, tells = (box: string) => tellsPasskeys(hand, box).pipe(
+    Effect.tap((strange) => Effect.forEach(strange, (id) => say(`${box} knows a passkey that is not on your list: ${markOf(id)}. Somebody who had one of your passkeys put it there, and Naive cannot take it out yet. Trust nothing new in that part of your records.`))),
+    Effect.as<readonly string[]>([]), Effect.catch(() => Effect.succeed([box])));
   // The person's own space first: it is what says which organizations there are.
   const own = yield* tells(space), { boxes } = yield* organizations(hand, space).pipe(Effect.catch(() => Effect.succeed({ boxes: [] as readonly string[] })));
   const late = [...own, ...(yield* Effect.forEach(boxes, tells)).flat()];

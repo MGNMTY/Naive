@@ -109,10 +109,12 @@ export const changes = Effect.fn("naive/sign-up.changes")(function* (hand: Hand,
 const KeyRow = Schema.Struct({ id: Schema.String, alg: Schema.String, status: Schema.String, holder: Schema.Struct({ id: Schema.String }) });
 const KeyList = Schema.Struct({ records: Schema.Array(Schema.Struct({ value: KeyRow })) });
 const keysIn = (hand: Hand, box: string) => reads(hand, box, "signing-key").pipe(Effect.flatMap(Schema.decodeUnknownEffect(KeyList)), Effect.map(({ records }) => records.map((r) => r.value)), Effect.catchTag("SchemaError", () => Effect.fail(refusedBy(null))));
-/** Tells a box the changes of this person's passkeys it did not hear of, in their order. It checks each by a passkey it has. */
+/** Tells a box the changes of this person's passkeys it did not hear of, in their order. It checks each by a passkey it has. Gives
+ *  the passkeys of this person it holds that the account does not: whoever has a stolen one can let another in at a box alone. */
 export const tellsPasskeys = Effect.fn("naive/sign-up.tellsPasskeys")(function* (hand: Hand, box: string) {
-  if (hand.changes.length === 0) return;
-  const there = new Map((yield* keysIn(hand, box)).map((k) => [k.id, k.status]));
+  const [oldest] = hand.changes;
+  if (oldest === undefined) return [];
+  const held = yield* keysIn(hand, box), there = new Map(held.map((k) => [k.id, k.status])), known = new Set([oldest.by, ...hand.changes.map((c) => c.statement.passkey)].map(keyIdOf));
   for (const change of hand.changes) {
     const id = keyIdOf(change.statement.passkey), status = there.get(id);
     if (addsOne(change) ? status !== undefined : status === "revoked") continue;
@@ -121,6 +123,7 @@ export const tellsPasskeys = Effect.fn("naive/sign-up.tellsPasskeys")(function* 
     if (act !== null) yield* sends(hand, box, act);
     there.set(id, addsOne(change) ? "active" : "revoked");
   }
+  return held.filter((k) => k.alg === "webauthn" && k.status === "active" && k.holder.id === hand.by.person && !known.has(k.id)).map((k) => k.id);
 });
 /** Ends this device's key in a box, or the key of every device this person has there. The passkey stays: it lets the next one in. */
 export const endsKeys = Effect.fn("naive/sign-up.endsKeys")(function* (hand: Hand, box: string, which: "here" | "everywhere") {
