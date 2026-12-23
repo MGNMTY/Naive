@@ -796,3 +796,6 @@ function derivedCycles(all: ReadonlyMap<KindId, RegisteredKind>): readonly KindI
   for (const [id, k] of all) if (k.source === "edges") walk(id);
   return out;
 }
+
+/** What an act only a person may do gives this actor: a person's passes, and anyone else's waits for a person's accept. */
+export const personOrHeld = (actor: Pick<Actor, "kind">): "pass" | "hold" => (actor.kind === "person" ? "pass" : "hold");
