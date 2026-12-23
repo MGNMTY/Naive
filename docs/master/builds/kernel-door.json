@@ -1,0 +1,110 @@
+{
+  "id": "kernel-door",
+  "realizes": [
+    "kernel/door-and-entry-classes",
+    "kernel/timeline",
+    "kernel/projections-and-reads"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-300",
+    "EE-387",
+    "EE-500",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Context.ts",
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Clock.ts",
+      "tools/repos/effect/packages/effect/src/testing/TestClock.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "models/held-draft",
+        "case": "an agent's approval waits, a person's accept lands it once, and a second accept is refused",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/replay-guard",
+        "case": "a budget closed after an approval does not undo it on replay",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/content-change",
+        "case": "an agent changes a draft, and what a person approved waits for a person, also inside a move",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/seen-by-signer",
+        "case": "a person who read an older version gets the act back",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/judge-at-head",
+        "case": "a line that lands first sends the act back to be judged again, not to its signer",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/causal-order",
+        "case": "another model's message that is refused still leaves a line, so the next one is not kept waiting",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/replay-fix",
+        "case": "a deadline stands as the line that started it recorded it, though its rule changed",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/admit",
+        "case": "writers at once all land, each judged at the line before it",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a person rejects a draft, or its own agent withdraws it, and nobody else",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a person passes the one guard they name, with their reason, and replay lands in the same state",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "the same signed act again gets its first answer, though its key was revoked since",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "several events are one line, each judged after the one before, and one refusal refuses them all",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a sender over the limit is told when to try again, and no line is written",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "the time judged at is the time recorded, so replay fires no timer the judgment did not see",
+        "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a system reports what it saw and decides nothing",
+        "test": "packages/kernel/src/door/door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/door/door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/door/door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S"
+  }
+}
