@@ -144,7 +144,7 @@
       "refs": [
         { "field": "capital_lines[].goal", "to": "goal", "edge": "on" },
         { "field": "capital_lines[].replaces", "to": "fixed-asset" },
-        { "field": "budget", "to": "budget" }
+        { "field": "budget", "to": "budget", "edge": "naive:feeds" }
       ],
       "decision_class": "spend-money",
       "writer": "function",

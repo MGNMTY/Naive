@@ -238,8 +238,8 @@
         "owner": { "type": "string", "description": "The person or role who holds the relationship" }
       },
       "refs": [
-        { "field": "party", "to": "party" },
-        { "field": "person", "to": "people" },
+        { "field": "party", "to": "party", "edge": "on" },
+        { "field": "person", "to": "people", "edge": "on" },
         { "field": "project", "to": "project", "edge": "contains", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
