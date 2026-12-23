@@ -116,6 +116,10 @@ Several events in one line are judged in order, each against the state the one b
 
 An accept names the held line it answers (`accepts`) and carries the events the person agrees to, which are judged like any other act. A person rejects a draft, and the agent that drafted it withdraws it, with an envelope that names it in `declines` and carries no event; its line is refused with the rule `rejected` or `withdrawn`. Once a line answers a draft, any further answer is refused with `DraftAnswered` (`planAppend`), so one held payment is never paid twice.
 
+#### What a guard reads
+
+A guard answers from what the timeline holds, never from what the sender says of it. It reads the node's own data, what the node depends on over an edge, and, for a rule about the whole model such as "never revoke the last active key", every node of a kind (`nodes` in `GuardCtx`, `packages/kernel/src/machine/machine.ts`). The payload says what the sender asks for, so a payload that claims another key is active changes nothing. A guard that asks for a kind this model does not have does not hold, because an empty answer would read as "there is none". The append lands only at the head the judgment read, so a key revoked in between is judged again ([models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla)). A timer and a done event have no line to record an answer on, so their guards may ask for no other node: a move that needs one is reported by the clock as an observation.
+
 #### A change to what a person approved
 
 A write that changes a node's content and keeps its state is still an event: `amend`, or `revise` once a person has approved it. A state is settled when it can only be reached through an event a person or a named party fires. The door asks one question of the state before the write (`changeOf` in `packages/kernel/src/door/content-change.ts`):

@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/kernel/src/door/guard-reads-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "cbd6ea50d179198f3cbc14d942a64999f568754b",
     "frozen": [
       "packages/kernel/src/door/guard-reads-test.ts"
     ],

@@ -60,7 +60,7 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     const named = envelope.entryclass === "act" ? e.override : null;
     const ctx: StepCtx = {
       actor, at: world.at, admitted: false, override: named?.reason ?? null, passes: named ? [named.guard] : [],
-      party: (field) => names(state.data, field, actor.id), depends: (edge) => world.depends(node, edge),
+      party: (field) => names(state.data, field, actor.id), depends: (edge) => world.depends(node, edge), nodes: world.nodes,
     };
     /** A rule's sentence with its `{names}` filled: the node's own key, what this write sets, then what the node says. */
     const told = (why: string): string => why.replace(/\{(\w+)\}/g, (token, name: string) => {

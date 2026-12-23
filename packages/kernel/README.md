@@ -27,6 +27,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/runs/program.ts`](./src/runs/program.ts) | `program`, which names a program, and `SideEffect`, how a kind says which event starts it |
 | [`src/runs/run-kind.ts`](./src/runs/run-kind.ts) | A run as a node, with its own statechart |
 | [`src/durable/owed.ts`](./src/durable/owed.ts), [`src/runs/run-key.ts`](./src/runs/run-key.ts) | Which runs a timeline has started, and the key that names each. Pure |
+| [`src/door/guard-reads-test.ts`](./src/door/guard-reads-test.ts) | What a guard may read of the other nodes, and that the sender of an event cannot answer for them |
 | [`src/door/field-rules.ts`](./src/door/field-rules.ts), [`src/door/field-rules-test.ts`](./src/door/field-rules-test.ts) | The rules a kind gives its fields in each state, asked of every write |
 | [`src/door/limits.ts`](./src/door/limits.ts), [`src/door/limits-test.ts`](./src/door/limits-test.ts) | The size of an envelope and the number of lines a signer may add in a window |
 | [`src/reads/index.ts`](./src/reads/index.ts), [`src/door/index.ts`](./src/door/index.ts), [`src/machine/index.ts`](./src/machine/index.ts) | The way into each folder for the folders beside it |

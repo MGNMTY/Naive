@@ -231,6 +231,12 @@ export interface GuardCtx<S extends string, D> {
   readonly at: Instant;
   /** The effective state of what this node depends on over one edge kind, as of the event. */
   readonly depends: (edge: EdgeKind) => readonly Effective[];
+  /**
+   * Every node of one kind, as of the event, this node included. For a rule about the whole model and not about one
+   * edge, such as the last key that may sign. What a guard needs to know is read here and never taken from the
+   * payload, because whoever sends the event writes the payload.
+   */
+  readonly nodes: (kind: string) => readonly Effective[];
 }
 /** Null when the guard holds, else the reason in one sentence. Pure. */
 export type Guard<S extends string, D> = (ctx: GuardCtx<S, D>) => string | null;
@@ -360,6 +366,8 @@ export interface StepCtx {
   readonly at: Instant;
   /** The effective state of what the node depends on, read by the guards. */
   readonly depends: (edge: EdgeKind) => readonly Effective[];
+  /** Every node of a kind, or null for a kind the model does not have. A guard that asks where nobody answers fails. */
+  readonly nodes?: (kind: string) => readonly Effective[] | null;
   /** A person's reason for passing a failed guard on an overridable event. */
   readonly override: string | null;
   /** The guards that reason is for, by name. Any other failed guard still refuses. Absent, it is for every one. */
@@ -476,15 +484,19 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
 
   /** The node as the microsteps so far left it, which is what the next one's guards read. */
   let now = state;
-  // Only the event's own rows may read what the node depends on. A done event has no line to record an answer on, so
-  // its guards see no dependency, live or in replay.
-  const why = (name: string, depends: StepCtx["depends"]): string | null => {
+  // Only the event's own rows may read another node. A done event has no line to record an answer on, so its guards
+  // see no dependency and may ask for no node, live or in replay.
+  const why = (name: string, depends: StepCtx["depends"], nodes: StepCtx["nodes"]): string | null => {
     const guard = kind.guards?.[name];
-    return guard ? guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends }) : `${kind.id} has no guard ${name}`;
+    if (!guard) return `${kind.id} has no guard ${name}`;
+    let unread: string | null = null;
+    const said = guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends, nodes: (of) => nodes?.(of) ?? (unread = of, []) });
+    // An empty answer would read as "there is none", so a rule that could not look is a rule that did not hold.
+    return unread === null ? said : `${name} reads every ${String(unread)}, and nothing here can say which there are`;
   };
   const named = [...new Set(rows.flatMap((t) => k.when.get(t) ?? []))].sort();
   const failures = new Map(named.flatMap((name) => {
-    const no = ctx.guards ? (ctx.guards(name) ? null : `${name} did not hold when the event was judged`) : why(name, ctx.depends);
+    const no = ctx.guards ? (ctx.guards(name) ? null : `${name} did not hold when the event was judged`) : why(name, ctx.depends, ctx.nodes);
     return no === null ? [] : [[name, no] as const];
   }));
   const guards: GuardAnswers = { held: named.filter((g) => !failures.has(g)), failed: named.filter((g) => failures.has(g)) };
@@ -493,7 +505,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   /** Why the first guard that stops a transition does, or null when none does. */
   const failed = (t: Transition<string, string>): string | null => {
     for (const name of k.when.get(t) ?? []) {
-      const no = t.on === event.kind ? (passed(name) ? null : failures.get(name) ?? null) : why(name, () => []);
+      const no = t.on === event.kind ? (passed(name) ? null : failures.get(name) ?? null) : why(name, () => [], undefined);
       if (no !== null) return no;
     }
     return null;

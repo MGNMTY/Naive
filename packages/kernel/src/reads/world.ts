@@ -17,6 +17,8 @@ export interface World {
   readonly at: Instant;
   readonly own: ReadonlyMap<NodeId, NodeState<string, unknown>>;
   readonly depends: (node: NodeId, edge: EdgeKind) => readonly Effective[];
+  /** Every node of a kind, or null for a kind this model does not have. */
+  readonly nodes: (kind: string) => readonly Effective[] | null;
   /** The nodes with a line their kind could not replay. The door admits no such line, so any is a fault. */
   readonly broken: readonly NodeId[];
   /** Every timer that fired, with the node's last line before it and that line's event. */
@@ -41,7 +43,8 @@ export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: 
   const { kinds, vocabulary } = model, edges = model.edgesOf(own);
   const views = [...own].map(([id, state]) => ({ id, own: state, stage: kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
   const states = graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) });
-  return { at, own, broken, fired, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)) };
+  return { at, own, broken, fired, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)),
+    nodes: (kind) => (kinds.has(kind as KindId) ? [...states].flatMap(([id, node]) => (parseNodeId(id)?.kind === kind ? [node] : [])) : null) };
 };
 
 /**

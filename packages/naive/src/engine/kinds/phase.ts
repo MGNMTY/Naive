@@ -151,7 +151,7 @@ function failing(from: PhaseId, event: PhaseEvent, payload: PhasePayload): { gua
   const aimed = here.find((m) => isPhaseId(payload.to) && (m.when ?? []).includes(aim(payload.to)));
   // With no row aimed there, only the guards every row here shares can say more than that no such move exists.
   const names = aimed ? aimed.when ?? [] : (here[0]?.when ?? []).filter((g) => here.every((m) => (m.when ?? []).includes(g)));
-  const ctx = { state: { s: from, data: {}, causes: [] }, payload, actor: { kind: "person" as const, id: "a person", verified: true }, at: NO_CLOCK, depends: () => [] };
+  const ctx = { state: { s: from, data: {}, causes: [] }, payload, actor: { kind: "person" as const, id: "a person", verified: true }, at: NO_CLOCK, depends: () => [], nodes: () => [] };
   for (const g of names) {
     const why = phase.guards?.[g]?.(ctx);
     if (why) return { guard: g, why };
