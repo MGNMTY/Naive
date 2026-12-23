@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-due-occurrence-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "due-occurrence",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/due-occurrence",
+      "design.cfg"
+    ],
+    "about": "due-occurrence/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-due-occurrence-claimed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "due-occurrence",
+      "cfg": "claimed.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/due-occurrence",
+      "claimed.cfg"
+    ],
+    "about": "due-occurrence/claimed.cfg is a bug config: TLC must find AskedMeansAnswered broken.",
+    "expect": "fail",
+    "says": "breaks AskedMeansAnswered"
+  },
+  {
+    "id": "model-due-occurrence-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "due-occurrence",
+      "cfg": "twice.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/due-occurrence",
+      "twice.cfg"
+    ],
+    "about": "due-occurrence/twice.cfg is a bug config: TLC must find OnePerEnd broken.",
+    "expect": "fail",
+    "says": "breaks OnePerEnd"
+  },
+  {
+    "id": "model-due-occurrence-under-way",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "due-occurrence",
+      "cfg": "under-way.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/due-occurrence",
+      "under-way.cfg"
+    ],
+    "about": "due-occurrence/under-way.cfg is a bug config: TLC must find NoneWhileUnderWay broken.",
+    "expect": "fail",
+    "says": "breaks NoneWhileUnderWay"
+  }
+]

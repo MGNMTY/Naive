@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "ff35151b34b024bc",
+  "owner": "V5",
+  "text": "- The loop occurrence has no record of its own, so in a folder it has no `stored` and no timeline line. Its events go through the kernel's door, and `loop.ts` sending them there is not built; `occurrenceState` reads it each tick from its question and from the run log's lines for it, a skip named by its decision or a run after the last one."
+}

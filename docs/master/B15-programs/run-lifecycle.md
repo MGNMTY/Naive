@@ -296,6 +296,7 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 | [`RunStart.tla`](models/run-start/RunStart.tla) [`design.cfg`](models/run-start/design.cfg) | a start and a rerun are judged by the business's own nodes | holds, 54 distinct states |
 | [`claimed.cfg`](models/run-start/claimed.cfg), [`drafts.cfg`](models/run-start/drafts.cfg) | a start passes on its sender's word, or on a record only proposed | `StartsOnWhatIsLive` breaks |
 | [`carried.cfg`](models/run-start/carried.cfg) | a rerun is judged by the steps it calls proven itself | `RerunCarriesOnlyProven` breaks |
+| [`DueOccurrence.tla`](models/due-occurrence/DueOccurrence.tla) | what the loop may start at the kernel's door | holds, 180,381 distinct states; three bug paths break |
 | [`Loop.tla`](models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 265,478 distinct states |
 | `Loop` | the key drops the seconds | `EachAnswerActsOnce` breaks |
 | `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
@@ -395,3 +396,32 @@ A recipe file and its experiment log have no record type yet, so no view names t
 
 
 
+#### Runtime view: the loop starts a due program at the kernel's door
+
+Trigger: Strategy's first program is due, and a person set its mode to ask. Actors: the loop (an agent, hosted), the door (code), the evidence reader (code), a person outside.
+
+1. The loop files the question: `decision`, absent to open.
+2. The loop signs `ask`, which names the program, the run it follows and the question. `loop-occurrence` goes from due to asked. The door reads the mode a person set, the runs of that program, which have all ended, and the other occurrences, none of which follows that run.
+3. The person answers start: `decision`, open to decided. An agent's answer waits for the person.
+4. The loop signs `start`, which names a new run. The door reads the answer off the question's own node, and the occurrence goes to started. The run then starts as in the view above: `workflow-run`, absent to running.
+5. If that run fails, the evidence reader reports it, and the occurrence goes to failed. The next one follows the failed run, and in auto mode too the loop asks first.
+6. Failure paths: a `start` whose sender says the person answered (`claimed`), a second occurrence on the same run, which would use one end twice (`twice`), and one opened while a run is under way (`under-way`). The door refuses all three.
+
+```mermaid
+sequenceDiagram
+  participant L as Loop
+  participant D as Door
+  participant O as loop-occurrence node
+  participant Q as decision node
+  actor P as Person
+  L->>D: ask (program, run it follows, question)
+  D->>O: due to asked
+  L->>D: start, saying the person answered
+  D->>Q: read the answer
+  D-->>L: refused, nobody has answered
+  P->>Q: start (open to decided)
+  L->>D: start (a new run)
+  D->>O: asked to started
+```
+
+End state: the occurrence is started and names its run, and the person's answer cannot start another.

@@ -173,7 +173,7 @@ export function allFlows(): Map<string, Flow> {
 const flowWrites = (w: Flow): readonly string[] => [...(w.writes ?? []), ...(w.steps ?? []).flatMap((s) => s.writes ?? [])];
 
 /** A `<kind> <ref>` or a bare ref, with an old workflow key read as the program it became. Pure. */
-const asProgram = (entry: string): string => {
+export const asProgram = (entry: string): string => {
   const at = entry.indexOf(" ");
   return at < 0 ? programKeyOf(programFacts(), entry) : `${entry.slice(0, at)} ${programKeyOf(programFacts(), entry.slice(at + 1))}`;
 };

@@ -1649,7 +1649,7 @@ def legal_matter : Table := {
 /-- The loop-occurrence kind's table, as describe in machine.ts gives it. -/
 def loop_occurrence : Table := {
   states := [
-    { name := "due", stage := .«open», absorbing := false },
+    { name := "due", stage := .absent, absorbing := false },
     { name := "asked", stage := .«open», absorbing := false },
     { name := "started", stage := .done, absorbing := false },
     { name := "failed", stage := .done, absorbing := true },
@@ -1659,15 +1659,15 @@ def loop_occurrence : Table := {
     { kind := "ask", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "skip", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "run-failed", cls := .reaction, fire := .system "naive:evidence", agent := .refuse, overridable := false }
+    { kind := "run-failed", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false }
   ],
   moves := [
-    { src := "due", event := "ask", to := some "asked", guards := ["asks"] },
-    { src := "asked", event := "start", to := some "started", guards := ["answered-start"] },
-    { src := "due", event := "start", to := some "started", guards := ["auto", "not-answered-skip"] },
-    { src := "asked", event := "start", to := some "started", guards := ["auto", "not-answered-skip"] },
-    { src := "asked", event := "skip", to := some "skipped", guards := ["answered-skip", "after-last-run"] },
-    { src := "started", event := "run-failed", to := some "failed", guards := [] }
+    { src := "due", event := "ask", to := some "asked", guards := ["follows-a-run", "names-its-question", "asks"] },
+    { src := "asked", event := "start", to := some "started", guards := ["answered-start", "names-a-new-run"] },
+    { src := "due", event := "start", to := some "started", guards := ["follows-a-run", "auto", "not-answered-skip", "names-a-new-run"] },
+    { src := "asked", event := "start", to := some "started", guards := ["auto", "not-answered-skip", "names-a-new-run"] },
+    { src := "asked", event := "skip", to := some "skipped", guards := ["answered-skip"] },
+    { src := "started", event := "run-failed", to := some "failed", guards := ["its-run-failed"] }
   ]
 }
 /-- The lot kind's table, as describe in machine.ts gives it. -/

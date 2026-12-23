@@ -5,7 +5,7 @@
       "states": [
         {
           "s": "due",
-          "stage": "open",
+          "stage": "absent",
           "absorbing": false
         },
         {
@@ -65,7 +65,7 @@
         },
         {
           "kind": "run-failed",
-          "class": "reaction",
+          "class": "observation",
           "by": {
             "who": "system",
             "id": "naive:evidence"
@@ -82,6 +82,8 @@
           "on": "ask",
           "to": "asked",
           "when": [
+            "follows-a-run",
+            "names-its-question",
             "asks"
           ]
         },
@@ -90,7 +92,8 @@
           "on": "start",
           "to": "started",
           "when": [
-            "answered-start"
+            "answered-start",
+            "names-a-new-run"
           ]
         },
         {
@@ -98,8 +101,10 @@
           "on": "start",
           "to": "started",
           "when": [
+            "follows-a-run",
             "auto",
-            "not-answered-skip"
+            "not-answered-skip",
+            "names-a-new-run"
           ]
         },
         {
@@ -108,7 +113,8 @@
           "to": "started",
           "when": [
             "auto",
-            "not-answered-skip"
+            "not-answered-skip",
+            "names-a-new-run"
           ]
         },
         {
@@ -116,23 +122,27 @@
           "on": "skip",
           "to": "skipped",
           "when": [
-            "answered-skip",
-            "after-last-run"
+            "answered-skip"
           ]
         },
         {
           "from": "started",
           "on": "run-failed",
           "to": "failed",
-          "when": []
+          "when": [
+            "its-run-failed"
+          ]
         }
       ],
       "guards": [
-        "after-last-run",
         "answered-skip",
         "answered-start",
         "asks",
         "auto",
+        "follows-a-run",
+        "its-run-failed",
+        "names-a-new-run",
+        "names-its-question",
         "not-answered-skip"
       ]
     }
@@ -140,22 +150,22 @@
   "events": [
     {
       "kind": "ask",
-      "payload": "decision",
+      "payload": "{ workflow, after, question }, the program, the run it follows and the decision filed about it",
       "sender": "code"
     },
     {
       "kind": "start",
-      "payload": "decision",
+      "payload": "{ run }, the new run, with { workflow, after } when it was not asked about",
       "sender": "code"
     },
     {
       "kind": "skip",
-      "payload": "decision",
+      "payload": "{}, nothing: the answer is read off the question",
       "sender": "code"
     },
     {
       "kind": "run-failed",
-      "payload": "workflow-run",
+      "payload": "{}, nothing: the failure is read off the run",
       "sender": "code"
     }
   ],
@@ -179,6 +189,21 @@
       "name": "tries are bounded",
       "tla": "BoundedTries",
       "predicate": "at most Attempts tries inside one tick, then the tick records the run failed"
+    },
+    {
+      "name": "asked means answered",
+      "tla": "AskedMeansAnswered",
+      "predicate": "the answered-start guard reads the question's own decision node in packages/naive/src/engine/kinds/loop-occurrence.ts"
+    },
+    {
+      "name": "one occurrence per run that ended",
+      "tla": "OnePerEnd",
+      "predicate": "the follows-a-run guard on ask and on start from due"
+    },
+    {
+      "name": "none opens while a run is under way",
+      "tla": "NoneWhileUnderWay",
+      "predicate": "the follows-a-run guard reads every run of the program"
     }
   ],
   "operations": [
@@ -303,6 +328,11 @@
       "path": "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
       "scenario": "LoopRetryAnyFailure.cfg: a failed run retried",
       "end_state": "failed, asked again under a new key"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/occurrence-door-test.ts",
+      "scenario": "DueOccurrence.tla claimed.cfg: the start says a person answered start",
+      "end_state": "asked (start refused by answered-start)"
     }
   ],
   "model_steps": [],
@@ -323,7 +353,8 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/loop-occurrence.ts",
-      "packages/naive/src/engine/loop.ts"
+      "packages/naive/src/engine/loop.ts",
+      "packages/naive/src/engine/loop-mode.ts"
     ],
     "non_goals": [
       "mode changes, which stay a person's setting in naive.config.json",

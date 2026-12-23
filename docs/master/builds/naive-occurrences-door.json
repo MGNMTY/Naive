@@ -64,7 +64,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/occurrence-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5fb115f0b5e9ae43b9f5d3065de67b59b6c0072e",
     "frozen": [
       "packages/naive/src/engine/kinds/occurrence-door-test.ts"
     ],

@@ -4,7 +4,7 @@ The model of rules 2 and 3 of [what one action sets off](../../what-an-action-se
 
 `Count` set to `transitive` is [`fanOut`](../../../../../packages/naive/src/engine/action-controls.ts#L92-L104), and `Races` is [`unorderedWriters`](../../../../../packages/naive/src/engine/action-controls.ts#L119-L132). [`controlProblems`](../../../../../packages/naive/src/engine/action-controls.ts#L138-L155) fails `check-programs` on both. [`check-programs-fan-out-test.ts`](../../../../../packages/naive/src/checks/check-programs-fan-out-test.ts) runs the shapes as cases.
 
-The model starts a listener when the writer's run ends. The loop does the same, because [it blocks while a run it started lasts](../../../../../packages/naive/src/engine/loop.ts#L278-L291). A run a person starts by hand holds no such lock.
+The model starts a listener when the writer's run ends. The loop does the same, because [it blocks while a run it started lasts](../../../../../packages/naive/src/engine/loop.ts#L263-L276). A run a person starts by hand holds no such lock.
 
 ## Files
 

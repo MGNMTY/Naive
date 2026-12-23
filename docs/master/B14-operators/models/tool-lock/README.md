@@ -28,7 +28,7 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 | `Connect`, `Fail`, `Recover`, `Revoke` | [the connection's transitions](../../../../../packages/naive/src/engine/kinds/connection.ts#L116-L119) |
 | `Widen`, `Tighten` | [the connections a permission write adds](../../../../../packages/naive/src/engine/kinds/permission.ts#L278-L284), and [the tooling the lock reads](../../../../../packages/naive/src/engine/permissions.ts#L274-L278) |
 | `Usable`, `Degraded` and `Locked` | [each tool's standing](../../../../../packages/naive/src/engine/tool-lock.ts#L55-L67) and [the element's answer](../../../../../packages/naive/src/engine/tool-lock.ts#L70-L74) |
-| `Start` | [what a worker's start asks](../../../../../packages/naive/src/engine/prerequisites.ts#L418-L423), and [the loop's plan](../../../../../packages/naive/src/engine/loop.ts#L165-L167) |
+| `Start` | [what a worker's start asks](../../../../../packages/naive/src/engine/prerequisites.ts#L418-L423), and [the loop's plan](../../../../../packages/naive/src/engine/loop.ts#L150-L152) |
 
 `Call`, `Park` and `Resume` have no code to point to, as the first paragraph says.
 

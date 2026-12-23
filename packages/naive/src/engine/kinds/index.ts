@@ -31,7 +31,7 @@ import { extensionInstall } from "./extension-install.ts";
 import { elementSlot } from "./element-slot.ts";
 import { gap } from "./gap.ts";
 import { ideaSlot } from "./idea-slot.ts";
-import { loopOccurrence } from "./loop-occurrence.ts";
+import { loopOccurrence, loopOccurrenceOver, type ModeRule } from "./loop-occurrence.ts";
 import { metricStateKind } from "./metric-state.ts";
 import { permission, permissionOver, type Measure } from "./permission.ts";
 import { phase } from "./phase.ts";
@@ -83,14 +83,14 @@ const holdsOver = (shipped: DecisionRights["classes"]): Holds => (right, actor, 
   return decidesAlone(classesOver(shipped, own), right, actor.id);
 };
 
-/** What Naive ships that a guard reads and no file is opened for while the door judges: a role's ceiling, the documents' ladder, what each program needs first, and which role decides what. */
-export interface Library { readonly measure?: Measure; readonly ladder?: Ladder; readonly lock?: Lock; readonly rights?: DecisionRights["classes"] }
+/** What Naive ships that a guard reads and no file is opened for while the door judges: a role's ceiling, the documents' ladder, what each program needs first, how far the loop goes with it on its own, and which role decides what. */
+export interface Library { readonly measure?: Measure; readonly ladder?: Ladder; readonly lock?: Lock; readonly mode?: ModeRule; readonly rights?: DecisionRights["classes"] }
 /**
  * The registry of one business's executable model: Naive's kinds, and those of the extensions a person switched on for
  * it. With no `measure` no permission is activated, with no `ladder` no document of a known kind is drafted, with no `lock` no
- * program runs, and with no `rights` every move that is a person's waits for one.
+ * program runs, with no `mode` the loop starts none on its own, and with no `rights` every move that is a person's waits for one.
  */
-export const registryFor = (enabled: readonly Extension[] = [], { measure, ladder, lock, rights }: Library = {}): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> => {
-  const over = new Map<KindId, unknown>([...(measure ? [[permission.id, permissionOver(measure)] as const] : []), ...(ladder ? [[document.id, documentOver(ladder)] as const] : []), ...(lock ? [[workflowRun.id, workflowRunOver(lock)] as const] : [])]);
+export const registryFor = (enabled: readonly Extension[] = [], { measure, ladder, lock, mode, rights }: Library = {}): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> => {
+  const over = new Map<KindId, unknown>([...(measure ? [[permission.id, permissionOver(measure)] as const] : []), ...(ladder ? [[document.id, documentOver(ladder)] as const] : []), ...(lock ? [[workflowRun.id, workflowRunOver(lock)] as const] : []), ...(mode ? [[loopOccurrence.id, loopOccurrenceOver(mode)] as const] : [])]);
   return KindRegistry.layer([{ ...NAIVE, kinds: NAIVE.kinds.map((k) => (over.get(k.id) ?? k) as AnyKind), ...(rights ? { holds: holdsOver(rights) } : {}) }, ...enabled.map(productOf)]);
 };

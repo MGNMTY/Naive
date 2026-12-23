@@ -137,8 +137,9 @@ All five end-to-end runtime scenarios and their Mermaid sequence diagrams live i
 | 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | In-flight run stays pinned to its start version; new runs start on the new version; old version stays loaded until the waiting run finishes |
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, and starts a claimed workflow run; bug path `LoopRetryAnyFailure.cfg` (retrying non-transient failures) and `WorkflowWaitSkip.cfg` (skipping a pending wait) are refused |
 | 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` (unpinned mid-run text swap) and `WorkInstruction-agentapproves.cfg` (agent puts instruction in force) are refused |
-| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes), `ae-reassemble.cfg` (a document assembled twice), `fo-direct.cfg` (a chain past the cap), `fo-noorder.cfg` (two writers at once), `ro-every.cfg` and `ro-race.cfg` (every writer asked) and `ro-silent.cfg` (a request dropped) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; refused: `ae-separate.cfg` (a loop across causes), `ae-reassemble.cfg`, `fo-direct.cfg` (past the cap), `fo-noorder.cfg`, `ro-every.cfg` and `ro-race.cfg` (every writer asked), `ro-silent.cfg`, `ae-strict.cfg` and `ae-loose.cfg` |
 | 7. A program starts at the kernel's door | [run-lifecycle.md](run-lifecycle.md#runtime-view-a-program-starts-at-the-kernels-door-the-claimed-bug-path) | The guard reads what the program needs off the graph; bug paths `claimed.cfg`, `drafts.cfg` (the write's word, or a proposed record) and `carried.cfg` (unproven steps) are refused |
+| 8. The loop starts a due program | [run-lifecycle.md](run-lifecycle.md#runtime-view-the-loop-starts-a-due-program-at-the-kernels-door) | Refused: `claimed.cfg`, `twice.cfg`, `under-way.cfg` |
 
 
 ### 8.1 A run is pinned to the program version it started on
@@ -209,9 +210,9 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-All 68 TLC configurations across the 14 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 72 TLC configurations in the 15 model folders ran in TLC:
 
-| Model | What it checks | Verified TLC configs (68 total) |
+| Model | What it checks | TLC configs (72) |
 |---|---|---|
 | [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
@@ -225,6 +226,7 @@ All 68 TLC configurations across the 14 model folders were verified with TLC (si
 | [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
 | [run-start](models/run-start/RunStart.tla) | What a start and a rerun may stand on ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `design.cfg` holds; `claimed.cfg`, `drafts.cfg` and `carried.cfg` break |
 | [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break |
+| [due-occurrence](models/due-occurrence/README.md) | What the loop may start | `design.cfg` holds; `claimed.cfg`, `twice.cfg` and `under-way.cfg` break |
 | [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](run-lifecycle.md#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break |
 | [work-instruction](models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run ([grammar-and-packs.md](grammar-and-packs.md#11-work-instructions-ee-413)) | `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break |
 

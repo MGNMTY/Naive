@@ -27,7 +27,6 @@ const NONE: Readonly<Record<string, string>> = {
   decision: "its state holds no data yet, so the records it read are not in it",
   "extension-install": "its state holds the version it runs, and no node",
   "idea-slot": "the idea its id names is a record with no kind of its own",
-  "loop-occurrence": "its state holds no data yet, so its loop is not in it",
   phase: "it is the business's own phase and depends on no node",
   publication: "its state holds the hash asked for and the hash served, and no node",
   role: "its state holds its id alone, so what it answers for is not in it",

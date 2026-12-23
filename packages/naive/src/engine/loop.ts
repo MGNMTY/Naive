@@ -47,7 +47,7 @@
 //   node packages/naive/src/engine/loop.ts <venture dir> mode [<manual|ask|auto> [--function <id> | --workflow <function>/<workflow>] --by <person>]
 //   naive loop [plan|tick|watch|mode ...]
 //
-// plan() and modeFor() are pure. Whether to ask, start, skip or wait is the loop occurrence kind's table
+// plan() is pure, and so is modeFor() in loop-mode.ts. Whether to ask, start, skip or wait is the loop occurrence kind's table
 // (packages/naive/src/engine/kinds/loop-occurrence.ts, EE-300), which plan() and tick() ask, with each occurrence's
 // state read from its question and its run log lines, so it holds across ticks. The loop's own reads and writes (the
 // config, the run log, the decisions it reads, the lock) are Effects through VentureFs (EE-125). Three calls still are
@@ -68,10 +68,12 @@ import { envCommand } from "../core/runtime.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { decisionFile, propose } from "./decisions.ts";
 import { dueFor, programKey, programsOf, readRuns, recordRun, underPrograms } from "./due.ts";
-import type { CoveringBox, DueEntry } from "./due.ts";
+import type { DueEntry } from "./due.ts";
 import { workerRefusal } from "./tool-lock.ts";
 import { EMPTY, beginStart, dueIn, endStart, noteTick, readJournal, recoverStarts } from "./loop-journal.ts";
 import type { Recovered } from "./loop-journal.ts";
+import { isMode, MODES, modeFor } from "./loop-mode.ts";
+import type { LoopConfig, LoopMode, ModeFrom, RetryConfig } from "./loop-mode.ts";
 import { CONFIG, writeConfigEffect } from "./naive-config.ts";
 import { functionsOfEffect } from "./research-programs.ts";
 import { skippedFor } from "./skipped.ts";
@@ -80,13 +82,8 @@ import { nextEvent, occurrenceState, transition } from "./kinds/loop-occurrence.
 import type { OccurrenceRun } from "./kinds/loop-occurrence.ts";
 import type { OccurrenceEvent, OccurrencePayload, OccurrenceState } from "./kinds/loop-occurrence.ts";
 
-export const MODES = ["manual", "ask", "auto"] as const;
-export type LoopMode = typeof MODES[number];
-/** How often a start the harness refused is asked again, and how long the tick waits between asks. */
-export type RetryConfig = { attempts: number; first: string; cap: string; factor: number };
-/** `loops` in naive.config.json. */
-export type LoopConfig = { mode?: LoopMode; functions?: Record<string, LoopMode>; workflows?: Record<string, LoopMode>; retry?: Partial<RetryConfig>; set_by?: { person: string; at: string } };
-export type ModeFrom = "workflow" | "time-box" | "function" | "venture" | "default";
+export { modeFor } from "./loop-mode.ts";
+export type { LoopConfig, LoopMode, ModeFrom, RetryConfig } from "./loop-mode.ts";
 /** What a person said to the loop's question about one occurrence: the decision's status and answer. */
 export type Asked = { status: string; answer: string | null };
 export type LoopAction = "start" | "ask" | "wait" | "skip" | "leave" | "blocked";
@@ -126,18 +123,6 @@ export const ASKER = "loop";
 export const DEFAULTS = "packages/naive/src/engine/loop.json";
 /** The exit code of a start the harness refused: nothing ran, so the tick asks again. */
 export const DID_NOT_START = 3;
-export const isMode = (m: unknown): m is LoopMode => typeof m === "string" && (MODES as readonly string[]).includes(m);
-
-/** The mode for one workflow: workflow, then the open time box that covers it, then function, then venture, then manual. A time box's mode counts only with the person who set it. */
-export function modeFor(cfg: LoopConfig | undefined, workflow: string, box: CoveringBox | null = null): { mode: LoopMode; from: ModeFrom } {
-  const fn = workflow.split("/")[0];
-  const w = cfg?.workflows?.[workflow], f = cfg?.functions?.[fn];
-  if (isMode(w)) return { mode: w, from: "workflow" };
-  if (box && isMode(box.loop_mode) && box.set_by) return { mode: box.loop_mode, from: "time-box" };
-  if (isMode(f)) return { mode: f, from: "function" };
-  if (isMode(cfg?.mode)) return { mode: cfg.mode, from: "venture" };
-  return { mode: "manual", from: "default" };
-}
 
 /**
  * The decision id that asks about one occurrence of a due workflow. A new run, finished or failed, makes a new
