@@ -11,7 +11,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { catalog } from "../documents.ts";
 import {
   EVENTS, REGISTERED, STATUSES, boundViews, claimedStatus, document, rungEdges, rungEvents, rungNode, rungStates,

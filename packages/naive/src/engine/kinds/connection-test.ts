@@ -4,7 +4,7 @@
 //
 //   node packages/naive/src/engine/kinds/connection-test.ts
 
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import type { Instant, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { actorOf } from "../../platform/graph/admit.ts";
 import {

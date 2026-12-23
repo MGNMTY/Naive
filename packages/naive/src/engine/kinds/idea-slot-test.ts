@@ -2,16 +2,15 @@
 // and a reading never overwrites a confirmed slot, for a person too.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kindProblems, kinds } from "../../platform/graph/registry.ts";
-import { registerKinds } from "./index.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
+import { REGISTERED } from "./index.ts";
 import { CONFIRMED_STANDS, EVENTS, LINES, STATUSES, slotStatus, transition } from "./idea-slot.ts";
 
 const sure = { source: "inferred", confidence: 0.8, words: "avocados near Austin" } as const;
 
 test("the table breaks no rule of the machine", () => {
-  registerKinds();
-  assert.ok(kinds().has("idea-slot" as never));
-  assert.deepEqual(kindProblems(kinds()).filter((p) => p.startsWith("idea-slot")), []);
+  assert.ok(REGISTERED.has("idea-slot" as never));
+  assert.deepEqual(kindProblems(REGISTERED).filter((p) => p.startsWith("idea-slot")), []);
 });
 
 test("a reading lands as unconfirmed, and a later reading replaces it", () => {

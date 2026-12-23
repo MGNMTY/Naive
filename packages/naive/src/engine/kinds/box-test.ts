@@ -10,9 +10,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { Actor, Instant, NodeId, NodeState, Occurrence } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
-import { registerKinds } from "./index.ts";
+import type { Actor, Instant, NodeId, NodeState, Occurrence, KindId } from "../../../../kernel/src/machine/machine.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
+import { REGISTERED as ALL } from "./index.ts";
 import { box, boxAt, deletesAfter, EVENTS, GRACE_MS, REGISTERED, STATES, transition } from "./box.ts";
 import type { Answer, BoxData, BoxEvent, BoxState } from "./box.ts";
 
@@ -91,7 +91,7 @@ test("box 1: registration-ready: one kind named box, breaking none of the machin
   assert.deepEqual(kindProblems(new Map([[k.id, k]])), []);
   const contract = JSON.parse(readFileSync(new URL("../../../../../docs/master/D13-hosted-platform/kinds/box.json", import.meta.url), "utf8")) as { machine: { table: unknown } };
   assert.deepEqual(k.table, contract.machine.table, "the table is the one docs/master/D13-hosted-platform/kinds/box.json declares");
-  assert.ok(registerKinds().some((r) => r.id === "box"), "index.ts registers the box kind");
+  assert.ok(ALL.has("box" as KindId), "index.ts registers the box kind");
 });
 
 test("box 2: the machine is total, the door's answer is the one machine's step, nothing is held, and every event moves for its owner", () => {

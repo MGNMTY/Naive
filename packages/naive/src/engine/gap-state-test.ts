@@ -6,7 +6,7 @@
 //
 //   node packages/naive/src/engine/gap-state-test.ts
 
-import { kindProblems } from "../platform/graph/registry.ts";
+import { kindProblems } from "../platform/graph/naive-words.ts";
 import { type Actor, type Instant, type NodeState, type StepCtx } from "../../../kernel/src/machine/machine.ts";
 import { step } from "../../../kernel/src/machine/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, compare, normalize, readValues, type GapDecision } from "./gap-state.ts";

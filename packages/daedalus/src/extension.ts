@@ -4,6 +4,7 @@
 
 import { Extension, qualify } from "../../naive/src/platform/extensions/extension.ts";
 import { EXTENSION, KINDS } from "./kinds.ts";
+import { DAEDALUS_WORDS } from "./words.ts";
 
 export const DAEDALUS: Extension = Extension.make({
   id: EXTENSION,
@@ -11,6 +12,7 @@ export const DAEDALUS: Extension = Extension.make({
   platform: ">=0.6.0",
   // APQC 8.5.2 to 8.5.4: lifecycle planning, architecture, creation and testing (C2.8 section 10).
   realizes: ["8.5.2", "8.5.3", "8.5.4"],
+  words: DAEDALUS_WORDS.words,
   kinds: KINDS,
   recordTypes: [],
   checks: [qualify(EXTENSION, "placement")],
