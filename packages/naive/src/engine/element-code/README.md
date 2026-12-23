@@ -44,7 +44,6 @@ Customer service no longer has a file here: its rules are in its own element fol
   under that function's own steps, with no step and kind named twice. `node test.ts` runs them, or one at a time:
   `node packages/naive/src/engine/element-code/assets-test.ts`,
   `node packages/naive/src/engine/element-code/capabilities-test.ts`,
-  `node packages/naive/src/engine/element-code/customer-service-test.ts`,
   `node packages/naive/src/engine/element-code/external-relationships-test.ts`,
   `node packages/naive/src/engine/element-code/finance-test.ts`,
   `node packages/naive/src/engine/element-code/human-capital-test.ts`,
