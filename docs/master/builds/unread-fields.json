@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-unread-fields-test.ts"
     ],
-    "skeleton": "6b626ee432d2bbb2ee500d68de19ba830299dcc6",
+    "skeleton": "3520f1bc62b8a2e7cf5c1eb34ca4a007f616d75c",
     "frozen": [
       "packages/naive/src/checks/check-unread-fields-test.ts"
     ],
