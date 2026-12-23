@@ -14,7 +14,7 @@ import { SigningKey } from "../../records/types/signing-key.record.ts";
 import { Venture } from "../../records/types/venture.record.ts";
 import { WorkspaceFounder } from "../../records/types/workspace-founder.record.ts";
 import type { Schema } from "../../records/validate.ts";
-import { notFacts } from "../sign-up/facts.ts";
+import { notFacts, notName } from "../sign-up/facts.ts";
 
 export const REGIONS = ["eu", "us"] as const;
 export type Region = typeof REGIONS[number];
@@ -73,8 +73,8 @@ export const BUSINESS: BoxKind = {
   root: { type: Venture, id: (box) => box },
   member: Founder,
   types: [
-    { type: Venture, schema: schema(VentureSchema), about: nobody, introduces: false },
-    { type: Founder, schema: schema(FounderSchema), about: person, introduces: true },
+    { type: Venture, schema: schema(VentureSchema), about: nobody, introduces: false, wrong: notName },
+    { type: Founder, schema: schema(FounderSchema), about: person, introduces: true, wrong: notName },
     SIGNING_KEY,
   ],
 };

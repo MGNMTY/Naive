@@ -22,7 +22,7 @@ import { foundBusiness, foundSpace, newBoxId, newPersonId } from "../hosted/acts
 import { type Region, REGIONS, regionOf } from "../hosted/boxes.ts";
 import { clientLayer, PlatformClient, platformUrl } from "./client.ts";
 import { SignUpRefused, TypedAddress, type Me, type SignOutScope, type Space, type Started } from "./contract.ts";
-import { FACT_KEYS, FACTS, type FactKey, OrganizationName } from "./facts.ts";
+import { FACT_KEYS, FACTS, type FactKey, NAME_REFUSAL, OrganizationName } from "./facts.ts";
 import { changes, endsKeys, type Hand, handOf, reads, recordOf, sends } from "./in-boxes.ts";
 import { type Device, forgetDevice, storedDevice, storeDevice } from "./session.ts";
 import { NodeTerminal, PersonsTerminal } from "./terminal.ts";
@@ -167,7 +167,7 @@ const finishProfile = Effect.fn("naive/sign-up.finishProfile")(function* (device
   }
   const { founded: [first], unfinished: [begun] } = yield* organizations(hand, box);
   if (first !== undefined) return { hand, box, facts, organization: first };
-  const name = yield* asksUntil("What is your organization called?", undefined, (typed) => (Schema.is(OrganizationName)(typed) ? typed : null), "a name is not empty, and at most 200 letters");
+  const name = yield* asksUntil("What is your organization called?", undefined, (typed) => (Schema.is(OrganizationName)(typed) ? typed : null), NAME_REFUSAL);
   // Its id goes into the person's own list first, so one that is founded is never lost to them.
   const at = nowIso(), organization = begun ?? newBoxId(regionOf(box) ?? "eu");
   if (begun === undefined) yield* changes(hand, box, "workspace-founder", person, (own) => ({ ventures: [...venturesOf(own), { venture: organization, role: "founder", since: at.slice(0, 10) }] }));

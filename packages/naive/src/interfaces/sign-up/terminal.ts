@@ -26,7 +26,8 @@ export const NodeTerminal: Layer.Layer<PersonsTerminal, never, "kernel/Process">
     Effect.sync(() => { const io = createInterface({ input: process.stdin }); return { io, lines: io[Symbol.asyncIterator]() }; }),
     ({ io }) => Effect.sync(() => { io.close(); process.stdin.destroy(); }),
   );
-  const say = (line: string) => Effect.sync(() => void process.stdout.write(`${line}\n`));
+  // A record may hold what somebody else wrote, so nothing it holds can give this terminal a command or turn its lines around.
+  const say = (line: string) => Effect.sync(() => void process.stdout.write(`${line.replace(/[^\n\P{C}]/gu, "")}\n`));
   const line = Effect.tryPromise({ try: () => input.lines.next().then((n) => (n.done ? Promise.reject("ended") : n.value)), catch: () => new CannotRun({ message: "the terminal closed. Run the command again: it goes on where you stopped." }) });
   const ask = (question: string, otherwise?: string): Effect.Effect<string, CannotRun> =>
     Effect.sync(() => void process.stdout.write(`${question}${otherwise ? ` [${otherwise}]` : ""} `)).pipe(
