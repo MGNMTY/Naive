@@ -3,8 +3,7 @@
  * and the parts' digests in the open beside them. It opens to the parts of payload-parts.ts, which prove themselves.
  */
 import { Data, Effect, Option, Schema } from "effect";
-import { Cipher } from "../../../../kernel/src/ports/cipher.ts";
-import type { Envelope } from "../../../../kernel/src/ports/timeline.ts";
+import { Cipher, type Envelope } from "../../core/effect/timeline-host.ts";
 import { openParts, type Part, partDigest, payloadDigest } from "./payload-parts.ts";
 
 /** `key` names the person a part is about, or the business when it is about nobody. It stays in the open, so a reader knows whose part it cannot open. */
@@ -28,18 +27,14 @@ export const sealPayload = Effect.fnUntraced(function* (parts: readonly (Part & 
   return { payload: JSON.stringify({ digests, parts: sealed } satisfies Sealed), payloadDigest: payloadDigest(digests) };
 });
 
-/** The payload with its parts still encrypted, which says whose each part is. Pure. */
-export const readSealed = ({ events, payload, payloadDigest: signed }: Envelope): Sealed | PayloadDamaged => {
-  const sealed = Option.getOrNull(readPayload(payload));
-  if (sealed === null) return new PayloadDamaged({ why: "its payload is not one part for each event" });
-  const whole = sealed.parts.length === events.length && openParts(signed, sealed.digests, events.map(() => null))._tag === "Opened";
-  return whole ? sealed : new PayloadDamaged({ why: "its payload is not the one that was signed" });
-};
+/** The payload with its parts still encrypted, which says whose each part is. No part of it is proved yet. Pure. */
+export const readSealed = ({ events, payload }: Envelope): Sealed | PayloadDamaged =>
+  Option.getOrElse(Option.filter(readPayload(payload), (s) => s.parts.length === events.length), () => new PayloadDamaged({ why: "its payload is not one part for each event" }));
 
 /** What one event changed, once its part is proved to be the one that was signed. */
 export const openPart = Effect.fnUntraced(function* (signed: string, { digests, parts }: Sealed, event: number) {
   const cipher = yield* Cipher, part = parts[event];
-  if (part === undefined) return yield* new PayloadDamaged({ why: "its payload has no part for the event" });
+  if (part === undefined) return yield* Effect.die(new Error(`a payload of ${parts.length} parts was asked for part ${event}`));
   const bytes = yield* cipher.open(part.key, Buffer.from(part.sealed, "base64"));
   const plain = bytes === null ? null : json(Buffer.from(bytes).toString("utf8"));
   if (!isPart(plain)) return yield* new PayloadDamaged({ why: "a part was not encrypted under its key" });

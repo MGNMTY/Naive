@@ -1,4 +1,4 @@
-// The timeline reader (records-timeline.ts): the suite every reader passes, then what only a timeline has. A person who
+// The timeline reader (platform/graph/records-timeline.ts): the suite every reader passes, then what only a timeline has. A person who
 // was erased, a line kept and not shipped yet, a read as of a past time, a damaged line, a master record's section, and
 // a timeline larger than memory. Last, random writes go to a folder and to a timeline, and every read of both is equal.
 import assert from "node:assert/strict";
@@ -6,11 +6,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { fileURLToPath } from "node:url";
 import { Cause, Context, DateTime, Effect, Exit, Layer, Option, type Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { Cipher, memoryCipher } from "../../../../kernel/src/ports/cipher.ts";
 import { folderOutside, memoryOutside, Outside } from "../../../../kernel/src/ports/outside.ts";
+import { NodeProcessLive, runProcess } from "../../../../kernel/src/ports/process.ts";
 import { nodeSql } from "../../../../kernel/src/ports/sql-node.ts";
 import { SqlStore } from "../../../../kernel/src/ports/sql.ts";
 import { act } from "../../../../kernel/src/ports/timeline-contract.ts";
@@ -26,9 +27,9 @@ import { ValidationProblem } from "../../records/types/validation-problem.record
 import { FolderRecords, placesOf } from "../../store/records-folder.ts";
 import { type Held, recordsSuite } from "../../store/records-suite-test.ts";
 import { type RecordAt, Records, type RecordsError, type RecordsShape, RecordsUnavailable, RecordUnreadable, versionOf } from "../../store/records.ts";
-import { type Change, contentAsOf, contentOf } from "./payload-parts.ts";
-import { sealPayload } from "./payload-sealed.ts";
-import { type AsOf, type Meaning, timelineRecords } from "./records-timeline.ts";
+import { type Change, contentAsOf, contentOf } from "../../platform/graph/payload-parts.ts";
+import { sealPayload } from "../../platform/graph/payload-sealed.ts";
+import { type AsOf, type Meaning, timelineRecords } from "../../platform/graph/records-timeline.ts";
 
 /** One event as a test writes it: what it changed, or the text of its part when the case wants one that is no change. */
 interface Told { readonly node: string; readonly change: Change | null | string; readonly key?: string; readonly event?: string }
@@ -71,7 +72,9 @@ const gone = (from: string | undefined, to: string): readonly string[] => {
   try { const now: object = JSON.parse(to); return Object.keys(JSON.parse(from ?? "{}")).filter((k) => !(k in now)); } catch { return []; }
 };
 
-if (isMainThread) {
+/** The folder of the timeline this file reads instead of testing, when it runs again in a process with little memory. */
+const dirToRead = process.argv[2] === "read" ? process.argv[3] : undefined;
+if (dirToRead === undefined) {
   recordsSuite("records on a timeline", (records) => Layer.effect(Records, Effect.gen(function* () {
     const b = yield* business(), last = new Map<string, string>();
     for (const h of records) {
@@ -252,6 +255,21 @@ if (isMainThread) {
     }));
   }
 
+  it("a signed payload with a part more or a part less than its line has events is damaged, and no part of it is passed over", Effect.gen(function* () {
+    for (const parts of [1, 3]) {
+      const b = yield* business(), told = Array.from({ length: parts }, (_, i) => ({ key: "ana", salt: `${i}`, text: JSON.stringify(set({ i })) }));
+      yield* b.tell([{ node: "request/a", change: null }, { node: "request/b", change: null }], yield* sealPayload(told).pipe(Effect.provideService(Cipher, b.cipher)));
+      assert.equal(unreadable(yield* Effect.flip((yield* b.records()).get(Request, "a")))[1], "a", `${parts} parts`);
+    }
+  }));
+  it("a record with a damaged line stays unreadable whatever is written after, because no line holds the whole record", Effect.gen(function* () {
+    const b = yield* business(), r = yield* b.records();
+    for (const change of ["damaged", set({ n: 1 })]) yield* b.tell([{ node: "request/a", change }]);
+    const [, id, why] = unreadable(yield* Effect.flip(r.get(Request, "a")));
+    assert.equal(id, "a");
+    assert.match(why, /^line 1 /);
+  }));
+
   it("a section of a master record is one record, with each keyed entry under its key", Effect.gen(function* () {
     const b = yield* business(), r = yield* b.records();
     yield* b.tell([{ node: "validation-problem/problem#margin", change: set({ target: 1 }) }]);
@@ -283,11 +301,9 @@ if (isMainThread) {
         // 160 MB in all, encrypted and in base64. Every line changes the one record, or one of another type.
         for (let i = 0; i < lines; i++) yield* b.tell([{ node: i % 2 ? "request/a" : `other/${i}`, change: set({ n: i, large }) }]);
       }).pipe(Effect.scoped));
-      const answer = await new Promise((resolve, reject) => {
-        const w = new Worker(new URL(import.meta.url), { workerData: dir, resourceLimits: { maxOldGenerationSizeMb: 72, maxYoungGenerationSizeMb: 16 } });
-        w.once("message", resolve).once("error", reject);
-      });
-      assert.deepEqual(answer, { n: lines - 1, large: large.length, line: lines });
+      const { status, stdout, stderr } = await Effect.runPromise(runProcess({ feature: "a read in little memory", command: process.execPath, args: ["--max-old-space-size=64", fileURLToPath(import.meta.url), "read", dir] }).pipe(Effect.provide(NodeProcessLive)));
+      assert.equal(status, 0, stderr.slice(0, 2000));
+      assert.deepEqual(JSON.parse(stdout), { n: lines - 1, large: large.length, line: lines });
     } finally { rmSync(dir, { recursive: true }); }
   });
 
@@ -380,13 +396,12 @@ if (isMainThread) {
     }
   }));
 } else {
-  const dir: unknown = workerData;
-  assert.ok(typeof dir === "string");
+  const dir = dirToRead;
   const all = await Effect.runPromise(Effect.gen(function* () {
     const b = yield* business(dir);
     return yield* (yield* b.records()).list(Request);
   }).pipe(Effect.scoped));
   const [one] = all;
   assert.ok(one?._tag === "Live" && all.length === 1);
-  parentPort?.postMessage({ n: one.value["n"], large: String(one.value["large"]).length, line: one.line?.seq });
+  process.stdout.write(JSON.stringify({ n: one.value["n"], large: String(one.value["large"]).length, line: one.line?.seq }));
 }
