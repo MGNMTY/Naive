@@ -17,6 +17,9 @@ const TABLES: readonly (readonly string[])[] = [[
   "CREATE TABLE moved (node TEXT NOT NULL, node_seq INTEGER NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY (node, node_seq)) WITHOUT ROWID",
 ], [
   "CREATE TABLE shipped (one INTEGER PRIMARY KEY CHECK (one = 1), through INTEGER NOT NULL)",
+], [
+  // Every large file this host knows is stored outside: when it was last put, and the first line that names it.
+  "CREATE TABLE file (name TEXT PRIMARY KEY, put INTEGER NOT NULL, named INTEGER) WITHOUT ROWID",
 ]];
 /** The version found when it is newer than this code, else null with every table there. SQLite's own `user_version` is refused in a Durable Object. */
 const openTables = (run: SqlRun): number | null => {
@@ -36,6 +39,7 @@ const bytes = (text: string): number => Buffer.byteLength(text, "utf8");
 const insert = (run: SqlRun, line: Line): void => {
   run("INSERT INTO line (seq, id, answers, body) VALUES (?, ?, ?, ?)", line.seq, key(line.envelope.id), line.outcome._tag === "held" ? null : line.envelope.accepts, JSON.stringify(line));
   for (const [node, seq] of Object.entries(line.nodeSeqs)) run("INSERT INTO moved (node, node_seq, seq) VALUES (?, ?, ?)", key(node), seq, line.seq);
+  for (const file of line.envelope.files ?? []) run("INSERT INTO file (name, put, named) VALUES (?, ?, ?) ON CONFLICT (name) DO UPDATE SET named = coalesce(named, excluded.named)", key(file), Date.parse(line.recordedAt), line.seq);
 };
 
 const decode = Schema.decodeUnknownOption(Schema.fromJsonString(Line), { onExcessProperty: "error" });
@@ -61,6 +65,7 @@ const append = (run: SqlRun, judged: Judged, expected: number, clock: string, li
     at: (seq) => found(oneLine(run, "WHERE seq = ?", seq)),
     answerTo: (draft) => found(oneLine(run, "WHERE answers = ?", draft)),
     nodeSeq: (node) => Number(run("SELECT max(node_seq) AS n FROM moved WHERE node = ?", key(node))[0]?.["n"] ?? 0),
+    holds: (file) => run("SELECT 1 FROM file WHERE name = ?", key(file)).length > 0,
   }, judged, expected, clock);
   if (broken[0]) return broken[0];
   if (plan._tag !== "Write") return plan;
@@ -132,6 +137,19 @@ export const takeBack = Effect.fnUntraced(function* (lines: readonly Line[]) {
     return null;
   });
   return done instanceof ChainBroken ? yield* done : done;
+});
+
+/** Notes that a file is stored outside, and starts its days as unused again. */
+export const noteFile = (name: string, now: number) => transact("note file", (run) => { run("INSERT INTO file (name, put) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET put = excluded.put", key(name), now); });
+
+/** Of these files, those the host holds and no line names yet. */
+export const notNamedYet = (names: readonly string[]) => transact("read files", (run) => names.filter((n) => run("SELECT 1 FROM file WHERE name = ? AND named IS NULL", key(n)).length > 0));
+
+/** Takes back the note of a file no line names, last put at or before this time, so from here no line can name it. It answers
+ *  whether it did, or that the host had no note of it. */
+export const letGo = (name: string, before: number) => transact("let go of a file", (run) => {
+  if (run("SELECT 1 FROM file WHERE name = ?", key(name)).length === 0) return "unknown";
+  return run("DELETE FROM file WHERE name = ? AND named IS NULL AND put <= ? RETURNING name", key(name), before).length > 0 ? "gone" : "stays";
 });
 
 /** The timeline in this store. An empty store may start from these lines, as a restored host does; a store that holds a line refuses them. */

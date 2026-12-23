@@ -3,10 +3,11 @@
 // shipped before it serves. The steps carry the names of their actions in the TLA+ model store-box: Send, Ship, Receipt, Show and Wake.
 
 import { Context, Data, Effect, Layer, Option, Semaphore, Stream } from "effect";
-import { Outside } from "./outside.ts";
+import { markOf } from "./large-files.ts";
+import { Outside, within } from "./outside.ts";
 import { SqlStore } from "./sql.ts";
-import { lineAt, linesAfter, nextToShip, noteShipped, shippedThrough, takeBack } from "./timeline-sql.ts";
-import { brokenAt, type ChainBroken, type DraftAnswered, HeadMoved, type IdReused, type Judged, type Line, mayLeave, type OverLimit, StoreFailed, type SubjectMoved, Timeline } from "./timeline.ts";
+import { letGo, lineAt, linesAfter, nextToShip, notNamedYet, noteShipped, shippedThrough, takeBack } from "./timeline-sql.ts";
+import { brokenAt, type ChainBroken, type DraftAnswered, type FileMissing, HeadMoved, type IdReused, type Judged, type Line, mayLeave, type OverLimit, StoreFailed, type SubjectMoved, Timeline } from "./timeline.ts";
 
 /** The name of a line outside. Fixed width, so names sort as sequences do. */
 export const lineName = (seq: number): string => `lines/${String(seq).padStart(12, "0")}`;
@@ -31,8 +32,9 @@ export interface HostSettings {
 export const SETTINGS = { unshipped: 100, answerMillis: 10_000 };
 
 export interface TimelineHostShape {
-  /** Appends the act, ships it and answers its receipt. The same act again gets the same line, and waits for shipping too. */
-  readonly send: (judged: Judged, expected: number) => Effect.Effect<Receipt, NotShipped | HostStopped | HeadMoved | SubjectMoved | IdReused | DraftAnswered | OverLimit | ChainBroken | StoreFailed>;
+  /** Appends the act, ships it and answers its receipt. The same act again gets the same line, and waits for shipping too.
+   *  An act that names a file no line named before is not kept while storage outside does not answer. */
+  readonly send: (judged: Judged, expected: number) => Effect.Effect<Receipt, NotShipped | HostStopped | HeadMoved | SubjectMoved | IdReused | DraftAnswered | FileMissing | OverLimit | ChainBroken | StoreFailed>;
   /** Ships every line that waits, in order. A failure leaves the rest waiting and has it called again. */
   readonly ship: Effect.Effect<void, HostStopped | ChainBroken | StoreFailed>;
   /** The shipped lines after a sequence: all that a reader outside may see. */
@@ -50,7 +52,7 @@ const PAGE = 16, OPEN = 6;
 export const shippingHost = (settings: HostSettings) => Layer.effect(TimelineHost, Effect.gen(function* () {
   const store = yield* SqlStore, timeline = yield* Timeline, storage = yield* Outside;
   const here = Effect.provideService(SqlStore, store);
-  const inTime = <A, E>(op: string, call: Effect.Effect<A, E>) => Effect.timeoutOrElse(call, { duration: settings.answerMillis, orElse: () => Effect.fail(new StoreFailed({ op, cause: `no answer in ${settings.answerMillis} ms` })) });
+  const inTime = within(settings.answerMillis);
   const outside: typeof storage = {
     putIfAbsent: (name, text) => inTime("outside put", storage.putIfAbsent(name, text)),
     get: (name) => inTime("outside get", storage.get(name)),
@@ -108,7 +110,14 @@ export const shippingHost = (settings: HostSettings) => Layer.effect(TimelineHos
     while (!mayLeave(seq, yield* shipped)) if (!(yield* shipNext)) return;
   });
 
+  /** A host put back to an earlier day may hold a note of a file that was removed since. It drops the note, and the append then
+   *  refuses the name. A file that a line names was never removed, so nothing is asked about it. */
+  const dropRemoved = Effect.fnUntraced(function* (names: readonly string[]) {
+    for (const name of yield* notNamedYet(names)) if ((yield* outside.get(markOf(name))) !== null) yield* letGo(name, Number.MAX_SAFE_INTEGER);
+  }, here);
+
   const send: TimelineHostShape["send"] = Effect.fnUntraced(function* (judged, expected) {
+    yield* dropRemoved(judged.envelope.files ?? []);
     const unshipped = expected - (yield* shipped);
     // Asked for before the line lands: a stop in between costs one needless call, and never leaves a line nobody ships.
     yield* settings.later;
