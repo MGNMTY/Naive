@@ -71,7 +71,8 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     const taken = keys.find((f) => owners(f).length > 0 && !isDeepStrictEqual(writes?.set[f], (state.data as Record<string, unknown> | null)?.[f]));
     if (taken !== undefined) return refuse("frozen", `${e.node}: only ${owners(taken).join(" or ")} writes ${taken}`);
     const said = keys.some((f) => !sets.includes(f)) && envelope.entryclass !== "observation" ? changeOf(kind.table, initial.s, active, actor) : null;
-    if (said?.then === "refuse") return refuse(said.rule, `a ${state.s} ${e.kind} is over, so what it says stands`);
+    if (said?.then === "refuse") return refuse(said.rule, said.rule === "frozen"
+      ? `what a ${state.s} ${e.kind} says was agreed by those it names, so only an event of its own changes it` : `a ${state.s} ${e.kind} is over, so what it says stands`);
     // A system's report is held to them too: it may say what it saw, and not change what nobody or only a person changes.
     const fields = writes ? fieldsOf(active.flatMap((s) => kind.fields[s] ?? []), state.data, writes, actor) : null;
     if (fields?.then === "refuse") return refuse(fields.rule, `${e.node}: ${fields.why}`);

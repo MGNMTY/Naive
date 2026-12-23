@@ -4,19 +4,21 @@
  * A write that changes content is always an event, so a write that keeps the state is never passed unread. A state
  * is settled when it can only be reached through an event a person or a named party fires: the content was approved
  * on the way there. In a settled state only a person changes the content, and an agent's change is held as a draft. In
- * any other state anyone may. In an absorbing state nobody may. This is worked out from the kind's own table, so
- * no kind has to declare it and none can forget to.
+ * any other state anyone may. In an absorbing state nobody may. Where only a named party's event leads there, what the
+ * node says is what those people agreed to, and no one person speaks for them: only an event of the kind changes it.
+ * This is worked out from the kind's own table, so no kind has to declare it and none can forget to.
  */
-import { personOrHeld, type Actor, type MachineTable } from "../machine/machine.ts";
+import { personOrHeld, type Actor, type Authority, type MachineTable } from "../machine/machine.ts";
 
 type Table = Pick<MachineTable, "states" | "events" | "moves">;
 
 /**
- * The states reached only through a person's or a party's event. Entering a state enters its parents and its start. A
- * done event decides nothing itself, so it opens its target only when the final states behind it are open. Pure.
+ * The states reached only through an event of one of these, a person's or a party's when none is named. Entering a
+ * state enters its parents and its start. A done event decides nothing itself, so it opens its target only when the
+ * final states behind it are open. Pure.
  */
-export const settledStates = (table: Table, initial: string): ReadonlySet<string> => {
-  const decides = new Set(table.events.filter((e) => e.by.who === "person" || e.by.who === "party").map((e) => e.kind));
+export const settledStates = (table: Table, initial: string, by: readonly Authority["who"][] = ["person", "party"]): ReadonlySet<string> => {
+  const decides = new Set(table.events.filter((e) => by.includes(e.by.who)).map((e) => e.kind));
   const shape = new Map(table.states.map((x) => [x.s, x.nested]));
   const inside = (s: string): readonly string[] => table.states.filter((x) => x.nested?.parent === s).map((x) => x.s);
   const open = new Set<string>();
@@ -40,7 +42,7 @@ export const settledStates = (table: Table, initial: string): ReadonlySet<string
 
 export type ContentChange =
   | { readonly then: "pass" | "hold"; readonly event: "amend" | "revise" }
-  | { readonly then: "refuse"; readonly rule: "no-row" };
+  | { readonly then: "refuse"; readonly rule: "no-row" | "frozen" };
 
 /**
  * What the door says of a content change made while the node is in the states `from`. It is asked of the states before
@@ -48,6 +50,8 @@ export type ContentChange =
  */
 export const changeOf = (table: Table, initial: string, from: readonly string[], actor: Pick<Actor, "kind">): ContentChange => {
   if (table.states.some((x) => x.absorbing && from.includes(x.s))) return { then: "refuse", rule: "no-row" };
+  const agreed = settledStates(table, initial, ["party"]);
+  if (from.some((s) => agreed.has(s))) return { then: "refuse", rule: "frozen" };
   const settled = settledStates(table, initial);
   if (!from.some((s) => settled.has(s))) return { then: "pass", event: "amend" };
   return { then: personOrHeld(actor), event: "revise" };
