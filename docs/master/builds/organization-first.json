@@ -19,7 +19,7 @@
     "acceptance": [
       "packages/naive/src/engine/workspace-init-test.ts"
     ],
-    "skeleton": "065a73896c1955e2bd742ddfa0737da294360a9c",
+    "skeleton": "5de7cf6237acdfb0774e9129c6caeedabfce48c7",
     "frozen": [
       "packages/naive/src/engine/workspace-init-test.ts"
     ],
