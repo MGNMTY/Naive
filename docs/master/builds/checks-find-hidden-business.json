@@ -39,7 +39,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
     ],
-    "skeleton": "508dc331fa1ef3e4628b12ce6d32007cec343b19",
+    "skeleton": "65ef3cb1e30978c253f195503f3421cae0f16f7b",
     "frozen": [
       "packages/naive/src/interfaces/tests/hidden-layout-test.ts"
     ],

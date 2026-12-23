@@ -19,7 +19,7 @@
 // A gate line is about the package body's sha256, not about its position, so any gate may be
 // the first line. Two identical lines for the same gate and the same body are an error.
 
-import { ventureFile } from "../core/venture-paths.ts";
+import { RECORDS, ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { contentHash, gateLineKey, gateSidecar, lineHash, LOG, packageForSidecar } from "../core/provenance.ts";
@@ -77,15 +77,15 @@ if (packageFlag !== -1) {
 
 const dir = process.argv[2];
 if (!dir) { console.error("usage: node packages/naive/src/platform/check-provenance.ts <workspace or venture dir>"); process.exit(2); }
-const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === "node_modules" || e.name.startsWith(".") ? []
-  : e.isDirectory() ? walk(join(d, e.name)) : e.name === "venture.json" ? [d] : []);
+/** The gate sidecars under a folder. Hidden folders are not looked into, so a hidden store is asked for by name (sidecarsOf). */
 const sidecars = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === "node_modules" || e.name.startsWith(".") ? []
   : e.isDirectory() ? sidecars(join(d, e.name)) : e.name.endsWith(".provenance.jsonl") && e.name !== LOG ? [join(d, e.name)] : []);
+const sidecarsOf = (venture: string): string[] => [venture, join(venture, RECORDS)].filter((d) => existsSync(d)).flatMap(sidecars);
 
-for (const root of walk(dir)) {
+for (const root of ventureDirs(dir)) {
   const f = ventureFile(root, LOG);
   if (!existsSync(f)) {
-    for (const side of sidecars(root)) checkSidecar(packageForSidecar(side));
+    for (const side of sidecarsOf(root)) checkSidecar(packageForSidecar(side));
     continue;
   }
   logs++;
@@ -119,7 +119,7 @@ for (const root of walk(dir)) {
     if (!existsSync(p)) { if (e.activity !== "draft") warnings.push(`${id}: ${entity} is in the log but gone; git holds what happened`); continue; }
     if (contentHash(p) !== e.sha256) warnings.push(`${id}: ${entity} changed outside the router since ${e.at}; git holds that history`);
   }
-  for (const side of sidecars(root)) checkSidecar(packageForSidecar(side));
+  for (const side of sidecarsOf(root)) checkSidecar(packageForSidecar(side));
 }
 
 for (const w of warnings) console.warn(`warning: ${w}`);

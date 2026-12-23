@@ -16,7 +16,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { blobFile } from "../core/blobs.ts";
-import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
+import { isVentureDir, ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import { checkRunChain, type RunLine } from "./run-chain.ts";
 import { decodeProvenance, journalFile, JOURNALS, type JournalId } from "./graph/timeline.ts";
 import type { Sha } from "./graph/machine.ts";
@@ -57,8 +57,6 @@ const ledgerFiles = (root: string, d = root): [JournalId, string][] => readdirSy
   return [];
 });
 
-const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-  e.name === "node_modules" || e.name.startsWith(".") ? [] : e.isDirectory() ? walk(join(d, e.name)) : e.name === "venture.json" ? [d] : []);
 
 /** A file's text, or null when there is none to read. */
 const textOf = (path: string): string | null => {
@@ -153,7 +151,7 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
 
 /** Every venture under `dir`, including `dir` itself when it is one. */
 export function checkTree(dir: string): TimelineReport {
-  const roots = isVentureDir(dir) ? [dir] : walk(dir);
+  const roots = isVentureDir(dir) ? [dir] : ventureDirs(dir);
   const all = roots.map(checkVenture);
   return {
     errors: all.flatMap((r) => r.errors),
