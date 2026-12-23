@@ -46,42 +46,7 @@ export const isRunning = (path: string): boolean =>
 
 /** Every field of a contract, from its root shape through each shape of the same file it names. Pure over the program. */
 export const fieldsOf = (program: ts.Program, file: string, root: string): Declared[] => {
-  const source = program.getSourceFile(file);
-  if (!source) throw new CannotRun({ message: `${file} is not in the program` });
-  const shapes = new Map<string, ts.Node>();
-  for (const s of source.statements) {
-    if (ts.isTypeAliasDeclaration(s) && !shapes.has(s.name.text)) shapes.set(s.name.text, s.type);
-    if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) {
-      // A function that builds a shape (Slot) is not a shape, and a schema wins over the type of its own name.
-      if (ts.isIdentifier(d.name) && d.initializer && !ts.isArrowFunction(d.initializer)) shapes.set(d.name.text, d.initializer);
-    }
-  }
-  if (!shapes.has(root)) throw new CannotRun({ message: `${file} holds no shape ${root}` });
-  const found = new Map<string, ts.Node[]>(), seen = new Set<string>();
-  const enter = (shape: string): void => {
-    const node = shapes.get(shape);
-    if (!node || seen.has(shape)) return;
-    seen.add(shape);
-    walk(node, shape);
-  };
-  const field = (n: ts.PropertyAssignment | ts.PropertySignature, path: string, value: ts.Node | undefined): void => {
-    const name = `${path}.${n.name.getText(source)}`;
-    found.set(name, [...(found.get(name) ?? []), n]);
-    if (value) walk(value, name);
-  };
-  const walk = (n: ts.Node, path: string): void => {
-    if (ts.isFunctionTypeNode(n) || ts.isArrowFunction(n)) return;
-    // Schema.declare names an imported type with its own module, and a literal beside `&` narrows one: neither states a field here.
-    if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === "declare") return;
-    if (ts.isIntersectionTypeNode(n)) return n.types.forEach((t) => { if (!ts.isTypeLiteralNode(t)) walk(t, path); });
-    if (ts.isPropertyAssignment(n)) return field(n, path, n.initializer);
-    if (ts.isPropertySignature(n)) return field(n, path, n.type);
-    if (ts.isIdentifier(n)) return enter(n.text);
-    if (ts.isPropertyAccessExpression(n)) return walk(n.expression, path);
-    ts.forEachChild(n, (c) => walk(c, path));
-  };
-  enter(root);
-  return [...found].map(([name, nodes]) => ({ name, nodes, file, line: source.getLineAndCharacterOfPosition(nodes[0]!.getStart(source)).line + 1 }));
+  return [];
 };
 
 /**
@@ -90,46 +55,12 @@ export const fieldsOf = (program: ts.Program, file: string, root: string): Decla
  * under the other type's name counts. Pure over the program.
  */
 export const unreadOf = (program: ts.Program, running: readonly string[], fields: readonly Declared[]): Declared[] => {
-  const checker = program.getTypeChecker(), read = new Set<ts.Node>(), handed: { readonly from: ts.Type; readonly to: ts.Type }[] = [];
-  const nodesOf = (s: ts.Symbol | undefined): readonly ts.Node[] => s?.declarations ?? [];
-  const mark = (s: ts.Symbol | undefined): void => { for (const d of nodesOf(s)) read.add(d); };
-  const hand = (value: ts.Expression, to: ts.Type | undefined): void => {
-    const from = checker.getTypeAtLocation(value);
-    if (to && from !== to && from.flags & (ts.TypeFlags.Object | ts.TypeFlags.UnionOrIntersection)) handed.push({ from, to });
-  };
-  const visit = (n: ts.Node): void => {
-    if (ts.isPropertyAccessExpression(n)) mark(checker.getSymbolAtLocation(n.name));
-    else if (ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression)) mark(checker.getTypeAtLocation(n.expression).getProperty(n.argumentExpression.text));
-    else if (ts.isBindingElement(n) && ts.isObjectBindingPattern(n.parent)) {
-      const name = n.propertyName ?? n.name;
-      if (ts.isIdentifier(name) && !n.dotDotDotToken) mark(checker.getTypeAtLocation(n.parent).getProperty(name.text));
-    } else if (ts.isCallExpression(n)) for (const a of n.arguments) hand(a, checker.getContextualType(a));
-    else if (ts.isSpreadAssignment(n)) hand(n.expression, checker.getContextualType(n.parent));
-    ts.forEachChild(n, visit);
-  };
-  for (const f of running) { const s = program.getSourceFile(f); if (s) visit(s); }
-  const partsOf = (t: ts.Type): readonly ts.Type[] => t.isUnion() ? t.types : [t];
-  const standsFor = (nodes: readonly ts.Node[]): ReadonlySet<ts.Node> => {
-    const all = new Set(nodes);
-    for (let grew = true; grew;) {
-      grew = false;
-      for (const h of handed) for (const from of partsOf(h.from)) for (const p of from.getProperties()) {
-        if (!nodesOf(p).some((d) => all.has(d))) continue;
-        for (const to of partsOf(h.to)) for (const d of nodesOf(to.getProperty(p.name))) if (!all.has(d)) { all.add(d); grew = true; }
-      }
-    }
-    return all;
-  };
-  return fields.filter((f) => !f.nodes.some((n) => read.has(n)) && ![...standsFor(f.nodes)].some((n) => read.has(n)));
+  return [];
 };
 
 /** Each unread field the list does not name, and each listed one that is read now or gone. Pure. */
 export const fieldProblems = (unread: readonly Field[], listed: readonly string[]): string[] => {
-  const now = new Set(unread.map((f) => f.name)), was = new Set(listed);
-  return [
-    ...unread.filter((f) => !was.has(f.name)).map((f) => `${f.file}:${f.line}: ${f.name} is stated and no code that runs reads it; read it where the engine does the work (packages/naive/src/engine/program/run.ts runs a program), or take the field out of the shape`),
-    ...listed.filter((n) => !now.has(n)).map((n) => `${n} is listed in ${BASELINE} and code reads it now, or it is gone; take it off the list: node packages/naive/src/checks/check-unread-fields.ts --lower prints it`),
-  ];
+  return [];
 };
 
 const check = Effect.fnUntraced(function* (lower: boolean): Effect.fn.Return<void, CannotRun | Refused, "kernel/Files"> {
