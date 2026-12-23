@@ -1,0 +1,58 @@
+{
+  "id": "preflight-nothing-lost",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a commit written from a working tree older than main (#1597) fails on the pull request and names the commit it undoes and every file it lost",
+        "test": "packages/daedalus/scripts/preflight-lost-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the same loss fails in the merge queue, on the squash over a main that moved on",
+        "test": "packages/daedalus/scripts/preflight-lost-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a docs-only change is exempt from the build gates and not from this one",
+        "test": "packages/daedalus/scripts/preflight-lost-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a decision in force is deleted only when a decision in force at the head names it in supersedes; no commit message excuses it",
+        "test": "packages/daedalus/scripts/preflight-lost-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "one row of plan data that a recent commit of main added fails when it goes, until a commit message says Undoes with the commit and a reason, or is git's own revert",
+        "test": "packages/daedalus/scripts/preflight-lost-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "an edit, a move, an added row and a deleted file of code lose nothing, and neither does putting back what an earlier change lost",
+        "test": "packages/daedalus/scripts/preflight-lost-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-lost-test.ts"
+    ],
+    "skeleton": "9e6ec874790e947dfdc0c2633fc869adc4ea57dc",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-lost-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81y4thLJBTMBaJy199KYcMX"
+  }
+}

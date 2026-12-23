@@ -52,6 +52,7 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 - **Rules that were skills (EE-346):** Mechanical checks (view headers, platform words, binding terms, runtime views, bug paths, model pins, gap tables, not-built ledger, citations, view sections, context budgets) run as deterministic code checks with shrink-only baselines.
 - **Claims (the `claim` kind):** Atomic create-only Git ref leases (`refs/claims/<build>`) via `claims.ts` (`queue`, `take`, `release`, `expire`, `show`) ensure at most one agent holds a build at a time, with expiry so abandoned claims return to the queue.
 - **Lost sentences:** A pull request that rewrites a view names every sentence it takes away, with a reason, under the body's heading `Lost sentences` ([the gate](lost-sentences.md)).
+- **Nothing lost:** A change deletes a decision in force only when a decision in force names it in `supersedes`, and undoes a recent commit of main only when a commit message says `Undoes: <sha> <why>`. The preflight checks both on the pull request and in the merge queue ([`preflight-lost.ts`](../../../packages/daedalus/scripts/preflight-lost.ts)).
 - **Context budget (EE-415 to EE-417):** Keep living docs and open-build context packs within byte and token budgets enforced by `check-context-budgets.ts` and a shrink-only `context-budgets.json` baseline.
 
 ### Authority
