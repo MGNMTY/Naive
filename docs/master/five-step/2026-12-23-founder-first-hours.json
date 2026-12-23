@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-23-founder-first-hours",
+  "date": "2026-12-23",
+  "about": "Two faults a solo founder meets in the first hours, found while the first process of each function was run on a new business from the command line. Question: a command run inside a business folder must act on that folder, and a new business must be told what to do first. Delete: the search by id that takes the first folder it finds, and the answer that nothing is due. Simplify: a folder with that name is meant before any other whose record holds the id, two folders that answer to one name write nothing, and a business that lists no function reads what its phase lists as active. Accelerate: both are pure lookups over what is on disk, with no new record and no question to the founder. Automate: a test copies a business and writes from inside each folder, and a test asks a new business what is due.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/records/routes/routes.ts",
+      "verdict": "keep",
+      "why": "ventureDir walks the workspace and answers the first folder whose record holds the id, so a write made inside a business can land in a copy beside it."
+    },
+    {
+      "paths": "packages/naive/src/router/router.ts",
+      "verdict": "keep",
+      "why": "Says that a name reached no business. It will say which folders the name means when there are two."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/venture-copy-test.ts",
+      "verdict": "add",
+      "why": "A write in the business, a write in its copy, a name two folders answer to, and a folder named as another business's id."
+    },
+    {
+      "paths": "packages/naive/src/router/README.md",
+      "verdict": "keep",
+      "why": "Says how the door finds the business a call is for."
+    },
+    {
+      "paths": "packages/naive/src/engine/due*.ts",
+      "verdict": "keep",
+      "why": "A new business lists no function, so due answers that nothing is due, though its phase names processes as active."
+    },
+    {
+      "paths": "packages/naive/src/engine/README.md",
+      "verdict": "keep",
+      "why": "Says what due reads."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list."
+    }
+  ]
+}
