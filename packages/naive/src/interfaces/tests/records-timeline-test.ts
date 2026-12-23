@@ -7,64 +7,24 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Cause, Context, DateTime, Effect, Exit, Layer, Option, type Scope } from "effect";
+import { Cause, DateTime, Effect, Exit, Layer, Option, type Scope, Stream } from "effect";
 import { TestClock } from "effect/testing";
-import { Cipher, memoryCipher } from "../../../../kernel/src/ports/cipher.ts";
-import { folderOutside, memoryOutside, Outside } from "../../../../kernel/src/ports/outside.ts";
+import { Cipher } from "../../../../kernel/src/ports/cipher.ts";
 import { NodeProcessLive, runProcess } from "../../../../kernel/src/ports/process.ts";
-import { nodeSql } from "../../../../kernel/src/ports/sql-node.ts";
-import { SqlStore } from "../../../../kernel/src/ports/sql.ts";
-import { act } from "../../../../kernel/src/ports/timeline-contract.ts";
-import { wake } from "../../../../kernel/src/ports/timeline-shipping-cases.ts";
 import { TimelineHost } from "../../../../kernel/src/ports/timeline-shipping.ts";
 import { randomFrom } from "../../../../kernel/src/ports/timeline-sql-cases.ts";
-import { type Envelope, type Judged, StoreFailed } from "../../../../kernel/src/ports/timeline.ts";
-import { MemoryFs, NodeFs } from "../../core/effect/fs.ts";
+import { MemoryFs } from "../../core/effect/fs.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { ValidationProblem } from "../../records/types/validation-problem.record.ts";
 import { FolderRecords, placesOf } from "../../store/records-folder.ts";
-import { type Held, recordsSuite } from "../../store/records-suite-test.ts";
-import { type RecordAt, Records, type RecordsError, type RecordsShape, RecordsUnavailable, RecordUnreadable, versionOf } from "../../store/records.ts";
+import { type Held, LOOKED_UP, recordsSuite } from "../../store/records-suite-test.ts";
+import { type Cursor, type LookupNotReady, type LookupUndeclared, type RecordAt, Records, type RecordsError, type RecordsShape, RecordsUnavailable, RecordUnreadable, type Values, versionOf } from "../../store/records.ts";
 import { type Change, contentAsOf, contentOf } from "../../platform/graph/payload-parts.ts";
 import { sealPayload } from "../../platform/graph/payload-sealed.ts";
-import { type AsOf, type Meaning, timelineRecords } from "../../platform/graph/records-timeline.ts";
-
-/** One event as a test writes it: what it changed, or the text of its part when the case wants one that is no change. */
-interface Told { readonly node: string; readonly change: Change | null | string; readonly key?: string; readonly event?: string }
-const set = (fields: Readonly<Record<string, unknown>>, removed: readonly string[] = []): Change => ({ set: fields, removed });
-const erase = (person: string): Told => ({ node: `person/${person}`, change: null, event: "erase" });
-
-const MEANING: Meaning = {
-  erases: (line) => line.envelope.events.flatMap((e) => (e.event === "erase" ? [e.node.slice("person/".length)] : [])),
-  moves: (event) => event.event !== "correct",
-};
-
-/** A business on a timeline of its own, in memory or in a folder, with the storage outside it answering or not. */
-const business = Effect.fnUntraced(function* (dir?: string) {
-  const real = Context.get(yield* Layer.build(dir === undefined ? memoryOutside() : folderOutside(join(dir, "outside")).pipe(Layer.provide(NodeFs))), Outside);
-  const outside = { up: true };
-  const place = {
-    store: Context.get(yield* Layer.build(nodeSql(dir === undefined ? ":memory:" : join(dir, "timeline.db"))), SqlStore),
-    outside: { ...real, putIfAbsent: (name: string, text: string) => Effect.suspend(() => (outside.up ? real.putIfAbsent(name, text) : Effect.fail(new StoreFailed({ op: "outside", cause: "down" })))) },
-  };
-  const keys = new Map<string, Uint8Array | "destroyed">([["business", new Uint8Array(32)], ...["ana", "ben"].map((p, i) => [p, new Uint8Array(32).fill(i + 1)] as const)]);
-  const host = yield* wake(place), cipher = Context.get(yield* Layer.build(memoryCipher(keys)), Cipher);
-  let lines = 0;
-  /** Sends one act over these nodes, and answers whether the reader may hear of its line. */
-  const tell = Effect.fnUntraced(function* (told: readonly [Told, ...Told[]], over: Partial<Envelope> = {}, outcome?: Judged["outcome"]) {
-    const id = `act-${lines + 1}`;
-    const body = yield* sealPayload(told.map((t, i) => ({ key: t.key ?? "business", salt: `${id}/${i}`, text: typeof t.change === "string" ? t.change : JSON.stringify(t.change) }))).pipe(Effect.provideService(Cipher, cipher));
-    const [first, ...rest] = told.map((t) => ({ node: t.node, kind: t.node.slice(0, t.node.indexOf("/")), event: t.event ?? "tell", seen: 0, override: null }));
-    assert.ok(first);
-    const receipt = yield* host.send(act(id, { entryclass: "observation", events: [first, ...rest], ...body, ...over }, outcome), lines);
-    lines++;
-    return receipt._tag;
-  });
-  const records = (at?: AsOf, meaning = MEANING) => timelineRecords(meaning, at).pipe(Effect.provideService(TimelineHost, host), Effect.provideService(Cipher, cipher));
-  return { tell, records, keys, outside, ship: host.ship, place, host, cipher };
-});
+import { type AsOf, timelineRecordsAsOf } from "../../platform/graph/records-timeline.ts";
+import { business, erase, MEANING, set, settle, type Told } from "./timeline-business.ts";
 
 const held = (h: Held, before: readonly string[]): Told => ({ node: `${h.type.id}/${h.id}`, change: `{"set":${h.text},"removed":${JSON.stringify(before)}}` });
 /** The fields the record had and has no more, when both are records. */
@@ -75,14 +35,17 @@ const gone = (from: string | undefined, to: string): readonly string[] => {
 /** The folder of the timeline this file reads instead of testing, when it runs again in a process with little memory. */
 const dirToRead = process.argv[2] === "read" ? process.argv[3] : undefined;
 if (dirToRead === undefined) {
-  recordsSuite("records on a timeline", (records) => Layer.effect(Records, Effect.gen(function* () {
-    const b = yield* business(), last = new Map<string, string>();
+  // The suite is passed twice: the lookups are built from the records there are, and kept line by line from none.
+  for (const from of ["records", "nothing"] as const) recordsSuite(`records on a timeline, looked up from ${from}`, (records) => Layer.effect(Records, Effect.gen(function* () {
+    const b = yield* business(), lookups = yield* b.lookups(LOOKED_UP), last = new Map<string, string>();
+    if (from === "nothing") yield* settle(lookups);
     for (const h of records) {
       const key = `${h.type.id}/${h.id}`;
       yield* b.tell([held(h, gone(last.get(key), h.text))]);
       last.set(key, h.text);
     }
-    return yield* b.records();
+    if (from === "records") yield* settle(lookups);
+    return yield* b.records(lookups);
   }).pipe(Effect.orDie, Effect.provide(TestClock.layer()))));
 
   const it = (name: string, body: Effect.Effect<void, unknown, Scope.Scope>) => test(`records on a timeline: ${name}`, () => Effect.runPromise(body.pipe(Effect.scoped, Effect.provide(TestClock.layer()))));
@@ -90,7 +53,7 @@ if (dirToRead === undefined) {
     const one = Option.isOption(r) ? Option.getOrUndefined(r) : r;
     return one === undefined ? null : one._tag === "Erased" ? "erased" : one.value;
   };
-  const get = (r: RecordsShape, id: string, type: RecordHandle = Request) => Effect.map(r.get(type, id), got);
+  const get = (r: Pick<RecordsShape, "get">, id: string, type: RecordHandle = Request) => Effect.map(r.get(type, id), got);
   const at = (text: string): DateTime.DateTime => Option.getOrThrow(DateTime.make(text));
   const unreadable = (e: RecordsError) => { assert.ok(e instanceof RecordUnreadable, String(e)); return [e.record_type, e.id, e.why] as const; };
 
@@ -184,7 +147,7 @@ if (dirToRead === undefined) {
     // The bank states a close that came before the opening: it holds from the opening, so no read shows it alone.
     yield* on("2027-04-02T00:00:00Z", { node: "request/b", change: set({ opened: true }) }, "2027-03-01T00:00:00Z");
     yield* on("2027-04-03T00:00:00Z", { node: "request/b", change: set({ closed: true }) }, "2027-02-01T00:00:00Z");
-    const read = Effect.fnUntraced(function* (as: AsOf) { const r = yield* b.records(as); return [yield* get(r, "a"), yield* get(r, "b")]; });
+    const read = Effect.fnUntraced(function* (as: AsOf) { const r = yield* b.recordsAsOf(as); return [yield* get(r, "a"), yield* get(r, "b")]; });
     assert.deepEqual(yield* read({ known: at("2026-12-31") }), [null, null]);
     assert.deepEqual(yield* read({ known: at("2027-01-01") }), [{ amount: 5 }, null]);
     assert.deepEqual(yield* read({ known: at("2027-03-31") }), [{ amount: 5, closed: true }, null]);
@@ -193,7 +156,7 @@ if (dirToRead === undefined) {
     assert.deepEqual(yield* read({ on: at("2027-02-15") }), [{ amount: 6 }, null]);
     assert.deepEqual(yield* read({ on: at("2027-03-01") }), [{ amount: 6, closed: true }, { opened: true, closed: true }]);
     assert.deepEqual(yield* read({ known: at("2027-03-31"), on: at("2027-02-15") }), [{ amount: 5 }, null]);
-    const r = Option.getOrThrow(yield* (yield* b.records({ on: at("2027-02-15") })).get(Request, "a"));
+    const r = Option.getOrThrow(yield* (yield* b.recordsAsOf({ on: at("2027-02-15") })).get(Request, "a"));
     assert.equal(r.line?.seq, 3);
   }));
 
@@ -202,7 +165,7 @@ if (dirToRead === undefined) {
     yield* b.tell([{ node: "request/a", change: set({ name: "Ana" }), key: "ana" }], { time: "1970-01-01T00:00:00Z" });
     yield* TestClock.setTime(Date.parse("2027-01-01T00:00:00Z"));
     yield* b.tell([erase("ana")], { time: "2027-01-01T00:00:00Z" });
-    for (const as of [{ known: at("2026-01-01") }, { on: at("2026-01-01") }]) assert.equal(yield* get(yield* b.records(as), "a"), "erased");
+    for (const as of [{ known: at("2026-01-01") }, { on: at("2026-01-01") }]) assert.equal(yield* get(yield* b.recordsAsOf(as), "a"), "erased");
   }));
 
   it("a line that states no time stops only a read of its record as of a time", Effect.gen(function* () {
@@ -210,20 +173,31 @@ if (dirToRead === undefined) {
     yield* b.tell([{ node: "request/a", change: set({ n: 1 }) }], { time: "last week" });
     yield* b.tell([{ node: "request/b", change: set({ n: 1 }) }]);
     assert.deepEqual(yield* get(yield* b.records(), "a"), { n: 1 });
-    const past = yield* b.records({ on: at("2027-01-01") });
+    const past = yield* b.recordsAsOf({ on: at("2027-01-01") });
     assert.deepEqual(unreadable(yield* Effect.flip(past.get(Request, "a"))), ["request", "a", "line 1 states the time last week, which is none"]);
     assert.deepEqual(yield* get(past, "b"), { n: 1 });
   }));
 
-  it("a damaged line is named by every read, because no line after it can be trusted", Effect.gen(function* () {
+  it("a damaged line stops the record it is about and every list, and a record whose own lines are whole is still read", Effect.gen(function* () {
     const b = yield* business(), r = yield* b.records();
     for (const id of ["a", "b", "c"]) yield* b.tell([{ node: `request/${id}`, change: set({ id }) }]);
     yield* b.place.store.transact((sql) => sql("UPDATE line SET body = replace(body, 'request/b', 'request/z') WHERE seq = 2"));
-    for (const e of [yield* Effect.flip(r.list(Request)), yield* Effect.flip(r.get(Request, "a")), yield* Effect.flip(r.list(ValidationProblem))]) {
-      const [, id, why] = unreadable(e);
-      assert.equal(id, null);
+    for (const [read, of] of [[r.list(Request), null], [r.list(ValidationProblem), null], [r.get(Request, "b"), "b"]] as const) {
+      const [, id, why] = unreadable(yield* Effect.flip(read as Effect.Effect<unknown, RecordsError>));
+      assert.equal(id, of);
       assert.match(why, /^line 2 /);
     }
+    assert.deepEqual([yield* get(r, "a"), yield* get(r, "c")], [{ id: "a" }, { id: "c" }]);
+  }));
+
+  it("get reads the lines of its record and of its person's erasure, and no other", Effect.gen(function* () {
+    const b = yield* business(), asked: string[] = [];
+    yield* b.tell([{ node: "request/a", change: set({ name: "Ana" }), key: "ana" }]);
+    yield* b.tell([{ node: "request/b", change: set({ n: 1 }) }]);
+    const { get: read } = yield* timelineRecordsAsOf(MEANING, {}).pipe(Effect.provideService(Cipher, b.cipher),
+      Effect.provideService(TimelineHost, { ...b.host, show: () => Stream.die("every line was read"), showOf: (node) => { asked.push(node); return b.host.showOf(node); } }));
+    assert.deepEqual([got(yield* read(Request, "a")), got(yield* read(Request, "b"))], [{ name: "Ana" }, { n: 1 }]);
+    assert.deepEqual(asked, ["request/a", "person/ana", "request/b"]);
   }));
 
   /** What is done to the payload of a line about records a and b after it was signed. */
@@ -311,12 +285,12 @@ if (dirToRead === undefined) {
   const idsOf = (type: RecordHandle): readonly string[] => (type === ValidationProblem ? ["problem"] : ["a", "B", "b.c", "é"]);
   const fileOf = (type: RecordHandle, id: string): string => `/w/v/${placesOf(type)[0]!.replace("*", id)}`;
   /** One answer without its line, which a folder has none of; a failure by what a caller may tell from it. */
-  const answer = <A,>(read: Effect.Effect<A, RecordsError>) => Effect.map(Effect.exit(read), (exit) => {
+  const answer = <A,>(read: Effect.Effect<A, RecordsError | LookupUndeclared | LookupNotReady>) => Effect.map(Effect.exit(read), (exit) => {
     if (Exit.isSuccess(exit)) return JSON.parse(JSON.stringify(exit.value, (k, v: unknown) => (k === "line" ? undefined : v)));
     const e = Option.getOrThrow(Cause.findErrorOption(exit.cause));
     return [e._tag, e.record_type, e instanceof RecordUnreadable ? e.id : null];
   });
-  const everything = Effect.fnUntraced(function* (r: RecordsShape) {
+  const everything = Effect.fnUntraced(function* (r: Pick<RecordsShape, "get" | "list">) {
     const out: unknown[] = [];
     for (const type of TYPES) {
       out.push([type.id, yield* answer(r.list(type))]);
@@ -324,10 +298,26 @@ if (dirToRead === undefined) {
     }
     return out;
   });
+  /** A type looked up by names the random values have, one lookup by two of them and one by a date that is seldom one. */
+  const Found: RecordHandle = { ...Request, needs: { lookups: [{ by: ["name"], personal: false }, { by: ["10", "2"], personal: false }, { by: ["id"], newestBy: "name", personal: false }] } };
+  /** Every page of every question a random value can answer. A record that cannot be read fails it: which of two is named first is not told. */
+  const finds = Effect.fnUntraced(function* (r: RecordsShape) {
+    const out: unknown[] = [], ones = [0, 1, 2, "x", "", "\ud800", "é", true];
+    const questions: readonly Values[] = [...ones.flatMap((v): Values[] => [{ name: v }, { id: v }]), { "10": 1, "2": 0 }, { "2": "x", "10": "x" }];
+    for (const where of questions) {
+      for (let after: Cursor | null | undefined, page = 0; after !== null && page < 9; page++) {
+        const read = yield* answer(r.find(Found, where, { limit: 2, ...(after ? { after } : {}) }));
+        out.push(Array.isArray(read) ? read.slice(0, 2) : read);
+        after = Array.isArray(read) ? null : read.next;
+      }
+    }
+    return out;
+  });
   it("random writes to a folder and to a timeline give the same answer to every read, now and as of every time", Effect.gen(function* () {
-    let broken = 0, waited = 0, past = 0, removed = 0;
+    let broken = 0, waited = 0, past = 0, removed = 0, asked = 0;
     for (let seed = 1; seed <= 60; seed++) {
-      const { random, pick } = randomFrom(seed), b = yield* business();
+      const { random, pick } = randomFrom(seed), b = yield* business(), lookups = yield* b.lookups([Found]);
+      yield* settle(lookups);
       /** A value with any names, depth and order of keys. */
       const value = (depth: number): unknown => pick([() => random(5), () => pick(["x", "", "\ud800", "é"]), () => null, () => [random(3), { b: 1, a: random(2) }], () => (depth ? fields(depth - 1) : true)])();
       const fields = (depth: number): Record<string, unknown> => Object.fromEntries(Array.from({ length: random(4) }, () => [pick(["id", "name", "10", "2", "__proto__", "é"]), value(depth)]));
@@ -367,14 +357,15 @@ if (dirToRead === undefined) {
         const through = yield* b.host.shipped, folder = (n: number) => Records.pipe(Effect.provide(FolderRecords("/w/v").pipe(Layer.provide(MemoryFs(folders[n]!))), { local: true }));
         if (through < folders.length - 1) waited++;
         assert.deepEqual(yield* everything(yield* b.records()), yield* everything(yield* folder(through)), `seed ${seed}, line ${folders.length - 1}, shipped ${through}`);
+        if (random(3) === 0) { asked++; assert.deepEqual(yield* finds(yield* b.records(lookups)), yield* finds(yield* folder(through)), `seed ${seed}, found at line ${through}`); }
         if (step % 5 === 4) {
           const then = random(folders.length), known = times[then]!, last = times.findLastIndex((t, i) => t <= known && i <= through);
           past++;
-          for (const as of [{ known: DateTime.makeUnsafe(known) }, { on: DateTime.makeUnsafe(known) }]) assert.deepEqual(yield* everything(yield* b.records(as)), yield* everything(yield* folder(last)), `seed ${seed}, as of ${JSON.stringify(as)}, line ${last}`);
+          for (const as of [{ known: DateTime.makeUnsafe(known) }, { on: DateTime.makeUnsafe(known) }]) assert.deepEqual(yield* everything(yield* b.recordsAsOf(as)), yield* everything(yield* folder(last)), `seed ${seed}, as of ${JSON.stringify(as)}, line ${last}`);
         }
       }
     }
-    for (const [what, n] of Object.entries({ broken, waited, past, removed })) assert.ok(n > 20, `only ${n} ${what}`);
+    for (const [what, n] of Object.entries({ broken, waited, past, removed, asked })) assert.ok(n > 20, `only ${n} ${what}`);
   }));
 
   it("over random histories a read as of a time is the kernel's own fold of them (contentAsOf)", Effect.gen(function* () {
@@ -390,7 +381,7 @@ if (dirToRead === undefined) {
       assert.deepEqual(yield* get(yield* b.records(), "a"), contentOf(history.map((h) => h.change)));
       for (let on = 0; on < 8; on++) for (const known of [4000, 9000]) {
         const lines = history.filter((h) => h.recorded <= known), time = new Date(on * 1000).toISOString();
-        const r = yield* get(yield* b.records({ known: DateTime.makeUnsafe(known), on: DateTime.makeUnsafe(on * 1000) }), "a");
+        const r = yield* get(yield* b.recordsAsOf({ known: DateTime.makeUnsafe(known), on: DateTime.makeUnsafe(on * 1000) }), "a");
         assert.deepEqual(r ?? {}, contentAsOf(lines, time), `seed ${seed}, on ${on}, known ${known}`);
       }
     }
