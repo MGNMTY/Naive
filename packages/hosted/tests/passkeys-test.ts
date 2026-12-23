@@ -1,10 +1,11 @@
 // A person's passkeys after the first: a second one is offered and added, listed and removed, every box hears of it by a
 // passkey it already knows, and nobody else adds one or takes one away (B12 5.5, D13, EE-342, EE-363).
 import assert from "node:assert/strict";
-import { newKeyPair } from "../../naive/src/core/signing.ts";
+import { keyIdOf, newKeyPair } from "../../naive/src/core/signing.ts";
 import { type Approved, changePasskeys, foundBusiness, newBoxId, openBox, type PasskeyChange } from "../../naive/src/interfaces/hosted/acts.ts";
-import { actsStatement, passkeyStatement } from "../../naive/src/interfaces/hosted/approval.ts";
+import { actsStatement, challengeOf, passkeyStatement } from "../../naive/src/interfaces/hosted/approval.ts";
 import { softPasskey } from "../../naive/src/interfaces/hosted/tests/passkey.ts";
+import { markOf } from "../../naive/src/interfaces/sign-up/contract.ts";
 import { newAssistant } from "./assistant.ts";
 import { actsIn, ADA, addsPasskey, addsSecond, behind, boxesOf, calls, type Computer, cuts, type Device, keptOn, meOf, naive, newComputer, newDevice, oneWorld, opensPage, personTest, provesMailbox, readsIn, reads, saysGone, sessionOf, signerOf, signsUp, skipsSecond, type Terminal, trouble, usesPasskey, type Who, world } from "./person.ts";
 
@@ -225,6 +226,26 @@ personTest("a box takes a passkey on nobody's word: not the front's, not a stole
   const touches = await calls(world(), "/passkey/touch/options", { body: { link: page.page.split("#")[1], typed: page.code }, headers: { origin: world().platform.origin } });
   assert.equal(touches.status, 422, "there is nothing to say yes to yet");
   assert.match(await says(computer, "whoami"), /Vic's Works/);
+});
+
+personTest("a passkey that a stolen one let into a box behind the account's back is found and said when the stolen one goes", async () => {
+  const who = person("Zed"), { computer, device: stolen } = await signsUp(world(), who), mine = await newDevice(world()), [first = ""] = await marks(computer);
+  await adds(computer, mine, stolen);
+  const theirs = await signsIn(who, mine), { organizations: [org] } = await boxesOf(world(), computer), by = await signerOf(world(), computer), session = sessionOf(computer)!;
+  // The thief has the first passkey, opens the page with it, and has it approve a passkey of the thief's own, for one box alone.
+  const planted = softPasskey(), statement = passkeyStatement("adds", planted.publicKey, Date.now());
+  await stolen.page.goto(`${world().platform.origin}/passkey`);
+  const answer = await stolen.page.evaluate(async (challenge) => {
+    const of = (text: string) => Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+    const { credentials } = navigator as unknown as { credentials: { get: (o: unknown) => Promise<{ toJSON: () => { response: { clientDataJSON: string; authenticatorData: string; signature: string } } }> } };
+    const { response } = (await credentials.get({ publicKey: { challenge: of(challenge), rpId: "localhost", userVerification: "required" } })).toJSON();
+    return { client_data: response.clientDataJSON, authenticator_data: response.authenticatorData, signature: response.signature };
+  }, challengeOf(statement));
+  const change: PasskeyChange = { by: keptOn(computer).approved.passkey, statement, assertion: answer };
+  assert.equal((await actsIn(world(), org!, changePasskeys(org!, by, [change], () => 0, now())!, session)).status, 200, "the box checked a passkey it knows, and cannot tell who held it");
+  const said = (await removes(theirs, first, mine)).screen();
+  assert.match(said, new RegExp(`${org} knows a passkey that is not on your list: ${markOf(keyIdOf(planted.publicKey))}\\. Somebody who had one of your passkeys put it there`));
+  assert.match(await says(theirs, "whoami"), /that is not on your list/);
 });
 
 personTest("whoever lost their only passkey reads on the page and in the terminal that there is no way back yet", async () => {
