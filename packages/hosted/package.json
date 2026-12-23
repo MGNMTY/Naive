@@ -1,0 +1,16 @@
+{
+  "name": "hosted",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Naive platform's Worker (D13, EE-363): accounts, the passkey page, sign-in for assistants and an MCP endpoint. Run on one machine, not deployed.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MGNMTY/Naive.git",
+    "directory": "packages/hosted"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}
