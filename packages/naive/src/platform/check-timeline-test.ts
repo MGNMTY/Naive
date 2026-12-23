@@ -51,6 +51,31 @@ test("a hand-edited judge line fails the chain, and a line from before the chain
   assert.ok(broken.errors.some((e) => e.includes("judge")), broken.errors.join("\n"));
 });
 
+test("a draft a person accepted leaves the folder, and a draft that vanished with no accept is an error", () => {
+  const dir = mkdtempSync(join(tmpdir(), "timeline-draft-"));
+  writeFileSync(join(dir, "venture.json"), `${JSON.stringify({ id: "t", name: "T" })}\n`);
+  const text = `${JSON.stringify({ n: 1 })}\n`, sha = createHash("sha256").update(text).digest("hex"), blob = blobFile(dir, sha);
+  mkdirSync(dirname(blob), { recursive: true });
+  writeFileSync(blob, text);
+  mkdirSync(join(dir, "strategy"));
+  writeFileSync(join(dir, "strategy/problem.json"), text);
+  const log = (...acts: readonly (readonly [entity: string, activity: string])[]): readonly string[] => {
+    let last = "genesis";
+    const lines = acts.map(([entity, activity], i) => {
+      const line = chainLine(last, { at: `2026-01-01T00:00:0${i}.000Z`, entity, activity, sha256: sha, seq: i + 1, timeline_key: `p${i}` });
+      last = String(line.hash);
+      return JSON.stringify(line);
+    });
+    writeFileSync(join(dir, "provenance.jsonl"), `${lines.join("\n")}\n`);
+    return checkTree(dir).errors;
+  };
+  const a = "_drafts/strategy__problem.json.draft", b = `${a}.b`, record = "strategy/problem.json";
+  assert.deepEqual(log([a, "draft"], [b, "draft"], [record, "accept"]), [], "accepting one draft settles every draft of that record");
+  assert.equal(log([record, "write"], [a, "draft"]).length, 1, "nobody accepted it");
+  assert.equal(log([a, "draft"], [record, "accept"], [a, "draft"]).length, 1, "a draft written after the accept is still owed");
+  assert.equal(log(["_drafts/strategy__icp.json.draft", "draft"], [record, "accept"]).length, 1, "accepting one record settles no other");
+});
+
 test("older versions of a record are not errors, and a hand edit after the last line is a warning", () => {
   const dir = mkdtempSync(join(tmpdir(), "timeline-edit-"));
   writeFileSync(join(dir, "venture.json"), `${JSON.stringify({ id: "t", name: "T" })}\n`);
