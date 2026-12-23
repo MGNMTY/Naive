@@ -188,6 +188,35 @@ try {
     assert.deepEqual(scan(r.dir, r.paths, { "b/allowed.mjs": "a fixture" }), []);
   });
 
+  test("framework code that joins a logical path to the business folder fails, because only the flat layout keeps it there", () => {
+    const r = repo({
+      "packages/naive/src/engine/folder.ts": `const folder = join(dir, "operations/workers");`,
+      "packages/naive/src/engine/parts.ts": "const f = join(dir, \"capabilities\", \"metrics\", `${metric}.json`);",
+      "packages/naive/src/engine/record.ts": `const v = readJson(join(opts.venture, "venture.json"));`,
+      "packages/naive/src/functions/finance/pattern.ts": "const at = `${dir}/${pattern}`;",
+    });
+    assert.deepEqual(kinds(r.dir, r.paths), [
+      "packages/naive/src/engine/folder.ts:1 business path",
+      "packages/naive/src/engine/parts.ts:1 business path",
+      "packages/naive/src/engine/record.ts:1 business path",
+      "packages/naive/src/functions/finance/pattern.ts:1 business path",
+    ]);
+    assert.match(check(r.dir, r.paths)[0] ?? "", /^packages\/naive\/src\/engine\/folder\.ts:1: joins a logical path to the business folder \(business path\); use ventureFile/);
+  });
+
+  test("a path the resolver gave, a file no layout moves, a file that is no record, a test and a layout move pass", () => {
+    const r = repo({
+      "packages/naive/src/engine/asked.ts": `const folder = ventureFile(dir, "operations/workers");`,
+      "packages/naive/src/engine/given.ts": "import { physical } from \"../core/venture-paths.ts\";\nconst at = `${dir}/${physical(dir, place)}`;",
+      "packages/naive/src/engine/still.ts": `const lock = join(dir, ".naive/phase.lock"), rules = join(dir, "AGENTS.md");`,
+      "packages/naive/src/engine/other.ts": `const out = join(dir, "nothing-names-this/x.txt");`,
+      "packages/naive/src/engine/some-test.ts": `const f = join(dir, "operations/workers");`,
+      "packages/naive/src/engine/migrations/move.ts": `const from = join(dir, "operations/workers");`,
+      "packages/naive/src/interfaces/door.ts": `const f = join(dir, "operations/workers");`,
+    });
+    assert.deepEqual(kinds(r.dir, r.paths), []);
+  });
+
   test("an allowlist entry for a file that is gone fails, so the list holds only live reasons", () => {
     const r = repo({ "c/kept.mjs": "export {};" });
     assert.deepEqual(staleAllow(r.dir, r.paths, { "c/kept.mjs": "kept", "c/gone.mjs": "gone" }), ["c/gone.mjs"]);

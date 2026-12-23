@@ -31,6 +31,7 @@
 
 import type { Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "element-slot" as KindId;
 /** The derived kind a slot is part of. `element.ts` reads this file, so the id is written here. */

@@ -22,6 +22,7 @@
 import type { DerivedKind, EdgeKind, Effective, KindId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 import { Predicate } from "effect";
+import type {} from "../../platform/graph/naive-words.ts";
 
 export const STATES = ["nodata", "insufficient", "stale", "within", "warning", "breach", "superseded"] as const;
 export type MetricState = typeof STATES[number];
