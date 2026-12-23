@@ -27,7 +27,17 @@ export function viewId(folder: string): string | null {
 const cells = (line: string): string[] => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 const isRule = (line: string): boolean => /^\|?\s*:?-{3,}/.test(line.trim());
 
-/** Every gap table in one view's README or one page. Pure. */
+/** The kinds one table answers for: those its heading names in backticks, or those of a line `Kinds:` before the table. */
+function kindsOf(heading: string, between: readonly string[]): string[] {
+  const named = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+  const line = between.find((l) => l.startsWith("Kinds: "));
+  return line === undefined ? named(heading).slice(0, 1) : named(line);
+}
+
+/**
+ * Every gap table in one view's README or one page. Kinds that share their rules share one table, which a line
+ * `Kinds:` between the heading and the table names, and each of them gets it as its own. Pure.
+ */
 export function tablesIn(file: string, view: string, text: string): Table[] {
   const out: Table[] = [];
   const lines = text.split("\n");
@@ -37,10 +47,10 @@ export function tablesIn(file: string, view: string, text: string): Table[] {
     if (line.trimStart().startsWith("```")) fenced = !fenced;
     const h = fenced ? null : /^#{1,6}\s+(.*)$/.exec(line);
     if (!h || !/gap table/i.test(h[1]!)) continue;
-    const kind = /`([^`]+)`/.exec(h[1]!)?.[1];
-    const subject: Subject = kind ? `kind:${kind}` : `view:${view}`;
     let j = i + 1;
     while (j < lines.length && !lines[j]!.trim().startsWith("|") && !/^#{1,6}\s/.test(lines[j]!)) j++;
+    const kinds = kindsOf(h[1]!, lines.slice(i + 1, j));
+    const subjects: Subject[] = kinds.length > 0 ? kinds.map((k): Subject => `kind:${k}`) : [`view:${view}`];
     const isTable = j + 1 < lines.length && lines[j]!.trim().startsWith("|") && isRule(lines[j + 1]!);
     const header = isTable ? cells(lines[j]!) : [];
     const rows: Row[] = [];
@@ -48,7 +58,7 @@ export function tablesIn(file: string, view: string, text: string): Table[] {
       const [n = "", state = "", ...rest] = cells(lines[j]!);
       rows.push({ n: Number(n), state, answer: rest.join(" | "), line: lines[j]!, at: j + 1 });
     }
-    out.push({ subject, file, heading: h[1]!.trim(), header, rows });
+    out.push(...subjects.map((subject) => ({ subject, file, heading: h[1]!.trim(), header, rows })));
   }
   return out;
 }
@@ -63,8 +73,10 @@ export interface Page {
   readonly behavior: boolean;
   /** The anchor in the view's README the page's covering line links, or null when it has no such line. */
   readonly covering: string | null;
-  /** The page's own tables: every "Gap table" heading that names no kind. More than one is a finding. */
+  /** The page's own tables: every table that answers for no kind. More than one is a finding. */
   readonly tables: readonly Table[];
+  /** The page's tables with a line `Kinds:`. They count for each kind the line names, as a README's table does. */
+  readonly kindTables: readonly Table[];
 }
 
 /**
@@ -99,11 +111,11 @@ export function coveringLine(text: string): string | null {
   return null;
 }
 
-/** One page as the rule reads it. A heading that names a kind in backticks is not the page's table. Pure. */
+/** One page as the rule reads it. A table that answers for kinds is not the page's own. Pure. */
 export function pageOf(file: string, view: string, text: string): Page {
   const subject: Subject = `page:${view}/${file.split("/").pop()!}`;
-  const tables = tablesIn(file, view, text).filter((t) => t.subject.startsWith("view:")).map((t) => ({ ...t, subject }));
-  return { subject, file, view, behavior: describesBehavior(text), covering: coveringLine(text), tables };
+  const all = tablesIn(file, view, text), forKind = (t: Table): boolean => t.subject.startsWith("kind:");
+  return { subject, file, view, behavior: describesBehavior(text), covering: coveringLine(text), tables: all.filter((t) => !forKind(t)).map((t) => ({ ...t, subject })), kindTables: all.filter((t) => forKind(t) && !t.heading.includes("`")) };
 }
 
 /** The view folders of docs/master/ with the id each names, sorted by folder. */

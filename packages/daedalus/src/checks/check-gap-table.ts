@@ -141,6 +141,7 @@ export const checkGapTable = Effect.gen(function* () {
     tables.push(...tablesIn(file, id, yield* fs.readText(join(root, file)).pipe(Effect.mapError(cannot(file)))));
   }
   const pages = yield* designPages(root);
+  tables.push(...pages.flatMap((p) => p.kindTables));
   subjects.push(...kinds.map((k): Subject => `kind:${k}`));
   const ledger = new Set((yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError(cannot(LEDGER)))).map((f) => f.replace(/\.json$/, "")));
   const viewsWithTable = new Set(tables.filter((t) => t.subject.startsWith("view:")).map((t) => t.subject.slice(5)));
