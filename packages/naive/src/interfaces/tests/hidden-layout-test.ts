@@ -38,7 +38,7 @@ const fresh = join(ws, "ventures/steadfast");
 const made = init(fresh, "steadfast", "--layout", "hidden", "--layers", "purpose");
 expect("init-venture --layout hidden makes a venture", made.status === 0, made.stdout + made.stderr);
 expect("the folder a person opens holds the rules for agents, one folder per function it runs, and nothing else",
-  readdirSync(fresh).sort().join(",") === ".claude,.cursor,.mcp.json,.naive,AGENTS.md,Products,Strategy",
+  readdirSync(fresh).sort().join(",") === ".claude,.codex,.cursor,.mcp.json,.naive,AGENTS.md,Products,Strategy",
   readdirSync(fresh).sort().join(","));
 expect("each of those folders holds its own rules and no record, because the pages come later (naive render folders)",
   ["Strategy", "Products"].every((f) => readdirSync(join(fresh, f)).join(",") === "AGENTS.md"),
@@ -143,7 +143,7 @@ for (const v of readdirSync(join(ws, "example/ventures"))) {
   if (r.status !== 0) expect(`${v} moves`, false, r.stderr);
 }
 expect("the venture is on the hidden layout, with the rules for agents and its function folders the only things left at the top",
-  layoutOf(dir) === "hidden" && readdirSync(dir).every((e) => [".naive", ".claude", ".cursor", ".mcp.json", "AGENTS.md", "README.md"].includes(e) || /^[A-Z]/.test(e))
+  layoutOf(dir) === "hidden" && readdirSync(dir).every((e) => [".naive", ".claude", ".codex", ".cursor", ".mcp.json", "AGENTS.md", "README.md"].includes(e) || /^[A-Z]/.test(e))
   && !existsSync(join(dir, "people")) && !existsSync(join(dir, "decisions")) && !existsSync(join(dir, "provenance.jsonl")) && !existsSync(join(dir, "governance")),
   readdirSync(dir).join(", "));
 expect("the venture record and the config moved into the store",

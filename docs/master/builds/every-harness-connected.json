@@ -1,0 +1,41 @@
+{
+  "id": "every-harness-connected",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-23-exit-and-help",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-exit-and-help",
+        "case": "the install names the same Naive server where Claude Code, Cursor and Codex each look for it",
+        "test": "packages/naive/src/interfaces/rules-test.ts"
+      },
+      {
+        "source": "2026-12-23-exit-and-help",
+        "case": "the hidden layout leaves both files at the top of the business folder",
+        "test": "packages/naive/src/core/hidden-layout-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/rules-test.ts",
+      "packages/naive/src/core/hidden-layout-test.ts",
+      "packages/naive/src/interfaces/folders-test.ts",
+      "packages/naive/src/interfaces/tests/hidden-layout-test.ts",
+      "packages/create-venture/test.ts"
+    ],
+    "skeleton": "46af3d7d8c7354b1e053a692ae8155fcc0557c51",
+    "frozen": [
+      "packages/naive/src/interfaces/rules-test.ts",
+      "packages/naive/src/core/hidden-layout-test.ts",
+      "packages/naive/src/interfaces/folders-test.ts",
+      "packages/naive/src/interfaces/tests/hidden-layout-test.ts",
+      "packages/create-venture/test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}
