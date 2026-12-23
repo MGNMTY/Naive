@@ -53,7 +53,7 @@
 //                                                   venture it fits, or in the workspace inbox when unsure
 //   naive capture resolve <idea> --venture <dir> --by <person> [--override --why <text>]
 //                                                   mark the moment an idea became that business (EE-271), a person's
-//   naive idea <show|next|read|listen|set|confirm|clear> <idea> [<slot>]
+//   naive idea <new|show|next|read|listen|set|confirm|clear> <idea> [<slot>]
 //                                                   the slots of an idea's profile, which only its person confirms (EE-279)
 //   naive inbox [list | assign <chunk> <venture>]   the chunks waiting for the founder, and choosing their venture
 //   naive read <venture> <path>                     read another venture's published artifact, if the workspace allows

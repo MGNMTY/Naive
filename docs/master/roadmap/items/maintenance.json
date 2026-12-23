@@ -24,6 +24,7 @@
     "preflight-merge-queue",
     "claims-dry-run",
     "view-sections-daedalus",
+    "idea-from-words",
     "ci-paths-docs-catalog",
     "repo-urls-readme-cleanup",
     "daedalus-repository-url",
@@ -54,7 +55,8 @@
     "watchdog-silent-stalls",
     "view-lost-sentences",
     "preflight-nothing-lost",
-    "tlc-own-folder"
+    "tlc-own-folder",
+    "one-folder-per-business"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
