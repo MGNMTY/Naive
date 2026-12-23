@@ -1,0 +1,53 @@
+{
+  "id": "program-places",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-correction-checks",
+  "decisions": [
+    "EE-483",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-483",
+        "case": "a new process that names what it reads by route fails, one finding for each place (pull request 1458)",
+        "test": "packages/naive/src/checks/check-program-places-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a string moved to a constant, a map key or a lookup still counts",
+        "test": "packages/naive/src/checks/check-program-places-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "an imported type, words a person reads, an import path and a comment count none",
+        "test": "packages/naive/src/checks/check-program-places-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a listed string passes, one more fails, and fixing one makes no room for another",
+        "test": "packages/naive/src/checks/check-program-places-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "an entry for a string that is gone fails until the list is lowered",
+        "test": "packages/naive/src/checks/check-program-places-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-program-places-test.ts"
+    ],
+    "skeleton": "0d3b05be9b53b076be9a1823549de73b28a68ce4",
+    "frozen": [
+      "packages/naive/src/checks/check-program-places-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81y4thLJBTMBaJy199KYcMX"
+  }
+}

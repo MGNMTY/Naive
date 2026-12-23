@@ -9,7 +9,10 @@
  *   kinds.get(id)?.machine                                      // the version of the kind's table a line records
  */
 import { Context, Data, Effect, Layer } from "effect";
+import { edgesOf, unproduced, type OwnStates, type Unproduced } from "../graph/model-graph.ts";
+import { relation } from "../graph/relation.ts";
 import { describe, kindProblems, type DerivedKind, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
+import type { Edge } from "../machine/propagate.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
 import { merge, type ProductWords, type UnknownWord, type Vocabulary, type VocabularyClash } from "../vocabulary/vocabulary.ts";
 
@@ -21,7 +24,14 @@ export interface Product extends ProductWords { readonly kinds: readonly AnyKind
 export interface Registry {
   readonly vocabulary: Vocabulary;
   readonly kinds: ReadonlyMap<KindId, RegisteredKind>;
+  /** The edges the nodes' own states give, by these kinds' producers and the active relations (EE-501). */
+  readonly edgesOf: (own: OwnStates) => readonly Edge[];
+  /** Each node that names another in its data while its kind has no producer, so the graph does not show it. */
+  readonly unproduced: (own: OwnStates) => readonly Unproduced[];
 }
+
+/** The kernel's own kinds, which every executable model has: a relation between two nodes of any product. */
+const KERNEL_KINDS: readonly RegisteredKind[] = [describe(relation)];
 
 /** The kinds do not make a registry: every rule they break, each naming its kind. */
 export class KindsRefused extends Data.TaggedError("KindsRefused")<{ readonly problems: readonly string[]; readonly message: string }> {
@@ -31,7 +41,7 @@ export class KindsRefused extends Data.TaggedError("KindsRefused")<{ readonly pr
 /** One executable model's registry, from the products it enables. Pure but for how it fails. */
 export const registryOf = Effect.fnUntraced(function* (products: readonly Product[]): Effect.fn.Return<Registry, KindsRefused | VocabularyClash | UnknownWord> {
   const vocabulary = yield* merge(KERNEL_WORDS, products);
-  const kinds = new Map<KindId, RegisteredKind>();
+  const kinds = new Map<KindId, RegisteredKind>(KERNEL_KINDS.map((k) => [k.id, k]));
   const twice: string[] = [];
   for (const { product, kinds: own } of products) {
     for (const kind of own) {
@@ -40,7 +50,7 @@ export const registryOf = Effect.fnUntraced(function* (products: readonly Produc
     }
   }
   const problems = [...twice, ...kindProblems(kinds, vocabulary.words)];
-  return problems.length ? yield* new KindsRefused({ problems }) : { vocabulary, kinds };
+  return problems.length ? yield* new KindsRefused({ problems }) : { vocabulary, kinds, edgesOf: edgesOf(kinds), unproduced: unproduced(kinds) };
 });
 
 export class KindRegistry extends Context.Service<KindRegistry, Registry>()("kernel/KindRegistry") {

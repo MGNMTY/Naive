@@ -16,7 +16,7 @@ The tools zone (EE-354, EE-361): what the product is built with rather than what
 
 ## Run and test
 
-- `node packages/daedalus/scripts/vendored.ts` checks each vendored copy's version against the pin in the root `package.json`. `node test.ts` runs it.
+- `node packages/daedalus/scripts/vendored.ts` checks each vendored copy's version against the pin in the root `package.json`, and XState's files against the hash of the same folder in its release. With `--upstream` it asks XState's own repository for that hash. `node test.ts` runs it.
 - `node packages/daedalus/src/placement.ts` reads the manifests here: see [the build kit](../packages/daedalus/README.md).
 
 ## How it connects
