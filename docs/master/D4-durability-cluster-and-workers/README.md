@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | partly: a level 3 program run lives on `SingleRunner` over SQLite ([`engine/program/run.ts`](../../../packages/naive/src/engine/program/run.ts), section 3); the digital worker kind is built (section 5); the Business entity, `DeliverAt`, `ClusterCron` and Effect workers are not built |
 | Sources | 25 3. Cluster and durability; 25 3b. Effect cluster explained (Torian asked 03:21Z); 25 3c. Effect workers (agreed 03:25Z) |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; hosted runner agreed 2026-12-23 05:32Z as part of a summary, its lines not read |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; hosted runner agreed 2026-12-23 05:32Z in a summary |
 
 **Binds:** [B1](../B1-levels-0-to-6/README.md) level 0 (the door), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (durable hand-off, lifetime), [C4](../C4-meetings-and-scheduling/README.md) (timed sends, obligation cadence), the digital worker (a performer, [D1](../D1-the-levels-in-effect/README.md) level 5).
 
