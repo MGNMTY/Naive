@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-test-plan-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "test-plan",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/C2-1-strategy-apqc-1-0/models/test-plan",
+      "design.cfg"
+    ],
+    "about": "test-plan/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-test-plan-proposed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "test-plan",
+      "cfg": "proposed.cfg"
+    },
+    "args": [
+      "docs/master/C2-1-strategy-apqc-1-0/models/test-plan",
+      "proposed.cfg"
+    ],
+    "about": "test-plan/proposed.cfg is a bug config: TLC must find FixedAsRegistered broken.",
+    "expect": "fail",
+    "says": "breaks FixedAsRegistered"
+  },
+  {
+    "id": "model-test-plan-brought-back",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "test-plan",
+      "cfg": "brought-back.cfg"
+    },
+    "args": [
+      "docs/master/C2-1-strategy-apqc-1-0/models/test-plan",
+      "brought-back.cfg"
+    ],
+    "about": "test-plan/brought-back.cfg is a bug config: TLC must find FixedAsRegistered broken.",
+    "expect": "fail",
+    "says": "breaks FixedAsRegistered"
+  },
+  {
+    "id": "model-test-plan-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "test-plan",
+      "cfg": "early.cfg"
+    },
+    "args": [
+      "docs/master/C2-1-strategy-apqc-1-0/models/test-plan",
+      "early.cfg"
+    ],
+    "about": "test-plan/early.cfg is a bug config: TLC must find StandardFirst broken.",
+    "expect": "fail",
+    "says": "breaks StandardFirst"
+  },
+  {
+    "id": "model-test-plan-loop",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "test-plan",
+      "cfg": "loop.cfg"
+    },
+    "args": [
+      "docs/master/C2-1-strategy-apqc-1-0/models/test-plan",
+      "loop.cfg"
+    ],
+    "about": "test-plan/loop.cfg is a bug config: TLC must find NeverEachOther broken.",
+    "expect": "fail",
+    "says": "breaks NeverEachOther"
+  }
+]

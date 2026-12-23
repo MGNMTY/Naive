@@ -18,6 +18,7 @@ export { WORDS } from "../../platform/graph/naive-words.ts";
 import { classesOver, decidesAlone } from "../../records/decision-rights.ts";
 import type { DecisionRights } from "../../records/types/records.d.ts";
 import { BLOCKS, KEPT, KEPT_RECORDS } from "./blocks.ts";
+import { bet } from "./bet.ts";
 import { box } from "./box.ts";
 import { build } from "./build.ts";
 import { claimKind } from "./claim.ts";
@@ -34,6 +35,7 @@ import { loopOccurrence } from "./loop-occurrence.ts";
 import { metricStateKind } from "./metric-state.ts";
 import { permission, permissionOver, type Measure } from "./permission.ts";
 import { phase } from "./phase.ts";
+import { preRegistration } from "./pre-registration.ts";
 import { publication } from "./publication.ts";
 import { reasoningLoopKind } from "./reasoning-loop.ts";
 import { recipe } from "./recipe.ts";
@@ -48,7 +50,7 @@ import { worker } from "./worker.ts";
 import { workflowRun, workflowRunOver, type Lock } from "./workflow-run.ts";
 
 /** The kinds written by hand, each in its own module, in id order. */
-const HAND = [box, build, claimKind, connection, copyElement, decision, document, element, elementSlot, extensionInstall, gap, ideaSlot, loopOccurrence, metricStateKind, permission, phase, publication, reasoningLoopKind, recipe, roadmapItem, role, route, signingKey, start, targetPart, worker, workflowRun] as const;
+const HAND = [bet, box, build, claimKind, connection, copyElement, decision, document, element, elementSlot, extensionInstall, gap, ideaSlot, loopOccurrence, metricStateKind, permission, phase, preRegistration, publication, reasoningLoopKind, recipe, roadmapItem, role, route, signingKey, start, targetPart, worker, workflowRun] as const;
 
 /** The kinds generated from the record schemas' transitions blocks, in id order. */
 export const BLOCK_KINDS = BLOCKS.map(kindFrom);

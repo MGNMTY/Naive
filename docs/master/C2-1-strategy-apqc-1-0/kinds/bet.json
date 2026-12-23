@@ -1,0 +1,477 @@
+{
+  "kind": "bet",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "registered",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "supported",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "weakened",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "refuted",
+          "stage": "gone",
+          "absorbing": false
+        },
+        {
+          "s": "superseded",
+          "stage": "gone",
+          "absorbing": true
+        },
+        {
+          "s": "withdrawn",
+          "stage": "gone",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "a person writes a bet down, and an agent's wording waits for one"
+        },
+        {
+          "kind": "register",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person registers a bet, which fixes its claim"
+        },
+        {
+          "kind": "support",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person says the evidence supports a bet"
+        },
+        {
+          "kind": "weaken",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person says the evidence weakens a bet"
+        },
+        {
+          "kind": "refute",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person says the evidence refutes a bet"
+        },
+        {
+          "kind": "reopen",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person takes a verdict back"
+        },
+        {
+          "kind": "supersede",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person puts another bet in this one's place"
+        },
+        {
+          "kind": "withdraw",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person withdraws a bet"
+        },
+        {
+          "kind": "bring-back",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person brings a withdrawn bet back"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed",
+          "when": [
+            "unresolved"
+          ]
+        },
+        {
+          "from": "proposed",
+          "on": "register",
+          "to": "registered",
+          "when": [
+            "complete"
+          ]
+        },
+        {
+          "from": "registered",
+          "on": "support",
+          "to": "supported",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "weakened",
+          "on": "support",
+          "to": "supported",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "refuted",
+          "on": "support",
+          "to": "supported",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "registered",
+          "on": "weaken",
+          "to": "weakened",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "supported",
+          "on": "weaken",
+          "to": "weakened",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "refuted",
+          "on": "weaken",
+          "to": "weakened",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "registered",
+          "on": "refute",
+          "to": "refuted",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "supported",
+          "on": "refute",
+          "to": "refuted",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "weakened",
+          "on": "refute",
+          "to": "refuted",
+          "when": [
+            "resolved"
+          ]
+        },
+        {
+          "from": "supported",
+          "on": "reopen",
+          "to": "registered",
+          "when": []
+        },
+        {
+          "from": "weakened",
+          "on": "reopen",
+          "to": "registered",
+          "when": []
+        },
+        {
+          "from": "refuted",
+          "on": "reopen",
+          "to": "registered",
+          "when": []
+        },
+        {
+          "from": "registered",
+          "on": "supersede",
+          "to": "superseded",
+          "when": [
+            "replaced"
+          ]
+        },
+        {
+          "from": "supported",
+          "on": "supersede",
+          "to": "superseded",
+          "when": [
+            "replaced"
+          ]
+        },
+        {
+          "from": "weakened",
+          "on": "supersede",
+          "to": "superseded",
+          "when": [
+            "replaced"
+          ]
+        },
+        {
+          "from": "refuted",
+          "on": "supersede",
+          "to": "superseded",
+          "when": [
+            "replaced"
+          ]
+        },
+        {
+          "from": "proposed",
+          "on": "withdraw",
+          "to": "withdrawn",
+          "when": []
+        },
+        {
+          "from": "registered",
+          "on": "withdraw",
+          "to": "withdrawn",
+          "when": []
+        },
+        {
+          "from": "withdrawn",
+          "on": "bring-back",
+          "to": "proposed",
+          "when": [
+            "untested"
+          ]
+        }
+      ],
+      "guards": [
+        "complete",
+        "replaced",
+        "resolved",
+        "unresolved",
+        "untested"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "bet: kind, statement, claim or rule, what would show it wrong",
+      "sender": "person"
+    },
+    {
+      "kind": "register",
+      "payload": "bet: registered_at, registered_by, on a bet with no gap",
+      "sender": "person"
+    },
+    {
+      "kind": "support",
+      "payload": "bet: status, with resolution written",
+      "sender": "person"
+    },
+    {
+      "kind": "weaken",
+      "payload": "bet: status, with resolution written",
+      "sender": "person"
+    },
+    {
+      "kind": "refute",
+      "payload": "bet: status, with resolution written",
+      "sender": "person"
+    },
+    {
+      "kind": "reopen",
+      "payload": "bet: status registered again",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "bet: superseded_by, a registered bet that names this one",
+      "sender": "person"
+    },
+    {
+      "kind": "withdraw",
+      "payload": "bet: status",
+      "sender": "person"
+    },
+    {
+      "kind": "bring-back",
+      "payload": "bet: status proposed again",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "the claim and the standard stay what they were for as long as the plan counts",
+      "tla": "FixedAsRegistered",
+      "predicate": "claims-fixed in packages/naive/src/engine/kinds/pre-registration.ts, untested in packages/naive/src/engine/kinds/bet.ts, and the frozen fields of both"
+    },
+    {
+      "name": "two of them never replace each other",
+      "tla": "NeverEachOther",
+      "predicate": "replaced in packages/naive/src/engine/kinds/replaced.ts"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write bet",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a guard does not hold, a fixed field changed, or the event has no row from the record's state",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the node moved after the signer read it",
+          "error": "SubjectMoved",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "bet",
+      "route": "<business>/strategy/bets/<id>.json",
+      "writer": "1.2.2.2",
+      "owner": "1.2",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts",
+      "scenario": "proposed.cfg: a plan is registered against a bet that is only proposed",
+      "end_state": "proposed"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts",
+      "scenario": "brought-back.cfg: a withdrawn bet comes back to be reworded while a plan counts",
+      "end_state": "withdrawn"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one node are ordered by timeline seq, and the later one, signed against what it no longer says, is read again"
+  },
+  "terms": [
+    "bet",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/bet.ts",
+      "packages/naive/src/engine/kinds/replaced.ts",
+      "packages/naive/src/engine/bets.ts",
+      "packages/naive/src/records/bet.schema.json"
+    ],
+    "non_goals": [
+      "scoring a forecast, which is brierOf in packages/naive/src/engine/bets.ts"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of a bet is computed from its other fields; every field is written"
+    },
+    {
+      "item": 9,
+      "reason": "a model drafts a bet's wording, and no model step moves one"
+    }
+  ]
+}

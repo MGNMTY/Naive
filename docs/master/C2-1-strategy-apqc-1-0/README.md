@@ -140,12 +140,14 @@ The checker test confirms the 04:43Z point: if 1.2.8 also wrote the stakeholder 
 
 ### Build contracts
 
-Each kind below is generated from its record schema's transitions block; its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element writing the record; the owner is that element or its level 2 parent, never below level 2 (T8).
+Each kind below is generated from its record schema's transitions block, except the bet and the pre-registration, whose guards read each other ([Bets and test plans](bets-and-test-plans.md)). Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element writing the record; the owner is that element or its level 2 parent, never below level 2 (T8).
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
 | `corporate-transaction` | Program | 1.1.5 | 1.1 | [corporate-transaction.json](kinds/corporate-transaction.json) |
 | `goal` | Goal | 1.2.6 | 1.2 | [goal.json](kinds/goal.json) |
+| `bet` | [TestPlan](models/test-plan/TestPlan.tla) | 1.2.2.2 (P2) | 1.2 | [bet.json](kinds/bet.json) |
+| `pre-registration` | [TestPlan](models/test-plan/TestPlan.tla) | 1.1.2.1 | 1.1 | [pre-registration.json](kinds/pre-registration.json) |
 | `research-synthesis` | Document | 1.1.2.3 | 1.1 | [research-synthesis.json](kinds/research-synthesis.json) |
 
 Every contract gives each event one sender by the same rule:
@@ -264,11 +266,14 @@ sequenceDiagram
 4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`; the writer reads again.
 5. End: the node is active.
 
+The second scenario, a founder testing a price, is walked in [Bets and test plans](bets-and-test-plans.md#runtime-view-a-founder-tests-a-price) with its bug paths `proposed.cfg`, `brought-back.cfg`, `early.cfg` and `loop.cfg`.
+
 ## Models
 
 Verified with TLC:
 
 - [`Goal.tla`](models/goal/Goal.tla): `Goal-design.cfg` holds (`AgentNeverMoves`, `PersonOnly`, `SystemOnly`, `AbsorbingStays`); `Goal-anyone.cfg` breaks `AgentNeverMoves` in two states.
+- [`TestPlan.tla`](models/test-plan/TestPlan.tla): `design.cfg` holds; [`proposed.cfg`](models/test-plan/proposed.cfg), [`brought-back.cfg`](models/test-plan/brought-back.cfg), [`early.cfg`](models/test-plan/early.cfg) and [`loop.cfg`](models/test-plan/loop.cfg) break ([Bets and test plans](bets-and-test-plans.md)).
 - Shared record-type models referenced in Build contracts: `Document.tla` (`Document-design.cfg` holds, `Document-anyone.cfg` breaks) and `Program.tla` (`Program-design.cfg` holds, `Program-anyone.cfg` breaks).
 
 ## Quality

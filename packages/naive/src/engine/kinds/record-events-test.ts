@@ -51,7 +51,9 @@ const EXAMPLES = (() => {
   const typeOf = new Map(files.map((f) => [f, model.flatMap((r) => r.paths.filter((p) => p.is.test(f)).map((p) => ({ id: r.id, says: p.says }))).sort((a, b) => b.says - a.says)[0]?.id]));
   // An example artifact names the files it was built from and no node, so it is written with them in document-door-test.ts.
   return readDataModel().records.filter((r) => WRITTEN_AS_EVENTS.has(r.id) && r.id !== "artifact").flatMap((r) => {
-    return files.filter((f) => !basename(f).startsWith("_") && typeOf.get(f) === r.id).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }));
+    return files.filter((f) => !basename(f).startsWith("_") && typeOf.get(f) === r.id).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }))
+      // A bet and a plan are registered before anything is read, so one that came out is written step by step in bets-and-plans-door-test.ts.
+      .filter(({ body }) => !["bet", "pre-registration"].includes(r.id) || !(body["resolution"] || body["verdict"]));
   });
 })();
 

@@ -32,6 +32,8 @@ test("kinds that share their rules share one table, and a kind the line does not
   assert.match(of("`worker`, `supplier`, `ghost`"), /ghost is not a kind/);
   const page = pageOf("docs/master/B9-x/records.md", "B9", shared("`worker`, `supplier`"));
   assert.deepEqual([page.tables.length, page.kindTables.map((t) => t.subject)], [1, ["kind:worker", "kind:supplier"]]);
+  const alone = pageOf("docs/master/B9-x/records.md", "B9", table("Gap table for the two", twelve()).replace("| # |", "Kinds: `worker`, `supplier`.\n\n| # |"));
+  assert.deepEqual(alone.tables.map((t) => t.subject), ["page:B9/records.md"], "a page about those kinds has asked the questions of itself");
 });
 test("a subject with no table and not listed fails, and listing it passes", () => {
   assert.match(errorsOf("# nothing here", none), /view:B9: no gap table/);

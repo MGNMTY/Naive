@@ -1,0 +1,323 @@
+{
+  "kind": "pre-registration",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "draft",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "registered",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "judged",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "superseded",
+          "stage": "gone",
+          "absorbing": true
+        },
+        {
+          "s": "withdrawn",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "draft",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "a person writes a test's plan down, and an agent's draft of one waits for a person"
+        },
+        {
+          "kind": "register",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person registers a plan, which fixes what passes before anything is read"
+        },
+        {
+          "kind": "judge",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "the verdict over a whole test is a person's"
+        },
+        {
+          "kind": "supersede",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person puts another plan in this one's place"
+        },
+        {
+          "kind": "withdraw",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person takes a plan off the table"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "draft",
+          "to": "draft",
+          "when": [
+            "nothing-read"
+          ]
+        },
+        {
+          "from": "draft",
+          "on": "register",
+          "to": "registered",
+          "when": [
+            "complete",
+            "claims-fixed"
+          ]
+        },
+        {
+          "from": "registered",
+          "on": "judge",
+          "to": "judged",
+          "when": [
+            "observed"
+          ]
+        },
+        {
+          "from": "registered",
+          "on": "supersede",
+          "to": "superseded",
+          "when": [
+            "replaced"
+          ]
+        },
+        {
+          "from": "judged",
+          "on": "supersede",
+          "to": "superseded",
+          "when": [
+            "replaced"
+          ]
+        },
+        {
+          "from": "draft",
+          "on": "withdraw",
+          "to": "withdrawn",
+          "when": []
+        },
+        {
+          "from": "registered",
+          "on": "withdraw",
+          "to": "withdrawn",
+          "when": []
+        }
+      ],
+      "guards": [
+        "claims-fixed",
+        "complete",
+        "nothing-read",
+        "observed",
+        "replaced"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "draft",
+      "payload": "pre-registration: the thesis and as much of the plan as is known, and no result",
+      "sender": "person"
+    },
+    {
+      "kind": "register",
+      "payload": "pre-registration: registered_at, registered_by, on a plan with no gap",
+      "sender": "person"
+    },
+    {
+      "kind": "judge",
+      "payload": "pre-registration: the verdict, on results already added",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "pre-registration: superseded_by, a registered plan that names this one",
+      "sender": "person"
+    },
+    {
+      "kind": "withdraw",
+      "payload": "pre-registration: status",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "the claim and the standard stay what they were for as long as the plan counts",
+      "tla": "FixedAsRegistered",
+      "predicate": "claims-fixed in packages/naive/src/engine/kinds/pre-registration.ts, untested in packages/naive/src/engine/kinds/bet.ts, and the frozen fields of both"
+    },
+    {
+      "name": "nothing is read before the standard is fixed",
+      "tla": "StandardFirst",
+      "predicate": "nothing-read and the fields frozen in a draft, in packages/naive/src/engine/kinds/pre-registration.ts"
+    },
+    {
+      "name": "two of them never replace each other",
+      "tla": "NeverEachOther",
+      "predicate": "replaced in packages/naive/src/engine/kinds/replaced.ts"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write pre-registration",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a guard does not hold, a fixed field changed, or the event has no row from the record's state",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the node moved after the signer read it",
+          "error": "SubjectMoved",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "pre-registration",
+      "route": "<business>/strategy/pre-registration/<id>.json",
+      "writer": "1.1.2.1",
+      "owner": "1.1",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "whether a measure passed",
+      "formula": "measureVerdict in packages/naive/src/engine/pre-registration.ts: the observed value against the registered line",
+      "examples": [
+        {
+          "inputs": {
+            "operator": ">=",
+            "value": 10,
+            "observed": 13
+          },
+          "output": "pass"
+        },
+        {
+          "inputs": {
+            "operator": ">=",
+            "value": 10,
+            "observed": 3
+          },
+          "output": "fail"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts",
+      "scenario": "early.cfg: a result is written into a draft",
+      "end_state": "draft"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts",
+      "scenario": "loop.cfg: a plan is replaced by one it replaced",
+      "end_state": "registered"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one node are ordered by timeline seq, and the later one, signed against what it no longer says, is read again"
+  },
+  "terms": [
+    "pre-registration",
+    "bet",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/pre-registration.ts",
+      "packages/naive/src/engine/kinds/replaced.ts",
+      "packages/naive/src/engine/pre-registration.ts",
+      "packages/naive/src/records/pre-registration.schema.json"
+    ],
+    "non_goals": [
+      "running the test, which happens outside"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "a model drafts a plan's wording, and no model step moves one"
+    }
+  ]
+}

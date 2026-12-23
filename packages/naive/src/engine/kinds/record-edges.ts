@@ -24,7 +24,7 @@ export interface NodeOf { readonly kind: string; readonly one: boolean }
 
 /** The record types whose kind is written by hand and whose node is keyed by the record's id. */
 export const BY_HAND: Readonly<Record<string, string>> = {
-  connection: "connection", "decision-record": "decision", permission: "permission", role: "role", "signing-key": "signing-key", worker: "worker",
+  bet: "bet", connection: "connection", "decision-record": "decision", permission: "permission", "pre-registration": "pre-registration", role: "role", "signing-key": "signing-key", worker: "worker",
 };
 /** The record types with a hand-written kind that no reference can name as a node, each with why. */
 export const NOT_ONE_NODE: Readonly<Record<string, string>> = {

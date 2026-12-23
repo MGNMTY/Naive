@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "75a3b7a01f5d049f",
+  "owner": "V1",
+  "text": "- The other blocks of the long tail (`graph-coverage.json`'s not-built class) are not written. The bet and the pre-registration are kinds, and a folder's writes of them are still judged by the rules in [`../bets.ts`](../bets.ts) and [`../pre-registration.ts`](../pre-registration.ts), whose moves a test holds equal to the kinds'."
+}

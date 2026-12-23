@@ -73,7 +73,7 @@ export interface Page {
   readonly behavior: boolean;
   /** The anchor in the view's README the page's covering line links, or null when it has no such line. */
   readonly covering: string | null;
-  /** The page's own tables: every table that answers for no kind. More than one is a finding. */
+  /** The page's own tables: every table that answers for no kind, or the one its `Kinds:` line shares when it has no other. More than one is a finding. */
   readonly tables: readonly Table[];
   /** The page's tables with a line `Kinds:`. They count for each kind the line names, as a README's table does. */
   readonly kindTables: readonly Table[];
@@ -115,7 +115,10 @@ export function coveringLine(text: string): string | null {
 export function pageOf(file: string, view: string, text: string): Page {
   const subject: Subject = `page:${view}/${file.split("/").pop()!}`;
   const all = tablesIn(file, view, text), forKind = (t: Table): boolean => t.subject.startsWith("kind:");
-  return { subject, file, view, behavior: describesBehavior(text), covering: coveringLine(text), tables: all.filter((t) => !forKind(t)).map((t) => ({ ...t, subject })), kindTables: all.filter((t) => forKind(t) && !t.heading.includes("`")) };
+  const covering = coveringLine(text), own = all.filter((t) => !forKind(t)), kindTables = all.filter((t) => forKind(t) && !t.heading.includes("`"));
+  // A page about the lifecycles its one shared table answers for has asked the questions of itself too.
+  const shared = own.length === 0 && covering === null && new Set(kindTables.map((t) => t.heading)).size === 1 ? kindTables.slice(0, 1) : [];
+  return { subject, file, view, behavior: describesBehavior(text), covering, tables: [...own, ...shared].map((t) => ({ ...t, subject })), kindTables };
 }
 
 /** The view folders of docs/master/ with the id each names, sorted by folder. */

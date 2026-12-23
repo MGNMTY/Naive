@@ -10,7 +10,7 @@
 //   - each view's README.md. A heading whose text holds "Gap table" starts a table. If the heading names a kind in
 //     backticks, the table is that kind's; otherwise it is the view's own. The first markdown table under it is read.
 //   - every page under a view (a Markdown file beside its README), as `page:<view id>/<file>` (EE-485). A page has
-//     its own table (a "Gap table" heading that names no kind), or the one line
+//     its own table (a "Gap table" heading that names no kind, or the one table its `Kinds:` line shares), or the one line
 //     `Gap table: covered by [the view's table](README.md#<anchor>)`. That line does not count on a page that
 //     describes behavior (a mermaid sequence or state diagram, a link to a .tla file, a conditions table), nor when
 //     the view has no table of its own. A kind's table is read from the README only;

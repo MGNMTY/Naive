@@ -193,6 +193,53 @@ def authority_notice : Table := {
     { src := "in-progress", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
+/-- The bet kind's table, as describe in machine.ts gives it. -/
+def bet : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "registered", stage := .«open», absorbing := false },
+    { name := "supported", stage := .done, absorbing := false },
+    { name := "weakened", stage := .«open», absorbing := false },
+    { name := "refuted", stage := .gone, absorbing := false },
+    { name := "superseded", stage := .gone, absorbing := true },
+    { name := "withdrawn", stage := .gone, absorbing := false }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "register", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "support", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "weaken", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "refute", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "supersede", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "withdraw", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "bring-back", cls := .act, fire := .person, agent := .refuse, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := ["unresolved"] },
+    { src := "proposed", event := "register", to := some "registered", guards := ["complete"] },
+    { src := "registered", event := "support", to := some "supported", guards := ["resolved"] },
+    { src := "weakened", event := "support", to := some "supported", guards := ["resolved"] },
+    { src := "refuted", event := "support", to := some "supported", guards := ["resolved"] },
+    { src := "registered", event := "weaken", to := some "weakened", guards := ["resolved"] },
+    { src := "supported", event := "weaken", to := some "weakened", guards := ["resolved"] },
+    { src := "refuted", event := "weaken", to := some "weakened", guards := ["resolved"] },
+    { src := "registered", event := "refute", to := some "refuted", guards := ["resolved"] },
+    { src := "supported", event := "refute", to := some "refuted", guards := ["resolved"] },
+    { src := "weakened", event := "refute", to := some "refuted", guards := ["resolved"] },
+    { src := "supported", event := "reopen", to := some "registered", guards := [] },
+    { src := "weakened", event := "reopen", to := some "registered", guards := [] },
+    { src := "refuted", event := "reopen", to := some "registered", guards := [] },
+    { src := "registered", event := "supersede", to := some "superseded", guards := ["replaced"] },
+    { src := "supported", event := "supersede", to := some "superseded", guards := ["replaced"] },
+    { src := "weakened", event := "supersede", to := some "superseded", guards := ["replaced"] },
+    { src := "refuted", event := "supersede", to := some "superseded", guards := ["replaced"] },
+    { src := "proposed", event := "withdraw", to := some "withdrawn", guards := [] },
+    { src := "registered", event := "withdraw", to := some "withdrawn", guards := [] },
+    { src := "withdrawn", event := "bring-back", to := some "proposed", guards := ["untested"] }
+  ]
+}
 /-- The bill-of-materials kind's table, as describe in machine.ts gives it. -/
 def bill_of_materials : Table := {
   states := [
@@ -2189,6 +2236,33 @@ def postmortem_action : Table := {
     { src := "open", event := "drop", to := some "dropped", guards := [] },
     { src := "done", event := "reopen", to := some "open", guards := [] },
     { src := "dropped", event := "reopen", to := some "open", guards := [] }
+  ]
+}
+/-- The pre-registration kind's table, as describe in machine.ts gives it. -/
+def pre_registration : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "registered", stage := .«open», absorbing := false },
+    { name := "judged", stage := .done, absorbing := false },
+    { name := "superseded", stage := .gone, absorbing := true },
+    { name := "withdrawn", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "draft", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "register", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "judge", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "draft", to := some "draft", guards := ["nothing-read"] },
+    { src := "draft", event := "register", to := some "registered", guards := ["complete", "claims-fixed"] },
+    { src := "registered", event := "judge", to := some "judged", guards := ["observed"] },
+    { src := "registered", event := "supersede", to := some "superseded", guards := ["replaced"] },
+    { src := "judged", event := "supersede", to := some "superseded", guards := ["replaced"] },
+    { src := "draft", event := "withdraw", to := some "withdrawn", guards := [] },
+    { src := "registered", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
 /-- The press-release kind's table, as describe in machine.ts gives it. -/

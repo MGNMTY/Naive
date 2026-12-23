@@ -75,7 +75,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b4d4bbd2cc08ad5dbb3cd2a84adc33c7d7db8baa",
     "frozen": [
       "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
     ],
