@@ -54,7 +54,7 @@ export function parseLayers(text: string): LayerMap {
 
 /** The label of a path: the layer of the longest key in `paths` or `excluded` that is the path or a folder above it,
  *  "excluded" for a test file or an excluded path, and undefined when no key applies. */
-function labelOf(map: LayerMap, tests: RegExp, path: string): Layer | "excluded" | undefined {
+export function labelOf(map: LayerMap, tests: RegExp, path: string): Layer | "excluded" | undefined {
   if (tests.test(path)) return "excluded";
   let key: string | undefined;
   for (const k of [...Object.keys(map.paths), ...Object.keys(map.excluded)]) {
