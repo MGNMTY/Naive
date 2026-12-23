@@ -37,6 +37,12 @@ test("a program with no activity written yet did nothing, so its run is recorded
   assert.equal(runLine(none, { ...trace("done"), lines: [] }, AT)?.outcome, "failed");
 });
 
+test("an activity counts by its last state: met and then back to waiting on a draft is not recorded as met (EE-496)", () => {
+  const went = (last: string) => trace("ended", { lines: ["open", "met", last].map((state) => ({ activity: "1.3.6.1", state, note: "" })) });
+  assert.deepEqual(runLine(one, went("waiting"), AT)?.steps, []);
+  assert.deepEqual(runLine(one, went("met"), AT)?.steps, ["1.3.6.1"]);
+});
+
 const run = (dir: string, ...args: string[]) => spawnSync(process.execPath, [join(ROOT, "packages/naive/importers/run-program.ts"), dir, ...args], { encoding: "utf8" });
 const lines = (dir: string): { workflow: string; outcome: string; steps: string[]; program?: { version: string } }[] =>
   readFileSync(join(dir, ".naive/workflow-runs.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));

@@ -103,18 +103,22 @@ stateDiagram-v2
   open --> unmet: tasks wrote, exit check fails
   unmet --> open: back to the tasks that write the failing outputs, with the reason (tries left)
   unmet --> ended: a person ends the run (tries used up, or at any time)
+  met --> waiting: a record it was met by went back to draft (EE-514)
   met --> [*]
 ```
 
-The state is worked out from the task records on every read and never stored.
+The state is worked out from the task records on every read and never stored. What an activity is met by, and what happens when it reopens, is in [a record that goes back to draft](../B7-ownership-and-master-records/record-draft.md#72-a-record-that-goes-back-to-draft).
 
-**TLC** (`models/activity/Activity.tla`: two activities, where A2 reads what A1 writes; MaxTries 3):
+**TLC** (`models/activity/Activity.tla`: two activities, where A2 reads what A1 writes, and an input record that goes into and out of draft; MaxTries 3):
 
 | Config | Result |
 |---|---|
-| design | no error, 131 distinct states |
+| design | no error, 4224 distinct states |
 | noguard (no entry guard) | `NeverOpenWithoutInputs` breaks: A2 opens before A1 is met |
 | noreturn (unmet does not go back) | `UnmetCanRetry` breaks: A1 opens, its task writes a bad draft, the check fails, and the run can only be ended by a person |
+| staysmet (an activity stays met when its record goes back to draft) | `MetByWhatCounts` breaks: the record goes back to draft while the task writes, and the check still marks the activity met |
+| rewrites (an activity whose records are back unchanged runs its tasks again) | `NoSecondWrite` breaks: the same input is written from twice |
+| closes (the run ends when nothing else can open) | `NoSecondWrite` breaks: a new run writes again from the same input |
 
 ## 6. Runtime view: the founder asks for an external assessment
 

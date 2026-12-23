@@ -12,7 +12,7 @@
       "says": "A meeting is called, opened, and ends closed with its outcome or abandoned without one. Only a person ends one",
       "states": {
         "planned": {
-          "stage": "proposed",
+          "stage": "open",
           "says": "Called, not started"
         },
         "open": {

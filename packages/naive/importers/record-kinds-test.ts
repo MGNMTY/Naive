@@ -9,6 +9,11 @@ import {
 import { kindProblems, type Actor, type KindId } from "../src/platform/graph/machine.ts";
 import { readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
 import { runPromise } from "../src/core/effect/run.ts";
+import { KINDS } from "../src/engine/kinds/index.ts";
+import { draftStates } from "../src/engine/record-draft.ts";
+import { Artifact } from "../src/records/types/artifact.record.ts";
+import { Goal } from "../src/records/types/goal.record.ts";
+import { Policy } from "../src/records/types/policy.record.ts";
 import { registryOf, Validator } from "../src/records/validate.ts";
 import { RECORDS, readSchema } from "../src/records/index.ts";
 import { readFileSync } from "node:fs";
@@ -176,6 +181,20 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
   expect("no block's key is still an exception", blocks.every((b) => !(coverageKey(b) in next.exceptions)));
   expect("the committed coverage already holds them", blocks.every((b) => coverage.covered[coverageKey(b)] === b.kind && !(coverageKey(b) in coverage.exceptions)));
   expect("withCoverage touches nothing else", Object.keys(coverage.exceptions).filter((k) => !(k in next.exceptions)).every((k) => blocks.some((b) => coverageKey(b) === k)));
+  // No way back to draft (EE-516). The artifact's draft is read from a missing approval and never written as a state.
+  const drafts = draftStates();
+  const back = KINDS.flatMap((k) => {
+    if (k.source !== "events" || !k.stored || k.stored.parts !== undefined || k.stored.record === Artifact.id) return [];
+    const at = drafts.get(k.stored.record) ?? [];
+    return k.moves.filter((m) => at.includes(m.to)).flatMap((m) => [m.from].flat()).filter((s) => s !== "absent" && !at.includes(s)).map((s) => `${k.id} ${s}`);
+  });
+  expect("only a record in review goes back to draft, whatever its type", back.length > 0 && back.every((x) => x.endsWith(" in-review")), back.join("; "));
+  const torian: Actor = { kind: "person", id: "torian", verified: true };
+  const refused = (type: { readonly id: string }, from: string, to: string) => {
+    const b = blocks.find((x) => x.record === type.id && x.list === null);
+    return b !== undefined && recordAdmission(b, describeBlock(b), { id: "a", status: from }, { id: "a", status: to }, torian).then === "refuse";
+  };
+  expect("the door refuses an approved policy and an active goal going back to draft, for a person too", refused(Policy, "approved", "draft") && refused(Goal, "active", "proposed") && !refused(Policy, "in-review", "draft"));
 }
 
 console.log(failed ? `\n${failed} failed` : "\nall passed");

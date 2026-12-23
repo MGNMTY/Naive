@@ -31,12 +31,18 @@
 
 import type { CodeBody, Test } from "../workflow-module.ts";
 import type { CodeStep } from "../element-code/types.ts";
+import { draftsLine } from "../record-draft.ts";
 import { Refused } from "../../core/effect/errors.ts";
 import type { ElementId } from "../../core/element-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 
 /** One record as a program reads it: its id and its value. */
 export type Rec = { readonly id: string; readonly value: Readonly<Record<string, unknown>> };
+
+/** One record as the runner read it. `draft` says why it reads as missing, when it is in draft (EE-496, DR-10). */
+export type ReadRec = Rec & { readonly draft?: string };
+/** What a run sees of the records it read: the records that count, and each draft left out, by record type. */
+export type Seen = { readonly records: ReadonlyMap<string, readonly Rec[]>; readonly drafts: ReadonlyMap<string, readonly ReadRec[]> };
 
 /**
  * What guards and checks read: the business's date, the records of every type the program names, the activities
@@ -390,11 +396,54 @@ export type ActivityState = "waiting" | "open" | "met" | "unmet" | "ended";
 export const activityState = (a: Activity, f: Facts, id: string, seen: { readonly tries: number; readonly failed: boolean; readonly ended: boolean }): ActivityState =>
   f.met.has(id) ? "met" : seen.ended ? "ended" : seen.failed ? "unmet" : a.entry.holds(f) ? "open" : "waiting";
 
-/** Every record type a program reads or writes, for the runner to read before each activity. */
-export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap((a) => [
+/** Every record type one activity's guard, check and tasks name. Pure. */
+const typesIn = (a: Activity): readonly string[] => [
   ...a.entry.reads, ...a.exit.reads,
   ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : []),
-]))].toSorted();
+];
+
+/** Every record type a program reads or writes, for the runner to read before each activity. */
+export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap(typesIn))].toSorted();
+
+/** The record types the program's tasks write. Every other type it reads is an input. Pure. */
+export const writtenTypes = (p: Program): ReadonlySet<string> => new Set(Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) =>
+  t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : t.kind === "sources" ? t.of : [])));
+
+/**
+ * What a program sees of what was read. A draft of an input is left out, so guards, checks and tasks find it missing. A
+ * draft of a type the program writes is its own work and stays, because its tasks fill it, a person confirms it and its
+ * checks say which state they want. Pure.
+ */
+export const seenBy = (p: Program, read: ReadonlyMap<string, readonly ReadRec[]>): Seen => {
+  const own = writtenTypes(p);
+  const inputs = [...read].filter(([type]) => !own.has(type));
+  return {
+    records: new Map([...read, ...inputs.map(([type, rs]) => [type, rs.filter((r) => r.draft === undefined)] as const)]),
+    drafts: new Map(inputs.map(([type, rs]) => [type, rs.filter((r) => r.draft !== undefined)] as const)),
+  };
+};
+
+/** Why each draft was left out, as the end of a reason: empty when there are none. Pure. */
+export const endOf = (drafts: readonly string[]): string => drafts.length ? `; ${draftsLine(drafts)}` : "";
+/** The drafts left out of these record types, as the end of a reason: empty when there are none. Pure. */
+export const leftOut = (seen: Seen, types: readonly string[]): string => endOf(types.flatMap((t) => seen.drafts.get(t) ?? []).flatMap((r) => r.draft ?? []));
+
+/** The records an activity was met by: each input it read since it opened, as `type/id`, with the version it read. */
+export type MetBy = ReadonlyMap<string, string>;
+
+/** The inputs an activity reads that count now, as `type/id` with the record: what it is met by if it is met on this read. Pure. */
+export const inputsRead = (p: Program, a: Activity, seen: Seen): ReadonlyMap<string, Rec> => {
+  const own = writtenTypes(p);
+  return new Map([...new Set(typesIn(a))].filter((t) => !own.has(t)).flatMap((t) => (seen.records.get(t) ?? []).map((r) => [`${t}/${r.id}`, r] as const)));
+};
+
+/**
+ * Why an activity that was met reads as not met again: each record it was met by that is in draft on this read, with the
+ * reason every reader of a draft gives (EE-496, DR-19). Empty while it stays met. A draft it never read, and a draft of
+ * a type the program writes, reopen nothing. Pure.
+ */
+export const backInDraft = (seen: Seen, metBy: MetBy): readonly string[] =>
+  [...seen.drafts].flatMap(([type, rs]) => rs.flatMap((r) => r.draft !== undefined && metBy.has(`${type}/${r.id}`) ? [r.draft] : []));
 
 /** Where a program is still open. Every kind is counted until it is zero (B15 rule 2). */
 export type ProgramHole =

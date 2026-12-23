@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in [grammar-and-packs.md](grammar-and-packs.md#4-the-code-shape-sketch-types-and-signatures-only-bodies-not-written), which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models across 13 folders (64 TLC configs verified: [Activity.tla](models/activity/Activity.tla), [Loop.tla](models/loop/Loop.tla), [PersonWait.tla](models/person-wait/PersonWait.tla), [Recipe.tla](models/recipe/Recipe.tla), [Retire.tla](models/retire/Retire.tla), [RunVersion.tla](models/run-lifecycle/RunVersion.tla), [Staleness.tla](models/staleness/Staleness.tla), [TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [WorkflowRun.tla](models/workflow-run/WorkflowRun.tla) and [WorkflowWait.tla](models/workflow-run/WorkflowWait.tla)) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models across 13 folders (67 TLC configs verified, each listed under [Models](#models)) |
 | Evidence | [models/activity/Activity.tla](models/activity/Activity.tla), [models/run-lifecycle/RunVersion.tla](models/run-lifecycle/RunVersion.tla), [models/staleness/Staleness.tla](models/staleness/Staleness.tla), [models/trigger-cycle/TriggerCycle.tla](models/trigger-cycle/TriggerCycle.tla), [models/person-wait/PersonWait.tla](models/person-wait/PersonWait.tla), [models/retire/Retire.tla](models/retire/Retire.tla), [models/work-instruction/WorkInstruction.tla](models/work-instruction/WorkInstruction.tla), [models/workflow-run/WorkflowRun.tla](models/workflow-run/WorkflowRun.tla), [kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json) |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
 | Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3, the loop check over the three causes, the fan-out cap and the unordered writers check ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
@@ -128,7 +128,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All five end-to-end runtime scenarios and their Mermaid sequence diagrams live in the two companion documents:
+The end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -138,7 +138,7 @@ All five end-to-end runtime scenarios and their Mermaid sequence diagrams live i
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, and starts a claimed workflow run; bug path `LoopRetryAnyFailure.cfg` (retrying non-transient failures) and `WorkflowWaitSkip.cfg` (skipping a pending wait) are refused |
 | 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` (unpinned mid-run text swap) and `WorkInstruction-agentapproves.cfg` (agent puts instruction in force) are refused |
 | 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes), `ae-reassemble.cfg` (a document assembled twice), `fo-direct.cfg` (a chain past the cap), `fo-noorder.cfg` (two writers at once), `ro-every.cfg` and `ro-race.cfg` (every writer asked) and `ro-silent.cfg` (a request dropped) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
-
+| 7. A record goes back to draft under a met activity | [run-lifecycle.md](run-lifecycle.md#812-runtime-view-a-record-goes-back-to-draft-under-a-met-activity) | The activity reopens and the run stays open (EE-514); bug paths `staysmet.cfg` (it stays met by a draft), `rewrites.cfg` (its tasks write again from an unchanged record) and `closes.cfg` (the run ends, and the next one writes again) are refused |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -208,11 +208,11 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-All 64 TLC configurations across the 13 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 67 TLC configurations across the 13 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
-| Model | What it checks | Verified TLC configs (64 total) |
+| Model | What it checks | Verified TLC configs (67 total) |
 |---|---|---|
-| [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
+| [activity](models/activity/Activity.tla) | Entry guards, return on unmet exit check and reopening when a record goes back to draft ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg`, `noreturn.cfg`, `staysmet.cfg`, `rewrites.cfg` and `closes.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
 | [staleness](models/staleness/Staleness.tla) | Freshness from input versions ([run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from)) | `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break |
 | [trigger-cycle](models/trigger-cycle/TriggerCycle.tla) | No trigger cycle installs ([run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)) | `tc-design.cfg` and `tc-acyclic.cfg` hold; `tc-nocheck.cfg` breaks |

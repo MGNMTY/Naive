@@ -1,0 +1,30 @@
+{
+  "id": "EE-516",
+  "date": "2026-12-22",
+  "decision": "What a record in draft does around its own node, ten answers, by the number of the question each answers on the design page. (Q6) An approved or active record has no way back to draft; a new version replaces it. (Q7) A record in review and not yet approved does not count for a program; it counts once it is approved. (Q8) Writing a draft does not start a program that listens for that record; it starts when the record reaches the state the trigger names. (Q9) The timeline says that a record entered or left draft. (Q10) A document shows a draft marked as a draft and is held from approval while it has one, and an export marks it the same way. (Q11) The measures of a goal nobody adopted do not raise a decision's rank. (Q12) A draft is not evidence that a phase is finished. (Q13) Writing a draft makes its element read as started, never operating. (Q14) When a record returns to draft, the records built from it get a note and nothing stops. (Q16) A draft held by an outside system does not count here, and the reason says to finish it in that system.",
+  "why": "Torian asked on 2026-12-22 what a draft does in its own node and the nodes around it (cmsg_01TRojivaFzywKqAKrsycdv8RZ8MqimMdcdx92CoRLj9kP). Sixteen questions were read off the code and put to him with a recommendation each (cmsg_01TRojivaFzywKqAKrsycdv8HTa6Ai1gnFfB6QWfzdCiZp), and he took every recommendation (cmsg_01TRojivaFzywKqAKrsycdv8PEPPaQXnbEpMpV8FNK6joX). EE-514 holds the six that were built with it. Of these ten, the kinds' own tables already hold Q6. The code does none of the other nine on this date: a record in review counts, a trigger fires on any write of its type, the timeline and the documents do not say draft, and a draft counts in ranking, in phase evidence and as an element operating. The build draft-by-aspect does them.",
+  "status": "in-force",
+  "related": [
+    "EE-496",
+    "EE-514",
+    "EE-300"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/record-draft.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/importers/record-kinds-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/importers/record-kinds-test.ts"
+  }
+}

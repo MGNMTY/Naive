@@ -4,6 +4,7 @@
 // packages/naive/src/functions/programs-facts.json by its key, `<function>/<process>`. Three kinds, and nothing else:
 //
 //   records    a route whose record is live in the venture. A draft the gate holds is not live: a person accepts it.
+//              Nor is a record in draft (EE-496): the entry names it and says what is still to fill (./record-draft.ts).
 //   meetings   a program a meeting walked, closed with its goal reached. The meeting record is EE-200. A meeting
 //              written before the programs names an old workflow key, and is read under the program it became.
 //   decisions  a decision a person has decided.
@@ -39,14 +40,16 @@ import type { VentureFsShape } from "../core/effect/fs.ts";
 import { CannotRun } from "../core/effect/errors.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { runMain, runSync } from "../core/effect/run.ts";
-import { ventureFile } from "../core/venture-paths.ts";
+import { logical, ventureFile } from "../core/venture-paths.ts";
 import { PHASES, resolve } from "../records/routes/routes.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { decisionFile } from "./decisions.ts";
 import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf } from "./program/facts.ts";
 import { readConfig } from "./naive-config.ts";
+import { recordTypeOfPattern } from "./folder-files.ts";
 import { functionsOf } from "./research-programs.ts";
+import { canBeDraft, draftsLine, readsAsMissing } from "./record-draft.ts";
 import { notJudged, toolLocksOf, workerRefusal } from "./tool-lock.ts";
 import type { ToolLock } from "./tool-lock.ts";
 
@@ -69,12 +72,14 @@ export type MeetingFact = { readonly id?: string; readonly workflow?: string | n
 export type DecisionFact = { readonly id: string; readonly status: string };
 /**
  * What the venture says about the entries asked about, gathered once and judged purely.
- * `live` holds the record refs whose record is live, `known` the ones the route table serves, `workflows` the
+ * `live` holds the record refs whose record is live, `drafts` why each record at a ref that has none live does not count
+ * (EE-496, DR-10), `known` the refs the route table serves, `workflows` the
  * `<function>/<workflow>` ids the function modules have, and `unresolved` the kinds nothing here can answer for,
  * each with why, so every entry of that kind fails closed.
  */
 export type Facts = {
   readonly live: ReadonlySet<string>;
+  readonly drafts?: ReadonlyMap<string, readonly string[]>;
   readonly known: ReadonlySet<string>;
   readonly workflows: ReadonlySet<string>;
   readonly meetings: readonly MeetingFact[];
@@ -116,7 +121,7 @@ export function judge(reqs: readonly Requirement[], facts: Facts, off: ReadonlyS
     const block = (why: string, state: MissingState = "missing") => missing.push({ kind, ref, why, state });
     if (kind === "record") {
       if (!facts.known.has(ref)) block(`${ref} is no record route in this install, so nothing can say whether it exists`, "unresolved");
-      else if (!facts.live.has(ref)) block(`no record is live at ${ref}: write it, and a person accepts it if the gate holds the draft`);
+      else if (!facts.live.has(ref)) block(`no record is live at ${ref}: ${draftsLine(facts.drafts?.get(ref) ?? []) || "write it, and a person accepts it if the gate holds the draft"}`);
       continue;
     }
     if (kind === "meeting") {
@@ -274,29 +279,45 @@ export const requirementsOf = Effect.fn("requirementsOf")(function* (dir: string
   };
 });
 
-/** Whether a record is live at a route: a file the route names is there. A held draft lives in _drafts/, so it is not. */
-const liveAt = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, ref: string): Effect.fn.Return<boolean> {
+/**
+ * Whether a record is live at a route: a file the route names is there and is not in draft (DR-10). A held draft lives in
+ * _drafts/, so it is not live. When none is live, `drafts` says why each file there does not count. A file is opened only
+ * when its type can be in draft, and one that cannot be read does not count, because nothing says it is live.
+ */
+const standingAt = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, ref: string): Effect.fn.Return<{ readonly live: boolean; readonly drafts: readonly string[] }, never, "naive/VentureFs"> {
+  const drafts: string[] = [];
   const { r, params } = resolve(ref);
-  if (!r || r.kind !== "record") return false;
+  if (!r || r.kind !== "record") return { live: false, drafts };
   const patterns = r.collection === "item" && params.id !== undefined ? r.files.map((f) => f.replace(/\*\*\/\*|\*/, String(params.id))) : r.files;
   // ventureFile maps the logical path to where this venture's layout keeps it; a `*` is one name along the way.
-  for (const p of patterns) if (yield* anyFile(fs, dir, relative(dir, ventureFile(dir, p)).split(sep))) return true;
-  return false;
+  for (const p of patterns) {
+    const type = recordTypeOfPattern(p), reads = canBeDraft(type);
+    for (const at of yield* filesAt(fs, dir, relative(dir, ventureFile(dir, p)).split(sep))) {
+      const file = logical(dir, relative(dir, at));
+      const why = reads && at.endsWith(".json")
+        ? yield* Effect.match(readJson(at), { onFailure: () => `${file} cannot be read, so nothing says it is live`, onSuccess: (v) => readsAsMissing(type, file, v) })
+        : null;
+      if (why === null) return { live: true, drafts: [] };
+      drafts.push(why);
+    }
+  }
+  return { live: false, drafts };
 });
 
-/** Whether any file under `at` matches the rest of a pattern's segments, where `*` stands for one name. */
-const anyFile = Effect.fnUntraced(function* (fs: VentureFsShape, at: string, segs: readonly string[]): Effect.fn.Return<boolean> {
+/** Every file under `at` that matches the rest of a pattern's segments, where `*` stands for one name. */
+const filesAt = Effect.fnUntraced(function* (fs: VentureFsShape, at: string, segs: readonly string[]): Effect.fn.Return<readonly string[]> {
   const [head, ...rest] = segs;
-  if (head === undefined) return false;
+  if (head === undefined) return [];
   const names = head.includes("*")
     ? (yield* Effect.orElseSucceed(fs.list(at), () => [])).filter((n) => new RegExp(`^${head.split("*").map((x) => x.replace(/[.+^${}()|[\]\\]/g, "\\$&")).join("[^/]*")}$`).test(n))
     : [head];
+  const out: string[] = [];
   for (const n of names) {
     const next = join(at, n);
-    if (!rest.length) { if (yield* fs.exists(next)) return true; continue; }
-    if (yield* anyFile(fs, next, rest)) return true;
+    if (rest.length) out.push(...(yield* filesAt(fs, next, rest)));
+    else if (yield* fs.exists(next)) out.push(next);
   }
-  return false;
+  return out;
 });
 
 /** The route the meeting record lives at (EE-200), when this install has it. */
@@ -307,13 +328,15 @@ const UNREADABLE: unique symbol = Symbol("unreadable");
 /** The facts the venture can offer about the entries asked about. Anything it cannot answer is recorded as unresolved, so it fails closed. */
 export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs: readonly Requirement[]): Effect.fn.Return<Facts, NaiveError, "naive/VentureFs"> {
   const fs = yield* VentureFs;
-  const live = new Set<string>(), known = new Set<string>();
+  const live = new Set<string>(), known = new Set<string>(), drafts = new Map<string, readonly string[]>();
   const unresolved = new Map<RequireKind, string>();
   for (const ref of new Set(reqs.filter((r) => r.kind === "record").map((r) => r.ref))) {
     const r = resolve(ref).r;
     if (!r || r.kind !== "record") continue;
     known.add(ref);
-    if (yield* liveAt(fs, dir, ref)) live.add(ref);
+    const at = yield* standingAt(fs, dir, ref);
+    if (at.live) live.add(ref);
+    else if (at.drafts.length) drafts.set(ref, at.drafts);
   }
   const meetings: MeetingFact[] = [];
   if (reqs.some((r) => r.kind === "meeting")) {
@@ -342,7 +365,7 @@ export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs
     const rec = d as { id?: string; status?: string };
     decisions.push({ id: rec.id ?? id, status: rec.status ?? "open" });
   }
-  return { live, known, workflows: new Set(allFlows().keys()), meetings, decisions, unresolved };
+  return { live, drafts, known, workflows: new Set(allFlows().keys()), meetings, decisions, unresolved };
 });
 
 /** Whether a program may run in this venture. Fails closed on anything it cannot resolve. */

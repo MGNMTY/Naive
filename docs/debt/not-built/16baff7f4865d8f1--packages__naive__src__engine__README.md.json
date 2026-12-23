@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/engine/README.md",
-  "anchor": "16baff7f4865d8f1",
-  "owner": "L4",
-  "text": "- A program's input and a prerequisite still count a record in draft as live, because they look for a file at its route (not built: DR-10)."
-}

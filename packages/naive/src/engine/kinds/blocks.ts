@@ -4578,7 +4578,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "fallback": null,
     "states": {
       "planned": {
-        "stage": "proposed",
+        "stage": "open",
         "says": "Called, not started"
       },
       "open": {
@@ -6429,8 +6429,8 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "fallback": null,
     "states": {
       "requested": {
-        "stage": "proposed",
-        "says": "Asked for, and nobody has answered"
+        "stage": "open",
+        "says": "Asked for in full, and nobody has answered"
       },
       "approved": {
         "stage": "done",

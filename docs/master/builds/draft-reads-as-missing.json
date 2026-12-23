@@ -1,0 +1,145 @@
+{
+  "id": "draft-reads-as-missing",
+  "realizes": [
+    "B7",
+    "B8",
+    "B15"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-496",
+    "EE-217",
+    "EE-300",
+    "EE-350",
+    "EE-387"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "a record in draft does not meet a prerequisite, and the reason names its file and each field still to fill",
+        "test": "packages/naive/src/engine/draft-missing-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a complete record still in draft does not count, and out of draft it does",
+        "test": "packages/naive/src/engine/draft-missing-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a live record put back to draft is not met on the next read",
+        "test": "packages/naive/src/engine/draft-missing-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "one live record is enough whatever is in draft beside it, and an entry on one record by its id reads that record",
+        "test": "packages/naive/src/engine/draft-missing-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a type with no draft state is live as before, and a file of a type that can be a draft and cannot be read does not count",
+        "test": "packages/naive/src/engine/draft-missing-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "the lock on a program and on a route only it writes holds on a draft, for the draft's reason",
+        "test": "packages/naive/src/engine/draft-missing-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an activity whose input is only a draft does not open, and the run says which draft and what is still to fill",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an exit check does not see an input in draft, and its failure names the draft",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "no task reads an input in draft, so no model works from one",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a draft of a type the program writes is its own work: its tasks and checks see it",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record put back to draft while an activity runs keeps it from being met, and shuts the next one that reads it",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a run picked up again sees the records as it read them, so a journal written before this rule replays as it was",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B8",
+        "case": "an import of a type that exists only in draft fails, names the draft and raises no request; with no record at all it raises its one request",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B8",
+        "case": "an open request nobody has approved yet is still found, so a second importer joins it",
+        "test": "packages/naive/src/engine/program/draft-input-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "an activity that was met reads as not met once a record it was met by is back in draft, for the draft's reason, and the run says so even while it waits on a person",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the record comes back as it was read: the activity is met again, with no model call and no second write (rewrites.cfg)",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the record comes back changed, or changed while the activity ran: its tasks run again on what it says now",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "two records and one goes back to draft: the activity opens again on the other and runs without the draft",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a draft the activity never read, and a draft of a type the program writes, reopen nothing",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a later activity that was met stays met, and nothing it did is done again",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the run stays open while the record is in draft (closes.cfg), waits on a person who tries again or ends it, and a finished run stays finished",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a replay reopens at the read that reopened it and rewrites nothing journaled, and a rule task and a test of need are asked again",
+        "test": "packages/naive/src/engine/program/reopen-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/draft-missing-test.ts",
+      "packages/naive/src/engine/program/draft-input-test.ts",
+      "packages/naive/src/engine/program/reopen-test.ts"
+    ],
+    "skeleton": "4410d5da61121a407068ee4f358bb9180533442e",
+    "frozen": [
+      "packages/naive/src/engine/draft-missing-test.ts",
+      "packages/naive/src/engine/program/draft-input-test.ts",
+      "packages/naive/src/engine/program/reopen-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UsDXRX6uurGLaxjoJu2L3R"
+  }
+}
