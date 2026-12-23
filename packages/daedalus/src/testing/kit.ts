@@ -34,8 +34,8 @@ export const CHECKS: Readonly<Record<KitCheck, KitRule>> = {
   placement: {
     script: "packages/daedalus/src/placement.ts",
     argv: [],
-    since: "0.2.0",
-    why: "a kit before 0.2.0 has no src/root.ts, so it reads every folder the root list keeps outside the graph as an orphan that placement.json does not name",
+    since: "0.3.3",
+    why: "a manifest that names a partition's view (kernel/<view>, #1583) does not decode in a kit before 0.3.3, so it reads packages/kernel as an orphan",
   },
   deletions: {
     script: "packages/daedalus/src/deletions.ts",

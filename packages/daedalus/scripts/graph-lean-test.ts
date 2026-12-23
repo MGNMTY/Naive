@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { NodeFs, VentureFs } from "../../effect-core/src/fs.ts";
+import { NodeFs, VentureFs } from "../../kernel/src/ports/fs.ts";
 import { CASES, TABLES, renderCases, renderTables } from "./graph-lean.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;

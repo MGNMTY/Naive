@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/door-and-entry-classes/README.md",
+  "anchor": "8861f542b12497cb",
+  "owner": "F-master",
+  "text": "Bound to `packages/kernel/src/ports/errors.ts` (`Refused` exists). `HeadMoved`, `UnknownKind`, `KeyInactive` and `Unsigned` are not built."
+}

@@ -1,4 +1,4 @@
-// Neutral shared Effect file system service (EE-125, EE-479).
+// Neutral shared Effect file system service (EE-125, EE-511).
 // Uses node:fs/promises inside Effect.tryPromise (zero sync filesystem calls).
 // Both packages/naive and packages/daedalus share this exact VentureFs Context.Service tag and VentureFsShape.
 import { Context, Effect, Layer, Predicate } from "effect";

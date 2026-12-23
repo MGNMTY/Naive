@@ -12,10 +12,10 @@ import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { CannotRun, type IoError, type NotFound } from "../../effect-core/src/errors.ts";
-import { VentureFs } from "../../effect-core/src/fs.ts";
-import { runProcess } from "../../effect-core/src/process.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { CannotRun, type IoError, type NotFound } from "../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../kernel/src/ports/process.ts";
+import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** The pinned TLC: the same jar the pstack statechart skill pins. */
 export const TLA2TOOLS_PIN = {

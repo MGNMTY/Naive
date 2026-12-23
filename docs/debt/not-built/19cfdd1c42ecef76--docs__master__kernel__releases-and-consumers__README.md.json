@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/releases-and-consumers/README.md",
-  "anchor": "19cfdd1c42ecef76",
-  "owner": "F-master",
-  "text": "| [EE-479](../../../decisions/EE-479.json) effect-core | boundary list. The decision says the package is not built; it is. An amendment is owed |"
-}

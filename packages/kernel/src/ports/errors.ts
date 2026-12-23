@@ -1,5 +1,5 @@
-// Naive's tagged errors (EE-125). Every Effect in Naive fails with one of these, so a caller can
-// catch by tag (Effect.catchTag) and a CLI can map each to its exit code (see run.ts).
+// The kernel's tagged errors (EE-125, EE-511). Every kernel Effect fails with one of these, so a caller can
+// catch by tag (Effect.catchTag) and a CLI can map each to its exit code (see run.ts). A product adds its own beside them.
 import { Data } from "effect";
 
 const because = (cause: unknown): string => (cause instanceof Error && cause.message ? `: ${cause.message}` : "");
@@ -27,8 +27,6 @@ export class SchemaInvalid extends Data.TaggedError("SchemaInvalid")<{ schema: s
 export class Refused extends Data.TaggedError("Refused")<{ rule: string; message: string; hint?: string }> {}
 /** A check or command cannot run at all (a missing tool, a module that cannot be read). Exit code 2. */
 export class CannotRun extends Data.TaggedError("CannotRun")<{ message: string; cause?: unknown }> {}
-/** A deploy host did not take the bytes, or could not be read back (`naive publish`, the Deployer service). */
-export class DeployFailed extends Data.TaggedError("DeployFailed")<{ readonly channel: string; readonly message: string; readonly cause?: unknown }> {}
 
 /**
  * A compare-on-write refused because the item moved since the writer's base (the connector contract,
@@ -41,13 +39,13 @@ export class VersionConflict extends Data.TaggedError("VersionConflict")<{ path:
   }
 }
 
-export type NaiveError = IoError | ParseError | NotFound | SchemaInvalid | Refused | CannotRun | DeployFailed | VersionConflict;
+export type KernelError = IoError | ParseError | NotFound | SchemaInvalid | Refused | CannotRun | VersionConflict;
 
-const TAGS: ReadonlySet<string> = new Set<NaiveError["_tag"]>(["IoError", "ParseError", "NotFound", "SchemaInvalid", "Refused", "CannotRun", "DeployFailed", "VersionConflict"]);
+const TAGS: ReadonlySet<string> = new Set<KernelError["_tag"]>(["IoError", "ParseError", "NotFound", "SchemaInvalid", "Refused", "CannotRun", "VersionConflict"]);
 
 /**
- * Whether a thrown value is one of Naive's tagged errors. An edge that lifts a Promise back into an Effect reads it,
- * so a rejection that came from a Naive Effect becomes a failure again and anything else stays a defect.
+ * Whether a thrown value is one of the kernel's tagged errors. An edge that lifts a Promise back into an Effect reads
+ * it, so a rejection that came from a kernel Effect becomes a failure again and anything else stays a defect.
  */
-export const isNaiveError = (e: unknown): e is NaiveError =>
+export const isKernelError = (e: unknown): e is KernelError =>
   typeof e === "object" && e !== null && "_tag" in e && typeof (e as { _tag: unknown })._tag === "string" && TAGS.has((e as { _tag: string })._tag);

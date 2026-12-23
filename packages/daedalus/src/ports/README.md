@@ -1,10 +1,10 @@
 # packages/daedalus/src/ports
 
-Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.json), [EE-423](../../../../docs/decisions/EE-423.json), [EE-425](../../../../docs/decisions/EE-425.json), [EE-428](../../../../docs/decisions/EE-428.json), [EE-477](../../../../docs/decisions/EE-477.json), [EE-478](../../../../docs/decisions/EE-478.json), [EE-479](../../../../docs/decisions/EE-479.json), [driving-ports](../../../../docs/master/daedalus/driving-ports/README.md)).
+Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.json), [EE-423](../../../../docs/decisions/EE-423.json), [EE-425](../../../../docs/decisions/EE-425.json), [EE-428](../../../../docs/decisions/EE-428.json), [EE-477](../../../../docs/decisions/EE-477.json), [EE-478](../../../../docs/decisions/EE-478.json), [EE-511](../../../../docs/decisions/EE-511.json), [driving-ports](../../../../docs/master/daedalus/driving-ports/README.md)).
 
 ## Boundary
 
-- Zero imports from `packages/naive`; all low-level Effect primitives come from `packages/effect-core`.
+- Zero imports from `packages/naive`; all low-level Effect primitives come from `packages/kernel`.
 - Registered as a port home in `packages/daedalus/scripts/stack-rules.ts` (`HOMES`), `stack-layers.json` (`harness`), and `layers.json` (`C`).
 - `OnlyPersonWrites` and `WriteNeverOverTheWire` hold structurally: `renderMcpTools`, `renderHttpRoutes`, and `renderOpenApiDocument` drop every `person` or `writes` capability by absence, the MCP server exposes no write tools, and the local HTTP server rejects non-GET methods with `405 Method Not Allowed`.
 
