@@ -10,7 +10,7 @@ import type { Program, Task } from "./program.ts";
 type Step = GraphWorkflow["steps"][number];
 
 const engineOf = (t: Task): Step["engine"] =>
-  t.kind === "generate" ? "generate" : t.kind === "judge" ? "judge" : t.kind === "person" ? "person" : "code";
+  t.kind === "generate" ? "generate" : t.kind === "judge" || t.kind === "label" ? "judge" : t.kind === "person" ? "person" : "code";
 
 /** The route pattern of a record type: `<type>/[id]` for a collection, which a run writes one id under, else the type. */
 export const patternOf = (type: string): string => {
@@ -19,7 +19,7 @@ export const patternOf = (type: string): string => {
 };
 
 const writesOf = (t: Task): string[] =>
-  t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [patternOf(t.writes)] : [];
+  t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [patternOf(t.writes)] : [];
 
 const triggerOf = (p: Program, placeOf: Names["placeOf"]): GraphWorkflow["trigger"] => {
   const t = p.triggers?.[0];

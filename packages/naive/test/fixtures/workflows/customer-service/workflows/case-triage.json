@@ -19,10 +19,10 @@
   "steps": [
     {
       "id": "classify",
-      "do": "Run case triage (node packages/naive/src/engine/case-triage.ts <venture dir> <case id>) and write its proposed case: the contact reason from the policy's reason list, the severity, the capability or open bug it concerns, and an earlier case on the same issue. Set the kind, and any field it left, yourself.",
+      "do": "Run case triage (activity 6.2.2.2) and write its proposed case: the contact reason from the policy's reason list, the severity, the capability or open bug it concerns, and an earlier case on the same issue. Set the kind, and any field it left, yourself.",
       "engine": "judge",
       "judge": {
-        "questions": "packages/naive/src/engine/case-triage.questions.json",
+        "questions": "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage.questions.json",
         "detector": "case-triage"
       },
       "skill": "support-triage",
@@ -62,7 +62,7 @@
       "do": "Send a reproducible defect to products and buying interest to marketing and sales as handoffs, as case triage's route answer says, and link them from the case.",
       "engine": "judge",
       "judge": {
-        "questions": "packages/naive/src/engine/case-triage.questions.json",
+        "questions": "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage.questions.json",
         "detector": "case-triage"
       },
       "writes": [

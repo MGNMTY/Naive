@@ -1,0 +1,42 @@
+{
+  "id": "2026-12-23-daedalus-skills",
+  "date": "2026-12-23",
+  "about": "Five-step pass for Daedalus as skills (EE-527). Question: every rule already exists in Daedalus's checks and work instructions; what is missing is that a session loads them and that a draft is read. Delete: no rule is written twice, so the new command calls the rules of the checks on docs/master, and the second copy of each instruction goes. Simplify: one command for a draft in place of a file argument on each check. Accelerate and automate: the plugin loads with the session, and the command answers in about a second.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "Gains check-draft.ts and its test, the plugin manifest and the skills folder; each work instruction moves into the skills folder and leaves its old one, and what reads the old path follows."
+    },
+    {
+      "paths": ".claude-plugin/marketplace.json",
+      "verdict": "keep",
+      "why": "Lists the daedalus plugin beside naive."
+    },
+    {
+      "paths": ".claude/settings.json",
+      "verdict": "keep",
+      "why": "Enables the daedalus plugin for sessions in this repository, beside pstack."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/plugin-test.ts",
+      "verdict": "keep",
+      "why": "Reads the marketplace, which now lists two plugins."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Lists the new plugin manifest as a file that is not a record."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Lists the new check and its test in the EE-095 bypass guard."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new check's test."
+    }
+  ]
+}

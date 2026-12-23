@@ -5130,7 +5130,10 @@
         {
           "id": "6.2.2.2",
           "title": "Analyze problems, requests, and inquiries",
-          "tasks": []
+          "tasks": [
+            "6.2.2.2.N1",
+            "6.2.2.2.N2"
+          ]
         },
         {
           "id": "6.2.2.3",
@@ -5154,8 +5157,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
+        "support/cases",
         "support/cases/[id]"
       ]
     },
@@ -5604,7 +5606,9 @@
         {
           "id": "6.5.1.2",
           "title": "Analyze customer service data and identify improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "6.5.1.2.N1"
+          ]
         },
         {
           "id": "6.5.1.3",
