@@ -2,7 +2,7 @@
   "id": "case-triage",
   "title": "Triage a support case",
   "description": "Customer case triage asks one request per case: the contact reason, whether it repeats an earlier case, each escalation rule and the route. A reason or route below the yes line is left for the agent or the founder; any escalation rule at or above the no line goes to the founder at once.",
-  "call_site": "packages/naive/src/engine/case-triage.questions.json, named by customer-service/case-triage",
+  "call_site": "packages/naive/src/functions/customer-service/6.2-plan-and-manage-customer-service-contacts/6.2.2-manage-customer-service-problems-requests-and-inquiries/6.2.2.2-analyze-problems-requests-and-inquiries/case-triage.questions.json, asked by activity 6.2.2.2",
   "tier": "low",
   "question": {
     "verb": "triage",

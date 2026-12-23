@@ -7,7 +7,8 @@
 
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../core/effect/fs.ts";
-import { code, consider, generate, modulePath, moduleOf, person, ruledStep, workflow, type StepContext } from "./workflow-module.ts";
+import { code, consider, generate, modulePath, moduleOf, person, ruledStep, workflow } from "./workflow-module.ts";
+import type { StepContext } from "./program/code.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

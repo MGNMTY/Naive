@@ -11,8 +11,7 @@ import { Effect } from "effect";
 import { now } from "../../platform/clock.ts";
 import type { People, Process } from "../../records/types/records.d.ts";
 import { departmentsOf, readRecord, recordsUnder } from "../workflow-facts.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 /** More than three active processes carry a step that checks or approves before work goes on. */
 export const processesWithChecks = Effect.fn("processesWithChecks")(function* (ctx: StepContext) {

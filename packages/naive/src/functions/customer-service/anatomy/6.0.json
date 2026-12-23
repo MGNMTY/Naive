@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Weekly contact review",
-      "ref": "packages/naive/src/functions/customer-service/programs/p6-5-1.ts",
+      "ref": "packages/naive/src/functions/customer-service/6.5-evaluate-customer-service-operations-and-customer-satisfaction/6.5.1-measure-customer-satisfaction-with-customer-problems-requests-and-inquiries-handling/program.ts",
       "note": "Contact reasons, response times and repeat contacts are counted from the cases each week."
     }
   ],

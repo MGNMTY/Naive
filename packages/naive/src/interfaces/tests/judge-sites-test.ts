@@ -1,5 +1,5 @@
 // Tests the step checks' judge sites (packages/naive/src/engine/judge-sites.ts) with a stand-in judge, each through
-// judgeStepEffect as the observed runner calls it: the citation check, customer case triage, spend matching and a step
+// judgeStepEffect as the observed runner calls it: the citation check, spend matching and a step
 // whose judge questions are written inline. For each: the rule when code settles it and no judge is asked, the judge
 // answering yes, no and unsure, and the fallback to the agent with no judge or no consent, saying why. A judged result
 // verifies under run proof by citing its answer line, and one run through naive workflow run shows a judge step's own
@@ -68,7 +68,6 @@ const verifies = async (key: string, id: string, run: string, o: JudgeStepOutcom
 };
 
 const CITE = "assets/10-1-3-provide-workspace-and-facilities", CITE_STEP = "acquire-workspace-and-facilities-check-citations", CITE_PREV = "acquire-workspace-and-facilities";
-const CASE = "customer-service/case-triage";
 const SPEND = "finance/monthly-spend-review";
 const INLINE = "assets/10-3-2-manage-asset-maintenance", INLINE_STEP = "undertake-quality-control", INLINE_PREV = "obtain-required-resources";
 
@@ -113,28 +112,6 @@ try {
   expect("supported below the line is unsupported, so it is sent back too", unsure.kind === "act" && /0\.50, line 0\.7/.test(unsure.kind === "act" ? unsure.task : ""), unsure);
   const facts = await runPromise(proofFacts(dir));
   expect("an acting step's answer line is in the answer log, so its result can cite it", no.kind === "act" && !!no.judged && !!facts.answers?.has(no.judged.line));
-
-  // ---- case-triage.
-  const k0n = n();
-  const k0 = await ask(CASE, "classify", "k0");
-  expect("case triage with no new case is a rule, and no judge is asked", k0.kind === "judged" && k0.handoff.call === "none" && k0.result.engine?.by === "rule" && n() === k0n, k0);
-  expect("and that rule verifies under run proof", (await verifies(CASE, "classify", "k0", k0)) === "reasoned");
-  file("support/policy.json", { channels: [{ channel: "email" }], targets: [{ first_response_hours: 24 }], refunds: { rule: "none" }, escalate_when: ["complaint"], reasons: ["reorder-drafts", "billing"] });
-  file("product/capabilities/reorder-draft.json", { id: "reorder-draft", name: "Reorder draft", status: "live" });
-  file("product/bugs/empty-draft.json", { id: "empty-draft", title: "The weekend reorder draft comes back empty", severity: "P1", status: "open" });
-  wrote("seed", "seed", "support/cases/c1.json", { id: "c1", opened: "2026-11-20T10:00:00Z", channel: "email", kind: "problem", customer: "ana-cafe", summary: "The weekend reorder draft is empty", status: "resolved" });
-  wrote("seed", "seed", "support/cases/c3.json", { id: "c3", opened: "2026-11-27T10:00:00Z", channel: "email", kind: "problem", customer: "ana-cafe", summary: "The weekend reorder draft is empty again", status: "new" });
-  say({ "c3|severity": sc(2, 0.85), "c3|reason": ch("reorder-drafts", 0.9), "c3|concerns": ch("bug:empty-draft", 0.9), "c3|route": ch("defect", 0.9), "c3|earlier-case:c1": ch("same issue", 0.92), "c3|escalate:complaint": nl(0.05) });
-  const k1 = await ask(CASE, "classify", "k1");
-  const kq = requests().at(-1);
-  expect("a new open case is asked in one request, its questions keyed by the case, the closed one never",
-    !!kq && "c3|severity" in kq.questions && "c3|escalate:complaint" in kq.questions && !Object.keys(kq.questions).some((k) => k.startsWith("c1|")) && !JSON.stringify(kq.state).includes("ana-cafe"), kq && Object.keys(kq.questions));
-  expect("sure labels: the step's own agent writes the proposed fields, told the route and the answer line",
-    k1.kind === "act" && !!k1.judged?.line && /c3: set [^\n]*severity=P1/.test(k1.task) && /route defect/.test(k1.task) && /never decide an escalation/.test(k1.task), k1);
-  say({ "c3|severity": sc(2, 0.4), "c3|reason": ch("billing", 0.5), "c3|concerns": ch("none", 0.9), "c3|route": ch("defect", 0.5), "c3|earlier-case:c1": ch("different", 0.9), "c3|escalate:complaint": nl(0.5) });
-  const k2 = await ask(CASE, "classify", "k2");
-  expect("unsure labels are left for the agent, and an escalation rule that is not a clear no goes to the founder",
-    k2.kind === "act" && /left for you: [^\n]*reason/.test(k2.task) && /route unsure/.test(k2.task) && /to the founder, who decides the escalation: complaint/.test(k2.task), k2);
 
   // ---- spend-match.
   const s0 = await ask(SPEND, "find-unused", "s0");

@@ -1,6 +1,6 @@
 // Checks the programs (B15, EE-340, plan row B4): every level 3 process has exactly one program and nothing else
 // does; a program's activities are its level 4 children or numbered <process>.N<k>, and its tasks their level 5
-// children or <activity>.N<k>; every hand-written code step (packages/naive/src/engine/element-code/) is attached to
+// children or <activity>.N<k>; every hand-written code step (packages/naive/src/functions/code-steps.ts) is attached to
 // exactly one program, unless packages/naive/src/checks/programs.json lists it as waiting; and per function the holes
 // of the programs do not grow past that file's baseline, which only shrinks. Where a process's inputs and outputs are
 // settled, the program and the element must agree both ways (`contractProblems`): what a task reads or writes is among
@@ -24,7 +24,7 @@ import { describe, runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
 import { controlProblems, everyAction, fanOut, follows, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
 import type { CauseEdge } from "../engine/action-effects.ts";
-import type { CodeStep } from "../engine/element-code/types.ts";
+import type { CodeStep } from "../engine/program/code.ts";
 import { holesOf, stepsOf, type Program } from "../engine/program/program.ts";
 import { isRecordRef } from "../records/record-type.ts";
 import { cyclesOf } from "./check-requirements.ts";
@@ -73,9 +73,9 @@ export const placesOf = (p: Program): { readonly reads: readonly string[], reado
     reads: [...new Set([
       ...(p.inputs ?? []).map((i) => i.type),
       ...acts.flatMap((a) => [...a.entry.reads, ...a.exit.reads]),
-      ...tasks.flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" || t.kind === "send" ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : []),
+      ...tasks.flatMap((t) => t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" || t.kind === "send" ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : []),
     ])],
-    writes: [...new Set(tasks.flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))],
+    writes: [...new Set(tasks.flatMap((t) => t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))],
     carried: p.writes ?? [],
   };
 };
@@ -118,9 +118,9 @@ type TypeOf = (place: string) => string | null;
 const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
   const keys: string[] = [];
   for (const t of Object.values(p.activities).flatMap((a) => Object.values(a.tasks))) {
-    const writes = t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : t.kind === "sources" ? t.of : [];
+    const writes = t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [t.writes] : t.kind === "sources" ? t.of : [];
     if (!typed(writes).includes(type)) continue;
-    if (t.kind !== "generate" || !t.owns) return null;
+    if ((t.kind !== "generate" && t.kind !== "label") || !t.owns) return null;
     keys.push(...t.owns);
   }
   return carried.has(type) ? null : keys;
@@ -226,7 +226,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const fs = yield* VentureFs;
   const load = <T>(what: string, f: () => Promise<T>) => Effect.tryPromise({ try: f, catch: (e) => new CannotRun({ message: `${what}: ${String(e)}` }) });
   const { pcfElements } = yield* load("pcf-elements.ts", () => import("../functions/metamodel/pcf-elements.ts"));
-  const { ALL_CODE_STEPS } = yield* load("element-code", () => import("../engine/element-code/index.ts"));
+  const { ALL_CODE_STEPS } = yield* load("code-steps", () => import("../functions/code-steps.ts"));
   const { allPrograms } = yield* load("programs", () => import("../functions/programs.ts"));
   const path = join(ROOT, BASELINE);
   const read = fs.readText(path).pipe(
