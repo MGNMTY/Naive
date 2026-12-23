@@ -1,0 +1,40 @@
+{
+  "id": "phase-questions",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-340"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "with no strategy, product-market fit is refused and the refusal names the test plan and the strategy meeting",
+        "test": "packages/naive/src/engine/phase-questions-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "the first segment to win waits for the market analysis, even once the strategy is settled",
+        "test": "packages/naive/src/engine/phase-questions-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "a question that is always open says why it is",
+        "test": "packages/naive/src/engine/phase-questions-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/phase-questions-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/engine/phase-questions-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KRUf8ZEjudH8CiTGzvtZne"
+  }
+}
