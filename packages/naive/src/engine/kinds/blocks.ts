@@ -3610,7 +3610,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "at": "status",
     "part_id": null,
     "says": "An idea is the founder's: only they start a business from it, shelve it or drop it",
-    "fallback": null,
+    "fallback": "open",
     "states": {
       "open": {
         "stage": "open",
@@ -7902,7 +7902,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "at": "status",
     "part_id": null,
     "says": "A product is an idea until a person decides to build it, and is sold once a person launches it",
-    "fallback": null,
+    "fallback": "idea",
     "states": {
       "idea": {
         "stage": "proposed",
@@ -11269,12 +11269,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "add": {
         "by": "person",
         "agent": "hold",
-        "why": "a person records what the business pays for, and what an agent writes waits for one"
+        "right": "spend-register-upkeep",
+        "why": "a person, or the agent the business lets keep the register, records what it pays for"
       },
       "request-cancel": {
         "by": "person",
         "agent": "hold",
-        "why": "a person asks for {id} to be cancelled, and what an agent writes waits for one"
+        "right": "spend-register-upkeep",
+        "why": "a person, or the agent the business lets keep the register, asks for {id} to be cancelled"
       },
       "cancel": {
         "by": "person",
@@ -11406,7 +11408,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "at": "status",
     "part_id": null,
     "says": "An initiative is proposed, and a person commits the business to it and says how it ended",
-    "fallback": null,
+    "fallback": "proposed",
     "states": {
       "proposed": {
         "stage": "proposed",

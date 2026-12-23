@@ -67,6 +67,17 @@ export function statusEnum(schema: unknown, field: string): readonly string[] | 
   return values ? values.map(String) : null;
 }
 
+/** Whether a body may leave its status out: the object that holds the field does not require it. */
+export function mayLeaveOut(schema: unknown, field: string): boolean {
+  let node: unknown = schema, out = false;
+  for (const s of parseFieldPath(field) ?? []) {
+    if (s.k !== "field") { node = s.k === "each" && isObj(node) ? node["items"] : null; continue; }
+    out = isObj(node) && !(Array.isArray(node["required"]) && node["required"].includes(s.name));
+    node = isObj(node) && isObj(node["properties"]) ? node["properties"][s.name] : null;
+  }
+  return out;
+}
+
 export const SHAPE = "lifecycle-catalog.schema.json";
 
 /** Each block held to its published shape, so a block the other units author is refused here and not at a kind. */
@@ -98,6 +109,7 @@ export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>,
       const out = resolve(block, catalog, record, file);
       if ("error" in out) { problems.push(out.error); continue; }
       problems.push(...blockProblems(out.block, statusEnum(schema, out.block.field)));
+      if (out.block.fallback === null && mayLeaveOut(schema, out.block.field)) problems.push(`${file} ${out.block.field}: a body may leave it out, so the block names a default: with none, every write that leaves it out is refused`);
       own.push(out.block);
     }
   }

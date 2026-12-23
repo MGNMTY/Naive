@@ -244,6 +244,7 @@ A block names:
 - `field`, where the status sits, as a field path ([`../../core/field-path.ts`](../../core/field-path.ts)): `status` for the record's own, `agenda[].status` for each item of a list, which makes every item a node of its own, keyed by `part_id` (`id` by default).
 - `states`, each with its `stage` (the five words every surface reads) and, where nothing leaves it, `absorbing`. The generator adds `absent`, the state a record not yet written is in.
 - `events`, each with `by` (`anyone`, `person`, `{system: <id>}` or `{party: <field path>}`), what an actor who may not fire it gets (`agent`, a hold that becomes a draft a person accepts, or a refusal with one of the four refuse rules), and `why`, the one sentence a refusal prints.
+- `right` on an event, a decision class: the agent that `governance/decision-rights.json` lets decide that class makes the move as itself, as the finance agent does when it keeps the spend register, and any other agent's waits for a person
 - `moves`, the rows: from a state or states, on an event, to a state or `same`.
 
   No block names an event `amend` or `revise`. Every kind takes those two for a change to what its record says ([the door's question](../../../../../docs/master/kernel/door-and-entry-classes/README.md#a-change-to-what-a-person-approved)), and a kind that defines one itself takes no other content change.

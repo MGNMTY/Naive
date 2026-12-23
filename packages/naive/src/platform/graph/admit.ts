@@ -184,6 +184,8 @@ export interface Where {
   readonly dir: string | null;
   readonly delegation: unknown;
   readonly facts?: unknown;
+  /** Whether the business gives whoever writes the right to decide a class of decision with no person in between. */
+  readonly holds?: (right: string) => boolean;
 }
 
 /**
@@ -265,6 +267,6 @@ export function admitRecord(record: string, before: unknown, after: unknown, act
  * `dir` is the business folder the write lands in and `delegation` is that business's delegation as the write path
  * read it, which a decoder measures its rule against, as the permission configuration's ceiling is.
  */
-export function admitWrite(record: string, before: unknown, after: unknown, call: { readonly actor: string; readonly acting: boolean; readonly id: string | null; readonly dir?: string | null; readonly delegation?: unknown; readonly facts?: unknown }): Admission | null {
-  return admitRecord(record, before, after, actorFromCall(call.actor, call.acting, call.id), { dir: call.dir ?? null, delegation: call.delegation ?? null, facts: call.facts ?? null });
+export function admitWrite(record: string, before: unknown, after: unknown, call: { readonly actor: string; readonly acting: boolean; readonly id: string | null; readonly dir?: string | null; readonly delegation?: unknown; readonly facts?: unknown; readonly holds?: (right: string) => boolean }): Admission | null {
+  return admitRecord(record, before, after, actorFromCall(call.actor, call.acting, call.id), { dir: call.dir ?? null, delegation: call.delegation ?? null, facts: call.facts ?? null, ...(call.holds ? { holds: call.holds } : {}) });
 }
