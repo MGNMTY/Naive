@@ -20,4 +20,4 @@ Not modelled: deep history, guards, conflicting transitions at two levels.
 
 ## The code it is held to
 
-- [A state may sit in a parent, hold regions and act on entry and exit](../../../../../packages/kernel/src/machine/machine.ts#L195), the state tree of EE-499. `Pause`, `Resume` and `DoneOpen` are rows of the example kind in [`machine-statechart-test.ts`](../../../../../packages/kernel/src/machine/machine-statechart-test.ts), whose tests noexit, nohistory and earlydone are the three bug paths.
+- [A state may sit in a parent, hold regions and act on entry and exit](../../../../../packages/kernel/src/machine/machine.ts#L204), the state tree of EE-499. `Pause`, `Resume` and `DoneOpen` are rows of the example kind in [`machine-statechart-test.ts`](../../../../../packages/kernel/src/machine/machine-statechart-test.ts), whose tests noexit, nohistory and earlydone are the three bug paths.
