@@ -11,9 +11,9 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../effect-core/src/errors.ts";
-import { VentureFs } from "../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../effect-core/src/run.ts";
+import { CannotRun } from "../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../kernel/src/ports/run.ts";
 
 /** The product's build records. */
 export const BUILDS = "docs/master/builds";

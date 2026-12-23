@@ -22,9 +22,9 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATTERNS, sourceFiles, totalOf } from "../../src/checks/check-effect-foundation.ts";
-import { CannotRun, type NaiveError } from "../../../effect-core/src/errors.ts";
-import { VentureFs } from "../../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../../effect-core/src/run.ts";
+import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { type Codemod, type Outcome, type Refusal } from "./ast.ts";
 import { asyncFn } from "./async-fn.ts";
 import { consolePrints } from "./console.ts";
@@ -104,7 +104,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const only = flag(args, "--pattern");
   const dry = args.includes("--dry-run");
   const list = args.includes("--list");
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
     const chosen = codemods(args.includes("--entry-points")).filter((c) => only === undefined || c.id === only);
     if (list) { for (const c of chosen) console.log(`${c.id}: ${c.says}`); return; }
     if (units.length === 0) return yield* new CannotRun({ message: "say which unit to run on: --unit <path>, a folder or a file under packages/naive/src, scripts or frameworks; give it again to add a file another unit blocks on" });

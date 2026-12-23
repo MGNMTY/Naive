@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Schema } from "effect";
-import { ProcessFake } from "../../../effect-core/src/process.ts";
+import { ProcessFake } from "../../../kernel/src/ports/process.ts";
 import { dispatchRule } from "./dispatch.ts";
 import { findRule, formatRulesHuman, formatRulesJson, listRules, RULES, shrinkOnlyBaselines } from "./registry.ts";
 import { moveForSubject, Rule, ruleState, validateRegistry } from "./schema.ts";
@@ -13,7 +13,7 @@ import { moveForSubject, Rule, ruleState, validateRegistry } from "./schema.ts";
 const here = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = resolve(here, "../../../..");
 
-test("packages/daedalus/src/rules has zero imports from packages/naive (EE-479)", () => {
+test("packages/daedalus/src/rules has zero imports from packages/naive (EE-511)", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
   const files = readdirSync(here).filter((f) => f.endsWith(".ts"));
   assert.ok(files.length >= 4);

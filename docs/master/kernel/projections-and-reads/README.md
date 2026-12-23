@@ -106,7 +106,7 @@ Bound to `packages/naive/src/platform/graph/propagate.ts` (`graphStates`).
 
 ### Effects
 
-Bound to `packages/effect-core/src/fs.ts`.
+Bound to `packages/kernel/src/ports/fs.ts`.
 
 #### The projector port
 

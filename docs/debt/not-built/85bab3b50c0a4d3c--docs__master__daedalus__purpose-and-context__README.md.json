@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/purpose-and-context/README.md",
-  "anchor": "85bab3b50c0a4d3c",
-  "owner": "F-master",
-  "text": "- **The shared kernel is not Daedalus ([EE-491](../../../decisions/EE-491.json)).** The graph machine, the timeline, the shared Effect primitives and the machine's Lean proofs are a separate runtime package that every product runs on. Daedalus uses it for its own kinds and manages it like any other package; no running product imports Daedalus. The kernel package is not built beyond `packages/effect-core`."
-}

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/door-and-entry-classes/README.md",
-  "anchor": "d05ec253cf5d04b8",
-  "owner": "F-master",
-  "text": "Bound to `packages/effect-core/src/errors.ts` (`Refused` exists). `HeadMoved`, `UnknownKind`, `KeyInactive` and `Unsigned` are not built."
-}

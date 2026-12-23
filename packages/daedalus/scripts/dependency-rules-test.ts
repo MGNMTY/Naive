@@ -207,7 +207,7 @@ test("forbidden: blocks new imports across boundary, allows shrink-only baseline
   const findings = checkForbidden(r.dir, {
     "packages/daedalus -> packages/naive": {
       baseline: "packages/daedalus/scripts/boundary.json",
-      why: "EE-479 test",
+      why: "EE-511 test",
     },
   }, r.paths);
   assert.equal(findings.length, 2);

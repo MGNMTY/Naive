@@ -150,7 +150,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts`: a checkpoint caches
 
 ### Effects
 
-Bound to `packages/effect-core/src/errors.ts`: an illegal tree is a tagged `KindInvalid` from `register`, replacing the five throws. Not built.
+Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `KindInvalid` from `register`, replacing the five throws. Not built.
 
 ### Observation
 
