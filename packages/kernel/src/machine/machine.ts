@@ -493,7 +493,7 @@ const isContentChange = Schema.is(ContentChange);
  */
 function changeContent<S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M>, state: NodeState<S, D>, payload: unknown, event: string): Outcome<S, D> {
   const at = kind.states[state.s];
-  if (at.absorbing === true || at.stage === "absent") return stay(state, { rule: "no-row", why: `a ${state.s} ${kind.id} has no ${event}`, refuse_rule: null });
+  if (at.stage === "absent" || at.absorbing === true) return stay(state, { rule: "no-row", why: `a ${state.s} ${kind.id} has no ${event}`, refuse_rule: null });
   if (!isContentChange(payload) || typeof state.data !== "object" || state.data === null || Array.isArray(state.data)) {
     return stay(state, { rule: "no-event", why: `${kind.id} cannot read what the ${event} changes`, refuse_rule: null });
   }
