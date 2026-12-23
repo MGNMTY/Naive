@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-23-customer-service-merge",
+  "date": "2026-12-23",
+  "about": "Plans the paths of the first function merge: Customer Service's hand-written engine code moves into the folders of the elements that use it (EE-523, EE-524). Preflight reads a build's lines from main, so this entry lands first. It covers this one merge and is not a pass over the engine or over the other twelve functions.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/customer-service/**",
+      "verdict": "merge",
+      "why": "The function's programs and hand-written rules move into folders nested by level, each rule beside the element that uses it. The flat programs folder goes."
+    },
+    {
+      "paths": "packages/naive/src/functions/code-steps.ts",
+      "verdict": "add",
+      "why": "One list of every function's rules, so check-programs can hold that a program runs each one. It sits above the functions, because the engine should import none of them."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/programs/*.ts",
+      "verdict": "keep",
+      "why": "The programs of the twelve functions not merged yet change one import, because the lookup for a rule moves to engine/program."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs*",
+      "verdict": "keep",
+      "why": "The generated index of programs and the facts read from them follow the new paths."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/level-limits-test.ts",
+      "verdict": "keep",
+      "why": "Its import of the rule list follows the move."
+    },
+    {
+      "paths": "packages/naive/src/engine/case-triage*",
+      "verdict": "merge",
+      "why": "Case triage serves one activity, 6.2.2.2, so its code, questions and test move there and the program runs it."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-code/**",
+      "verdict": "merge",
+      "why": "Customer service's rules leave this folder. The rule's shape and lookup move to engine/program, and the other functions' rules stay until each is merged."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "add",
+      "why": "A program gains a label task, which asks the judge typed questions about each record and writes only the sure answers, and it holds the shape of a rule. A rule is given the key the run log uses."
+    },
+    {
+      "paths": "packages/naive/src/engine/*.ts",
+      "verdict": "keep",
+      "why": "The judge sites, the step judge and the workflow readers drop case triage or change an import. No new code is added here."
+    },
+    {
+      "paths": "packages/naive/importers/*.ts",
+      "verdict": "keep",
+      "why": "The program generator writes the nested folders for a merged function, and the runner finds a program by its process id."
+    },
+    {
+      "paths": "packages/naive/src/checks/*",
+      "verdict": "keep",
+      "why": "check-programs reads the one list of rules, the judge check reads the moved questions, and the list of rules no program runs shrinks."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/judge-sites-test.ts",
+      "verdict": "keep",
+      "why": "Reads the case triage questions at their new path."
+    },
+    {
+      "paths": "packages/naive/template/governance/**",
+      "verdict": "keep",
+      "why": "The case triage detector names the program that uses it."
+    },
+    {
+      "paths": "packages/naive/test/fixtures/workflows/**",
+      "verdict": "keep",
+      "why": "The case triage fixture names the moved questions."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "The baseline drops the old case triage file, which ran an effect outside an entry point."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The moved tests run from their new paths."
+    }
+  ]
+}
