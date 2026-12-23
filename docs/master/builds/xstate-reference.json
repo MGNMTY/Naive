@@ -1,0 +1,31 @@
+{
+  "id": "xstate-reference",
+  "realizes": [
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-23-xstate-reference",
+  "decisions": [
+    "EE-499",
+    "EE-526"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "random charts with parallel regions, history and done events rest in the same states as an independent interpreter of SCXML",
+        "test": "packages/naive/src/platform/graph/macrostep-xstate-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/macrostep-xstate-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/platform/graph/macrostep-xstate-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv898nh7iRVoT2PqX4znaqyN6"
+  }
+}
