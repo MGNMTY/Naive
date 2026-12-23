@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { moduleFor, tlaJar, verdict } from "./tla.ts";
+import { moduleFor, partFor, tlaJar, tlcArgs, verdict } from "./tla.ts";
 
 test("exit 0 holds, 10 to 14 is a violation, anything else is TLC failing to run", () => {
   assert.equal(verdict(0), "holds");
@@ -24,4 +24,14 @@ test("the jar is found with no service supplied, because a released kit may know
   } finally {
     if (before === undefined) delete process.env["TLA2TOOLS"]; else process.env["TLA2TOOLS"] = before;
   }
+});
+test("each run unpacks TLC's standard modules in its own folder, so two runs at once never read a half-written one", () => {
+  const args = (meta: string) => tlcArgs("/jars/tla2tools.jar", meta, "design.cfg", "Inherit.tla");
+  assert.ok(args("/tmp/naive-tlc-a").includes("-Djava.io.tmpdir=/tmp/naive-tlc-a"));
+  assert.ok(args("/tmp/naive-tlc-b").includes("-Djava.io.tmpdir=/tmp/naive-tlc-b"));
+  assert.ok(args("/tmp/naive-tlc-a").indexOf("-Djava.io.tmpdir=/tmp/naive-tlc-a") < args("/tmp/naive-tlc-a").indexOf("tlc2.TLC"), "a java option goes before the class");
+});
+test("two runs that both download the jar write to two files beside it", () => {
+  assert.notEqual(partFor("/cache/tla2tools.jar", 1), partFor("/cache/tla2tools.jar", 2));
+  assert.match(partFor("/cache/tla2tools.jar", 1), /^\/cache\//);
 });
