@@ -19,9 +19,11 @@ export interface Chart<S extends string, E extends string> {
   /** Document order matters: a state tries its transitions in this order. `history` goes to the target's history
    *  state, and a transition without it enters the target afresh, whatever the target remembers. `internal` keeps a
    *  compound source active when the target is inside it (SCXML type="internal"); without it the source is left. */
-  readonly transitions: readonly { readonly from: S; readonly on: E | `done.${S}`; readonly to: S; readonly history?: true; readonly internal?: true; readonly when?: (cfg: ReadonlySet<S>) => boolean }[];
+  readonly transitions: readonly Transition<S, E>[];
   readonly root: S;
 }
+/** `stay` is SCXML's transition with no target: it is taken, and no state is left or entered. */
+export interface Transition<S extends string, E extends string> { readonly from: S; readonly on: E | `done.${S}`; readonly to: S; readonly history?: true; readonly internal?: true; readonly stay?: true; readonly when?: (cfg: ReadonlySet<S>) => boolean }
 
 export interface Config<S extends string> { readonly active: ReadonlySet<S>; readonly history: ReadonlyMap<S, ReadonlySet<S>> }
 export interface Trace<S extends string> { readonly exited: readonly S[]; readonly entered: readonly S[]; readonly done: readonly S[] }
@@ -31,13 +33,25 @@ const ancestors = <S extends string>(c: Chart<S, string>, s: S): S[] => {
   for (let p = c.states[s].parent; p !== null; p = c.states[p].parent) out.push(p);
   return out;
 };
-const children = <S extends string>(c: Chart<S, string>, s: S): S[] => (Object.keys(c.states) as S[]).filter((x) => c.states[x].parent === s);
+/** A tree's children and document order, worked out once: a replay asks for them on every line, and a tree never changes. */
+const TREES = new WeakMap<object, { readonly children: ReadonlyMap<string, readonly string[]>; readonly order: readonly string[] }>();
+const treeOf = <S extends string>(c: Chart<S, string>): { readonly children: ReadonlyMap<S, readonly S[]>; readonly order: readonly S[] } => {
+  const have = TREES.get(c.states) as { readonly children: ReadonlyMap<S, readonly S[]>; readonly order: readonly S[] } | undefined;
+  if (have) return have;
+  const kids = new Map<S, S[]>();
+  for (const s of Object.keys(c.states) as S[]) {
+    const p = c.states[s].parent;
+    if (p !== null) kids.set(p, [...(kids.get(p) ?? []), s]);
+  }
+  const walk = (s: S): S[] => [s, ...(kids.get(s) ?? []).flatMap(walk)];
+  const made = { children: kids, order: walk(c.root) };
+  TREES.set(c.states, made);
+  return made;
+};
+const children = <S extends string>(c: Chart<S, string>, s: S): readonly S[] => treeOf(c).children.get(s) ?? [];
 const isDescendant = <S extends string>(c: Chart<S, string>, s: S, of: S) => ancestors(c, s).includes(of);
 /** Every state in document order: a state before its children, siblings in the order the chart lists them. */
-const documentOrder = <S extends string>(c: Chart<S, string>): S[] => {
-  const walk = (s: S): S[] => [s, ...children(c, s).flatMap(walk)];
-  return walk(c.root);
-};
+const documentOrder = <S extends string>(c: Chart<S, string>): readonly S[] => treeOf(c).order;
 /** The least common compound ancestor of a set of states (SCXML findLCCA). */
 const lcca = <S extends string>(c: Chart<S, string>, xs: readonly S[]): S => {
   for (const a of ancestors(c, xs[0]!)) if (c.states[a].type === "compound" || a === c.root) if (xs.slice(1).every((x) => isDescendant(c, x, a))) return a;
@@ -46,8 +60,10 @@ const lcca = <S extends string>(c: Chart<S, string>, xs: readonly S[]): S => {
 
 /** The states to enter for target `t`, completed downward by initial states, history and every region of a parallel. */
 const entrySet = <S extends string>(c: Chart<S, string>, t: S, useHistory: boolean, h: ReadonlyMap<S, ReadonlySet<S>>, into: Set<S>): void => {
+  const n: StateNode<S> | undefined = c.states[t];
+  // A chart may name a state it lacks until `kindProblems` reports it: nothing is entered for it.
+  if (n === undefined) return;
   into.add(t);
-  const n = c.states[t];
   if (n.type === "compound") {
     const remembered = useHistory ? h.get(t) : undefined;
     if (remembered && remembered.size && n.history === "deep") {
@@ -76,14 +92,20 @@ const isDone = <S extends string>(c: Chart<S, string>, s: S, active: ReadonlySet
   return false;
 };
 
+/** What one microstep did: the configuration after it, the states it left and entered, and the transitions it took. */
+export interface Micro<S extends string, E extends string> { readonly cfg: Config<S>; readonly trace: Trace<S>; readonly taken: readonly Transition<S, E>[] }
+/** Whether a transition's guard holds now. By default its own `when` answers. */
+export type Holds<S extends string, E extends string> = (t: Transition<S, E>, cfg: ReadonlySet<S>) => boolean;
+const ownGuard = <S extends string, E extends string>(t: Transition<S, E>, cfg: ReadonlySet<S>): boolean => t.when?.(cfg) ?? true;
+
 /** One microstep. Null when no transition is enabled. */
-export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cfg: Config<S>, ev: string): { readonly cfg: Config<S>; readonly trace: Trace<S> } | null => {
+export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cfg: Config<S>, ev: string, holds: Holds<S, E> = ownGuard): Micro<S, E> | null => {
   const order = documentOrder(c);
-  type T = Chart<S, E>["transitions"][number];
+  type T = Transition<S, E>;
   const leaves = order.filter((s) => cfg.active.has(s) && !children(c, s).length);
   const picks = leaves.flatMap((leaf): T[] => {
     for (const s of [leaf, ...ancestors(c, leaf)]) {
-      const t = c.transitions.find((x) => x.from === s && x.on === ev && (x.when?.(cfg.active) ?? true));
+      const t = c.transitions.find((x) => x.from === s && x.on === ev && holds(x, cfg.active));
       if (t) return [t];
     }
     return [];
@@ -94,7 +116,7 @@ export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cf
     return inside ? t.from : lcca(c, [t.from, ...targets]);
   };
   const domains = new Map([...new Set(picks)].map((t) => [t, domainOf(t)]));
-  const exitOf = (t: T) => [...cfg.active].filter((s) => isDescendant(c, s, domains.get(t)!));
+  const exitOf = (t: T) => t.stay === true ? [] : [...cfg.active].filter((s) => isDescendant(c, s, domains.get(t)!));
   let chosen: T[] = [];
   for (const t of domains.keys()) {
     const exits = exitOf(t);
@@ -116,6 +138,7 @@ export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cf
   const active = new Set([...cfg.active].filter((s) => !exit.includes(s)));
   const enter = new Set<S>();
   for (const t of chosen) {
+    if (t.stay === true) continue;
     entrySet(c, t.to, t.history === true, history, enter);
     for (const a of ancestors(c, t.to)) if (isDescendant(c, a, domains.get(t)!)) enter.add(a);
     // A parallel ancestor entered on the way down enters every one of its regions.
@@ -133,7 +156,7 @@ export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cf
     done.push(p);
     for (p = c.states[p].parent; p !== null && c.states[p].type === "parallel" && isDone(c, p, active); p = c.states[p].parent) if (!done.includes(p)) done.push(p);
   }
-  return { cfg: { active, history }, trace: { exited: exit, entered, done } };
+  return { cfg: { active, history }, trace: { exited: exit, entered, done }, taken: chosen };
 };
 
 /** One admitted event: its microstep, then one microstep per raised done event, run to completion. */
@@ -142,9 +165,12 @@ export type Macro<S extends string> =
   | { readonly _tag: "NoTransition" }
   /** Done events kept raising each other past any bound a chart of this size allows: the event is refused, the node is unchanged. */
   | { readonly _tag: "NoEnd"; readonly after: number };
-export const macrostep = <S extends string, E extends string>(c: Chart<S, E>, cfg: Config<S>, ev: E): Macro<S> => {
-  const first = microstep(c, cfg, ev);
+/** `each` hears every microstep as it lands, before the next one's guards are asked, so a guard on a done event reads
+ *  what the microsteps before it did. */
+export const macrostep = <S extends string, E extends string>(c: Chart<S, E>, cfg: Config<S>, ev: E, holds: Holds<S, E> = ownGuard, each: (on: string, did: Micro<S, E>) => void = () => {}): Macro<S> => {
+  const first = microstep(c, cfg, ev, holds);
   if (!first) return { _tag: "NoTransition" };
+  each(ev, first);
   const traces = [first.trace];
   let now = first.cfg;
   const queue = [...first.trace.done];
@@ -152,18 +178,22 @@ export const macrostep = <S extends string, E extends string>(c: Chart<S, E>, cf
   for (let n = 0; queue.length; n++) {
     if (n > bound) return { _tag: "NoEnd", after: n };
     const s = queue.shift()!;
-    const next = microstep(c, now, `done.${s}`);
-    if (next) { now = next.cfg; traces.push(next.trace); queue.push(...next.trace.done); }
+    const next = microstep(c, now, `done.${s}`, holds);
+    if (next) { each(`done.${s}`, next); now = next.cfg; traces.push(next.trace); queue.push(...next.trace.done); }
   }
   return { _tag: "Moved", cfg: now, trace: traces };
 };
 
 /** The configuration a node starts in. */
-export const initialConfig = <S extends string>(c: Chart<S, string>): Config<S> => {
+export const initialConfig = <S extends string>(c: Chart<S, string>): Config<S> => ({ active: inOrder(c, entering(c, c.root)), history: new Map() });
+/** The configuration of a node known only by its top-level state: that state entered afresh. */
+export const configAt = <S extends string>(c: Chart<S, string>, top: S): Config<S> => ({ active: inOrder(c, new Set([c.root, ...entering(c, top)])), history: new Map() });
+const entering = <S extends string>(c: Chart<S, string>, s: S): ReadonlySet<S> => {
   const enter = new Set<S>();
-  entrySet(c, c.root, false, new Map(), enter);
-  return { active: enter, history: new Map() };
+  entrySet(c, s, false, new Map(), enter);
+  return enter;
 };
+const inOrder = <S extends string>(c: Chart<S, string>, of: ReadonlySet<S>): ReadonlySet<S> => new Set(documentOrder(c).filter((s) => of.has(s)));
 
 /** A legal configuration (SCXML 3.11): the root, every active compound has exactly one active child, every active parallel all of its children. */
 export const legal = <S extends string>(c: Chart<S, string>, active: ReadonlySet<S>): boolean =>
@@ -175,18 +205,36 @@ export const legal = <S extends string>(c: Chart<S, string>, active: ReadonlySet
     return n.type === "compound" ? kids.length === 1 : n.type === "parallel" ? kids.length === children(c, s).length : true;
   });
 
+/** A state as a kind writes it. One with no `parent` is a top-level state, and one with no `type` is atomic. */
+export type StateShape<S extends string> = { readonly parent?: S } & (
+  | { readonly type?: "atomic"; readonly absorbing?: true }
+  | { readonly type: "final"; readonly absorbing?: never }
+  | { readonly type: "compound"; readonly absorbing?: never; readonly initial: S; readonly history?: "shallow" | "deep" }
+  | { readonly type: "parallel"; readonly absorbing?: never }
+);
+/** The root over a kind's top-level states. No state id may hold a `#`, so no kind's own state is it. */
+export const ROOT = "#";
+export type Root = typeof ROOT;
+
 /**
- * Today's flat kinds on the new machine: every flat status becomes an atomic child of one compound root, every row a
- * transition. Replay of any timeline gives, on both machines, the same status (the one active atomic state), which
- * the fixture replay checks for every kind on main before the flat machine is removed.
+ * A kind as a chart: its top-level states are the children of one compound root, so a flat kind is the case where
+ * every state is one. An absorbing state is final, and `to: "same"` is a transition with no target.
  */
-export const fromFlat = <S extends string, E extends string>(flat: {
-  readonly states: Readonly<Record<S, { readonly absorbing?: true }>>;
+export const chartOf = <S extends string, E extends string>(kind: {
+  readonly states: Readonly<Record<S, StateShape<S>>>;
   readonly initial: S;
-  readonly moves: readonly { readonly from: S | readonly S[]; readonly on: E; readonly to: S | "same" }[];
-}): Chart<S | "kind", E> => {
-  const states = { kind: { type: "compound", parent: null, initial: flat.initial } } as Record<S | "kind", StateNode<S | "kind">>;
-  for (const s of Object.keys(flat.states) as S[]) states[s] = { type: flat.states[s].absorbing ? "final" : "atomic", parent: "kind" };
-  const transitions = flat.moves.flatMap((m) => (typeof m.from === "string" ? [m.from] : m.from).map((from) => ({ from, on: m.on, to: m.to === "same" ? from : m.to })));
-  return { root: "kind", states, transitions };
+  readonly moves: readonly { readonly from: S | readonly S[]; readonly on: E | `done.${S}`; readonly to: S | "same"; readonly history?: true; readonly internal?: true }[];
+}): Chart<S | Root, E> => {
+  const states = { [ROOT]: { type: "compound", parent: null, initial: kind.initial } } as Record<S | Root, StateNode<S | Root>>;
+  for (const s of Object.keys(kind.states) as S[]) {
+    const n: StateShape<S> = kind.states[s], parent: S | Root = n.parent ?? ROOT;
+    states[s] = n.type === "compound" ? { type: n.type, parent, initial: n.initial, ...(n.history ? { history: n.history } : {}) }
+      : n.type === "parallel" || n.type === "final" ? { type: n.type, parent }
+      : { type: n.absorbing ? "final" : "atomic", parent };
+  }
+  const transitions = kind.moves.flatMap((m) => (typeof m.from === "string" ? [m.from as S] : m.from as readonly S[]).map((from): Transition<S | Root, E> => ({
+    from, on: m.on, to: m.to === "same" ? from : m.to,
+    ...(m.to === "same" ? { stay: true as const } : {}), ...(m.history ? { history: m.history } : {}), ...(m.internal ? { internal: m.internal } : {}),
+  })));
+  return { root: ROOT, states, transitions };
 };

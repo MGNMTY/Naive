@@ -27,6 +27,7 @@
 // `reduce`, `raises` or the refusal text.
 
 import { createHash } from "node:crypto";
+import { chartOf, configAt, legal, macrostep, microstep, ROOT, type Chart, type Config, type Root, type StateShape, type Transition } from "./macrostep.ts";
 
 declare const brand: unique symbol;
 type Brand<T, B extends string> = T & { readonly [brand]: B };
@@ -130,8 +131,13 @@ export const clearCauses = (causes: readonly Cause[], keys: readonly CauseKey[])
 export const standingOf = (causes: readonly Cause[]): Standing =>
   causes.some((c) => c.weight === "down") ? "down" : causes.some((c) => c.weight === "impaired") ? "impaired" : causes.length ? "note" : "sound";
 
-/** A node's own state: its status, its data and the causes its own events raised. Replay gives it. */
-export interface NodeState<S extends string, D> { readonly s: S; readonly data: D; readonly causes: readonly Cause[] }
+/**
+ * A node's own state: its status, its data and the causes its own events raised. Replay gives it. `s` is the active
+ * top-level state, which is the whole of a flat kind's status. A kind with nested states adds `cfg`.
+ */
+export interface NodeState<S extends string, D> { readonly s: S; readonly data: D; readonly causes: readonly Cause[]; readonly cfg?: Configuration<S> }
+/** Every active state of a node, and what each state with a history remembers, in document order. Plain data, so a checkpoint holds it. */
+export interface Configuration<S extends string> { readonly active: readonly S[]; readonly history: Readonly<Partial<Record<S, readonly S[]>>> }
 /** A node's effective state: its own state and what its edges bring. `propagate.ts` gives it. */
 export interface Effective<S extends string = string, D = unknown> {
   readonly id: NodeId;
@@ -181,18 +187,35 @@ export interface EventSpec<P> {
 /** One of a kind's events, with the payload its spec parses. */
 export type EventOf<M> = { readonly [K in keyof M & string]: { readonly kind: K; readonly payload: M[K] } }[keyof M & string];
 
-export interface StateSpec { readonly stage: Stage; readonly absorbing?: true }
+/** What entering or leaving a state does to the node. Pure, and it never changes the status. */
+export interface Action<D> {
+  reduce?(data: D, event: { readonly kind: string; readonly payload: unknown }): D;
+  raises?(event: { readonly kind: string; readonly payload: unknown }): readonly CauseSeed[];
+  clears?(event: { readonly kind: string; readonly payload: unknown }): readonly CauseKey[];
+}
+/** A state: atomic when it names no type, and top-level when it names no parent. A node's stage is its top-level state's. */
+export type StateSpec<S extends string = string, D = unknown> = StateShape<S> & { readonly stage: Stage; readonly entry?: Action<D>; readonly exit?: Action<D> };
 /**
  * One row of the table. The first row from this state on this event whose guards all hold wins. `to: "same"` keeps
  * the status and still runs `reduce`, `raises` and `clears`, which is how a goal's amend and an element's observed
- * run are the same shape as a move.
+ * run are the same shape as a move. In a kind with nested states a child's row beats its ancestor's, and every
+ * parallel region takes its own.
  */
 export interface Move<S extends string, M> {
   readonly from: S | readonly S[];
   readonly on: keyof M & string;
   readonly to: S | "same";
+  /** Goes to what the target remembers instead of its start. The target declares the history. */
+  readonly history?: true;
+  /** Stays inside a compound source when the target is inside it. */
+  readonly internal?: true;
   readonly when?: readonly string[];
 }
+/**
+ * A row for `done.<state>`, the event the machine raises itself when a compound state's final child is entered or every
+ * region of a parallel state is final. Nobody fires it, so it has no `EventSpec`.
+ */
+export interface DoneMove<S extends string> extends Omit<Move<S, Record<string, unknown>>, "on"> { readonly on: `done.${S}` }
 export interface GuardCtx<S extends string, D> {
   readonly state: NodeState<S, D>;
   readonly payload: unknown;
@@ -232,10 +255,12 @@ export interface Stored<S extends string, D, M> {
 export interface NodeKind<S extends string, D, M extends Record<string, unknown>> {
   readonly id: KindId;
   readonly source: "events";
-  readonly states: Readonly<Record<S, StateSpec>>;
+  readonly states: Readonly<Record<S, StateSpec<S, D>>>;
   readonly initial: { readonly s: S; readonly data: D };
   readonly events: { readonly [K in keyof M & string]: EventSpec<M[K]> };
   readonly moves: readonly Move<S, M>[];
+  /** The rows for the done events of nested states. */
+  readonly done?: readonly DoneMove<S>[];
   readonly guards?: Readonly<Record<string, Guard<S, D>>>;
   /** The data after an admitted event. Pure. Never changes the status. */
   readonly reduce?: (data: D, event: EventOf<M>, to: S) => D;
@@ -254,7 +279,7 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
 export interface DerivedKind<S extends string, D> {
   readonly id: KindId;
   readonly source: "edges";
-  readonly states: Readonly<Record<S, StateSpec>>;
+  readonly states: Readonly<Record<S, StateSpec<S, D>>>;
   readonly reads: readonly EdgeKind[];
   readonly after: readonly KindId[];
   readonly derive: (depends: (edge: EdgeKind) => readonly Effective[], on: Instant) => { readonly s: S; readonly data: D };
@@ -262,7 +287,7 @@ export interface DerivedKind<S extends string, D> {
 
 /** Why an event did not move a node. `rule` is the machine's own reason, not a gate rule. */
 export interface Refusal {
-  readonly rule: "no-event" | "no-row" | "guard" | "authority";
+  readonly rule: "no-event" | "no-row" | "guard" | "authority" | "no-end";
   readonly why: string;
   readonly refuse_rule: RefuseRule | null;
 }
@@ -294,7 +319,43 @@ export interface StepCtx {
 }
 
 const stay = <S extends string, D>(state: NodeState<S, D>, refusal: Refusal): Outcome<S, D> => ({ to: state, moved: false, held: false, refused: refusal });
-const froms = <S extends string, M>(m: Move<S, M>): readonly S[] => (Array.isArray(m.from) ? m.from : [m.from as S]);
+const froms = <S extends string>(m: { readonly from: S | readonly S[] }): readonly S[] => (Array.isArray(m.from) ? m.from : [m.from as S]);
+
+/** A kind's chart, with the guard names of each transition and whether any state is nested. Built once per kind. */
+interface KindChart { readonly chart: Chart<string, string>; readonly when: ReadonlyMap<Transition<string, string>, readonly string[]>; readonly nested: boolean }
+const CHARTS = new WeakMap<object, KindChart>();
+function chartFor(kind: { readonly states: Readonly<Record<string, StateShape<string>>>; readonly initial: { readonly s: string }; readonly moves: readonly Move<string, Record<string, unknown>>[]; readonly done?: readonly DoneMove<string>[] }): KindChart {
+  const have = CHARTS.get(kind);
+  if (have) return have;
+  const rows = [...kind.moves, ...(kind.done ?? [])];
+  const chart = chartOf<string, string>({ states: kind.states, initial: kind.initial.s, moves: rows });
+  const names = rows.flatMap((m) => froms(m).map(() => m.when ?? []));
+  const made = {
+    chart, when: new Map(chart.transitions.map((t, i) => [t, names[i]!])),
+    nested: Object.values(kind.states).some((n) => n.parent !== undefined || n.type === "compound" || n.type === "parallel"),
+  };
+  CHARTS.set(kind, made);
+  return made;
+}
+/** The machine's own form of where a node is: every active state under the root. */
+const configOf = (k: KindChart, state: NodeState<string, unknown>): Config<string> =>
+  state.cfg === undefined
+    ? configAt(k.chart, state.s)
+    : { active: new Set([ROOT, ...state.cfg.active]), history: new Map(Object.entries(state.cfg.history).map(([s, kept]) => [s, new Set(kept)])) };
+/** And back: the active top-level state, with the rest of the configuration when the kind has nested states. */
+function placed(k: KindChart, cfg: Config<string>): { readonly s: string; readonly cfg?: Configuration<string> } {
+  const active = Object.keys(k.chart.states).filter((s) => s !== ROOT && cfg.active.has(s));
+  const s = active.find((x) => k.chart.states[x]!.parent === ROOT)!;
+  if (!k.nested) return { s };
+  const order = (of: ReadonlySet<string>) => Object.keys(k.chart.states).filter((x) => of.has(x));
+  return { s, cfg: { active, history: Object.fromEntries(order(new Set(cfg.history.keys())).map((x) => [x, order(cfg.history.get(x)!)])) } };
+}
+/** A node placed in a top-level state with nothing else known: that state entered afresh. */
+const arriveAt = <S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M>, s: S, data: D): NodeState<S, D> => {
+  const k = chartFor(kind as never);
+  if (!k.nested) return { s, data, causes: [] };
+  return { ...(placed(k, configAt(k.chart, s)) as { readonly s: S; readonly cfg?: Configuration<S> }), data, causes: [] };
+};
 
 /** Whether an actor may fire an event of this authority. */
 export function mayFire(by: Authority, ctx: Pick<StepCtx, "actor" | "party">): boolean {
@@ -307,10 +368,14 @@ export function mayFire(by: Authority, ctx: Pick<StepCtx, "actor" | "party">): b
 }
 
 /**
- * One step of any kind's machine. Total: every state, event and actor gives a state. In order, which is the design's
- * three rules: the kind has the event; the state has a row for it; the row's guards hold, or the event is
- * overridable and a person gave a reason; the actor may fire it, else the event's `agent` column holds or refuses it.
- * A row with no match is refused for a person too, because nobody breaks a machine.
+ * One step of any kind's machine: one external event, run to completion as SCXML does (`macrostep.ts`). Total: every
+ * state, event and actor gives a state. In order, which is the design's three rules: the kind has the event; a state
+ * the node is in has a row for it; the row's guards hold, or the event is overridable and a person gave a reason; the
+ * actor may fire it, else the event's `agent` column holds or refuses it. A row with no match is refused for a person
+ * too, because nobody breaks a machine. The done events the machine raises itself need no actor.
+ *
+ * The data changes in this order: the exit actions of the states left, the event's own `reduce`, `clears` and
+ * `raises`, then the entry actions of the states entered. A done event runs exit and entry actions alone.
  */
 export function step<S extends string, D, M extends Record<string, unknown>>(
   kind: NodeKind<S, D, M>, state: NodeState<S, D>, event: EventOf<M>, ctx: StepCtx,
@@ -320,15 +385,20 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   if (event.kind === "baseline" && kind.stored && kind.events[event.kind as keyof M & string] === undefined) {
     const read = kind.stored.read(event.payload);
     if (!read) return stay(state, { rule: "no-event", why: `${kind.id} cannot read what the record claims`, refuse_rule: null });
-    return { to: { s: read.s, data: read.data, causes: [] }, moved: true, held: false, refused: null };
+    return { to: arriveAt(kind, read.s, read.data), moved: true, held: false, refused: null };
   }
   const spec: EventSpec<unknown> | undefined = kind.events[event.kind];
   if (!spec) return stay(state, { rule: "no-event", why: `${kind.id} has no event ${event.kind}`, refuse_rule: null });
-  const rows = kind.moves.filter((m) => froms(m).includes(state.s) && m.on === event.kind);
+  const k = chartFor(kind as never);
+  const from = configOf(k, state as NodeState<string, unknown>);
+  const rows = k.chart.transitions.filter((t) => t.on === event.kind && from.active.has(t.from));
   if (!rows.length) return stay(state, { rule: "no-row", why: `a ${state.s} ${kind.id} has no ${event.kind}`, refuse_rule: null });
-  const guardCtx: GuardCtx<S, D> = { state, payload: event.payload, actor: ctx.actor, at: ctx.at, depends: ctx.depends };
-  const failed = (m: Move<S, M>): string | null => {
-    for (const name of m.when ?? []) {
+
+  /** The node as the microsteps so far left it, which is what the next one's guards read. */
+  let now = state;
+  const failed = (t: Transition<string, string>): string | null => {
+    const guardCtx: GuardCtx<S, D> = { state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends: ctx.depends };
+    for (const name of k.when.get(t) ?? []) {
       const guard = kind.guards?.[name];
       if (!guard) return `${kind.id} has no guard ${name}`;
       const why = guard(guardCtx);
@@ -336,20 +406,30 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     }
     return null;
   };
-  let row = rows.find((m) => failed(m) === null);
-  if (!row) {
-    const overridden = spec.overridable === true && ctx.override !== null && ctx.actor.kind === "person";
-    if (!overridden) return stay(state, { rule: "guard", why: failed(rows[0]!) ?? "a guard failed", refuse_rule: null });
-    row = rows[0]!;
+  const overridden = microstep(k.chart, from, event.kind, (t) => failed(t) === null) === null;
+  if (overridden && !(spec.overridable === true && ctx.override !== null && ctx.actor.kind === "person")) {
+    return stay(state, { rule: "guard", why: failed(rows[0]!) ?? "a guard failed", refuse_rule: null });
   }
   if (!ctx.admitted && !mayFire(spec.by, ctx)) {
     if (spec.agent === "hold") return { to: state, moved: false, held: true, refused: null };
     return stay(state, { rule: "authority", why: spec.why, refuse_rule: spec.refuse_rule });
   }
-  const to = row.to === "same" ? state.s : row.to;
-  const data = kind.reduce ? kind.reduce(state.data, event, to) : state.data;
-  const causes = raiseCauses(clearCauses(state.causes, kind.clears?.(event, to) ?? []), kind.raises?.(event, to) ?? []);
-  return { to: { s: to, data, causes }, moved: true, held: false, refused: null };
+
+  const act = (action: Action<D> | undefined, on: { readonly kind: string; readonly payload: unknown }): void => {
+    if (!action) return;
+    now = { ...now, data: action.reduce?.(now.data, on) ?? now.data, causes: raiseCauses(clearCauses(now.causes, action.clears?.(on) ?? []), action.raises?.(on) ?? []) };
+  };
+  // An override passes the guards of the event a person named, never those of a done event it leads to.
+  const out = macrostep(k.chart, from, event.kind, (t) => (overridden && t.on === event.kind) || failed(t) === null, (on, did) => {
+    const cause = on === event.kind ? event : { kind: on, payload: null };
+    for (const s of did.trace.exited) act(kind.states[s as S]?.exit, cause);
+    const at = placed(k, did.cfg) as { readonly s: S; readonly cfg?: Configuration<S> };
+    now = { ...at, data: now.data, causes: now.causes };
+    if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
+    for (const s of did.trace.entered) act(kind.states[s as S]?.entry, cause);
+  });
+  if (out._tag !== "Moved") return stay(state, { rule: "no-end", why: `${event.kind} sets off done events of ${kind.id} that never settle`, refuse_rule: null });
+  return { to: now, moved: true, held: false, refused: null };
 }
 
 /** One logged event of one node, as the machine needs it. The timeline's stamp is timeline.ts; occurrenceOf adapts one. */
@@ -386,7 +466,7 @@ const TIMER_BOUND = 1000;
 export function replay<S extends string, D, M extends Record<string, unknown>>(
   kind: NodeKind<S, D, M>, events: readonly Occurrence[], on: Instant, from?: NodeState<S, D>,
 ): Replayed<S, D> {
-  let state: NodeState<S, D> = from ?? { s: kind.initial.s, data: kind.initial.data, causes: [] };
+  let state: NodeState<S, D> = from ?? arriveAt(kind, kind.initial.s, kind.initial.data);
   const anomalies: { at: Instant; kind: string; refusal: Refusal }[] = [];
   const ctx = (actor: Actor, at: Instant, override: string | null): StepCtx =>
     ({ actor, at, depends: () => [], override, party: () => false, admitted: true });
@@ -423,14 +503,15 @@ export function replay<S extends string, D, M extends Record<string, unknown>>(
 
 /** The table as data: what the authority table prints and what the Lean generator reads. One row per `from`. */
 export interface MachineTable {
-  readonly states: readonly { readonly s: string; readonly stage: Stage; readonly absorbing: boolean }[];
+  /** `nested` is there only for a state that has a parent or children, so a flat kind's table and its sha never change. */
+  readonly states: readonly { readonly s: string; readonly stage: Stage; readonly absorbing: boolean; readonly nested?: StateShape<string> }[];
   readonly events: readonly {
     readonly kind: string; readonly class: EventClass; readonly by: Authority;
     readonly agent: "hold" | "refuse"; readonly refuse_rule: RefuseRule | null; readonly overridable: boolean;
     /** The rule in one sentence. The door fills `{name}` from the event's payload when it refuses. */
     readonly why: string;
   }[];
-  readonly moves: readonly { readonly from: string; readonly on: string; readonly to: string; readonly when: readonly string[] }[];
+  readonly moves: readonly { readonly from: string; readonly on: string; readonly to: string; readonly when: readonly string[]; readonly history?: true; readonly internal?: true }[];
   /** The guards the kind defines, sorted. A row naming one it does not define is a `kindProblems` sentence. */
   readonly guards: readonly string[];
 }
@@ -481,7 +562,11 @@ const shaOf = (x: unknown): Sha => createHash("sha256").update(JSON.stringify(so
 
 /** A kind as data, with its table, its sha and its raw step. Pure: it records nothing. */
 export function describe<S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M> | DerivedKind<S, D>): RegisteredKind {
-  const states = (Object.keys(kind.states) as S[]).map((s) => ({ s: s as string, stage: kind.states[s].stage, absorbing: kind.states[s].absorbing === true }));
+  const states = (Object.keys(kind.states) as S[]).map((s) => {
+    const { entry: _entry, exit: _exit, stage, ...shape } = kind.states[s] as StateSpec<string>;
+    const absorbing = shape.absorbing === true;
+    return { s: s as string, stage, absorbing, ...(shape.parent !== undefined || (shape.type !== undefined && shape.type !== "atomic") ? { nested: shape } : {}) };
+  });
   const events = kind.source === "events"
     ? (Object.keys(kind.events) as (keyof M & string)[]).map((k) => {
       const spec = kind.events[k];
@@ -489,7 +574,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
     })
     : [];
   const moves = kind.source === "events"
-    ? kind.moves.flatMap((m) => froms(m).map((f) => ({ from: f as string, on: m.on as string, to: m.to as string, when: [...(m.when ?? [])] })))
+    ? [...kind.moves, ...(kind.done ?? [])].flatMap((m) => froms(m).map((f) => ({ from: f as string, on: m.on as string, to: m.to as string, when: [...(m.when ?? [])], ...(m.history ? { history: m.history } : {}), ...(m.internal ? { internal: m.internal } : {}) })))
     : [];
   const guards = kind.source === "events" ? Object.keys(kind.guards ?? {}).sort() : [];
   const table: MachineTable = { states, events, moves, guards };
@@ -511,7 +596,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
       // The control alone: the same states, events and rows, the guards read by name, and no `reduce`, `raises`,
       // `clears` or `timers`, which the Lean model does not model and which would read a payload no case gives.
       const driven: NodeKind<S, D, M> = {
-        id: kind.id, source: "events", states: kind.states, initial: kind.initial, events: kind.events, moves: kind.moves,
+        id: kind.id, source: "events", states: kind.states, initial: kind.initial, events: kind.events, moves: kind.moves, ...(kind.done ? { done: kind.done } : {}),
         guards: Object.fromEntries(named.map((g) => [g, (): string | null => (holds.includes(g) ? null : `${g} does not hold`)])),
       };
       return (state: NodeState<string, unknown>, k: string, payload: unknown, ctx: StepCtx): Outcome<string, unknown> =>
@@ -528,7 +613,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
     }
     : null;
   const initial: NodeState<string, unknown> | null = kind.source === "events"
-    ? { s: kind.initial.s as string, data: kind.initial.data as unknown, causes: [] }
+    ? arriveAt(kind, kind.initial.s, kind.initial.data) as NodeState<string, unknown>
     : null;
   const replayRaw = kind.source === "events"
     ? (events: readonly Occurrence[], on: Instant, from?: NodeState<string, unknown>): Replayed<string, unknown> =>
@@ -573,10 +658,11 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>): readonly
     const absorbing = new Set(states.filter((s) => s.absorbing).map((s) => s.s));
     const kinds_ = new Map(events.map((e) => [e.kind, e]));
     for (const s of states) if (!STAGES.includes(s.stage)) out.push(`${id}: the state ${s.s} has no stage, it has ${JSON.stringify(s.stage)}`);
+    out.push(...treeProblems(id, k.table));
     for (const m of moves) {
       if (!names.has(m.from)) out.push(`${id}: the row ${m.from} on ${m.on} comes from a state the kind lacks`);
       if (m.to !== "same" && !names.has(m.to)) out.push(`${id}: the row ${m.from} on ${m.on} goes to a state the kind lacks, ${m.to}`);
-      if (!kinds_.has(m.on)) out.push(`${id}: the row ${m.from} on ${m.on} names an event the kind lacks`);
+      if (!m.on.startsWith("done.") && !kinds_.has(m.on)) out.push(`${id}: the row ${m.from} on ${m.on} names an event the kind lacks`);
       if (absorbing.has(m.from)) out.push(`${id}: the row ${m.from} on ${m.on} leaves ${m.from}, which is absorbing: nothing leaves an absorbing state`);
       if (m.to !== "same" && absorbing.has(m.to) && kinds_.get(m.on)?.overridable) out.push(`${id}: ${m.on} is overridable and reaches the absorbing state ${m.to}: a person never overrides a guard on a one-way move`);
       for (const g of m.when) if (!k.table.guards.includes(g)) out.push(`${id}: the row ${m.from} on ${m.on} names a guard the kind does not define, ${g}`);
@@ -604,6 +690,34 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>): readonly
     for (const a of k.after) if (!all.has(a)) out.push(`${id}: it runs after ${a}, which is not registered`);
   }
   for (const id of derivedCycles(all)) out.push(`${id}: the derived kinds run in a cycle, so the derived pass would loop`);
+  return out;
+}
+
+/** The rules of a tree of states, which a flat kind meets by having no parent and no child. */
+function treeProblems(id: KindId, { states, moves }: MachineTable): readonly string[] {
+  const out: string[] = [];
+  const shape = new Map(states.map((s) => [s.s, s.nested ?? {}] as readonly [string, StateShape<string>]));
+  const typeOf = (s: string) => shape.get(s)?.type ?? "atomic";
+  for (const { s, absorbing } of states) {
+    const n = shape.get(s)!;
+    if (s.includes(ROOT)) out.push(`${id}: the state ${s} holds a ${ROOT}, which names the root over a kind's states`);
+    if (n.parent !== undefined) {
+      if (!shape.has(n.parent)) out.push(`${id}: the state ${s} sits in ${n.parent}, which the kind lacks`);
+      else if (typeOf(n.parent) !== "compound" && typeOf(n.parent) !== "parallel") out.push(`${id}: the state ${s} sits in ${n.parent}, which is ${typeOf(n.parent)} and holds no states`);
+      if (absorbing) out.push(`${id}: the state ${s} is nested and absorbing: only a top-level state absorbs, and a nested end is final`);
+      const above = new Set<string>();
+      for (let p: string | undefined = n.parent; p !== undefined && !above.has(p); p = shape.get(p)?.parent) above.add(p);
+      if (above.has(s)) out.push(`${id}: the state ${s} sits inside itself`);
+    }
+    if (n.type === "compound" && shape.get(n.initial)?.parent !== s) out.push(`${id}: the state ${s} starts in ${n.initial}, which is not one of its own`);
+    if (n.type === "parallel" && !states.some((x) => shape.get(x.s)!.parent === s)) out.push(`${id}: the state ${s} is parallel and has no region`);
+  }
+  for (const m of moves) {
+    const to = shape.get(m.to), done = m.on.startsWith("done.") ? m.on.slice("done.".length) : null;
+    if (typeOf(m.from) === "final") out.push(`${id}: the row ${m.from} on ${m.on} leaves ${m.from}, which is final: its parent's rows leave it`);
+    if (done !== null && typeOf(done) !== "compound" && typeOf(done) !== "parallel") out.push(`${id}: the row ${m.from} on ${m.on} waits for ${m.on}, which is never raised: ${done} holds no states`);
+    if (m.history && !(to?.type === "compound" && to.history) && !(to?.type === "parallel")) out.push(`${id}: the row ${m.from} on ${m.on} goes to the history of ${m.to}, which keeps none`);
+  }
   return out;
 }
 

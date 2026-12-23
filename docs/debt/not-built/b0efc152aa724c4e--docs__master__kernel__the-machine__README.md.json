@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/the-machine/README.md",
+  "anchor": "b0efc152aa724c4e",
+  "owner": "F-master",
+  "text": "- Give the machine a state's own timers, `timersAfter` in `timers.ts`, in place of the kind's one `timers` function (not built)."
+}

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/the-machine/README.md",
-  "anchor": "3ad7664be03660ea",
-  "owner": "F-master",
-  "text": "An `Action` is the pure shape `reduce`, `raises` and `clears` already have. `Move.from` and `Move.to` name any state in the tree, `to` may name a history state, and `\"same\"` stays an internal transition. Not built."
-}

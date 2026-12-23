@@ -9,11 +9,11 @@ Every node kind is a statechart in Harel's sense: states nest inside states, par
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Behavior of every node, with Effect and Lean bindings in the white box |
 | Layer (MOF) | M2: the statechart metamodel every kind instantiates |
 | Platform (MDA, relative) | Black box independent of any product, store and language; white box specific to TypeScript, `effect@4.2.1` and Lean 4 |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition. The flat machine is in operation; the statechart machine is not built |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation: every kind runs on the statechart machine; its Lean model over configurations is not built |
 | Verification method | analysis: [models/statechart](../models/statechart/Statechart.tla), TLC 1.7.4, `design.cfg` holds in 59 distinct states, `noexit.cfg`, `nohistory.cfg` and `earlydone.cfg` each break one rule; the Lean model over configurations is not built |
-| Evidence | the model above; today's flat machine `packages/naive/src/platform/graph/machine.ts` and `packages/naive/lean/Naive/Graph/Machine.lean` |
-| Encoded as schema | no: the state tree, configuration and transition types are not built |
-| Implemented | no (flat rows are built) |
+| Evidence | the model above; the machine, `packages/naive/src/platform/graph/machine.ts` on `packages/naive/src/platform/graph/macrostep.ts`; `packages/naive/lean/Naive/Graph/Machine.lean` for flat kinds |
+| Encoded as schema | yes: `StateSpec`, `Configuration` and `Move` in `packages/naive/src/platform/graph/machine.ts` |
+| Implemented | partial: `step`, `replay` and `kindProblems` over nested states; no registered kind has nested states yet |
 | Sources | [EE-300](../../../decisions/EE-300.json); Torian 2026-12-22 04:06Z and 04:10Z; W3C SCXML 1.0 (2015) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | FD1 (stateful objects on one graph) |
@@ -112,7 +112,7 @@ Provided: a timeline line holds the external event only. Done events and the mic
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/macrostep.ts` (`microstep`, `macrostep`, `initialConfig`, `legal`): SCXML 1.0 Appendix D's algorithm, pure. Each active leaf, in document order, picks the first enabled transition of itself or its nearest ancestor. When two picks would exit the same state, a source inside the other's source wins, and otherwise the pick made first wins, so depth never decides between two regions. Exit runs in reverse document order and records history. Entry runs in document order and completes each compound by its initial state, or by its history when the transition targets the history, and each parallel by every region. A child that moves to its own parent's history stays inside the parent; done events are raised and run in the same macrostep. A macrostep whose done events outrun twice the chart's state count ends `NoEnd`, and the event is refused. The trace lists the states in the order their exit and entry actions run, and `macrostep` runs no action itself. `macrostep-test.ts` holds the rest of the table above to the standard: it writes Appendix D out procedure by procedure, sharing no code with `macrostep.ts`, and seeded random charts must give the same configuration, exit order, entry order and done events on both. `machine.ts` (`step`, `replay`) runs on it once the build swaps it in.
+Bound to `packages/naive/src/platform/graph/macrostep.ts` (`microstep`, `macrostep`, `initialConfig`, `legal`): SCXML 1.0 Appendix D's algorithm, pure. Each active leaf, in document order, picks the first enabled transition of itself or its nearest ancestor. When two picks would exit the same state, a source inside the other's source wins, and otherwise the pick made first wins, so depth never decides between two regions. Exit runs in reverse document order and records history. Entry runs in document order and completes each compound by its initial state, or by its history when the transition targets the history, and each parallel by every region. A child that moves to its own parent's history stays inside the parent; done events are raised and run in the same macrostep. A macrostep whose done events outrun twice the chart's state count ends `NoEnd`, and the event is refused. The trace lists the states in the order their exit and entry actions run, and `macrostep` runs no action itself. `macrostep-test.ts` holds the rest of the table above to the standard: it writes Appendix D out procedure by procedure, sharing no code with `macrostep.ts`, and seeded random charts must give the same configuration, exit order, entry order and done events on both. `machine.ts` (`step`, `replay`) runs every kind on it. An event's own `reduce` runs once, after the exit actions of the states it leaves and before the entry actions of the states it enters; a done event runs exit and entry actions alone. [`machine-statechart-test.ts`](../../../../packages/naive/src/platform/graph/machine-statechart-test.ts) runs the example above through it, and [`flat-on-macrostep-test.ts`](../../../../packages/naive/src/engine/kinds/flat-on-macrostep-test.ts) holds every flat kind to its own table in every state, on every event and under every answer of its guards.
 
 ### Authority
 
@@ -144,20 +144,27 @@ stateDiagram-v2
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`StateSpec`, `NodeState`). The data shape that replaces them:
+Bound to `packages/naive/src/platform/graph/machine.ts` (`StateSpec`, `NodeState`):
 
 ```ts
-type StateSpec<S extends string> =
-  | { readonly type: "atomic"; readonly stage: Stage; readonly parent?: S; readonly entry?: Action; readonly exit?: Action }
-  | { readonly type: "final"; readonly stage: Stage; readonly parent?: S }
-  | { readonly type: "compound"; readonly stage: Stage; readonly parent?: S; readonly initial: S; readonly history?: "shallow" | "deep"; readonly entry?: Action; readonly exit?: Action }
-  | { readonly type: "parallel"; readonly stage: Stage; readonly parent?: S; readonly entry?: Action; readonly exit?: Action }
+type StateSpec<S extends string, D> = {
+  readonly stage: Stage; readonly parent?: S; readonly entry?: Action<D>; readonly exit?: Action<D>
+} & (
+  | { readonly type?: "atomic"; readonly absorbing?: true }
+  | { readonly type: "final" }
+  | { readonly type: "compound"; readonly initial: S; readonly history?: "shallow" | "deep" }
+  | { readonly type: "parallel" }
+)
 
 interface NodeState<S extends string, D> {
-  readonly cfg: ReadonlySet<S>        // a legal configuration
-  readonly history: ReadonlyMap<S, ReadonlySet<S>>
+  readonly s: S                       // the active top-level state, the whole status of a flat kind
+  readonly cfg?: Configuration<S>     // only in a kind with nested states
   readonly data: D
   readonly causes: readonly Cause[]
+}
+interface Configuration<S extends string> {
+  readonly active: readonly S[]       // a legal configuration, in document order
+  readonly history: Readonly<Partial<Record<S, readonly S[]>>>
 }
 ```
 
@@ -176,11 +183,11 @@ A kind gives every one of the eight aspects a value, or a reasoned none (`Kernel
 | Observation | the timeline, given to every kind |
 | Purpose | computed: the signed goals whose measures read this kind; with none, the kind reads as an orphan |
 
-An `Action` is the pure shape `reduce`, `raises` and `clears` already have. `Move.from` and `Move.to` name any state in the tree, `to` may name a history state, and `"same"` stays an internal transition. Not built.
+A state with no `type` is atomic and one with no `parent` is top-level, so a flat kind is written as it always was, and its table and the hash of its table do not change. The configuration is plain data, so a checkpoint holds it as JSON. An `Action` is the pure shape `reduce`, `raises` and `clears` already have. `Move.from` and `Move.to` name any state in the tree, `Move.history` goes to what the target remembers, the rows for done events sit apart in the kind's `done`, because nobody fires them, and `"same"` is a transition with no target: no state is left or entered. `kindProblems` reports a tree that breaks a rule: a parent that is missing, holds no states or sits inside itself, a compound state that starts outside itself, a row that leaves a final state, waits for a done event nothing raises or goes to a history its target does not keep.
 
 ### Derivation
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts`: a checkpoint caches a configuration instead of a status. Not built.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts`: a checkpoint holds the node's state, its configuration included.
 
 ### Effects
 
@@ -196,7 +203,7 @@ Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `Kin
 - **refines:** the Behavior face of [Purpose and context](../purpose-and-context/README.md).
 - **realizes:** [EE-300](../../../decisions/EE-300.json)'s "one total step interprets every kind", now over statecharts.
 - **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (not built); the conformance kind's generated cases (not built).
-- **derive:** every product's kinds; the 112 registered kinds today are flat kinds, the atomic case, which `fromFlat` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
+- **derive:** every product's kinds; the 112 registered kinds today are flat kinds, the atomic case, which `chartOf` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
 
 ## Runtime view
 
@@ -276,7 +283,7 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 
 ## Open work
 
-- Build the state tree types, the macrostep and the configuration replay (not built).
+- Give the machine a state's own timers, `timersAfter` in `timers.ts`, in place of the kind's one `timers` function (not built).
 - Extend `Naive/Graph/Machine.lean` to configurations and regenerate the cases (not built).
 - Add every feature to the conformance kind and build the statechart-claim check (not built).
 - Audit every kind and every model named a statechart against the feature table (not built).

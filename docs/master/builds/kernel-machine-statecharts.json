@@ -46,7 +46,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/machine-statechart-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "71fa7d03153d4aebf65e5c64ef6b100fa2120914",
     "frozen": [
       "packages/naive/src/platform/graph/machine-statechart-test.ts"
     ],

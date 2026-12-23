@@ -65,7 +65,7 @@ The kernel's words (agreed 04:02Z):
 | Stages | absent, proposed, open, done, gone | none |
 | Standing and weights | sound, note, impaired, down | none |
 | Refusal reasons, why an agent may not fire an event | door-elsewhere, person-originates, grants-reach, wrong-party | none |
-| Refusal rules, what a receipt says when a line does not move | no-event, no-row, guard, authority, extension-off, draft-answered, id-reused, subject-moved, unknown-kind, unsigned, key-inactive, word-retired, too-large, rate-limited, replay-differs-same-version | the rules of a product's own records, such as `naive:target-acceptance` |
+| Refusal rules, what a receipt says when a line does not move | no-event, no-row, guard, authority, no-end, extension-off, draft-answered, id-reused, subject-moved, unknown-kind, unsigned, key-inactive, word-retired, too-large, rate-limited, replay-differs-same-version | the rules of a product's own records, such as `naive:target-acceptance` |
 | Principals | person, agent, system | the `worker` actor's role moves to `naive:` |
 | Causes | upstream, blocked, stale, expired, overdue, orphaned, hole, deprecated, unsupported, anomaly, held, suspect, run-failed | `naive:period-closed`, `naive:unowned`, `naive:undecided` |
 | Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates, inheres-in, member-of, participates-in | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
