@@ -13,7 +13,8 @@
   "builds": [
     "box",
     "box-history-plan",
-    "box-import-plan"
+    "box-import-plan",
+    "storage-views-plan"
   ],
   "waits_on": {
     "person": "Torian",
