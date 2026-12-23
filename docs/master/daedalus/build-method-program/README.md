@@ -162,7 +162,7 @@ The `method-run` lifecycle is governed by the statechart in [MethodRun.tla](../m
 
 | Module or path | Role | Status |
 |---|---|---|
-| `packages/daedalus/work-instructions/` | Versioned prompt text for our own skills (gap-hunt, runtime-view, master-design, master-build, state-machines-and-effect, decision-record, roadmap, critical-path) | partly built: 6 files copied on 2026-12-19, and roadmap and critical-path added on 2026-12-20 as drafted text; the prompt registry in `packages/daedalus/src/method/prompts.ts` does not list roadmap or critical-path yet; manifest with sha256 versions and `extendsPstackPrinciple` is not built |
+| `packages/daedalus/skills/` | Our own skills, one copy of each, loaded [beside pstack](skills.md); `packages/daedalus/src/method/prompts.ts` versions their text by sha256 | partly built: the prompt registry does not list roadmap, critical-path, scholastic-disputation or reference-placement; the manifest with sha256 versions and `extendsPstackPrinciple` is not built |
 | `tools/repos/pstack/` | Read-only vendored copy of pstack with MIT notice and pin file | not built (EE-369) |
 | `packages/daedalus/src/research/` | The shape of a practice, the rules that hold a design back, and the check that runs every research module | built ([EE-517](../../../decisions/EE-517.json)) |
 | `packages/daedalus/src/method/router.ts` | Pure question-type router (`selection`, `missing`, `contested`, `implementation`) | built (EE-393, EE-517) |
@@ -173,12 +173,12 @@ The `method-run` lifecycle is governed by the statechart in [MethodRun.tla](../m
 
 Two work instructions split how Daedalus reports progress, as Torian asked on 2026-12-20:
 
-- When Torian asks for a **roadmap**, Daedalus follows [roadmap](../../../../packages/daedalus/work-instructions/roadmap.md): a usability story and hero's journey anchored to the coda and the standard of completion, naming what everything is working toward, which stages are built (level 5) and which are proven (level 7 by the founder in daily operation, level 9 by outside founders), where the journey stands now, what each stage unlocks for Torian, and any handoff waiting on him.
-- When Torian asks for a **critical path**, Daedalus follows [critical-path](../../../../packages/daedalus/work-instructions/critical-path.md): the technical pull request execution playbook, measured in pull requests remaining (open vs not yet opened), sequential chain depth and concurrent width, with an explicit milestone checkpoint, an objective exit condition, and a notification to Torian when the checkpoint is reached.
+- When Torian asks for a **roadmap**, Daedalus follows [roadmap](../../../../packages/daedalus/skills/roadmap/SKILL.md): a usability story and hero's journey anchored to the coda and the standard of completion, naming what everything is working toward, which stages are built (level 5) and which are proven (level 7 by the founder in daily operation, level 9 by outside founders), where the journey stands now, what each stage unlocks for Torian, and any handoff waiting on him.
+- When Torian asks for a **critical path**, Daedalus follows [critical-path](../../../../packages/daedalus/skills/critical-path/SKILL.md): the technical pull request execution playbook, measured in pull requests remaining (open vs not yet opened), sequential chain depth and concurrent width, with an explicit milestone checkpoint, an objective exit condition, and a notification to Torian when the checkpoint is reached.
 
 Neither instruction answers the other's question. Both files are drafted text; registering them in the prompt registry is not built, and only a person puts a work instruction in force ([EE-413](../../../decisions/EE-413.json)).
 
-Binding: `packages/daedalus/work-instructions/master-design.md` and `packages/daedalus/src/kinds.ts` (the existing Daedalus derived-kind pattern).
+Binding: `packages/daedalus/skills/master-design/SKILL.md` and `packages/daedalus/src/kinds.ts` (the existing Daedalus derived-kind pattern).
 
 ### Derivation
 
@@ -324,7 +324,7 @@ Torian approved these four decisions on 2026-12-19 at 11:32Z, on the recommendat
 All build units belong to roadmap item `daedalus-method-program` (not built):
 
 1. **Vendor and pin pstack (`check-pstack-pin`).** Add the read-only vendored pstack tree with its MIT license notice, its pin file, and `packages/daedalus/src/checks/check-pstack-pin.ts` wired into CI and the canary corpus. Not built.
-2. **Work-instruction manifest and version check.** Give each file in `packages/daedalus/work-instructions/` an id, sha256 version, status and `extendsPstackPrinciple` field, plus an orphan-instruction check on a shrink-only baseline. Not built.
+2. **Work-instruction manifest and version check.** Give each file in `packages/daedalus/skills/` an id, sha256 version, status and `extendsPstackPrinciple` field, plus an orphan-instruction check on a shrink-only baseline. Not built.
 4. **`method-run` node kind and Effect workflow (`packages/daedalus/src/method/run.ts`).** Statechart table, durable Effect `Workflow.make` / `Activity.make` runner, CLI entry and restart/authority acceptance tests. Not built.
 
 ### Folded out of this view

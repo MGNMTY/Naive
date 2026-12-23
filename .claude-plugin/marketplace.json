@@ -10,6 +10,11 @@
       "name": "naive",
       "description": "Create and set up a venture in conversation: types, roles, sources of truth, the strategy and the first decisions, with your progress as an artifact.",
       "source": "./"
+    },
+    {
+      "name": "daedalus",
+      "description": "Daedalus, the architecture framework every design here follows, as skills that work beside pstack.",
+      "source": "./packages/daedalus"
     }
   ]
 }

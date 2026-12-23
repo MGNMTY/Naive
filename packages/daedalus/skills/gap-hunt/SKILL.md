@@ -1,7 +1,11 @@
-<!-- Copied 2026-12-19 from Torian's account skill "gap-hunt" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. On 2026-12-19 this copy added the concept families step (step 7) and the Concept families output table, at Torian's request. -->
-
+---
+name: gap-hunt
+description: "Hunt for gaps in a design, plan, spec or requirements set by attacking its premises and asking which question is least modeled. Use after any design discussion or before a build."
+---
 
 # Gap hunt
+
+Extends pstack's `principle-attack-the-premise`.
 
 A repeatable pass that turns up what a design has not modeled yet. It never builds anything: every finding is architected, deleted or deferred, and a person decides.
 
@@ -34,7 +38,7 @@ If pstack's attack-the-premise skill is available, run it first on the same targ
    - For each concept family, name the family and its canonical standard or literature.
    - Mark whether the target models it, reinvents part of it ad hoc under a local name, or misses it entirely.
    - Note both what the family adds and what tradeoffs or failure modes it warns about, so the team does not blindly adopt heavyweight machinery when a narrow slice fits.
-   - How a family is best built, and whether our code keeps to it, is the work of [concept-family](./concept-family.md) (EE-517), and a design is not agreed without it.
+   - How a family is best built, and whether our code keeps to it, is the work of [concept-family](../concept-family/SKILL.md) (EE-517), and a design is not agreed without it.
    - Every concept family that is missing or reinvented ad hoc goes into the Gaps table as a finding.
 
 8. **Twelve fixed lifecycle questions (HAZOP guide words).** For every node kind and every view the target touches, answer each of these, and never add or drop one per target:

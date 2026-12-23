@@ -1,7 +1,11 @@
-<!-- Copied 2026-12-19 from Torian's account skill "decision-record" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. -->
-
+---
+name: decision-record
+description: "Use whenever a person answers a decision card or states a decision: write the record with affects in the same turn, supersede old records, and check the repo conforms."
+---
 
 # Decision record
+
+Extends pstack's `principle-encode-lessons-in-structure`.
 
 A card answer is not a record. Decisions decay when the answer stays in chat and nothing in the repo fails until it is carried out (everything-ecosystem#141). This skill closes that gap.
 
