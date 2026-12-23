@@ -15,6 +15,7 @@
 import { Schema } from "effect";
 import type { AnyKind, Product } from "../../../../kernel/src/registry/kind-registry.ts";
 import { Word } from "../../../../kernel/src/vocabulary/word.ts";
+import type {} from "../graph/naive-words.ts";
 
 /** The separator of a namespaced id: `<extension>:<id>`. */
 export const SEP = ":";

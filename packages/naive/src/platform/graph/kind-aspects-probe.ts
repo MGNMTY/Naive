@@ -1,6 +1,7 @@
 import { program } from "../../../../kernel/src/runs/program.ts";
 import { guard, none, type KernelKind } from "./kind-aspects.ts";
 import type { KindId } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "./naive-words.ts";
 export const Transfer = program("BankTransfer");
 export type M = { pay: { amount: number } };
 export const ok: KernelKind<"open" | "paid", null, M> = {

@@ -30,6 +30,7 @@ import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Pars
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 const id = (s: string): KindId => s as KindId;
 const KIND = id("connection");

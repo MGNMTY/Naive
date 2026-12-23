@@ -9,9 +9,8 @@
  *   kinds.get(id)?.machine                                      // the version of the kind's table a line records
  */
 import { Context, Data, Effect, Layer } from "effect";
-import { edgesOf, unproduced, type OwnStates, type Unproduced } from "../graph/model-graph.ts";
+import { edgesOf, relation, unproduced, type OwnStates, type Unproduced } from "../graph/index.ts";
 import { RunKind } from "../runs/run-kind.ts";
-import { relation } from "../graph/relation.ts";
 import { describe, kindProblems, type DerivedKind, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
 import type { Edge } from "../machine/propagate.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";

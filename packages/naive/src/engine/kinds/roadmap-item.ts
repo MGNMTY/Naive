@@ -31,6 +31,7 @@
 
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 /** Earliest first, as a phase rolls up; standing is last and never counts toward a phase. */
 export const STATUSES = ["waiting", "waiting-on-person", "unplanned", "undesigned", "undecided", "gapped", "building", "built", "done", "standing"] as const;
