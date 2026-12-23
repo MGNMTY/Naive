@@ -59,6 +59,16 @@
       "why": "Its help names each way to make a workspace."
     },
     {
+      "paths": "packages/naive/src/engine/idea*.ts",
+      "verdict": "keep",
+      "why": "Reads, fills and resolves an idea, and no command writes the idea itself, so a founder who captured a thought could go no further."
+    },
+    {
+      "paths": "packages/naive/src/engine/README.md",
+      "verdict": "keep",
+      "why": "Says how an idea starts."
+    },
+    {
       "paths": "packages/create-venture/index.mjs",
       "verdict": "keep",
       "why": "Joins a new venture to the workspace above it."
