@@ -1,7 +1,10 @@
 # The PR watchdog (EE-347): every 15 minutes, finds the open pull requests that cannot move and why.
 # A required check (test, docs-required, verifier) that stopped (cancelled, or the verifier gave no verdict) is
 # re-run. A pull request with auto-merge on and every rule met that GitHub has not merged 15 minutes after its push
-# is merged, pinned to that head. A required check that never started or hangs, and a green pull request with auto-merge off, get one
+# is merged, pinned to that head. A pull request GitHub blocks because the newest run of a required check (preflight
+# included) was cancelled, while an older run on the head passed, has that run re-run once. One that is green and clean
+# with auto-merge off and no merge queue run gets a comment that asks its owner to set auto-merge again; this workflow
+# never sets auto-merge itself. A required check that never started or hangs, and a green pull request with auto-merge off, get one
 # comment per head, which wakes the agent that owns the pull request. A red required check or a FAIL verdict gets one
 # comment per head naming the failing jobs, so an owner that gets no PR events (a local model) sees it on its next look.
 # Every open pull request carries one label saying who it waits on: waiting: ci, waiting: verifier, waiting: author
@@ -42,9 +45,16 @@ jobs:
           RULES: ${{ github.workspace }}/packages/daedalus/scripts/ship/pr-watchdog.ts
         with:
           script: |
-            const { diagnose, marker, message, waitingOn, WAITING } = await import(require("node:url").pathToFileURL(process.env.RULES).href);
+            const { diagnose, marker, message, queueRunsOf, waitingOn, WAITING } = await import(require("node:url").pathToFileURL(process.env.RULES).href);
             const now = Date.now();
             const pulls = await github.paginate(github.rest.pulls.list, { ...context.repo, state: "open", per_page: 100 });
+            // The merge queue's test runs, read once and only when a pull request has auto-merge off. Every group runs
+            // the test workflow, so its runs alone say which pull requests the queue has tested in the last 7 days.
+            let groups;
+            const groupRuns = () => (groups ??= github.paginate(github.rest.actions.listWorkflowRuns, {
+              ...context.repo, workflow_id: "test.yml", event: "merge_group",
+              created: `>=${new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString()}`, per_page: 100,
+            }));
             // One pull request's failure (a refused label or merge) is logged and never stops the others.
             for (const p of pulls) try { await (async () => {
               if (p.head.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`) return;
@@ -63,9 +73,11 @@ jobs:
                 r.cancelled_only = ends.includes("cancelled") && !jobs.some((j) => j.conclusion === "failure" && j.name !== "test");
               }
               const labels = p.labels.map((l) => l.name);
+              const pushedAt = Date.parse(commit.commit.committer?.date ?? p.updated_at);
               const facts = {
                 number: p.number, draft: p.draft, labels, head,
-                pushedAt: Date.parse(commit.commit.committer?.date ?? p.updated_at), autoMerge: p.auto_merge != null,
+                pushedAt, autoMerge: p.auto_merge != null,
+                queueRuns: p.auto_merge == null && !p.draft ? queueRunsOf(p.number, pushedAt, await groupRuns()) : [],
                 mergeable: (await github.rest.pulls.get({ ...context.repo, pull_number: p.number })).data.mergeable_state,
                 checks, statuses, runs,
               };
@@ -78,7 +90,7 @@ jobs:
               if (!findings.length) return;
               const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: p.number, per_page: 100 });
               for (const f of findings) {
-                if (f.kind === "stopped" && f.rerun) {
+                if ((f.kind === "stopped" || f.kind === "cancelled-duplicate") && f.rerun) {
                   await github.rest.actions.reRunWorkflowFailedJobs({ ...context.repo, run_id: f.rerun });
                   core.notice(`#${p.number}: re-ran ${f.check} (run ${f.rerun})`);
                   continue;

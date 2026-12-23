@@ -22,7 +22,7 @@ Marketing and sales is function 3.0 of the 13. It finds who will buy, decides ho
 
 This view is the function's contract. The detail sits on two pages:
 
-- [The element tree, definitions and processes](processes.md): 5 process groups, 31 processes and 149 activities, each with our definition and APQC's text word for word.
+- [The element tree, definitions and processes](processes.md): 5 process groups, 31 processes and 149 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 23 record types is owned, the level 1 boundary, 5 inbound and 13 outbound requests, the 3 needs, the reads deleted, today's workflows mapped to elements, and one contract row per process.
 
 No element is added to APQC's tree. Site copy failed the membership test and sits in an existing element (Decisions). A deal is an opportunity with a side field, and no deal type is kept. Money is never written here: a sales order crosses the boundary and Finance imports it to invoice.

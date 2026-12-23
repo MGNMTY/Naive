@@ -33,6 +33,7 @@ The roadmap is derived, never written by hand.
 
 - `node packages/daedalus/scripts/roadmap-state.ts` prints each product's phases and items with their derived state. `--claims` adds who holds each build, and `--mermaid --since <sha>` draws a chart of what changed since a commit.
 - Never edit `docs/master/roadmap/plan.json` or a file under `docs/master/roadmap/items/` without a person's message id as its `agreed_by`.
+- Never write `closed_by` on an item yourself: it cites the person's message that said the item's whole scope is built. Until then the index reads the item as in progress, however many builds merged ([when an item reads done](../../docs/master/D12-roadmap-state/lifecycle.md#when-an-item-reads-done)).
 - `owed_reads` in `docs/master/roadmap/plan.json` lists the decisions that wait on Torian's read.
 
 Post a status update as a comment on the builder inbox, #853. Post one when Torian asks for it (in #853 or on a pull request), and at the end of every loop that did something. First read the live state: the open pull requests, `claims.ts queue`, `roadmap-state.ts`, and main's `git log`. Then write it in this order:

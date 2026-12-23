@@ -81,7 +81,7 @@ Daedalus declares one driven port per physical realization role, each defined by
 - **Pull-driven adapters.** No adapter is built until a real user needs one (`DrivenPort.tla`, `adapterwithoutuser.cfg`).
 - **Zero vendor names in code.** Every vendor is an adapter record in the vendor registry (Daedalus data); Daedalus code binds only to the open-standard port interface (`DrivenPort.tla`, `vendorincode.cfg`).
 - **Make-vs-buy gap discipline.** Building a tool ourselves is a registry decision that starts from a recorded gap, where code ranks available options from fresh vendor facts (`VendorFact.tla`) and a person decides (`Recommendation.tla`, `DrivenPort.tla`, `buildwithoutgap.cfg`).
-- **Event-derived state.** Each driven port reads the outside system's record of what happened (such as a PLM engineering change order or OPC UA telemetry event), and every state in Daedalus is derived from that record just as software state is derived from git today.
+- **Event-derived state.** Each driven port reads the outside system's record of what happened (such as a PLM engineering change order or OPC UA telemetry event) and admits it to Daedalus's timeline as an observation, the way a merge in git is admitted ([EE-520](../../../decisions/EE-520.json)). Every state in Daedalus replays from that timeline.
 
 ### Structure
 

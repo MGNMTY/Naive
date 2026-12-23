@@ -7752,14 +7752,6 @@
       "reason": "Per view, the other views its README linked to with no uses edge or request when the view-interface check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-view-interfaces.ts (EE-379); repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/src/checks/view-sections/*.json",
-      "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
-    },
-    {
-      "path": "packages/daedalus/src/checks/view-sections-daedalus.json",
-      "reason": "The EE-406 sections each Daedalus partition view (docs/master/daedalus/<view>/) lacked when the view-sections check first read them on 2026-12-19, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts; repository tooling, not a record"
-    },
-    {
       "path": "packages/daedalus/src/checks/context-budgets/*.json",
       "reason": "The files over their context budget (AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB) with their sizes in bytes, a list that may only shrink, read by packages/daedalus/src/checks/check-context-budgets.ts (EE-416); repository tooling, not a record"
     },
@@ -7778,6 +7770,10 @@
     {
       "path": "packages/naive/src/checks/string-references.json",
       "reason": "EE-483: by kind, the places that still name a thing by a string and not an import, read by check-string-references.ts; a ratchet count, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/owed-names.json",
+      "reason": "EE-483: per function and kind, how many names its elements and programs use for things that have no module yet, written by check-owed-names.ts --report and compared by it; a report of today's counts, not a record"
     },
     {
       "path": "packages/naive/src/checks/source-roles.json",
@@ -7904,12 +7900,20 @@
       "reason": "What the master roadmap misses, a baseline that may only shrink, decided by packages/daedalus/scripts/roadmap-coverage.ts (EE-418, EE-409); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/scripts/catch-up-excused.json",
+      "reason": "The pull requests open when the catch-up gate landed, which are not asked for Caught up lines of their own, a list that may only shrink, read by packages/daedalus/scripts/catch-up.ts (EE-485); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/scripts/decisions-unsettled.json",
       "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/terms/standards/views/*.json",
       "reason": "Per view, the standards of packages/naive/src/terms/standards/ that the view cites, one shard per view so two view specs write different files (standards-view-shards, EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/research/practices.json",
+      "reason": "The views with no research yet on how they are best built, by name, a list that may only shrink, read by packages/daedalus/src/research/check-practices.ts (EE-517); not a business record."
     },
     {
       "path": "packages/daedalus/src/citations/*.json",
@@ -7962,6 +7966,10 @@
     {
       "path": "packages/naive/src/checks/programs.json",
       "reason": "EE-340: the program holes per function and the code steps still waiting on their element, read by check-programs.ts; a ratchet list, not a record"
+    },
+    {
+      "path": "packages/naive/src/engine/fan-out.json",
+      "reason": "EE-484: the most runs one action may start and the actions agreed to pass it, read by packages/naive/src/checks/check-programs.ts and naive sets-off; a setting a person sets that may only shrink, not a record"
     },
     {
       "path": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json",

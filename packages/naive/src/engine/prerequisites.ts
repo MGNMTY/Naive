@@ -47,6 +47,8 @@ import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf } from "./program/facts.ts";
 import { readConfig } from "./naive-config.ts";
 import { functionsOf } from "./research-programs.ts";
+import { notJudged, toolLocksOf, workerRefusal } from "./tool-lock.ts";
+import type { ToolLock } from "./tool-lock.ts";
 
 /** The three kinds of ground a workflow may stand on. */
 export type RequireKind = "record" | "meeting" | "decision";
@@ -368,20 +370,35 @@ export const blockedForEffect = Effect.fn("blockedForEffect")(function* (dir: st
   }));
 });
 
-/** Every program of the functions the venture lists, with its verdict. */
-export const blockedFor = (dir: string): Map<string, Prerequisites> => runSync(blockedForEffect(dir));
+/**
+ * Whether a worker may be started on a program: it fails with why not when a prerequisite is missing (EE-217) or when a
+ * tool the program's role requires is out of reach (EE-487). What starts a worker by hand or by a runner asks it.
+ */
+export const mayStartWorkerEffect = Effect.fn("mayStartWorkerEffect")(function* (dir: string, workflow: string): Effect.fn.Return<void, NaiveError, "naive/VentureFs"> {
+  const p = yield* prerequisitesOfEffect(dir, workflow);
+  if (!p.met) return yield* new CannotRun({ message: `${workflow} is blocked, so it was not run: ${p.missing.map((m) => m.why).join("; ")}. Run naive blocked to see what unblocks it first.` });
+  const held = workerRefusal(workflow, (yield* toolLocksOf(dir, [workflow])).get(workflow));
+  if (held) return yield* new CannotRun({ message: `${held}.` });
+});
+/** The same question for code that is not Effect yet. */
+export const mayStartWorker = (dir: string, workflow: string): void => runSync(mayStartWorkerEffect(dir, workflow));
 
 /** The lock on one write: the blocked workflows that are the only writers of this route, and what they are missing. */
 export type BlockedWrite = { readonly rule: "prerequisites"; readonly source: "function workflows"; readonly workflows: readonly string[]; readonly missing: readonly Missing[]; readonly why: string };
+
+/** The venture's programs that write a route, or none for a route no lock holds. */
+const heldWriters = (dir: string, route: string, table?: string): string[] => {
+  if (alwaysOpen(route, table)) return [];
+  const mine = functionsOf(dir);
+  return writersOf(route, table).filter((id) => mine.includes(id.split("/")[0]));
+};
 
 /**
  * Whether a write to a route is locked: null when some workflow that writes it may run, or when no workflow writes it
  * at all, and the lock when every workflow that writes it is blocked. Decisions and handoffs are never locked.
  */
 export const blockedWriteEffect = Effect.fn("blockedWriteEffect")(function* (dir: string, { route, table }: { route: string; table?: string }): Effect.fn.Return<BlockedWrite | null, NaiveError, "naive/VentureFs"> {
-  if (alwaysOpen(route, table)) return null;
-  const mine = functionsOf(dir);
-  const writers = writersOf(route, table).filter((id) => mine.includes(id.split("/")[0]));
+  const writers = heldWriters(dir, route, table);
   if (!writers.length) return null;
   const verdicts = new Map<string, Prerequisites>();
   for (const id of writers) {
@@ -400,6 +417,29 @@ export const blockedWriteEffect = Effect.fn("blockedWriteEffect")(function* (dir
 /** Whether a write to a route is locked (blockedWriteEffect), as a plain value. */
 export const blockedWrite = (dir: string, args: { route: string; table?: string }): BlockedWrite | null => runSync(blockedWriteEffect(dir, args));
 
+/** The tool lock on one write by a worker: the programs that write this route, and why none may run (EE-487). */
+export type ToolLockedWrite = { readonly rule: "tool-lock"; readonly source: "role tools"; readonly workflows: readonly string[]; readonly why: string };
+
+/**
+ * Whether a worker's write to a route is held by the tool lock: null when some program that writes it has its ground and
+ * its tools, or when the prerequisites lock already holds every one. Decisions and handoffs are never locked, so the
+ * request to connect a tool always gets through. A person's write is never asked.
+ */
+export const toolLockedWriteEffect = Effect.fn("toolLockedWriteEffect")(function* (dir: string, { route, table }: { route: string; table?: string }): Effect.fn.Return<ToolLockedWrite | null, NaiveError, "naive/VentureFs"> {
+  const locks = yield* toolLocksOf(dir, heldWriters(dir, route, table));
+  if (![...locks.values()].some((l) => l.state === "locked")) return null;
+  // A program the prerequisites lock holds may not run either, so it does not open the route.
+  const held: string[] = [], whys: string[] = [];
+  for (const [id, lock] of locks) {
+    if (!(yield* prerequisitesOfEffect(dir, id)).met) continue;
+    const why = workerRefusal(id, lock);
+    if (why === null) return null;
+    held.push(id);
+    whys.push(why);
+  }
+  return held.length ? { rule: "tool-lock", source: "role tools", workflows: held, why: `${route} is written by ${held.join(", ")}: ${whys.join("; ")}` } : null;
+});
+
 // ---------------------------------------------------------------------------------------------------------------
 // naive blocked: the venture's workflows in hierarchical order, phase, then function, then workflow.
 
@@ -413,18 +453,21 @@ export type BlockedRow = {
   readonly missing: readonly Missing[];
   /** What unblocks it first, or null. */
   readonly first: Missing | null;
+  /** Whether its role reaches the tools it requires (EE-487), a lock of its own that binds workers only. */
+  readonly tools?: ToolLock;
 };
 
 /** The venture's workflows in hierarchical order: the phase that first lists one as active, then its function, then the module's order. */
 export const blockedList = Effect.fn("blockedList")(function* (dir: string): Effect.fn.Return<BlockedRow[], NaiveError, "naive/VentureFs"> {
   const verdicts = yield* blockedForEffect(dir);
+  const tools = yield* toolLocksOf(dir, [...verdicts.keys()]);
   const phase = new Map<string, string>();
   for (const p of PHASES) for (const w of (yield* loadPhase(p.id)).workflows) if (!phase.has(asProgram(w))) phase.set(asProgram(w), p.id);
   const order: string[] = PHASES.map((p) => p.id);
   const fns = functionsOf(dir);
   const rows = [...verdicts].map(([workflow, v]): BlockedRow => ({
     phase: phase.get(workflow) ?? null, function: workflow.split("/")[0], workflow, title: allFlows().get(workflow)?.title ?? workflow,
-    met: v.met, missing: v.missing, first: v.missing[0] ?? null,
+    met: v.met, missing: v.missing, first: v.missing[0] ?? null, tools: tools.get(workflow) ?? notJudged(workflow),
   }));
   return rows.sort((a, b) => (a.phase === null ? order.length : order.indexOf(a.phase)) - (b.phase === null ? order.length : order.indexOf(b.phase))
     || fns.indexOf(a.function) - fns.indexOf(b.function) || a.workflow.localeCompare(b.workflow));
@@ -524,7 +567,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!rows.length) { console.log("The venture lists no functions in venture.json departments, so no workflow has prerequisites."); return; }
     for (const r of rows) console.log(`${(r.met ? "met" : "blocked").padEnd(8)} ${(r.phase ?? "-").padEnd(11)} ${r.workflow.padEnd(44)} ${r.first ? `${r.first.ref}: ${r.first.why}` : "nothing is missing"}`);
     const blocked = rows.filter((r) => !r.met).length;
+    // The tool lock (EE-487), a lock of its own beside the prerequisites: what holds a worker, and what is not judged.
+    const judged = rows.filter((r) => r.tools?.state !== "not-judged");
+    for (const { workflow, tools } of judged) if (tools?.state === "locked" || tools?.state === "degraded") console.log(`${tools.state.padEnd(8)} ${"tools".padEnd(11)} ${workflow.padEnd(44)} ${tools.why}`);
     console.log(`\n${blocked} of ${rows.length} workflow${rows.length === 1 ? "" : "s"} blocked. A person opens a lock under prerequisites in naive.config.json, or passes --override --by <person> --why <text> on one write.`);
+    console.log(`${judged.filter((r) => r.tools?.state === "locked").length} locked for workers by a tool the role requires. ${rows.length - judged.length} not judged, because the element's mechanism names no role yet.`);
   });
   await runMain(program);
 }

@@ -1,6 +1,0 @@
-{
-  "file": "README.md",
-  "anchor": "3525fab742a921d2",
-  "owner": "V1",
-  "text": "One relationship node kind per party and role, with its stakeholder profiles, is designed and not built; today each function keeps its own relationship record (account, customer, investor, supplier) pointing at one party."
-}

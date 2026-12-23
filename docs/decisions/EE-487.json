@@ -1,0 +1,29 @@
+{
+  "id": "EE-487",
+  "date": "2026-12-21",
+  "decision": "An element whose role requires a tool the business has not connected is locked for workers. (1) The need is a read of the role's tools (EE-311): no element declares it a second time. The connection requirement of the element contract view, on a slot at place outside, stays as the designed narrowing and is unused today. (2) A required tool has three states: bound when a connected connection in the role's reach fills it, degraded when the only ones in reach are failing, unmet otherwise. A degraded tool marks the element degraded and lets it run; only an unmet one, whose connection is missing, not connected, revoked or outside the role's tooling, locks it. (3) An unmet required tool locks the element. This amends EE-311, which reports a tooling gap \"as a report and never a failure\", for this lock only: check-connections.ts stays a report. The lock is one of its own beside the prerequisites lock and not a fourth kind of prerequisite, so EE-217 stands unchanged. (4) A lock as coarse as the role is accepted for now; a finer need per element is later work. (5) An element whose mechanism is a hole is not judged: it is reported and never locked. (6) The lock binds workers only: a person who holds the role may do the work by hand. (7) The per-role permission record owns tooling, and a worker holding reads it. (8) The name goes through the term engine and uses what it yields. (9) The roadmap item is the three states and the lock, because the tooling field is built (EE-311).",
+  "why": "Torian, 2026-12-21, on the lead's recommendations to the nine questions of the page: \"Let's go to your recommendations on all the rest.\" (cmsg_01TRojivaFzywKqAKrsycdv89w4UVfthj1SzbHrL8bKcns). The role's tools, the role's tooling and the connection's state were all built and nothing joined them to an element, so work whose role had no usable tool was still started and failed at the step that calls out. Shape A was chosen because each fact already has one owner, no element slot is at place outside, and 1,963 of 2,017 mechanism slots are holes. Model ToolLock shows a run started with no usable tool when a start does not read the lock, a run of a degraded tool refused when a failing connection locks, and a call on an unusable connection when a call reads only the policy taken at start.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A worker started on an element whose role has an unmet required tool; a degraded tool, a hole or a person held by the lock; a tooling gap added to the prerequisites as a fourth kind. The tests for conditions TN-1 to TN-9 on the page replace this judgment as each is built.",
+    "owner": "F-master"
+  },
+  "related": [
+    "EE-311",
+    "EE-217",
+    "EE-310",
+    "EE-308",
+    "EE-411",
+    "EE-483",
+    "EE-014"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B14-operators/capability-need.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

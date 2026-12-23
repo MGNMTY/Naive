@@ -1,0 +1,29 @@
+{
+  "id": "EE-507",
+  "date": "2026-12-22",
+  "decision": "A verdict on a pull request is PASS or FAIL. There is no pass with notes, and no finding of the verifier is filed as an issue. The verifier agent reads the change beside the output of the checks run on that head and lists what it checked, each defect and each claim it could not settle, with the check that settles it, if one does. Code gives the verdict: PASS only when something was checked, there is no defect, and every claim left is settled by a required check (test, docs-required or preflight), because the change cannot merge until that check is green. The verifier's instructions are packages/daedalus/scripts/ship/verifier.md as main has it, so a change cannot rewrite what judges it. This replaces the PASS+NOTES verdict in EE-333; the rest of EE-333 stands.",
+  "why": "Torian, 2026-12-22: a note is an excuse for work not done, and an incomplete change should not have passed its pull request (message cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt), then yes to this rule after reading it (message cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA). Under EE-333 the verifier passed changes it could not confirm: on 2026-12-22, 424 issues of its notes stood open, and 422 of them said that something had not been or could not be run or confirmed. It had no way to run a check and was not given any check's output.",
+  "status": "in-force",
+  "related": [
+    "EE-333",
+    "EE-347"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/verifier-verdict-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": ".github/workflows/verifier-notes.yml",
+      "root": "repo",
+      "expect": "absent"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+  }
+}

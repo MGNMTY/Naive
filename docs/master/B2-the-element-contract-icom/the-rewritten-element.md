@@ -6,7 +6,7 @@ This page states the shape every element is rewritten to. Naive keeps its own ve
 
 Agreed by Torian on 2026-12-21, in messages cmsg_01TRojivaFzywKqAKrsycdv8Gc7d4i6UKjigSnUNiqeppU (our own version, the parsed form), cmsg_01TRojivaFzywKqAKrsycdv8SGFobmN1KcevLngbjbp824 (the prose sits in the module, later narrowed: see below), cmsg_01TRojivaFzywKqAKrsycdv8SA9WoZQBeTcnDMwwA82bcr (APQC's words are a note, not a field) and cmsg_01TRojivaFzywKqAKrsycdv8QoGCBwTrWtSVajmkYftqLt (every element is written this way). On the same day he agreed that we write only the slots: the name and the definition are not stored in the element, and code prints them with no model (message cmsg_01TRojivaFzywKqAKrsycdv8Ttz4qHNYD6qgr753HtBbVN). Decision EE-483 records it.
 
-State: partly built. Build printed-definition holds the element with no name or definition field, prints both from the slots into the comment and [the file of definitions](../../../packages/naive/src/functions/metamodel/our-definitions.ts), checks EL-3, EL-4, EL-5, EL-7 and EL-8, keys [the governance template](../../../packages/naive/src/functions/metamodel/head-nouns.ts) to the proposed ontology noun governance, and rewrites 5.1.1 as section 6 shows. The list of elements not yet rewritten that only shrinks is not built, and governance is the only template. The other builds are listed under Open builds.
+State: partly built. Build printed-definition holds the element with no name or definition field, prints both from the slots into the comment and [the file of definitions](../../../packages/naive/src/functions/metamodel/our-definitions.ts), checks EL-3, EL-4, EL-5, EL-7 and EL-8, keys [the governance template](../../../packages/naive/src/functions/metamodel/head-nouns.ts) to the ontology noun governance, admitted by EE-488, and rewrites 5.1.1 as section 6 shows. Build strategy-1-1-elements writes the slots of Strategy's process group 1.1 and rewrites 1.1.1.1, 1.1.1.2 and 1.1.1.8 with two more templates, competitor and technology, drafted and not read by a person yet; the nouns the others wait on are admitted by EE-495 (build strategy-nouns-admitted). Build strategy-1-1-rest drafts the last template, market, prints the second object of a name that joins two nouns, and rewrites the group 1.1 itself and the 31 elements below it, so all 35 elements of the group have a name and a definition of ours, each a proposal until a person reads it, and writes programs 1.1.4 and 1.1.5. Build process-contracts writes the object of every other element and adds [the rules that work out a slot](#3b-the-slots-a-rule-works-out), so all 2,017 elements of the framework have a name and a definition of ours, each a proposal until a person reads it. The list of elements not yet rewritten that only shrinks is not built. The other builds are listed under Open builds.
 
 ## 1. The shape
 
@@ -49,7 +49,7 @@ The verb acts on a thing. The object slot says what that thing is.
 
 Rules for the cases a parse meets:
 
-- A name that joins two nouns, such as "vision and strategy", has two objects. The element lists both. The first gives the name.
+- A name that joins two nouns, such as "vision and strategy", has two objects. The element lists both. The first gives the name. The first is in `object` and the others are in `also`, and the definition says the purpose and the parts of each.
 - A name with no head noun the parser can find is written by hand and marked a suggestion.
 - When what the element produces is a different kind of thing from what APQC's name says, the object follows what it produces. "Develop service delivery strategies" produces the service offer, so its object is the service offer. APQC's name stays in the comment.
 
@@ -120,6 +120,27 @@ Record types are not importable modules on main: each is a JSON entry and a JSON
 
 The worked element in section 6 is shown with strings for the record types, as the element type on main accepts today. Under this section each of those strings is an import.
 
+## 3b. The slots a rule works out
+
+Some slots follow from other slots. Writing one by hand would store one fact twice, and leaving it empty would say nobody knows. Such a slot is `derived(rule)`: it names its rule by import and holds no value. The rules are in [derivations.ts](../../../packages/naive/src/functions/metamodel/derivations.ts).
+
+| Slot | Level | Worked out as |
+|---|---|---|
+| outputs | 2 | everything its processes write |
+| inputs | 2 | everything its processes read that none of them writes |
+| controls | 2 | every control that holds one of its processes |
+| mechanism | 2 | the role that performs most of its processes |
+| trigger | 2 | everything that starts one of its processes |
+| controls | 4 and 5 | the controls of its parent, handed down by the parent |
+| trigger | 4 and 5 | an earlier sibling has written what it reads; when none writes it, what starts its parent |
+| conditions | 2 to 5 | it may start once what it reads exists, and it is done once what it writes exists |
+| purpose | 2 to 5 | the one output of its parent that it writes, or that a sibling makes from what it writes |
+| arrows | 1 to 5 | each sibling that reads what it writes, or is held to it |
+
+A rule gives a suggestion, as the slots it reads are, or a hole that says what it lacks. The open slots are counted after the rules have run, so a rule that finds nothing does not hide a hole. The elements of process group 1.1 and process 5.1.1 keep the slots they were rewritten with.
+
+A part of an object that is a computation names the element that computes it only inside its own function. An element below level 1 does not name another function's elements, so there the part names the computation alone, and code finds the one process that computes it.
+
 ## 4. The name and the definition
 
 We write only the slots. The name and the definition are printed from them by code. No model takes part, so printing costs nothing and the same slots always print the same words.
@@ -141,7 +162,7 @@ A page may show the definition with each named thing as a link, because the prin
 
 ## 5. Fact and suggestion
 
-Each value in a slot is a hole, a suggestion, a declared fact or a verified fact. This is the slot states the element type already has.
+Each value in a slot is a hole, a suggestion, a declared fact or a verified fact. This is the slot states the element type already has. A slot a rule works out takes the state its rule gives: a suggestion or a hole.
 
 - A value that APQC's own text gives, or that a decided rule gives, is written as a declared fact. It counts when its pull request merges.
 - A value we invented is written as a suggestion. It counts only after a person reads it. In the function views these are the lines marked "drafted, person confirms".
@@ -150,7 +171,7 @@ Torian agreed this split on 2026-12-21 (message cmsg_01TRojivaFzywKqAKrsycdv8Usy
 
 ## 6. The worked element
 
-Process 5.1.1, as it is rewritten in the element shape build. The names it uses are imports: `Governance` is the head noun's template, `ServiceLevel` and the other record types are record type modules, and `E5_1_1_2` and `E5_3_4` are element handles. A name with no module of its own yet is declared above the element as owed, with its kind and the reason, and counted on a list that only shrinks.
+Process 5.1.1, as it is rewritten in the element shape build. The names it uses are imports: `Governance` is the head noun's template, `ServiceLevel` and the other record types are record type modules, and `E5_1_1_2` and `E5_3_4` are element handles. A name with no module of its own yet is declared above the element as owed, with its kind and the reason, and [check-owed-names.ts](../../../packages/naive/src/checks/check-owed-names.ts) counts it in a report it holds to the code.
 
 ```ts
 // APQC PCF 8.0, element 20027, name: "Establish service delivery governance"

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "878cf70bc94e46ae",
+  "owner": "F-master",
+  "text": "- A cause for a degraded tool in the element statechart of [`element-state.ts`](./element-state.ts) is not built, so `naive effects` does not show one."
+}

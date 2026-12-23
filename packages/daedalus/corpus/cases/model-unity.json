@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-unity-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "unity",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/unity",
+      "design.cfg"
+    ],
+    "about": "unity/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-unity-declared",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "unity",
+      "cfg": "declared.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/unity",
+      "declared.cfg"
+    ],
+    "about": "unity/declared.cfg is a bug config: TLC must find Truthful broken.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  },
+  {
+    "id": "model-unity-goalwrites",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "unity",
+      "cfg": "goalwrites.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/unity",
+      "goalwrites.cfg"
+    ],
+    "about": "unity/goalwrites.cfg is a bug config: TLC must find Truthful broken.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  }
+]

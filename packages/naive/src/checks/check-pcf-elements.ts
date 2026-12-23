@@ -21,6 +21,7 @@ import { computedOutputProblems, Element, holes, proposals, treeProblems, verifi
 import { apqcComment, nameOf } from "../functions/metamodel/apqc-comment.ts";
 import { stateCounts } from "../functions/metamodel/element-nodes.ts";
 import { HEAD_NOUNS, headNounProblems, type AnyHeadNoun, type OntologyEntry } from "../functions/metamodel/head-nouns.ts";
+import { resolvedAll, unmadeParts } from "../functions/metamodel/derivations.ts";
 import { OURS, OURS_FILE, oursProblems, valueOf, type ModuleText } from "../functions/metamodel/prose.ts";
 import { rewriteProblems } from "../functions/metamodel/rewritten.ts";
 
@@ -103,7 +104,7 @@ export const elementProblems = (elements: readonly unknown[], pcf: readonly PcfE
  * template, the catalog's and every one an element uses, keyed to a live noun of the ontology (EL-4). Pure.
  */
 export const rewrittenProblems = (elements: readonly Element[], ontology: readonly OntologyEntry[]): string[] => {
-  const used = elements.flatMap((e): AnyHeadNoun[] => { const o = valueOf(e.object); return o === undefined ? [] : [o.head]; });
+  const used = elements.flatMap((e): AnyHeadNoun[] => [valueOf(e.object) ?? [], (e.also === undefined ? undefined : valueOf(e.also)) ?? []].flat().map((o) => o.head));
   return [...elements.flatMap(rewriteProblems), ...headNounProblems([...new Set([...HEAD_NOUNS, ...used])], ontology)];
 };
 
@@ -123,7 +124,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   if (fix) {
     const lower = (caps: Record<string, number>, now: Record<string, number>) =>
       Object.fromEntries(Object.entries(caps).map(([f, cap]) => [f, Math.min(cap, now[f] ?? 0)]));
-    const next = { ...baseline, holes: lower(baseline.holes, holeCounts(pcfElements)), unverified: lower(baseline.unverified, unverifiedCounts(pcfElements)) };
+    const next = { ...baseline, holes: lower(baseline.holes, holeCounts(resolvedAll(pcfElements))), unverified: lower(baseline.unverified, unverifiedCounts(resolvedAll(pcfElements))) };
     yield* fs.writeText(join(ROOT, BASELINE), `${JSON.stringify(next, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
   }
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
@@ -136,17 +137,17 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const ontology = (yield* read<{ nouns: OntologyEntry[] }>("packages/naive/src/terms/ontology.json")).nouns;
   const definitions = yield* io(fs.readText(join(ROOT, OURS_FILE)));
   const problems = [
-    ...elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline), ...commentProblems(sources, pcf, defs), ...pcfElements.flatMap((e) => computedOutputProblems(e)),
-    ...rewrittenProblems(pcfElements, ontology), ...oursProblems(modules, definitions, pcfElements),
+    ...elementProblems(resolvedAll(pcfElements), pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline), ...commentProblems(sources, pcf, defs), ...pcfElements.flatMap((e) => computedOutputProblems(e)),
+    ...rewrittenProblems(pcfElements, ontology), ...unmadeParts(pcfElements), ...oursProblems(modules, definitions, pcfElements),
   ];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} element problems` });
   }
   const sum = (c: Record<string, number>) => Object.values(c).reduce((a, b) => a + b, 0);
-  const h = sum(holeCounts(pcfElements)), u = sum(unverifiedCounts(pcfElements));
+  const h = sum(holeCounts(resolvedAll(pcfElements))), u = sum(unverifiedCounts(resolvedAll(pcfElements)));
   const v = pcfElements.reduce((n, e) => n + verifiedSlots(e).length, 0);
-  const c = stateCounts(pcfElements);
+  const c = stateCounts(resolvedAll(pcfElements));
   const line = (r: Record<string, number>) => Object.entries(r).map(([s, n]) => `${n} ${s}`).join(", ");
   yield* out(`nodes ${pcfElements.length} element nodes (${line(c.elements)}); ${Object.values(c.slots).reduce((a, b) => a + b, 0)} element-slot nodes (${line(c.slots)})`);
   yield* out(`pass  ${pcfElements.length} elements: one per element of pcf.json and the business, APQC's words verbatim, the output-type and level 1 contract rules hold over declared and verified values, every proposal's grades rerun and hold, ${pcfElements.filter((e) => valueOf(e.object) !== undefined).length} rewritten with our name and definition printed from their slots; ${v} verified, ${u - h} proposed, ${h} holes, none past the baseline`);

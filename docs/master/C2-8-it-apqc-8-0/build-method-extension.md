@@ -9,12 +9,29 @@ Designed 2026-12-16 to 17 and decided by Torian on cards (00:20Z to 01:25Z); rec
 ## The architecture as a stateful graph
 
 - **Desired state.** The business's architecture record (8.2.3 enterprise architecture) declares, view by view, the modules that realize each view and the zone of each.
-- **Actual state.** The folders in the business's repository and its history, read through the GitHub connection.
+- **Actual state.** The folders in the business's repository, as the merges observed through the GitHub connection report them.
 - **The difference is the plan.** Every node's state is derived from the two on every read. The nodes not done, ordered by their dependencies, are the build plan.
 - **The graph is the index.** Every module folder is a node, and every node has its folder.
-- **Git is the only event stream** (decided 00:20Z). A merge to the main branch is the event, and reading the main branch at a commit is the replay. Nothing is stored twice.
+- **Git is an outside system** ([EE-520](../../decisions/EE-520.json)). It holds the code, as a bank holds a balance. A merge enters through the door as an observation carrying its commit id, and Daedalus's states replay from its own timeline like every other product's. A regular comparison with git admits a merge that was never reported, and the commit id keeps one from being admitted twice.
 
-The node kinds, all derived, none stored:
+```mermaid
+sequenceDiagram
+  participant G as Git (outside)
+  participant D as Door
+  participant T as Daedalus's timeline
+  participant K as Replay
+  G->>D: merge observed, with its commit id
+  D->>T: admit, unless that commit id is already there
+  Note over G,D: a report can be lost
+  D->>G: regular comparison, main's commits against the timeline
+  G-->>D: a commit the timeline lacks
+  D->>T: admit it late, with the time it merged and the time it was seen
+  K->>T: read the timeline
+  K-->>K: module, view and check states
+```
+
+
+The node kinds, none with a stored state:
 
 | Kind | States | Reads |
 |---|---|---|

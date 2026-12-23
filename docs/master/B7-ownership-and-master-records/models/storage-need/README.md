@@ -1,6 +1,6 @@
 # Storage need model
 
-The model of [what a record type needs from storage](../../storage-needs.md): one record type in one box, across two releases and two stores. Nothing it models is built yet. What exists today is the declaration it extends: [a record type's data category and paths](../../../../../packages/naive/src/records/record-type.ts#L10-L16).
+The model of [what a record type needs from storage](../../storage-needs.md): one record type in one box, across two releases and two stores. Nothing it models is built yet. What exists today is the declaration it extends: [a record type's data category and paths](../../../../../packages/naive/src/records/record-type.ts#L17-L23).
 
 ## Files
 

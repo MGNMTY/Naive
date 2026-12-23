@@ -30,7 +30,7 @@ export function requirementCycles(elements: readonly Element[]): string[][] {
 /**
  * The cycles of a directed graph over ids, given each id's edges: none when the Effect `Graph` is acyclic, else one per
  * strongly connected group of two or more, as the ids around it in order, starting from the lowest id, taking the
- * lowest id first, sorted. The trigger cycle check of the programs uses it too. Pure.
+ * lowest id first, sorted. The trigger cycle and union loop checks of the programs use it too. Pure.
  */
 export function cyclesOf(ids: readonly string[], edges: ReadonlyMap<string, ReadonlySet<string>>): string[][] {
   const needs = new Map([...edges].map(([id, to]) => [id, [...to].sort(byString)]));

@@ -10,8 +10,8 @@ Daedalus runs our build method (ground, sketch, agree, build, verify, ship) as a
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Naive platform; black box independent of the Effect platform; white box specific to the Effect platform and `packages/daedalus` |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
-| Verification method | analysis: [models/method-run](../models/method-run/README.md), [TLA+](ref:tla-plus) (TLC 1.7.4), five configs (`design.cfg` holds in 128 distinct states; four bug configs break their invariants); pending person review |
-| Evidence | [MethodRun.tla](../models/method-run/MethodRun.tla) and its five configs under [models/method-run](../models/method-run/README.md) |
+| Verification method | analysis: [models/method-run](../models/method-run/README.md), [TLA+](ref:tla-plus) (TLC 1.7.4), eight configs (`design.cfg` holds in 374 distinct states; seven bug configs break their invariants); pending person review |
+| Evidence | [MethodRun.tla](../models/method-run/MethodRun.tla) and its eight configs under [models/method-run](../models/method-run/README.md) |
 | Encoded as schema | no |
 | Implemented | not built (roadmap item `daedalus-method-program`). Built pieces it calls: preflight agreement check, claim lock and release pin |
 | Sources | [EE-369](../../../decisions/EE-369.json), [EE-392](../../../decisions/EE-392.json), [EE-393](../../../decisions/EE-393.json), [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json), [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json), [EE-413](../../../decisions/EE-413.json), [EE-445](../../../decisions/EE-445.json), [EE-446](../../../decisions/EE-446.json), [EE-447](../../../decisions/EE-447.json), [EE-448](../../../decisions/EE-448.json) |
@@ -42,7 +42,7 @@ flowchart LR
 
   person -- "agrees decisions, cancels run" --> program
   agent -- "runs generate or judge steps" --> program
-  verifier -- "posts PASS or PASS+NOTES" --> program
+  verifier -- "posts PASS or FAIL" --> program
   program -- "pins at start" --> pstack
   program -- "pins at start" --> wi
   program -- "calls code gates" --> checks
@@ -64,16 +64,16 @@ Replace prose-followed engineering rituals with one deterministic, resumable pro
 | Capability | Input | Output | Rule |
 |---|---|---|---|
 | Start a method run | target id (view, roadmap item or build), actor id | live `method-run` in `ground` with pinned instruction bundle hash and pstack version | refuses if another live run holds the same target or if the pstack pin does not match the vendored copy |
-| Route an inquiry question | question text, optional prior survey result | routed method: `standards-survey`, `gap-hunt` or `scholastic-disputation` | model classifies the question as `selection`, `missing` or `contested`; code picks the method; `contested` without at least two surviving survey positions is routed to `standards-survey` first ([EE-393](../../../decisions/EE-393.json)) |
+| Route an inquiry question | question text, optional prior survey result | routed method: `standards-survey`, `gap-hunt`, `scholastic-disputation` or `implementation-research` | model classifies the question as `selection`, `missing`, `contested` or `implementation` (how is this best built, [EE-517](../../../decisions/EE-517.json)); code picks the method; `contested` without at least two surviving survey positions is routed to `standards-survey` first ([EE-393](../../../decisions/EE-393.json)) |
 | Run a stage step | pinned work instruction id, typed step input | schema-checked step artifact and updated run state | each step declares its engine (`code`, `judge`, `generate` or `person`) and reads only the text pinned when the run started |
-| Gate stage transitions | current stage, required evidence, actor | next stage or structured refusal | `agree` -> `build` requires a person's agreement id; `verify` -> `ship` requires a verifier distinct from the builder. For a feature build, `agree` -> `build` also requires a passing, fresh whole-system verification verdict ([EE-475](../../../decisions/EE-475.json)) |
+| Gate stage transitions | current stage, required evidence, actor | next stage or structured refusal | `sketch` -> `agree` requires clean research on the sketch as it stands ([EE-517](../../../decisions/EE-517.json)); `agree` -> `build` requires a person's agreement id; `verify` -> `ship` requires a verifier distinct from the builder. For a feature build, `agree` -> `build` also requires a passing, fresh whole-system verification verdict ([EE-475](../../../decisions/EE-475.json)) |
 | Verify pstack pin | pinned version file and vendored tree | pass or failing check finding | refuses any diff between the pin and the read-only vendored copy; upgrades require a canary corpus pass ([EE-369](../../../decisions/EE-369.json)) |
 
 ### Authority
 
 | Event | Who may fire | What an unauthorized attempt does |
 |---|---|---|
-| `start`, `classify-and-route`, `advance-sketch`, `request-agreement`, `advance-verify`, `land`, `fail` | system (program code) or agent invoking the CLI | refused if stage preconditions fail |
+| `start`, `classify-and-route`, `advance-sketch`, `record-research`, `request-agreement`, `advance-verify`, `land`, `fail` | system (program code) or agent invoking the CLI | refused if stage preconditions fail |
 | `person-agree` | person only (Torian or a delegated human owner, carrying a well-formed EE id or person message id) | an agent's attempt is refused and the run stays suspended in `agree` |
 | `verifier-pass` | independent verifier only (`verifier != builder`) | a builder attempting to verify its own build is refused and the run stays in `verify` |
 | `cancel` | person or system timeout/abort | moves any non-terminal stage to `cancelled` |
@@ -88,7 +88,8 @@ stateDiagram-v2
   [*] --> ground: start (pins instructions + pstack)
   ground --> ground: classify-and-route (survey / gap-hunt / disputation)
   ground --> sketch: advance-sketch
-  sketch --> agree: request-agreement (suspend for person)
+  sketch --> sketch: record-research (what our code did)
+  sketch --> agree: request-agreement (research clean, suspend for person)
   agree --> build: person-agree (person only)
   build --> verify: advance-verify
   verify --> ship: verifier-pass (verifier != builder)
@@ -101,13 +102,14 @@ stateDiagram-v2
   ship --> cancelled: cancel
 ```
 
-Four invariants hold on every reachable state (checked in [MethodRun.tla](../models/method-run/MethodRun.tla)):
+Five invariants hold on every reachable state (checked in [MethodRun.tla](../models/method-run/MethodRun.tla)):
 1. `BuildRequiresPersonAgreement`: no run reaches `build`, `verify`, `ship` or `done` without `agreedByPerson = TRUE`.
 2. `DisputationRequiresSurvey`: `methodUsed = "disputation"` implies `surveyPositions >= 2`.
 3. `PinnedInstructionsImmutable`: every step reads the work instruction version pinned at `start`, never a newer version promoted mid-run.
 4. `IndependentVerifier`: reaching `ship` or `done` requires `verifier != "none"` and `verifier != builder`.
+5. `ResearchBeforeAgreement`: a person is asked to agree only on clean research that covers the sketch as it stands ([EE-517](../../../decisions/EE-517.json)).
 
-A fifth condition holds at phase level, outside the six stages (EE-475): a feature build enters `build` only on a passing whole-system verdict for the specs at one `main` commit, and that verdict goes stale when any checked view changes on `main` ([EE-448](../../../decisions/EE-448.json)'s stale-base pattern). The spec-level gate passes before Build #1, and Build #1 passes before feature Build #2 ([EE-477](../../../decisions/EE-477.json)).
+A sixth condition holds at phase level, outside the six stages (EE-475): a feature build enters `build` only on a passing whole-system verdict for the specs at one `main` commit, and that verdict goes stale when any checked view changes on `main` ([EE-448](../../../decisions/EE-448.json)'s stale-base pattern). The spec-level gate passes before Build #1, and Build #1 passes before feature Build #2 ([EE-477](../../../decisions/EE-477.json)).
 
 ### Structure
 
@@ -116,11 +118,12 @@ A fifth condition holds at phase level, outside the six stages (EE-475): a featu
 | `method-run` node | `daedalus:method-run/<id>` | `target`, `stage`, `pinnedInstructionHash`, `pinnedPstackVersion`, `surveyPositions`, `methodUsed`, `agreedByPerson`, `builder`, `verifier`, `startedAt`, `updatedAt` |
 | Work instruction ([ISO 10007](ref:iso-10007) configuration item) | `daedalus:work-instruction/<id>` | `id`, `version` (sha256 of text), `status` (`drafted`, `in-force`, `superseded`, `retired`), `extendsPstackPrinciple`, `text` |
 | pstack pin | `daedalus:pstack-pin` | `version`, `license` (MIT notice), `treeSha256`, `canaryPassedAt` |
-| Inquiry routing record | embedded in `method-run` | `question`, `classifiedType` (`selection`, `missing`, `contested`), `surveyPositions`, `routedMethod` |
+| Inquiry routing record | embedded in `method-run` | `question`, `classifiedType` (`selection`, `missing`, `contested`, `implementation`), `surveyPositions`, `routedMethod` |
 
 ### Derivation
 
-- **Routed method** is a pure function of `(classifiedType, surveyPositions)`: `selection` -> `standards-survey`; `missing` -> `gap-hunt`; `contested` with `surveyPositions >= 2` -> `scholastic-disputation`, else `standards-survey`.
+- **Routed method** is a pure function of `(classifiedType, surveyPositions)`: `selection` -> `standards-survey`; `missing` -> `gap-hunt`; `implementation` -> `implementation-research`; `contested` with `surveyPositions >= 2` -> `scholastic-disputation`, else `standards-survey`.
+- **Whether a practice is kept** is worked out by running our code ([research before agreement](./research.md)).
 - **Instruction bundle hash** is the sha256 over the sorted `(id, version)` pairs of all `in-force` work instructions plus the pinned pstack tree hash at `start`.
 - **Run readiness for next stage** is derived from the graph's artifacts (grounding record, TLC model result, person agreement id, local checks, independent verifier verdict, merged commit), never from a hand-set flag.
 
@@ -161,7 +164,8 @@ The `method-run` lifecycle is governed by the statechart in [MethodRun.tla](../m
 |---|---|---|
 | `packages/daedalus/work-instructions/` | Versioned prompt text for our own skills (gap-hunt, runtime-view, master-design, master-build, state-machines-and-effect, decision-record, roadmap, critical-path) | partly built: 6 files copied on 2026-12-19, and roadmap and critical-path added on 2026-12-20 as drafted text; the prompt registry in `packages/daedalus/src/method/prompts.ts` does not list roadmap or critical-path yet; manifest with sha256 versions and `extendsPstackPrinciple` is not built |
 | `tools/repos/pstack/` | Read-only vendored copy of pstack with MIT notice and pin file | not built (EE-369) |
-| `packages/daedalus/src/method/router.ts` | Pure question-type router (`selection`, `missing`, `contested`) | not built (EE-393) |
+| `packages/daedalus/src/research/` | The shape of a practice, the rules that hold a design back, and the check that runs every research module | built ([EE-517](../../../decisions/EE-517.json)) |
+| `packages/daedalus/src/method/router.ts` | Pure question-type router (`selection`, `missing`, `contested`, `implementation`) | built (EE-393, EE-517) |
 | `packages/daedalus/src/method/run.ts` | `method-run` node kind table and Effect workflow program | not built (roadmap item `daedalus-method-program`) |
 | `packages/daedalus/src/checks/check-pstack-pin.ts` | Verifies vendored pstack tree matches its pin and carries its MIT notice | not built (EE-369) |
 
@@ -221,6 +225,8 @@ sequenceDiagram
   A->>M: standards-survey returns 2 surviving positions
   M-->>A: code router allows scholastic-disputation
   A->>M: advance-sketch (architect + TLA+ model + 13-section view)
+  A->>M: record-research (the practices, run on our code)
+  Note over M: refused if a finding is open or the sketch changed since
   Note over M: stage = sketch -> agree (Workflow.suspend)
   M->>P: request agreement on open decisions
   P->>M: person-agree(EE-id / message-id)
@@ -236,22 +242,20 @@ sequenceDiagram
 
 ### Failure scenarios (from TLC bug configs)
 
-Each bug config of [MethodRun.tla](../models/method-run/MethodRun.tla) produces a shortest counterexample that the design closes:
-
-1. **Agent skips person agreement (`skipagree.cfg`).** `skipagree.cfg` breaks `BuildRequiresPersonAgreement` in 5 states: `Start` -> `RunSurvey` -> `AdvanceSketch` -> `AgentSkipAgree` enters `build` while `agreedByPerson = FALSE`. The design closes this by exposing no transition from `sketch` to `build` and checking `wellFormedAgreement` on `person-agree`.
-2. **Uncontested disputation (`uncontested.cfg`).** `uncontested.cfg` breaks `DisputationRequiresSurvey` in 3 states: `Start` -> `RunDisputation` runs a scholastic disputation with `surveyPositions = 0`. The design closes this in the pure code router: `contested` routes to `standards-survey` unless `surveyPositions >= 2`.
-3. **Mid-run instruction drift (`midrundrift.cfg`).** `midrundrift.cfg` breaks `PinnedInstructionsImmutable` in 4 states: `Start` (pins v1) -> `UpgradeInstruction` (v2 enters force) -> `RunSurvey` reads v2 instead of pinned v1. The design closes this by pinning the bundle hash in the `method-run` node at `Start` and resolving every step's prompt strictly by its pinned hash.
-4. **Builder self-verifies (`selfverify.cfg`).** `selfverify.cfg` breaks `IndependentVerifier` in 8 states: `Start` -> `RunSurvey` -> `AdvanceSketch` -> `RequestAgree` -> `PersonAgree` (`builder = agentA`) -> `AdvanceVerify` -> `VerifierPass` with `verifier = agentA`. The design closes this by rejecting `verifier-pass` in code whenever `verifier === builder`.
+[Failure scenarios](./failure-scenarios.md) walks each bug config step by step: an agent skips a person's agreement (`skipagree.cfg`), a disputation runs with no survey (`uncontested.cfg`), instructions change mid-run (`midrundrift.cfg`), a builder verifies itself (`selfverify.cfg`), a person is asked with no research (`unresearched.cfg`), an experiment open (`openexperiment.cfg`) or on stale research (`staleresearch.cfg`).
 
 ## Models
 
 | Model and config | Property | TLC result (TLC 1.7.4) |
 |---|---|---|
-| [MethodRun.tla](../models/method-run/MethodRun.tla) with `design.cfg` | `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable`, `IndependentVerifier` | holds: 128 distinct states (262 generated, 0 left on queue) |
+| [MethodRun.tla](../models/method-run/MethodRun.tla) with `design.cfg` | `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable`, `IndependentVerifier`, `ResearchBeforeAgreement` | holds: 374 distinct states (1046 generated, 0 left on queue) |
 | [MethodRun.tla](../models/method-run/MethodRun.tla) with `skipagree.cfg` | `BuildRequiresPersonAgreement` | breaks in 5 states |
 | [MethodRun.tla](../models/method-run/MethodRun.tla) with `uncontested.cfg` | `DisputationRequiresSurvey` | breaks in 3 states |
 | [MethodRun.tla](../models/method-run/MethodRun.tla) with `midrundrift.cfg` | `PinnedInstructionsImmutable` | breaks in 4 states |
 | [MethodRun.tla](../models/method-run/MethodRun.tla) with `selfverify.cfg` | `IndependentVerifier` | breaks in 8 states |
+| [MethodRun.tla](../models/method-run/MethodRun.tla) with `unresearched.cfg` | `ResearchBeforeAgreement` | breaks in 5 states |
+| [MethodRun.tla](../models/method-run/MethodRun.tla) with `openexperiment.cfg` | `ResearchBeforeAgreement` | breaks in 5 states |
+| [MethodRun.tla](../models/method-run/MethodRun.tla) with `staleresearch.cfg` | `ResearchBeforeAgreement` | breaks in 6 states |
 
 ## Quality
 
@@ -259,7 +263,7 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 
 | Characteristic | Target | How it is verified |
 |---|---|---|
-| Functional suitability | every stage transition, inquiry route and authority check is decided by code, never by model prose | `MethodRun.tla` (`design.cfg` holds, four bug configs break) and future deliberate-break unit tests |
+| Functional suitability | every stage transition, inquiry route and authority check is decided by code, never by model prose | `MethodRun.tla` (`design.cfg` holds, seven bug configs break) and future deliberate-break unit tests |
 | Reliability | a killed or paused run resumes from the last completed durable activity without re-running finished steps or losing its pinned instruction hash | `Workflow.scope` and `Activity.idempotencyKey` binding; restart test in build acceptance suite (not built) |
 | Security (integrity and non-repudiation) | no agent can forge `person-agree` or self-verify; vendored pstack matches its pinned hash and carries its MIT notice | `wellFormedAgreement`, `verifier !== builder` guard, and `check-pstack-pin.ts` (not built) |
 | Maintainability | adding or updating a work instruction changes one versioned file and its manifest hash without touching workflow control flow | work-instruction manifest check and orphan-instruction check (not built) |
@@ -282,7 +286,8 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 |---|---|---|
 | [EE-369](../../../decisions/EE-369.json) | pstack is pinned and vendored read-only; the build method becomes an Effect program calling skills as prompt text; our skills layer on pstack and name the principle they extend | `needs-judgment` until `check-pstack-pin.ts` and the method program are built |
 | [EE-392](../../../decisions/EE-392.json) | Daedalus is one package holding the general standard and its Effect binding | `packages/daedalus/src/placement.ts` |
-| [EE-393](../../../decisions/EE-393.json) | Question type selects the inquiry method in code (`selection` -> survey, `missing` -> gap hunt, `contested` -> disputation only after a survey leaves 2+ positions) | `needs-judgment` until `router.ts` and its tests are built |
+| [EE-393](../../../decisions/EE-393.json) | Question type selects the inquiry method in code (`selection` -> survey, `missing` -> gap hunt, `contested` -> disputation only after a survey leaves 2+ positions) | `packages/daedalus/src/method/method-test.ts` |
+| [EE-517](../../../decisions/EE-517.json) | How a thing is best built is researched, and our code run against it, before a person is asked to agree | `packages/daedalus/src/research/check-practices.ts` |
 | [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json) | Eight aspects on both black-box and white-box sides, and the 13 sections of a complete view | `packages/daedalus/src/checks/check-view-sections.ts` |
 | [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json) | Groundwork precedes idea technical processes; Daedalus runs rule-settled processes as programs and people keep decisions and validation | `needs-judgment` |
 | [EE-413](../../../decisions/EE-413.json) | Work instructions are versioned configuration items pinned at run start; only a person puts a version in force | `docs/master/B15-programs/models/work-instruction/WorkInstruction.tla` and `needs-judgment` |
@@ -320,7 +325,6 @@ All build units belong to roadmap item `daedalus-method-program` (not built):
 
 1. **Vendor and pin pstack (`check-pstack-pin`).** Add the read-only vendored pstack tree with its MIT license notice, its pin file, and `packages/daedalus/src/checks/check-pstack-pin.ts` wired into CI and the canary corpus. Not built.
 2. **Work-instruction manifest and version check.** Give each file in `packages/daedalus/work-instructions/` an id, sha256 version, status and `extendsPstackPrinciple` field, plus an orphan-instruction check on a shrink-only baseline. Not built.
-3. **Inquiry method router (`packages/daedalus/src/method/router.ts`).** Pure code router implementing [EE-393](../../../decisions/EE-393.json) with deliberate-break unit tests. Not built.
 4. **`method-run` node kind and Effect workflow (`packages/daedalus/src/method/run.ts`).** Statechart table, durable Effect `Workflow.make` / `Activity.make` runner, CLI entry and restart/authority acceptance tests. Not built.
 
 ### Folded out of this view

@@ -212,23 +212,87 @@
       "trigger": {
         "kind": "request"
       },
-      "reads": [],
+      "reads": [
+        "product/[id]",
+        "strategy/icp/[id]",
+        "strategy/problem"
+      ],
       "steps": [
         {
-          "id": "1.1.2.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.2.1.N1",
+          "do": "Draft the validation plan",
+          "engine": "generate",
+          "activity": "1.1.2.1",
+          "writes": [
+            "validation/plan"
+          ]
+        },
+        {
+          "id": "1.1.2.1.N2",
+          "do": "Draft a pre-registration for each assumption without one",
+          "engine": "generate",
+          "activity": "1.1.2.1",
+          "writes": [
+            "strategy/pre-registration/[id]"
+          ]
+        },
+        {
+          "id": "1.1.2.1.N3",
+          "do": "not written: a person task writes fixed fields, so it cannot write who registered it and when; a person registers it with naive prereg register",
           "engine": "code",
           "activity": "1.1.2.1"
         },
         {
-          "id": "1.1.2.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.2.1.N4",
+          "do": "not written: no task kind lets a person write a new record; a person writes each interview and feedback entry through the door",
           "engine": "code",
-          "activity": "1.1.2.2"
+          "activity": "1.1.2.1"
         },
         {
-          "id": "1.1.2.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.2.1.N5",
+          "do": "not written: the view gives 1.1.2.1 both records for now and does not say what it writes in them (item P5)",
+          "engine": "code",
+          "activity": "1.1.2.1"
+        },
+        {
+          "id": "1.1.2.2.N1",
+          "do": "Draft each need into the problem record",
+          "engine": "generate",
+          "activity": "1.1.2.2",
+          "writes": [
+            "strategy/problem"
+          ]
+        },
+        {
+          "id": "1.1.2.2.N2",
+          "do": "Code each interview to the needs it raised",
+          "engine": "generate",
+          "activity": "1.1.2.2",
+          "writes": [
+            "validation/interviews/[id]"
+          ]
+        },
+        {
+          "id": "1.1.2.3.N1",
+          "do": "Draft the research synthesis",
+          "engine": "generate",
+          "activity": "1.1.2.3",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "1.1.2.3.N2",
+          "do": "Approve the research synthesis",
+          "engine": "person",
+          "activity": "1.1.2.3",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "1.1.2.3.N3",
+          "do": "not written: no derived record type holds it; validation/product-market-fit is a record kept as written, and code writes no such record",
           "engine": "code",
           "activity": "1.1.2.3"
         }
@@ -241,43 +305,59 @@
       "trigger": {
         "kind": "request"
       },
-      "reads": [],
+      "reads": [
+        "finance/budget/[id]",
+        "it/connections/[id]",
+        "people/team-plan",
+        "product/[id]",
+        "purpose/money/summary",
+        "strategy/goals/[id]"
+      ],
       "steps": [
         {
-          "id": "1.1.3.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.3.1"
+          "id": "1.1.3.1.N1",
+          "do": "Draft the limits of how the business is organized",
+          "engine": "generate",
+          "activity": "1.1.3.1",
+          "writes": [
+            "strategy/constraints"
+          ]
         },
         {
-          "id": "1.1.3.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.3.2"
+          "id": "1.1.3.2.N1",
+          "do": "Draft the limits of how the business runs",
+          "engine": "generate",
+          "activity": "1.1.3.2",
+          "writes": [
+            "strategy/constraints"
+          ]
         },
         {
-          "id": "1.1.3.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.3.3.N1",
+          "do": "not written: no record type holds a process baseline: the view puts it in constraints, which holds only what the business must not do",
           "engine": "code",
           "activity": "1.1.3.3"
         },
         {
-          "id": "1.1.3.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
+          "id": "1.1.3.4.N1",
+          "do": "Can the business lose this system and keep its data?",
+          "engine": "judge",
           "activity": "1.1.3.4"
         },
         {
-          "id": "1.1.3.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.3.5.N1",
+          "do": "not written: the view reads the money summary here and names no record 1.1.3.5 writes",
           "engine": "code",
           "activity": "1.1.3.5"
         },
         {
-          "id": "1.1.3.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.3.6"
+          "id": "1.1.3.6.N1",
+          "do": "Draft the strengths and weaknesses",
+          "engine": "generate",
+          "activity": "1.1.3.6",
+          "writes": [
+            "strategy/swot"
+          ]
         }
       ]
     },
@@ -288,25 +368,35 @@
       "trigger": {
         "kind": "request"
       },
-      "reads": [],
+      "reads": [
+        "strategy/constraints",
+        "strategy/goals/[id]",
+        "strategy/problem"
+      ],
       "steps": [
         {
-          "id": "1.1.4.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.4.1"
+          "id": "1.1.4.1.N1",
+          "do": "Draft the vision",
+          "engine": "generate",
+          "activity": "1.1.4.1",
+          "writes": [
+            "strategy/vision"
+          ]
         },
         {
-          "id": "1.1.4.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.4.2.N1",
+          "do": "not written: no record type holds a stakeholder profile, and the alignment map is compiled from the profiles",
           "engine": "code",
           "activity": "1.1.4.2"
         },
         {
-          "id": "1.1.4.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "1.1.4.3.N1",
+          "do": "Ask Marketing and Sales for the message and External Relationships for the stakeholder update",
           "engine": "code",
-          "activity": "1.1.4.3"
+          "activity": "1.1.4.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -317,41 +407,87 @@
       "trigger": {
         "kind": "request"
       },
-      "reads": [],
+      "reads": [
+        "governance/exit",
+        "governance/ownership",
+        "purpose/competitor/[id]",
+        "purpose/money/summary",
+        "strategy/constraints",
+        "strategy/goals/[id]"
+      ],
       "steps": [
         {
-          "id": "1.1.5.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.5.1"
+          "id": "1.1.5.1.N1",
+          "do": "Draft each way to restructure the business as a deal",
+          "engine": "generate",
+          "activity": "1.1.5.1",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
         },
         {
-          "id": "1.1.5.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "1.1.5.2"
+          "id": "1.1.5.2.N1",
+          "do": "Ask what decides each deal and write what the records show",
+          "engine": "generate",
+          "activity": "1.1.5.2",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
         },
         {
           "id": "1.1.5.3.1",
-          "do": "not written: not written yet",
-          "engine": "code",
+          "do": "Evaluate acquisition options",
+          "engine": "judge",
           "activity": "1.1.5.3"
         },
         {
           "id": "1.1.5.3.2",
-          "do": "not written: not written yet",
-          "engine": "code",
+          "do": "Evaluate merger options",
+          "engine": "judge",
           "activity": "1.1.5.3"
         },
         {
           "id": "1.1.5.3.3",
-          "do": "not written: not written yet",
-          "engine": "code",
+          "do": "Evaluate de-merger options",
+          "engine": "judge",
           "activity": "1.1.5.3"
         },
         {
           "id": "1.1.5.3.4",
-          "do": "not written: not written yet",
+          "do": "Evaluate divesture options",
+          "engine": "judge",
+          "activity": "1.1.5.3"
+        },
+        {
+          "id": "1.1.5.3.N1",
+          "do": "Decide to pursue the deal",
+          "engine": "person",
+          "activity": "1.1.5.3",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
+        },
+        {
+          "id": "1.1.5.3.N2",
+          "do": "Decide to cancel the deals still open",
+          "engine": "person",
+          "activity": "1.1.5.3",
+          "writes": [
+            "strategy/corporate-transactions/[id]"
+          ]
+        },
+        {
+          "id": "1.1.5.3.N3",
+          "do": "Ask Finance to carry the deal out",
+          "engine": "code",
+          "activity": "1.1.5.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "1.1.5.3.N4",
+          "do": "not written: a person owes the record type to ask for: the view sends a request to External Relationships when a deal goes ahead (RO2) and names no record type it wants",
           "engine": "code",
           "activity": "1.1.5.3"
         }

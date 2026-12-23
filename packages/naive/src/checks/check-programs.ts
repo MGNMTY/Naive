@@ -7,7 +7,10 @@
 // the element's inputs and outputs, and a program with no hole left writes every stored output and reads every input.
 // Every step a task expands to keeps the levels view's operation-to-engine table (B1, functions/metamodel/level-limits.ts).
 // Record-state triggers that start each other in a loop with no schedule or person step between fail (`triggerCycles`,
-// B15 run lifecycle 8.3, model TriggerCycle.tla).
+// B15 run lifecycle 8.3, model TriggerCycle.tla). So do record-state, request and stale edges that together lead back to a
+// program already on the path (`unionCycles`, EE-484 condition AE-1, model ActionEffects.tla). An action that starts more
+// runs than the cap in packages/naive/src/engine/fan-out.json fails, and so do two programs one action starts that write
+// one record type with no order between them (`controlProblems`, conditions AE-2 and AE-3, model FanOut.tla).
 //
 //   node packages/naive/src/checks/check-programs.ts         check
 //   node packages/naive/src/checks/check-programs.ts --fix   lower the baseline to today's counts, never raise it
@@ -17,8 +20,10 @@ import { Effect } from "effect";
 import { CannotRun } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
-import { runMain } from "../core/effect/run.ts";
+import { describe, runMain } from "../core/effect/run.ts";
 import { settled, type Element } from "../functions/metamodel/element.ts";
+import { controlProblems, everyAction, fanOut, follows, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
+import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/element-code/types.ts";
 import { holesOf, stepsOf, type Program } from "../engine/program/program.ts";
 import { isRecordRef } from "../records/record-type.ts";
@@ -104,6 +109,43 @@ export const contractProblems = (p: Program, e: Element | undefined, typeOf: (pl
   return problems;
 };
 
+type TypeOf = (place: string) => string | null;
+
+/**
+ * The keys of a record type a program's tasks own (`owns`), or null when it writes the whole record: by a task that names
+ * no keys, by a sources task, which writes back what it read, or carried. Pure.
+ */
+const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
+  const keys: string[] = [];
+  for (const t of Object.values(p.activities).flatMap((a) => Object.values(a.tasks))) {
+    const writes = t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [t.writes] : t.kind === "sources" ? t.of : [];
+    if (!typed(writes).includes(type)) continue;
+    if (t.kind !== "generate" || !t.owns) return null;
+    keys.push(...t.owns);
+  }
+  return carried.has(type) ? null : keys;
+};
+
+/**
+ * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
+ * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
+ * programs it requires, and the keys it owns. `typeOf` names the record type at a place. Pure.
+ */
+export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
+  const { reads, writes, carried } = placesOf(p);
+  const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
+  const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
+  return [p.id, {
+    writes: written,
+    reads: new Set(typed(reads)),
+    listens: new Set((p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [t.type.id] : [])),
+    person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
+    clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
+    after: new Set<string>(p.requires?.meetings ?? []),
+    keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
+  }];
+}));
+
 /**
  * The trigger cycles among programs (B15 8.3, model TriggerCycle.tla): an edge runs from a program that writes a record
  * type to each other program with a record-state trigger on that type. A program with a person step starts nothing
@@ -111,18 +153,38 @@ export const contractProblems = (p: Program, e: Element | undefined, typeOf: (pl
  * program's own writes do not start it again, so a program that listens for what it writes is no cycle. Each cycle is
  * the program ids around it in order, starting from the lowest id, sorted. `typeOf` names the record type at a place. Pure.
  */
-export const triggerCycles = (programs: readonly Program[], typeOf: (place: string) => string | null = (place) => place): string[][] => {
-  const writers = new Map<string, string[]>();
-  for (const p of programs) {
-    if (Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person")))) continue;
-    const { writes, carried } = placesOf(p);
-    const types = new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])]);
-    for (const t of types) writers.set(t, [...(writers.get(t) ?? []), p.id]);
-  }
+export const triggerCycles = (programs: readonly Program[], typeOf: TypeOf = (place) => place): string[][] => {
   const starts = new Map<string, Set<string>>(programs.map((p) => [p.id, new Set<string>()]));
-  for (const p of programs) for (const t of p.triggers ?? []) if (t.kind === "record-state") for (const w of writers.get(t.type.id) ?? []) if (w !== p.id) starts.get(w)!.add(p.id);
+  for (const e of startEdges(asWritten(programs, typeOf))) if (e.cause === "record-state") starts.get(e.from)!.add(e.to);
   return cyclesOf(programs.map((p) => p.id), starts);
 };
+
+/** The first way round of a closed walk that passes no program twice, from its lowest program id. */
+const simpleOf = (walk: readonly CauseEdge[]): CauseEdge[] => {
+  const end = walk.findIndex((e, i) => walk.slice(0, i + 1).some((f) => f.from === e.to));
+  const loop = walk.slice(walk.findIndex((e) => e.from === walk[end]!.to), end + 1);
+  const low = loop.reduce((at, e, i) => (e.from < loop[at]!.from ? i : at), 0);
+  return [...loop.slice(low), ...loop.slice(0, low)];
+};
+
+/**
+ * The loops over the three causes together (condition AE-1, model ActionEffects.tla): the union of the record-state,
+ * request and stale edges (`startEdges`) has no way back to a program already on the path. A program with a person step
+ * sends no edge, and a program that starts only on a schedule gets none, so a loop through either is broken. One read
+ * seen both ways is no loop, and the write that answers a request makes no program stale on the record that was missing
+ * (`follows` in ../engine/action-controls.ts). `cyclesOf` runs over the edges, an edge followed by each edge that may
+ * follow it, so a loop keeps the kind of every edge on it: one per group of edges that lead back to each other, from its
+ * lowest program id. Pure.
+ */
+export const unionCycles = (programs: readonly Program[], typeOf: TypeOf = (place) => place): CauseEdge[][] => {
+  const edges = new Map(startEdges(asWritten(programs, typeOf)).map((e) => [`${e.from} ${e.cause} ${e.to} ${e.record}`, e]));
+  const next = new Map([...edges].map(([key, e]) => [key, new Set([...edges].flatMap(([k, f]) => follows(e, f) ? [k] : []))]));
+  return cyclesOf([...edges.keys()], next).map((keys) => simpleOf(keys.map((k) => edges.get(k)!)));
+};
+
+/** Each loop of `unionCycles` as the line the check fails with: the programs around it, each edge with its kind and record type. Pure. */
+export const unionProblems = (programs: readonly Program[], typeOf: TypeOf = (place) => place): string[] =>
+  unionCycles(programs, typeOf).map((c) => `loop across causes ${c.map((e) => `${e.from} -(${e.cause}, ${e.record})-> `).join("")}${c[0]!.from}: each program starts the next, with no schedule or person step between (B15 AE-1)`);
 
 /** Every rule, pure, so a test can break each one on a copy. `typeOf` names the record type at a place; left out, a place stands for itself. */
 export const programProblems = (programs: readonly Program[], elements: readonly Element[], steps: readonly CodeStep[], baseline: Baseline, typeOf: (place: string) => string | null = (place) => place): string[] => {
@@ -181,14 +243,16 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const table: readonly RouteRow[] = routes();
   const typeOf = (place: string) => typeOfPlace(table, place);
   const cycles = triggerCycles(allPrograms, typeOf).map((c) => `trigger cycle ${[...c, c[0]].join(" starts ")}: each writes a record type the next has a record-state trigger on, with no schedule or person step between (B15 8.3)`);
-  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles];
+  const written = asWritten(allPrograms, typeOf), setting = yield* readFanOut().pipe(Effect.mapError((e) => new CannotRun({ message: describe(e) })));
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });
   }
   const holes = Object.values(holeCounts(allPrograms)).reduce((a, b) => a + b, 0);
   const attached = ALL_CODE_STEPS.length - baseline.waiting.length;
-  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process, every step's engine allowed for its operation, no trigger cycle; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
+  const started = fanOut(written), most = Math.max(...everyAction(written).map((a) => started(a).length));
+  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process, every step's engine allowed for its operation, no trigger cycle, no loop across the three causes, no action starts more than ${most} runs against a cap of ${setting.cap}, no unordered writers; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

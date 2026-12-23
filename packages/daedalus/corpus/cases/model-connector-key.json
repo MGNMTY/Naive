@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-connector-key-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "connector-key",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/connector-key",
+      "design.cfg"
+    ],
+    "about": "connector-key/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-connector-key-nooverlap",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "connector-key",
+      "cfg": "nooverlap.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/connector-key",
+      "nooverlap.cfg"
+    ],
+    "about": "connector-key/nooverlap.cfg is a bug config: TLC must find NoGap broken.",
+    "expect": "fail",
+    "says": "breaks NoGap"
+  },
+  {
+    "id": "model-connector-key-nomark",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "connector-key",
+      "cfg": "nomark.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/connector-key",
+      "nomark.cfg"
+    ],
+    "about": "connector-key/nomark.cfg is a bug config: TLC must find ThiefMarked broken.",
+    "expect": "fail",
+    "says": "breaks ThiefMarked"
+  }
+]

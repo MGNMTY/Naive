@@ -13,3 +13,11 @@ export const DEFINITION_CUE = "APQC definition phrase by cue, role by jev-1.14.0
 export const PAIRWISE_ARROWS = "jev-1.14.0 pairwise process arrows, p >= 0.95, top 15";
 /** A value the function view's contract page drafted for a rewritten element (EE-483), marked "drafted, person confirms" there: a suggestion until a person reads it. */
 export const VIEW_DRAFT = "drafted on the function view's contract page, person confirms";
+/** A slot of an element whose program is written: what the function view's contract page drafted, with what the program reads or writes and the page leaves out added. A suggestion until a person reads it. */
+export const VIEW_AND_PROGRAM = "drafted on the function view's contract page, with what the written program reads and writes added, person confirms";
+/** A slot read off the guards, checks and tasks of the element's written program: a suggestion until a person reads it. */
+export const PROGRAM_SLOTS = "read off the element's written program, person confirms";
+/** An object written with a head noun template drafted for it, where neither APQC's text nor a view gives its parts: a suggestion until a person reads it. */
+export const TEMPLATE_DRAFT = "drafted with its head noun's template, person confirms";
+/** A slot of an activity or a task chosen by a model from a closed list: the outputs, inputs, controls and role its own process has on the function view, read against what the view says the activity adds. A suggestion until a person reads it. */
+export const CONTRACT_CHOICE = "chosen from its process's contract on the function view, person confirms";

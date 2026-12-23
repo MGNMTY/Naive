@@ -2015,14 +2015,17 @@
     {
       "noun": "competitor",
       "level": "purpose",
-      "meaning": "A company serving the same customers with an offering that can replace the venture's. Its master record (competitors/<id>.json) is a person's: a projection may create it once and writes only competitors/<id>/signals.json beside it",
+      "meaning": "What a customer can choose in place of the venture's offering: a company serving the same customers, or an alternative such as a spreadsheet, hiring someone or doing nothing. A role, so a company stays the same company when it stops being one. Its master record (competitors/<id>.json) is a person's: a projection may create it once and writes only competitors/<id>/signals.json beside it",
       "standard": "established",
-      "usage": "Porter 1980",
-      "status": "proposed",
+      "usage": "Porter 1980 (competitor); Porter 1979 (threat of substitutes), for the alternative (EE-495)",
+      "status": "new",
+      "references": [
+        "porter-1979-five-forces"
+      ],
       "function": null,
       "handoff_type": false,
       "broader": [
-        "party"
+        "capacity"
       ]
     },
     {
@@ -2266,13 +2269,828 @@
       "noun": "governance",
       "level": "governance",
       "meaning": "The system by which decisions about a subject are directed, overseen and held to account: which decisions exist, who holds each, the rules each is held to, how it is seen whether the rules are kept, what follows when one is broken, and how the governance itself changes. The head noun of an element's object such as 5.1.1's, whose template is packages/naive/src/functions/metamodel/head-nouns.ts (EE-483)",
-      "standard": "established",
-      "usage": "governance of organizations, ISO 37000:2021 (not in the standards catalog yet)",
-      "status": "proposed",
+      "standard": "iso-37000",
+      "usage": "ISO 37000:2021: governance of organizations, directed, overseen and held to account; taken wider here, to any subject, and what follows a broken rule and how the governance changes are ours (EE-488)",
+      "status": "new",
       "function": null,
       "handoff_type": false,
       "broader": [
         "process"
+      ]
+    },
+    {
+      "noun": "business environment",
+      "level": "purpose",
+      "meaning": "The description a business keeps of the conditions, outside and inside it, that can help or hinder its objectives, each with its direction, its effect and its evidence",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: context of the organization (3.2.2 in the 2015 edition); meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "vision",
+      "level": "purpose",
+      "meaning": "The statement of what a business, or one named part of it, means to become: the end state and the date it is meant for, settled by a person",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: vision (3.5.10 in the 2015 edition); meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "competence",
+      "level": "venture",
+      "meaning": "The ability of a party to reach an intended result by applying what it knows and can do, shown by results; a core competence is one the business's offerings rest on and others cannot easily copy",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: competence (3.10.4 in the 2015 edition), taken wider here, to any party; core competence after Prahalad and Hamel; meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "references": [
+        "prahalad-hamel-1990-core-competence"
+      ],
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
+      ]
+    },
+    {
+      "noun": "stakeholder",
+      "level": "venture",
+      "meaning": "The relationship of a party to a decision, an activity or a business that it can affect, is affected by, or believes it is affected by",
+      "standard": "iso-9000",
+      "usage": "ISO 9000: interested party or stakeholder (3.2.3 in the 2015 edition); a role here, so a party stays the same party when it stops being one; meaning follows ISO 9000, wording ours, coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "relationship"
+      ]
+    },
+    {
+      "noun": "need",
+      "level": "purpose",
+      "meaning": "What a party requires and does not yet have in full, whether or not it has asked for it, and which something can meet",
+      "standard": "established",
+      "usage": "Kotler (need, want and demand): a want is a kind of need here, the form a need takes; coverage unproven (EE-495)",
+      "status": "new",
+      "references": [
+        "kotler-core-product"
+      ],
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
+      ]
+    },
+    {
+      "noun": "business concept",
+      "level": "purpose",
+      "meaning": "The description of what a business does: which customers it serves, which of their needs it meets and how it meets them",
+      "standard": "apqc-pcf",
+      "usage": "APQC PCF 8.0 1.1 element 17040 Define the business concept and long-term vision; the three questions are Abell's (customer groups, customer functions, technologies); coverage unproven (EE-495)",
+      "status": "new",
+      "references": [
+        "abell-1980-defining-the-business"
+      ],
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "metric",
+      "level": "evidence",
+      "meaning": "A defined business calculation over records, with its formula, unit, direction, minimum count and roll-up, worked out by code and never stored by hand",
+      "standard": "established",
+      "usage": "business performance measurement (Neely; Kaplan and Norton's Balanced Scorecard), as docs/master/B17-nouns-definitions-and-metrics/README.md section 6 defines it, agreed 2026-12-16; a baseline is the reading of a metric that later readings are compared with; coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "characteristic"
+      ]
+    },
+    {
+      "noun": "intellectual property",
+      "level": "governance",
+      "meaning": "A legal right over a creation of the mind or a sign used in trade, held by a party, for a scope, a place and a term",
+      "standard": "wipo-convention",
+      "usage": "WIPO Convention, article 2(viii): the rights it lists; the holder, scope, place and term are ours; coverage unproven (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
+      ]
+    },
+    {
+      "noun": "policy",
+      "level": "governance",
+      "meaning": "Rules the business binds itself to on one topic, approved by a person, so that the same case is decided the same way",
+      "standard": "established",
+      "usage": "ISO 9000 and ISO 37301 (policy); coverage unproven",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "plan",
+      "level": "operations",
+      "meaning": "How a result is to be reached: the work, who does it, by when and for how much, settled before the work starts",
+      "standard": "established",
+      "usage": "established management usage (PMI, PMBOK Guide)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "requirement",
+      "level": "governance",
+      "meaning": "Something that must hold, stated so that it can be checked",
+      "standard": "established",
+      "usage": "ISO 9000 and ISO/IEC/IEEE 29148 (requirement); coverage unproven",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "strategy (choice)",
+      "level": "purpose",
+      "meaning": "The approach chosen to reach a goal past what stands in the way, and what is given up for it; the function that settles it is the noun strategy",
+      "standard": "established",
+      "usage": "Rumelt (diagnosis, guiding policy, coherent action); Porter (trade-offs)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "performance",
+      "level": "evidence",
+      "meaning": "How something did against what was expected of it",
+      "standard": "established",
+      "usage": "ISO 9000 (performance: a measurable result), taken wider here; coverage unproven",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "characteristic"
+      ]
+    },
+    {
+      "noun": "process (repeated work)",
+      "level": "operations",
+      "meaning": "Work repeated the same way to turn what comes in into a result someone uses, whoever does it",
+      "standard": "established",
+      "usage": "IDEF0 (activity with inputs, controls, outputs and mechanisms); a method, a procedure, an operation and an approach are read as one",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "program",
+      "level": "operations",
+      "meaning": "Several pieces of work run together over time because they serve one lasting benefit none of them reaches alone",
+      "standard": "established",
+      "usage": "PMI, The Standard for Program Management",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "project",
+      "level": "operations",
+      "meaning": "Work with a start and an end that makes one thing that was not there before",
+      "standard": "established",
+      "usage": "PMI, PMBOK Guide (project: a temporary endeavour)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "risk",
+      "level": "governance",
+      "meaning": "What could happen that would move the business off its objectives, how likely it is and what it would do",
+      "standard": "established",
+      "usage": "ISO 31000 (effect of uncertainty on objectives); coverage unproven",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "characteristic"
+      ]
+    },
+    {
+      "noun": "issue",
+      "level": "operations",
+      "meaning": "Something that has already gone wrong and is not yet put right",
+      "standard": "established",
+      "usage": "ITIL (incident and problem) and ISO 9001 clause 10.2 (nonconformity and corrective action); a problem, an incident, a failure and a violation are read as one",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "request",
+      "level": "operations",
+      "meaning": "Something one party asks another to do, give or answer, waiting until it is settled",
+      "standard": "established",
+      "usage": "ITIL (service request); an inquiry, a claim, a complaint, an application and a requisition are kinds of request",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "capability",
+      "level": "venture",
+      "meaning": "What the business is able to do, seen apart from how it is organized to do it",
+      "standard": "established",
+      "usage": "TOGAF (business capability); a person's or the business's proven ability is a competence",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
+      ]
+    },
+    {
+      "noun": "schedule",
+      "level": "operations",
+      "meaning": "What happens when, and who or what it uses, set out so nothing is booked twice",
+      "standard": "established",
+      "usage": "iCalendar (RFC 5545) for one entry; a calendar and a sequence are read as schedules",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "information",
+      "level": "knowledge",
+      "meaning": "What the business has on record about something, kept so that others can rely on it",
+      "standard": "established",
+      "usage": "DAMA-DMBOK (data stewardship, quality and retention); a datum, a record and a file are read as information",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "communication",
+      "level": "operations",
+      "meaning": "Something said to someone so that they know, think or do something they would not have otherwise",
+      "standard": "established",
+      "usage": "Lasswell (who says what, in which channel, to whom, with what effect); a message, a piece of content, a campaign and a promotion are read as communication",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "knowledge",
+      "level": "knowledge",
+      "meaning": "What the business has learned that someone else could use to do better",
+      "standard": "established",
+      "usage": "ISO 30401 (knowledge management systems); coverage unproven; a lesson and an insight are read as knowledge",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "sales opportunity",
+      "level": "operations",
+      "meaning": "A named customer who may buy a named offering, not yet won or lost",
+      "standard": "established",
+      "usage": "CRM usage (opportunity, lead); an opportunity the business chooses whether to take is part of a decision (EE-495)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "system",
+      "level": "system",
+      "meaning": "Parts that work together to do something none of them does alone, with a boundary, users and a state",
+      "standard": "established",
+      "usage": "ISO/IEC/IEEE 15288 (system); an application, a tool, a component, a network and an infrastructure are read as systems",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "goal",
+      "level": "purpose",
+      "meaning": "Something the business means to make true, stated so that anyone can tell whether it is",
+      "standard": "established",
+      "usage": "Doran's SMART goals (1981); an objective and a target are read as goals",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "resource",
+      "level": "operations",
+      "meaning": "Something work needs and uses: people's time, money, equipment, material or space",
+      "standard": "established",
+      "usage": "ISA-95 (personnel, equipment, material); material, equipment and workforce are read as resources",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
+      ]
+    },
+    {
+      "noun": "asset",
+      "level": "operations",
+      "meaning": "Something the business owns or controls that keeps its worth for more than one period: a building, a machine, a licence",
+      "standard": "established",
+      "usage": "ISO 55000 (asset: an item that has value to an organization); coverage unproven; property, plant and facility are read as assets",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "control",
+      "level": "governance",
+      "meaning": "A check or a limit that holds a risk down or keeps a rule from being broken",
+      "standard": "established",
+      "usage": "COSO, Internal Control: Integrated Framework (control activities)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "report",
+      "level": "operations",
+      "meaning": "A finished account of what happened over a period, put together for named readers",
+      "standard": "established",
+      "usage": "established business usage; a statement, a return and a filing are read as reports",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "change",
+      "level": "operations",
+      "meaning": "Something that is one way today and is meant to be another way by a date",
+      "standard": "established",
+      "usage": "ITIL (change enablement); a release, a deployment, an adjustment and a transition are read as changes",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "account (ledger)",
+      "level": "operations",
+      "meaning": "One line in the business's books where amounts of one kind add up to a balance",
+      "standard": "established",
+      "usage": "double entry bookkeeping; a named party the business keeps a record for is the noun account",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "agreement",
+      "level": "governance",
+      "meaning": "What two or more parties have promised each other and can hold each other to",
+      "standard": "established",
+      "usage": "contract law (parties, promises, consideration); a contract and a licence are read as agreements",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "order",
+      "level": "operations",
+      "meaning": "One party's firm instruction to supply named things or work, at a price, by a date",
+      "standard": "established",
+      "usage": "UBL (Order: buyer, seller, lines, price, delivery); a delivery, a shipment and a return are followed on the order they come from",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "transaction",
+      "level": "operations",
+      "meaning": "One movement of money, or of what is owed, between two parties or two accounts",
+      "standard": "established",
+      "usage": "double entry bookkeeping; a payment, an invoice, a reimbursement and a journal entry are read as transactions",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "forecast",
+      "level": "evidence",
+      "meaning": "What the business expects a figure to be at a later date, with how sure it is",
+      "standard": "established",
+      "usage": "established planning usage; an estimate and expected demand are read as forecasts",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "budget",
+      "level": "governance",
+      "meaning": "How much the business allows itself to spend on something in a period",
+      "standard": "established",
+      "usage": "established management accounting usage",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "cost",
+      "level": "evidence",
+      "meaning": "What the business gives up to do or have something, in money",
+      "standard": "established",
+      "usage": "activity based costing (Cooper and Kaplan)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "characteristic"
+      ]
+    },
+    {
+      "noun": "design",
+      "level": "purpose",
+      "meaning": "How something is meant to be made or arranged, settled before it is made",
+      "standard": "established",
+      "usage": "Gero (function, behaviour, structure); a specification, an architecture, a framework, a prototype and a layout are read as designs",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "training",
+      "level": "operations",
+      "meaning": "Work that leaves a person able to do something they could not do before",
+      "standard": "established",
+      "usage": "ISO 10015 and Kirkpatrick's four levels; coverage unproven",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "assessment",
+      "level": "evidence",
+      "meaning": "Looking at something against stated criteria and saying what was found",
+      "standard": "established",
+      "usage": "ISO 19011 (audit criteria, evidence, findings, conclusion); coverage unproven; a review, a test, an audit, an analysis and an inspection are read as assessments",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "customer (party)",
+      "level": "venture",
+      "meaning": "A party that buys, or has bought, what the business offers",
+      "standard": "established",
+      "usage": "ISO 9000 (customer); coverage unproven; the function senses of the word are customer@finance and customer@marketing-and-sales",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "party"
+      ]
+    },
+    {
+      "noun": "worker",
+      "level": "governance",
+      "meaning": "A person who works for the business, or may come to",
+      "standard": "established",
+      "usage": "ILO usage (worker); an employee, a candidate, a contractor and a leaver are the stages a worker goes through",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "party"
+      ]
+    },
+    {
+      "noun": "supplier",
+      "level": "operations",
+      "meaning": "A party the business buys from",
+      "standard": "established",
+      "usage": "ISO 9000 (provider); coverage unproven; a vendor and a contractor firm are read as suppliers",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "party"
+      ]
+    },
+    {
+      "noun": "positioning",
+      "level": "purpose",
+      "meaning": "What the business wants its customers to think of first when they compare it with others",
+      "standard": "established",
+      "usage": "Ries and Trout; Moore's positioning statement; a value proposition and a brand are read through it",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "organization structure",
+      "level": "governance",
+      "meaning": "How the people of a business are grouped, and who answers to whom",
+      "standard": "established",
+      "usage": "Mintzberg; Galbraith's Star Model (structure)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "tax",
+      "level": "governance",
+      "meaning": "What the business must pay a government on what it earns, owns, pays or sells",
+      "standard": "established",
+      "usage": "tax law (taxpayer, base, rate, period)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "compensation",
+      "level": "governance",
+      "meaning": "What the business gives a person for their work: pay, a share, a benefit or a reward",
+      "standard": "established",
+      "usage": "WorldatWork (total rewards); pay, reward, benefit and incentive are kinds of compensation",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "price",
+      "level": "purpose",
+      "meaning": "What a customer pays for one unit of what the business sells, on stated terms",
+      "standard": "established",
+      "usage": "established marketing usage (list price, discount)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "access right",
+      "level": "governance",
+      "meaning": "Leave for one person or program to see or change one thing",
+      "standard": "established",
+      "usage": "NIST role based access control (user, role, permission); an identity, an authorization and a permission are read through it",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "classification",
+      "level": "knowledge",
+      "meaning": "A set of named groups, with the rule that says which group a thing belongs to",
+      "standard": "established",
+      "usage": "ISO 704 and SKOS (concept systems); a taxonomy, a category set and a code list are read as classifications",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "portfolio (investments)",
+      "level": "governance",
+      "meaning": "The set of products, projects or holdings the business puts money into, chosen against each other",
+      "standard": "established",
+      "usage": "PMI, The Standard for Portfolio Management; the functions one lead plans for are the noun portfolio",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "feedback",
+      "level": "evidence",
+      "meaning": "What someone who used or did something says about it",
+      "standard": "established",
+      "usage": "established usage (voice of the customer); a survey answer, a suggestion and a rating are read as feedback",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "obligation",
+      "level": "governance",
+      "meaning": "Something the business must do or must not do because a law, a contract or a promise says so",
+      "standard": "established",
+      "usage": "ISO 37301 (compliance obligation); coverage unproven; compliance is how far the obligations are kept",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "event",
+      "level": "operations",
+      "meaning": "A gathering of people at one time for one purpose",
+      "standard": "established",
+      "usage": "schema.org (Event); a meeting, a workshop and a call are read as events",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "process"
+      ]
+    },
+    {
+      "noun": "mission",
+      "level": "purpose",
+      "meaning": "What the business is there to do, for whom, for as long as it exists",
+      "standard": "established",
+      "usage": "ISO 9000 (mission: the purpose for existing); coverage unproven",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "financial position",
+      "level": "evidence",
+      "meaning": "What the business holds and owes in money at one moment, and how that could move",
+      "standard": "established",
+      "usage": "IAS 1 (statement of financial position) and treasury usage; cash, debt, an exposure, a hedge and an investment are read as positions",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "characteristic"
+      ]
+    },
+    {
+      "noun": "idea",
+      "level": "knowledge",
+      "meaning": "Something the business could do or make that nobody has yet decided to",
+      "standard": "established",
+      "usage": "established innovation usage (idea funnel); a concept for a new product is read as an idea until it is chosen",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "inventory",
+      "level": "operations",
+      "meaning": "The goods the business holds, waiting to be used or sold",
+      "standard": "established",
+      "usage": "established supply chain usage (APICS)",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "customer experience",
+      "level": "purpose",
+      "meaning": "What dealing with the business is like, from the side of the person dealing with it",
+      "standard": "established",
+      "usage": "customer journey mapping (Shostack's service blueprint); an employee's experience is read the same way",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "continuity",
+      "level": "governance",
+      "meaning": "How the business keeps its vital work going through a disruption, and gets the rest back",
+      "standard": "established",
+      "usage": "ISO 22301 (business continuity); coverage unproven; resilience, recovery and backup are read through it",
+      "status": "new",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "capacity"
       ]
     }
   ]

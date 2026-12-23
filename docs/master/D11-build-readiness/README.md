@@ -51,6 +51,7 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 - **Build contracts (EE-348):** Every node kind declares its machine table, events, guards, invariants, and error tags in a JSON contract checked by `check-design-docs-contracts.ts`.
 - **Rules that were skills (EE-346):** Mechanical checks (view headers, platform words, binding terms, runtime views, bug paths, model pins, gap tables, not-built ledger, citations, view sections, context budgets) run as deterministic code checks with shrink-only baselines.
 - **Claims (the `claim` kind):** Atomic create-only Git ref leases (`refs/claims/<build>`) via `claims.ts` (`queue`, `take`, `release`, `expire`, `show`) ensure at most one agent holds a build at a time, with expiry so abandoned claims return to the queue.
+- **Lost sentences:** A pull request that rewrites a view names every sentence it takes away, with a reason, under the body's heading `Lost sentences` ([the gate](lost-sentences.md)).
 - **Context budget (EE-415 to EE-417):** Keep living docs and open-build context packs within byte and token budgets enforced by `check-context-budgets.ts` and a shrink-only `context-budgets.json` baseline.
 
 ### Authority
@@ -224,7 +225,15 @@ sequenceDiagram
 
 ### Flow 4: two pull requests reach one view
 
-Designed, not built here: [two gates before work starts](gates-before-work.md#16-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run. Failure path (`cu-open-only.cfg`, `cu-newer-only.cfg`): an older pull request on another topic pushes a change that reaches a view a newer one already holds. With the gate run only at opening, or owed only by the newer one, both merge and neither read the other. The catch-up gate runs on every push of either, so the older one's push fails until its body answers the newer one.
+Built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), which the preflight runs: [two gates before work starts](gates-before-work.md#16-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run. Failure path (`cu-open-only.cfg`, `cu-newer-only.cfg`): an older pull request on another topic pushes a change that reaches a view a newer one already holds. With the gate run only at opening, or owed only by the newer one, both merge and neither read the other. The catch-up gate runs on every push of either, so the older one's push fails until its body answers the newer one.
+
+### Flow 5: the healer repairs a red check on a build's pull request
+
+Not built. Designed in [Healing and learning](../daedalus/healing-and-learning/README.md) (EE-494), model [models/heal](../daedalus/models/heal/README.md): a rule routes the failure, a fixer or a model writes a patch, the failing check runs on it, and the healer pushes it pinned to that head; the preflight, the verifier and the required checks then judge it like any push. A frozen file is never patched. Failure paths: `heal/stale.cfg` breaks when the branch moves after verify and the fix lands on a head it never ran on; `heal/frozen.cfg` breaks when a patch edits a frozen test; `heal/unverified.cfg`, `heal/rerunloop.cfg`, `heal/modelfirst.cfg` and `heal/agentpromotes.cfg` each break one guard.
+
+### Flow 6: a pull request lands right the first time
+
+The andon and the station fields are `not built`. Designed in [Quality management](../daedalus/quality-management/README.md) (EE-505), model [models/qms](../daedalus/models/qms/README.md): the local station runs every rule whose station is local against a fresh main, the push meets CI and the verifier, and the queue merges only while main is green. Failure paths: `qms/noparity.cfg` breaks when the local station skips a rule CI runs and CI finds the defect after the push; `qms/stalemain.cfg` breaks the same way when the author checked against a stale main; `qms/noandon.cfg` breaks when the queue merges while main is red. `qms/design.cfg` holds.
 
 ## Models
 
@@ -234,6 +243,8 @@ Designed, not built here: [two gates before work starts](gates-before-work.md#16
 | [`models/claim/Claim.tla`](../daedalus/models/claim/Claim.tla) | `design.cfg` holds (108 states); `noatomic.cfg` breaks mutual exclusion; `noguard.cfg` breaks branch-to-claim match |
 | [`models/build-spec/BuildSpec.tla`](../daedalus/models/build-spec/BuildSpec.tla) | `BuildSpec.cfg` holds (14 states: `MergedMeetsSpec`); `BuildSpecNoFreeze.cfg` breaks in 5 steps; `BuildSpecNoVersion.cfg` breaks in 6 steps |
 | [`models/catch-up/CatchUp.tla`](../daedalus/models/catch-up/CatchUp.tla) | `cu-design.cfg` holds (154 states: `NoBlindPair`); `cu-open-only.cfg` and `cu-newer-only.cfg` break in 5 steps. The gate it models is designed on [two gates before work starts](gates-before-work.md) |
+| [`models/heal/Heal.tla`](../daedalus/models/heal/Heal.tla) | `heal/design.cfg` holds (3,603 states); `heal/unverified.cfg`, `heal/frozen.cfg`, `heal/rerunloop.cfg`, `heal/modelfirst.cfg`, `heal/stale.cfg` and `heal/agentpromotes.cfg` each break one rule. Designed in [Healing and learning](../daedalus/healing-and-learning/README.md) |
+| [`models/qms/QMS.tla`](../daedalus/models/qms/QMS.tla) | `qms/design.cfg` holds (57 states); `qms/noparity.cfg` and `qms/stalemain.cfg` break `RightFirstTime`; `qms/noandon.cfg` breaks `NoMergeWhileRed`. Designed in [Quality management](../daedalus/quality-management/README.md) |
 
 ## Quality
 

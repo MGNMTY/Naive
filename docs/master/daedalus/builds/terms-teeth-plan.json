@@ -1,0 +1,21 @@
+{
+  "id": "terms-teeth-plan",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-22-root-readme",
+  "decisions": [
+    "EE-095",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "311dcbcf5d43d2741efa27c3d7f99d4c9955c988",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SLbpVyesBHZiubVDBinmKw"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "84e1a4ccfc2baeaf",
+  "owner": "V1",
+  "text": "- A record type with a `status` and no kind, such as a service offer, is never in draft, so it must be complete whatever its status says (not built)."
+}

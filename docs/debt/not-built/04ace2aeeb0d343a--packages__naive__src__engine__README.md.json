@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "04ace2aeeb0d343a",
+  "owner": "V1",
+  "text": "- A record type with no status, such as the mission, cannot claim to be a draft through the acts log (not built: DR-15)."
+}

@@ -109,7 +109,7 @@ Gates are read in order, and the item is in the state of the first gate that fai
 | 4 | every design and covered view is on main and verified | `requires` (`design/`, `view/`) | undesigned |
 | 5 | every decision it lists is in force | `requires` (`decision/`) | undecided |
 | 6 | every covered view has its gap table | `requires` (`view/`) | gapped |
-| 7 | every listed build is merged, and every covered view reads Implemented: yes | `requires` (`build/`, `view/`) | building |
+| 7 | every listed build is merged, one of them has acceptance tests, and every covered view reads Implemented: yes | `requires` (`build/`, `tested/`, `view/`) | building |
 | 8 | the covered views' not-built ledger entries are closed, their stage reads "implemented and verified", and every output it names is accepted | `requires` (`view/`, `acceptance/`) | built |
 | none fail | | | done |
 
@@ -129,7 +129,7 @@ A phase is done when all its items are done, and otherwise it takes the earliest
 
 ## The master roadmap
 
-The master roadmap is to the plan what the master design is to the architecture (EE-418). Torian agreed to it on 2026-12-18 at 02:10Z without having read it, as a starting point he will enhance later (message cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k), so the index flags it for his review until he answers. The plan names its products, and every phase and item one of them, with exit rows on the phases (built, checked by `problems` in `roadmap-state.ts`). The rest is not built: exit evidence is not read, order is the file order, coverage is not checked, and the index does not exist.
+The master roadmap is to the plan what the master design is to the architecture (EE-418). Torian agreed to it on 2026-12-18 at 02:10Z without having read it, as a starting point he will enhance later (message cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k), so the index flags it for his review until he answers. The plan names its products, and every phase and item one of them, with exit rows on the phases (built, checked by `problems` in `roadmap-state.ts`). Order, coverage and the index are built; a reader of exit evidence is not built.
 
 1. **Products.** One plan with a `product` field on every item and phase (shape A). The products are `naive`, `daedalus`, `monorepo` (the zones, and bringing other apps in) and `business`. The `business` product holds only the work items for running our own business on Naive (stage 0, our business folder, the import into our box): our business's facts live in our box on the hosted Naive platform, and our folder stays in the private Dogfood repository. Once stage 0 runs, those items move into our box as the business's own plan records. A folder per product (shape B) would copy the plan machinery and need a second resolver for edges across products.
 2. **Phases per product.** A phase is `{product, phase, title, exit}`. Each product has its own web app, so the Daedalus product gets its own web app item and phase (the architecture graph, its views and the build queue over Daedalus's HTTP driving port), beside Naive's web app for founders.
@@ -137,7 +137,7 @@ The master roadmap is to the plan what the master design is to the architecture 
 4. **Order computed, intent signed.** A person signs the products, phases, exit rows, the item set and any `pin` (an item placed first in its phase), each with `agreed_by`. The order inside a phase is derived on every read: items ranked by how many other items depend on them through their views' uses edges, the same rank the builder queue uses for views. It is never stored.
 5. **Coverage.** Every view is in exactly one item and every build record is listed by one item; tracing not-built ledger lines is not built. A shrink-only baseline holds today's misses (EE-409): the SDKs, plans, nouns and metrics, and business folder views in no item, the programs view in three, and the unlisted build records.
 6. **No dates.** The plan holds order only; measured throughput (the token line, cycle time per build) may later project when.
-7. **The index.** A README in the roadmap folder, generated: per product, its phases with exit rows, the items in derived order, their states and what waits on a person, including the decisions a person agreed to without reading, listed in plan.json's `owed_reads` (`{decision, what}`, closed by `answered_by`). It is linked from the master design's README beside the views.
+7. **The index.** A README in the roadmap folder, generated: per product, its phases with exit rows, the items in derived order, their states ([done only when closed](lifecycle.md#when-an-item-reads-done)) and what waits on a person, including the decisions a person agreed to without reading, listed in plan.json's `owed_reads` (`{decision, what}`, closed by `answered_by`). It is linked from the master design's README beside the views.
 
 ## What TLC checked
 
@@ -147,11 +147,11 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 
 ## What TLC checked when the plan changes
 
-[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules: no dangling follow, no cycle, the agreed order kept when an item is removed, done means something was built, a person gate holds, every started build belongs to an item, nothing follows the standing item, the standing item never ends, and every change is cited. [Its README](../daedalus/models/roadmap-plan/README.md) gives each bug config's shortest path.
+[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules (done means something was built and tested) and each bug config's shortest path are in [its README](../daedalus/models/roadmap-plan/README.md).
 
 | Config | Result |
 |---|---|
-| `roadmap-plan/design.cfg` | holds in 22,300 distinct states |
+| `roadmap-plan/design.cfg` | holds in 135,898 distinct states |
 | `roadmap-plan/no-rewire.cfg` | breaks `OrderKept` |
 | `roadmap-plan/drop-builds.cfg` | breaks `NoOrphanBuild` |
 | `roadmap-plan/no-list-check.cfg` | breaks `NoOrphanBuild` |
@@ -160,6 +160,7 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 | `roadmap-plan/gate-ignored.cfg` | breaks `PersonGateHolds` |
 | `roadmap-plan/vacuous-done.cfg` | breaks `DoneMeansShown` |
 | `roadmap-plan/accept-unanswered.cfg` | breaks `DoneMeansShown` |
+| `roadmap-plan/plan-counts.cfg` | breaks `DoneMeansShown` |
 | `roadmap-plan/uncited.cfg` | breaks `AllCited` |
 
 The first design let a rescope drop a merged build; TLC broke `NoOrphanBuild` when the build was later reverted, so a listed build is now never unlisted, only moved.
@@ -233,7 +234,7 @@ End state: the order a before c holds, the open pull request for w is still on t
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg` and `accept-unanswered.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../packages/daedalus/scripts/roadmap-state-plan-test.ts) or [`roadmap-state-accept-test.ts`](../../../packages/daedalus/scripts/roadmap-state-accept-test.ts).
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg` and `plan-counts.cfg` get wrong. Each failure is a seeded bad input in the plan, accept or tested test of [`packages/daedalus/scripts/`](../../../packages/daedalus/scripts/).
 
 ```mermaid
 sequenceDiagram
@@ -254,6 +255,7 @@ sequenceDiagram
   Note over M: gate-ignored.cfg: an item that waits on Torian reads waiting-on-person, whatever its builds
   Note over M: vacuous-done.cfg: an item that lists nothing reads unplanned, never done
   Note over M: accept-unanswered.cfg: an item whose output Torian has not yet accepted reads built, not done
+  Note over M: plan-counts.cfg: an item whose only merged build lists no acceptance test reads building
 ```
 
 End state: only a plan that keeps every rule reaches main, and every read derives states from it.

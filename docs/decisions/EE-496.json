@@ -1,0 +1,26 @@
+{
+  "id": "EE-496",
+  "date": "2026-12-22",
+  "decision": "A draft may leave required fields empty, the checker lists them as still to fill, and only leaving the draft state requires a complete record. Until a person makes a record official it is a draft, and the schema holds an idea without forcing it to be the final version of that record.",
+  "why": "Torian, 2026-12-22 00:05Z: everything recorded now is a draft and nothing is official; he wants somewhere to draft ideas, and the schema \"should be able to hold ideas and not just lock in every single thing that is stated\", as \"an idea dump or just raw ideas, without forcing them to be the final versions of that record\" (cmsg_01TRojivaFzywKqAKrsycdv81qbY8Sk1CRESfkUKPvSLrC). The rule was proposed to him in these words and he agreed it at 01:16Z: \"Yes, let's go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8AkARVsvBYN4BRPTY16peeH). Before it, a record with one required field missing failed the folder checker whatever state it claimed, so an unfinished idea had to be padded with invented values or kept out of the records. How a draft is recognised, what it must still hold and who reads it are proposals of the design page, not part of this decision.",
+  "status": "in-force",
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-folder-draft-test.ts"
+  },
+  "related": [
+    "EE-030",
+    "EE-217",
+    "EE-300",
+    "EE-350",
+    "EE-387"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/record-draft.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { MemoryFs, VentureFs } from "../../../effect-core/src/fs.ts";
 import { MANIFEST_PATH } from "./check-config-manifest.ts";
-import { checkGeneratedBlocks, renderBlock } from "./check-generated-blocks.ts";
+import { checkGeneratedBlocks, renderBlock, ROOT_README_BLOCKS } from "./check-generated-blocks.ts";
 
 const sampleManifest = {
   owner: "MGNMTY",
@@ -36,7 +36,7 @@ function makeFs(extra: Record<string, string>) {
 test("fresh generated block passes with zero findings", async () => {
   const expected = renderBlock("repo-packages", sampleManifest, ["packages/alpha/skills/a", "packages/alpha/skills/b"])!;
   const doc = `# Repo\n\n<!-- generated:repo-packages start -->\n${expected}\n<!-- generated:repo-packages end -->\n`;
-  const res = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/README.md": doc })));
+  const res = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/docs/guide.md": doc })));
   assert.equal(res.blocksChecked, 1);
   assert.deepEqual(res.findings, []);
 });
@@ -51,7 +51,7 @@ test("hand-edited block fails in check mode with diff, and --fix regenerates onl
     "",
     "Trailing prose stays untouched.",
   ].join("\n");
-  const layer = makeFs({ "/r/README.md": doc });
+  const layer = makeFs({ "/r/docs/guide.md": doc });
 
   const checked = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), layer));
   assert.equal(checked.findings.length, 1);
@@ -65,14 +65,14 @@ test("hand-edited block fails in check mode with diff, and --fix regenerates onl
         const fs = yield* VentureFs;
         // The generator (packages/daedalus/scripts/generate-blocks.ts) writes what fix mode returns; the check never writes.
         for (const w of res.rewrites) yield* fs.writeText(`/r/${w.file}`, w.content);
-        const after = yield* fs.readText("/r/README.md");
+        const after = yield* fs.readText("/r/docs/guide.md");
         const rechecked = yield* checkGeneratedBlocks("/r");
         return { res, after, rechecked };
       }),
       layer,
     ),
   );
-  assert.deepEqual(fixed.res.filesUpdated, ["README.md"]);
+  assert.deepEqual(fixed.res.filesUpdated, ["docs/guide.md"]);
   assert.deepEqual(fixed.res.findings, []);
   assert.ok(fixed.after.startsWith("# Intro prose before\n\n<!-- generated:repo-packages start -->\n"));
   assert.ok(fixed.after.endsWith("<!-- generated:repo-packages end -->\n\nTrailing prose stays untouched."));
@@ -88,7 +88,7 @@ test("unclosed marker, stray end marker, and unknown block id fail", async () =>
     "<!-- generated:plugin-skills start -->",
     "missing end",
   ].join("\n");
-  const res = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/README.md": bad })));
+  const res = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/docs/guide.md": bad })));
   const rules = new Set(res.findings.map((f) => f.rule));
   assert.ok(rules.has("stray-end-marker"));
   assert.ok(rules.has("unknown-block-id"));
@@ -103,7 +103,24 @@ test("markers inside fenced code blocks are ignored", async () => {
     "<!-- generated:repo-packages end -->",
     "```",
   ].join("\n");
-  const res = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/README.md": doc })));
+  const res = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/docs/guide.md": doc })));
   assert.equal(res.blocksChecked, 0);
+  assert.deepEqual(res.findings, []);
+});
+
+test("the root README fails until it holds every required generated block (EE-491)", async () => {
+  const bare = "# The monorepo\n\nProse only.\n";
+  const missing = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/README.md": bare })));
+  assert.deepEqual(missing.findings.map((f) => [f.rule, f.blockId]), ROOT_README_BLOCKS.map((id) => ["root-readme-block-missing", id]));
+
+  const blocks = ROOT_README_BLOCKS.map((id) => `<!-- generated:${id} start -->\n${renderBlock(id, sampleManifest, [])!}\n<!-- generated:${id} end -->`);
+  const full = `# The monorepo\n\n${blocks.join("\n\n")}\n`;
+  const ok = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/README.md": full })));
+  assert.deepEqual(ok.findings, []);
+  assert.equal(ok.blocksChecked, ROOT_README_BLOCKS.length);
+});
+
+test("a README below the root needs no generated block", async () => {
+  const res = await Effect.runPromise(Effect.provide(checkGeneratedBlocks("/r"), makeFs({ "/r/packages/zeta/README.md": "# zeta\n" })));
   assert.deepEqual(res.findings, []);
 });

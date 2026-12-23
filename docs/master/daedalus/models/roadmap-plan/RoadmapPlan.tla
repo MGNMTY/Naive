@@ -7,7 +7,7 @@
 \* Bugs names the guards a sloppy design leaves out; the design config sets Bugs = {} and every rule holds.
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS Items, Builds, Standing, Bugs, MaxChanges
+CONSTANTS Items, Builds, Tested, Standing, Bugs, MaxChanges
 
 VARIABLES plan, follows, builds, work, gate, accept, order, cited, changes
 vars == <<plan, follows, builds, work, gate, accept, order, cited, changes>>
@@ -32,6 +32,7 @@ DoneD(i, n) == /\ n > 0
                /\ i # Standing
                /\ (Bug("GateIgnored") \/ gate[i] # "waiting")
                /\ (Bug("VacuousDone") \/ builds[i] # {} \/ accept[i] # "none")
+               /\ (Bug("PlanCounts") \/ builds[i] = {} \/ builds[i] \cap Tested # {} \/ accept[i] # "none")
                /\ (Bug("AcceptUnanswered") \/ accept[i] # "asked")
                /\ \A w \in builds[i] : work[w] = "merged"
                /\ \A f \in follows[i] : DoneD(f, n - 1)
@@ -159,9 +160,10 @@ NoDangling == \A j \in plan : follows[j] \subseteq plan
 NoCycle == \A j \in Items : <<j, j>> \notin TC(Edges)
 \* Dropping an item never lets a later item skip what it waited on: every order agreed between two remaining items holds.
 OrderKept == \A p \in order : (p[1] \in plan /\ p[2] \in plan) => p \in TC(Edges)
-\* Done means something was shown: a merged build, or an output its person accepted. An item with neither is never done,
-\* and one whose acceptance is still asked is never done.
-DoneMeansShown == \A i \in plan : Done(i) => /\ ((\E w \in builds[i] : work[w] = "merged") \/ accept[i] = "given")
+\* Done means something was shown: a merged build with acceptance tests, or an output its person accepted. An item with
+\* neither is never done, and one whose acceptance is still asked is never done. A plan build (a spec with no acceptance
+\* test) is merged work, but it shows no code doing what the item asks, so it never counts.
+DoneMeansShown == \A i \in plan : Done(i) => /\ ((\E w \in builds[i] \cap Tested : work[w] = "merged") \/ accept[i] = "given")
                                              /\ accept[i] # "asked"
 \* An item that waits on a person is never done.
 PersonGateHolds == \A i \in plan : gate[i] = "waiting" => ~Done(i)

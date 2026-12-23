@@ -32,6 +32,7 @@ import type { EdgeKind, Effective, NodeId } from "../../../packages/naive/src/pl
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 
 /** Where five-step entries live on main. */
@@ -86,12 +87,17 @@ export const BuildSpec = Schema.Struct({
 });
 export type BuildSpec = typeof BuildSpec.Type;
 
-/** The build record: one per pull request, written in it. */
+/**
+ * The build record: one per pull request, written in it. `plan: true` marks a build that ships a design, a model or a
+ * plan and no code that does what its item asks: its spec lists no acceptance test, and it never makes a roadmap item
+ * built. Every other build's spec lists at least one acceptance test.
+ */
 export const BuildRecord = Schema.Struct({
   id: Schema.String,
   realizes: Schema.Array(Schema.String),
   five_step: Schema.String,
   decisions: Schema.Array(Schema.String),
+  plan: Schema.optional(Schema.Literal(true)),
   spec: Schema.optional(BuildSpec),
 });
 export type BuildRecord = typeof BuildRecord.Type;
@@ -121,9 +127,12 @@ export function kindOf(files: readonly string[]): Kind {
   return "build";
 }
 
-/** The view folder for an id: `D11` is `D11-...`, `C2.1` is `C2-1-...`. */
-export const viewFolder = (folders: readonly string[], id: string): string | undefined =>
-  folders.find((f) => f.startsWith(`${id.replaceAll(".", "-")}-`));
+/** The view folder for an id: `D11` is `D11-...`, `C2.1` is `C2-1-...`, and a partition's view is its own folder, `kernel/timeline`. */
+export const viewFolder = (folders: readonly string[], id: string): string | undefined => {
+  const partition = PARTITIONS.find((p) => id.startsWith(`${p}/`));
+  if (partition !== undefined) return folders.includes(partition) ? id : undefined;
+  return folders.find((f) => f.startsWith(`${id.replaceAll(".", "-")}-`));
+};
 
 /** True when a view's README header says a person verified it. */
 export const verified = (readme: string): boolean =>
@@ -194,7 +203,8 @@ export function wellFormedAgreement(id: string): boolean {
  * design and bug config (a design config is done when it holds, a bug config when it does not), `skeleton/<sha>`,
  * `agreed/<id>`, `spec-hash/<id>`, one `test/<file>` per acceptance test, and `frozen/<id>`; evidence missing for it
  * fails those nodes. A build with no spec gets none when it is on `noSpec`, and a failing `spec/<id>` when it is not.
- * A spec is always read, so listing a build on `noSpec` never waives one.
+ * A spec is always read, so listing a build on `noSpec` never waives one. `spec/<id>/acceptance` fails a build that is
+ * not a plan and whose spec lists no acceptance test, and `spec/<id>/plan` fails a plan whose spec lists one.
  */
 export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<string, SpecEvidence>, noSpec: ReadonlySet<string>): Effective[] {
   const out: Effective[] = [];
@@ -206,6 +216,8 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
     }
     const ev = evidence.get(b.id);
     out.push(node(`spec/${b.id}`, true));
+    out.push(node(`spec/${b.id}/acceptance`, b.plan === true || spec.acceptance.length > 0));
+    out.push(node(`spec/${b.id}/plan`, b.plan !== true || spec.acceptance.length === 0));
     for (const k of spec.kinds) {
       out.push(node(`model/${k.model}/${k.design_cfg}`, ev?.models.get(`${k.model}/${k.design_cfg}`)?.holds === true));
       for (const bug of k.bug_cfgs) out.push(node(`model/${k.model}/${bug}`, ev?.models.get(`${k.model}/${bug}`)?.holds === false));
@@ -553,7 +565,38 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+  const pullNumber = Effect.fnUntraced(function* (name: string, given: string) {
+    const pr = Number(given);
+    if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `${name} is a pull request number: got "${given}"` });
+    return pr;
+  });
   const program = Effect.gen(function* () {
+    // --catch-up <number> [--repo <owner/name>] runs only the catch-up gate (EE-485, catch-up.ts): every open pull request
+    // whose topic overlaps this one's is answered under the body's heading Caught up. The workflow runs it on every
+    // push and body edit of a pull request, and not in a merge group, which has no body.
+    const catchUp = arg("--catch-up");
+    if (catchUp !== undefined) {
+      const pr = yield* pullNumber("--catch-up", catchUp);
+      const { catchUpGate, linesOf, repoAt, verdictLines } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const r = yield* catchUpGate(root, yield* repoAt(root, arg("--repo")), pr);
+      for (const line of [...linesOf(r.list), ...verdictLines(r.verdict)]) console.log(line);
+      if (r.verdict.failing.length > 0) process.exitCode = 1;
+      return;
+    }
+    // --lost-sentences <number> --base <ref> --head <ref> [--repo <owner/name>] runs only the lost sentences gate
+    // (src/checks/check-lost-sentences.ts): every sentence the change takes out of a view of the master design has a
+    // line under the body's heading Lost sentences. The workflow runs it where it runs the catch-up gate.
+    const lostSentences = arg("--lost-sentences");
+    if (lostSentences !== undefined) {
+      const pr = yield* pullNumber("--lost-sentences", lostSentences);
+      const { readPull, repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
+      const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
+      const { body } = yield* readPull(root, yield* repoAt(root, arg("--repo")), pr);
+      const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);
+      for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
+      if (r.verdict.failing.length > 0) process.exitCode = 1;
+      return;
+    }
     const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
     if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r)) console.log(line);

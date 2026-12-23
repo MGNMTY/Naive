@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/models/roadmap-exit/README.md",
+  "anchor": "50b4d31c7e46da32",
+  "owner": "F-master",
+  "text": "- `First` (the derived order) for views: [`rankViews` in packages/daedalus/scripts/claims.ts](../../../../../packages/daedalus/scripts/claims.ts#L369-L385) counts the views that depend on each view through the declared uses edges; [`roadmap-rank.ts`](../../../../../packages/daedalus/scripts/roadmap-rank.ts) ranks the items from it, and signed pins are not built."
+}

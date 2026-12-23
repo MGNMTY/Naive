@@ -15,7 +15,7 @@ import type { Effective, NodeId } from "../../platform/graph/machine.ts";
 import { nodeId, type KindId } from "../../platform/graph/machine.ts";
 import { elementState, type ElementState, STATUSES as ELEMENT_STATES } from "../../engine/kinds/element.ts";
 import { elementSlot, slotNode, STATUSES as SLOT_STATES, transition, type By, type Proof, type SlotData, type SlotEvent, type SlotState } from "../../engine/kinds/element-slot.ts";
-import { type Element, isHole, isProposed, isVerified, SLOTS } from "./element.ts";
+import { type Element, isDerived, isHole, isProposed, isVerified, SLOTS } from "./element.ts";
 
 /** Every slot of an element, verb parts first, by the name its node carries. */
 export const SLOT_NAMES = ["verb.generic", "verb.content", ...SLOTS] as const;
@@ -26,7 +26,8 @@ const valueOf = (e: Element, slot: SlotName): unknown =>
 
 /** The events a slot's tag says happened, in order, with who fired each. Pure. */
 export function slotEvents(value: unknown, level: number): readonly { readonly event: SlotEvent; readonly by: By; readonly payload: unknown }[] {
-  if (isHole(value)) return [];
+  // Nobody wrote a slot a rule works out, so it has had no event: read it from the element with its rules worked out (`resolvedAll`).
+  if (isHole(value) || isDerived(value)) return [];
   if (isProposed(value)) return [{ event: "propose", by: "judge", payload: { source: value.source, p: value.p } }];
   const declare = { event: "declare" as const, by: "person" as const, payload: {} };
   if (!isVerified(value)) return [declare];

@@ -121,7 +121,7 @@ const id111 = elementWork(shipped, "1.1.1.1");
 expect("an element's steps write are the graph's own facts, and a program step names no skill (EE-302, B15)", id111?.routes.join() === "purpose/competitor/[id],validation/research-syntheses/[id]" && id111.skills.length === 0 && id111.classes.length === 0, id111);
 const id112 = elementWork(shipped, "1.1.1.2");
 expect("a compute task's record type is its activity's route, and an unknown id is none", id112?.routes.includes("industries/[id]") === true && elementWork(shipped, "99.9") === null, id112);
-expect("an input no program writes is unfed, read by the program that needs it", unfed(shipped).find((r) => r.route === "strategy/problem")?.by.some((w) => String(w) === "strategy/1.1.1") === true, unfed(shipped).slice(0, 5));
+expect("an input no program writes is unfed, read by the program that needs it", unfed(shipped).find((r) => r.route === "people/team-plan")?.by.some((w) => String(w) === "strategy/1.1.3") === true, unfed(shipped).slice(0, 5));
 
 const library = [...loadRoles().keys()].sort();
 expect("every role in the library is a role node of the shipped graph", toJson(shipped).nodes.filter((n) => n.kind === "role").map((n) => n.id).join() === library.join() && library.length > 0);
@@ -140,7 +140,7 @@ const naive = (...args: string[]) => spawnSync("node", ["packages/naive/src/inte
 const out = naive("--element", "3.5.1.6", "--json");
 expect("naive graph --element --json gives the element with its upstream and downstream", out.status === 0 && JSON.parse(out.stdout).element.id === "3.5.1.6" && Array.isArray(JSON.parse(out.stdout).upstream) && Array.isArray(JSON.parse(out.stdout).downstream), out.stderr);
 const fnOut = naive("--function", "strategy", "--json");
-expect("naive graph --function adds the function's unfed reads", fnOut.status === 0 && JSON.parse(fnOut.stdout).unfed.some((r: { route: string }) => r.route === "strategy/problem"), fnOut.stderr);
+expect("naive graph --function adds the function's unfed reads", fnOut.status === 0 && JSON.parse(fnOut.stdout).unfed.some((r: { route: string }) => r.route === "people/team-plan"), fnOut.stderr);
 expect("naive graph --mermaid prints the function feeds graph", naive("--mermaid").stdout.startsWith("flowchart LR"));
 expect("an unknown function or element cannot run", naive("--function", "nope").status === 2 && naive("--element", "99.9").status === 2 && naive("stray").status === 2);
 const roleOut = naive("--role", "product-lead", "--json");

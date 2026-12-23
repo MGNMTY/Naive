@@ -111,6 +111,22 @@
     "says": "breaks PersonGateHolds"
   },
   {
+    "id": "model-roadmap-plan-plan-counts",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "plan-counts.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/roadmap-plan",
+      "plan-counts.cfg"
+    ],
+    "about": "roadmap-plan/plan-counts.cfg leaves a guard out, and DoneMeansShown breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks DoneMeansShown"
+  },
+  {
     "id": "model-roadmap-plan-vacuous-done",
     "check": "daedalus:tlc",
     "source": {

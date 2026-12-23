@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/README.md",
+  "anchor": "167b24886769c233",
+  "owner": "F-master",
+  "text": "- `naive sets-off <function>/<process> | --write <record type> [--json]` runs [`cli/sets-off.ts`](./cli/sets-off.ts), the query of [`action-effects.ts`](../engine/action-effects.ts) on the shipped programs with an empty store (EE-484): the programs one action starts and by which cause, the runs, depth and width, loops, record types two started programs write, the record types written and each document kind they move. Two lines follow from the programs as written ([`action-controls.ts`](../engine/action-controls.ts)): the most runs the action starts in any store against the cap, and the started programs that write one record type with no order between them (`fan_out` and `unordered` with `--json`). Reading a business's own store is not built."
+}

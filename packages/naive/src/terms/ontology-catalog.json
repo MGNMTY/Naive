@@ -1,10 +1,13 @@
 {
   "note": "The catalog of ontologies (N-050, EE-113). Seeded with one scope per function, the 13 in packages/naive/src/functions/departments.json (gate G5, Torian 2026-11-05). A scope's terms are the live nouns in packages/naive/src/terms/ontology.json whose function is its suffix; a shared noun (function null) and a top category are visible to every scope. Checked by node packages/naive/src/terms/catalog-test.ts. Imports name scopes (name@function) and standards (ids in packages/naive/src/terms/standards/, EE-150): a scope imports every standard its own live nouns rest on, and the catalog's own imports are the standards the shared nouns and the top categories rest on, which every scope sees.",
   "imports": [
+    "apqc-pcf",
     "bfo",
     "cloudevents",
     "dama-dmbok",
     "grade",
+    "iso-37000",
+    "iso-9000",
     "iso-iec-22123-1",
     "json-schema",
     "naics",
@@ -16,7 +19,8 @@
     "stage-gate",
     "team-topologies",
     "togaf",
-    "whatwg-dom"
+    "whatwg-dom",
+    "wipo-convention"
   ],
   "scopes": [
     {

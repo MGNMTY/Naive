@@ -1,7 +1,9 @@
 // Runs every test and check in the repository and reports each one (EE-017).
 //
 //   node test.ts
-//   node test.ts --shard 2/8    # one eighth of the steps, as CI runs them
+//   node test.ts --shard 2/8    # one eighth of the steps, as CI runs them in the merge queue
+//   node test.ts --shard 1/2 --plan <file>   # half of the steps a pull request touches, as CI runs them on a push (EE-515)
+//   node test.ts --shard 2/8 --list          # print the steps, and run nothing
 //
 // Needs Node 22.19 or later (EE-158), npm install (typescript), and python3 with the jsonschema package. Exit code 1 if any fails.
 // Generated files are checked for staleness by regenerating them into memory and comparing.
@@ -16,12 +18,12 @@
 // DAEDALUS_BRANCH_CANARY=true runs the branch's own canary beside the release's, on a change to the kit itself.
 
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { SHARD_SECONDS } from "./packages/daedalus/src/testing/shard-seconds.ts";
 
 export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/testing/kit.ts";
 
@@ -58,11 +60,13 @@ export type Result = { ok: boolean, output: string, ms: number };
 export const steps: Step[] = [
   ["schema records are valid (validate.ts)", "node", ["packages/naive/src/records/validate.ts"]],
   ["validate.ts agrees with Python's jsonschema: same verdicts and failing paths on every record and its mutants", "node", ["packages/naive/src/records/validate-test.ts"]],
+  ["validate.ts on a record in draft: a missing required field is still to fill and every other error fails, on small schemas and on one example of every record type (EE-496)", "node", ["packages/naive/src/records/validate-draft-test.ts"]],
   ["every element declaration as nodes on the machine: each slot's tag read back through the slot kind's table, a level 1 slot a proof claims reads declared, and all 2,018 elements and their slots get a state (B1, D2)", "node", ["packages/naive/src/functions/metamodel/element-nodes-test.ts"]],
   ["the level limits (B1): the table equals the levels view's two tables, a compute, compile or judge step by an engine the table does not allow fails, and a level's limits print from the table", "node", ["packages/naive/src/functions/metamodel/level-limits-test.ts"]],
   ["the explicit element metamodel: a full element decodes, holes are counted, and each output-type rule (one type per step, grant down, union up) has a passing and a failing case", "node", ["packages/naive/src/functions/metamodel/element-test.ts"]],
   ["program facts from handles: a record type a program writes or requires becomes its route from the route table, a required process becomes its program key, and a view of a route never stands for the type (EE-483)", "node", ["packages/naive/src/engine/program/facts-test.ts"]],
   ["a computation: its function is typed against the record types it reads and runs on their values, its sources are listed in order, and one that reads nothing or says nothing has a problem (the output types view)", "node", ["packages/naive/src/records/computation-test.ts"]],
+  ["the slots a rule works out (EE-483): each rule on a small tree and over every element, a group's contract computed and never copied, a computation of another function found by code, and one owed name saying one thing everywhere", "node", ["packages/naive/src/functions/metamodel/derivations-test.ts"]],
   ["the rewritten element (EE-483): no name or definition is stored, code prints both from the slots, the comment above each rewritten element and the file of definitions hold exactly what the slots print, a rewritten element fills its template, and every head noun template is keyed to a noun of the ontology", "node", ["packages/naive/src/functions/metamodel/rewritten-test.ts"]],
   ["a computed output names its function: one that names none, a stored one that names one, a function owed as something else, a computed output of a stored record type and a wrong definition each fail (the output types view)", "node", ["packages/naive/src/functions/metamodel/computed-output-test.ts"]],
   ["elements: one Element per element of pcf.json and the business, APQC's words verbatim, the output-type rules hold, holes never past the baseline (check-pcf-elements.ts)", "node", ["packages/naive/src/checks/check-pcf-elements.ts"]],
@@ -71,12 +75,17 @@ export const steps: Step[] = [
   ["check-element-imports: each rule fails on a broken copy (a sibling's, a child's or another function's full module, any other import, one more name across functions than the baseline), and the baseline holds today's counts exactly", "node", ["packages/naive/src/checks/check-element-imports-test.ts"]],
   ["string references: the places that still name a thing by a string (what programs write and require, roles and control references in element modules, record fields no check resolves) never past the baseline (check-string-references.ts, EE-483)", "node", ["packages/naive/src/checks/check-string-references.ts"]],
   ["check-string-references: handles and titles count none, each string kind counts one, one more of any kind than the baseline fails, and the baseline holds today's counts exactly", "node", ["packages/naive/src/checks/check-string-references-test.ts"]],
+  ["owed names: every name an element or a program uses for a thing with no module yet is counted by kind and function in owed-names.json, and one whose module exists, one owed as two kinds or a stale count fails (check-owed-names.ts, EE-483)", "node", ["packages/naive/src/checks/check-owed-names.ts", "packages/naive/src/functions", "packages/naive/src/records/types"]],
+  ["process contracts (EE-483, build process-contracts): every process makes and reads what its table on the function view says, states its five slots, and its activities and tasks name only what it has", "node", ["packages/naive/src/checks/check-process-contracts-test.ts", "packages/naive/src/functions/", "docs/master/"]],
+  ["check-owed-names: an owed name is found in every slot and in a program, each rule fails on a broken copy (a module that exists, two kinds, a stale count), a derived record type and its computation may share a name, and the shipped report is today's", "node", ["packages/naive/src/checks/check-owed-names-test.ts"]],
   ["source roles: every record type declares of record or mirrored in the data model, or is listed in source-roles.json, which only shrinks (check-source-roles.ts, EE-390)", "node", ["packages/naive/src/checks/check-source-roles.ts"]],
   ["check-source-roles: each rule fails on a copy (a new type not declared, a listed type that declares, an unknown or doubled entry, a wrong key, an unknown role), a catalog entry's role reaches the data model, and the real list agrees", "node", ["packages/naive/src/checks/check-source-roles-test.ts"]],
   ["programs: one program per level 3 process, activities and tasks match the element tree or are numbered parent.N, every code step attached once or waiting, holes never past the baseline (check-programs.ts)", "node", ["packages/naive/src/checks/check-programs.ts"]],
   ["a program and its element agree both ways: a read or a write outside the element's contract, a place with no record type, and, once no hole is left, a stored output no task writes and an input nothing reads each fail (EE-338)", "node", ["packages/naive/src/checks/check-program-contract-test.ts"]],
   ["check-programs: each rule fails on a broken copy (a missing or doubled program, an activity or task off the tree, a code step attached nowhere, twice or while waiting, holes past the baseline)", "node", ["packages/naive/src/checks/check-programs-test.ts"]],
   ["typed triggers and trigger cycles: a record-state trigger names its record type by handle, and record-state triggers that start each other in a loop with no schedule or person step between are refused (B15 8.3, TriggerCycle.tla)", "node", ["packages/naive/src/checks/check-programs-triggers-test.ts"]],
+  ["the union loop check: a loop across record-state, request and stale edges is refused with each edge's kind named, and a schedule or a person step breaks it (EE-484 AE-1, ActionEffects.tla)", "node", ["packages/naive/src/checks/check-programs-union-test.ts"]],
+  ["the fan-out cap and the unordered writers check: an action that starts more runs than the cap is refused, and so are two programs one action starts that write one record type with no declared order and no distinct keys (EE-484 AE-2 and AE-3, FanOut.tla)", "node", ["packages/naive/src/checks/check-programs-fan-out-test.ts"]],
   ["programs are generated: every level 3 process has its module, and the 13 indexes and functions/programs.ts are as the generator writes them", "node", ["packages/naive/importers/generate-programs.ts", "--check"]],
   ["program metamodel: the step grammar per task kind, guards and exit checks, the activity's derived state, holes and owned-field merges", "node", ["packages/naive/src/engine/program/program-test.ts"]],
   ["importing a record: a present one comes with its version, a missing required one fails RecordMissing and raises or joins the one request for its type through the door, a missing optional one is none", "node", ["packages/naive/src/engine/program/import-test.ts"]],
@@ -86,11 +95,15 @@ export const steps: Step[] = [
   ["program runner: no activity opens before its inputs, an unmet activity goes back with the reason, a refused draft is asked for again, used-up tries wait on a person who ends the run, every write through the door", "node", ["packages/naive/src/engine/program/run-test.ts"]],
   ["run version pinning (B1 R5, vp-design.cfg): a budget schema v1 to v2 migration while a Finance 9.2.1 run waits, the door migrating a pinned v1 run write with basedOn preserved, retire refused while a live run pins v1, and derived cache keys carrying the module code hash", "node", ["packages/naive/src/engine/program/version-pin-test.ts"]],
   ["door migration wiring (B1 R5, build spec b1-wire-door-migration): the run start pins the run to the record schema version, the door migrates a write from a run pinned to an old version before storing with basedOn kept, and a retire is refused while a live run pins the old version", "node", ["packages/naive/src/engine/program/door-migration-test.ts"]],
+  ["program run crash: a run whose workflow fails drops its record schema pin and closes, and the next request starts a new run", "node", ["packages/naive/src/engine/program/run-crash-test.ts"]],
   ["schema migrations (B1 R5, vp-nomigration.cfg): a breaking schema change without a version bump or an unbroken v -> v + 1 migration chain is refused by checkSchemaCatalog, and an additive optional field passes", "node", ["packages/naive/src/records/schema-migrations-test.ts"]],
   ["record schema catalog (B1 R5): checkSchemaCatalog over the real record schemas against main's copies, findings outside the shrink-only baseline fail", "node", ["packages/naive/src/records/schema-catalog-check.ts", "packages/naive/src/records"]],
   ["record schema catalog check (B1 R5): frozen acceptance tests of b1-wire-schema-check, checkSchemaCatalog over the real record schemas against main's copies in test.ts and quick-check with a shrink-only baseline", "node", ["packages/naive/src/records/schema-catalog-check-test.ts"]],
   ["Strategy (APQC 1.0) level 1 contract (B1 open work 5, EE-481, level1.cfg): the 6 sourced slots are declared by pull request and never self-confirmed, confirmStrategyContract refuses an agent and admits only a person, a structural proof is refused on a level 1 slot, and the level 1 boundary holds against level 3 process inputs and outputs", "node", ["packages/naive/src/functions/strategy/level-1-contract-test.ts"]],
   ["Strategy 1.1.1's failure modes (B16 5.2, EE-345): no competitor found waits on a person, whose approval meets 1.1.1.1 graded lower, and a rejection leaves it unmet; an obligation or a possible infringement the judge names is unmet until a request for obligation or risk covers it; a cited page is hashed when first read, and one that changed or is gone leaves the claim unmet until it is drafted again", "node", ["packages/naive/src/functions/strategy/programs/p1-1-1-test.ts"]],
+  ["Strategy 1.1.5 run on an in-memory business (B15): a person is asked to pursue one deal and never two at once, a deal pursued asks Finance once for the ownership record, a person who pursues none cancels every deal, and a diligence question with no finding stops the run before the decision", "node", ["packages/naive/src/functions/strategy/programs/p1-1-5-test.ts"]],
+  ["Strategy 1.1 in the agreed element shape (EE-483, build strategy-1-1-elements): the rewritten elements print their pinned names and definitions, a slot is a hole only where listed, every value is a suggestion, programs 1.1.1 to 1.1.3 agree with their elements both ways, and what the exit checks of 1.1.2 and 1.1.3 refuse", "node", ["packages/naive/src/checks/check-programs-1-1-test.ts"]],
+  ["The rest of Strategy 1.1 in the agreed element shape (EE-483, EE-495, build strategy-1-1-rest): the 32 elements act on admitted nouns with every part filled, print their name and definition, and leave no slot open without saying who owes it; programs 1.1.4 and 1.1.5 agree with their elements both ways, and what their exit checks refuse", "node", ["packages/naive/src/checks/check-strategy-1-1-rest-test.ts"]],
   ["run-program records a finished run under its program key: done with the activities met, failed when ended, waiting on records or with no activity written, nothing while a person is waited on; two real runs on a copy of the coaching example read back by due (B15 section 9)", "node", ["packages/naive/importers/run-program-test.ts"]],
   ["element modules: every group and process module exists and the indexes match the generator (packages/naive/importers/generate-pcf-elements.ts --check)", "node", ["packages/naive/importers/generate-pcf-elements.ts", "--check"]],
   ["RecordValidator and record views: every example record decodes, a broken one fails with the validator lines, an unknown schema cannot run, another registry", "node", ["packages/naive/src/records/record-validator-test.ts"]],
@@ -116,10 +129,15 @@ export const steps: Step[] = [
   ["master roadmap rank: items in derived order from uses edges (EE-418)", "node", ["packages/daedalus/scripts/roadmap-rank-test.ts"]],
   ["master roadmap exit: a phase reads its exit rows (EE-418)", "node", ["packages/daedalus/scripts/roadmap-exit-test.ts"]],
   ["master roadmap index: the generated index and what waits on a person (EE-418)", "node", ["packages/daedalus/scripts/roadmap-index-test.ts"]],
+  ["master roadmap index: an item reads done only when it says itself that its scope is built, never because its listed builds merged (D12, EE-360, EE-418)", "node", ["packages/daedalus/scripts/roadmap-index-done-test.ts"]],
   ["master roadmap index: docs/master/roadmap/README.md is committed as generated (EE-418)", "node", ["packages/daedalus/scripts/roadmap-index.ts", "--check"]],
+  ["the tested-build gate (EE-509): a roadmap item whose only merged build lists no acceptance test reads building, the plan-counts bug path of docs/master/daedalus/models/roadmap-plan", "node", ["packages/daedalus/scripts/roadmap-state-tested-test.ts"]],
+  ["the plan field (EE-509): the preflight fails a build that is not a plan and lists no acceptance test, and a plan that lists one", "node", ["packages/daedalus/scripts/preflight-plan-test.ts"]],
   ["the roadmap acceptance (EE-360): an item finished by a person's acceptance of an output that is not code, the accept-unanswered bug path of docs/master/daedalus/models/roadmap-plan, and today's bm-7 and bm-8", "node", ["packages/daedalus/scripts/roadmap-state-accept-test.ts"]],
   ["docs/reference/ROADMAP.md renders from the plan in docs/master/roadmap/ and is not committed (print it with node packages/daedalus/scripts/roadmap-state.ts --plan-chart)", "node", ["packages/daedalus/scripts/roadmap-state.ts", "--plan-chart", "--check"]],
   ["the noun kind: its table against the contract, the derived state, the five rules of models/noun over a catalog, the retiring change and the ontology split (EE-404, open build noun-kind)", "node", ["packages/naive/src/engine/kinds/noun-test.ts"]],
+  ["the noun governance is admitted by EE-488 (build governance-noun): its text, its standard ISO 37000, the EE-095 verdict and the five rules of models/noun, run through the noun kind", "node", ["packages/naive/src/engine/kinds/noun-governance-test.ts"]],
+  ["the twelve nouns Strategy 1.1 waits on are admitted by EE-495 (build strategy-nouns-admitted): each text, its standard, the EE-095 verdict and the five rules of models/noun over every head noun code cites, run through the noun kind", "node", ["packages/naive/src/functions/metamodel/strategy-nouns-test.ts"]],
   ["claims, one agent per build: the claim kind's four states, take, release, expiry and the merge check's lines (D11)", "node", ["packages/naive/src/engine/kinds/claim-test.ts"]],
   ["the extension SDK: Extension.make, rules E1 to E4 each broken on a copy, and the nomigrate bug path of models/extension (EE-353)", "node", ["packages/naive/src/platform/extensions/extension-test.ts"]],
   ["the extension-install kind and the door's enabled gate: the lifecycle, person-only acts, and the nogate bug path of models/extension (EE-353)", "node", ["packages/naive/src/engine/kinds/extension-install-test.ts"]],
@@ -136,6 +154,9 @@ export const steps: Step[] = [
   ["citations: every ref link in docs/master names a record that names the view, every record's views link it, and unlinked citations stay in a list that only shrinks (EE-403)", "node", ["packages/daedalus/src/citations.ts"]],
   ["daedalus standards coverage: K1 to K4 break on an in-memory tree, and --fix only lowers (EE-403)", "node", ["packages/daedalus/src/standard/coverage-test.ts"]],
   ["standards coverage: every element of each standard index is homed or listed in a list that only shrinks, and no record drops coverage unproven before a person signs off (EE-403)", "node", ["packages/daedalus/src/standard/coverage.ts"]],
+  ["implementation research: the build method asks a person only about a sketch whose research is clean and current (EE-517)", "node", ["packages/daedalus/src/method/research-guard-test.ts"]],
+  ["implementation research: each rule that holds a design back breaks on a copy (EE-517)", "node", ["packages/daedalus/src/research/practice-test.ts"]],
+  ["implementation research: every view's research runs our code and leaves nothing open, or the view is in a list that only shrinks (EE-517)", "node", ["packages/daedalus/src/research/check-practices.ts"]],
   ["daedalus root list: listed folders are outside the graph, a stray root file fails, and the list only shrinks (EE-354)", "node", ["packages/daedalus/src/root-test.ts"]],
   ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", daedalus.placement.argv],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["packages/daedalus/scripts/claims-test.ts"]],
@@ -153,11 +174,15 @@ export const steps: Step[] = [
   ["the token line: a builder pull request names the tokens it read and wrote, advisory until 2026-12-24 (EE-417)", "node", ["packages/daedalus/scripts/token-line-test.ts"]],
   ["context budgets: AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB, and today's oversized files only shrink (EE-416)", "node", ["packages/daedalus/src/checks/check-context-budgets.ts"]],
   ["context budget check: each rule breaks on a copy (EE-416)", "node", ["packages/daedalus/src/checks/check-context-budgets-test.ts"]],
-  ["verifier notes: a PASS+NOTES verdict is filed as an issue owned by the author, so notes outlive the merge (gaps-first item 8)", "node", ["packages/daedalus/scripts/ship/verifier-notes-test.ts"]],
+  ["the verifier passes only a change with nothing wrong and nothing unsettled: one doubt fails, and no workflow accepts a pass with notes", "node", ["packages/daedalus/scripts/ship/verifier-verdict-test.ts"]],
   ["claims hardening: the preflight workflow checks claims on open-build pull requests, and a scheduled job expires stale claims (gaps-first item 6)", "node", ["packages/daedalus/scripts/claims-ci-test.ts"]],
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
   ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
+  ["the overlap list of the catch-up gate: open work that shares a view or changes a kind contract a view uses, never a file alone (EE-485, CU-1, CU-2, CU-7)", "node", ["packages/daedalus/scripts/catch-up-test.ts"]],
+  ["a partition's view has one id, `kernel/timeline`, that a build record, a manifest, the preflight, a context pack and the overlap list all read", "node", ["packages/daedalus/scripts/partition-view-ids-test.ts"]],
+  ["the catch-up gate: every overlapping open pull request answered under Caught up with a reason, after and replaces wait, today's open work excused, a failed read exits 2 (EE-485, CU-3 to CU-6, CU-8)", "node", ["packages/daedalus/scripts/catch-up-gate-test.ts"]],
   ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
+  ["the lost sentences gate: a sentence a pull request takes out of a view is named under Lost sentences with a reason that holds, a page split word for word owes nothing, a failed read exits 2 (D11, LS-1 to LS-8)", "node", ["packages/daedalus/src/checks/check-lost-sentences-test.ts"]],
   ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
   ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["packages/daedalus/scripts/tla-test.ts"]],
@@ -290,6 +315,7 @@ export const steps: Step[] = [
   ["teams: Team Topologies' four topologies and three interaction modes, seats that are known roles (several of one role allowed), a seat's worker of that role, people the venture names, a record type or route owned by one team, interactions between two teams that exist in one mode, and the relay example's platform and stream-aligned teams (EE-276); vacant seats, a worker and its seat naming one team, and a memory naming its own worker (EE-277)", "node", ["packages/naive/src/engine/agents/teams-test.ts"]],
   ["element effects: state, level and effects from a venture's provenance, run log, schedules and freshness, and naive effects (EE-190)", "node", ["packages/naive/src/engine/element-effects-test.ts"]],
   ["what one action sets off: the programs it starts by cause, counts, the person break, loops, races, records written and documents moved (EE-484)", "node", ["packages/naive/src/engine/action-effects-test.ts"]],
+  ["whom a missing record asks: the one program that writes it, and nobody when several do or none does (EE-484 AE-11, RequestOwner.tla)", "node", ["packages/naive/src/engine/request-owner-test.ts"]],
   ["what is due: each workflow trigger kind against the run log and the provenance log, cadence arithmetic, the route match, and naive due with record (EE-182)", "node", ["packages/naive/src/engine/due-test.ts"]],
   ["a time box write is refused unless it ends after it starts, an agent never writes one, and a closed one names who closed it (EE-186, EE-264)", "node", ["packages/naive/src/interfaces/tests/time-box-write-test.ts"]],
   ["a time box's exit criteria: a record route, a goal measure against a threshold and a person's confirmation judged fail closed, the states a time box passes through, and a met one covering no workflow (EE-264)", "node", ["packages/naive/src/engine/time-box-exit-test.ts"]],
@@ -373,6 +399,7 @@ export const steps: Step[] = [
   ["pcf-roles: packages/naive/src/functions/pcf-roles.json is what the role library's pcf fields generate, so the link between roles and PCF elements is held both ways (regenerate with node packages/naive/importers/pcf-roles.ts) (EE-232)", "node", ["packages/naive/importers/pcf-roles.ts", "--check"]],
   ["pcf-roles generator: links turned around, sorted, stale and unknown elements refused, on copies of the library (EE-232)", "node", ["packages/naive/src/engine/generators/pcf-roles-test.ts"]],
   ["role tools: the ceiling a role declares (its own tools, else its function module's clusters, else its portfolio's as preferred), the catalog's required-or-preferred split, which connections fill each entry, and the cap on a business's configuration (EE-311)", "node", ["packages/naive/src/engine/role-tools-test.ts"]],
+  ["tool lock: each tool a role requires bound, degraded or unmet, an element locked for workers by an unmet one and never by a degraded one, a hole not judged, and due, the loop, naive blocked, naive agent run, the workflow runner and a worker's write through the router (EE-487)", "node", ["packages/naive/src/interfaces/tool-lock-test.ts"]],
   ["role programs: the default checks from role.json, the architect's and product and design lead's role.ts over an in-memory VentureFs, findings logged with lint role, and naive role check (EE-237)", "node", ["packages/naive/src/checks/role-program-test.ts"]],
   ["a role's instructions are rendered from its role.json alone: derived sections, guidance as data, the rules every role keeps, and no role keeps a SKILL.md (EE-346)", "node", ["packages/naive/src/roles/render-test.ts"]],
   ["page layout: the container catalog holds against the marketing matrix, messages land in their containers in sitemap order, loose words, refused kinds, doubled slots and a second h1 are named, and a container source with a forbidden framework or a raw colour is refused (EE-280)", "node", ["packages/naive/src/roles/web-and-digital-interface-designer/layout-test.ts"]],
@@ -417,14 +444,21 @@ export const steps: Step[] = [
   ["venture graph coverage: every element graph node kind and every schema status field is a node kind or listed with a reason of a fixed class, and the list only shrinks (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage.ts"]],
   ["venture graph coverage check: each rule breaks on a copy (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage-test.ts"]],
   ["business folder check (B18): the conventions, route, state and acts rules each break on a copy, and a copy of the relay example passes once it names its conventions", "node", ["packages/naive/src/checks/check-folder-test.ts"]],
+  ["decisions beside their function (B18): a folder's records take a decision in decisions/ and under a function's folder in one order, a decision in another function's folder and one id in two files are findings, and the shipped examples pass", "node", ["--test", "packages/naive/src/interfaces/decisions-by-function-test.ts"]],
+  ["business folder check, the decider rule: a decision that claims decided names the person who decided it, a signer still unverified passes, and an open decision needs no one (B6, B18)", "node", ["packages/naive/src/checks/check-folder-decider-test.ts"]],
+  ["business folder check, records in draft: a draft with required fields missing passes and is listed as still to fill, and every other error, state and record type fails as before (EE-496, B7, B18)", "node", ["packages/naive/src/checks/check-folder-draft-test.ts"]],
+  ["a record in draft: which states are draft, what a draft may lack, and an incomplete record may not leave it (EE-496, B7)", "node", ["packages/naive/src/engine/record-draft-test.ts"]],
+  ["leaving draft at the door: a person who accepts a draft with gaps is refused and told each field still to fill (EE-496, B7)", "node", ["packages/naive/src/router/leave-draft-test.ts"]],
   ["gap tables: every master design view and node kind answers the 12 gap questions, or is listed as missing, and the list only shrinks (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table.ts"]],
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table-test.ts"]],
   ["page gap table: each rule for a page under a view breaks on a copy (EE-485)", "node", ["packages/daedalus/src/checks/check-gap-table-pages-test.ts"]],
+  ["page gap table: an open row on a page is owned in the not-built ledger and passes both checks (EE-485)", "node", ["packages/daedalus/src/checks/check-not-built-pages-test.ts"]],
   ["view header: every master design view has the header rows, a Serves row citing an A0 driver, resolving Evidence links and no old section numbers, or is listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header.ts"]],
   ["view header check: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header-test.ts"]],
-  ["view sections: every master design view has EE-406's 13 sections with text under each and the eight aspects on its black box and white box, or is listed, and the list only shrinks (EE-406)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
+  ["view sections: every master design view has EE-406's 13 sections with text under each and the eight aspects on its black box and white box (EE-406)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
   ["view bindings: every white-box aspect answer names a binding that resolves, or none with a reason (EE-410)", "node", ["packages/daedalus/src/checks/check-view-bindings-test.ts"]],
   ["view sections check: each rule breaks on a copy (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections-test.ts"]],
+  ["view sections, list retired: a view with one section removed fails and is named, and no list excuses it (EE-406, EE-409)", "node", ["packages/daedalus/src/checks/view-sections-retired-test.ts"]],
   ["view interfaces: every uses edge in a view's interface.json resolves, answered requests name a person, and README links between views with no edge are listed, a list that only shrinks (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces.ts"]],
   ["view interfaces check: each rule breaks on a copy (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces-test.ts"]],
   ["design docs: the D11 docs gates (platform word, binding terms, B concepts bound, runtime view, bug paths, model pins) hold, or their findings are listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-design-docs.ts"]],
@@ -499,6 +533,16 @@ export const steps: Step[] = [
   ["decision drafts: every held draft gets a decision that accepts it, several drafts of one strategy collection each their own, none waiting on its statement", "node", ["packages/naive/src/engine/decision-drafts-test.ts"]],
   ["decision queue: owning function, per-function index, cross-function score by phase weight and bound measures, themes, the queue in the index (EE-127)", "node", ["packages/naive/src/engine/decision-queue-test.ts"]],
   ["the views of the venture record: each view reads and writes only its own fields, a new section is seeded, the statements a write confirms, and the fields no view owns (strategy/core, strategy/industry)", "node", ["packages/naive/src/engine/venture-views-test.ts"]],
+  ["kernel design: the macrostep runs compound, parallel, history, child-wins and done events, and a flat kind replays the same", "node", ["packages/naive/src/platform/graph/macrostep-test.ts"]],
+  ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
+  ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/naive/src/platform/graph/door-limits-test.ts"]],
+  ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],
+  ["kernel design: a side effect starts once and reads an unknown back, a cancel stops at the boundary and compensates newest first, a sealed checkpoint loses no line", "node", ["packages/naive/src/platform/graph/durable-design-test.ts"]],
+  ["kernel design: a product word carries its own prefix, and a vocabulary is stored once by hash so every line reads with its own words (models/vocabulary-merge)", "node", ["packages/naive/src/platform/graph/vocabulary-merge-test.ts"]],
+  ["kernel design: a held draft moves no state, and an accept judges the drafted event again (models/held-draft)", "node", ["packages/naive/src/platform/graph/held-draft-test.ts"]],
+  ["kernel design: compare and append at the model's last sequence, a moved subject back to its signer, door-stamped versions, outcomes replay steps by, the same envelope once and record time never backwards (models/judge-at-head, models/seen-by-signer)", "node", ["packages/naive/src/platform/graph/compare-append-test.ts"]],
+  ["kernel design: a message waits for its sender's previous message to this receiver (prev, not line seq - 1) and for every message in after (models/causal-order)", "node", ["packages/naive/src/platform/graph/messages-test.ts"]],
+  ["kernel design: a word's life, deprecated and retired words read through their successor", "node", ["packages/naive/src/platform/graph/kernel-word-test.ts"]],
   ["lean canvas: the shared kernel, owners from the data model, the gate-first roadmap, unlocks, each box at its own route (EE-155)", "node", ["packages/naive/src/engine/lean-canvas-test.ts"]],
   ["venture anatomy: every cell unknown at init, a router write raises confidence, as-of and valid-at time travel, S-K coverage, views, routes (EE-157)", "node", ["packages/naive/src/engine/venture-anatomy-test.ts"]],
   ["gate strength: evidence ladders per gate item, policies and presets, enforcement in the lifecycle, the CLI and the route (EE-156)", "node", ["packages/naive/src/engine/phase-gate-test.ts"]],
@@ -649,6 +693,7 @@ export const steps: Step[] = [
   ["check-documents breaks on copies, a venture's documents climb the ladder in order, and naive render writes the reading copy, shows holes and tells the harness the brand fields (EE-218, EE-230)", "node", ["packages/naive/src/checks/check-documents-test.ts"]],
   ["the document render: sections bound as text, a list, a table or entries, written sections and holes from documents/<kind>.json, read-back markers and renderSections (EE-282), and a copy for one audience withholding each value above its clearance (EE-303)", "node", ["packages/naive/src/engine/documents-test.ts"]],
   ["naive render --audience: a partner field shown to an investor, an internal one and a confidential record withheld with their footnotes, an unknown audience or one the kind is not for refused (EE-303)", "node", ["packages/naive/src/engine/render-document-test.ts"]],
+  ["every bound section of a document shows its record's fields or waits on the list, and a folder wildcard reads each folder's record (EE-218, EE-282)", "node", ["--test", "packages/naive/src/interfaces/render-sections-test.ts"]],
   ["the one document to record resolver: what a section reads, the records of a business a from reads, the record types of the data model it reads, and the one rule against both rules it replaced (EE-218, EE-282)", "node", ["packages/naive/src/engine/document-sources-test.ts"]],
   ["artifact lint: protocol rules always error, design rules off|warn|error, every finding logged with kind, role and harness, and naive lint report (EE-231)", "node", ["packages/naive/src/checks/artifact-lint-test.ts"]],
   ["artifact kinds: a role's artifact is a data-model record type or a documents.json kind, and the two never cross (EE-230)", "node", ["packages/naive/src/engine/artifact-kind-test.ts"]],
@@ -673,7 +718,8 @@ export const steps: Step[] = [
   ["router, CLI, MCP server and API", "node", ["packages/naive/src/interfaces/test.ts"]],
   ["write scope: router, engine and interfaces tests write only inside the venture, the temp dir and named exceptions", "node", ["packages/naive/src/platform/check-write-scope.ts"]],
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
-  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]]
+  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]],
+  ["step reads: a read file and a listed folder select a step, a new folder below a listed one selects it, and a traced run of the view sections test selects it for a new Daedalus view (EE-504)", "node", ["packages/daedalus/src/testing/step-reads-test.ts"]]
 ];
 
 // The branch's own canary, beside the release's, when the change touches the kit, so a kit change is tested before it
@@ -705,6 +751,7 @@ export const cheap: Step[] = [
   ["packages/naive/src/records/types/<id>.record.ts match the data model, one module per record type (regenerate with node packages/naive/importers/record-type-modules.ts, EE-483)", "node", ["packages/naive/importers/record-type-modules.ts", "--check"]],
   ["packages/naive/src/engine/kinds/blocks.ts and packages/naive/src/checks/graph-coverage.json match the transitions blocks of the record schemas (regenerate with node packages/naive/importers/record-kinds.ts, EE-300, EE-305)", "node", ["packages/naive/importers/record-kinds.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/GraphTables.lean and GraphCases.lean match the node kinds in packages/naive/src/platform/graph/ and packages/naive/src/engine/kinds/ (regenerate with node packages/daedalus/scripts/graph-lean.ts; lake build checks the Lean model against them, EE-300)", "node", ["packages/daedalus/scripts/graph-lean.ts", "--check"]],
+  ["graph-lean: two runs write the same bytes, and a committed file that differs from a fresh run is told apart", "node", ["packages/daedalus/scripts/graph-lean-test.ts"]],
   ["docs/reference/RULE_MAP.md renders every rule Naive states, coloured by how it is checked, and is not committed (print it with naive authority --map --md)", "node", ["packages/naive/src/checks/rule-map.ts", "--check"]],
   ["docs/reference/AUTHORITY.md renders from the shipped kinds and is not committed (print it with node packages/naive/src/engine/authority.ts --md; naive authority prints the same rows, EE-300)", "node", ["packages/naive/src/engine/authority.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/SubphaseCases.lean matches packages/naive/src/engine/position.ts and the phase modules (regenerate with node packages/naive/src/engine/subphase-cases.ts; lake build checks the Lean model against it)", "node", ["packages/naive/src/engine/subphase-cases.ts", "--check"]],
@@ -728,7 +775,10 @@ export const cheap: Step[] = [
 // The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.
 export const exclusive = new Set([
   "publishing gate: field visibility, leak canaries, internal terms",
-  "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks"
+  "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks",
+  // It writes a probe schema into packages/naive/src/records for quick-check to find, which "data model and kits"
+  // reads as a schema no record type names when the two run at once.
+  "record schema catalog check (B1 R5): frozen acceptance tests of b1-wire-schema-check, checkSchemaCatalog over the real record schemas against main's copies in test.ts and quick-check with a shrink-only baseline"
 ]);
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);
@@ -776,10 +826,23 @@ export function planShards(list: readonly Step[], shards: number, preload: reado
   return { assigned, makespan: loads.map((pair) => Math.max(pair[0], pair[1])) };
 }
 
+/** How many shards these steps fill, one to eight, at about five minutes of steps a shard. */
+export function shardsFor(list: readonly Step[]): number {
+  const seconds = list.reduce((sum, step) => sum + stepSeconds(step), 0);
+  return Math.min(8, Math.max(1, Math.ceil(seconds / (WORKERS_PER_SHARD * 300))));
+}
+
 // packages/daedalus/scripts/quick-check.ts imports the lists above and runs only the steps a change touches; the whole suite runs when this file is run.
-export const run = ([, cmd, args, matches]: Step, cwd = root) => new Promise<Result>((resolve) => {
+// `trace` names a read trace file: the step then runs with packages/daedalus/src/testing/read-trace.ts preloaded, which
+// appends what each of its Node processes read, under the step's name (step reads, packages/daedalus/src/testing/step-reads.ts).
+const readTrace = join(root, "packages/daedalus/src/testing/read-trace.ts");
+const traced = (name: string, trace: string) => ({
+  NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --import ${readTrace}`.trim(),
+  DAEDALUS_TRACE_FILE: trace, DAEDALUS_TRACE_STEP: name, DAEDALUS_TRACE_ROOT: root,
+});
+export const run = ([name, cmd, args, matches]: Step, cwd = root, trace?: string) => new Promise<Result>((resolve) => {
   const started = Date.now();
-  const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
+  const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", ...(trace ? traced(name, trace) : {}) } });
   let stdout = "", stderr = "";
   child.stdout.setEncoding("utf8").on("data", (d) => { stdout += d; });
   child.stderr.setEncoding("utf8").on("data", (d) => { stderr += d; });
@@ -804,7 +867,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await Promise.all(Array.from({ length: size }, async () => {
       while (next < list.length) {
         const i = next++;
-        results[i] = await run(list[i]);
+        results[i] = await run(list[i], root, trace);
         for (; results[reported]; reported++) report(list[reported], results[reported]);
       }
     }));
@@ -813,6 +876,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // --shard <i>/<n> runs one nth of the suite, so CI can run the shards side by side (.github/workflows/test.yml). Shard 1 runs
   // the cheap checks; every shard builds dist/ first, which the packed install tests need; the exclusive steps run in the last shard.
   // Steps are packed by the seconds they took on a runner (planShards), onto two workers a shard.
+  // --trace-reads <file> runs every step with the read trace (packages/daedalus/src/testing/read-trace.ts), so CI on main
+  // can publish what each step reads and the quick check can select by it (step reads, EE-504). --only <text> runs only the
+  // steps whose names hold the text.
+  const traceArg = process.argv.indexOf("--trace-reads");
+  const trace = traceArg >= 0 ? resolve(process.argv[traceArg + 1] ?? "") : undefined;
+  if (trace !== undefined) writeFileSync(trace, "");
+  const onlyArg = process.argv.indexOf("--only");
+  const only = onlyArg >= 0 ? process.argv[onlyArg + 1] ?? "" : undefined;
+  if (only !== undefined) {
+    const chosen = [...cheap, ...steps].filter(([name]) => name.includes(only));
+    console.log(`${chosen.length} step${chosen.length === 1 ? "" : "s"} named with "${only}"`);
+    await runAll(chosen, workers);
+    console.log(failed ? `\n${failed} failing` : "\nall passing");
+    process.exit(failed ? 1 : 0);
+  }
+  // --plan <file> keeps only the steps the plan names, which packages/daedalus/scripts/quick-check.ts --plan wrote for a pull request
+  // (EE-515). dist/ is built when any step is left, because the packed install tests need it and none of them names it.
+  const planArg = process.argv.indexOf("--plan");
+  const planned: Set<string> | null = planArg >= 0 ? new Set((JSON.parse(readFileSync(process.argv[planArg + 1] ?? "", "utf8")) as { steps: string[] }).steps) : null;
+  const inPlan = ([name]: Step) => planned === null || planned.has(name);
   const shardArg = process.argv.indexOf("--shard");
   const [shard, shards] = shardArg >= 0 ? (process.argv[shardArg + 1] ?? "").split("/").map(Number) : [1, 1];
   if (!(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 1 && shard <= shards)) {
@@ -820,7 +903,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   const build = cheap.filter(([name]) => name.startsWith("the compiled package"));
-  const open = steps.filter(([name]) => !exclusive.has(name));
+  const open = steps.filter((step) => !exclusive.has(step[0]) && inPlan(step));
   // Shard 1 also runs the cheap checks before these steps. The other shards only build.
   const preload = Array.from({ length: shards }, (_, s) => s === 0 ? SHARD_SECONDS.cheapSeconds : 0);
   const { assigned } = planShards(open, shards, preload);
@@ -829,13 +912,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary]) {
     console.log(`daedalus ${r.check}: from the ${r.from}${r.why === "" ? ` kit at ${kit}` : ` (${r.why})`}`);
   }
-  await runAll(shard === 1 ? cheap : build, workers);
+  const first = shard === 1 ? cheap.filter((step) => inPlan(step) || build.includes(step)) : build;
+  const last = shard === shards ? steps.filter((step) => exclusive.has(step[0]) && inPlan(step)) : [];
+  if (process.argv.includes("--list")) {
+    for (const [name] of [...first, ...mine, ...last]) console.log(`  ${name}`);
+    process.exit(0);
+  }
+  await runAll(first, workers);
   if (failed && process.env.CI) {
     console.log(`\n${failed} failing (cheap checks; the remaining steps did not run)`);
     process.exit(1);
   }
   await runAll(mine, workers);
-  if (shard === shards) await runAll(steps.filter(([name]) => exclusive.has(name)), 1);
+  await runAll(last, 1);
   console.log(failed ? `\n${failed} failing` : "\nall passing");
   process.exit(failed ? 1 : 0);
 }

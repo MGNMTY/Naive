@@ -20,10 +20,11 @@ Up: [the master design](../README.md)
 
 External relationships is function 12.0 of the 13. It is the business's port to the stakeholders outside it who are not customers: lenders, analysts, shareholders and investors, the board, government and industry bodies, the community and the press. It owns only boundary state: the obligations owed to investors and lenders, the meetings and engagement programs with its counterparties, the positions it puts to government, its agreements with those parties, and the log of what it sent. It writes the relationships in its roles, and the relationship kind is the venture's. Everything it sends is compiled from other functions' records and adds no fact. (drafted, person confirms)
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
-- [The element tree, definitions and processes](processes.md): 5 process groups, 23 processes and 25 activities, each with our definition and APQC's text word for word.
-- [Owners, boundary, requests and needs](contract.md): where each of the 6 record types is owned, the widenings, the inputs, the 29 inbound and 20 outbound requests, the 6 needs, the reads deleted, and one contract row per process.
+- [The element tree, definitions and processes](processes.md): 5 process groups, 23 processes and 25 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
+- [Owners, boundary, requests and needs](contract.md): where each of the 6 record types is owned, the widenings, the inputs, the 29 inbound and 20 outbound requests, the 6 needs and the reads deleted.
+- [The generated contract table](contract-table.md): one contract row per process.
 
 No element is added to APQC's tree. Prospective investors are covered by widening 12.1.3, directors by widening 12.3.1 and 12.3.2, and board composition by widening 12.4.2. Legal matters, intellectual property and the raise are owned by other functions, and 12 asks for them.
 
@@ -289,7 +290,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
 | 2 | answered | a record read after approval that has changed stops the send ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213), step 7) |
-| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
+| 3 | answered | each process names its trigger ([the contract table](contract-table.md#13-generated-contract-table)); none starts itself |
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered ask stays open and overdue, and nothing is sent from a guess ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213), step 8) |
 | 6 | answered | a delivered disclosure refuses a second delivery ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213), step 6); a stale write fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-contract-a-person-moves-it), step 4) |

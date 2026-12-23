@@ -97,7 +97,10 @@ How the folder meets each face, one row per aspect. Each row names its binding.
 
 ## 2. Layout
 
-The layout is B7's, unchanged: one folder per function, each process group's master record as one JSON file, and transactional records one file per instance in a folder named after the record type. Folders and files are named, never numbered. Every file's path is its record's route.
+The layout is B7's, unchanged: one folder per function, each process group's master record as one JSON file, and transactional records one file per instance in a folder named after the record type. Folders and files are named, never numbered. Every file's path is its record's route, except a decision's.
+
+A decision lives in one of two places (EE-054, [B6](../B6-decisions/README.md)): the top-level `decisions/` folder, or a `decisions/` folder beside what it decides, so beside the function that owns it. The decision about who the first customer is may sit in `strategy/decisions/` or in `decisions/`, and a folder holds it in one of the two. [`folder-files.ts`](../../../packages/naive/src/engine/folder-files.ts) lists the folder's records, decisions from both places included, in the order of their paths; that list is what an upload is to read.
+The router's `decisions/[id]` route names only the top-level folder's files, so writing or reading a decision beside its function by that route is not built ([section 11](#11-open-work)).
 
 Machinery stays out of sight, as the scaffold rule of 2026-12-06 asks. One hidden folder, `.naive/`, holds:
 
@@ -111,6 +114,7 @@ Nothing in a folder is a fact yet.
 1. **States are claims.** A record that says `status: approved` was typed by someone. Import replays it through its kind's machine and refuses a state the kind cannot reach.
 2. **Person-only records arrive unsigned.** A decision, a value or a commitment ([B6](../B6-decisions/README.md), [B12](../B12-authority-and-threat-model/README.md)) enters the box as a proposal. It becomes a fact only when the person signs it inside the box.
 3. **History is a claim.** With an acts log, import replays the acts in order and keeps their dates as stated dates. Without one, every record enters dated at the upload.
+4. **A draft may have gaps.** A record that claims a draft state may leave required fields empty, and a record that claims any other state may not ([EE-496](../../decisions/EE-496.json), [a record in draft](../B7-ownership-and-master-records/record-draft.md)).
 
 ## 4. The offline checker
 
@@ -120,6 +124,9 @@ One command checks a folder against the conventions with no part of the Naive pl
 - the data model claims every file: a record type's path, or a file it allows beside records;
 - every record decodes against its type's schema, the most specific path winning when two types match;
 - every claimed state is reachable in its kind's machine from the kind's first state, guards left out, because a guard reads what the box holds when the act lands;
+- a decision under a function's folder decides something that function owns, when its `decides` names a record type or a path; a decision at the top level, in a folder that keeps the decided type itself, in a folder no function owns, or that names no owned type is held to nothing;
+- one decision id has one file: the same id in a second place is a finding;
+- a decision that claims decided names the person who decided it, in `provenance.approved_by` or the older `decided_by`, because only a person decides ([B6 section 5](../B6-decisions/README.md#5-the-decision-node-who-moves-a-decision)); the agent that drafted it is no person, and a signer marked `unverified` passes, because nothing in a folder is signed (section 3);
 - the acts log, when present, replays through each record's kind without a refused move, in date order, and ends in the state the record claims. A line is `{ "at", "who", "as": "person" | "agent", "event", "record" }`, with `record` the record's path.
 
 That every reference names a record in the folder is not checked (not built). The data model declares 522 references (`refs`), each a field and the record type it names, but not how a value names its target: by the target's `id`, its file name, an item of a list record, or an entry of a catalog the Naive platform ships. Reading every value as a folder record's `id` or file name gave false findings on all five examples.
@@ -263,4 +270,4 @@ The model is section 8's: [FolderImport.tla](../D13-hosted-platform/models/box-l
 
 ## 11. Open work
 
-Not built: the reference rule of the checker, the conventions file in `naive new`'s scaffold, the import route and the `box` kind. Owner F-master until a build record takes each.
+Not built: the reference rule of the checker, the conventions file in `naive new`'s scaffold, the import route, the router's reads and writes of a decision beside its function, and the `box` kind. Owner F-master until a build record takes each.

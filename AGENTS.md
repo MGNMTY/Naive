@@ -7,7 +7,7 @@ It does not restate the READMEs: read the README beside the code before you chan
 ## What this is
 
 Naive is a venture in a box: one live model of a business, written as code, in which everything the business is and does is a stateful object on one graph, driven by one timeline.
-[`README.md`](./README.md) sets out the master design: the box, its three zones, levels 0 to 6, the people outside it and the graph machine.
+[Naive's README](./packages/naive/README.md) sets out the master design: the box, its zones, levels 0 to 6, the people outside and the graph machine.
 In short:
 
 - The business is level 0, the root.
@@ -111,8 +111,8 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   `--list` prints what it would run.
   Do not run the whole `node test.ts` for a small change.
 - `node test.ts` runs every test and check.
-  CI runs it in eight shards (`.github/workflows/test.yml`) on a push to a pull request and to main.
-  A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
+  CI runs it (`.github/workflows/test.yml`) in the merge queue and on main, and on a pull request only what it touches (EE-515).
+  A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs tests, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
 - The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `company/site/`.
@@ -237,16 +237,16 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.
-- Open the pull request ready, which starts the one CI run of the suite.
+- Open the pull request ready, which starts CI.
   Put the docs a change owes in the same pull request.
 - The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
   It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
 - The ruleset on main requires `test`, `docs-required`, `verifier` and `preflight`; a pull request never merges with any of them red.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   It also runs on heads that Cursor's bot pushes (`allowed_bots: cursor`); any other bot's push gets no verdict until a person pushes.
-  `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
+  `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
-  `.github/workflows/verifier-notes.yml` files a PASS+NOTES verdict from the verifier agent as an issue labelled `verifier-notes` and assigned to the author, who owns each note until it is fixed or answered.
+  There is no pass with notes: a doubt the verifier cannot settle from the change and its check results is a FAIL, and nothing files a finding as an issue.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
   A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry, and decisions on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).

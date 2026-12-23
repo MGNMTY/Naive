@@ -16,6 +16,8 @@
     "element-shape",
     "shared-schema-modules",
     "computed-output-function",
-    "printed-definition"
+    "printed-definition",
+    "owed-names-count",
+    "process-contracts"
   ]
 }

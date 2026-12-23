@@ -101,6 +101,8 @@ How each of the eight aspects above is met inside this view.
 | working copy | an editable copy of a rendered document kept inside the box, whose bound passages track their records ([Documents and snapshots](../B9-documents-and-snapshots/README.md)) | decided 2026-12-15 13:45Z |
 | business folder | a business's records at rest, outside any box, in the layout and schemas the conventions set; its states are claims until a replay into a box (The business folder) | decided 2026-12-16 17:26Z |
 
+A kernel word is described in the kernel's own view. A **node** is a stateful thing's position in the graph: one id over time, at least two conditions, and a reader of which one it is in ([what a node is](../kernel/vocabulary/what-a-node-is.md), [EE-519](../../decisions/EE-519.json)).
+
 ### 5.2 Built term engine versus open `R-N1` verdict surface
 
 Built today in `packages/naive/src/terms/`:
@@ -111,6 +113,24 @@ Built today in `packages/naive/src/terms/`:
 
 Open design for `R-N1` (requested by Nouns, definitions and metrics):
 - Proposed, not decided: publish a derived verdict record keyed by `textHash` (`{ textHash, passed, problems, engineVersion, leanTheorems }`) so that when a person admits a noun at the door, the door can check mechanically that the exact text hash being admitted is the text hash that passed the term engine.
+
+### 5.3 Terms with teeth
+
+A load-bearing word means the same thing wherever it is used ([EE-503](../../decisions/EE-503.json)). A term with teeth is an EE-095 term plus three things: the words that claim it, the words that declare a narrower thing, and a reader that computes the term's facts from the thing a claim names. A label is never a fact, so the check reads the thing, never the text about it.
+
+Every claim finds its subject in this order: a structured field is its own subject (`"status": "adopted"` in a standard record, `Implemented` in a view header); a comment in code is about the kind or record type its file exports; a line in a doc is about the code path, kind id or record type named in the same table row or paragraph. A claim with no subject fails until it names one or declares a narrowing. A claim fails when its subject fails a property of the term and the text does not declare the narrowing. The words `not built` in the sentence are the declaration.
+
+The claims that fail today go on a list keyed per claim (term, file and subject), never a count. A head merges only when every failing claim is on main's list and the head's list is a subset of main's ([models/baseline](./models/baseline/README.md)). A term's definition is frozen by hash: a change to what a term means is a person's act through admission, so a word cannot be weakened until the code passes.
+
+The first three terms are statechart, adopted and shrink-only.
+
+| Term | Facts, computed from the thing | Today |
+|---|---|---|
+| statechart | the kernel's conformance scenarios run on the machine: a compound state entered, two parallel regions active, history restored, entry and exit actions in order, a done event when every region is final, a child transition winning | the machine expresses none of them |
+| adopted (a standard) | something uses its terms (a noun, a record type or a view's standards shard names it) and `checked` is set, so someone opened the standard and confirmed the record | 18 of 19 adopted records have `checked: null` |
+| shrink-only | the list at the head is a subset of the list on main, per key | `preflight-baselines.ts` compares total counts |
+
+The register of terms with teeth, its claim check and its list are not built.
 
 ## 6. Relationships
 
@@ -163,6 +183,30 @@ sequenceDiagram
 2. `node packages/daedalus/src/checks/check-design-docs.ts` runs the `platform-word` gate.
 3. The gate flags the occurrence and fails the pull request until the author qualifies which runtime is meant.
 
+### 7.3 A head swaps a new narrowing in for a fixed one
+
+This walks the bug path of [models/baseline](./models/baseline/README.md), `countrule.cfg`, as it runs today.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor B as Builder (agent or person)
+  participant PF as preflight (CI, on the pull request)
+  participant BL as a shrink-only list on main
+  B->>PF: push a head that fixes listed claim c1
+  B->>PF: the same head adds claim c3, a new narrowing
+  PF->>BL: read main's list (c1, c2), count 2
+  PF->>PF: count the head's list (c2, c3), count 2
+  PF-->>B: pass, because the count did not grow
+  Note over BL: main now lists c2 and c3: c3 landed unseen
+```
+
+1. The builder's head fixes c1, so c1's subject now passes its term. The list node on main is in state `listed {c1, c2}`.
+2. The same head adds c3, a claim whose subject fails its term, and lists it.
+3. The preflight runs in CI on the pull request. It reads main's list and the head's list, and compares counts (2 and 2).
+4. It passes, and the pull request merges. The list node moves to `listed {c2, c3}`. No person decided this, and no check saw c3.
+5. End state under the subset rule (`design.cfg`): step 3 compares entries, finds c3 missing from main's list, and fails the head, naming c3 and its subject.
+
 ## 8. Models
 
 The noun admission rules that rely on `A2`'s term engine are model checked in `docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla` (7 configs verified with `node packages/daedalus/scripts/tla.ts`). No config models the text hash that `R-N1` asks for.
@@ -176,6 +220,13 @@ The noun admission rules that rely on `A2`'s term engine are model checked in `d
 | `reopencited.cfg` | breaks | Proves reopening a cited decision without guarding live references breaks integrity. |
 | `retirekeepsuses.cfg` | breaks | Proves retiring a noun while still referenced violates `DesignUsesLive`. |
 | `todaygate.cfg` | breaks | `CodeUsesAdmitted`: today the term engine writes every term as proposed, so code may cite a proposed noun. |
+
+The list a claim check keeps is model checked in [models/baseline](./models/baseline/README.md).
+
+| Config | Result | Property verified |
+|---|---|---|
+| `design.cfg` | holds | `NoNewNarrowing` and `ShrinkOnly` under the subset rule, 32 distinct states. |
+| `countrule.cfg` | breaks | Under today's count rule a head that fixes one listed claim and adds a new one merges, in 3 steps. |
 
 ## 9. Quality
 
@@ -194,6 +245,8 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 | A2-1 | If a master design document uses the word `platform`, then it names which one is meant (the Naive platform, the Effect platform, or a harness platform) rather than using the word bare. | code predicate | `packages/daedalus/src/checks/check-design-docs.ts` |
 | A2-2 | If a term is admitted by the term engine, then its properties, fixtures, form check, and named Lean theorems all pass and the admitted text hash matches the passed verdict. | model invariant | `docs/master/B17-nouns-definitions-and-metrics/models/noun/design.cfg` (`AdmittedPassedEngine`; the text hash match is not modelled) |
 | A2-3 | Only a person may add, rename, or retire a canonical architectural term in section 5.1. | person's act | `B6:decision` (person records decision) |
+| A2-5 | If code or a doc uses a term with teeth about a thing, then the thing passes the term's properties, or the sentence declares the narrowing, or the claim is on main's list. | code predicate | `none: not built` |
+| A2-6 | If a claim list merges, then its entries at the head are a subset of its entries on main. | model invariant | `docs/master/A2-terms/models/baseline/design.cfg` (`ShrinkOnly`) |
 | A2-4 | If a box on an IDEF0 diagram is referenced, then it is written "IDEF0 box" so "box" keeps its EE-383 meaning (digital twin and system of record, tenant on the hosted Naive platform). | code predicate | `none: not built` |
 
 ## 10. Standards
@@ -214,6 +267,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 - [EE-095](../../decisions/EE-095.json): the term engine admission pipeline (valid test, cross-runs, Lean theorems, no bypass).
 - [EE-382](../../decisions/EE-382.json) and [EE-404](../../decisions/EE-404.json): the `noun` kind, whose admission needs the term engine to pass on the noun's current text (the reason for `R-N1`).
 - [EE-383](../../decisions/EE-383.json): `box` defined as a digital twin of one organization, system of record kept by event sourcing, and hosted tenant; IDEF0 diagrams always write "IDEF0 box".
+- [EE-503](../../decisions/EE-503.json): terms with teeth; the first three terms; `not built` as the declaration of a narrower thing, taken on the thread's recommendation while Torian was away, for his review.
 - [EE-406](../../decisions/EE-406.json): 13-section complete view standard applied to this rewrite.
 
 ## 12. Gap table
@@ -240,6 +294,9 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 1. **`a2-term-verdict-by-hash` (answers R-N1)**: publish a derived `TermVerdict` artifact keyed by `textHash` from `packages/naive/src/terms/engine.ts` so Nouns, definitions and metrics and the door can verify `AdmittedPassedEngine` before accepting a person's admission act.
 2. **`a2-glossary-schema-and-check`**: encode the 24 decided context terms as structured data and add a Daedalus check that prevents conflicting redefinitions and tracks retired terms.
 3. **`a2-iso-9000-and-15704-standards`**: add `iso-9000.json` and `iso-15704.json` to `packages/naive/src/terms/standards/` so every standard cited in section 5.1 resolves via `ref:`.
+
+4. **`a2-terms-with-teeth`**: the register of terms with teeth in a new folder beside the term engine, the claim check in `packages/daedalus/src/checks/`, and its list keyed per claim, starting with statechart, adopted and shrink-only.
+5. **`a2-shrink-only-subset`**: compare every shrink-only list per key, not by count (models/baseline, `countrule.cfg`).
 
 ## Folded out of this view
 - Torian's yes 2026-12-17 08:54Z (EE-383): "box" now means a digital twin of one organization that also serves as its system of record, kept by event sourcing, and a tenant on the hosted Naive platform. A box on an IDEF0 diagram is written "IDEF0 box". Added digital twin of an organization, system of record, event sourcing and tenant. This replaces the 04:43Z reading below.

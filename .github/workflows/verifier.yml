@@ -23,7 +23,6 @@ jobs:
        github.event.comment.author_association == 'COLLABORATOR' ||
        github.event.comment.user.login == 'cursor[bot]') &&
       (startsWith(github.event.comment.body, 'PASS ') ||
-       startsWith(github.event.comment.body, 'PASS+NOTES ') ||
        startsWith(github.event.comment.body, 'FAIL '))
     runs-on: ubuntu-latest
     steps:
@@ -38,10 +37,9 @@ jobs:
           first=$(printf '%s\n' "$BODY" | head -n 1 | sed -E 's/^[[:space:]]+//; s/^\*\*//')
           state= success_word=
           case "$first" in
-            'PASS+NOTES '*) state=success; success_word=PASS+NOTES; rest=${first#'PASS+NOTES '} ;;
             'PASS '*) state=success; success_word=PASS; rest=${first#'PASS '} ;;
             'FAIL '*) state=failure; success_word=FAIL; rest=${first#'FAIL '} ;;
-            *) echo "verifier: first line is not PASS, PASS+NOTES, or FAIL"; exit 0 ;;
+            *) echo "verifier: first line is not PASS or FAIL"; exit 0 ;;
           esac
           sha=$(printf '%s' "$rest" | sed -E 's/^`//; s/`.*//; s/[[:space:]].*//')
           if ! printf '%s' "$sha" | grep -qE '^[0-9a-fA-F]{7,40}$'; then

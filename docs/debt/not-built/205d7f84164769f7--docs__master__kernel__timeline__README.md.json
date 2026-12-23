@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "205d7f84164769f7",
+  "owner": "F-master",
+  "text": "| [EE-500](../../../decisions/EE-500.json) table version and vocabulary hash on every line | [models/kind](../models/kind/KindVersion.tla); a frozen test (not built) |"
+}

@@ -1,5 +1,6 @@
-// Acceptance test for daedalus-baseline-shards: the six docs baselines that 40 or more open spec pull requests each
-// edited are one file per subject, and each keeps its shrink-only rule.
+// Acceptance test for daedalus-baseline-shards: the docs baselines that 40 or more open spec pull requests each
+// edited are one file per subject, and each keeps its shrink-only rule. The sixth, view-sections, reached zero and is
+// retired (view-sections-retired).
 //
 //   node packages/daedalus/src/checks/baseline-shards-test.ts
 
@@ -12,7 +13,6 @@ const root = new URL("../../../..", import.meta.url).pathname;
 
 const SHARDED = [
   ["packages/daedalus/src/checks/design-docs.json", "packages/daedalus/src/checks/design-docs"],
-  ["packages/daedalus/src/checks/view-sections.json", "packages/daedalus/src/checks/view-sections"],
   ["packages/daedalus/src/checks/view-links.json", "packages/daedalus/src/checks/view-links"],
   ["packages/daedalus/src/checks/context-budgets.json", "packages/daedalus/src/checks/context-budgets"],
   ["packages/daedalus/src/checks/gap-table.json", "packages/daedalus/src/checks/gap-table"],
@@ -28,9 +28,15 @@ test("each docs baseline is a directory of shards, and the monolithic file is go
   }
 });
 
-test("a shard names its own subject, so a spec pull request edits only its view's file", () => {
-  const b1 = join(root, "packages/daedalus/src/checks/view-sections/B1.json");
-  assert.ok(existsSync(b1), "view-sections/B1.json is missing");
+test("a shard names its own subject, so a spec pull request edits only its view's file", async () => {
+  const { shardName } = await import("../baseline-shards.ts");
+  for (const [, dir] of SHARDED) {
+    for (const file of readdirSync(join(root, dir)).filter((f) => f.endsWith(".json"))) {
+      const [subject] = Object.values(JSON.parse(readFileSync(join(root, dir, file), "utf8")) as Record<string, unknown>);
+      assert.equal(typeof subject, "string", dir + "/" + file + " names no subject");
+      assert.equal(shardName(String(subject)), file, dir + "/" + file + " is not named after its subject");
+    }
+  }
 });
 
 test("the ledger shape check names the split baselines", async () => {
@@ -42,4 +48,12 @@ test("the baseline registry holds each sharded baseline as its directory", async
   const registry = readFileSync(join(root, "packages/daedalus/scripts/preflight-baselines.ts"), "utf8");
   const files = new Set([...registry.matchAll(/b\("([^"]+)"/g)].map((m) => m[1]));
   for (const [, dir] of SHARDED) assert.ok(files.has(dir + "/"), dir + "/ is not registered");
+});
+
+test("the view-sections baseline is retired: no folder, no old file and no registration", () => {
+  const dir = "packages/daedalus/src/checks/view-sections";
+  assert.ok(!existsSync(join(root, dir)), dir + "/ is back");
+  assert.ok(!existsSync(join(root, dir + ".json")), dir + ".json is back");
+  const registry = readFileSync(join(root, "packages/daedalus/scripts/preflight-baselines.ts"), "utf8");
+  assert.ok(!registry.includes(dir + "/"), dir + "/ is still registered");
 });

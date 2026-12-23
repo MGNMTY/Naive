@@ -16,7 +16,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Runs the change's own checks and hands the verifier their output and the pull request's body. It runs the pull
+  # request's code, so it is a job of its own: no secret, a read-only token, and nothing shared with the verifier's runner.
+  evidence:
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - name: Run what the change touches
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # The base the event carries does not move when a branch merges main in; the newest commit it holds does.
+          BASE=$(git merge-base "origin/$BASE_REF" "$HEAD")
+          mkdir -p "$RUNNER_TEMP/evidence"
+          printf '%s\n' "$BODY" > "$RUNNER_TEMP/evidence/pull-request-body.md"
+          run() {
+            name=$1; shift
+            { printf '$ %s\n' "$*"; code=0; "$@" 2>&1 || code=$?; printf 'exit %s\n' "$code"; } > "$RUNNER_TEMP/evidence/$name.txt"
+            tail -n 1 "$RUNNER_TEMP/evidence/$name.txt"
+          }
+          # The agent's sandbox may refuse git, so the change and its commits are files it can read.
+          run commits git log --format='%h %an <%ae>%n%B' "$BASE..$HEAD"
+          git diff "$BASE...$HEAD" > "$RUNNER_TEMP/evidence/change.diff"
+          run install npm ci
+          run quick-check node packages/daedalus/scripts/quick-check.ts --body "$RUNNER_TEMP/evidence/pull-request-body.md"
+          run preflight node packages/daedalus/scripts/preflight.ts --base "$BASE"
+          run not-built node packages/daedalus/src/checks/check-not-built.ts
+          run docs-claims node packages/daedalus/src/checks/check-docs-claims.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verifier-evidence
+          path: ${{ runner.temp }}/evidence
+
   verify:
+    needs: evidence
     if: >-
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository
@@ -37,12 +86,31 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: verifier-evidence
+          path: .verifier-evidence
+
       - name: Mark the verifier pending on this head
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state=pending -f context=verifier \
             -f description="The verifier agent is reading this head" >/dev/null
+
+      # The instructions are main's, never the branch's, so a change cannot rewrite what judges it. They are a file of their
+      # own because the action refuses a pull request that edits this workflow, and a person has to pass it by hand.
+      - name: The instructions on main
+        id: prompt
+        run: |
+          set -euo pipefail
+          end="end-$(openssl rand -hex 16)"
+          {
+            echo "text<<$end"
+            echo "You are the independent verifier for pull request #$PR in $GITHUB_REPOSITORY, head $HEAD."
+            git show origin/main:packages/daedalus/scripts/ship/verifier.md
+            echo "$end"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Read the change cold
         id: claude
@@ -51,27 +119,12 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Cursor is an outside builder; its pushes need a verdict too (Torian, 2026-12-17 23:31Z card).
           allowed_bots: cursor
-          prompt: |
-            You are the independent verifier for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}, head ${{ github.event.pull_request.head.sha }}.
-            You did not write it. Read it cold. Do not edit, commit, push, comment, approve or merge anything.
-
-            1. Read AGENTS.md and CLAUDE.md for the repository's rules.
-            2. Read what it says it does: `git log origin/${{ github.event.pull_request.base.ref }}..HEAD`.
-            3. Read the change: `git diff origin/${{ github.event.pull_request.base.ref }}...HEAD` and the changed files in full where you need them.
-            4. Judge it against the rules, at least:
-               - It does what its title and body say, and nothing unrelated.
-               - No secrets, credentials, tokens, `.env` content or personal email addresses.
-               - New or changed code has a test that exercises it, and a shrink-only list (effect-foundation.json, layer-rules.json, graph-coverage.json exceptions, direct-writes.json) never grows without a stated reason.
-               - Docs that the change makes false are updated in the same pull request, or the body says "No docs change: " with a real reason.
-               - Nothing is claimed as built that is not.
-               Never read `.env*` files.
-            5. Give your verdict as the structured output: `verdict` is PASS, PASS+NOTES or FAIL, and `body` is a short list of what you checked and, for PASS+NOTES or FAIL, each finding with its file and line.
-               FAIL only for a real defect: a bug, a broken rule above, or a false claim. Style alone is a note.
+          prompt: ${{ steps.prompt.outputs.text }}
           claude_args: |
             --permission-mode default
             --max-turns 40
             --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git ls-files:*)"
-            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["PASS","PASS+NOTES","FAIL"]},"body":{"type":"string"}},"required":["verdict","body"],"additionalProperties":false}'
+            --json-schema '{"type":"object","properties":{"checked":{"type":"array","items":{"type":"object","properties":{"claim":{"type":"string"},"evidence":{"type":"string"}},"required":["claim","evidence"],"additionalProperties":false}},"defects":{"type":"array","items":{"type":"object","properties":{"where":{"type":"string"},"problem":{"type":"string"}},"required":["where","problem"],"additionalProperties":false}},"unsettled":{"type":"array","items":{"type":"object","properties":{"claim":{"type":"string"},"needs":{"type":"string"},"settled_by":{"type":"string","enum":["test","docs-required","preflight","nothing"]}},"required":["claim","needs","settled_by"],"additionalProperties":false}}},"required":["checked","defects","unsettled"],"additionalProperties":false}'
 
       - name: Post the verdict
         if: always()
@@ -85,16 +138,18 @@ jobs:
             echo "The head moved to $now while this ran; the run for that head posts its own verdict."
             exit 0
           fi
-          word=$(printf '%s' "${OUT:-}" | jq -r '.verdict // empty' 2>/dev/null || true)
+          # The verdict: PASS only when something was checked, nothing is wrong, and what is unsettled is settled by a check
+          # that is itself required: the pull request cannot merge until that check is green on this head.
+          word=$(printf '%s' "${OUT:-}" | jq -r 'if (.checked | type) != "array" or (.defects | type) != "array" or (.unsettled | type) != "array" then empty elif (.checked | length) > 0 and (.defects | length) == 0 and ([.unsettled[] | select(.settled_by as $by | ["test", "docs-required", "preflight"] | index($by) | not)] | length) == 0 then "PASS" else "FAIL" end' 2>/dev/null || true)
           case "$word" in
-            "PASS+NOTES"|PASS) state=success ;;
+            PASS) state=success ;;
             FAIL) state=failure ;;
             *)
               gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state=error -f context=verifier \
-                -f description="The verifier agent gave no verdict" >/dev/null
+                -f description="The verifier agent gave no answer" >/dev/null
               exit 1 ;;
           esac
-          { printf '%s %s\n\n' "$word" "$HEAD"; printf '%s' "$OUT" | jq -r '.body'; printf '\n\n---\n_Generated by [Claude Code](https://claude.ai/code) in the verifier-agent workflow_\n'; } > comment.md
+          { printf '%s %s\n' "$word" "$HEAD"; printf '%s' "$OUT" | jq -r '(.defects[] | "- Defect, \(.where): \(.problem)"), (.unsettled[] | if .settled_by == "nothing" then "- Unsettled: \(.claim) Needs: \(.needs)" else "- Left to the required \(.settled_by) check: \(.claim)" end), (.checked[] | "- Checked: \(.claim) (\(.evidence))")' | sed '1s/^/\n/'; printf '\n---\n_Generated by [Claude Code](https://claude.ai/code) in the verifier-agent workflow_\n'; } > comment.md
           gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@comment.md >/dev/null
           gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state="$state" -f context=verifier \
             -f description="verifier agent: $word" >/dev/null

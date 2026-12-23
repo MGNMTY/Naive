@@ -1,0 +1,18 @@
+{
+  "id": "git-observed",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "A merge reaches Daedalus as an observation, and its states replay from its own timeline",
+  "after": [
+    "daedalus-on-kernel"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "Daedalus's module, view and check states come out the same from its own timeline as from the repository at the same commit"
+  },
+  "decisions": [
+    "EE-520"
+  ],
+  "scope": "Admit each merge to main through the door as an observation keyed by its commit id, compare the timeline with main's commits on a schedule and admit what is missing, and replay module, view, check and standard states from the timeline (EE-520). Model the lost and the repeated report before the build.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LLR7o9AXgibsCds2Dwg4RC"
+}

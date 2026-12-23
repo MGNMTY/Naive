@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "1e8d6ee8a198ff6c",
+  "owner": "F-master",
+  "text": "| Encoded as schema | partial: the line and counter in `timeline.ts`; the envelope and port are not built |"
+}

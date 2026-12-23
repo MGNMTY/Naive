@@ -1,9 +1,10 @@
 name: test
 
 on:
-  # A push to a pull request runs the suite, and so does a push to main, so a merge that breaks a test is seen on main
-  # and the next rebase does not inherit a red main. A stacked pull request is tested too, because the trigger has no
-  # base filter. A draft skips the shards: the jobs below require a pull request that is not a draft. A newer push
+  # A push to a pull request runs the steps the change touches (EE-515): the ones that name a changed file, and the ones
+  # main's traced run saw read it. The merge queue runs every step on the commit that would land, before it lands. A push
+  # to main runs every step again with the read trace, which is where the next pull request's plan comes from. A stacked
+  # pull request is tested too, because the trigger has no base filter. A draft skips the shards: the jobs below require a pull request that is not a draft. A newer push
   # cancels the run it replaces. Run it by hand with workflow_dispatch. Check a change locally with
   # `node scripts/quick-check.ts` before the push.
   # A docs-only change never runs the shards. The docs job runs instead, and the test check passes without the shards
@@ -36,6 +37,8 @@ jobs:
       docs_only: ${{ steps.gate.outputs.docs_only }}
       site: ${{ steps.gate.outputs.site }}
       daedalus: ${{ steps.gate.outputs.daedalus }}
+      shards: ${{ steps.plan.outputs.shards }}
+      shard_count: ${{ steps.plan.outputs.shard_count }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +46,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.19"
+          cache: npm
       - id: gate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,7 +116,7 @@ jobs:
             want=code
             drop=docs-only
             color=D93F0B
-            desc="Changed files are code. The suite runs."
+            desc="Changed files are code. The tests they touch run."
           fi
           # Adding a label that is already there would make the bot the last actor and wipe a person's docs-only.
           if ! printf '%s\n' "$labels" | tr ' ' '\n' | grep -qx "$want"; then
@@ -128,6 +132,29 @@ jobs:
               echo "::warning file=${readme}::Code in this pull request changed a folder this README covers, and the README was not updated."
             done
           fi
+
+      # The checkout of a pull request is its merge with the base, so HEAD^1 is the base it would land on.
+      - if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && steps.gate.outputs.docs_only != 'true'
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node packages/daedalus/scripts/quick-check.ts --base HEAD^1 --reads --plan > "$RUNNER_TEMP/plan.json"
+      - id: plan
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/plan.json" ]; then
+            jq -r '"shards=\([range(1; .shards + 1)] | tojson)", "shard_count=\(.shards)"' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "shards=[1,2,3,4,5,6,7,8]" >> "$GITHUB_OUTPUT"
+            echo "shard_count=8" >> "$GITHUB_OUTPUT"
+          fi
+      - if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && steps.gate.outputs.docs_only != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-plan
+          path: ${{ runner.temp }}/plan.json
+          retention-days: 2
+          overwrite: true
 
   # Doc claims, the CI path classifier, the decision files and the debt ledger. No shard and no site build.
   docs:
@@ -157,11 +184,12 @@ jobs:
     needs: classify
     if: needs.classify.result == 'success' && needs.classify.outputs.docs_only != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
-    # The suite in eight shards side by side (node test.ts --shard <i>/8). The `test` job below reports them as one check.
+    # The steps side by side (node test.ts --shard <i>/<n>): the whole suite on eight shards, a pull request's plan on as many
+    # as it fills. The `test` job below reports them as one check.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: ${{ fromJSON(needs.classify.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -197,10 +225,54 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/kit" "$tag"
           (cd "$RUNNER_TEMP/kit" && npm ci --ignore-scripts)
           echo "dir=$RUNNER_TEMP/kit" >> "$GITHUB_OUTPUT"
-      - run: node test.ts --shard ${{ matrix.shard }}/8
+      - if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@v4
+        with:
+          name: test-plan
+          path: ${{ runner.temp }}
+      # On main the suite runs with the read trace, so the step-reads job below can publish what each step reads for
+      # the quick check (EE-504, packages/daedalus/src/testing/step-reads.ts). A pull request runs
+      # its plan untraced.
+      - run: node test.ts --shard ${{ matrix.shard }}/${{ needs.classify.outputs.shard_count }} ${{ github.event_name == 'pull_request' && format('--plan {0}/plan.json', runner.temp) || '' }} ${{ github.event_name == 'push' && format('--trace-reads {0}/step-reads.jsonl', runner.temp) || '' }}
         env:
           DAEDALUS_KIT: ${{ steps.kit.outputs.dir }}
           DAEDALUS_BRANCH_CANARY: ${{ needs.classify.outputs.daedalus }}
+      - if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-reads-${{ matrix.shard }}
+          path: ${{ runner.temp }}/step-reads.jsonl
+          retention-days: 2
+          if-no-files-found: ignore
+
+  # What each step of main's suite read, folded from the eight shards' traces and published as refs/daedalus/step-reads,
+  # a commit with no parent, which the quick check fetches (EE-504). A red shard still traced the steps it ran.
+  step-reads:
+    needs: shard
+    if: always() && github.event_name == 'push' && needs.shard.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: step-reads-*
+          path: ${{ runner.temp }}/traces
+      - env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          node packages/daedalus/src/testing/step-reads.ts --fold $(find "$RUNNER_TEMP/traces" -name '*.jsonl') --out "$RUNNER_TEMP/step-reads.json"
+          node packages/daedalus/src/testing/step-reads.ts --publish "$RUNNER_TEMP/step-reads.json"
 
   # One check named test, whatever the number of shards, so a rule that requires `test` keeps working.
   # On a docs-only pull request the shards are skipped and this check passes from the docs job.

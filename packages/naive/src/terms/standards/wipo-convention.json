@@ -1,0 +1,22 @@
+{
+  "id": "wipo-convention",
+  "name": "Convention Establishing the World Intellectual Property Organization",
+  "issuer": "World Intellectual Property Organization (WIPO)",
+  "identifier": "WIPO Convention",
+  "version": "signed at Stockholm 1967, as amended 1979",
+  "url": "https://www.wipo.int/wipolex/en/text/283854",
+  "status": "mapped",
+  "checked": "2026-12-22",
+  "copyright": "restricted",
+  "uses": "Which rights count as intellectual property, from article 2(viii): rights relating to literary, artistic and scientific works, performances and broadcasts, inventions, scientific discoveries, industrial designs, marks and commercial names, and protection against unfair competition.",
+  "used_by": {
+    "nouns": [
+      "intellectual property"
+    ],
+    "record_types": []
+  },
+  "gaps": [
+    "The article lists the kinds of right and says nothing of a right's holder, scope, place or term; our noun states all four."
+  ],
+  "note": "Added 2026-12-22 (EE-495). Article 2(viii) was read at the url on 2026-12-22 and holds the list above. Coverage unproven: only that article was read, and nobody has checked our wording against national law. Paraphrased here; whether WIPO's text may be quoted was not looked up, so it is marked restricted."
+}

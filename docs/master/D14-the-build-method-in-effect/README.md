@@ -82,7 +82,7 @@ flowchart LR
 | Tree, git and GitHub reads | `Effect.fn` programs with tagged errors via `VentureFs` and GitHub connection port | Partly built: tree and git in [`graph.ts`](../../../packages/daedalus/src/graph.ts); GitHub connection port not built |
 | `plan`, `scaffold`, `placement` | Effect programs run at entry points; long runs use `Workflow` | Partly built: [`plan.ts`](../../../packages/daedalus/src/plan.ts), [`placement.ts`](../../../packages/daedalus/src/placement.ts); `scaffold` not built |
 | Stack register | Effect Schema record checked against every package manifest | Built: [`check-stack-register.ts`](../../../packages/daedalus/scripts/check-stack-register.ts) |
-| 13-section check and spec gates | Pure rules plus one Effect entry each with shrink-only baselines | Built: [`check-view-sections.ts`](../../../packages/daedalus/src/checks/check-view-sections.ts), [`preflight.ts`](../../../packages/daedalus/scripts/preflight.ts) |
+| 13-section check and spec gates | Pure rules plus one Effect entry each; the section check has no list, the spec gates keep a shrink-only one | Built: [`check-view-sections.ts`](../../../packages/daedalus/src/checks/check-view-sections.ts), [`preflight.ts`](../../../packages/daedalus/scripts/preflight.ts) |
 | Canary corpus and health run | Corpus of known-good and known-bad cases; nightly/20-merge health run from pinned tag | Built: [`checks.json`](../../../packages/daedalus/corpus/checks.json), [`testing/README.md`](../../../packages/daedalus/src/testing/README.md), [`daedalus-health.yml`](../../../.github/workflows/daedalus-health.yml) |
 | Driving ports (CLI, MCP, HTTP) | Three entry points over one capability table, one service and durable `check-run` handles | Not built: designed in [driving-ports](../daedalus/driving-ports/README.md) |
 | Rule registry and capability pull/prove | `RuleRegistry` service and derived readiness rung over consumer runs and acceptance records | Not built: designed in [aspects-and-registry](../daedalus/aspects-and-registry/README.md) |
@@ -189,7 +189,7 @@ Models: [models/consumer](../daedalus/models/consumer/README.md) and [models/rea
 
 ### 7.9 Build method run: six stages
 
-View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch`, waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
+View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch` once how the sketch is best built is researched and run against our code ([EE-517](../../decisions/EE-517.json)), waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
 
 TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` on method-run/design.cfg (128 states).
 
@@ -218,6 +218,14 @@ TLC holds `TypeOK`, `AdapterNeedsPortAndUser`, `CodeNamesNoVendor` and `SelfBuil
 - **Vendor in code** (driven-port/vendorincode.cfg breaks `CodeNamesNoVendor`): vendor products live in registry data, never code.
 - **Self-build without gap** (driven-port/buildwithoutgap.cfg breaks `SelfBuildRequiresGapAndPerson`): self-build requires a recorded gap and person sign-off.
 
+### 7.12 Element realization (not built)
+
+[models/element-realization](../daedalus/models/element-realization/README.md) (EE-492): `element-realization/design.cfg` holds in 400 states; walked in [Standards coverage](../daedalus/standards-coverage/README.md), flow 3. Failure paths: `element-realization/index.cfg` (3 steps) keeps the claim in the index; `element-realization/bothrule.cfg` (3 steps) drops R2.
+
+### 7.13 Unity (not built)
+
+[models/unity](../daedalus/models/unity/README.md) (EE-493): `unity/design.cfg` holds on all 8,192 states; described in [the architecture standard](../daedalus/architecture-standard/README.md). Failure paths: `unity/declared.cfg` (1 step) keeps a hand-written class; `unity/goalwrites.cfg` shows a goal as the description.
+
 ## 8. Models
 
 Every stateful protocol bound by this view has a TLC-checked TLA+ model under `docs/master/daedalus/models/`, plus two Lean 4 proofs for pure graph derivation:
@@ -228,6 +236,8 @@ Every stateful protocol bound by this view has a TLC-checked TLA+ model under `d
 | [`spec-life/SpecLife.tla`](../daedalus/models/spec-life/SpecLife.tla) | `design.cfg` | `latecleanup.cfg` (2 steps), `nopin.cfg` (3 steps) |
 | [`extension/Extension.tla`](../daedalus/models/extension/Extension.tla) | `design.cfg` | `nogate.cfg`, `nomigrate.cfg` (see [A5](../A5-sdks-and-variation-points/README.md)) |
 | [`realizes/Realizes.tla`](../daedalus/models/realizes/Realizes.tla) | `design.cfg` (18 states) | `goneonly.cfg` (1 step), `autolink.cfg` (2 steps) |
+| [`element-realization`](../daedalus/models/element-realization/ElementRealization.tla) | `design.cfg` | `index.cfg`, `bothrule.cfg` |
+| [`unity`](../daedalus/models/unity/Unity.tla) | `design.cfg` | `declared.cfg`, `goalwrites.cfg` |
 | [`health-run/HealthRun.tla`](../daedalus/models/health-run/HealthRun.tla) | `design.cfg` (230 states) | `nobaseline.cfg` (4 steps), `crashcounts.cfg` (4 steps), `nodedupe.cfg` (8 steps) |
 | [`inherit/Inherit.tla`](../daedalus/models/inherit/Inherit.tla) | `design.cfg` (95 states) | `latest.cfg`, `nogate.cfg`, `grow.cfg` |
 | [`check-run/CheckRun.tla`](../daedalus/models/check-run/CheckRun.tla) | `design.cfg` holds (147 states) | `nopin.cfg`, `nodedup.cfg`, `nodurable.cfg`, `agentfix.cfg` |
@@ -278,7 +288,7 @@ Settled decisions realized or referenced by this view:
 | 3 | answered | A person's act or a check on a pull request starts every run; nothing starts itself ([White box](#5-white-box)). |
 | 4 | answered | A declared module with no folder is `declared` and appears in the plan; a lapsed connection shows actual state as unknown ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
 | 5 | not applicable | No person step waits inside a check run; views wait for verification as [D12](../D12-roadmap-state/README.md) shows. |
-| 6 | not applicable | No events for derived graph kinds: states are derived from git. |
+| 6 | not applicable | A derived graph kind takes no events; a merge seen twice has one commit id. |
 | 7 | answered | The placement check ([7.1](#71-placement-a-pull-request-adds-an-undeclared-folder)), spec gates ([7.2](#72-spec-lifecycle-a-build-lands-and-its-spec-goes)) and rules E1 to E4 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) catch wrong answers. |
 | 8 | answered | The tree walk is linear in module folders, and a module is a folder with a README, never a file ([Quality](#9-quality)). |
 | 9 | answered | Merging to main behind required checks ([7.1](#71-placement-a-pull-request-adds-an-undeclared-folder)). |

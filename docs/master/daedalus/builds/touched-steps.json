@@ -1,0 +1,43 @@
+{
+  "id": "touched-steps",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-515",
+        "case": "the published reads map is larger than spawnSync's default buffer, and still selects",
+        "test": "packages/daedalus/scripts/quick-check-test.ts"
+      },
+      {
+        "source": "EE-515",
+        "case": "a change to an installed package or a tsconfig plans every step, because Node's own resolution is not traced",
+        "test": "packages/daedalus/scripts/quick-check-test.ts"
+      },
+      {
+        "source": "EE-515",
+        "case": "a step whose line in test.ts is new names no changed file, and is planned",
+        "test": "packages/daedalus/scripts/quick-check-test.ts"
+      },
+      {
+        "source": "EE-515",
+        "case": "every planned step runs once across the shards, and no other step runs",
+        "test": "packages/daedalus/scripts/quick-check-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/quick-check-test.ts"
+    ],
+    "skeleton": "2e74a6b8a8bcfb979680365dcc4f8f9848af42c7",
+    "frozen": [
+      "packages/daedalus/scripts/quick-check-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86EhPWupKbq7vu6ZtnGpFzk"
+  }
+}

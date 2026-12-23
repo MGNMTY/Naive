@@ -26,13 +26,15 @@ import { CannotRun } from "../src/core/effect/errors.ts";
 import { VentureFs } from "../src/core/effect/fs.ts";
 import { out } from "../src/core/effect/print.ts";
 import { runMain } from "../src/core/effect/run.ts";
-import type { Element } from "../src/functions/metamodel/element.ts";
+import { hole, isDerived, isHole, isProposed, isVerified, type Element } from "../src/functions/metamodel/element.ts";
 import { APQC_NAME } from "../src/functions/metamodel/apqc-names.ts";
 import { pcfElements } from "../src/functions/metamodel/pcf-elements.ts";
 import type { Program } from "../src/engine/program/program.ts";
 import { graphWorkflowOf } from "../src/engine/program/graph.ts";
 import { factOf, placeRouteOf, writeRouteOf, type Names, type ProgramFacts } from "../src/engine/program/facts.ts";
+import { isOwed } from "../src/records/record-type.ts";
 import { routes } from "../src/records/routes/routes.ts";
+import { loadRoles } from "../src/roles/roles.ts";
 import type { CodeStep } from "../src/engine/element-code/types.ts";
 import { ALL_CODE_STEPS } from "../src/engine/element-code/index.ts";
 
@@ -124,8 +126,24 @@ export const allSource = (): string => [
   "",
 ].join("\n");
 
+/**
+ * The role an element's mechanism names, or null (EE-487). A hole, a rule and a proposal name none, because nothing settled
+ * them, and neither does a mechanism outside the box. No role has a handle an element can import, so a declared
+ * mechanism names one as an owed name, which counts once the role library has a role of that id. Pure.
+ */
+export const mechanismRole = (slot: Element["mechanism"], roles: ReadonlySet<string>): string | null => {
+  if (isHole(slot) || isDerived(slot) || isProposed(slot)) return null;
+  const { role, place } = isVerified(slot) ? slot.value : slot;
+  return place === "inside" && isOwed(role) && role.owed === "role" && roles.has(role.id) ? role.id : null;
+};
+
+/** The roles the library has, which is what a mechanism is held to. */
+const LIBRARY: ReadonlySet<string> = new Set(loadRoles().keys());
+/** The mechanism slot of one process's element. Pure. */
+const mechanismOf = (process: string): Element["mechanism"] => pcfElements.find((e) => e.id === process)?.mechanism ?? hole("no such element");
+
 /** A record type handle as its route in the route table, and a process handle as its program key. A type with no route keeps its id, which check-programs refuses. */
-export const NAMES: Names = { routeOf: (type) => writeRouteOf(routes(), type.id) ?? type.id, placeOf: (type) => placeRouteOf(routes(), type.id) ?? type.id, keyOf: (process) => `${folderOf(process)}/${process}` };
+export const NAMES: Names = { routeOf: (type) => writeRouteOf(routes(), type.id) ?? type.id, placeOf: (type) => placeRouteOf(routes(), type.id) ?? type.id, keyOf: (process) => `${folderOf(process)}/${process}`, roleOf: (process) => mechanismRole(mechanismOf(process), LIBRARY) };
 
 /** The text of functions/programs-graph.json: every program as the element graph reads it. Pure. */
 export const graphSource = (programs: readonly Program[]): string =>

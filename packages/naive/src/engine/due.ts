@@ -58,6 +58,8 @@ import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf, type ProgramFact, type ProgramFacts, type TriggerFact } from "./program/facts.ts";
 import { blockedForEffect } from "./prerequisites.ts";
 import type { Missing, Prerequisites } from "./prerequisites.ts";
+import { toolLocksOf, workerRefusal } from "./tool-lock.ts";
+import type { ToolLock } from "./tool-lock.ts";
 import { functionsOfEffect } from "./research-programs.ts";
 import { boxState, readTimeBoxes } from "./time-box-exit.ts";
 import type { TimeBoxExit } from "./time-box-exit.ts";
@@ -132,6 +134,8 @@ export interface DueEntry {
   readonly time_box: CoveringBox | null,
   /** What its prerequisites are waiting on (EE-217), empty when nothing is. A blocked program is never started. */
   readonly missing: readonly Missing[],
+  /** The tools its role requires that are not bound (EE-487), set only when they lock or degrade it. A locked program keeps its status, because a person may do it by hand: a worker is not started on it. */
+  readonly tools?: ToolLock,
 }
 
 export { timeBoxSpan } from "./time-box-span.ts";
@@ -178,7 +182,7 @@ const pressing = (e: Pick<DueEntry, "status" | "next_due">, m: Pick<DueEntry, "s
   RANK[e.status] !== RANK[m.status] ? RANK[e.status] < RANK[m.status] : e.next_due !== null && (m.next_due === null || e.next_due < m.next_due);
 
 /** What is due at `now`, one entry per program, due ones first and then in the order given. */
-export function due(programs: readonly DueProgram[], runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string> = new Set(), boxes: readonly DueBox[] = [], blocked: ReadonlyMap<string, Prerequisites> = new Map()): DueEntry[] {
+export function due(programs: readonly DueProgram[], runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string> = new Set(), boxes: readonly DueBox[] = [], blocked: ReadonlyMap<string, Prerequisites> = new Map(), tools: ReadonlyMap<string, ToolLock> = new Map()): DueEntry[] {
   const out = programs.map((p): DueEntry => {
     const key = p.key;
     const cover = openBox(boxes, key, now);
@@ -197,14 +201,19 @@ export function due(programs: readonly DueProgram[], runs: readonly WorkflowRun[
     const best = each.reduce((m, e) => (pressing(e, m) ? e : m));
     // Prerequisites (EE-217): a program whose ground is not there is blocked, not due, whatever its triggers say.
     const v = blocked.get(key);
-    return !v || v.met || best.status !== "due" ? best
-      : { ...best, status: "blocked", why: `${best.why} It is blocked: ${v.missing.map((m) => m.why).join("; ")}.`, missing: v.missing };
+    if (!v || v.met || best.status !== "due") {
+      // The tool lock (EE-487) holds workers only, so the program stays due and says what holds a worker.
+      const t = tools.get(key);
+      if (t?.state === "locked") return { ...best, why: `${best.why} ${workerRefusal(key, t)}.`, tools: t };
+      return t?.state === "degraded" ? { ...best, why: `${best.why} Its tools are degraded: ${t.why}.`, tools: t } : best;
+    }
+    return { ...best, status: "blocked", why: `${best.why} It is blocked: ${v.missing.map((m) => m.why).join("; ")}.`, missing: v.missing };
   });
   return [...out.filter((e) => e.status === "due"), ...out.filter((e) => e.status !== "due")];
 }
 
 /** One trigger's entry, before time boxes. With `from`, a record state counts only from then. */
-function dueOne(p: DueProgram, t: TriggerFact, runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string>, from: string | null): Omit<DueEntry, "time_box" | "missing"> {
+function dueOne(p: DueProgram, t: TriggerFact, runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string>, from: string | null): Omit<DueEntry, "time_box" | "missing" | "tools"> {
   const key = p.key;
   const mine = runs.filter((r) => r.workflow === key && r.at <= now);
   const last = mine.reduce<string | null>((m, r) => (m === null || r.at > m ? r.at : m), null);
@@ -312,7 +321,8 @@ export const dueFor = Effect.fnUntraced(function* (dir: string, now: string, onl
   const written = (yield* entriesEffect(dir)).flatMap((e) => (e.route && e.at && LIVE.has(e.activity) ? [{ route: e.route, at: e.at }] : []));
   // A time box written before the programs names old workflow keys; each is read under its program.
   const boxes = (yield* readTimeBoxes(dir)).map((b) => (b.workflows ? { ...b, workflows: b.workflows.map((w) => programKeyOf(facts, w)) } : b));
-  return due(yield* programsOf(dir, only), underPrograms(yield* readRuns(dir), facts), written, now, active, boxes, yield* blockedForEffect(dir));
+  const programs = yield* programsOf(dir, only);
+  return due(programs, underPrograms(yield* readRuns(dir), facts), written, now, active, boxes, yield* blockedForEffect(dir), yield* toolLocksOf(dir, programs.map((p) => p.key)));
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

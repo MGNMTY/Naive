@@ -10,7 +10,7 @@ name: preflight
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   merge_group:
 
 concurrency:
@@ -49,6 +49,28 @@ jobs:
             PROOF="--proof-head $(git rev-parse FETCH_HEAD)"
           fi
           node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" $PROOF
+      # The catch-up gate (EE-485, docs/master/D11-build-readiness/gates-before-work.md part 1): every open pull request
+      # whose topic overlaps this one's is answered under the heading Caught up. It runs on every push and every body
+      # edit, and not in a merge group, which has no body. A failed read of GitHub exits 2.
+      - name: Check the catch-up lines
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: node packages/daedalus/scripts/preflight.ts --catch-up "$PR_NUM" --repo "$REPO"
+      # The lost sentences gate (docs/master/D11-build-readiness/lost-sentences.md): every sentence this pull request
+      # takes out of a view of the master design has a line under the heading Lost sentences. It reads the body too, so
+      # it runs where the catch-up gate runs. A failed read of git or GitHub exits 2.
+      - name: Check the lost sentences
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node packages/daedalus/scripts/preflight.ts --lost-sentences "$PR_NUM" --repo "$REPO" --base "$BASE" --head "$HEAD"
       # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
       - name: Check the baselines
         env:

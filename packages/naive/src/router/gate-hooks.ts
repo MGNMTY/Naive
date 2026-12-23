@@ -8,7 +8,7 @@ import { Cause, Effect, Exit } from "effect";
 import { existsSync, readFileSync } from "node:fs";
 import { confidenceCall, writerRule } from "../engine/gate.ts";
 import { askGate } from "../engine/gate-service.ts";
-import { blockedWriteEffect, overrideProblem } from "../engine/prerequisites.ts";
+import { blockedWriteEffect, overrideProblem, toolLockedWriteEffect } from "../engine/prerequisites.ts";
 import type { Override, OverrideRecord } from "../engine/prerequisites.ts";
 import { runSync } from "../core/effect/run.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
@@ -57,6 +57,10 @@ export function ownerOfWrite({ dir, r, route, file, projector, remote = false, a
  * provenance line keeps who overrode what and why. An agent never may, whatever role it acts in.
  * Returns { refusal } to stop the write, { override } to let it through on the record, or null when nothing is locked.
  *
+ * A write the prerequisites let through is then held by the tool lock (EE-487) when a worker makes it: every program
+ * that writes the route has a role with a required tool no connection in its reach answers. A person is not held, so
+ * there is nothing to override.
+ *
  * An Effect, so the write path yields it and the lock reads the venture through the write's own VentureFs.
  */
 export const prerequisiteOfWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, actor = "agent", acting = false, projector = false, override }: {
@@ -64,7 +68,11 @@ export const prerequisiteOfWriteEffect = Effect.fnUntraced(function* ({ dir, r, 
 }): Effect.fn.Return<{ refusal?: Refusal; override?: OverrideRecord } | null, NaiveError, "naive/VentureFs"> {
   if (projector) return null;
   const blocked = yield* blockedWriteEffect(dir, { route, table: r.route });
-  if (!blocked) return null;
+  if (!blocked) {
+    if (actor === "person" && !acting) return null;
+    const held = yield* toolLockedWriteEffect(dir, { route, table: r.route });
+    return held && { refusal: { ok: false, error: `${held.why}. Raise a decision that asks a person to connect it: decisions and handoffs are never locked.`, gate_rule: held.rule, refused_by: held.source, fix: { command: "naive blocked --json", built: true, then: "which tool each program's role is missing" } } };
+  }
   const refs = blocked.missing.map((m) => `${m.kind} ${m.ref}`);
   const no = overrideProblem({ actor, acting, override });
   if (!no) return { override: { rule: blocked.rule, by: String(override?.by).trim(), why: String(override?.why).trim(), missing: refs } };

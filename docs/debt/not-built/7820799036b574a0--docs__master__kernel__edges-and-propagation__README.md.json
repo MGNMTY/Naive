@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/edges-and-propagation/README.md",
+  "anchor": "7820799036b574a0",
+  "owner": "F-master",
+  "text": "| [EE-501](../../../decisions/EE-501.json) producers read stratum 1 only; asserted edges are relation nodes | [models/edges](../models/edges/Edges.tla); a `kindProblems` rule (not built) |"
+}

@@ -2,7 +2,7 @@
   "id": "outside-builders",
   "product": "daedalus",
   "phase": 0,
-  "title": "Outside builders: the builder queue, the builder inbox, claims and verifier notes",
+  "title": "Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier",
   "after": [],
   "decisions": [
     "EE-339"
@@ -13,8 +13,11 @@
     "claim-gates",
     "work-list",
     "verifier-notes",
+    "verifier-pass-or-fail",
+    "verifier-evidence",
+    "verifier-settled-by",
     "verifier-bots"
   ],
-  "scope": "Everything an outside builder (Hermes, Cursor, a local model) needs to take checkable work without a person: the queue ranked by uses-edge dependents, claims with their CI and expiry, the gates that refuse incomplete specs and keep builders from designing, the judgment-or-checkable work list, the builder inbox (issue 853), verifier notes as issues, and the verifier for outside bots. New builder tooling joins this item.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  "scope": "Everything an outside builder (Hermes, Cursor, a local model) needs to take checkable work without a person: the queue ranked by uses-edge dependents, claims with their CI and expiry, the gates that refuse incomplete specs and keep builders from designing, the judgment-or-checkable work list, the builder inbox (issue 853), a verifier that passes or fails with no notes (EE-507), and the verifier for outside bots. New builder tooling joins this item.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"
 }

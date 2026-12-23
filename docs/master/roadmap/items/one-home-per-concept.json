@@ -1,0 +1,19 @@
+{
+  "id": "one-home-per-concept",
+  "product": "naive",
+  "phase": 1,
+  "title": "Each concept is described in one place, with words as its designations",
+  "after": [
+    "noun-kind",
+    "node-forms"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "no word is described in two files, starting with the 13 described in both ontology.json and terms.ts"
+  },
+  "decisions": [
+    "EE-519"
+  ],
+  "scope": "One module per concept: its parent concept, the features that set it apart as checks through the term engine (EE-095), the words that name it, and a definition printed from those. First the 13 words that ontology.json and terms.ts both describe, each with a different text, then the rest of ontology.json.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WuuR7jcNXcqwBZpKS2T6HC"
+}

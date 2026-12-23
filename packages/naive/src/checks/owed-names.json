@@ -1,0 +1,134 @@
+{
+  "says": "How many different names each function's elements and programs use for things that have no module yet, per kind (EE-483). Written by packages/naive/src/checks/check-owed-names.ts --report, and the check fails when a count here is not today's. The counts go up as element holes fill and down as modules are built, so this is a report and not a ceiling.",
+  "counts": {
+    "strategy": {
+      "record-type": 17,
+      "control": 4,
+      "computation": 12,
+      "document-kind": 7,
+      "role": 3,
+      "trigger": 38,
+      "decision": 7,
+      "request": 10
+    },
+    "products": {
+      "record-type": 16,
+      "control": 5,
+      "computation": 10,
+      "role": 2,
+      "trigger": 32,
+      "decision": 8,
+      "request": 19
+    },
+    "marketing-and-sales": {
+      "record-type": 28,
+      "control": 13,
+      "computation": 21,
+      "document-kind": 8,
+      "role": 2,
+      "trigger": 63,
+      "decision": 8,
+      "request": 13
+    },
+    "supply-chain": {
+      "record-type": 27,
+      "control": 5,
+      "computation": 24,
+      "document-kind": 2,
+      "role": 3,
+      "trigger": 67,
+      "decision": 5,
+      "request": 20
+    },
+    "service-delivery": {
+      "record-type": 16,
+      "control": 1,
+      "computation": 11,
+      "document-kind": 2,
+      "role": 3,
+      "trigger": 30,
+      "decision": 9,
+      "request": 16
+    },
+    "customer-service": {
+      "record-type": 17,
+      "control": 6,
+      "computation": 11,
+      "document-kind": 6,
+      "role": 2,
+      "trigger": 47,
+      "decision": 11,
+      "request": 20
+    },
+    "human-capital": {
+      "record-type": 33,
+      "control": 6,
+      "computation": 23,
+      "document-kind": 1,
+      "role": 2,
+      "trigger": 62,
+      "decision": 6,
+      "request": 21
+    },
+    "it": {
+      "record-type": 27,
+      "control": 2,
+      "computation": 28,
+      "document-kind": 5,
+      "role": 2,
+      "trigger": 82,
+      "decision": 24,
+      "request": 15
+    },
+    "finance": {
+      "record-type": 27,
+      "control": 15,
+      "computation": 20,
+      "document-kind": 14,
+      "role": 2,
+      "trigger": 83,
+      "decision": 16,
+      "request": 21
+    },
+    "assets": {
+      "record-type": 12,
+      "control": 10,
+      "computation": 6,
+      "document-kind": 3,
+      "role": 2,
+      "trigger": 49,
+      "decision": 14,
+      "request": 16
+    },
+    "risk-and-compliance": {
+      "record-type": 10,
+      "control": 4,
+      "computation": 8,
+      "document-kind": 4,
+      "role": 2,
+      "trigger": 53,
+      "decision": 6,
+      "request": 18
+    },
+    "external-relationships": {
+      "record-type": 10,
+      "control": 5,
+      "computation": 6,
+      "document-kind": 8,
+      "role": 2,
+      "trigger": 59,
+      "decision": 6,
+      "request": 21
+    },
+    "capabilities": {
+      "record-type": 28,
+      "control": 10,
+      "computation": 17,
+      "document-kind": 11,
+      "role": 2,
+      "trigger": 88,
+      "decision": 19,
+      "request": 39
+    }
+  }
+}
