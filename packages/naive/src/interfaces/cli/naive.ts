@@ -260,7 +260,7 @@
 //                                                   unmet or unresolved (EE-264). One whose criteria are all met
 //                                                   covers no workflow, and a person closes the record
 //   naive workspace init [<dir>] --name <name> | [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
-//                                                   a workspace with its clock and its first venture
+//                                                   a workspace with its clock, and its first venture when one is named
 //   naive workspace rename <name>                   rename the workspace this runs in (logged in its meta/provenance.jsonl)
 //   naive bugs [--all]                              open P0 and P1 bugs; stable means none
 //   naive handoff run <id> [--runner <id>]           a handoff's done-criteria, durable when naive.config.json sets durable.engine (EE-161)
