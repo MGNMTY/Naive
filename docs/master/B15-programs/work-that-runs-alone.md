@@ -128,3 +128,22 @@ stateDiagram-v2
 | WA-5 | A call runs exactly one task. | `OnlyTheTask`, and a test on the runner |
 | WA-6 | A call and a whole run of one subject never both create. | `MadeOnce`, and a test on the runner |
 | WA-7 | After a callable task ends, every rule over its records holds. | a rule check run after each task in its test |
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table), for a task that is called on its own. A run's own questions are in [part 8.10](README.md#810-gap-table-for-the-workflow-run-kind).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | the call has a run of its own, pinned to the program version it started on: [part 4](#4-what-a-call-does-and-does-not-do) rule 5 |
+| 2 | answered | the call ends once its record is made; a change to an input after that is the record's own staleness: [run lifecycle, 8.2](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from) |
+| 3 | answered | an element that needs the record starts it, and it fires one task and never a process: [part 3](#3-whom-a-call-reaches) rule 4, model config `otc-all` |
+| 4 | answered | a missing input is requested, and the call says what it waits on: [part 4](#4-what-a-call-does-and-does-not-do) rule 2, model config `otc-silent` |
+| 5 | answered | the call waits at the person step, as any run does: [part 6](#6-runtime-view-human-capital-needs-one-record-of-another-process) step 5 and [run lifecycle, 8.5](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step) |
+| 6 | answered | the second call finds the record there and makes nothing: [WA-2](#8-conditions), model config `otc-norefuse` |
+| 7 | answered | the record's schema and the task's own check are run before the caller gets it: [part 4](#4-what-a-call-does-and-does-not-do) rule 4 |
+| 8 | answered | the budget is the process's: [part 4](#4-what-a-call-does-and-does-not-do) rule 5 |
+| 9 | answered | a send still holds until a person approves it: [part 4](#4-what-a-call-does-and-does-not-do) rule 5 |
+| 10 | answered | a call and a whole run take one claim: [part 4](#4-what-a-call-does-and-does-not-do) rule 3, model config `otc-noclaim` |
+| 11 | answered | a task is the smallest work that can stop with every rule still true: [part 2](#2-what-may-be-called-on-its-own), model config `otc-cut` |
+| 12 | answered | the program fires the task, and a person picks when several could make the record: [part 3](#3-whom-a-call-reaches) rules 3 and 4 |

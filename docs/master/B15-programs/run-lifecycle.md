@@ -285,7 +285,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](models/run-lifecycle/RunVersion.tla) |
 | 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla) |
 | 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](models/trigger-cycle/TriggerCycle.tla) |
-| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
+| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
 | 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [8.4](#84-the-other-rules) rule 6 |
@@ -293,7 +293,8 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
 | 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
 | 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
-| 12 | answered | [What it is](README.md#what-it-is) rule 4 (one performer by rule), and the operator layer ([B14](../B14-operators/README.md)) |
+| 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
+
 
 ### 8.11 The run's node kinds and their models
 
@@ -417,3 +418,31 @@ stateDiagram-v2
 ```
 
 The walk from draft to answer, with each bug path, is the [runtime view](models/held-chain/README.md#one-order-three-tasks-one-question-the-held-chain-bug-paths) on the view's page.
+
+### 8.14 The models of this view
+
+All 109 TLC configurations across the 21 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+
+| Model | What it checks | Verified TLC configs (109 total) |
+|---|---|---|
+| [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
+| [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
+| [staleness](models/staleness/Staleness.tla) | Freshness from input versions ([run-lifecycle.md](#82-an-output-records-the-input-versions-it-was-computed-from)) | `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break |
+| [trigger-cycle](models/trigger-cycle/TriggerCycle.tla) | No trigger cycle installs ([run-lifecycle.md](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)) | `tc-design.cfg` and `tc-acyclic.cfg` hold; `tc-nocheck.cfg` breaks |
+| [action-effects](models/action-effects/ActionEffects.tla) | One loop check over all causes; a completion assembles once ([what-an-action-sets-off.md](what-an-action-sets-off.md#6-model)) | `ae-design.cfg`, `ae-line.cfg`, `ae-feeds.cfg` and `ae-two.cfg` hold; `ae-separate.cfg`, `ae-strict.cfg`, `ae-loose.cfg` and `ae-reassemble.cfg` break |
+| [fan-out](models/fan-out/FanOut.tla) | A cap on runs; no unordered writers ([part 6](what-an-action-sets-off.md#6-model)) | `fo-design.cfg`, `fo-fork.cfg`, `fo-after.cfg`, `fo-keys.cfg`, `fo-creates.cfg` and `fo-listens.cfg` hold; `fo-direct.cfg` and `fo-noorder.cfg` break |
+| [request-owner](models/request-owner/RequestOwner.tla) | A request asks its owner's one program ([part 2](what-an-action-sets-off.md#whom-a-request-asks)) | `ro-design.cfg`, `ro-one.cfg` and `ro-unowned.cfg` hold; `ro-every.cfg`, `ro-race.cfg` and `ro-silent.cfg` break |
+| [person-wait](models/person-wait/PersonWait.tla) | Every wait on a person has a deadline and delegate ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break |
+| [out-of-tries](models/out-of-tries/OutOfTries.tla) | A run out of tries goes on once a person writes the record by hand, and never because a program did ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `oot-design.cfg` holds; `oot-deaf.cfg` and `oot-echo.cfg` break |
+| [answer-again](models/answer-again/AnswerAgain.tla) | An answer a person changes stands until the new one is taken, and the same run works the rest out from it ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `aa-design.cfg` holds; `aa-withdraws.cfg` and `aa-secondrun.cfg` break |
+| [missing-records](models/missing-records/MissingRecords.tla) | A run that finds records missing ends with nothing failed, and goes on when one is written ([grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)) | `mr-design.cfg` holds; `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` break |
+| [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
+| [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
+| [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break |
+| [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break |
+| [work-instruction](models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run ([grammar-and-packs.md](grammar-and-packs.md#11-work-instructions-ee-413)) | `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break |
+| [subject-runs](models/subject-runs/README.md) | One run per subject: nobody is held up, no change is missed ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sr-design.cfg` and `sr-chart.cfg` hold; `sr-onerun.cfg`, `sr-memory.cfg`, `sr-end.cfg`, `sr-all.cfg` and `sr-second.cfg` break |
+| [subject-question](models/subject-question/README.md) | One question for every subject that is due ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sq-design.cfg` holds; `sq-each.cfg`, `sq-joins.cfg` and `sq-unkeyed.cfg` break |
+| [split-intake](models/split-intake/README.md) | An activity that both creates a record and has a person accept it ([one-run-per-subject.md](one-run-per-subject.md#an-activity-that-both-creates-and-accepts)) | `si-design.cfg` and `si-chart.cfg` hold; `si-whole.cfg`, `si-forgets.cfg`, `si-run.cfg`, `si-half.cfg`, `si-early.cfg` and `si-far.cfg` break |
+| [one-task-call](models/one-task-call/OneTaskCall.tla) | One task called on its own: its record is made once, only that task runs, and a wait always has a request behind it ([work that runs alone](work-that-runs-alone.md)) | `otc-design.cfg` holds; `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` break |
+| [held-chain](models/held-chain/README.md) | What a run builds on its own held draft waits, goes live or ends with it ([run-lifecycle.md](#813-what-a-run-builds-on-its-own-held-draft)) | `hc-design.cfg` and `hc-keeps.cfg` hold; `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` break |
