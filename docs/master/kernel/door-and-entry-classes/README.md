@@ -15,7 +15,7 @@ Every event enters an executable model through one door. The door authenticates 
 | Encoded as schema | partial: `Authority`, `RefuseRule`, `EventSpec` exist; the envelope, entry class and receipt schemas are not built |
 | Implemented | partial: the act and draft classes, for six record types |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json), [EE-384](../../../decisions/EE-384.json), [EE-387](../../../decisions/EE-387.json), [EE-389](../../../decisions/EE-389.json), [EE-390](../../../decisions/EE-390.json) |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, not verified: read against the other kernel views and corrected on 2026-12-23, and waiting for a person's read |
 | Serves | FD3 (only a person decides) |
 
 ## Stakeholders and concerns
@@ -180,7 +180,7 @@ The node is `daedalus:check/docs-required`; its configuration moves from `{requi
 
 ### Failure scenario: the node moved (TLC bug path of models/admit)
 
-Two writers read the node at sequence 7 and are both judged against `open`. The first appends; the node moves to 8. The second append expects 7, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered. The bug path becomes the named test `admit/nocas` ([bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)).
+Two writers read the model at its last sequence, 7, and are both judged against `open`. The first appends, and the model's last sequence is 8. The second append expects 7, so the timeline refuses it with `HeadMoved`, and the door judges the event again against the new configuration and refuses it with `no-row`. Without compare and append (`nocas.cfg`) both lines land and replay meets an impossible move. End state: one line, the second writer answered. The bug path becomes the named test `admit/nocas` ([bug paths as tests](../proofs-and-conformance/README.md#bug-paths-as-tests)).
 
 ### Failure scenario: an accept after the node moved (TLC bug path of models/held-draft)
 

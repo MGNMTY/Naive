@@ -15,7 +15,7 @@ The vocabulary is the set of words an executable model's kinds may use: stages, 
 | Encoded as schema | no: the `Vocabulary` value and its schema are not built |
 | Implemented | no |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json) (extension ids `<extension>:<id>`), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 04:02Z |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, not verified: read against the other kernel views and corrected on 2026-12-23, and waiting for a person's read |
 | Serves | FD1 (stateful objects on one graph) |
 
 ## Stakeholders and concerns
@@ -64,13 +64,14 @@ The kernel's words (agreed 04:02Z):
 |---|---|---|
 | Stages | absent, proposed, open, done, gone | none |
 | Standing and weights | sound, note, impaired, down | none |
-| Refusal reasons | door-elsewhere, person-originates, grants-reach, wrong-party | none |
+| Refusal reasons, why an agent may not fire an event | door-elsewhere, person-originates, grants-reach, wrong-party | none |
+| Refusal rules, what a receipt says when a line does not move | no-event, no-row, guard, authority, extension-off, draft-answered, id-reused, subject-moved, unknown-kind, unsigned, key-inactive, word-retired, too-large, rate-limited, replay-differs-same-version | the rules of a product's own records, such as `naive:target-acceptance` |
 | Principals | person, agent, system | the `worker` actor's role moves to `naive:` |
-| Causes | upstream, blocked, stale, expired, overdue, orphaned, hole, deprecated, unsupported, anomaly, held | `naive:period-closed`, `naive:unowned`, `naive:undecided`, `naive:run-failed` |
+| Causes | upstream, blocked, stale, expired, overdue, orphaned, hole, deprecated, unsupported, anomaly, held, suspect, run-failed | `naive:period-closed`, `naive:unowned`, `naive:undecided` |
 | Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates, inheres-in, member-of, participates-in | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
-| System actors | clock, door, projector, sync, cleanup | `naive:judge`, `naive:runner`, `naive:evaluator`, `naive:monitor`, `naive:evidence`, `naive:release`; Daedalus declares `daedalus:healer` and `daedalus:learner` |
+| System actors | clock, door, projector, sync, cleanup, runner, release | `naive:judge`, `naive:evaluator`, `naive:monitor`, `naive:evidence`; Daedalus declares `daedalus:healer` and `daedalus:learner` |
 
-`run-failed` is listed with Naive because runs are Naive's programs today. If the durable work view puts runs in the kernel, it returns.
+Four of these words (`suspect`, `run-failed`, `runner`, `release`) joined the agreed list on 2026-12-23 ([EE-525](../../../decisions/EE-525.json)), because the kernel's own views use them. The kernel runs side effects and relays messages itself, and each run is a node ([durable work](../durable-work/README.md#side-effects)), so `runner` fires a run's events and `run-failed` is what a failed run brings. `suspect` marks the lines a stolen connector key signed ([the door](../door-and-entry-classes/README.md#connector-keys)). `release` is the host's release check, which moves a pin with no person when nothing replays differently ([EE-518](../../../decisions/EE-518.json)).
 
 A word shared by two products stays with the product that declared it first, and the other imports it by name. It moves into the kernel only by a decision once every product needs it (`undecided` is the likely first, when Polity's decisions arrive).
 
@@ -141,7 +142,7 @@ Each line carries the vocabulary hash and kernel version it was written under ([
 - **part-of:** [the shared kernel](../README.md).
 - **refines:** the Structure face of [Purpose and context](../purpose-and-context/README.md).
 - **uses:** the extension gate and `qualify` of EE-353.
-- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its box's vocabulary (not built).
+- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its executable model's vocabulary (not built).
 
 ## Runtime view
 
@@ -198,6 +199,7 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 | Decision | Enforcer |
 |---|---|
 | [EE-498](../../../decisions/EE-498.json) the vocabulary rule (Torian 04:02Z) | `kindProblems` rule and the merge's `VocabularyClash` (not built) |
+| [EE-525](../../../decisions/EE-525.json) four more kernel words: suspect, run-failed, runner, release | the kernel's own views use them |
 | [EE-519](../../../decisions/EE-519.json) what a node is, the category of a kind, three edge words | [models/node-test](../models/node-test/NodeTest.tla) |
 
 ## Gap table

@@ -29,5 +29,21 @@
     "about": "timer/unkeyed.cfg is a bug config: TLC must find AtMostOnce broken.",
     "expect": "fail",
     "says": "breaks AtMostOnce"
+  },
+  {
+    "id": "model-timer-nodue",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "timer",
+      "cfg": "nodue.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/timer",
+      "nodue.cfg"
+    ],
+    "about": "timer/nodue.cfg is a bug config: TLC must find EveryDueRuns broken.",
+    "expect": "fail",
+    "says": "breaks EveryDueRuns"
   }
 ]

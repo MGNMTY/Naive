@@ -10,12 +10,12 @@ The machine is pure, so anything that touches the world happens beside it, as du
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any host; white box specific to `effect@4.2.1` (`effect/workflow`, `DurableDeferred`) and, hosted, `@effect/platform-cloudflare` (Durable Object alarms) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; Naive's durable program engine is in operation for runs |
-| Verification method | analysis: [models/timer](../models/timer/Timer.tla) (design holds in 6 distinct states; `unkeyed.cfg` breaks in 4 steps); the run lifecycle models of [the programs view](../../B15-programs/README.md) and the durable run model of [the durability view](../../D4-durability-cluster-and-workers/README.md) |
+| Verification method | analysis: [models/timer](../models/timer/Timer.tla) (design holds in 11 distinct states; `unkeyed.cfg` and `nodue.cfg` break); the run lifecycle models of [the programs view](../../B15-programs/README.md) and the durable run model of [the durability view](../../D4-durability-cluster-and-workers/README.md) |
 | Evidence | the models above |
 | Encoded as schema | partial: Naive's workflow-run kind and durable runner |
 | Implemented | partial: durable runs in Naive; held drafts as `DurableDeferred`, timer wake-ups and reaction work are not built |
 | Sources | [EE-300](../../../decisions/EE-300.json) (reactions, the relate loop); project rule: durable work uses `effect/workflow` and waiting on a person uses `DurableDeferred` |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, not verified: read against the other kernel views and corrected on 2026-12-23, and waiting for a person's read |
 | Serves | FD2 (work as Effect programs), FD3 (only a person decides) |
 
 ## Stakeholders and concerns
@@ -53,7 +53,7 @@ Provided: a program acts through the door like any actor: as a system actor for 
 
 ### Behavior
 
-Provided: a timer stays a virtual event of replay and is never logged, as today, but its due date is: the line that enters the state records it once (`startTimer`), and replay reads it from there and never runs the deadline rule again ([models/replay-fix](../models/replay-fix/ReplayFix.tla)); what it starts is a program keyed by its `RunKey`, whose cause is the timer and the sequence of the state's entry. A reaction is raised in replay and starts a program keyed the same way. One Durable Object per executable model owns its programs, so two hosts never run one executable model's programs (EE-344). Required: none.
+Provided: a timer stays a virtual event of replay and is never logged, as today, but its due date is: the line that enters the state records it once (`startTimer`), and replay reads it from there and never runs the deadline rule again ([models/replay-fix](../models/replay-fix/ReplayFix.tla)); what it starts is a program keyed by its `RunKey`, whose cause is the timer, the sequence of the last line before it fired and its due date. A reaction is raised in replay and starts a program keyed the same way. One Durable Object per executable model owns its programs, so two hosts never run one executable model's programs (EE-344). Required: none.
 
 ### Structure
 
@@ -91,12 +91,14 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`Replayed.owed`, reacti
 
 ### Structure
 
-A program run is keyed by what started it, a line or a timer owed since a state's entry, so a crash and a replay find the same run:
+A program run is keyed by what started it, a line or a timer's due date, so a crash and a replay find the same run:
 
 ```ts
-type Cause = { readonly _tag: "Line"; readonly envelope: EnvelopeId } | { readonly _tag: "Timer"; readonly timer: TimerId; readonly entry: Sequence }
+type Cause = { readonly _tag: "Line"; readonly envelope: EnvelopeId } | { readonly _tag: "Timer"; readonly timer: TimerId; readonly after: Sequence; readonly due: Instant }
 interface RunKey { readonly box: BoxId; readonly node: NodeId; readonly cause: Cause; readonly table: TableVersion }
 ```
+
+The due date is in the key (`timerCause` in `packages/naive/src/platform/graph/timers.ts`) because a repeating timer comes due many times after one line, and a timer that fires is never a line. With the sequence alone, the second week's work would find the first week's run and never start.
 
 `table` is the kind's table version when the run started; the run keeps it to the end ([models/kind](../models/kind/KindVersion.tla)).
 
@@ -159,7 +161,11 @@ sequenceDiagram
 
 ### Failure scenario: the host crashes after the work starts (TLC bug path of models/timer)
 
-The alarm fires and the work starts; the host crashes before clearing the alarm, and the alarm fires again. Without a key the work starts twice (`unkeyed.cfg`, 4 steps). With the `RunKey` whose cause is the timer and its entry sequence the second start finds the first and does nothing (`design.cfg`).
+The alarm fires and the work starts; the host crashes before clearing the alarm, and the alarm fires again. Without a key the work starts twice (`unkeyed.cfg`, 4 steps). With the `RunKey` the second start finds the first and does nothing (`design.cfg`).
+
+### Failure scenario: the second week never runs (TLC bug path of models/timer)
+
+A weekly timer fires and starts its work. A week later it fires again, and no line landed between. A key without the due date is the same key, so the second start finds the first week's run and does nothing (`nodue.cfg`). With the due date in the key, each week is its own run. End state: two runs, each once.
 
 ### Failure scenarios (TLC bug paths of models/side-effect and models/cancel)
 
@@ -173,7 +179,7 @@ The alarm fires and the work starts; the host crashes before clearing the alarm,
 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
-| [models/timer](../models/timer/Timer.tla) | the work a timer starts runs at most once per entry | `design.cfg` | `unkeyed.cfg`, 4 steps |
+| [models/timer](../models/timer/Timer.tla) | the work of each due date starts exactly once | `design.cfg` | `unkeyed.cfg`, `nodue.cfg` |
 | Run lifecycle (B15), durable run (D4) | runs resume without redoing a finished step | design configs | their bug configs |
 | [models/side-effect](../models/side-effect/SideEffect.tla) | work happens at most once; irreversible waits for a person; done and failed are true | `design.cfg` | `blind.cfg`, `unkeyed.cfg`, `noapproval.cfg` |
 | [models/cancel](../models/cancel/Cancel.tla) | no step starts after a cancel; finished reversible steps are compensated | `design.cfg` | `nocheck.cfg`, `nocomp.cfg` |
@@ -191,7 +197,7 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 | Decision | Enforcer |
 |---|---|
 | Durable work is `effect/workflow`; a wait on a person is `DurableDeferred` (project rule) | `check-effect-foundation.ts` (partly); a kernel rule is not built |
-| [EE-502](../../../decisions/EE-502.json) program keys come from the timeline | [models/timer](../models/timer/Timer.tla) |
+| [EE-502](../../../decisions/EE-502.json) program keys come from the timeline, a timer's key with its due date ([EE-525](../../../decisions/EE-525.json)) | [models/timer](../models/timer/Timer.tla) |
 
 ## Gap table
 

@@ -15,7 +15,7 @@ Every node kind is a statechart in Harel's sense: states nest inside states, par
 | Encoded as schema | no: the state tree, configuration and transition types are not built |
 | Implemented | no (flat rows are built) |
 | Sources | [EE-300](../../../decisions/EE-300.json); Torian 2026-12-22 04:06Z and 04:10Z; W3C SCXML 1.0 (2015) |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, not verified: read against the other kernel views and corrected on 2026-12-23, and waiting for a person's read |
 | Serves | FD1 (stateful objects on one graph) |
 
 ## Stakeholders and concerns
@@ -84,6 +84,7 @@ Provided, the statechart features, each in the conformance kind:
 | Transition priority | A child's transition beats its ancestor's on the same event. Between two parallel regions that conflict, the first in document order wins (SCXML conflict rules). |
 | Guards | Named pure guards on a transition, as today. |
 | Internal and self transitions | A transition may stay inside its source without exiting it. |
+| Timers | A timer belongs to one state. Entering the state starts it, leaving drops it, and entering again starts it afresh, also through history. |
 
 Required: none.
 
@@ -123,6 +124,12 @@ Bound to `packages/naive/src/platform/graph/conformance.ts`, which gains one exa
 
 Replay takes each guard's answer from the moved line, held or overridden with a signed reason (`answersFrom` in `packages/naive/src/platform/graph/compare-append.ts`), and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency. It still runs the row's `reduce`, `raises` and `clears`, so the data replays as it was. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge.
 
+#### Timers
+
+A state lists its timers, each with the event it fires and a rule for its due date. `timersAfter` in `packages/naive/src/platform/graph/timers.ts` works them out from a macrostep's trace: the timers of the states it left are gone, and the timers of the states it entered start. A paused node therefore has no deadline of the state it paused in, and resuming through history starts that deadline again in full. A kind whose date must survive a pause keeps the date in the node's data, and its rule reads it from there.
+
+`fireDue` fires what is due, earliest first, each at its own due date and not at the time the host woke. One timer's move can start another: a limit passes, and a grace period starts. No line records that second date, because a timer that fires is never a line. So a release compares the dates a node waits on besides its state, and a release that moves a grace period already running needs a new table version ([models/chained-timer](../models/chained-timer/ChainedTimer.tla)).
+
 ### Structure
 
 Bound to `packages/naive/src/platform/graph/machine.ts` (`StateSpec`, `NodeState`). The data shape that replaces them:
@@ -141,6 +148,21 @@ interface NodeState<S extends string, D> {
   readonly causes: readonly Cause[]
 }
 ```
+
+#### The kind contract
+
+A kind gives every one of the eight aspects a value, or a reasoned none (`KernelKind` and `aspectsOf` in `packages/naive/src/platform/graph/kind-aspects.ts`). Three slots are written by the kind's author, because the graph cannot show them: its side effects, who may read it, and which edges each guard reads. The compiler refuses a kind that leaves one out (`kind-aspects-probe-test.ts`).
+
+| Aspect | Where a kind says it |
+|---|---|
+| Structure | its states and the record it stores |
+| Behavior | its transitions and timers |
+| Function | computed: inputs from the edges its guards read, controls from its guards, outputs from its events, mechanisms from who may fire them |
+| Effects | written: each side effect, or `none` with the reason |
+| Derivation | whether it folds data |
+| Authority | who may fire each event, and, written, who may read the node, its history and each field |
+| Observation | the timeline, given to every kind |
+| Purpose | computed: the signed goals whose measures read this kind; with none, the kind reads as an orphan |
 
 An `Action` is the pure shape `reduce`, `raises` and `clears` already have. `Move.from` and `Move.to` name any state in the tree, `to` may name a history state, and `"same"` stays an internal transition. Not built.
 
@@ -193,11 +215,16 @@ sequenceDiagram
 2. **No history** (`nohistory.cfg`, rule NoLostWork, 5 steps): start, submit, pause, resume, and the node is back in `drafting`; the review is lost. The design restores the recorded children.
 3. **Early done** (`earlydone.cfg`, rule DoneOnlyWhenAllFinal, 4 steps): start, sign, and `done.open` fires while work is still `drafting`. The design raises a parallel state's done event only when every region is final.
 
+### Failure scenario: a release moves a grace period (TLC bug path of models/chained-timer)
+
+A node's limit passes, so it is overdue, and its grace period ends on the 3rd. A release shortens the grace. The state reads the same under both, so a check that compares states alone lets it ship (`stateonly.cfg`, 3 states), and the node now expires on the 2nd, although a person planned by the 3rd. The design compares the dates too, finds the difference, and the release ships only with a new table version, which keeps the old rule for this node. End state: the 3rd stands.
+
 ## Models
 
 | Model | Rules | Holds | Breaks |
 |---|---|---|---|
 | [models/statechart](../models/statechart/Statechart.tla) | Legal, NoLostWork, DoneOnlyWhenAllFinal | `design.cfg`, 59 distinct states | `noexit.cfg`, `nohistory.cfg`, `earlydone.cfg` |
+| [models/chained-timer](../models/chained-timer/ChainedTimer.tla) | a deadline that another deadline started keeps its date | `design.cfg`, 86 distinct states | `stateonly.cfg` |
 | Lean over configurations | legality preserved by every macrostep; replay of a prefix is a sound checkpoint | not built | not applicable |
 
 ## Quality
@@ -213,6 +240,7 @@ Harel, "Statecharts: a visual formalism for complex systems" (1987), for the for
 | Decision | Enforcer |
 |---|---|
 | [EE-499](../../../decisions/EE-499.json) kinds are statecharts, not flat tables (Torian 04:10Z) | the conformance kind (every feature exercised), `kindProblems` (legal tree), and a statechart-claim check (below) |
+| [EE-525](../../../decisions/EE-525.json) a timer belongs to one state, and a release compares the dates a node waits on | [models/chained-timer](../models/chained-timer/ChainedTimer.tla); `timers-test.ts` |
 | [EE-497](../../../decisions/EE-497.json) pure core plus ports (Torian card 03:40Z) | `dependency-rules.ts` for the kernel package (not built) |
 
 The statechart-claim check: wherever code or a doc calls a kind, a model or a design a statechart, it must be a kind whose tree type can express every feature in the Behavior table, which today only the kernel's `StateSpec` can. A TLA model drawn as a statechart is exempt only when it says it models a flat part. Not built.
@@ -225,10 +253,10 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 | 2 | answered | Something it read changes: a guard that reads another node is good only while nothing it reads has moved, so the append lands only at the executable model's last sequence the judgment read and is refused with `HeadMoved` otherwise; replay steps a line by the guard names it recorded, never by running a guard again ([JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
 | 3 | answered | What starts it, and can it start itself: an admitted external event starts one macrostep; the machine starts nothing else, except the done events it raises inside that macrostep and the timers the clock fires for the state it is in ([Statechart.tla](../models/statechart/Statechart.tla), [macrostep-test.ts](../../../../packages/naive/src/platform/graph/macrostep-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 4 | answered | An input is missing: an event the kind does not have, or a state with no row for it, is refused and the refusal names the state; a logged line with no row is an anomaly and replay goes on ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
-| 5 | answered | A person or outside party answers late or never: the machine never waits, and a node rests in its configuration until an admitted event moves it, and a parallel state's done event is raised only when every region is final, so an approval never signed keeps `open` active ([Statechart.tla](../models/statechart/Statechart.tla), `earlydone.cfg`); a timer the state names fires from the clock ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: the machine never waits, and a node rests in its configuration until an admitted event moves it, and a parallel state's done event is raised only when every region is final, so an approval never signed keeps `open` active ([Statechart.tla](../models/statechart/Statechart.tla), `earlydone.cfg`); a timer the state names fires from the clock, and is dropped when the state is left ([timers-test.ts](../../../../packages/naive/src/platform/graph/timers-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 6 | answered | The same event arrives twice: the machine does not deduplicate, because an event it meets twice is two macrosteps; the timeline returns the same line for the same key and a message already on the timeline is a duplicate ([timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
 | 7 | answered | An answer is wrong, and how that is caught: an illegal configuration, lost history or an early done event is a bug path TLC finds (`noexit.cfg`, `nohistory.cfg`, `earlydone.cfg` of [Statechart.tla](../models/statechart/Statechart.tla)); the macrostep test checks every feature and the generated cases check TypeScript against Lean ([macrostep-test.ts](../../../../packages/naive/src/platform/graph/macrostep-test.ts), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean)) |
-| 8 | answered | What bounds its cost and time: a macrostep whose done events outrun twice the chart's state count ends `NoEnd` and the event is refused; a state that keeps naming one timer is an anomaly, not a loop; replay goes on from a checkpoint instead of the whole log ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean)) |
+| 8 | answered | What bounds its cost and time: a macrostep whose done events outrun twice the chart's state count ends `NoEnd` and the event is refused; a timer that keeps starting itself with no time passing is stopped at a bound ([timers-test.ts](../../../../packages/naive/src/platform/graph/timers-test.ts)); replay goes on from a checkpoint instead of the whole log ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean)) |
 | 9 | not applicable | What leaves the box and cannot be undone: `step` and `replay` are pure and entry and exit actions never do I/O; an action that touches the world is a durable program the durable work view starts |
 | 10 | answered | Two of it run at once on the same thing: two writers judged against one configuration cannot both land, because compare and append refuses the second, which is judged again ([Admit.tla](../models/admit/Admit.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: cancel exits every active descendant of `open` or `paused` before it enters `gone`, so the configuration stays legal; children always exit with their parent ([Statechart.tla](../models/statechart/Statechart.tla), `noexit.cfg`; [macrostep-test.ts](../../../../packages/naive/src/platform/graph/macrostep-test.ts)) |

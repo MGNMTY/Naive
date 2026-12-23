@@ -15,7 +15,7 @@ The kernel's TypeScript machine and its Lean model are one machine. The kernel o
 | Encoded as schema | yes for the flat model |
 | Implemented | partial: the flat machine is modeled and case-checked |
 | Sources | [EE-300](../../../decisions/EE-300.json) (one generic Lean model, one generated table and cases file per kind), [EE-491](../../../decisions/EE-491.json) (the Lean proofs of the machine are kernel) |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, not verified: read against the other kernel views and corrected on 2026-12-23, and waiting for a person's read |
 | Serves | FD1; the claim that the code and the proofs are one machine |
 
 ## Stakeholders and concerns
@@ -48,7 +48,7 @@ Provided: `kernel-lean generate <product>` writes a product's tables and cases; 
 
 ### Authority
 
-`not applicable: proofs decide nothing in a box`. Changing a theorem's statement is a pull request a person merges after the verifier.
+`not applicable: proofs decide nothing in a box`. Changing a theorem's statement is a pull request that names the change, so the verifier checks it.
 
 ### Behavior
 
@@ -134,7 +134,7 @@ One Effect test suite holds the timeline port's contract: compare and append ref
 
 ### Bug paths as tests
 
-Each TLC bug config of a kernel model gives one named test against the code, built from its trace: `admit/nocas`, `admit/nokey`, `kind/unpinned`, `timer/unkeyed`, `two-doors/unkeyed`, `side-effect/blind`, `side-effect/unkeyed`, `side-effect/noapproval`, `connector-key/nomark`, `connector-key/nooverlap`, `causal-order/noafter`, `cancel/nocheck`, `cancel/nocomp`, `archive/offbyone`. A config with no test fails `check-bug-path-tests`.
+Each TLC bug config of a kernel model gives one named test against the code, built from its trace. The test's name cites the model and the config, as `timers-test.ts` cites `models/chained-timer, stateonly`. The check that fails a config with no test (`check-bug-path-tests`) is not built.
 
 ## Relationships
 

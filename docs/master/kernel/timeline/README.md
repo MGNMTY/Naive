@@ -129,7 +129,7 @@ export const dueOnReplay = (line: { readonly timers?: readonly StartedTimer[] },
   line.timers?.find((t) => t.timer === timer)?.due;
 ```
 
-Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
+Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, or any date a node waits on ([a deadline that a deadline started](../the-machine/README.md#timers) is on no line), the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
 
 ```ts
 export const admitRelease = (check: ReleaseCheck, versionChanged: boolean) =>
