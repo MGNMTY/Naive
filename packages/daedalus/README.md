@@ -15,6 +15,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 | [`module.json`](./module.json) | This package's own manifest: it realizes D14 and C2.8 in the product zone |
 | [`readme-template.md`](./readme-template.md) | The README shape every folder of code follows, which `scaffold` writes and `packages/daedalus/src/checks/check-docs-claims.ts` holds a README to (EE-361) |
 | [`src/manifest.ts`](./src/manifest.ts) | `ModuleManifest`, the Effect Schema of `module.json` (the views it realizes, its zone, and `vendored`), each zone's folder, and the id of a view. A partition's view is named by its folder, `kernel/timeline`, in a manifest and in a build record |
+| [`src/words.ts`](./src/words.ts) | Daedalus's own words under `daedalus:`: the edges `realizes` and `uses` with their rules, and the systems `healer` and `learner`. Tested by [`words-test.ts`](./src/words-test.ts), and each edge's rule by [`realizes-test.ts`](./src/realizes-test.ts) and [`uses-test.ts`](./src/uses-test.ts) |
 | [`src/kinds.ts`](./src/kinds.ts) | The four derived kinds `daedalus:module`, `daedalus:view`, `daedalus:check` and `daedalus:standard`. Each is a pure rule over typed facts, and each `derive` reads those facts off its edges. The Lean mirror is [`Naive/ArchGraph.lean`](../naive/lean/Naive/ArchGraph.lean) |
 | [`src/placement.ts`](./src/placement.ts) | The placement check. It walks git's file list (tracked and untracked files, less what git ignores) and never reads a hand-kept list of folders. It derives each module's state and fails on an orphan or a misplaced module that the shrink-only list does not name |
 | [`src/deletions.ts`](./src/deletions.ts), [`src/deletions.json`](./src/deletions.json) | The deletions check (D11, EE-361). It reads every five-step entry a build record cites and fails on a `delete` line that still matches a file, unless the shrink-only list names it. An entry no build cites yet is a plan and is not read. A pull request that carries out a deletion lowers the list at its skeleton commit, so this check is its acceptance test |
@@ -68,7 +69,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 ## How it connects
 
 - Called by: [`scripts/check-extensions.ts`](./scripts/check-extensions.ts), which bundles `DAEDALUS` through the core's `Bundled` port (EE-420), and `node test.ts`.
-- Calls: [the extension SDK](../naive/src/platform/extensions/README.md) (`Extension.make`, `qualify`), [the machine's types](../naive/src/platform/graph/machine.ts), `Files` and `runProcess` in [`core/effect`](../naive/src/core/effect/), and git.
+- Calls: [the extension SDK](../naive/src/platform/extensions/README.md) (`Extension.make`, `qualify`), [the machine's types](../kernel/src/machine/machine.ts), `Files` and `runProcess` in [`core/effect`](../naive/src/core/effect/), and git.
 - Models: [arch-graph](../../docs/master/daedalus/models/arch-graph/README.md). The `design.cfg` config holds and `registry.cfg` breaks. The first test in `src/placement-test.ts` replays that bug path.
 
 ## Not built

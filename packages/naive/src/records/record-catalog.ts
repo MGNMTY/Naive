@@ -77,7 +77,7 @@ export function blockOf(e: CatalogEntry, shape: LifecycleShape): SchemaFragment 
     if (events[name]) continue;
     const why = shape.why[r.event] ?? `${r.event} moves {id}`;
     events[name] = r.who === "system"
-      ? { class: "observation", by: { system: r.system ?? "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why }
+      ? { class: "observation", by: { system: r.system ?? "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why }
       : { class: "act", by: r.who, agent: "hold", why };
   }
   const states: Record<string, SchemaFragment> = {};

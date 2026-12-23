@@ -1,5 +1,5 @@
 // The recipe as a node kind (EE-300): one route pattern's recipe on recipes/<pattern>, on the one machine every node
-// kind runs (packages/naive/src/platform/graph/machine.ts). This file is the table and the fold that admits a
+// kind runs (packages/kernel/src/machine/machine.ts). This file is the table and the fold that admits a
 // recipe's events; the route that writes, accepts and monitors a recipe is packages/naive/src/router/recipes.ts, which
 // asks this table before a write lands, before an accept and before the monitor files a rollback question. The table
 // was checked first as a TLA+ model, docs/master/B15-programs/models/recipe/Recipe.tla.
@@ -30,8 +30,8 @@
 // counted only when that recipe is live at the end; nothing fires `decide-rollback` yet, because the decision door
 // answers the question and a question no longer open is simply not read; and the recipe's events on the timeline.
 
-import type { Actor, EventOf, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../platform/graph/machine.ts";
-import { describe, step } from "../../platform/graph/machine.ts";
+import type { Actor, EventOf, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe, step } from "../../../../kernel/src/machine/machine.ts";
 
 /** The four states of a recipe. */
 export type RecipeState = "none" | "held" | "live" | "rollback-proposed";
@@ -68,13 +68,13 @@ export const recipe: NodeKind<RecipeState, RecipeData, RecipeEvents> = {
   },
   initial: { s: "none", data: { live: null, held: null, previous: null, rollback: null } },
   events: {
-    keep: { class: "observation", by: { who: "system", id: "evaluator" }, agent: "refuse", refuse_rule: "wrong-party",
+    keep: { class: "observation", by: { who: "system", id: "naive:evaluator" }, agent: "refuse", refuse_rule: "wrong-party",
       why: "the evaluator scores an agent's write inside it, and its keep makes the candidate the tip a person still has to accept", parse: asIs() },
     "own-write": { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null,
       why: "only a person's own write lands a recipe live: an agent's keep is held as a draft for a person, whatever the gate says", parse: asIs() },
     accept: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates",
       why: "only a person accepts a recipe: an agent never accepts its own work", parse: asIs() },
-    "propose-rollback": { class: "observation", by: { who: "system", id: "monitor" }, agent: "refuse", refuse_rule: "wrong-party",
+    "propose-rollback": { class: "observation", by: { who: "system", id: "naive:monitor" }, agent: "refuse", refuse_rule: "wrong-party",
       why: "the forward check files a rollback question for a person and changes nothing else", parse: asIs() },
     "decide-rollback": { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null,
       why: "only a person answers a rollback question, on its decision record", parse: asIs() },
@@ -145,8 +145,8 @@ export interface RecipeSeen {
 
 export const PERSON: Actor = { kind: "person", id: "a person", verified: true };
 export const AGENT: Actor = { kind: "agent", id: "an agent", session: null };
-const EVALUATOR: Actor = { kind: "system", id: "evaluator" };
-const MONITOR: Actor = { kind: "system", id: "monitor" };
+const EVALUATOR: Actor = { kind: "system", id: "naive:evaluator" };
+const MONITOR: Actor = { kind: "system", id: "naive:monitor" };
 type Fired = { readonly event: EventOf<RecipeEvents>; readonly actor: Actor };
 
 /**

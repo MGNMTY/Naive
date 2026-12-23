@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Exit, Result } from "effect";
-import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
+import type { Instant } from "../../kernel/src/machine/machine.ts";
 import { TTL_MS, type Claim } from "../../../packages/naive/src/engine/kinds/claim.ts";
 import { KINDS } from "../../../packages/naive/src/engine/kinds/index.ts";
 import { ClaimRefs, ClaimRefsMemory, claimCheck, expireClaims, releaseClaim, takeClaim, type ClaimRead, type MemoryClaims } from "./claims.ts";

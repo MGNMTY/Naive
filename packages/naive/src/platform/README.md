@@ -59,7 +59,7 @@ flowchart BT
 
 - `node packages/naive/src/platform/check-records.ts <venture dir>`, `check-provenance.ts`, `check-traces.ts`, `check-private.ts`, `check-sources.ts` and `check-where-used.ts` check one venture or a workspace; `naive check` runs them by name.
 - `node packages/naive/src/platform/check-record-paths.ts`, `check-direct-writes.ts` and `check-write-scope.ts` check this repository.
-- `node packages/naive/src/platform/merge-test.ts`, `check-record-paths-test.ts`, `check-direct-writes-test.ts`, `check-write-scope-test.ts` and [`graph/machine-test.ts`](./graph/machine-test.ts) are this folder's tests; `node test.ts` runs each, and `node packages/daedalus/scripts/graph-lean.ts --check` beside them. Tests that also import the framework stay beside it: `../engine/sync-test.ts`, `../engine/effect-pin-test.ts`, `../engine/run-chain-test.ts`, `../checks/check-records-test.ts` and `../interfaces/tests/traces-test.ts`.
+- `node packages/naive/src/platform/merge-test.ts`, `check-record-paths-test.ts`, `check-direct-writes-test.ts`, `check-write-scope-test.ts` and [`graph/machine-test.ts`](../../../kernel/src/machine/machine-test.ts) are this folder's tests; `node test.ts` runs each, and `node packages/daedalus/scripts/graph-lean.ts --check` beside them. Tests that also import the framework stay beside it: `../engine/sync-test.ts`, `../engine/effect-pin-test.ts`, `../engine/run-chain-test.ts`, `../checks/check-records-test.ts` and `../interfaces/tests/traces-test.ts`.
 
 ## How it connects
 

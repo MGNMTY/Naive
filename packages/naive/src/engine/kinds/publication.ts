@@ -28,8 +28,8 @@
 // publisher's act (the system), never a person's or an agent's, because what it does is fixed by the decision.
 // A rebuild of the artifact from changed records is a reaction the projector fires.
 
-import type { Actor, EdgeKind, Effective, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../platform/graph/machine.ts";
-import { describe, nodeId } from "../../platform/graph/machine.ts";
+import type { Actor, EdgeKind, Effective, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 
 const KIND = "publication" as KindId;
 const NO_CLOCK = "" as Instant;
@@ -63,7 +63,7 @@ export const statusOf = (word: unknown): PublicationStatus | null =>
 const asIs = <P,>(): ((_raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 const PUBLIC = "publishing is a public commitment made under the business's name: a person asks for it and decides it (naive publish <channel> --by <person>)";
 const personAct = <P,>(why: string): EventSpec<P> => ({ class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why, parse: asIs<P>() });
-const verifier = <P,>(why: string): EventSpec<P> => ({ class: "observation", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
+const verifier = <P,>(why: string): EventSpec<P> => ({ class: "observation", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
 
 /** The node of one channel: `publication/<channel>`. */
 export const publicationNode = (channel: string): NodeId => nodeId(KIND, channel);
@@ -105,11 +105,11 @@ export const publication: NodeKind<PublicationStatus, PublicationData, Publicati
     "new-bytes": ({ depends }) => (depends("requires").some((d) => d.stage === "done") ? "those bytes are live already: rebuild before you publish again" : null),
     // LiveWasDecided: the public-commitment decision for exactly these bytes is decided.
     decided: ({ depends }) => {
-      const open = depends("decides").filter((d) => d.stage !== "done");
+      const open = depends("naive:decides").filter((d) => d.stage !== "done");
       return open.length ? `publishing waits on a decided public-commitment decision for these bytes: ${open.map((d) => d.id).join(", ")}` : null;
     },
     // LiveIsServed: the host serves the target. The verifier compares, and the guard reads what it handed in.
-    "serves-target": ({ depends }) => (depends("cites").some((d) => d.stage !== "done") ? "the host does not serve the bytes that were decided" : null),
+    "serves-target": ({ depends }) => (depends("naive:cites").some((d) => d.stage !== "done") ? "the host does not serve the bytes that were decided" : null),
     "was-live": ({ depends }) => (depends("supersedes").some((d) => d.stage === "done") ? null : "nothing was live before this request"),
     "has-previous": ({ depends }) => (depends("supersedes").some((d) => d.stage === "done") ? null : "there is no previous version to roll back to"),
   },
@@ -145,7 +145,7 @@ export type Firer = "person" | "agent" | "publisher" | "verifier" | "projector";
 const actorOf = (by: Firer, who: string): Actor =>
   by === "person" ? { kind: "person", id: who, verified: true }
     : by === "agent" ? { kind: "agent", id: who, session: null }
-      : { kind: "system", id: by === "publisher" ? "release" : by === "verifier" ? "evidence" : "projector" };
+      : { kind: "system", id: by === "publisher" ? "release" : by === "verifier" ? "naive:evidence" : "projector" };
 
 const node = (id: string, done: boolean): Effective => ({
   id: nodeId(KIND, id), own: { s: done ? "live" : "requested", data: publication.initial.data, causes: [] },
@@ -159,8 +159,8 @@ const node = (id: string, done: boolean): Effective => ({
 export function transition(from: PublicationStatus, event: PublicationEvent, by: Firer, around: Around = {}, who = by as string): { to: PublicationStatus; refused: string | null } {
   const depends = (edge: EdgeKind): readonly Effective[] => {
     if (edge === "requires") return around.same_bytes ? [node("live-bytes", true)] : [];
-    if (edge === "decides") return [node("public-commitment", around.decided === true)];
-    if (edge === "cites") return [node("host", around.serves_target === true)];
+    if (edge === "naive:decides") return [node("public-commitment", around.decided === true)];
+    if (edge === "naive:cites") return [node("host", around.serves_target === true)];
     if (edge === "supersedes") return around.had_live ? [node("previous", true)] : [];
     return [];
   };

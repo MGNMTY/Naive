@@ -1,5 +1,5 @@
 // The start of a business folder as a node kind (EE-300): the claim `naive new` (create-venture) and init-venture.ts
-// take on a folder before they write a business into it, on the one machine of packages/naive/src/platform/graph/machine.ts.
+// take on a folder before they write a business into it, on the one machine of packages/kernel/src/machine/machine.ts.
 //
 //   transition("unclaimed", "claim", { owner: true, entries: [] })              // { to: "writing", refused: null }
 //   transition("unclaimed", "claim", { owner: true, entries: ["venture.json"] }) // refused: the folder filled
@@ -36,8 +36,8 @@
 
 import type {
   Actor as GraphActor, EventSpec, Instant, KindId, NodeKind, Parsed, RegisteredKind, StepCtx,
-} from "../../platform/graph/machine.ts";
-import { describe } from "../../platform/graph/machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe } from "../../../../kernel/src/machine/machine.ts";
 
 const id = (s: string): KindId => s as KindId;
 
@@ -89,7 +89,7 @@ export const start: NodeKind<Phase, StartData, StartEvents> = {
     claim: act({ by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "a run claims a folder that holds nothing with its lock" }),
     finish: act({ by: claimant, agent: "refuse", refuse_rule: "wrong-party", why: OWNER }),
     fail: act({ by: claimant, agent: "refuse", refuse_rule: "wrong-party", why: OWNER }),
-    die: { class: "observation", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the pid the lock names is gone on this host: its run died with no exit handler", parse: asIs() },
+    die: { class: "observation", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the pid the lock names is gone on this host: its run died with no exit handler", parse: asIs() },
   },
   moves: [
     { from: ["unclaimed", "undone", "stale"], on: "claim", to: "writing", when: ["empty"] },

@@ -9,7 +9,7 @@ Extends pstack's `principle-model-the-domain`.
 
 This is the core of what Naive is. Two rules, no exceptions:
 
-1. **Every object with a state is a node kind on the one graph machine** (`packages/naive/src/platform/graph/machine.ts`): a table of states, events and moves, with who may fire each event, registered in `packages/naive/src/engine/kinds/index.ts`, its table generated into Lean (`node scripts/graph-lean.ts`) and proved against `Naive/Graph/Machine.lean`.
+1. **Every object with a state is a node kind on the one graph machine** (`packages/kernel/src/machine/machine.ts`): a table of states, events and moves, with who may fire each event, registered in `packages/naive/src/engine/kinds/index.ts`, its table generated into Lean (`node scripts/graph-lean.ts`) and proved against `Naive/Graph/Machine.lean`.
 2. **Every workflow is an Effect program**, not a JSON list of prose steps an agent reads. The program owns the order, the prerequisites, retries, timeouts and who may act. A workflow run is itself a node kind, so its state is on the graph and its events are on the one stream.
 
 A model writes words and answers questions. It never decides what happens next. Code decides.

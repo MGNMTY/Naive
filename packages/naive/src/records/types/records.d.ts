@@ -6466,7 +6466,7 @@ export type LegalMatter = {
   updated?: string;
 };
 
-/** The shared lifecycles a record schema's transitions block extends, at packages/naive/src/records/lifecycles.json (EE-300, EE-305). A lifecycle is the states, the events and the rows a family of record types has in common: a document written and approved, a case worked to a close, a request granted or refused, a transaction that moves one way to an outcome, a plan run to met or missed, and an entry of a register in force or not. $defs.block is the shape of one transitions block, which a record schema carries as a top-level `transitions` array and packages/naive/src/engine/kinds/record-kind.ts turns into a node kind on the venture graph's one machine (packages/naive/src/platform/graph/machine.ts). The two shapes are in one file because a lifecycle body is a block with no field of its own. */
+/** The shared lifecycles a record schema's transitions block extends, at packages/naive/src/records/lifecycles.json (EE-300, EE-305). A lifecycle is the states, the events and the rows a family of record types has in common: a document written and approved, a case worked to a close, a request granted or refused, a transaction that moves one way to an outcome, a plan run to met or missed, and an entry of a register in force or not. $defs.block is the shape of one transitions block, which a record schema carries as a top-level `transitions` array and packages/naive/src/engine/kinds/record-kind.ts turns into a node kind on the venture graph's one machine (packages/kernel/src/machine/machine.ts). The two shapes are in one file because a lifecycle body is a block with no field of its own. */
 export type LifecycleCatalog = {
   says: string;
   /** Each shared lifecycle by id. A block's `extends` names one */
@@ -6492,7 +6492,7 @@ export type LifecycleCatalogState = {
 
 /** Who may fire the event (Authority in machine.ts) */
 export type LifecycleCatalogBy = "anyone" | "person" | {
-  system: "clock" | "projector" | "evidence" | "evaluator" | "release" | "sync" | "judge" | "runner";
+  system: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
 } | {
   /** The field path of the field that names the actor, such as requested_by */
   party: string;
@@ -6615,7 +6615,7 @@ export type LifecycleShapes = {
         to: string;
         who: "person" | "anyone" | "system";
         /** For a system row, which system reports it */
-        system?: "clock" | "projector" | "evidence" | "evaluator" | "release" | "sync" | "judge" | "runner";
+        system?: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
       }[];
     };
   };
@@ -9045,7 +9045,7 @@ export type People = {
   updated?: string;
 };
 
-/** One role's permission configuration (EE-308): what that role may write, which decision classes it holds, which decisions it may take and which tools it needs, in one record at it/permissions/<role>.json (route it/permissions/[id]). Permissions are configuration, not decisions: a decision record keeps questions and answers and never holds who may decide. The it function owns the record, because APQC 8.0 puts identity and access management under IT. The founder's delegation (governance/delegation.json) and the role's own derived reach are the ceiling, and no record passes either: packages/naive/src/checks/check-delegation.ts refuses one that does, and the door refuses the write. Tightening is a plain write. Widening is not: the record moves to widening with the security-loosening decision it waits on, and only a person's answer puts the wider reach in place. Its status follows the permission kind's table in packages/naive/src/engine/kinds/permission.ts, run by the one machine in packages/naive/src/platform/graph/machine.ts, after the TLC-checked model Permission.tla of the plugin setup design: drafted, active once a person activates it, widening while a person is asked, and superseded when a new version replaces it. A role with no active record keeps the reach packages/naive/src/engine/agents/reach.ts derives for it and the decision rights the framework defaults to for it, so a business that writes none of these behaves as it did. */
+/** One role's permission configuration (EE-308): what that role may write, which decision classes it holds, which decisions it may take and which tools it needs, in one record at it/permissions/<role>.json (route it/permissions/[id]). Permissions are configuration, not decisions: a decision record keeps questions and answers and never holds who may decide. The it function owns the record, because APQC 8.0 puts identity and access management under IT. The founder's delegation (governance/delegation.json) and the role's own derived reach are the ceiling, and no record passes either: packages/naive/src/checks/check-delegation.ts refuses one that does, and the door refuses the write. Tightening is a plain write. Widening is not: the record moves to widening with the security-loosening decision it waits on, and only a person's answer puts the wider reach in place. Its status follows the permission kind's table in packages/naive/src/engine/kinds/permission.ts, run by the one machine in packages/kernel/src/machine/machine.ts, after the TLC-checked model Permission.tla of the plugin setup design: drafted, active once a person activates it, widening while a person is asked, and superseded when a new version replaces it. A role with no active record keeps the reach packages/naive/src/engine/agents/reach.ts derives for it and the decision rights the framework defaults to for it, so a business that writes none of these behaves as it did. */
 export type Permission = {
   /** The role this configuration governs, and the file name without .json. One record per role */
   id: string;
@@ -14775,7 +14775,7 @@ export type WorkerMemory = {
   }[];
 };
 
-/** One digital worker (EE-235): a role from the role library, or a venture's own role, deployed as a running agent, at operations/workers/<id>.json (route operations/workers/[id]). The id is the role the agent acts as (MENTURA_ACTOR_ID). The record is the reach: the router gives the worker the globs in writes that its role's reach and its deployer's reach still cover, and only while its status is active and it has not expired (reachRefusal in packages/naive/src/engine/agents/reach.ts). An optional element names one APQC hierarchy id (EE-302), and then the worker writes only the routes that element's steps write, inside that reach. Its status follows the worker kind's table in packages/naive/src/engine/kinds/worker.ts, run by the one machine in packages/naive/src/platform/graph/machine.ts and modelled in packages/naive/lean/Naive/Workers.lean: proposed, then active only once a person activates it, suspended and resumed, and ended for good. A person role (kind person) is never deployed. Several workers of one role may be active at once, each on its own team, and each keeps its own memory at operations/workers/<id>/memory.json (route operations/worker-memory/[id], EE-277), which only it and a person write. A running agent is a digital worker, never an employee. */
+/** One digital worker (EE-235): a role from the role library, or a venture's own role, deployed as a running agent, at operations/workers/<id>.json (route operations/workers/[id]). The id is the role the agent acts as (MENTURA_ACTOR_ID). The record is the reach: the router gives the worker the globs in writes that its role's reach and its deployer's reach still cover, and only while its status is active and it has not expired (reachRefusal in packages/naive/src/engine/agents/reach.ts). An optional element names one APQC hierarchy id (EE-302), and then the worker writes only the routes that element's steps write, inside that reach. Its status follows the worker kind's table in packages/naive/src/engine/kinds/worker.ts, run by the one machine in packages/kernel/src/machine/machine.ts and modelled in packages/naive/lean/Naive/Workers.lean: proposed, then active only once a person activates it, suspended and resumed, and ended for good. A person role (kind person) is never deployed. Several workers of one role may be active at once, each on its own team, and each keeps its own memory at operations/workers/<id>/memory.json (route operations/worker-memory/[id], EE-277), which only it and a person write. A running agent is a digital worker, never an employee. */
 export type Worker = {
   /** The role the agent acts as and the file name without .json: <role stem>-worker-<slug>, where the stem is the role id less a trailing -agent. A worker migrated from a temporary specialist (EE-213) keeps its old id, <function>-specialist-<slug>, so its provenance still names it */
   id: string;

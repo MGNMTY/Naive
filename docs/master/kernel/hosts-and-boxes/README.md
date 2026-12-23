@@ -100,7 +100,7 @@ Each executable model has its own key set (people's keys and connector keys), ch
 
 ### Behavior
 
-Bound to `packages/naive/src/platform/graph/macrostep.ts` (the chart) and `packages/naive/src/platform/graph/messages.ts` (the receiver's order rule). The outbox relay, per outbound line:
+Bound to `packages/kernel/src/machine/macrostep.ts` (the chart) and `packages/naive/src/platform/graph/messages.ts` (the receiver's order rule). The outbox relay, per outbound line:
 
 ```ts
 const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused" | "stale", "send" | "ack" | "lost" | "refuse" | "giveup"> = {
@@ -127,7 +127,7 @@ const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused" | "sta
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`nodeId`, `parseNodeId`). A model-qualified id is `<box>::<kind>/<key>`, with `BoxId` a branded string like `KindId`; inside an executable model the short form is used, and `parseNodeId` reads both. An id from another executable model is never resolved locally: it names a node only through a message.
+Bound to `packages/kernel/src/machine/machine.ts` (`nodeId`, `parseNodeId`). A model-qualified id is `<box>::<kind>/<key>`, with `BoxId` a branded string like `KindId`; inside an executable model the short form is used, and `parseNodeId` reads both. An id from another executable model is never resolved locally: it names a node only through a message.
 
 ### Derivation
 
@@ -227,7 +227,7 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 | 9 | answered | What leaves the box and cannot be undone: a message, once the receiver admits it, is on the receiver's timeline for good; that is why the relay sends only lines the sender has committed ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
 | 10 | answered | Two of it run at once on the same thing: two writers to one executable model are serialized by compare and append (one request at a time in a Durable Object, an advisory lock in Postgres), and a relay retrying alongside a first delivery is admitted once by its key ([Admit.tla](../models/admit/Admit.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts), [TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
 | 11 | answered | It is ended, cancelled or retired part way: an executable model that is closed keeps a grace period, and is deleted only after an archive written after the close; a message to a paused or closing receiver is answered "not now" and retried, because the receiver can come back, and only a deleted receiver refuses it for good ([Box.tla](../../D13-hosted-platform/models/box-lifecycle/Box.tla), [ClosingReceiver.tla](../models/closing-receiver/ClosingReceiver.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: a message decides nothing in the receiver; it is an observation fired by the system its authority names, and anything it should change there needs that executable model's own person to act with that executable model's own keys ([machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: a message decides nothing in the receiver; it is an observation fired by the system its authority names, and anything it should change there needs that executable model's own person to act with that executable model's own keys ([machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 
 ## Open work
 

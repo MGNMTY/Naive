@@ -1,7 +1,9 @@
 {
   "realizes": [
-    "kernel/releases-and-consumers",
+    "kernel/edges-and-propagation",
     "kernel/purpose-and-context",
+    "kernel/releases-and-consumers",
+    "kernel/the-machine",
     "kernel/timeline",
     "kernel/vocabulary"
   ],

@@ -51,7 +51,7 @@
       "packages/naive/src/engine/kinds/naive-words-test.ts",
       "packages/daedalus/src/words-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "4e1beb5e09e9759cb9b8f933fd4dfd3f98e5a7e8",
     "frozen": [
       "packages/kernel/src/machine/machine-test.ts",
       "packages/naive/src/platform/graph/registry-test.ts",

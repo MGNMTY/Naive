@@ -10,8 +10,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { Actor, Instant, NodeId, NodeState, Occurrence } from "../../platform/graph/machine.ts";
-import { kindProblems } from "../../platform/graph/machine.ts";
+import type { Actor, Instant, NodeId, NodeState, Occurrence } from "../../../../kernel/src/machine/machine.ts";
+import { kindProblems } from "../../platform/graph/registry.ts";
 import { registerKinds } from "./index.ts";
 import { box, boxAt, deletesAfter, EVENTS, GRACE_MS, REGISTERED, STATES, transition } from "./box.ts";
 import type { Answer, BoxData, BoxEvent, BoxState } from "./box.ts";

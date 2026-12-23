@@ -133,7 +133,7 @@ Core-to-kit isolation is enforced statically by dependency rules and at composit
 
 ### Behavior
 
-Box-level extension gating and migration safety are specified by `Extension.tla` and wired through Naive's graph kind registry `register`; release-pin inheritance and bootstrap provenance are implemented by `kitRun` in `kit.ts` and verified by `Inherit.tla`. Binding: `docs/master/daedalus/models/extension/Extension.tla`, `docs/master/daedalus/models/inherit/Inherit.tla`, `packages/naive/src/platform/graph/machine.ts`, `packages/daedalus/src/testing/kit.ts`.
+Box-level extension gating and migration safety are specified by `Extension.tla` and wired through Naive's graph kind registry `register`; release-pin inheritance and bootstrap provenance are implemented by `kitRun` in `kit.ts` and verified by `Inherit.tla`. Binding: `docs/master/daedalus/models/extension/Extension.tla`, `docs/master/daedalus/models/inherit/Inherit.tla`, `packages/kernel/src/machine/machine.ts`, `packages/daedalus/src/testing/kit.ts`.
 
 ### Structure
 

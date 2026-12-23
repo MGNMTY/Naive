@@ -29,8 +29,8 @@
 // Timeline emission for slot transitions lives in `./element-slot-timeline.ts`. Declarations on disk still read back
 // through `functions/metamodel/element-nodes.ts`, which admits each tag's events through this table.
 
-import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../platform/graph/machine.ts";
-import { describe, nodeId } from "../../platform/graph/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 
 const KIND = "element-slot" as KindId;
 /** No guard of this kind reads the clock. */
@@ -69,11 +69,11 @@ export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
   },
   initial: { s: "absent", data: { source: null, method: null } },
   events: {
-    propose: spec({ who: "system", id: "judge" }, "refuse", "wrong-party", "only the judge proposes a value for a slot with its source; a proposal is never a choice (EE-302, B1)"),
+    propose: spec({ who: "system", id: "naive:judge" }, "refuse", "wrong-party", "only the judge proposes a value for a slot with its source; a proposal is never a choice (EE-302, B1)"),
     declare: spec({ who: "person" }, "hold", null, "only a person declares a slot's value: the pull request's author makes the choice and answers for it, so an agent's is held for a person (EE-302)"),
-    prove: spec({ who: "system", id: "evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof holds over a declared value", "observation"),
+    prove: spec({ who: "system", id: "naive:evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof holds over a declared value", "observation"),
     confirm: spec({ who: "person" }, "refuse", "person-originates", "only a person confirms a declared value: the level 1 contract is verified only this way (B1)"),
-    "proof-fails": spec({ who: "system", id: "evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof stopped holding", "observation"),
+    "proof-fails": spec({ who: "system", id: "naive:evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof stopped holding", "observation"),
     clear: spec({ who: "person" }, "hold", null, "only a person opens a slot again, so an agent's is held for a person"),
   },
   moves: [
@@ -123,8 +123,8 @@ export type By = "person" | "agent" | "evidence" | "judge";
 export const actorOf = (by: By): Actor =>
   by === "person" ? { kind: "person", id: "a person", verified: true }
   : by === "agent" ? { kind: "agent", id: "an agent", session: null }
-  : by === "judge" ? { kind: "system", id: "judge" }
-  : { kind: "system", id: "evidence" };
+  : by === "judge" ? { kind: "system", id: "naive:judge" }
+  : { kind: "system", id: "naive:evidence" };
 
 const ctxOf = (actor: Actor): StepCtx => ({ actor, at: NO_CLOCK, depends: () => [], override: null, party: () => false, admitted: false });
 

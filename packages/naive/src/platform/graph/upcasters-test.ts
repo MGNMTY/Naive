@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { memoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { actOf, newKeyPair, signAct } from "../../core/signing.ts";
-import { nodeId, type KindId } from "./machine.ts";
+import { nodeId, type KindId } from "../../../../kernel/src/machine/machine.ts";
 import { appendLine, journalFile } from "./timeline.ts";
 import {
   checkBoxPinMove,

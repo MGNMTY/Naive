@@ -39,7 +39,7 @@
     {
       "name": "a state only a person's event reaches was reached by a person",
       "tla": "PersonOnly",
-      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Case.tla)"
+      "predicate": "mayFire in packages/kernel/src/machine/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Case.tla)"
     },
     {
       "name": "a model never moves it",

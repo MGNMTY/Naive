@@ -5,8 +5,8 @@
 //
 //   node packages/naive/src/platform/extensions/extension-test.ts
 
-import type { EventSpec, KindId, NodeKind } from "../graph/machine.ts";
-import { kinds } from "../graph/machine.ts";
+import type { EventSpec, KindId, NodeKind } from "../../../../kernel/src/machine/machine.ts";
+import { kinds } from "../graph/registry.ts";
 import type { Extension as Ext } from "./extension.ts";
 import { Extension, extensionOf, idsOf, load, qualify } from "./extension.ts";
 import type { Core } from "./rules.ts";

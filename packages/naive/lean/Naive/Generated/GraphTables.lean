@@ -404,7 +404,7 @@ def conformance : Table := {
     { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "start", cls := .act, fire := .person, agent := .refuse, overridable := false },
     { kind := "handover", cls := .act, fire := .party, agent := .refuse, overridable := false },
-    { kind := "observe", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "observe", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false },
     { kind := "lapse", cls := .timer, fire := .system "clock", agent := .refuse, overridable := false },
     { kind := "settle", cls := .act, fire := .person, agent := .hold, overridable := true },
     { kind := "close", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -435,8 +435,8 @@ def connection : Table := {
   events := [
     { kind := "declare", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "connect", cls := .act, fire := .person, agent := .refuse, overridable := false },
-    { kind := "fail", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
-    { kind := "recover", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "fail", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "recover", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "revoke", cls := .act, fire := .person, agent := .refuse, overridable := false }
   ],
   moves := [
@@ -489,7 +489,7 @@ def contract : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -670,7 +670,7 @@ def customs_declaration : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -809,11 +809,11 @@ def element_slot : Table := {
     { name := "verified", stage := .done, absorbing := false }
   ],
   events := [
-    { kind := "propose", cls := .act, fire := .system "judge", agent := .refuse, overridable := false },
+    { kind := "propose", cls := .act, fire := .system "naive:judge", agent := .refuse, overridable := false },
     { kind := "declare", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "prove", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "prove", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "confirm", cls := .act, fire := .person, agent := .refuse, overridable := false },
-    { kind := "proof-fails", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "proof-fails", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "clear", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
@@ -931,7 +931,7 @@ def filing : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -1062,8 +1062,8 @@ def gap : Table := {
     { name := "target_changed", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "evidence-matches", cls := .reaction, fire := .system "evidence", agent := .refuse, overridable := false },
-    { kind := "evidence-differs", cls := .reaction, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "evidence-matches", cls := .reaction, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "evidence-differs", cls := .reaction, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "change-the-thing", cls := .act, fire := .person, agent := .refuse, overridable := false },
     { kind := "change-the-target", cls := .act, fire := .person, agent := .refuse, overridable := false }
   ],
@@ -1244,7 +1244,7 @@ def invoice : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -1294,7 +1294,7 @@ def journal_entry : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -1429,7 +1429,7 @@ def loop_occurrence : Table := {
     { kind := "ask", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "skip", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "run-failed", cls := .reaction, fire := .system "evidence", agent := .refuse, overridable := false }
+    { kind := "run-failed", cls := .reaction, fire := .system "naive:evidence", agent := .refuse, overridable := false }
   ],
   moves := [
     { src := "due", event := "ask", to := some "asked", guards := ["asks"] },
@@ -1912,7 +1912,7 @@ def press_release : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -2097,8 +2097,8 @@ def publication : Table := {
   events := [
     { kind := "request", cls := .act, fire := .person, agent := .refuse, overridable := false },
     { kind := "deploy", cls := .act, fire := .system "release", agent := .refuse, overridable := false },
-    { kind := "verified", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
-    { kind := "verify-failed", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "verified", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
+    { kind := "verify-failed", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "rebuilt", cls := .reaction, fire := .system "projector", agent := .refuse, overridable := false },
     { kind := "rollback", cls := .act, fire := .person, agent := .refuse, overridable := false },
     { kind := "dropped", cls := .reaction, fire := .system "release", agent := .refuse, overridable := false }
@@ -2133,7 +2133,7 @@ def quote : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -2216,10 +2216,10 @@ def recipe : Table := {
     { name := "rollback-proposed", stage := .«open», absorbing := false }
   ],
   events := [
-    { kind := "keep", cls := .observation, fire := .system "evaluator", agent := .refuse, overridable := false },
+    { kind := "keep", cls := .observation, fire := .system "naive:evaluator", agent := .refuse, overridable := false },
     { kind := "own-write", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "accept", cls := .act, fire := .person, agent := .refuse, overridable := false },
-    { kind := "propose-rollback", cls := .observation, fire := .system "monitor", agent := .refuse, overridable := false },
+    { kind := "propose-rollback", cls := .observation, fire := .system "naive:monitor", agent := .refuse, overridable := false },
     { kind := "decide-rollback", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
@@ -2413,7 +2413,7 @@ def sales_order : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }
@@ -2674,7 +2674,7 @@ def «start» : Table := {
     { kind := "claim", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "finish", cls := .act, fire := .party, agent := .refuse, overridable := false },
     { kind := "fail", cls := .act, fire := .party, agent := .refuse, overridable := false },
-    { kind := "die", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false }
+    { kind := "die", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false }
   ],
   moves := [
     { src := "unclaimed", event := "claim", to := some "writing", guards := ["empty"] },
@@ -2890,7 +2890,7 @@ def waste_manifest : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "issue", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "settle", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "settle", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "dispute", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "void", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "void-draft", cls := .act, fire := .anyone, agent := .hold, overridable := false }

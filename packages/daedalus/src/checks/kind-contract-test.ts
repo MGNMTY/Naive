@@ -1,7 +1,7 @@
 // Breaks each rule of kind-contract.ts on copies, and reads the repository's contracts (EE-348).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { MachineTable } from "../../../naive/src/platform/graph/machine.ts";
+import type { MachineTable } from "../../../kernel/src/machine/machine.ts";
 import type { KindContract, Located, World } from "./kind-contract.ts";
 import { contractFindings, levelOf, shaOfTable, skeletonOf } from "./kind-contract.ts";
 import { invariantsOf } from "./check-design-docs-contracts.ts";

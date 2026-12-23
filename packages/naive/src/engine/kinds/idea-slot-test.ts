@@ -2,7 +2,7 @@
 // and a reading never overwrites a confirmed slot, for a person too.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kindProblems, kinds } from "../../platform/graph/machine.ts";
+import { kindProblems, kinds } from "../../platform/graph/registry.ts";
 import { registerKinds } from "./index.ts";
 import { CONFIRMED_STANDS, EVENTS, LINES, STATUSES, slotStatus, transition } from "./idea-slot.ts";
 

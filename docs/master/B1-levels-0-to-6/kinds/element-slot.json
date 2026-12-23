@@ -30,7 +30,7 @@
           "class": "act",
           "by": {
             "who": "system",
-            "id": "judge"
+            "id": "naive:judge"
           },
           "agent": "refuse",
           "refuse_rule": "wrong-party",
@@ -53,7 +53,7 @@
           "class": "observation",
           "by": {
             "who": "system",
-            "id": "evidence"
+            "id": "naive:evidence"
           },
           "agent": "refuse",
           "refuse_rule": "wrong-party",
@@ -76,7 +76,7 @@
           "class": "observation",
           "by": {
             "who": "system",
-            "id": "evidence"
+            "id": "naive:evidence"
           },
           "agent": "refuse",
           "refuse_rule": "wrong-party",

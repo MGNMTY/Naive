@@ -6,8 +6,9 @@
 //
 //   node packages/naive/src/engine/gap-state-test.ts
 
-import { kindProblems, type Actor, type Instant, type NodeState, type StepCtx } from "../platform/graph/machine.ts";
-import { step } from "../platform/graph/machine.ts";
+import { kindProblems } from "../platform/graph/registry.ts";
+import { type Actor, type Instant, type NodeState, type StepCtx } from "../../../kernel/src/machine/machine.ts";
+import { step } from "../../../kernel/src/machine/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, compare, normalize, readValues, type GapDecision } from "./gap-state.ts";
 import { changeTargetCandidate, decisionOf, gapId, linkedBaseline, personBacked, supporting, valueBaseline, type PartGap } from "./gap.ts";
 import { GAP, gap, gapStateOf, holds, type GapData, type GapEvents, type GapState } from "./kinds/gap.ts";
@@ -19,7 +20,7 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 const AT = "2026-11-29T00:00:00Z" as Instant;
 const PERSON: Actor = { kind: "person", id: "Torian", verified: true };
 const AGENT: Actor = { kind: "agent", id: "strategy-agent", session: null };
-const EVIDENCE: Actor = { kind: "system", id: "evidence" };
+const EVIDENCE: Actor = { kind: "system", id: "naive:evidence" };
 const ctx = (actor: Actor): StepCtx => ({ actor, at: AT, depends: () => [], override: null, party: () => false, admitted: false });
 const from = (s: GapState): NodeState<GapState, GapData> => ({ s, data: { decision: null, reason: null, differed: 0 }, causes: [] });
 const fire = (s: GapState, kind: keyof GapEvents, payload: unknown, actor: Actor = EVIDENCE) =>

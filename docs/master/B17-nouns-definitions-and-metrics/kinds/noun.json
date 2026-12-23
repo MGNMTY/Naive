@@ -58,7 +58,7 @@
           "class": "observation",
           "by": {
             "who": "system",
-            "id": "evaluator"
+            "id": "naive:evaluator"
           },
           "agent": "refuse",
           "refuse_rule": "wrong-party",

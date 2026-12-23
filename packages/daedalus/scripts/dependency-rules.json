@@ -3,16 +3,17 @@
   "known_cycles": [],
   "leaves": {
     "packages/naive/src/records/index.ts": "the record types' resolver, read by every unit (monorepo rebuild step 5a, design in pull request #243)",
-    "packages/kernel": "neutral shared Effect primitives (EE-511); imports neither packages/naive nor packages/daedalus"
+    "packages/kernel": "the shared kernel every product runs on (EE-497); it imports no product, so neither packages/naive nor packages/daedalus"
   },
   "imports_only": {
     "packages/naive/src/platform": {
       "units": [
+        "packages/kernel",
         "packages/naive/src/core",
         "packages/naive/src/records",
         "packages/naive/src/store"
       ],
-      "why": "the record store, layer A, sits on core, records and store and never on the framework, the harnesses or the agents"
+      "why": "the record store, layer A, sits on the kernel, core, records and store and never on the framework, the harnesses or the agents"
     }
   },
   "private": {

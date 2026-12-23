@@ -1,5 +1,5 @@
 // The gap kind (EE-269, EE-300): the lifecycle of a gap between one part of a target architecture and its baseline,
-// on the one machine every node kind runs (packages/naive/src/platform/graph/machine.ts). This file is the table and
+// on the one machine every node kind runs (packages/kernel/src/machine/machine.ts). This file is the table and
 // nothing else: the baseline rules are in packages/naive/src/engine/gap-state.ts and the reading of a venture is
 // packages/naive/src/engine/gap.ts.
 //
@@ -26,8 +26,8 @@
 
 import type {
   Actor, EventOf, EventSpec, Instant, KindId, NodeKind, NodeState, Parsed, RefuseRule, StepCtx,
-} from "../../platform/graph/machine.ts";
-import { describe, step } from "../../platform/graph/machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, step } from "../../../../kernel/src/machine/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, hasReason, type GapDecision, type Reading } from "../gap-state.ts";
 
 /** The five states of a gap. `unread` is the state before any baseline was read against the part. */
@@ -49,7 +49,7 @@ export type GapEvents = {
 const asIs = <P,>(): ((raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 /** A reading the evidence reader fires. An observation of the world is never refused: it already happened. */
 const react = <P,>(why: string): EventSpec<P> =>
-  ({ class: "reaction", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
+  ({ class: "reaction", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
 /** A choice only a person makes, on the gap's own decision record. */
 const choice = <P,>(why: string, rule: RefuseRule): EventSpec<P> =>
   ({ class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: rule, why, parse: asIs<P>() });
@@ -100,7 +100,7 @@ export const GAP = describe(gap);
 /** Whether a gap in this state holds a gated part back: it is open, or a person chose to change the thing and the evidence does not match yet. `unread` holds nothing, and no reading leaves a gap there. */
 export const holds = (s: GapState): boolean => s === "open" || s === "changing_thing";
 
-const EVIDENCE: Actor = { kind: "system", id: "evidence" };
+const EVIDENCE: Actor = { kind: "system", id: "naive:evidence" };
 const agent: Actor = { kind: "agent", id: "an agent", session: null };
 const personNamed = (id: string | null): Actor => ({ kind: "person", id: id ?? "a person", verified: true });
 

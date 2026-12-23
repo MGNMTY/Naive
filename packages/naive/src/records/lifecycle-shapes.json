@@ -198,7 +198,7 @@
           "from": "issued",
           "to": "settled",
           "who": "system",
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         {
           "event": "dispute",
@@ -211,7 +211,7 @@
           "from": "disputed",
           "to": "settled",
           "who": "system",
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         {
           "event": "void",

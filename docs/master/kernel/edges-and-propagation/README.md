@@ -12,7 +12,7 @@ Edges have one source of truth. An edge that a node's own state already implies 
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for propagation over given edges; architecture definition for producers, relations and the Effect `Graph` |
 | Verification method | analysis: [models/edges](../models/edges/Edges.tla) (design settles in 7 distinct states; `unstratified.cfg` oscillates in 2 steps); [Propagate.tla and Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (TLC); `Naive/Graph/Propagate.lean` (least fixpoint, proved) |
 | Evidence | the models above; `propagate-test.ts` |
-| Encoded as schema | partial: `Edge`, `EdgeRule`, `EDGE_RULES` in `propagate.ts`; producers and the relation kind are not built |
+| Encoded as schema | partial: `Edge` in `propagate.ts` and `EdgeRule` in the kernel's `word.ts`; producers and the relation kind are not built |
 | Implemented | partial: propagation, `whatIf` and `graphStates` over caller-given edges |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-354](../../../decisions/EE-354.json); EE-493 (open PR 1484) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. Takes over `A1-the-box-and-its-zones/models/graph-propagation` by the five-step pass |
@@ -79,7 +79,7 @@ Provided: a cause carries its roots, so a node at the end of a chain names where
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/propagate.ts` (`propagate`, `whatIf`, `graphStates`) and `packages/naive/src/platform/graph/checkpoints.ts` (`graphOf`).
+Bound to `packages/kernel/src/machine/propagate.ts` (`propagate`, `whatIf`, `graphStates`) and `packages/naive/src/platform/graph/checkpoints.ts` (`graphOf`).
 
 ### Authority
 
@@ -87,7 +87,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` for asserted edges. The `r
 
 ### Behavior
 
-The `relation` kind, as a kernel chart (`packages/naive/src/platform/graph/macrostep.ts`):
+The `relation` kind, as a kernel chart (`packages/kernel/src/machine/macrostep.ts`):
 
 ```ts
 const relation: Chart<"relation" | "proposed" | "active" | "retracted", "assert" | "reject" | "retract"> = {
@@ -122,7 +122,7 @@ After a line on node n, only n and the nodes that depend on n (those that reach 
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/propagate.ts` (`Edge`, `EDGE_RULES`) and to Effect's `Graph` at `tools/repos/effect/packages/effect/src/Graph.ts`, which `packages/daedalus/src/graph.ts` already uses. Moving the machine's edges into `Graph` is not built.
+Bound to `packages/kernel/src/machine/propagate.ts` (`Edge`, and `EDGE_RULES` read off the vocabulary's edge words) and to Effect's `Graph` at `tools/repos/effect/packages/effect/src/Graph.ts`, which `packages/daedalus/src/graph.ts` already uses. Moving the machine's edges into `Graph` is not built.
 
 ### Derivation
 
@@ -134,7 +134,7 @@ Bound to `packages/naive/src/engine/kinds/document.ts` (the one producer today, 
 
 ### Observation
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`Cause.roots`).
+Bound to `packages/kernel/src/machine/machine.ts` (`Cause.roots`).
 
 ## Relationships
 
@@ -207,7 +207,7 @@ Effect `Graph` (the vendored source). The edge kinds follow EE-300; `realizes` a
 | 9 | not applicable | What leaves the box and cannot be undone: nothing; building and reading the graph is pure, and an asserted edge is a line on this executable model's own timeline |
 | 10 | answered | Two of it run at once on the same thing: two passes over one graph give one answer, because the fixpoint does not depend on the order of nodes or edges ([Propagate.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla), [`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: a pass stopped part way leaves nothing behind, because the graph is built pure and again on the next read; an edge outside its window is not read, and an edge to a node that is gone reads as absent ([`propagate-test.ts`](../../../../packages/naive/src/platform/graph/propagate-test.ts), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: a derived edge needs no authority, because it follows from an admitted state; an asserted edge is a relation event through the door, by a person or by the system its authority names, and an agent's assert is held for a person ([`machine-test.ts`](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: a derived edge needs no authority, because it follows from an admitted state; an asserted edge is a relation event through the door, by a person or by the system its authority names, and an agent's assert is held for a person ([`machine-test.ts`](../../../../packages/kernel/src/machine/machine-test.ts)) |
 
 ## Open work
 

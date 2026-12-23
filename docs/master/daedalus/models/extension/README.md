@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-The model of one box's install of one extension ([A5 section 6](../../../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The kinds an extension carries are registered with the same registry the core kinds use, [`register` in machine.ts](../../../../../packages/naive/src/platform/graph/machine.ts#L548-L553).
+The model of one box's install of one extension ([A5 section 6](../../../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The kinds an extension carries are registered with the same registry the core kinds use, [`register` in registry.ts](../../../../../packages/naive/src/platform/graph/registry.ts#L12-L17).
 
 | Config | Result |
 |---|---|
