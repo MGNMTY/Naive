@@ -75,6 +75,8 @@ export interface ResolvedBlock {
   readonly states: Readonly<Record<string, BlockState>>;
   readonly events: Readonly<Record<string, BlockEvent>>;
   readonly moves: readonly BlockMove[];
+  /** The record holds no status: its state is on the timeline alone, and one read off a file is taken to be in `fallback`. */
+  readonly silent?: true;
   /** The record's references that are edges, from the data model. Left out when it has none. */
   readonly refs?: readonly EdgeRef[];
 }
@@ -204,6 +206,7 @@ const eventSpec = (e: BlockEvent): EventSpec<BlockPayload> => ({
 /** The status a record's or an item's bytes claim, or null when they claim none the block knows. */
 export function statusIn(b: ResolvedBlock, body: unknown): string | null {
   if (!isObj(body)) return null;
+  if (b.silent) return b.fallback;
   const raw = body[b.at];
   if (raw === undefined || raw === null) return b.fallback;
   return typeof raw === "string" && raw in b.states ? raw : null;
@@ -222,7 +225,7 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
     id: b.kind as KindId,
     source: "events",
     states,
-    initial: { s: ABSENT, data: { id: "" } },
+    initial: { s: ABSENT, data: b.silent ? {} : { id: "" } },
     events,
     moves: b.moves.map((m) => ({ from: Array.isArray(m.from) ? [...m.from] : m.from, on: m.on, to: m.to })),
     // A move carries the fields its write set. A write that only changes what the record says is `amend` or `revise`.
@@ -235,12 +238,22 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
         const s = statusIn(b, body);
         if (s === null) return null;
         const id = isObj(body) ? body[b.part_id ?? "id"] : null;
-        return { s, data: { ...(isObj(body) ? saysOf(b, body) : {}), id: typeof id === "string" ? id : "" } };
+        const says = isObj(body) ? saysOf(b, body) : {};
+        return { s, data: b.silent ? says : { ...says, id: typeof id === "string" ? id : "" } };
       },
-      write: (state: NodeState<string, BlockData>): Readonly<Record<string, unknown>> => ({ [b.at]: state.s }),
+      write: (state: NodeState<string, BlockData>): Readonly<Record<string, unknown>> => (b.silent ? {} : { [b.at]: state.s }),
     },
   };
 }
+
+/** A record type with no status of its own, and how its node is named: by the record's id, by its type when a business
+ *  has one, or by whoever writes it when only its file's place tells it from another. */
+export interface KeptRecord { readonly record: string; readonly schema: string; readonly key: "id" | "one" | "given" }
+/** The block of a record type with no status: the shared lifecycle `kept`, with nothing said twice. */
+export const keptBlock = (life: Lifecycle, k: KeptRecord): ResolvedBlock => ({
+  kind: k.record, record: k.record, schema: k.schema, field: "", list: null, at: "", part_id: null, says: null, fallback: "kept", silent: true,
+  states: life.states, events: life.events, moves: life.moves,
+});
 
 /** The events that take a node from one state to another, shortest first, or null when the table has no way. */
 export function pathBetween(b: ResolvedBlock, from: string, to: string): readonly string[] | null {

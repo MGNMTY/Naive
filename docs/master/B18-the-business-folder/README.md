@@ -116,6 +116,21 @@ Nothing in a folder is a fact yet.
 3. **History is a claim.** With an acts log, import replays the acts in order and keeps their dates as stated dates. Without one, every record enters dated at the upload.
 4. **A draft may have gaps.** A record that claims a draft state may leave required fields empty, and a record that claims any other state may not ([EE-496](../../decisions/EE-496.json), [a record in draft](../B7-ownership-and-master-records/record-draft.md)).
 
+### 3.1 A record with no status of its own
+
+A mission, a founder and a customer hold no status, yet something reads whether there is one. So each is a node, and they share one lifecycle, `kept` ([its contract](kinds/kept.json)). Only a person writes one, changes its words or takes it out of use; what an agent writes waits for a person as a draft ([EE-525](../../decisions/EE-525.json)). Its state is on the timeline alone, so no such record gains a field.
+
+```mermaid
+stateDiagram-v2
+  [*] --> kept: keep (a person)
+  kept --> kept: revise (a person)
+  kept --> retired: retire (a person)
+  retired --> [*]
+  note right of kept: an agent's keep, revise or retire is held for a person
+```
+
+Each record type is a kind of its own, because a kind is for life: when one gets a lifecycle of its own later, its history still reads. Every master record type with a schema and no lifecycle gets `kept` by a rule, so a new one cannot be missed. Two sorts do not get it. A type that has a status with no rules yet, such as a supplier, is owed rules of its own. A transactional record, such as a metric reading, is reported by code as well, and here only a person writes. The proofs, the contract and the gap table are written once, for `kept`.
+
 ## 4. The offline checker
 
 One command checks a folder against the conventions with no part of the Naive platform and no network: `naive folder check <path>` ([`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts)). It is pure code and decides everything it reports:
@@ -267,6 +282,25 @@ The model is section 8's: [FolderImport.tla](../D13-hosted-platform/models/box-l
 | 10 | answered | One upload at a time per business id, because the box object is named by it ([D13 section 1](../D13-hosted-platform/README.md#1-tenancy-one-durable-object-per-box-pstack-architect)). |
 | 11 | answered | The replay founds all or nothing ([section 5](#5-upload-is-the-founding-act), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 | 12 | answered | Only the founding person uploads; person-only records wait for that person's signature ([section 3](#3-a-folders-records-are-claims), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
+
+## Gap table for the `kept` kind
+
+The lifecycle of [section 3.1](#31-a-record-with-no-status-of-its-own), which every record type with no status shares.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | The definition changes while an instance is live: each line names the table it was judged under, and a type that gets a lifecycle of its own lists `kept` as its earlier table ([Releases and consumers](../kernel/releases-and-consumers/README.md), [EarlierTable.tla](../kernel/models/earlier-table/EarlierTable.tla)) |
+| 2 | answered | Something it read changes: an act names the sequence its signer read, so a change to a record that moved since is refused ([SeenBySigner.tla](../kernel/models/seen-by-signer/SeenBySigner.tla)) |
+| 3 | answered | What starts it, and can it start itself: a write starts it, and it has no timer and no reaction ([record-events-test.ts](../../../packages/naive/src/engine/kinds/record-events-test.ts)) |
+| 4 | answered | An input is missing: a record that holds no id is refused until its writer names which one it is ([record-events-test.ts](../../../packages/naive/src/engine/kinds/record-events-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: what an agent writes waits as a draft that never expires, and the record stands as it was until a person answers ([ContentChange.tla](../kernel/models/content-change/ContentChange.tla)) |
+| 6 | answered | The same event arrives twice: the same signed act is answered as it was, and lands once ([door-test.ts](../../../packages/kernel/src/door/door-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: an agent's wrong words are held, so a person reads them before they stand ([ContentChange.tla](../kernel/models/content-change/ContentChange.tla), `keepstate.cfg`) |
+| 8 | answered | What bounds its cost and time: the door limits the size of an act and how often one signer writes ([limits-test.ts](../../../packages/kernel/src/door/limits-test.ts)) |
+| 9 | not applicable | Nothing leaves the box: the lifecycle calls nothing outside |
+| 10 | answered | Two of it run at once on the same thing: the second act was signed against a sequence that moved, so it is refused and read again ([SeenBySigner.tla](../kernel/models/seen-by-signer/SeenBySigner.tla)) |
+| 11 | answered | It is ended, cancelled or retired part way: a person retires it, nothing changes it after, and its history stays ([record-events-test.ts](../../../packages/naive/src/engine/kinds/record-events-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: only a person keeps, revises or retires, and an agent's try is held ([ContentChange.tla](../kernel/models/content-change/ContentChange.tla)) |
 
 ## 11. Open work
 

@@ -1,0 +1,221 @@
+{
+  "kind": "kept",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "kept",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "retired",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "keep",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person stands behind {id}"
+        },
+        {
+          "kind": "retire",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person takes {id} out of use"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "keep",
+          "to": "kept",
+          "when": []
+        },
+        {
+          "from": "kept",
+          "on": "retire",
+          "to": "retired",
+          "when": []
+        }
+      ],
+      "guards": []
+    }
+  },
+  "events": [
+    {
+      "kind": "keep",
+      "payload": "the record as it is, with every field its schema asks for",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "nothing: the record's history stays",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "what is kept is what a person agreed to",
+      "tla": "ApprovedIsAgreed",
+      "predicate": "settledStates in packages/kernel/src/door/content-change.ts: kept is reached only by a person's event, so an agent's change to it is held"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write a record as events",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record holds no id and the writer names no place for it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record moved since its writer read it",
+          "error": "SubjectMoved",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the record is out of use",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the envelope's id: the same signed act sent again is answered as it was",
+      "span": "kernel/admit",
+      "attributes": [
+        "kernel.node",
+        "kernel.entryclass",
+        "kernel.outcome",
+        "kernel.seq"
+      ]
+    },
+    {
+      "name": "read a record off its node",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a line names a table this release does not have",
+          "error": "Unreadable",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "kernel/admit",
+      "attributes": [
+        "kernel.node"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "Timeline",
+      "methods": [
+        "append",
+        "read"
+      ],
+      "test_layer": "memoryTimeline"
+    },
+    {
+      "service": "KindRegistry",
+      "methods": [
+        "kinds"
+      ],
+      "test_layer": "registryFor"
+    }
+  ],
+  "records": [
+    {
+      "type": "kept",
+      "route": "the route of each record type in KEPT_RECORDS (packages/naive/src/engine/kinds/blocks.ts)",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "the record types that have this lifecycle",
+      "formula": "keptFrom in packages/naive/importers/record-kinds.ts: every master record type of the data model with a JSON schema, no transitions block, no hand-written kind, and no status of its own that still has no rules",
+      "examples": [
+        {
+          "inputs": {
+            "record": "mission"
+          },
+          "output": "it has this lifecycle"
+        },
+        {
+          "inputs": {
+            "record": "supplier"
+          },
+          "output": "it has not: its status still needs rules of its own"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-events-test.ts",
+      "scenario": "ContentChange.tla, keepstate: an agent rewrites what a person stands behind, and the write keeps its state",
+      "end_state": "kept, with the words the person agreed to, and the agent's change held"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-events-test.ts",
+      "scenario": "a person takes a record out of use, and a change to it arrives after",
+      "end_state": "retired: the change is refused and the record reads back as none"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the sequence of the business's timeline",
+    "concurrent_writes": "an act names the node's sequence its signer read, so the second of two is refused and its signer reads again"
+  },
+  "terms": [
+    "record",
+    "record type",
+    "person-only record"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/lifecycles.json",
+      "packages/naive/importers/record-kinds.ts",
+      "packages/naive/src/engine/kinds/record-kind.ts",
+      "packages/naive/src/engine/kinds/record-events.ts"
+    ],
+    "non_goals": [
+      "a record type whose own status still has no rules: it gets a lifecycle of its own",
+      "records kept as prose, and transactional records, which code reports too"
+    ],
+    "prerequisites": [
+      "naive-record-events"
+    ]
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is part of this lifecycle: whoever writes a record brings its words"
+    }
+  ]
+}

@@ -160,7 +160,7 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
 
 // The repository as it stands.
 {
-  const { blocks, problems } = await runPromise(readBlocks());
+  const { blocks, problems, kept, life } = await runPromise(readBlocks());
   expect("every committed block resolves with no problem", problems.length === 0, problems.join("; "));
   const kinds = blocks.map((b) => b.kind);
   expect("the pilot six are among the blocks", ["bug", "goal", "meeting", "meeting-agenda-item", "risk", "support-case"].every((k) => kinds.includes(k)));
@@ -170,9 +170,11 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
     const values = statusEnum(schema, b.field);
     return values !== null && values.every((v) => v in b.states) && Object.keys(b.states).every((s) => values.includes(s));
   }));
-  expect("blocks.ts matches a fresh run", readFileSync(join(root, "packages/naive/src/engine/kinds/blocks.ts"), "utf8") === renderBlocks(blocks));
+  expect("blocks.ts matches a fresh run", readFileSync(join(root, "packages/naive/src/engine/kinds/blocks.ts"), "utf8") === renderBlocks(blocks, kept, life));
   const coverage = JSON.parse(readFileSync(join(root, "packages/naive/src/checks/graph-coverage.json"), "utf8")) as { covered: Record<string, string>; exceptions: Record<string, string> };
   const next = withCoverage(coverage, blocks);
+  const at = new Set([...blocks.map((b) => b.record), ...kept.map((k) => k.record)]);
+  expect("no record type is on two lifecycles", at.size === new Set(blocks.map((b) => b.record)).size + kept.length);
   expect("every block's key is covered by its kind", blocks.every((b) => next.covered[coverageKey(b)] === b.kind));
   expect("no block's key is still an exception", blocks.every((b) => !(coverageKey(b) in next.exceptions)));
   expect("the committed coverage already holds them", blocks.every((b) => coverage.covered[coverageKey(b)] === b.kind && !(coverageKey(b) in coverage.exceptions)));

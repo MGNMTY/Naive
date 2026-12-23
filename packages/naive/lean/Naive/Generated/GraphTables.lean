@@ -1310,6 +1310,22 @@ def journal_entry : Table := {
     { src := "draft", event := "void-draft", to := some "void", guards := [] }
   ]
 }
+/-- The kept kind's table, as describe in machine.ts gives it. -/
+def kept : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "kept", stage := .«open», absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "keep", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "keep", to := some "kept", guards := [] },
+    { src := "kept", event := "retire", to := some "retired", guards := [] }
+  ]
+}
 /-- The knowledge-article kind's table, as describe in machine.ts gives it. -/
 def knowledge_article : Table := {
   states := [

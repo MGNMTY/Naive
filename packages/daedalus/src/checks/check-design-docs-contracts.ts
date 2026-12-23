@@ -8,7 +8,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe } from "../../../kernel/src/ports/run.ts";
-import { BLOCK_KINDS, REGISTERED } from "../../../naive/src/engine/kinds/index.ts";
+import { BLOCK_KINDS, LIFECYCLES } from "../../../naive/src/engine/kinds/index.ts";
 import { buildRecords } from "../builds.ts";
 import { MASTER, root } from "./check-design-docs-baseline.ts";
 import { modelFolders } from "./check-design-docs-models.ts";
@@ -63,7 +63,7 @@ export const contractFindingsOnDisk = Effect.fn("contractFindingsOnDisk")(functi
   }
   const builds = new Set((yield* buildRecords(root)).map((r) => r.id));
   const world: World = {
-    kinds: REGISTERED,
+    kinds: LIFECYCLES,
     schemaKinds: new Set(BLOCK_KINDS.map((k) => k.id as string)),
     invariants,
     builds,

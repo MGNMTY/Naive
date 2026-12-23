@@ -25,6 +25,7 @@ export const BY_HAND: Readonly<Record<string, string>> = {
 /** The record types with a hand-written kind that no reference can name as a node, each with why. */
 export const NOT_ONE_NODE: Readonly<Record<string, string>> = {
   artifact: "a document is one node per rung, and a reference names the document and no rung",
+  "target-architecture": "each of its parts is a node, and a reference names the plan and no part",
   venture: "the phase it holds is keyed by the whole business",
 };
 

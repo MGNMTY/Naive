@@ -243,8 +243,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.exitCode = 2;
       return;
     }
-    const { REGISTERED, BLOCK_KINDS } = yield* Effect.promise(() => import("../../../naive/src/engine/kinds/index.ts"));
-    const kind = REGISTERED.get(id as KindId);
+    const { LIFECYCLES, BLOCK_KINDS } = yield* Effect.promise(() => import("../../../naive/src/engine/kinds/index.ts"));
+    const kind = LIFECYCLES.get(id as KindId);
     if (!kind) { console.log(`no registered kind ${id}`); process.exitCode = 2; return; }
     const generated = BLOCK_KINDS.some((k) => k.id === id);
     const path = `${MASTER}/${folder}/kinds/${id}.json`;

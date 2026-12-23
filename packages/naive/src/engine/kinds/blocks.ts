@@ -4,7 +4,7 @@
 // from a fresh run. Each entry is one block with its lifecycle merged in, which `kindFrom` in record-kind.ts
 // turns into a node kind on the one machine.
 
-import type { ResolvedBlock } from "./record-kind.ts";
+import type { KeptRecord, Lifecycle, ResolvedBlock } from "./record-kind.ts";
 
 /** Every record schema's transitions block, resolved, in kind id order. */
 export const BLOCKS: readonly ResolvedBlock[] = [
@@ -9409,4 +9409,108 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ]
   }
+];
+
+/** The lifecycle of a record with no status of its own. */
+export const KEPT: Lifecycle = {
+  "says": "A record that says something about the business and has no status of its own, such as its mission or a customer. It is there once a person stands behind it, and only a person changes its words or takes it out of use; what an agent writes waits for a person as a draft. Every master record type with no status has this lifecycle without naming it (EE-519, EE-525).",
+  "states": {
+    "kept": {
+      "stage": "open",
+      "says": "A person stands behind it"
+    },
+    "retired": {
+      "stage": "gone",
+      "absorbing": true,
+      "says": "A person took it out of use; its history stays"
+    }
+  },
+  "events": {
+    "keep": {
+      "class": "act",
+      "by": "person",
+      "agent": "hold",
+      "why": "only a person stands behind {id}"
+    },
+    "retire": {
+      "class": "act",
+      "by": "person",
+      "agent": "hold",
+      "why": "only a person takes {id} out of use"
+    }
+  },
+  "moves": [
+    {
+      "from": "absent",
+      "on": "keep",
+      "to": "kept"
+    },
+    {
+      "from": "kept",
+      "on": "retire",
+      "to": "retired"
+    }
+  ]
+};
+/** The record types that have it, in id order. */
+export const KEPT_RECORDS: readonly KeptRecord[] = [
+  {"record":"activity-assignments","schema":"activity-assignments.schema.json","key":"one"},
+  {"record":"alignment","schema":"alignment.schema.json","key":"one"},
+  {"record":"board","schema":"board.schema.json","key":"one"},
+  {"record":"budget","schema":"budget.schema.json","key":"id"},
+  {"record":"business-model","schema":"business-model.schema.json","key":"one"},
+  {"record":"competitor","schema":"competitor.schema.json","key":"id"},
+  {"record":"constraints","schema":"constraints.schema.json","key":"one"},
+  {"record":"customer","schema":"data-master.schema.json","key":"id"},
+  {"record":"data-stream","schema":"stream.schema.json","key":"id"},
+  {"record":"decision-rights","schema":"decision-rights.schema.json","key":"one"},
+  {"record":"delegation","schema":"delegation.schema.json","key":"one"},
+  {"record":"department","schema":"department.schema.json","key":"given"},
+  {"record":"element-owners","schema":"element-owners.schema.json","key":"one"},
+  {"record":"exit","schema":"exit.schema.json","key":"one"},
+  {"record":"exit-criteria","schema":"exit-criteria.schema.json","key":"given"},
+  {"record":"founder","schema":"founder.schema.json","key":"id"},
+  {"record":"founder-agreement","schema":"founder-agreement.schema.json","key":"one"},
+  {"record":"founder-private","schema":"founder-private.schema.json","key":"given"},
+  {"record":"fund-terms","schema":"fund-terms.schema.json","key":"one"},
+  {"record":"fund-thesis","schema":"fund-thesis.schema.json","key":"one"},
+  {"record":"icp","schema":"icp-profile.schema.json","key":"id"},
+  {"record":"industry-anatomy","schema":"industry-anatomy.schema.json","key":"id"},
+  {"record":"internal-terms","schema":"internal-terms.schema.json","key":"one"},
+  {"record":"investor","schema":"data-master.schema.json","key":"id"},
+  {"record":"lead-plan","schema":"lead-plan.schema.json","key":"given"},
+  {"record":"market-analysis","schema":"market-analysis.schema.json","key":"one"},
+  {"record":"market-anatomy","schema":"market-anatomy.schema.json","key":"id"},
+  {"record":"marketing-brand","schema":"marketing-brand.schema.json","key":"one"},
+  {"record":"marketing-design-system","schema":"marketing-design-system.schema.json","key":"one"},
+  {"record":"marketing-message","schema":"marketing-message.schema.json","key":"id"},
+  {"record":"marketing-sitemap","schema":"marketing-sitemap.schema.json","key":"one"},
+  {"record":"mission","schema":"mission.schema.json","key":"one"},
+  {"record":"money-account","schema":"data-master.schema.json","key":"id"},
+  {"record":"ownership","schema":"ownership.schema.json","key":"one"},
+  {"record":"party","schema":"party.schema.json","key":"id"},
+  {"record":"people","schema":"people.schema.json","key":"one"},
+  {"record":"public-assets","schema":"public-assets.schema.json","key":"one"},
+  {"record":"publication-policy","schema":"publication-policy.schema.json","key":"one"},
+  {"record":"publications","schema":"publications.schema.json","key":"one"},
+  {"record":"publish-terms","schema":"publish-terms.schema.json","key":"one"},
+  {"record":"site-presence","schema":"site-presence.schema.json","key":"one"},
+  {"record":"support-policy","schema":"support-policy.schema.json","key":"one"},
+  {"record":"swot","schema":"swot.schema.json","key":"one"},
+  {"record":"team","schema":"team.schema.json","key":"id"},
+  {"record":"team-plan","schema":"team-plan.schema.json","key":"one"},
+  {"record":"telos","schema":"telos.schema.json","key":"one"},
+  {"record":"validation-go-to-market","schema":"validation-go-to-market.schema.json","key":"one"},
+  {"record":"validation-operations-readiness","schema":"validation-operations-readiness.schema.json","key":"one"},
+  {"record":"validation-plan","schema":"validation-plan.schema.json","key":"one"},
+  {"record":"validation-pricing","schema":"validation-pricing.schema.json","key":"one"},
+  {"record":"validation-problem","schema":"validation-problem.schema.json","key":"one"},
+  {"record":"validation-product-market-fit","schema":"validation-product-market-fit.schema.json","key":"one"},
+  {"record":"validation-solution","schema":"validation-solution.schema.json","key":"one"},
+  {"record":"validation-team","schema":"validation-team.schema.json","key":"one"},
+  {"record":"value-proposition","schema":"value-proposition.schema.json","key":"one"},
+  {"record":"values","schema":"values.schema.json","key":"one"},
+  {"record":"vision","schema":"vision.schema.json","key":"one"},
+  {"record":"workspace","schema":"workspace.schema.json","key":"one"},
+  {"record":"workspace-founder","schema":"workspace-founder.schema.json","key":"id"},
 ];

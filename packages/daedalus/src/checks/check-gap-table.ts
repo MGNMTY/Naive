@@ -5,7 +5,8 @@
 //
 // What it reads:
 //   - every view: a folder of docs/master/ named by its id (A0-..., C2-1-...), as `view:<id>` (C2-1 is `view:C2.1`);
-//   - every node kind of the venture graph (KINDS in ../engine/kinds/index.ts), as `kind:<id>`;
+//   - every node kind of the venture graph (LIFECYCLES in ../engine/kinds/index.ts), as `kind:<id>`. The record types
+//     that share the lifecycle `kept` are one subject, `kind:kept`;
 //   - each view's README.md. A heading whose text holds "Gap table" starts a table. If the heading names a kind in
 //     backticks, the table is that kind's; otherwise it is the view's own. The first markdown table under it is read.
 //   - every page under a view (a Markdown file beside its README), as `page:<view id>/<file>` (EE-485). A page has
@@ -37,7 +38,7 @@ import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
 import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
-import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
+import { LIFECYCLES } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { designPages, MASTER, tablesIn, viewFolders, type Page, type Subject, type Table } from "./gap-tables.ts";
 
@@ -130,7 +131,7 @@ export const checkGapTable = Effect.gen(function* () {
   const fs = yield* Files;
   const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
   const listed: Missing = { missing: yield* readMembers(root, MISSING, "missing") };
-  const kinds = KINDS.map((k) => k.id as string);
+  const kinds = [...LIFECYCLES.keys()].map(String);
   const pagesListed: Missing = { missing: yield* readMembers(root, PAGES_MISSING, "missing") };
   const subjects: Subject[] = [];
   const tables: Table[] = [];

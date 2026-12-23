@@ -5,7 +5,7 @@ import { edgesOf, effective } from "../../../../kernel/src/graph/model-graph.ts"
 import { edgeRules, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 import { nodeId, type Instant, type KindId, type NodeId, type NodeState, type Sha } from "../../../../kernel/src/machine/machine.ts";
 import { rungNode } from "./document.ts";
-import { BLOCK_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
+import { BLOCK_KINDS, KEPT_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
 
 const id = (kind: string, key: string): NodeId => nodeId(kind as KindId, key);
 const state = (s: string, data: unknown): NodeState<string, unknown> => ({ s, data, causes: [] });
@@ -38,7 +38,7 @@ const NONE: Readonly<Record<string, string>> = {
 };
 
 test("every hand-written kind says what its nodes depend on, or why they depend on nothing", () => {
-  const generated = new Set<string>(BLOCK_KINDS.map((k) => k.id));
+  const generated = new Set<string>([...BLOCK_KINDS, ...KEPT_KINDS].map((k) => k.id));
   const silent = KINDS.filter((k) => k.source === "events" && !generated.has(k.id) && !REGISTERED.get(k.id)?.produces).map((k) => k.id as string);
   assert.deepEqual(silent, Object.keys(NONE).sort());
 });

@@ -5,7 +5,7 @@ import { edgesOf, effective } from "../../../../kernel/src/graph/model-graph.ts"
 import { edgeRules, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 import { nodeId, parseNodeId, type Actor, type Instant, type KindId, type NodeId, type NodeState, type Occurrence } from "../../../../kernel/src/machine/machine.ts";
 import { BLOCKS } from "./blocks.ts";
-import { BLOCK_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
+import { BLOCK_KINDS, KEPT_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
 import { BY_HAND, kindOfRecord, NOT_ONE_NODE, withRefs } from "./record-edges.ts";
 
 const ADA: Actor = { kind: "person", id: "ada", verified: true };
@@ -77,13 +77,13 @@ test("the other record depends where the reference points at its whole", () => {
   assert.deepEqual(world([["goal/first-ten", "propose", { parent: "revenue" }]]).edges, ["goal/revenue contains goal/first-ten"]);
 });
 
-test("a reference to a node says its edge, one to no node says none, and every record type with a node is known", () => {
+test("a reference to a node says its edge, one to no node says none, and every record type with a kind written by hand is known", () => {
   const block = BLOCKS.find((b) => b.record === "service")!, kinds = kindOfRecord(BLOCKS);
   assert.match(withRefs(block, [{ field: "connections[]", to: "connection" }], kinds).problems.join(), /^service\.connections\[\]: it names a connection, which is a node, and says no edge/);
   assert.match(withRefs(block, [{ field: "x", to: "postmortem-notes", edge: "on" }], kinds).problems.join(), /has no node a reference can name, so on joins nothing/);
   assert.deepEqual(withRefs(block, [{ field: "x", to: "postmortem-notes" }], kinds).problems, []);
-  const byBlock = new Set<string>(BLOCK_KINDS.map((k) => k.id));
-  const hand = KINDS.flatMap((k) => (k.source === "events" && !byBlock.has(k.id) && k.stored && !k.stored.parts ? [k.stored.record] : [])).sort();
+  const byBlock = new Set<string>([...BLOCK_KINDS, ...KEPT_KINDS].map((k) => k.id));
+  const hand = KINDS.flatMap((k) => (k.source === "events" && !byBlock.has(k.id) && k.stored ? [k.stored.record] : [])).sort();
   assert.deepEqual([...Object.keys(BY_HAND), ...Object.keys(NOT_ONE_NODE)].sort(), hand);
   for (const k of Object.values(BY_HAND)) assert.ok(REGISTERED.has(k as KindId), k);
   assert.equal(nodeId("service" as KindId, "a"), "service/a");

@@ -133,6 +133,21 @@
         { "from": ["proposed", "in-force"], "on": "retire", "to": "retired" },
         { "from": "in-force", "on": "supersede", "to": "superseded" }
       ]
+    },
+    "kept": {
+      "says": "A record that says something about the business and has no status of its own, such as its mission or a customer. It is there once a person stands behind it, and only a person changes its words or takes it out of use; what an agent writes waits for a person as a draft. Every master record type with no status has this lifecycle without naming it (EE-519, EE-525).",
+      "states": {
+        "kept": { "stage": "open", "says": "A person stands behind it" },
+        "retired": { "stage": "gone", "absorbing": true, "says": "A person took it out of use; its history stays" }
+      },
+      "events": {
+        "keep": { "class": "act", "by": "person", "agent": "hold", "why": "only a person stands behind {id}" },
+        "retire": { "class": "act", "by": "person", "agent": "hold", "why": "only a person takes {id} out of use" }
+      },
+      "moves": [
+        { "from": "absent", "on": "keep", "to": "kept" },
+        { "from": "kept", "on": "retire", "to": "retired" }
+      ]
     }
   }
 }

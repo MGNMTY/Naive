@@ -6738,6 +6738,37 @@ example : step journal_entry "absent" "no-such-event" { principal := .agent, sys
 example : step journal_entry "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step journal_entry "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
+/-! ## kept: 28 cases over 3 states and 2 events -/
+
+example : step kept "absent" "keep" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "kept", verdict := .moved } := by decide
+example : step kept "absent" "keep" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step kept "absent" "keep" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step kept "absent" "keep" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step kept "absent" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step kept "absent" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step kept "absent" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step kept "absent" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step kept "kept" "keep" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "kept", verdict := .refused .noRow } := by decide
+example : step kept "kept" "keep" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "kept", verdict := .refused .noRow } := by decide
+example : step kept "kept" "keep" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "kept", verdict := .refused .noRow } := by decide
+example : step kept "kept" "keep" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "kept", verdict := .refused .noRow } := by decide
+example : step kept "kept" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step kept "kept" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "kept", verdict := .held } := by decide
+example : step kept "kept" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "kept", verdict := .held } := by decide
+example : step kept "kept" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "kept", verdict := .held } := by decide
+example : step kept "retired" "keep" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "retired" "keep" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "retired" "keep" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "retired" "keep" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "retired" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "retired" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "retired" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "retired" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step kept "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step kept "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step kept "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step kept "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
 /-! ## knowledge-article: 148 cases over 6 states and 6 events -/
 
 example : step knowledge_article "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "draft", verdict := .moved } := by decide

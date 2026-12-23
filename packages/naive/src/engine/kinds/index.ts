@@ -15,7 +15,7 @@ import { productOf, type Extension } from "../../platform/extensions/extension.t
 import { NAIVE_WORDS } from "../../platform/graph/naive-words.ts";
 /** The words those kinds are written in (`kindProblems`). */
 export { WORDS } from "../../platform/graph/naive-words.ts";
-import { BLOCKS } from "./blocks.ts";
+import { BLOCKS, KEPT, KEPT_RECORDS } from "./blocks.ts";
 import { box } from "./box.ts";
 import { build } from "./build.ts";
 import { claimKind } from "./claim.ts";
@@ -36,7 +36,7 @@ import { publication } from "./publication.ts";
 import { reasoningLoopKind } from "./reasoning-loop.ts";
 import { recipe } from "./recipe.ts";
 import { roadmapItem } from "./roadmap-item.ts";
-import { kindFrom } from "./record-kind.ts";
+import { keptBlock, kindFrom } from "./record-kind.ts";
 import { role } from "./role.ts";
 import { route } from "./route.ts";
 import { signingKey } from "./signing-key.ts";
@@ -51,11 +51,24 @@ const HAND = [box, build, claimKind, connection, copyElement, decision, document
 /** The kinds generated from the record schemas' transitions blocks, in id order. */
 export const BLOCK_KINDS = BLOCKS.map(kindFrom);
 
+/** The kinds of the records with no status of their own, all on the one lifecycle `kept`. */
+export const KEPT_KINDS = KEPT_RECORDS.map((k) => kindFrom(keptBlock(KEPT, k)));
+
+/** The lifecycle those kinds share, as one kind named for it. It is in no registry: a proof, a contract or a table of
+ *  questions about it answers for each of them. */
+export const KEPT_LIFECYCLE: RegisteredKind = describe(kindFrom(keptBlock(KEPT, { record: "kept", schema: "", key: "id" })));
+
 /** Every kind layer B defines, hand-written and generated alike, in id order. */
-export const KINDS = [...HAND, ...BLOCK_KINDS].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+export const KINDS = [...HAND, ...BLOCK_KINDS, ...KEPT_KINDS].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
 /** Every kind of `KINDS` with its table and version, by id: what a check reads when it needs no extension's kinds. */
 export const REGISTERED: ReadonlyMap<KindId, RegisteredKind> = new Map(KINDS.map((k) => [k.id, describe(k as Parameters<typeof describe>[0])]));
+
+/** The kinds a check asks something of once for each lifecycle: `REGISTERED`, with `kept` for the records that share it. */
+export const LIFECYCLES: ReadonlyMap<KindId, RegisteredKind> = (() => {
+  const shared = new Set<KindId>(KEPT_KINDS.map((k) => k.id));
+  return new Map([...[...REGISTERED].filter(([id]) => !shared.has(id)), [KEPT_LIFECYCLE.id, KEPT_LIFECYCLE] as const].sort(([a], [b]) => (a < b ? -1 : 1)));
+})();
 
 /** Naive as one product of an executable model: its words and its kinds. */
 export const NAIVE: Product = { ...NAIVE_WORDS, kinds: KINDS as readonly unknown[] as readonly AnyKind[] };

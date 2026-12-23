@@ -1,4 +1,4 @@
-// Naive's side of the kernel's door for the records whose kinds come from a lifecycle: one write of a record as the
+// Naive's side of the kernel's door for the records whose kinds come from a lifecycle, their own or the shared one of a record with no status: one write of a record as the
 // events of its nodes, and the record read back off those nodes (EE-497, EE-525). The kernel knows events and nodes;
 // Naive knows records. Pure.
 //
@@ -12,9 +12,9 @@ import { isDeepStrictEqual } from "node:util";
 import { changeOf } from "../../../../kernel/src/door/content-change.ts";
 import { nodeId, type KindId, type NodeId, type NodeState } from "../../../../kernel/src/machine/machine.ts";
 import type { Change } from "../../../../kernel/src/reads/index.ts";
-import { BLOCKS } from "./blocks.ts";
+import { BLOCKS, KEPT, KEPT_RECORDS } from "./blocks.ts";
 import { REGISTERED } from "./index.ts";
-import { ABSENT, pathBetween, statusIn, type ResolvedBlock } from "./record-kind.ts";
+import { ABSENT, keptBlock, pathBetween, statusIn, type KeptRecord, type ResolvedBlock } from "./record-kind.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
 /** One event of one node, as an envelope names it, with what it changes. Null when it changes only the state. */
@@ -24,10 +24,13 @@ export type Written = { readonly events: readonly WriteEvent[] } | { readonly re
 const isObj = (x: unknown): x is Fields => x !== null && typeof x === "object" && !Array.isArray(x);
 const without = (o: Fields, key: string): Fields => Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== key && v !== undefined));
 
-/** The lifecycles of one record type: its own, and one for each list whose items are nodes. */
-interface Shape { readonly own: ResolvedBlock; readonly parts: readonly (ResolvedBlock & { readonly list: string })[] }
-const SHAPES: ReadonlyMap<string, Shape> = new Map(BLOCKS.filter((b) => b.list === null).map((own) =>
-  [own.record, { own, parts: BLOCKS.filter((b): b is ResolvedBlock & { readonly list: string } => b.record === own.record && b.list !== null) }]));
+/** The lifecycles of one record type: its own, and one for each list whose items are nodes. `key` names its node. */
+interface Shape { readonly own: ResolvedBlock; readonly key: KeptRecord["key"]; readonly parts: readonly (ResolvedBlock & { readonly list: string })[] }
+const SHAPES: ReadonlyMap<string, Shape> = new Map([
+  ...BLOCKS.filter((b) => b.list === null).map((own): [string, Shape] =>
+    [own.record, { own, key: "id", parts: BLOCKS.filter((b): b is ResolvedBlock & { readonly list: string } => b.record === own.record && b.list !== null) }]),
+  ...KEPT_RECORDS.map((k): [string, Shape] => [k.record, { own: keptBlock(KEPT, k), key: k.key, parts: [] }]),
+]);
 /** The record types whose writes become events here. */
 export const WRITTEN_AS_EVENTS: ReadonlySet<string> = new Set(SHAPES.keys());
 
@@ -67,13 +70,25 @@ function nodeEvents(b: ResolvedBlock, node: NodeId, name: string, before: Fields
   return { events };
 }
 
-/** The events one write of a record is, in order, or why it is none. `named` is what the command said it does. */
-export function eventsOf(record: string, before: unknown, after: unknown, named: readonly string[] = []): Written {
+/** What names a record's node: its id, or its type when a business has one, or its place when nothing in it does. */
+export const recordKey = (record: string, body: unknown, place?: string): string | null => {
+  const shape = SHAPES.get(record);
+  return !shape ? null : shape.key === "one" ? record : shape.key === "given" ? place ?? null : isObj(body) ? keyOf(shape.own, body) : null;
+};
+
+/**
+ * The events one write of a record is, in order, or why it is none. `named` is what the command said it does, and
+ * `place` says which one a record is that holds no id when a business has several. No `after` takes a record with no
+ * status out of use.
+ */
+export function eventsOf(record: string, before: unknown, after: unknown, named: readonly string[] = [], place?: string): Written {
   const shape = SHAPES.get(record);
   if (!shape) return { refuse: `a ${record} has no lifecycle, so its write is no event` };
-  if (!isObj(after)) return { refuse: `a ${record} is an object` };
-  const was = isObj(before) ? before : null, id = keyOf(shape.own, after);
-  if (id === null) return { refuse: `a ${record} with no id is no node` };
+  const was = isObj(before) ? before : null, over = after === null && shape.own.silent && was !== null;
+  if (!isObj(after) && !over) return { refuse: `a ${record} is an object` };
+  const id = recordKey(record, isObj(after) ? after : was, place);
+  if (over && id !== null) return { events: [{ node: nodeId(shape.own.kind as KindId, id), kind: shape.own.kind, event: "retire", change: null }] };
+  if (id === null || !isObj(after)) return { refuse: shape.key === "given" ? `a ${record} holds no id, so say which one it is` : `a ${record} with no id is no node` };
   const says = (body: Fields): Fields => {
     const lists = Object.fromEntries(shape.parts.filter((p) => Array.isArray(body[p.list])).map((p) => [p.list, itemsOf(p, body).map((i) => keyOf(p, i))]));
     return { ...without(body, shape.own.at), ...lists };
@@ -98,8 +113,9 @@ export function eventsOf(record: string, before: unknown, after: unknown, named:
 /** The record its nodes say, or null when it was never written. */
 export function recordFrom(record: string, id: string, own: ReadonlyMap<NodeId, NodeState<string, unknown>>): Fields | null {
   const shape = SHAPES.get(record), at = shape && own.get(nodeId(shape.own.kind as KindId, id));
-  if (!shape || !at || at.s === ABSENT) return null;
-  const body: Record<string, unknown> = { ...(at.data as Fields), [shape.own.at]: at.s };
+  // What says nothing of its state is gone once it is out of use. Any other record says so itself.
+  if (!shape || !at || at.s === ABSENT || (shape.own.silent && shape.own.states[at.s]?.absorbing)) return null;
+  const body: Record<string, unknown> = { ...(at.data as Fields), ...(shape.own.silent ? {} : { [shape.own.at]: at.s }) };
   for (const p of shape.parts) if (Array.isArray(body[p.list])) {
     body[p.list] = (body[p.list] as readonly string[]).map((key) => {
       const item = own.get(nodeId(p.kind as KindId, id, key))!;
