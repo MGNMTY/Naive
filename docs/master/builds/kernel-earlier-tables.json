@@ -1,0 +1,60 @@
+{
+  "id": "kernel-earlier-tables",
+  "realizes": [
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-500"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "a deadline that passed under the old table stays passed, though the new table has none",
+        "test": "packages/kernel/src/machine/earlier-tables-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "the first line under the new table is stepped from a state that table has",
+        "test": "packages/kernel/src/machine/earlier-tables-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "a running deadline keeps the date it was given, under the state's new name",
+        "test": "packages/kernel/src/machine/earlier-tables-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "a node's lines name three versions of its kind",
+        "test": "packages/kernel/src/machine/earlier-tables-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "a line under an older table after a newer one is an anomaly",
+        "test": "packages/kernel/src/machine/earlier-tables-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "a release changes only a fold: the kind takes a version, and the lines before keep their data",
+        "test": "packages/kernel/src/machine/earlier-tables-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "an earlier version of another kind, or one with the same table, is refused",
+        "test": "packages/kernel/src/machine/earlier-tables-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/machine/earlier-tables-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/machine/earlier-tables-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
