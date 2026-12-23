@@ -1,18 +1,37 @@
-// What Cloudflare needs to know to run the platform's Worker. Nothing here was deployed, and no secret is here: the
-// three secrets are named so a person can set them, and their values never enter a file.
-//
-// Not ready to deploy: the database is not made, so it has no `database_id`; src/worker.ts exports the platform over a founder's space that is not built, so there is no
-// default export yet, and the domain is not chosen.
+// What Cloudflare needs to know to run the platform's Worker. Nothing here was deployed. Every address and name the platform
+// goes by is here and nowhere in the code. No secret is here: the four are named so that deploy.ts can set them, and their
+// values never enter a file. The ids of the database and the key namespace are missing, because neither was made: deploy.ts
+// reads them from the account.
 {
   "name": "naive-platform",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // The record types' resolver works out its folder when it is loaded, from an address a bundled module does not have.
+  "define": { "import.meta.url": "\"file:///naive/packages/naive/src/records/index.ts\"" },
   "workers_dev": false,
   "preview_urls": false,
+  "limits": { "cpu_ms": 30000 },
+  "observability": { "enabled": true },
+  // The one address. A passkey belongs to PASSKEY_DOMAIN, so changing that later strands every passkey.
+  "routes": [{ "pattern": "naive.everything-ecosystem.dev", "custom_domain": true }],
+  "vars": {
+    "PLATFORM_ORIGIN": "https://naive.everything-ecosystem.dev",
+    "PASSKEY_DOMAIN": "everything-ecosystem.dev",
+    "MAIL_FROM": "signin@naive.everything-ecosystem.dev"
+  },
   "d1_databases": [{ "binding": "ACCOUNTS", "database_name": "naive-accounts", "migrations_dir": "migrations" }],
-  "send_email": [{ "name": "EMAIL" }],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["signin@naive.everything-ecosystem.dev"] }],
   "ratelimits": [{ "name": "PER_CONNECTION", "namespace_id": "1", "simple": { "limit": 10, "period": 60 } }],
-  // Variables a person sets before the first deploy: PLATFORM_ORIGIN, PASSKEY_DOMAIN and MAIL_FROM.
-  "secrets": { "required": ["ACCOUNTS_SECRET", "ADDRESS_KEY", "TOKEN_SIGNING_KEY"] }
+  // One object for each box, and one for the platform itself.
+  "durable_objects": { "bindings": [{ "name": "BOXES", "class_name": "Box" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Box"] }],
+  // One bucket for each region a founder can pick. A box is asked for in the same region, by its id. A bucket's region cannot
+  // be changed after it is made.
+  "r2_buckets": [
+    { "binding": "LINES_EU", "bucket_name": "naive-lines-eu", "jurisdiction": "eu" },
+    { "binding": "LINES_US", "bucket_name": "naive-lines-us", "jurisdiction": "us" }
+  ],
+  "kv_namespaces": [{ "binding": "KEYS" }],
+  "secrets": { "required": ["ACCOUNTS_SECRET", "ADDRESS_KEY", "TOKEN_SIGNING_KEY", "KEYS_MASTER"] }
 }

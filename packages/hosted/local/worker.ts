@@ -1,7 +1,11 @@
-// The platform on one machine: the live Worker, with the founders' spaces in memory, because the object that will hold
-// them is not built. This entry is never deployed.
-import { FounderSpaceInMemory, type FounderSpaces } from "../src/accounts/founder-space.ts";
-import { platform } from "../src/worker.ts";
+// The platform on one machine: the Worker and the boxes that would be deployed. Cloudflare's runtime has no regions on one
+// machine ("Jurisdiction restrictions are not implemented"), so here a region is only the first letters of a box's id.
+import { BoxObject, type BoxEnv, type ObjectState, type Objects } from "../../naive/src/interfaces/hosted/box-object.ts";
+import worker, { type Env } from "../src/worker.ts";
 
-const spaces: FounderSpaces = new Map();
-export default platform(FounderSpaceInMemory(spaces));
+type Region = ReturnType<Objects["jurisdiction"]>;
+export type Here<E extends BoxEnv> = Omit<E, "BOXES"> & { readonly BOXES: Region };
+const oneRegion = <E extends BoxEnv>(env: Here<E>): E => ({ ...env, BOXES: { jurisdiction: (_region: string) => env.BOXES } }) as unknown as E;
+
+export class Box extends BoxObject { constructor(state: ObjectState, env: Here<BoxEnv>) { super(state, oneRegion(env)); } }
+export default { fetch: (request: Request, env: Here<Env>): Promise<Response> => worker.fetch(request, oneRegion(env)) };

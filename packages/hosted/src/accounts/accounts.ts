@@ -2,16 +2,23 @@
 //
 // Two proofs, and the order is the design. A mailed code shows that a person reads a mailbox. It opens nothing: it only
 // starts a request that the account's passkey must finish. A touched passkey finishes it, and only then does a session
-// exist. The one exception is an account that has never had a passkey: there the page adds the first.
+// exist. An account that has never had a passkey adds its first on the page, and then uses it.
 //
-//   ask -> code mailed -> start(address, code) -> link and device secret -> page: passkey -> collect(device) -> session
+//   ask -> code mailed -> start(address, code, the device's key) -> link and device secret
+//       -> page: the passkey approves the device's key -> collect(device) -> a session, and the passkey's answer
+//
+// What the passkey signs is a statement this service writes: this key, on this device, until then (EE-342). The answer goes
+// back to the device, which shows it to each box, and the boxes check it themselves. Nothing here can act for the person.
 //
 // No method returns a stored secret as it is stored: see seal.ts.
-import { Context, Data, Effect, Layer, Option, Redacted } from "effect";
+import { Clock, Context, Data, Effect, Layer, Option, Redacted, Schema } from "effect";
+import { Approved } from "../../../naive/src/interfaces/hosted/acts.ts";
+import { type ActsStatement, actsStatement, Assertion } from "../../../naive/src/interfaces/hosted/approval.ts";
 import { AccountId, CODE_MINUTES, SignedOut, SignUpRefused, TooMany, Unavailable, type SignOutScope, type Started } from "../../../naive/src/interfaces/sign-up/contract.ts";
 import { handleOf } from "./address.ts";
 import { Limits } from "./limits.ts";
 import { codeLetter, Mail } from "./mail.ts";
+import { Rows } from "./rows.ts";
 import { seal, unseal } from "./seal.ts";
 import { COMMAND_LINE, PASSKEY_PAGE, type Auth, type DeviceRow, type Keys, type Site } from "./settings.ts";
 
@@ -29,16 +36,29 @@ export const asked = <A>(call: () => Promise<A>): Effect.Effect<A, AuthRefused> 
 /** The platform's Better Auth and what it was made from. */
 export class Platform extends Context.Service<Platform, { readonly auth: Auth; readonly site: Site; readonly keys: Keys }>()("hosted/Platform") {}
 
-/** What a link opens: the account that asked, the code to compare, and whether the account's first passkey is added. */
-export type Link = { readonly account: string; readonly userCode: string; readonly first: boolean };
+/** What a link opens: the account that asked, the code to compare, whether the account has a passkey to add first, and what
+ *  its passkey approves. The statement travels inside the sealed link, so it is stored nowhere. */
+export type Link = { readonly account: string; readonly userCode: string; readonly first: boolean; readonly statement: ActsStatement };
+/** The code, the device's key, what it calls itself, and when it asked: all a statement is made of. */
+const LinkText = Schema.fromJsonString(Schema.Tuple([Schema.NonEmptyString, Schema.NonEmptyString, Schema.NonEmptyString, Schema.Int]));
+/** A key a device made, and what the device calls itself. */
+export type NewDevice = { readonly key: string; readonly device: string };
+/** What a device collects: its session, and what the passkey answered about its key. */
+export type Collected = { readonly session: Redacted.Redacted<string>; readonly approved: Omit<Approved, "statement"> };
+/** What a passkey answered, while the device has not collected it. */
+const Kept = Schema.Struct({ status: Schema.String, expiresAt: Schema.Union([Schema.String, Schema.Number]), passkey: Schema.NullOr(Schema.String), assertion: Schema.NullOr(Schema.fromJsonString(Assertion)) });
 
 export type AccountsShape = {
   /** Mails a code. The answer is the same whether or not the address has an account. */
   readonly ask: (address: Redacted.Redacted<string>) => Effect.Effect<{ minutes: number }, TooMany | Unavailable>;
   /** Trades a right code for a link to the passkey page. It opens nothing by itself. */
-  readonly start: (address: Redacted.Redacted<string>, code: Redacted.Redacted<string>) => Effect.Effect<Started, SignUpRefused | Unavailable>;
-  /** The session, once and only once, after the passkey was touched. */
-  readonly collect: (device: Redacted.Redacted<string>) => Effect.Effect<Option.Option<Redacted.Redacted<string>>, SignUpRefused | Unavailable>;
+  readonly start: (address: Redacted.Redacted<string>, code: Redacted.Redacted<string>, device: NewDevice) => Effect.Effect<Started, SignUpRefused | Unavailable>;
+  /** The page again for someone signed in, whose device made a new key because the last one ran out. */
+  readonly again: (account: AccountId, device: NewDevice) => Effect.Effect<Started, Unavailable>;
+  /** The passkey of the account approved this link's statement. It holds once. */
+  readonly approve: (link: Link, approved: Omit<Approved, "statement">) => Effect.Effect<void, SignUpRefused | Unavailable>;
+  /** The session and the passkey's answer, once and only once, after the passkey was touched. */
+  readonly collect: (device: Redacted.Redacted<string>) => Effect.Effect<Option.Option<Collected>, SignUpRefused | Unavailable>;
   /** The account of a session, and the session's own stored token for signing it out. */
   readonly who: (session: Redacted.Redacted<string>) => Effect.Effect<{ account: AccountId; token: string }, SignedOut | Unavailable>;
   /** Whether a session still stands, by its id: an assistant's token names the session it came from. */
@@ -63,10 +83,11 @@ const codeRefusal = (e: AuthRefused): SignUpRefused | Unavailable => {
   }
 };
 
-export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits> = Layer.effect(Accounts, Effect.gen(function* () {
+export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits | Rows> = Layer.effect(Accounts, Effect.gen(function* () {
   const { auth, site, keys } = yield* Platform;
   const mail = yield* Mail;
   const limits = yield* Limits;
+  const rows = yield* Rows;
   const context = asked(() => auth.$context).pipe(Effect.mapError(() => down));
   const orDown = Effect.mapError((_: AuthRefused): Unavailable => down);
 
@@ -77,21 +98,23 @@ export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits
       LimitsUnavailable: () => Effect.fail(down),
     }));
     const code = yield* asked(() => auth.api.createVerificationOTP({ body: { email: handle, type: "sign-in" } })).pipe(orDown);
-    yield* mail.send(codeLetter(address, code, CODE_MINUTES)).pipe(Effect.mapError(() => new Unavailable({ message: "Naive could not send the mail just now. Try again in a minute." })));
+    yield* mail.send(codeLetter(address, code, CODE_MINUTES)).pipe(
+      Effect.tapError((e) => Effect.logWarning("a code was not sent", e.code)),
+      Effect.mapError(() => new Unavailable({ message: "The code was not sent. Try again in a minute." })),
+    );
     return { minutes: CODE_MINUTES };
   });
 
-  const start = Effect.fn("hosted/Accounts.start")(function* (address: Redacted.Redacted<string>, code: Redacted.Redacted<string>) {
-    const handle = yield* handleOf(keys.address, address);
-    const signedIn = yield* asked(() => auth.api.signInEmailOTP({ body: { email: handle, otp: Redacted.value(code).replace(/\s/g, "") } })).pipe(Effect.mapError(codeRefusal));
+  /** The page for one account and one device's key. */
+  const opens = Effect.fnUntraced(function* (account: string, { key, device }: NewDevice): Effect.fn.Return<Started, Unavailable> {
     const ctx = yield* context;
-    // Better Auth makes a session for a right code. The mailbox alone must open nothing, so it ends here, unseen.
-    yield* asked(() => ctx.internalAdapter.deleteSession(signedIn.token)).pipe(orDown);
-    const account = signedIn.user.id;
     const held = yield* asked(() => ctx.adapter.findOne({ model: "passkey", where: [{ field: "userId", value: account }] })).pipe(orDown);
     const grant = yield* asked(() => auth.api.deviceCode({ body: { client_id: COMMAND_LINE, user_id: account } })).pipe(orDown);
-    const link = yield* seal(keys.accounts, "link", grant.user_code);
+    // The time is this service's own, so a device whose clock is wrong is not let in for longer.
+    const at = yield* Clock.currentTimeMillis;
+    const link = yield* seal(keys.accounts, "link", Buffer.from(JSON.stringify([grant.user_code, key, device, at] satisfies typeof LinkText.Type)).toString("base64url"));
     return {
+      statement: actsStatement(key, device, at),
       device: Redacted.make(yield* seal(keys.accounts, "device", grant.device_code)),
       page: `${site.origin}${PASSKEY_PAGE}#${link}`,
       compare: compareCode(grant.user_code),
@@ -100,9 +123,28 @@ export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits
     };
   });
 
+  const start = Effect.fn("hosted/Accounts.start")(function* (address: Redacted.Redacted<string>, code: Redacted.Redacted<string>, device: NewDevice) {
+    const handle = yield* handleOf(keys.address, address);
+    const signedIn = yield* asked(() => auth.api.signInEmailOTP({ body: { email: handle, otp: Redacted.value(code).replace(/\s/g, "") } })).pipe(Effect.mapError(codeRefusal));
+    const ctx = yield* context;
+    // Better Auth makes a session for a right code. The mailbox alone must open nothing, so it ends here, unseen.
+    yield* asked(() => ctx.internalAdapter.deleteSession(signedIn.token)).pipe(orDown);
+    return yield* opens(signedIn.user.id, device);
+  });
+
+  const approve = Effect.fn("hosted/Accounts.approve")(function* ({ userCode }: Link, { passkey, assertion }: Omit<Approved, "statement">) {
+    // One statement writes both, so a request is never finished without the answer its device needs, and only the first counts.
+    const kept = yield* rows.first(`update "deviceCode" set "status" = 'approved', "passkey" = ?, "assertion" = ? where "userCode" = ? and "status" = 'pending' returning "id"`, passkey, JSON.stringify(assertion), userCode).pipe(Effect.mapError(() => down));
+    if (kept === null) return yield* linkEnded;
+  });
+
   const collect = Effect.fn("hosted/Accounts.collect")(function* (device: Redacted.Redacted<string>) {
     const code = yield* unseal(keys.accounts, "device", Redacted.value(device));
     if (Option.isNone(code)) return yield* linkEnded;
+    // Better Auth deletes the row as it hands out the session, so the answer is read before. While the row waits nothing is
+    // asked of Better Auth, or a touch between the two calls would hand out a session with no answer.
+    const row = yield* rows.first(`select "status", "expiresAt", "passkey", "assertion" from "deviceCode" where "deviceCode" = ?`, code.value).pipe(Effect.map(Schema.decodeUnknownOption(Kept)), Effect.mapError(() => down));
+    if (Option.isSome(row) && row.value.status === "pending" && new Date(row.value.expiresAt).getTime() > (yield* Clock.currentTimeMillis)) return Option.none();
     const granted = yield* asked(() => auth.api.deviceToken({ body: { grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: code.value, client_id: COMMAND_LINE } })).pipe(
       Effect.asSome,
       Effect.catchTag("AuthRefused", (e): Effect.Effect<Option.Option<never>, SignUpRefused | Unavailable> => {
@@ -117,7 +159,9 @@ export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits
       }),
     );
     if (Option.isNone(granted)) return Option.none();
-    return Option.some(Redacted.make(yield* seal(keys.accounts, "session", granted.value.access_token)));
+    const { passkey = null, assertion = null } = Option.getOrElse(row, () => ({}) as Partial<typeof Kept.Type>);
+    if (passkey === null || assertion === null) return yield* down;
+    return Option.some({ session: Redacted.make(yield* seal(keys.accounts, "session", granted.value.access_token)), approved: { passkey, assertion } });
   });
 
   const who = Effect.fn("hosted/Accounts.who")(function* (session: Redacted.Redacted<string>) {
@@ -142,17 +186,18 @@ export const AccountsLive: Layer.Layer<Accounts, never, Platform | Mail | Limits
   });
 
   const link = Effect.fn("hosted/Accounts.link")(function* (sealed: string) {
-    const code = yield* unseal(keys.accounts, "link", sealed);
-    if (Option.isNone(code)) return yield* linkEnded;
+    const text = yield* unseal(keys.accounts, "link", sealed);
+    if (Option.isNone(text)) return yield* linkEnded;
+    const [code, key, device, at] = yield* Schema.decodeUnknownEffect(LinkText)(Buffer.from(text.value, "base64url").toString("utf8")).pipe(Effect.mapError(() => linkEnded));
     const ctx = yield* context;
-    const row = yield* asked(() => ctx.adapter.findOne<DeviceRow>({ model: "deviceCode", where: [{ field: "userCode", value: code.value }] })).pipe(orDown);
+    const row = yield* asked(() => ctx.adapter.findOne<DeviceRow>({ model: "deviceCode", where: [{ field: "userCode", value: code }] })).pipe(orDown);
     if (!row?.userId || row.status !== "pending" || new Date(row.expiresAt).getTime() <= Date.now()) return yield* linkEnded;
     const account = row.userId;
     const held = yield* asked(() => ctx.adapter.findOne({ model: "passkey", where: [{ field: "userId", value: account }] })).pipe(orDown);
-    return { account, userCode: row.userCode, first: held === null };
+    return { account, userCode: row.userCode, first: held === null, statement: actsStatement(key, device, at) };
   });
 
-  return { ask, start, collect, who, stands, signOut, link };
+  return { ask, start, again: opens, approve, collect, who, stands, signOut, link };
 }));
 
 /** Eight letters and digits in two halves, easy to compare by eye. */

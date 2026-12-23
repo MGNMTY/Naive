@@ -3,6 +3,7 @@
 // limiter counts per location and per 10 or 60 seconds only (developers.cloudflare.com/workers/runtime-apis/bindings/
 // rate-limit, read 2026-12-23). That limiter is used for the one thing that must never be stored: the network address.
 import { Clock, Context, Data, Effect, Layer } from "effect";
+import type { Database } from "./rows.ts";
 
 /** The numbers, in one place. Proposed, and not yet agreed: the design left them open (accounts-and-businesses.md, gap 8). */
 export const CODES_AN_HOUR = 5;
@@ -18,10 +19,6 @@ export type LimitsShape = {
   readonly code: (handle: string) => Effect.Effect<void, LimitReached | LimitsUnavailable>;
 };
 export class Limits extends Context.Service<Limits, LimitsShape>()("hosted/Limits") {}
-
-/** The part of D1 the platform's own statements use. */
-export type Statement = { readonly bind: (...values: readonly (string | number)[]) => Statement; readonly first: <T>() => Promise<T | null>; readonly run: () => Promise<unknown> };
-export type Database = { readonly prepare: (sql: string) => Statement };
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;

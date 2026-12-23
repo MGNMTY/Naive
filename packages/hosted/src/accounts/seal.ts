@@ -5,7 +5,7 @@
 import { Effect, Option, Redacted } from "effect";
 
 /** What a sealed value is for. It is part of what is sealed, so a value made for one use is refused for another. */
-export type Purpose = "session" | "device" | "link";
+export type Purpose = "session" | "device" | "link" | "grant";
 
 const bytes = (text: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(text);
 

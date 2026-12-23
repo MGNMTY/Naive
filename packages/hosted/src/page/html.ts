@@ -22,12 +22,18 @@ export const PAGE = `<!doctype html>
   <section id="add" hidden>
     <h1>Add your passkey</h1>
     <p>A passkey is how you sign in to Naive. Your phone or computer keeps it, and asks for your face, your finger or its screen lock. There is no password.</p>${compare("add")}
+    <p>After that you use it once, to let your command line in.</p>
     <button id="add-go">Add a passkey</button>
     <button id="add-no" class="plain">This was not me</button>
   </section>
   <section id="touch" hidden>
-    <h1>Use your passkey</h1>
-    <p>This address already has a Naive account. A mailed code alone does not open it: your passkey does.</p>${compare("touch")}
+    <h1>Let your command line in?</h1>
+    <dl>
+      <dt>Your passkey lets in</dt><dd id="touch-device"></dd>
+      <dt>Until</dt><dd id="touch-until"></dd>
+      <dt>It may</dt><dd>read and change what is yours on Naive, as you</dd>
+    </dl>
+    <p>Naive itself holds no key that signs as you. A mailed code alone does not open an account: your passkey does.</p>${compare("touch")}
     <button id="touch-go">Use my passkey</button>
     <button id="touch-no" class="plain">This was not me</button>
   </section>
@@ -42,10 +48,11 @@ export const PAGE = `<!doctype html>
     <dl>
       <dt>It calls itself</dt><dd id="allow-assistant"></dd>
       <dt>It sends you back to</dt><dd id="allow-sends"></dd>
-      <dt>You are signed in as</dt><dd id="allow-person"></dd>
+      <dt>It may</dt><dd>read what is in your own space and in your organizations</dd>
+      <dt>It may not</dt><dd>change anything</dd>
+      <dt>Until</dt><dd id="allow-until"></dd>
     </dl>
-    <p>It can see who you are: your account, name, country, time zone and organization. It can change nothing. It stays connected for 30 days, or until you sign out everywhere.</p>
-    <p>Naive did not check its name. Say yes only if you just asked an assistant to connect.</p>
+    <p>Naive did not check its name. Say yes only if you just asked an assistant to connect. Your passkey is asked for once more, because it is what lets the assistant in. Signing out everywhere ends it sooner.</p>
     <button id="allow-yes">Let it in</button>
     <button id="allow-no" class="plain">No</button>
   </section>

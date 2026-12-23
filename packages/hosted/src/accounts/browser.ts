@@ -4,11 +4,14 @@
 // These are the only ways in from a browser. Better Auth's own endpoints for codes, passkeys and device requests are
 // not reachable from outside (worker.ts): its device endpoint takes any account id, and its passkey endpoint puts what
 // it is given in the address, which servers log.
-import { Data, Effect, Schema } from "effect";
-import { AccountId, SignUpRefused, Unavailable } from "../../../naive/src/interfaces/sign-up/contract.ts";
+import { Clock, Data, Effect, Schema } from "effect";
+import { challengeOf, notApproved, readingStatement, ReadingStatement, type Statement } from "../../../naive/src/interfaces/hosted/approval.ts";
+import { SignUpRefused, Unavailable } from "../../../naive/src/interfaces/sign-up/contract.ts";
 import { Accounts, asked, type AuthRefused, compareCode, linkEnded, Platform } from "./accounts.ts";
-import { FounderSpace } from "./founder-space.ts";
-import { ALLOW_PAGE, API_PATH, PASSKEY_PAGE } from "./settings.ts";
+import { spkiOf } from "./passkey-key.ts";
+import { Rows } from "./rows.ts";
+import { seal, unseal } from "./seal.ts";
+import { ALLOW_PAGE, API_PATH, PASSKEY_PAGE, tokenKeyOf } from "./settings.ts";
 
 /** How long the browser itself stays signed in after a touch, to answer one assistant's request. */
 const BROWSER_MINUTES = 10;
@@ -25,7 +28,10 @@ const LinkBody = Schema.Struct({ link: Schema.String });
 const AddBody = Schema.Struct({ link: Schema.String, response: Response_ });
 const TouchBody = Schema.Struct({ response: Response_, link: Schema.optionalKey(Schema.String), query: Schema.optionalKey(Schema.String) });
 const QueryBody = Schema.Struct({ query: Schema.String });
-const AnswerBody = Schema.Struct({ query: Schema.String, allow: Schema.Boolean });
+const AnswerBody = Schema.Struct({ query: Schema.String, allow: Schema.Boolean, grant: Schema.optionalKey(Schema.String), response: Schema.optionalKey(Response_) });
+const TouchOptions = Schema.Struct({ link: Schema.optionalKey(Schema.String) });
+/** The parts of a browser's answer that say which passkey was used, and prove it. */
+const Touched = Schema.Struct({ id: Schema.NonEmptyString, response: Schema.Struct({ clientDataJSON: Schema.NonEmptyString, authenticatorData: Schema.NonEmptyString, signature: Schema.NonEmptyString }) });
 
 const read = <S extends Schema.Constraint & { readonly DecodingServices: never }>(schema: S, body: unknown) =>
   Schema.decodeUnknownEffect(schema)(body).pipe(Effect.mapError(() => new PageRefused({ why: "not-understood", message: "The page sent something Naive does not read. Open the address from your command line again." })));
@@ -34,8 +40,7 @@ const down = new Unavailable({ message: "Naive could not answer just now. Try ag
 
 /** The cookies of a request without the browser's own session, so whoever is signed in there has no part in a step. */
 const withoutSession = (cookie: string | null): string => (cookie ?? "").split(/;\s*/).filter((c) => c !== "" && !c.split("=")[0]!.endsWith("session_token")).join("; ");
-const cookiePair = (setCookie: string): string => setCookie.split(";")[0]!;
-const isSessionCookie = (setCookie: string): boolean => cookiePair(setCookie).split("=")[0]!.endsWith("session_token");
+const isSessionCookie = (setCookie: string): boolean => setCookie.split(";")[0]!.split("=")[0]!.endsWith("session_token");
 const shortLived = (setCookie: string): string => (isSessionCookie(setCookie) ? setCookie.replace(/Max-Age=\d+/i, `Max-Age=${BROWSER_MINUTES * 60}`) : setCookie);
 
 const passkeyRefusal = (e: AuthRefused): PageRefused | SignUpRefused | Unavailable => {
@@ -57,36 +62,39 @@ const through = Effect.fnUntraced(function* (path: string, body: unknown, cookie
   return { json, cookies: response.headers.getSetCookie() };
 });
 
-/** Finishes the command line's request with the passkey that was just used, then forgets the browser's session. */
-const finish = Effect.fnUntraced(function* (userCode: string, cookies: readonly string[]) {
-  const { auth } = yield* Platform;
-  const session = cookies.find(isSessionCookie);
-  if (!session) return yield* down;
-  const headers = new Headers({ cookie: cookiePair(session) });
-  const approved = yield* asked(() => auth.api.deviceApprove({ body: { userCode }, headers })).pipe(Effect.result);
-  yield* asked(() => auth.api.signOut({ headers })).pipe(Effect.mapError(() => down));
-  if (approved._tag === "Failure") {
-    if (approved.failure.status === 403) return yield* new PageRefused({ why: "other-account", message: "That passkey belongs to another account, so nothing was signed in. Use the passkey of the address you typed." });
-    return yield* approved.failure.status >= 500 ? down : linkEnded;
-  }
-  return answer({ done: true });
+/** What the browser is asked for: a passkey of this domain, over the hash of exactly this statement. */
+const optionsFor = (domain: string, statement: Statement) => ({ challenge: challengeOf(statement), rpId: domain, userVerification: "required", timeout: 300_000 });
+
+/** The passkey's answer to a statement, checked as every box will check it again, and only if it is this account's passkey. */
+const approvedBy = Effect.fnUntraced(function* (account: string, statement: Statement, response: unknown) {
+  const { auth, site } = yield* Platform;
+  const { id, response: { clientDataJSON, authenticatorData, signature } } = yield* read(Touched, response);
+  const row = yield* asked(() => auth.$context.then((ctx) => ctx.adapter.findOne<{ userId: string; publicKey: string }>({ model: "passkey", where: [{ field: "credentialID", value: id }] }))).pipe(Effect.mapError(() => down));
+  if (row === null) return yield* new PageRefused({ why: "no-passkey", message: "Naive does not know that passkey. Choose the one you made for Naive." });
+  if (row.userId !== account) return yield* new PageRefused({ why: "other-account", message: "That passkey belongs to another account, so nothing was signed in. Use the passkey of the address you typed." });
+  const passkey = spkiOf(row.publicKey), assertion = { client_data: clientDataJSON, authenticator_data: authenticatorData, signature };
+  if (passkey === null || notApproved(site, passkey, statement, assertion) !== null) return yield* new PageRefused({ why: "touch-again", message: "The passkey was not accepted. Try again, and use the passkey you made for Naive." });
+  return { passkey, assertion };
 });
 
-/** The account signed in in this browser, for answering an assistant. */
+/** The account signed in in this browser, for answering an assistant, and that sign-in's id. */
 const browserAccount = Effect.fnUntraced(function* (cookie: string) {
   const { auth } = yield* Platform;
   const found = yield* asked(() => auth.api.getSession({ headers: new Headers({ cookie }) })).pipe(Effect.mapError(() => down));
   if (!found) return yield* new PageRefused({ why: "touch-again", message: "Touch your passkey first. Go back to your assistant and connect again." });
-  return AccountId.make(found.user.id);
+  return { account: found.user.id, session: found.session.id };
 });
+/** What the person is asked to approve about an assistant, sealed, so the page brings back the words it showed. */
+const Grant = Schema.fromJsonString(ReadingStatement);
+const grantEnded = new PageRefused({ why: "touch-again", message: "That request has ended. Go back to your assistant and connect again." });
 
-type Step = (body: unknown, cookie: string | null) => Effect.Effect<PageAnswer, PageRefused | SignUpRefused | Unavailable, Accounts | Platform | FounderSpace>;
+type Step = (body: unknown, cookie: string | null) => Effect.Effect<PageAnswer, PageRefused | SignUpRefused | Unavailable, Accounts | Platform | Rows>;
 
 export const STEPS: Readonly<Record<string, Step>> = {
-  /** What the page shows first: which command line asked, and whether to add or to touch. */
+  /** What the page shows first: which device asked, until when it may act, and whether a passkey is added before. */
   [`${PASSKEY_PAGE}/request`]: Effect.fn("hosted/page.request")(function* (body: unknown) {
     const link = yield* (yield* Accounts).link((yield* read(LinkBody, body)).link);
-    return answer({ first: link.first, compare: compareCode(link.userCode) });
+    return answer({ first: link.first, compare: compareCode(link.userCode), device: link.statement.device, until: link.statement.until });
   }),
 
   [`${PASSKEY_PAGE}/add/options`]: Effect.fn("hosted/page.addOptions")(function* (body: unknown, cookie: string | null) {
@@ -98,24 +106,29 @@ export const STEPS: Readonly<Record<string, Step>> = {
 
   [`${PASSKEY_PAGE}/add/verify`]: Effect.fn("hosted/page.addVerify")(function* (body: unknown, cookie: string | null) {
     const { link, response } = yield* read(AddBody, body);
-    const { userCode } = yield* (yield* Accounts).link(link);
-    const added = yield* through("/passkey/verify-registration", { response, createSession: true }, withoutSession(cookie)).pipe(Effect.mapError(passkeyRefusal));
-    return yield* finish(userCode, added.cookies);
+    yield* (yield* Accounts).link(link);
+    yield* through("/passkey/verify-registration", { response }, withoutSession(cookie)).pipe(Effect.mapError(passkeyRefusal));
+    // Having a passkey approves nothing. The page asks for it next.
+    return answer({ added: true });
   }),
 
-  [`${PASSKEY_PAGE}/touch/options`]: Effect.fn("hosted/page.touchOptions")(function* (_body: unknown, cookie: string | null) {
-    const { auth } = yield* Platform;
+  [`${PASSKEY_PAGE}/touch/options`]: Effect.fn("hosted/page.touchOptions")(function* (body: unknown, cookie: string | null) {
+    const { link } = yield* read(TouchOptions, body), { auth, site } = yield* Platform;
+    if (link !== undefined) return answer(optionsFor(site.passkeyDomain, (yield* (yield* Accounts).link(link)).statement));
     const made = yield* asked(() => auth.api.generatePasskeyAuthenticationOptions({ headers: new Headers({ cookie: withoutSession(cookie) }), returnHeaders: true })).pipe(Effect.mapError(passkeyRefusal));
     return answer(made.response, made.headers.getSetCookie());
   }),
 
-  /** A touch finishes either the command line's request (a link) or an assistant's (the query it came with). */
+  /** A touch approves a device's key (a link), or signs this browser in to answer an assistant (the query it came with). */
   [`${PASSKEY_PAGE}/touch/verify`]: Effect.fn("hosted/page.touchVerify")(function* (body: unknown, cookie: string | null) {
-    const { link, query, response } = yield* read(TouchBody, body);
-    const userCode = link === undefined ? undefined : (yield* (yield* Accounts).link(link)).userCode;
-    if (userCode === undefined && query === undefined) return yield* new PageRefused({ why: "not-this-page", message: "Nothing asked for a passkey. Start in your command line with naive sign-up." });
-    const touched = yield* through("/passkey/verify-authentication", { response, ...(userCode === undefined ? { oauth_query: query } : {}) }, withoutSession(cookie)).pipe(Effect.mapError(passkeyRefusal));
-    if (userCode !== undefined) return yield* finish(userCode, touched.cookies);
+    const { link, query, response } = yield* read(TouchBody, body), accounts = yield* Accounts;
+    if (link !== undefined) {
+      const asks = yield* accounts.link(link);
+      yield* accounts.approve(asks, yield* approvedBy(asks.account, asks.statement, response));
+      return answer({ done: true });
+    }
+    if (query === undefined) return yield* new PageRefused({ why: "not-this-page", message: "Nothing asked for a passkey. Start in your command line with naive sign-up." });
+    const touched = yield* through("/passkey/verify-authentication", { response, oauth_query: query }, withoutSession(cookie)).pipe(Effect.mapError(passkeyRefusal));
     return answer({ next: touched.json["url"] }, touched.cookies.map(shortLived));
   }),
 
@@ -129,18 +142,26 @@ export const STEPS: Readonly<Record<string, Step>> = {
 
   /** What an assistant asks for. Its name is its own word for itself, so the page says so and shows where it sends. */
   [`${ALLOW_PAGE}/request`]: Effect.fn("hosted/page.allowRequest")(function* (body: unknown, cookie: string | null) {
-    const params = new URLSearchParams((yield* read(QueryBody, body)).query);
-    const account = yield* browserAccount(cookie ?? "");
-    const { auth } = yield* Platform;
-    const client = yield* asked(() => auth.api.getOAuthClientPublic({ query: { client_id: params.get("client_id") ?? "" }, headers: new Headers({ cookie: cookie ?? "" }) })).pipe(Effect.mapError(() => new PageRefused({ why: "not-this-page", message: "Naive does not know that assistant. Go back to it and connect again." })));
-    const founder = yield* (yield* FounderSpace).read(account).pipe(Effect.mapError(() => down));
-    return answer({ assistant: client.client_name ?? "An assistant with no name", sends_to: new URL(params.get("redirect_uri") ?? "about:blank").host, person: founder.facts.name ?? null, organization: founder.organization?.name ?? null });
+    const params = new URLSearchParams((yield* read(QueryBody, body)).query), id = params.get("client_id") ?? "";
+    yield* browserAccount(cookie ?? "");
+    const { auth, site, keys } = yield* Platform;
+    const client = yield* asked(() => auth.api.getOAuthClientPublic({ query: { client_id: id }, headers: new Headers({ cookie: cookie ?? "" }) })).pipe(Effect.mapError(() => new PageRefused({ why: "not-this-page", message: "Naive does not know that assistant. Go back to it and connect again." })));
+    const assistant = client.client_name ?? "An assistant with no name", statement = readingStatement(id, assistant, tokenKeyOf(keys.signing), yield* Clock.currentTimeMillis);
+    const grant = yield* seal(keys.accounts, "grant", JSON.stringify(statement));
+    return answer({ assistant, sends_to: new URL(params.get("redirect_uri") ?? "about:blank").host, until: statement.until, grant, options: optionsFor(site.passkeyDomain, statement) });
   }),
 
   [`${ALLOW_PAGE}/answer`]: Effect.fn("hosted/page.allowAnswer")(function* (body: unknown, cookie: string | null) {
-    const { query, allow } = yield* read(AnswerBody, body);
-    yield* browserAccount(cookie ?? "");
-    const said = yield* through("/oauth2/consent", { accept: allow, oauth_query: query }, cookie ?? "").pipe(Effect.mapError(() => new PageRefused({ why: "touch-again", message: "That request has ended. Go back to your assistant and connect again." })));
+    const { query, allow, grant = "", response } = yield* read(AnswerBody, body), { account, session } = yield* browserAccount(cookie ?? "");
+    if (allow) {
+      const { keys } = yield* Platform, rows = yield* Rows, text = yield* unseal(keys.accounts, "grant", grant);
+      const statement = yield* Schema.decodeUnknownEffect(Grant)(text._tag === "Some" ? text.value : "").pipe(Effect.mapError(() => grantEnded));
+      if (statement.client !== new URLSearchParams(query).get("client_id")) return yield* grantEnded;
+      const { assertion } = yield* approvedBy(account, statement, response);
+      // Kept before the assistant gets a token, so no token is out that no box would take.
+      yield* rows.first(`insert or replace into "letIn" ("session", "client", "statement", "assertion") values (?, ?, ?, ?)`, session, statement.client, JSON.stringify(statement), JSON.stringify(assertion)).pipe(Effect.mapError(() => down));
+    }
+    const said = yield* through("/oauth2/consent", { accept: allow, oauth_query: query }, cookie ?? "").pipe(Effect.mapError(() => grantEnded));
     return answer({ next: said.json["url"] ?? said.json["redirect_uri"] });
   }),
 };

@@ -3,6 +3,7 @@
 // no working secret in the database, and no key that can sign in the database.
 //
 // `tables.ts` lists every table and column these settings make, and its test fails when one appears that is not listed.
+import { createPublicKey } from "node:crypto";
 import { mcp } from "@better-auth/mcp";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
@@ -41,6 +42,12 @@ const SigningKey = Schema.fromJsonString(Schema.Struct({ kty: Schema.Literal("OK
 const keyring = (signing: Redacted.Redacted<string>) => {
   const { d, ...pub } = Schema.decodeUnknownSync(SigningKey)(Redacted.value(signing));
   return [{ id: pub.kid, alg: "EdDSA" as const, crv: "Ed25519" as const, publicKey: JSON.stringify(pub), privateKey: JSON.stringify({ ...pub, d }), createdAt: new Date(0) }];
+};
+
+/** The public half of the key that signs an assistant's tokens, base64 of its SPKI DER bytes, for what a passkey approves. */
+export const tokenKeyOf = (signing: Redacted.Redacted<string>): string => {
+  const { kty, crv, x } = Schema.decodeUnknownSync(SigningKey)(Redacted.value(signing));
+  return createPublicKey({ key: { kty, crv, x }, format: "jwk" }).export({ format: "der", type: "spki" }).toString("base64");
 };
 
 const refused = (code: string): APIError => new APIError("FORBIDDEN", { code, message: code });

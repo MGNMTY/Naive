@@ -1,21 +1,29 @@
-// The Naive platform's Worker: the entry point of what Naive hosts (D13). Today it answers for accounts only: the
-// command line's API, the one page for a passkey, OAuth for assistants, and an MCP endpoint with one tool. It is run on
-// one machine and is not deployed anywhere.
+// The Naive platform's Worker: the entry point of what Naive hosts (D13). In front it answers for accounts: the command
+// line's API, the one page for a passkey, OAuth for assistants, and an MCP endpoint that reads. Behind it are the boxes, one
+// Durable Object each, reached at /b/<box>/. It finds out which account asks and passes the request on; the box decides, by
+// signatures this Worker cannot make. It is run on one machine and is not deployed anywhere (not built).
 //
 // Each request builds its own services. Better Auth prepares itself with calls to the database, and on Workers a
 // promise started by one request may not be awaited by another.
 import { Effect, Layer, Logger, Option, Redacted, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
+import { AccountsUnavailable, Accounts as BoxAccounts } from "../../naive/src/interfaces/hosted/accounts.ts";
+import type { BoxEnv } from "../../naive/src/interfaces/hosted/box-object.ts";
+import { toBoxes } from "../../naive/src/interfaces/hosted/front.ts";
 import { Accounts, AccountsLive, Platform } from "./accounts/accounts.ts";
 import { ApiRoutes } from "./accounts/api.ts";
 import { type PageAnswer, STEPS } from "./accounts/browser.ts";
-import type { FounderSpace } from "./accounts/founder-space.ts";
-import { type Database, type Limits, LimitsInDatabase } from "./accounts/limits.ts";
+import { type Limits, LimitsInDatabase } from "./accounts/limits.ts";
 import { CloudflareMail, type EmailBinding, type Mail } from "./accounts/mail.ts";
 import { answerMcp } from "./accounts/mcp.ts";
+import { type Database, type Rows, RowsInDatabase } from "./accounts/rows.ts";
 import { mac } from "./accounts/seal.ts";
 import { ALLOW_PAGE, API_PATH, makeAuth, MCP_PATH, PASSKEY_PAGE } from "./accounts/settings.ts";
+import { type Boxes, BoxesLive } from "./boxes.ts";
 import { PAGE, STYLE } from "./page/html.ts";
+
+/** The class of every box and of the platform's own object, by the name wrangler.jsonc gives it. */
+export { BoxObject as Box } from "../../naive/src/interfaces/hosted/box-object.ts";
 
 /** The page's script, put here by build.ts. */
 declare const PAGE_SCRIPT: string;
@@ -23,10 +31,8 @@ declare const PAGE_SCRIPT: string;
 /** One of Cloudflare's rate limiters. */
 type RateLimit = { readonly limit: (of: { key: string }) => Promise<{ success: boolean }> };
 
-/** What the Worker is given. The three secrets are set by name in the vault and never written in a file. */
-export type Env = {
-  readonly PLATFORM_ORIGIN: string;
-  readonly PASSKEY_DOMAIN: string;
+/** What the Worker is given, and the boxes behind it (BoxEnv). The four secrets are set by name and never written in a file. */
+export type Env = BoxEnv & {
   readonly MAIL_FROM: string;
   readonly ACCOUNTS_SECRET: string;
   readonly ADDRESS_KEY: string;
@@ -36,9 +42,9 @@ export type Env = {
   readonly PER_CONNECTION: RateLimit;
 };
 
-const Text = Schema.Struct({ PLATFORM_ORIGIN: Schema.String.check(Schema.isPattern(/^https?:\/\/[^/]+$/)), PASSKEY_DOMAIN: Schema.NonEmptyString, MAIL_FROM: Schema.NonEmptyString, ACCOUNTS_SECRET: Schema.String.check(Schema.isMinLength(32)), ADDRESS_KEY: Schema.String.check(Schema.isMinLength(32)), TOKEN_SIGNING_KEY: Schema.NonEmptyString });
+const Text = Schema.Struct({ PLATFORM_ORIGIN: Schema.String.check(Schema.isPattern(/^https?:\/\/[^/]+$/)), PASSKEY_DOMAIN: Schema.NonEmptyString, MAIL_FROM: Schema.NonEmptyString, ACCOUNTS_SECRET: Schema.String.check(Schema.isMinLength(32)), ADDRESS_KEY: Schema.String.check(Schema.isMinLength(32)), TOKEN_SIGNING_KEY: Schema.NonEmptyString, KEYS_MASTER: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9+/]{43}=$/)) });
 
-type Services = Accounts | Platform | FounderSpace | Mail | Limits;
+type Services = Accounts | Platform | Boxes | Rows | Mail | Limits;
 
 /** On every answer. The page may run its own script and nothing else, and no other site may frame it. */
 const GUARDS = {
@@ -120,7 +126,14 @@ const step = Effect.fnUntraced(function* (request: Request, path: string) {
   );
 });
 
-const route = Effect.fnUntraced(function* (request: Request) {
+/** The account whose session a request to a box carries. A cookie is never read here. */
+const accountOf = (accounts: Accounts["Service"]) => (headers: Headers) => {
+  const session = /^Bearer (\S+)$/i.exec(headers.get("authorization") ?? "")?.[1];
+  if (session === undefined) return Effect.succeedNone;
+  return accounts.who(Redacted.make(session)).pipe(Effect.map(({ account }) => Option.some<string>(account)), Effect.catchTags({ SignedOut: () => Effect.succeedNone, Unavailable: (cause) => Effect.fail(new AccountsUnavailable({ cause })) }));
+};
+
+const route = Effect.fnUntraced(function* (request: Request, env: Env) {
   const { auth, site } = yield* Platform;
   const url = new URL(request.url);
   const { pathname } = url;
@@ -135,6 +148,7 @@ const route = Effect.fnUntraced(function* (request: Request) {
   if (pathname === `${API_PATH}/oauth2/register` && request.method === "POST") return yield* register(plain);
   if (pathname === `${API_PATH}/oauth2/token` && request.method === "POST") return yield* token(plain);
   if (OPEN[pathname] === request.method || (request.method === "GET" && pathname.startsWith("/.well-known/"))) return yield* Effect.promise(() => auth.handler(plain));
+  if (pathname.startsWith("/b/")) return yield* toBoxes(plain, env).pipe(Effect.provideService(BoxAccounts, { who: accountOf(yield* Accounts) }));
   if (pathname.startsWith("/v1/")) {
     const context = yield* Effect.context<Services>();
     const api = HttpRouter.toWebHandler(ApiRoutes.pipe(Layer.provide(Layer.succeedContext(context)), Layer.provideMerge(HttpServer.layerServices)), { disableLogger: true });
@@ -144,24 +158,25 @@ const route = Effect.fnUntraced(function* (request: Request) {
 });
 
 /** What a connection may do is counted by a hash of its network address, and only for the doors that cost something. */
-const COSTS = new Set(["/v1/sign-up/code", "/v1/sign-up/start", `${API_PATH}/oauth2/register`]);
+const COSTS = ["/v1/sign-up/code", "/v1/sign-up/start", "/v1/me/device", `${API_PATH}/oauth2/register`];
+const costs = (path: string): boolean => COSTS.includes(path) || /^\/b\/[^/]+\/found$/.test(path);
 const tooFast = Effect.fnUntraced(function* (env: Env, request: Request) {
   const from = request.headers.get("cf-connecting-ip");
-  if (from === null || !COSTS.has(new URL(request.url).pathname)) return false;
+  if (from === null || !costs(new URL(request.url).pathname)) return false;
   const key = yield* Effect.promise(() => mac(Redacted.make(env.ACCOUNTS_SECRET), `naive/connection/${from}`));
   return !(yield* Effect.promise(() => env.PER_CONNECTION.limit({ key }))).success;
 });
 
-/** The Worker, over the founders' spaces it is given. It fails closed: with a setting missing it answers nothing. */
-export const platform = (spaces: Layer.Layer<FounderSpace>) => ({
+/** The Worker. It fails closed: with a setting missing it answers nothing. */
+export default {
   fetch: (request: Request, env: Env): Promise<Response> => {
     const answer = Effect.gen(function* () {
       const text = yield* Schema.decodeUnknownEffect(Text)(env);
       if (yield* tooFast(env, request)) return json({ _tag: "TooMany", message: "That is a lot of requests from one place. Wait a minute." }, 429);
       const site = { origin: text.PLATFORM_ORIGIN, passkeyDomain: text.PASSKEY_DOMAIN };
       const keys = { accounts: Redacted.make(text.ACCOUNTS_SECRET), address: Redacted.make(text.ADDRESS_KEY), signing: Redacted.make(text.TOKEN_SIGNING_KEY) };
-      const base = Layer.mergeAll(Layer.sync(Platform, () => ({ auth: makeAuth(site, keys, env.ACCOUNTS), site, keys })), CloudflareMail(env.EMAIL, text.MAIL_FROM), LimitsInDatabase(env.ACCOUNTS), spaces);
-      return yield* route(request).pipe(Effect.provide(AccountsLive.pipe(Layer.provideMerge(base))));
+      const base = Layer.mergeAll(Layer.sync(Platform, () => ({ auth: makeAuth(site, keys, env.ACCOUNTS), site, keys })), CloudflareMail(env.EMAIL, text.MAIL_FROM), LimitsInDatabase(env.ACCOUNTS), RowsInDatabase(env.ACCOUNTS), BoxesLive(env));
+      return yield* route(request, env).pipe(Effect.provide(AccountsLive.pipe(Layer.provideMerge(base))));
     });
     return Effect.runPromise(answer.pipe(
       Effect.map(guarded),
@@ -170,4 +185,4 @@ export const platform = (spaces: Layer.Layer<FounderSpace>) => ({
       Effect.provide(Logger.layer([Logger.consoleJson])),
     ));
   },
-});
+};
