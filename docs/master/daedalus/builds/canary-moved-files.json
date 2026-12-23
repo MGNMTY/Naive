@@ -6,7 +6,8 @@
   "five_step": "2026-12-17-ci-pin",
   "decisions": [
     "EE-359",
-    "EE-371"
+    "EE-371",
+    "EE-538"
   ],
   "spec": {
     "version": 1,
@@ -30,12 +31,17 @@
         "source": "EE-359",
         "case": "the file is there and its text changed: the case cannot run, and its other place is not tried",
         "test": "packages/daedalus/src/testing/moved-files-test.ts"
+      },
+      {
+        "source": "EE-538",
+        "case": "each shipped case that names a new place applies there with the text its file holds today",
+        "test": "packages/daedalus/src/testing/moved-files-test.ts"
       }
     ],
     "acceptance": [
       "packages/daedalus/src/testing/moved-files-test.ts"
     ],
-    "skeleton": "56bef2c779e6c72a8a5735121848a6c15ebe7519",
+    "skeleton": "",
     "frozen": [
       "packages/daedalus/src/testing/moved-files-test.ts"
     ],
