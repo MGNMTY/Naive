@@ -695,6 +695,8 @@ export const steps: Step[] = [
   ["the key store: a key made in one life opens in the next, nothing found is never taken for an erasure or replaced, an entry opens under no other name, box or master key, and the encryption gives the bytes it always gave (EE-386)", "node", ["packages/kernel/src/ports/keys-test.ts"]],
   ["the Naive platform: a founder signs up from the command line, with a mailed code and a passkey in a real browser (D13, EE-363)", "node", ["--test", "packages/hosted/tests/sign-up-test.ts"]],
   ["the Naive platform: every refusal as a person tries it, and a sign-up cut short at each step (D13, EE-363)", "node", ["--test", "packages/hosted/tests/refusals-test.ts"]],
+  ["the Naive platform: how many codes one address, one place, all new addresses and one day get, and what a flood leaves for everybody else (D13, model MailDay)", "node", ["--test", "packages/hosted/tests/limits-test.ts"]],
+  ["the Naive platform: a second passkey in every box a person is in, one box away, one passkey lost, and nobody else's let in (B12, model PersonPasskeys)", "node", ["--test", "packages/hosted/tests/passkeys-test.ts"]],
   ["the Naive platform: an assistant over MCP is the same account with a touch, and ends when the person signs out (D13, EE-363)", "node", ["--test", "packages/hosted/tests/assistant-test.ts"]],
   ["the Naive platform: a device signs in, runs out and is taken off, a second one is let in, and a sign-up cut short at every step ends with one of each (D13, EE-363)", "node", ["--test", "packages/hosted/tests/devices-test.ts"]],
   ["the Naive platform: every case of the box, through the sign-up service in front of it, with real sessions (D13, EE-344)", "node", ["--test", "packages/hosted/tests/boxes-test.ts"]],
