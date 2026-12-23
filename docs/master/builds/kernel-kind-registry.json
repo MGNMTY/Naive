@@ -41,7 +41,7 @@
       "packages/kernel/src/registry/kind-registry-test.ts",
       "packages/daedalus/src/registry-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "63fc3faa2800ea569e8ef3b2277f5060f8dc3773",
     "frozen": [
       "packages/kernel/src/registry/kind-registry-test.ts",
       "packages/daedalus/src/registry-test.ts"

@@ -6,7 +6,7 @@
 //
 //   node packages/naive/src/engine/kinds/copy-element-test.ts
 
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import {
   EVENTS, NEXT, REGISTERED, STATUSES, blocks, copyElement, decisionFor, elementNode, elementStatus, transition, unapproved,
   type ElementFacts,

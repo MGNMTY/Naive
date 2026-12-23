@@ -82,7 +82,6 @@ import type { Actor as GraphActor, Admission } from "../../platform/graph/admit.
 import { nodeId } from "../../../../kernel/src/machine/machine.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { recordDoors } from "../kinds/record-kind.ts";
-import { registerKinds } from "../kinds/index.ts";
 import { draftStates, leaveDraftProblem } from "../record-draft.ts";
 import type { Instant } from "../../../../kernel/src/machine/machine.ts";
 import type { Cell, Level, RuleDefect } from "../anatomy/cells.ts";
@@ -925,9 +924,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 export const defaultSponsor = (dir: string): string => founderName(dir);
 
 /**
- * Loads every node kind into the door's registry (engine/kinds/index.ts) and the decoders of the worker, the target
- * part, the connection, the role and the permission configuration. The router already imports this module, so a
- * write finds the decoders without a new import from the router into the kinds. Called once.
+ * Registers with the door the decoders of the worker, the target part, the connection, the role and the permission
+ * configuration. The router already imports this module, so a
+ * write finds the decoders without a new import from the router into the engine. Called once.
  *
  * The permission decoder measures the ceiling against the business the write lands in, which the door hands it as
  * `where.dir` and `where.delegation`, both read by the write path (EE-308), so the decoder itself touches no file.
@@ -937,7 +936,6 @@ export const defaultSponsor = (dir: string): string => founderName(dir);
  * read in the write path, the role's declared tools and the business's connections, only when a connection is named.
  */
 export function loadAuthority(): void {
-  registerKinds();
   registerDecoder("worker", (before, after, actor) => workerAdmission(before as Worker | null, after as Worker, actor));
   registerDecoder("target-architecture", (before, after, actor) => targetAdmission(before, after, actor));
   registerDecoder("connection", (before, after, actor) => connectionAdmission(before, after, actor));

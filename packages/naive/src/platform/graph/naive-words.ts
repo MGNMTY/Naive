@@ -2,6 +2,7 @@
  * Naive's own words (EE-498): the ones its kinds and edges need and not every product does. Each carries Naive's
  * prefix, its meaning and, for an edge, its propagation rule. The kernel's words are `packages/kernel/src/vocabulary/`.
  */
+import { kindProblems as problemsIn, type KindId, type RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { edgeRules, type EdgeRules } from "../../../../kernel/src/machine/propagate.ts";
 import { edgeWord, edgeWordsOf, KERNEL_WORDS, wordsOf, type EdgeWord, type Meanings } from "../../../../kernel/src/vocabulary/kernel-words.ts";
 import type { ProductWords } from "../../../../kernel/src/vocabulary/vocabulary.ts";
@@ -46,5 +47,7 @@ declare module "../../../../kernel/src/machine/words.ts" {
 export const NAIVE_WORDS: ProductWords = { product: "naive", words: [...wordsOf("cause", CAUSES), ...edgeWordsOf(EDGES), ...wordsOf("system", SYSTEMS)] };
 /** Every word a kind of Naive's may use. `naive-words-test.ts` holds that the two lists merge with no clash. */
 export const WORDS: readonly Word[] = [...KERNEL_WORDS, ...NAIVE_WORDS.words];
+/** The machine's rules over a set of kinds, in Naive's words unless another vocabulary is given. */
+export const kindProblems = (all: ReadonlyMap<KindId, RegisteredKind>, words: readonly Word[] = WORDS): readonly string[] => problemsIn(all, words);
 /** The rules of EE-300 section 6 over those words, each declared with its word. */
 export const EDGE_RULES: EdgeRules = edgeRules(WORDS);

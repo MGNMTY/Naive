@@ -22,7 +22,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import type { MachineTable, RegisteredKind } from "../../../kernel/src/machine/machine.ts";
+import type { KindId, MachineTable, RegisteredKind } from "../../../kernel/src/machine/machine.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";
@@ -243,8 +243,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.exitCode = 2;
       return;
     }
-    const { registerKinds, BLOCK_KINDS } = yield* Effect.promise(() => import("../../../naive/src/engine/kinds/index.ts"));
-    const kind = registerKinds().find((k) => k.id === id);
+    const { REGISTERED, BLOCK_KINDS } = yield* Effect.promise(() => import("../../../naive/src/engine/kinds/index.ts"));
+    const kind = REGISTERED.get(id as KindId);
     if (!kind) { console.log(`no registered kind ${id}`); process.exitCode = 2; return; }
     const generated = BLOCK_KINDS.some((k) => k.id === id);
     const path = `${MASTER}/${folder}/kinds/${id}.json`;

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/the-machine/README.md",
-  "anchor": "4de8a4067769af12",
-  "owner": "F-master",
-  "text": "Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `KindInvalid` from `register`, replacing the five throws. Not built."
-}

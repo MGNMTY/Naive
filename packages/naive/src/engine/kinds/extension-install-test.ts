@@ -7,7 +7,7 @@
 
 import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { admit, actorOf } from "../../platform/graph/admit.ts";
 import type { InstallData, InstallEvent, InstallState } from "./extension-install.ts";
 import { EVENTS, REGISTERED, STATES, enabledIn, extensionInstall, installAdmission, installNode } from "./extension-install.ts";
