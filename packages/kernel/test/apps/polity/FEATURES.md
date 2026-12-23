@@ -43,7 +43,7 @@ stateDiagram-v2
 - **How the application reaches it.** The kind declares `amend`, lists the fields it writes in `sets`, and clears the consents in `reduce`.
 - **How to run it.** cyd amends after ada consented.
 - **What proves it.** "wording that changed after a party read it is nobody's consent" and "a contract in force is reworded by nobody".
-- **What goes wrong.** Without an `amend` of its own any person may reword an offer, and the consents already given stay on it. The kernel guards only a state that parties agreed to reach. A field no event lists in `sets` can still be added to a duty by any person.
+- **What goes wrong.** Without an `amend` of its own any person may reword an offer, and the consents already given stay on it. The kernel guards only a state that parties agreed to reach. A field no event lists in `sets` is changed only by whoever `keepers` names, so each kind here names them: the parties of a contract, and who owes a duty.
 
 ## Consent at the same instant
 
@@ -75,7 +75,7 @@ stateDiagram-v2
 - **How the application reaches it.** `raises` and `clears` on the duty, `produces` on the contract, and two edge words of its own. The words are typed by adding to `WordTypes` in `src/index.ts`.
 - **How to run it.** cyd misses the date and any party reads the contract.
 - **What proves it.** The walk reads the contract impaired and then down, from `duty/well/rope`. "a duty done late" reads it sound again.
-- **What goes wrong.** Any person may assert a relation with the same word, and so show harm on a contract they are no party to. The contract's guards read only the duties and members its wording names, so it opens no door.
+- **What goes wrong.** A kind with no `keepers` lets any person assert a relation with the same word, and so show harm on what is not theirs. A contract's parties keep it, so a stranger's is refused. The contract's guards read only the duties and members its wording names, so one a party asserts opens no door either.
 
 ## An agent that drafts
 

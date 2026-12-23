@@ -112,7 +112,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
 
     const world = yield* modelAt(lines, recordedAt as Instant), drafted = draft === null ? null : snap.at(draft);
     if (drafted?.outcome._tag === "held" && envelope.entryclass === "act") {
-      const waits = notTheirs(drafted.envelope, envelope, world, model);
+      const waits = notTheirs(drafted.envelope, (yield* openChanges(drafted.envelope)).changes, envelope, world, model);
       if (waits) return yield* refuse(waits.rule, waits.why);
     }
     if (closes) {

@@ -165,9 +165,11 @@ it("a duty starts only under the name and on the terms the contract gives it", E
   yield* says("ben", begins, "moved");
 }));
 
-it("a node a stranger relates to a contract gives nobody a ground to end or to close it", Effect.gen(function* () {
+it("a stranger relates nothing to a contract, and what a party relates to it gives nobody a ground to end or to close it", Effect.gen(function* () {
   yield* inForce;
   const relation = "relation/x", edge = { edge: "polity:owes", dependent: WELL, on: "duty/none", valid: null };
-  yield* says("mal", [{ node: relation, event: "propose", set: edge }, { node: relation, event: "assert" }], "moved", { seen: 0 });
+  const relate = [{ node: relation, event: "propose", set: edge }, { node: relation, event: "assert" }];
+  yield* says("mal", relate, /^no line, authority: only whoever contract\/well names at parties\[\] changes what it depends on/, { seen: 0 });
+  yield* says("ada", relate, "moved", { seen: 0 });
   yield* says("ben", [end], /^no line, guard/);
 }));

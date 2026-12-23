@@ -55,7 +55,7 @@ const duties = (c: C) => c.depends("polity:owes").flatMap((d) => (c.state.data.o
 const away = (c: C) => (c.state.data.parties ?? []).filter((p) => !c.nodes("member").some((m) => m.id === nodeId(MEMBER, p) && m.own.s === "here"));
 
 export const contract: NodeKind<"absent" | "offered" | "in_force" | "kept" | "ended" | "fell", Contract, { propose: Wording; amend: Wording; consent: object; refuse: object; close: object; end: object; lapse: object }> = {
-  id: CONTRACT, source: "events",
+  id: CONTRACT, source: "events", keepers: path("parties[]"),
   states: {
     absent: { stage: "absent" },
     offered: { stage: "proposed", timers: [{ timer: "offer", fires: "lapse", due: (_, d) => d.open_until as Instant }] },
@@ -117,7 +117,7 @@ type Duty = typeof Duty.Type;
 export const Tell = program("polity/Tell");
 /** `owed` holds two states, and one row on `owed` lets its party do it in either. Done late, it is `repaired`. */
 export const duty: NodeKind<"absent" | "owed" | "running" | "late" | "done" | "repaired" | "broken", Partial<Duty>, { begin: Duty; perform: object; miss: object; fail: object }> = {
-  id: DUTY, source: "events",
+  id: DUTY, source: "events", keepers: path("by"),
   states: {
     absent: { stage: "absent" },
     owed: { stage: "open", type: "compound", initial: "running" },
