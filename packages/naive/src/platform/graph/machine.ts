@@ -27,7 +27,8 @@
 // `reduce`, `raises` or the refusal text.
 
 import { createHash } from "node:crypto";
-import { chartOf, configAt, legal, macrostep, microstep, ROOT, type Chart, type Config, type Root, type StateShape, type Transition } from "./macrostep.ts";
+import { chartOf, configAt, legal, macrostep, microstep, ROOT, type Chart, type Config, type Root, type StateShape, type Trace, type Transition } from "./macrostep.ts";
+import { timersAfter, type Waiting } from "./timers.ts";
 
 declare const brand: unique symbol;
 type Brand<T, B extends string> = T & { readonly [brand]: B };
@@ -135,7 +136,7 @@ export const standingOf = (causes: readonly Cause[]): Standing =>
  * A node's own state: its status, its data and the causes its own events raised. Replay gives it. `s` is the active
  * top-level state, which is the whole of a flat kind's status. A kind with nested states adds `cfg`.
  */
-export interface NodeState<S extends string, D> { readonly s: S; readonly data: D; readonly causes: readonly Cause[]; readonly cfg?: Configuration<S> }
+export interface NodeState<S extends string, D> { readonly s: S; readonly data: D; readonly causes: readonly Cause[]; readonly cfg?: Configuration<S>; /** The timers running, each with its date. Absent while none is. */ readonly waiting?: readonly Waiting<S, Instant>[] }
 /** Every active state of a node, and what each state with a history remembers, in document order. Plain data, so a checkpoint holds it. */
 export interface Configuration<S extends string> { readonly active: readonly S[]; readonly history: Readonly<Partial<Record<S, readonly S[]>>> }
 /** A node's effective state: its own state and what its edges bring. `propagate.ts` gives it. */
@@ -194,7 +195,19 @@ export interface Action<D> {
   clears?(event: { readonly kind: string; readonly payload: unknown }): readonly CauseKey[];
 }
 /** A state: atomic when it names no type, and top-level when it names no parent. A node's stage is its top-level state's. */
-export type StateSpec<S extends string = string, D = unknown> = StateShape<S> & { readonly stage: Stage; readonly entry?: Action<D>; readonly exit?: Action<D> };
+export type StateSpec<S extends string = string, D = unknown> = StateShape<S> & { readonly stage: Stage; readonly entry?: Action<D>; readonly exit?: Action<D>; readonly timers?: readonly StateTimerSpec<D>[] };
+/**
+ * A timer of one state (`timers.ts`). Entering the state starts it, leaving the state drops it, and entering again
+ * starts it afresh. `due` is worked out once, on entry, from that instant and the data the entry left; null starts none.
+ */
+export interface StateTimerSpec<D> {
+  /** Its name, one of a kind: the line that starts it records its date by this. */
+  readonly timer: string;
+  /** The timer event it fires, with `payload` or an empty one. */
+  readonly fires: string;
+  readonly payload?: unknown;
+  due(entered: Instant, data: D): Instant | null;
+}
 /**
  * One row of the table. The first row from this state on this event whose guards all hold wins. `to: "same"` keeps
  * the status and still runs `reduce`, `raises` and `clears`, which is how a goal's amend and an element's observed
@@ -226,8 +239,6 @@ export interface GuardCtx<S extends string, D> {
 }
 /** Null when the guard holds, else the reason in one sentence. Pure. */
 export type Guard<S extends string, D> = (ctx: GuardCtx<S, D>) => string | null;
-/** An event the clock owes this state. */
-export interface Timer<M> { readonly at: Instant; readonly fire: EventOf<M> }
 export interface FieldRules {
   readonly frozen?: readonly FieldPath[];
   readonly append_only?: readonly FieldPath[];
@@ -266,8 +277,6 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   readonly reduce?: (data: D, event: EventOf<M>, to: S) => D;
   readonly raises?: (event: EventOf<M>, to: S) => readonly CauseSeed[];
   readonly clears?: (event: EventOf<M>, to: S) => readonly CauseKey[];
-  /** The clock's events this state is waiting for. Pure in the state. */
-  readonly timers?: (state: NodeState<S, D>) => readonly Timer<M>[];
   readonly fields?: Partial<Readonly<Record<S, FieldRules>>>;
   readonly stored?: Stored<S, D, M>;
   readonly level?: (state: NodeState<S, D>) => number;
@@ -316,7 +325,11 @@ export interface StepCtx {
    * was admitted when it was written, so only the door passes false.
    */
   readonly admitted: boolean;
+  /** The dates the event's line recorded for the timers it started. A recorded date is read and its rule never runs again. */
+  readonly started?: readonly StartedAt[];
 }
+/** A timer a line started, with its date as the rule gave it then. */
+export interface StartedAt { readonly timer: string; readonly due: Instant }
 
 const stay = <S extends string, D>(state: NodeState<S, D>, refusal: Refusal): Outcome<S, D> => ({ to: state, moved: false, held: false, refused: refusal });
 const froms = <S extends string>(m: { readonly from: S | readonly S[] }): readonly S[] => (Array.isArray(m.from) ? m.from : [m.from as S]);
@@ -351,7 +364,22 @@ function placed(k: KindChart, cfg: Config<string>): { readonly s: string; readon
   return { s, cfg: { active, history: Object.fromEntries(order(new Set(cfg.history.keys())).map((x) => [x, order(cfg.history.get(x)!)])) } };
 }
 /** A node placed in a top-level state with nothing else known: that state entered afresh. */
-const arriveAt = <S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M>, s: S, data: D): NodeState<S, D> => {
+const arriveAt = <S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M>, s: S, data: D, ctx?: Pick<StepCtx, "at" | "started">): NodeState<S, D> => {
+  const node = arrive(kind, s, data);
+  // The node's first state has no instant it was entered at, so only an arrival with a time starts timers.
+  return ctx ? { ...node, ...waitingAfter(kind, node, { exited: [], done: [], entered: (node.cfg?.active ?? [s]) as readonly S[] }, ctx) } : node;
+};
+/** What a node waits on after one microstep, as the field its state carries, which is absent while it waits on nothing. */
+const waitingAfter = <S extends string, D, M extends Record<string, unknown>>(
+  kind: NodeKind<S, D, M>, node: NodeState<S, D>, trace: Trace<S>, ctx: Pick<StepCtx, "at" | "started">,
+): { readonly waiting?: readonly Waiting<S, Instant>[] } => {
+  const rules = trace.entered.flatMap((state) => (kind.states[state]?.timers ?? []).map((t) => ({
+    state, timer: t.timer, fires: t.fires, due: (at: Instant) => ctx.started?.find((x) => x.timer === t.timer)?.due ?? t.due(at, node.data),
+  })));
+  const waiting = timersAfter(rules, node.waiting ?? [], [trace], ctx.at);
+  return waiting.length ? { waiting } : {};
+};
+const arrive = <S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M>, s: S, data: D): NodeState<S, D> => {
   const k = chartFor(kind as never);
   if (!k.nested) return { s, data, causes: [] };
   return { ...(placed(k, configAt(k.chart, s)) as { readonly s: S; readonly cfg?: Configuration<S> }), data, causes: [] };
@@ -385,7 +413,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   if (event.kind === "baseline" && kind.stored && kind.events[event.kind as keyof M & string] === undefined) {
     const read = kind.stored.read(event.payload);
     if (!read) return stay(state, { rule: "no-event", why: `${kind.id} cannot read what the record claims`, refuse_rule: null });
-    return { to: arriveAt(kind, read.s, read.data), moved: true, held: false, refused: null };
+    return { to: arriveAt(kind, read.s, read.data, ctx), moved: true, held: false, refused: null };
   }
   const spec: EventSpec<unknown> | undefined = kind.events[event.kind];
   if (!spec) return stay(state, { rule: "no-event", why: `${kind.id} has no event ${event.kind}`, refuse_rule: null });
@@ -424,9 +452,11 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     const cause = on === event.kind ? event : { kind: on, payload: null };
     for (const s of did.trace.exited) act(kind.states[s as S]?.exit, cause);
     const at = placed(k, did.cfg) as { readonly s: S; readonly cfg?: Configuration<S> };
+    const waiting = now.waiting;
     now = { ...at, data: now.data, causes: now.causes };
     if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
     for (const s of did.trace.entered) act(kind.states[s as S]?.entry, cause);
+    now = { ...now, ...waitingAfter(kind, waiting ? { ...now, waiting } : now, did.trace as Trace<S>, ctx) };
   });
   if (out._tag !== "Moved") return stay(state, { rule: "no-end", why: `${event.kind} sets off done events of ${kind.id} that never settle`, refuse_rule: null });
   return { to: now, moved: true, held: false, refused: null };
@@ -441,6 +471,8 @@ export interface Occurrence {
   /** Transaction time: when Naive recorded it. Replay runs in this order, always. */
   readonly at: Instant;
   readonly override: string | null;
+  /** The dates of the timers its line started, when the line recorded them. */
+  readonly timers?: readonly StartedAt[];
 }
 export interface Replayed<S extends string, D> {
   readonly state: NodeState<S, D>;
@@ -472,39 +504,42 @@ export function replay<S extends string, D, M extends Record<string, unknown>>(
     ({ actor, at, depends: () => [], override, party: () => false, admitted: true });
   const clock: Actor = { kind: "system", id: "clock" };
   let owed: Instant | null = null;
-  /** Every timer this state names that no clock at `on` fires: what bounds a checkpoint of this fold. */
-  const note = (timers: readonly { readonly at: Instant }[]): void => {
-    for (const t of timers) if (t.at > on && (owed === null || t.at < owed)) owed = t.at;
+  /** Every timer this state waits on that no clock at `on` fires: what bounds a checkpoint of this fold. */
+  const note = (waiting: readonly Waiting<S, Instant>[]): void => {
+    for (const t of waiting) if (t.due > on && (owed === null || t.due < owed)) owed = t.due;
   };
-  /** Fires every timer the state names that is due by `bound`, earliest first. */
+  /** Fires every timer the state waits on that is due by `bound`, earliest first. A timer fires once: a fired one waits no more. */
   const fireTimers = (bound: Instant): void => {
     for (let i = 0; i < TIMER_BOUND; i++) {
-      const timers = kind.timers?.(state) ?? [];
-      note(timers);
-      const due = timers.filter((t) => t.at <= bound).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-      const next = due[0];
+      const waiting = state.waiting ?? [];
+      note(waiting);
+      const next = waiting.filter((t) => t.due <= bound).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.timer < b.timer ? -1 : 1))[0];
       if (!next) return;
-      const out = step(kind, state, next.fire, ctx(clock, next.at, null));
-      if (!out.moved) { anomalies.push({ at: next.at, kind: next.fire.kind, refusal: out.refused ?? { rule: "no-row", why: "a timer was held", refuse_rule: null } }); return; }
-      state = out.to;
+      const { waiting: _all, ...rest } = state, left = waiting.filter((t) => t !== next);
+      state = left.length ? { ...rest, waiting: left } : rest;
+      const rule = kind.states[next.state]?.timers?.find((t) => t.timer === next.timer);
+      if (!rule) { anomalies.push({ at: next.due, kind: next.timer, refusal: { rule: "no-event", why: `${kind.id} has no timer ${next.timer} on ${next.state}`, refuse_rule: null } }); continue; }
+      const out = step(kind, state, { kind: rule.fires, payload: rule.payload ?? {} } as EventOf<M>, ctx(clock, next.due, null));
+      if (out.moved) state = out.to;
+      else anomalies.push({ at: next.due, kind: rule.fires, refusal: out.refused ?? { rule: "no-row", why: "a timer was held", refuse_rule: null } });
     }
-    anomalies.push({ at: bound, kind: "timer", refusal: { rule: "no-row", why: `${kind.id} fired ${TIMER_BOUND} timers at one point: a timer the state keeps naming`, refuse_rule: null } });
+    anomalies.push({ at: bound, kind: "timer", refusal: { rule: "no-row", why: `${kind.id} fired ${TIMER_BOUND} timers at one point: a timer that keeps starting itself`, refuse_rule: null } });
   };
   for (const e of events) {
     fireTimers(e.at < on ? e.at : on);
-    const out = step(kind, state, { kind: e.kind, payload: e.payload } as EventOf<M>, ctx(e.actor, e.at, e.override));
+    const out = step(kind, state, { kind: e.kind, payload: e.payload } as EventOf<M>, { ...ctx(e.actor, e.at, e.override), ...(e.timers ? { started: e.timers } : {}) });
     if (out.moved) state = out.to;
     else if (out.refused) anomalies.push({ at: e.at, kind: e.kind, refusal: out.refused });
   }
   fireTimers(on);
-  const waiting = (kind.timers?.(state) ?? []).map((t) => t.at).sort();
+  const waiting = (state.waiting ?? []).map((t) => t.due).sort();
   return { state, next_timer: waiting[0] ?? null, owed, anomalies };
 }
 
 /** The table as data: what the authority table prints and what the Lean generator reads. One row per `from`. */
 export interface MachineTable {
-  /** `nested` is there only for a state that has a parent or children, so a flat kind's table and its sha never change. */
-  readonly states: readonly { readonly s: string; readonly stage: Stage; readonly absorbing: boolean; readonly nested?: StateShape<string> }[];
+  /** `nested` is there only for a state that has a parent or children, and `timers` only for a state that has some, so any other kind's table and its sha never change. */
+  readonly states: readonly { readonly s: string; readonly stage: Stage; readonly absorbing: boolean; readonly nested?: StateShape<string>; readonly timers?: readonly { readonly timer: string; readonly fires: string }[] }[];
   readonly events: readonly {
     readonly kind: string; readonly class: EventClass; readonly by: Authority;
     readonly agent: "hold" | "refuse"; readonly refuse_rule: RefuseRule | null; readonly overridable: boolean;
@@ -563,9 +598,9 @@ const shaOf = (x: unknown): Sha => createHash("sha256").update(JSON.stringify(so
 /** A kind as data, with its table, its sha and its raw step. Pure: it records nothing. */
 export function describe<S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M> | DerivedKind<S, D>): RegisteredKind {
   const states = (Object.keys(kind.states) as S[]).map((s) => {
-    const { entry: _entry, exit: _exit, stage, ...shape } = kind.states[s] as StateSpec<string>;
+    const { entry: _entry, exit: _exit, timers, stage, ...shape } = kind.states[s] as StateSpec<string>;
     const absorbing = shape.absorbing === true;
-    return { s: s as string, stage, absorbing, ...(shape.parent !== undefined || (shape.type !== undefined && shape.type !== "atomic") ? { nested: shape } : {}) };
+    return { s: s as string, stage, absorbing, ...(shape.parent !== undefined || (shape.type !== undefined && shape.type !== "atomic") ? { nested: shape } : {}), ...(timers?.length ? { timers: timers.map(({ timer, fires }) => ({ timer, fires })) } : {}) };
   });
   const events = kind.source === "events"
     ? (Object.keys(kind.events) as (keyof M & string)[]).map((k) => {
@@ -594,9 +629,13 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const stepByGuards = kind.source === "events"
     ? (holds: readonly string[]) => {
       // The control alone: the same states, events and rows, the guards read by name, and no `reduce`, `raises`,
-      // `clears` or `timers`, which the Lean model does not model and which would read a payload no case gives.
+      // `clears`, `entry`, `exit` or `timers`, which the Lean model does not model and which would read a payload no case gives.
+      const bare = Object.fromEntries((Object.keys(kind.states) as S[]).map((s) => {
+        const { entry: _entry, exit: _exit, timers: _timers, ...rest } = kind.states[s];
+        return [s, rest];
+      })) as unknown as Readonly<Record<S, StateSpec<S, D>>>;
       const driven: NodeKind<S, D, M> = {
-        id: kind.id, source: "events", states: kind.states, initial: kind.initial, events: kind.events, moves: kind.moves, ...(kind.done ? { done: kind.done } : {}),
+        id: kind.id, source: "events", states: bare, initial: kind.initial, events: kind.events, moves: kind.moves, ...(kind.done ? { done: kind.done } : {}),
         guards: Object.fromEntries(named.map((g) => [g, (): string | null => (holds.includes(g) ? null : `${g} does not hold`)])),
       };
       return (state: NodeState<string, unknown>, k: string, payload: unknown, ctx: StepCtx): Outcome<string, unknown> =>
@@ -644,9 +683,6 @@ const STAGES: readonly Stage[] = ["absent", "proposed", "open", "done", "gone"];
 /**
  * Every rule the tables are held to, as one list of sentences, empty when they all hold. A table that breaks one of
  * these is a bug in the kind, not in a venture, so a check on it belongs in the test suite and in the generator.
- *
- * Not built: a timer whose event has no row in the state that names it. A timer's due instant comes from the node's
- * data, so which state names it is not in the table; this checks only that every timer event has a row somewhere.
  */
 export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>): readonly string[] {
   const out: string[] = [];
@@ -658,7 +694,7 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>): readonly
     const absorbing = new Set(states.filter((s) => s.absorbing).map((s) => s.s));
     const kinds_ = new Map(events.map((e) => [e.kind, e]));
     for (const s of states) if (!STAGES.includes(s.stage)) out.push(`${id}: the state ${s.s} has no stage, it has ${JSON.stringify(s.stage)}`);
-    out.push(...treeProblems(id, k.table));
+    out.push(...treeProblems(id, k.table), ...timerProblems(id, k));
     for (const m of moves) {
       if (!names.has(m.from)) out.push(`${id}: the row ${m.from} on ${m.on} comes from a state the kind lacks`);
       if (m.to !== "same" && !names.has(m.to)) out.push(`${id}: the row ${m.from} on ${m.on} goes to a state the kind lacks, ${m.to}`);
@@ -717,6 +753,26 @@ function treeProblems(id: KindId, { states, moves }: MachineTable): readonly str
     if (typeOf(m.from) === "final") out.push(`${id}: the row ${m.from} on ${m.on} leaves ${m.from}, which is final: its parent's rows leave it`);
     if (done !== null && typeOf(done) !== "compound" && typeOf(done) !== "parallel") out.push(`${id}: the row ${m.from} on ${m.on} waits for ${m.on}, which is never raised: ${done} holds no states`);
     if (m.history && !(to?.type === "compound" && to.history) && !(to?.type === "parallel")) out.push(`${id}: the row ${m.from} on ${m.on} goes to the history of ${m.to}, which keeps none`);
+  }
+  return out;
+}
+
+/** The rules of the states' timers. A timer fires while its state is active, so a row must take its event there. */
+function timerProblems(id: KindId, { table: { states, events, moves }, initial }: RegisteredKind): readonly string[] {
+  const out: string[] = [];
+  const parent = new Map(states.map((s) => [s.s, s.nested?.parent] as const));
+  const above = (s: string): readonly string[] => { const up: string[] = []; for (let p = parent.get(s); p !== undefined && !up.includes(p); p = parent.get(p)) up.push(p); return up; };
+  const started = new Set<string>(initial?.cfg?.active ?? (initial ? [initial.s] : []));
+  const seen = new Set<string>();
+  for (const { s, absorbing, nested, timers } of states) for (const t of timers ?? []) {
+    if (seen.has(t.timer)) out.push(`${id}: two timers are named ${t.timer}, and a line records a timer's date by its name`);
+    seen.add(t.timer);
+    if (started.has(s)) out.push(`${id}: the timer ${t.timer} sits on ${s}, where a node starts: no event enters it, so nothing says when the timer began`);
+    if (absorbing || nested?.type === "final") out.push(`${id}: the timer ${t.timer} sits on ${s}, which nothing leaves`);
+    const event = events.find((e) => e.kind === t.fires);
+    if (!event) out.push(`${id}: the timer ${t.timer} fires ${t.fires}, an event the kind lacks`);
+    else if (event.class !== "timer") out.push(`${id}: the timer ${t.timer} fires ${t.fires}, which is of class ${event.class} and not timer`);
+    if (!moves.some((m) => m.on === t.fires && (m.from === s || above(s).includes(m.from) || above(m.from).includes(s)))) out.push(`${id}: the timer ${t.timer} fires ${t.fires}, and no row takes it while a node is in ${s}`);
   }
   return out;
 }

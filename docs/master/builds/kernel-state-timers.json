@@ -47,7 +47,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/machine-timers-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "430d9db9f7aee2a9f0e1a09941a01e2ebd81b6b2",
     "frozen": [
       "packages/naive/src/platform/graph/machine-timers-test.ts"
     ],

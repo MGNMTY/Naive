@@ -13,7 +13,7 @@ import { memoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { blobHash, blobRel } from "../../core/blobs.ts";
 import { describe, nodeId } from "./machine.ts";
 import type {
-  EventOf, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind, Timer,
+  Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind,
 } from "./machine.ts";
 import { CHECKPOINTS, checkState, graphOf, readAll, stateOf, timelineOf } from "./checkpoints.ts";
 import type { Edge } from "./propagate.ts";
@@ -41,7 +41,7 @@ const tally = (over: { readonly extra?: boolean } = {}): NodeKind<TallyState, Ta
   source: "events",
   states: {
     absent: { stage: "absent" },
-    open: { stage: "open" },
+    open: { stage: "open", timers: [{ timer: "expires", fires: "lapse", due: (_entered, data) => data.expires as Instant | null }] },
     closed: { stage: "done", absorbing: true },
   },
   initial: { s: "absent", data: { n: 0, expires: null } },
@@ -60,9 +60,6 @@ const tally = (over: { readonly extra?: boolean } = {}): NodeKind<TallyState, Ta
   reduce: (data, event) => (event.kind === "add"
     ? { ...data, n: data.n + ((event.payload as { n?: number }).n ?? 0) }
     : data),
-  timers: (state): readonly Timer<TallyEvents>[] => (state.s === "open" && state.data.expires !== null
-    ? [{ at: state.data.expires as Instant, fire: { kind: "lapse", payload: {} } as EventOf<TallyEvents> }]
-    : []),
 });
 
 const kindsOf = (k: NodeKind<TallyState, TallyData, TallyEvents>): ReadonlyMap<KindId, RegisteredKind> =>

@@ -13,7 +13,7 @@ Every node kind is a statechart in Harel's sense: states nest inside states, par
 | Verification method | analysis: [models/statechart](../models/statechart/Statechart.tla), TLC 1.7.4, `design.cfg` holds in 59 distinct states, `noexit.cfg`, `nohistory.cfg` and `earlydone.cfg` each break one rule; the Lean model over configurations is not built |
 | Evidence | the model above; the machine, `packages/naive/src/platform/graph/machine.ts` on `packages/naive/src/platform/graph/macrostep.ts`; `packages/naive/lean/Naive/Graph/Machine.lean` for flat kinds |
 | Encoded as schema | yes: `StateSpec`, `Configuration` and `Move` in `packages/naive/src/platform/graph/machine.ts` |
-| Implemented | partial: `step`, `replay` and `kindProblems` over nested states; no registered kind has nested states yet |
+| Implemented | partial: `step`, `replay` and `kindProblems` over nested states; no registered kind has nested states or timers yet |
 | Sources | [EE-300](../../../decisions/EE-300.json); Torian 2026-12-22 04:06Z and 04:10Z; W3C SCXML 1.0 (2015) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | FD1 (stateful objects on one graph) |
@@ -128,6 +128,8 @@ Replay takes each guard's answer from the moved line, held or overridden with a 
 
 A state lists its timers, each with the event it fires and a rule for its due date. `timersAfter` in `packages/naive/src/platform/graph/timers.ts` works them out from a macrostep's trace: the timers of the states it left are gone, and the timers of the states it entered start. A paused node therefore has no deadline of the state it paused in, and resuming through history starts that deadline again in full. A kind whose date must survive a pause keeps the date in the node's data, and its rule reads it from there.
 
+`step` keeps the running timers on the node (`NodeState.waiting`), so a checkpoint holds them, and `replay` fires each at its own date, once. The rule for a date runs when the state is entered and never again, and a date the line recorded wins over the rule. A move that stays (`"same"`) starts and drops nothing. A node's first state is entered by no event, so `kindProblems` refuses a timer there. It also refuses a timer on a state nothing leaves, one whose event no row takes in that state, and two timers of one name ([`machine-timers-test.ts`](../../../../packages/naive/src/platform/graph/machine-timers-test.ts)).
+
 ```mermaid
 stateDiagram-v2
   state open {
@@ -149,6 +151,7 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`StateSpec`, `NodeState
 ```ts
 type StateSpec<S extends string, D> = {
   readonly stage: Stage; readonly parent?: S; readonly entry?: Action<D>; readonly exit?: Action<D>
+  readonly timers?: readonly StateTimerSpec<D>[]
 } & (
   | { readonly type?: "atomic"; readonly absorbing?: true }
   | { readonly type: "final" }
@@ -161,6 +164,7 @@ interface NodeState<S extends string, D> {
   readonly cfg?: Configuration<S>     // only in a kind with nested states
   readonly data: D
   readonly causes: readonly Cause[]
+  readonly waiting?: readonly Waiting<S, Instant>[]  // the timers running, each with its date
 }
 interface Configuration<S extends string> {
   readonly active: readonly S[]       // a legal configuration, in document order
@@ -259,7 +263,7 @@ Harel, "Statecharts: a visual formalism for complex systems" (1987), for the for
 | Decision | Enforcer |
 |---|---|
 | [EE-499](../../../decisions/EE-499.json) kinds are statecharts, not flat tables (Torian 04:10Z) | the conformance kind (every feature exercised), `kindProblems` (legal tree), and a statechart-claim check (below) |
-| [EE-525](../../../decisions/EE-525.json) a timer belongs to one state, and a release compares the dates a node waits on | [models/chained-timer](../models/chained-timer/ChainedTimer.tla); `timers-test.ts` |
+| [EE-525](../../../decisions/EE-525.json) a timer belongs to one state, and a release compares the dates a node waits on | [models/chained-timer](../models/chained-timer/ChainedTimer.tla); `timers-test.ts`, `machine-timers-test.ts` |
 | [EE-497](../../../decisions/EE-497.json) pure core plus ports (Torian card 03:40Z) | `dependency-rules.ts` for the kernel package (not built) |
 
 The statechart-claim check: wherever code or a doc calls a kind, a model or a design a statechart, it must be a kind whose tree type can express every feature in the Behavior table, which today only the kernel's `StateSpec` can. A TLA model drawn as a statechart is exempt only when it says it models a flat part. Not built.
@@ -283,7 +287,7 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 
 ## Open work
 
-- Give the machine a state's own timers, `timersAfter` in `timers.ts`, in place of the kind's one `timers` function (not built).
+- Write the date of each timer a line starts on the line itself: replay reads it from there (`StartedAt`), and no journal records one yet (not built).
 - Extend `Naive/Graph/Machine.lean` to configurations and regenerate the cases (not built).
 - Add every feature to the conformance kind and build the statechart-claim check (not built).
 - Audit every kind and every model named a statechart against the feature table (not built).
