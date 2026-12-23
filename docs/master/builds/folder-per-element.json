@@ -1,0 +1,31 @@
+{
+  "id": "folder-per-element",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-524",
+    "EE-340"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "every program and every element module is read for strings that stand for a thing, wherever its folder is, so moving the programs cannot empty the count",
+        "test": "packages/naive/src/checks/check-string-references-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-string-references-test.ts"
+    ],
+    "skeleton": "a27206dcf25790e28c7fe92966b8f9fd021352b6",
+    "frozen": [
+      "packages/naive/src/checks/check-string-references-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WGwvn9hta3Ydh4vcNq4cqU"
+  }
+}
