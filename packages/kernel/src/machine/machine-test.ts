@@ -386,4 +386,15 @@ test("baseline sets the state to what the record claims, and a record that claim
   assert.equal(none.refused?.rule, "no-event");
 });
 
+test("a kind that defines one content event itself does not take the machine's other one, which would go round its rule", () => {
+  type M = { amend: { n: number } };
+  const kind: NodeKind<"open", { n: number }, M> = {
+    id: "thing" as KindId, source: "events", states: { open: { stage: "open" } }, initial: { s: "open", data: { n: 0 } },
+    events: { amend: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person sets n", parse: (raw) => ({ ok: true, value: raw as { n: number } }) } },
+    moves: [{ from: "open", on: "amend", to: "same" }], reduce: (_data, e) => e.payload,
+  };
+  const revised = step(kind, { s: "open", data: { n: 1 }, causes: [] }, { kind: "revise" as "amend", payload: { set: { n: 9 }, removed: [] } as never }, ctx(AGENT));
+  assert.deepEqual([revised.moved, revised.refused?.rule], [false, "no-event"]);
+});
+
 console.log(`\n${passed} tests passed`);
