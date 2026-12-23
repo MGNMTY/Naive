@@ -28,8 +28,9 @@
 // calling `transition` are a later build (not built).
 
 import { createHash } from "node:crypto";
-import { describe } from "../../../../kernel/src/machine/machine.ts";
-import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { decision } from "./decision.ts";
 
 const KIND = "noun" as KindId;
 
@@ -170,6 +171,14 @@ export const noun: NodeKind<NounState, NounData, NounEvents> = {
     },
   },
   // What each admitted event keeps.
+  /** A noun rests on the decisions that admitted, rejected and retired it, and each noun that replaced it takes its place. */
+  produces: producer(["naive:cites", "supersedes"], ({ data }) => [
+    ...(["admitted_by", "rejected_by", "retired_by"] as const).flatMap((at) => {
+      const by = data[at];
+      return by ? [{ kind: "naive:cites" as const, on: nodeId(decision.id, by), at: at as FieldPath }] : [];
+    }),
+    ...data.replaced_by.map((other) => ({ kind: "supersedes" as const, dependent: nodeId(KIND, other), at: "replaced_by" as FieldPath })),
+  ]),
   reduce: (data, event): NounData => {
     switch (event.kind) {
       case "propose":

@@ -1646,6 +1646,34 @@ def metric : Table := {
     { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
   ]
 }
+/-- The noun kind's table, as describe in machine.ts gives it. -/
+def noun : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "admitted", stage := .«open», absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true },
+    { name := "rejected", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "amend", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "check", cls := .observation, fire := .system "naive:evaluator", agent := .refuse, overridable := false },
+    { kind := "admit", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := [] },
+    { src := "proposed", event := "amend", to := none, guards := [] },
+    { src := "proposed", event := "check", to := none, guards := [] },
+    { src := "proposed", event := "admit", to := some "admitted", guards := ["engine-passes"] },
+    { src := "proposed", event := "reject", to := some "rejected", guards := [] },
+    { src := "admitted", event := "reopen", to := some "proposed", guards := ["uncited"] },
+    { src := "admitted", event := "retire", to := some "retired", guards := ["replacement-admitted"] }
+  ]
+}
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := {
   states := [

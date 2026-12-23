@@ -209,7 +209,7 @@ Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `Kin
 - **refines:** the Behavior face of [Purpose and context](../purpose-and-context/README.md).
 - **realizes:** [EE-300](../../../decisions/EE-300.json)'s "one total step interprets every kind", now over statecharts.
 - **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (`packages/naive/lean/Naive/Graph/Statechart.lean`); the generated cases, which take every row of the conformance kind with nested states (`packages/naive/lean/Naive/Generated/StatechartCases.lean`).
-- **derive:** every product's kinds; the 112 registered kinds today are flat kinds, the atomic case, which `chartOf` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
+- **derive:** every product's kinds; the 113 registered kinds today are flat kinds, the atomic case, which `chartOf` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
 
 ## Runtime view
 

@@ -275,6 +275,21 @@ To give a record type a lifecycle:
 
 Nothing in that list is a change of code. The six blocks this folder shipped first are the pilot (bug, goal, meeting and its agenda items, risk, support case); the rest of the long tail follows the same five steps.
 
+## Edges
+
+A kind says in `produces` what its nodes depend on, read off a node's own state ([the Edges and propagation view](../../../../../docs/master/kernel/edges-and-propagation/README.md), EE-501). [`producers-test.ts`](./producers-test.ts) runs each one, and lists every hand-written kind that has none with the reason.
+
+| Kind | Its edges |
+|---|---|
+| `element-slot` | its element `contains` it |
+| `document` | `naive:binds` each record the rung was built from, pinned to the hash it had then |
+| `permission` | `on` its role; `naive:decides` a decision while it widens, and `naive:cites` it after |
+| `noun` | `naive:cites` the decisions that admitted, rejected and retired it; each noun that replaced it `supersedes` it |
+| `worker` | `instance-of` its role |
+| `gap` | `naive:cites` the decision that answered it |
+| `recipe` | `naive:decides` its open rollback question |
+| `workflow-run` | `contains` the runs its steps started |
+
 ## Where things are
 
 | Path | Holds |
@@ -335,7 +350,7 @@ Nothing in that list is a change of code. The six blocks this folder shipped fir
 
 ## Not built
 
-- Nothing produces the route's edges. Propagation resolves the route from whatever edges it is given ([`graphStates`](../../../../kernel/src/machine/propagate.ts)), but its `requires` edges would point at a capability and a prerequisite, and neither is a node kind yet, so nothing can emit them from a venture and the router still asks the locks and the gate directly. The document rung does have its edges: `rungEdges` hangs each rung on the records it binds and on the rung below, so its staleness and its ladder come from `EDGE_RULES`; its two guards are still answered from the rungs `rungStates` has already read, because a rung's own status is the first stratum and propagation the third.
+- The route has no producer. Propagation resolves the route from whatever edges it is given ([`graphStates`](../../../../kernel/src/machine/propagate.ts)), but its `requires` edges would point at a capability and a prerequisite, and neither is a node kind yet, so nothing can emit them from a venture and the router still asks the locks and the gate directly. The document rung does have its edges: `rungEdges` hangs each rung on the records it binds and on the rung below, so its staleness and its ladder come from `EDGE_RULES`; its two guards are still answered from the rungs `rungStates` has already read, because a rung's own status is the first stratum and propagation the third.
 - The box, the target part, the gap, the route, the decision, the connection, the role, the document rung, the permission configuration, the loop occurrence, the start, the workflow run, the reasoning loop, the phase, the publication and the recipe are built.
 - The reasoning loop has no record of its own, so it has no `stored`, no coverage key and no timeline line: the program holds its state while it runs and nothing replays it. Its `stop` row is in the table and no surface fires it yet, so a running loop ends on its budget or its answer. One reply carries one tool call, because parallel calls in one reply are not built.
 - The loop occurrence has no record of its own, so it has no `stored` and no coverage key, and its events are not logged on the timeline, so nothing replays it; `occurrenceState` reads it each tick from its question and from the run log's lines for it, a skip named by its decision or a run after the last one.
