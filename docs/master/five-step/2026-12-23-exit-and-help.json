@@ -67,6 +67,36 @@
       "paths": "packages/naive/src/platform/direct-writes.json",
       "verdict": "keep",
       "why": "Names each file the install writes."
+    },
+    {
+      "paths": "packages/naive/test/founder/platform/**",
+      "verdict": "add",
+      "why": "One business opened through the file each harness reads, as a program on the real command line."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "The command line's entry. It ran the command when a founder asked it for help."
+    },
+    {
+      "paths": "packages/naive/src/engine/README.md",
+      "verdict": "keep",
+      "why": "Its example of an exit names the deleted idea graph."
+    },
+    {
+      "paths": "packages/naive/src/phases/discovery/phase.json",
+      "verdict": "keep",
+      "why": "Its first subphase exits only on an idea graph, whose builder was deleted in #617, so no founder can leave it. The exit asks for something a founder can make."
+    },
+    {
+      "paths": "packages/naive/src/phases/spec-gates.json",
+      "verdict": "keep",
+      "why": "Reads the same idea graph for one of its answers."
+    },
+    {
+      "paths": "packages/naive/src/engine/position*.ts",
+      "verdict": "keep",
+      "why": "Judges that exit, so its test holds the new condition."
     }
   ]
 }
