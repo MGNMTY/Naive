@@ -112,12 +112,12 @@ export const recordsSuite = (adapter: string, hold: (records: readonly Held[]) =
 
   // Finding by a declared field: the same answer whether the adapter reads every record or a lookup it keeps.
   it("find gives the records that hold the value and no other, each as get gives it", async () => {
-    const layer = hold([held(SupportCase, "c-2", { id: "c-2", interaction: "i-1", external_id: "x" }), held(SupportCase, "c-1", { id: "c-1", interaction: "i-1" }), held(SupportCase, "c-3", { id: "c-3", interaction: "i-2", external_id: "x" }), held(Request, "r", { id: "r", interaction: "i-1" })]);
-    const found = ok(await read(layer, find(SupportCase, { interaction: "i-1" })));
+    const layer = hold([held(SupportCase, "c-2", { id: "c-2", external_id: "x" }), held(SupportCase, "c-1", { id: "c-1", external_id: "x" }), held(SupportCase, "c-3", { id: "c-3", external_id: "y" }), held(Request, "r", { id: "r", external_id: "x" })]);
+    const found = ok(await read(layer, find(SupportCase, { external_id: "x" })));
     assert.deepEqual([idsOf(found), found.next], [["c-1", "c-2"], null]);
     for (const r of found.records) assert.deepEqual(Option.getOrThrow(ok(await read(layer, get(SupportCase, r.id)))), r);
-    assert.deepEqual(idsOf(ok(await read(layer, find(SupportCase, { external_id: "x" })))), ["c-2", "c-3"]);
-    assert.deepEqual(ok(await read(layer, find(SupportCase, { interaction: "i-9" }))), { records: [], next: null });
+    assert.deepEqual(idsOf(ok(await read(layer, find(SupportCase, { external_id: "y" })))), ["c-3"]);
+    assert.deepEqual(ok(await read(layer, find(SupportCase, { external_id: "z" }))), { records: [], next: null });
     assert.deepEqual(ok(await read(layer, find(Interaction, { direction: "inbound", channel: "email" }))), { records: [], next: null });
   });
   it("two fields are asked together, in any order, and the newest comes first whatever offset its date has", async () => {
@@ -181,10 +181,10 @@ export const recordsSuite = (adapter: string, hold: (records: readonly Held[]) =
     assert.deepEqual(idsOf(ok(await read(after, find(Asked, { n: 1 }, { after: page.next })))), ["d", "da", "f"]);
   });
   it("asking by fields that no lookup of the type declares fails, naming the type, the fields and the lookups there are", async () => {
-    const layer = hold([held(SupportCase, "c", { id: "c", status: "new", interaction: "i", external_id: "x" })]);
+    const layer = hold([held(SupportCase, "c", { id: "c", status: "new", customer: "i", external_id: "x" })]);
     for (const [type, where, asked, declared] of [
-      [SupportCase, { status: "new" }, ["status"], [["interaction"], ["external_id"]]], [SupportCase, { interaction: "i", external_id: "x" }, ["interaction", "external_id"], [["interaction"], ["external_id"]]],
-      [Interaction, { direction: "inbound" }, ["direction"], [["direction", "channel"]]], [Request, { wants: "asset" }, ["wants"], []], [SupportCase, {}, [], [["interaction"], ["external_id"]]],
+      [SupportCase, { status: "new" }, ["status"], [["external_id"]]], [SupportCase, { customer: "i", external_id: "x" }, ["customer", "external_id"], [["external_id"]]],
+      [Interaction, { direction: "inbound" }, ["direction"], [["direction", "channel"]]], [Request, { wants: "asset" }, ["wants"], []], [SupportCase, {}, [], [["external_id"]]],
     ] as const) {
       const e = failure(await read(layer, find(type, where)));
       assert.ok(e instanceof LookupUndeclared, String(e));
@@ -193,8 +193,8 @@ export const recordsSuite = (adapter: string, hold: (records: readonly Held[]) =
     }
   });
   it("a record of the type that cannot be read fails find with its type and id, and stops no other type", async () => {
-    const layer = hold([held(SupportCase, "a", { interaction: "i" }), { type: SupportCase, id: "b", text: "{" }, held(Asked, "r", { n: 1 })]);
-    const e = unreadable(await read(layer, find(SupportCase, { interaction: "i" })));
+    const layer = hold([held(SupportCase, "a", { external_id: "x" }), { type: SupportCase, id: "b", text: "{" }, held(Asked, "r", { n: 1 })]);
+    const e = unreadable(await read(layer, find(SupportCase, { external_id: "x" })));
     assert.deepEqual([e.record_type, e.id], ["support-case", "b"]);
     assert.deepEqual(idsOf(ok(await read(layer, find(Asked, { n: 1 })))), ["r"]);
   });
