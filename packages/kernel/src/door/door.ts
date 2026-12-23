@@ -3,11 +3,11 @@
 // kept outside the host.
 
 import type { KeyObject } from "node:crypto";
-import { Clock, Context, Data, Effect } from "effect";
+import { Clock, Context, Data, Effect, Schema } from "effect";
 import type { Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
-import { answers, IdReused, movedSince, signedBytes, snapshotOf, Timeline, type Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
+import { answers, IdReused, movedSince, signedBytes, snapshotOf, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt, type EdgesOf, type Model } from "../reads/world.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
@@ -41,8 +41,12 @@ export interface Answer { readonly seq: number; readonly outcome: Outcome; reado
 
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
+/** A field an envelope does not have would land with the line, and no later read of the timeline could decode it. */
+const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
+
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
+  yield* whole(envelope).pipe(Effect.mapError((e) => new Unsigned({ actor: String(envelope?.actor), why: `it is not an envelope: ${e.message}` })));
   const model: Model = { ...(yield* KindRegistry), ...(yield* Edges) };
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
