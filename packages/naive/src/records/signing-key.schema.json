@@ -15,12 +15,24 @@
       "description": "Who signs with it: a person of the business (people/people.json) or a digital worker (operations/workers/<id>.json)",
       "properties": { "kind": { "enum": ["person", "worker"] }, "id": { "type": "string", "minLength": 1 } }
     },
-    "alg": { "const": "ed25519" },
+    "alg": { "enum": ["ed25519", "webauthn"], "description": "What the key signs. ed25519: acts, by the bytes of the act. webauthn: a person's passkey, which signs no act: it approves the keys their devices make, and its public key may be a P-256, an Ed25519 or an RSA one (hosted boxes only, EE-342)" },
     "public_key": { "type": "string", "minLength": 1, "description": "The public key, base64 of its SPKI DER bytes" },
     "label": { "type": "string", "minLength": 1, "description": "Where the private key lives, in its holder's words (this laptop, a phone), so a person knows which key to revoke" },
     "status": { "enum": ["proposed", "active", "revoked", "expired"], "description": "proposed: written, signs nothing yet. active: its signatures count. expired: the clock passed expires, and it was not the last active person key. revoked: for good; a new key replaces it" },
     "expires": { "type": "string", "format": "date-time", "description": "When the clock may expire this key (naive keys sweep). Absent means it does not expire. The last active person key does not expire, so person acts never go unsigned again" },
     "proposed_at": { "type": "string", "format": "date-time" },
+    "approval": {
+      "type": "object",
+      "required": ["from", "client_data", "authenticator_data", "signature"],
+      "additionalProperties": false,
+      "description": "The answer of the holder's passkey that approved this key on a hosted box (EE-342): since when, and the three parts of a WebAuthn assertion in base64url. What it approved is worked out again from public_key, label, from and expires, so it cannot be read as an approval of another key (packages/naive/src/interfaces/hosted/approval.ts)",
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "client_data": { "type": "string", "minLength": 1 },
+        "authenticator_data": { "type": "string", "minLength": 1 },
+        "signature": { "type": "string", "minLength": 1 }
+      }
+    },
     "activated": {
       "type": "object",
       "required": ["by", "person", "at"],

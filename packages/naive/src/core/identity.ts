@@ -22,7 +22,7 @@ import { basename, join } from "node:path";
 import { Effect } from "effect";
 import type { IoError } from "./effect/errors.ts";
 import { VentureFs } from "./effect/fs.ts";
-import { actDigest, inputDigest, keyIdOf, parseSigned, verifyAct, type Holder, type SignedAct } from "./signing.ts";
+import { actDigest, ALG, inputDigest, keyIdOf, parseSigned, verifyAct, type Holder, type SignedAct } from "./signing.ts";
 import { delegationFile, ventureFile } from "./venture-paths.ts";
 import type { SigningKey } from "../records/types/records.d.ts";
 
@@ -106,6 +106,7 @@ export function keptSignatureErrors(line: SignedLine, keys: readonly SigningKey[
   const key = keys.find((k) => k.id === p.signed.key);
   if (!key) return [`signed with ${p.signed.key}, which is no signing key of the business (${KEYS})`];
   if (keyIdOf(key.public_key) !== key.id) return [`${key.id} does not hold the key its id names`];
+  if (key.alg !== ALG) return [`${key.id} is a passkey, which approves keys and signs no act`];
   const errors: string[] = [];
   if (act.business !== business) errors.push(`the act was signed for business ${act.business}, not ${business}`);
   if (key.holder.kind !== act.holder.kind || key.holder.id !== act.holder.id) errors.push(`${key.id} is held by ${key.holder.kind} ${key.holder.id}, not ${act.holder.id}`);
@@ -179,6 +180,7 @@ export function judgeSigned(facts: IdentityFacts, raw: unknown, call: Call, nowM
   const key = facts.keys.find((k) => k.id === p.signed.key);
   if (!key) return no("identity-unknown-key", `${p.signed.key} is no signing key of ${facts.business} (governance/keys)`);
   if (keyIdOf(key.public_key) !== key.id) return no("identity-unknown-key", `${key.id} does not hold the key its id names`);
+  if (key.alg !== ALG) return no("identity-wrong-holder", `${key.id} is a passkey, which approves keys and signs no act`);
   if (key.holder.kind !== act.holder.kind || key.holder.id !== act.holder.id) return no("identity-wrong-holder", `${key.id} is held by ${key.holder.kind} ${key.holder.id}, not ${act.holder.id}`);
   if (!verifyAct(p.signed, key.public_key)) return no("identity-bad-signature", `the signature is not ${key.id}'s`);
   const own = bootstrapKey(facts, call.route, call.action) === key.id;

@@ -12056,7 +12056,8 @@ export type SigningKey = {
     kind: "person" | "worker";
     id: string;
   };
-  alg: "ed25519";
+  /** What the key signs. ed25519: acts, by the bytes of the act. webauthn: a person's passkey, which signs no act: it approves the keys their devices make, and its public key may be a P-256, an Ed25519 or an RSA one (hosted boxes only, EE-342) */
+  alg: "ed25519" | "webauthn";
   /** The public key, base64 of its SPKI DER bytes */
   public_key: string;
   /** Where the private key lives, in its holder's words (this laptop, a phone), so a person knows which key to revoke */
@@ -12072,6 +12073,16 @@ export type SigningKey = {
    * @format date-time
    */
   proposed_at: string;
+  /** The answer of the holder's passkey that approved this key on a hosted box (EE-342): since when, and the three parts of a WebAuthn assertion in base64url. What it approved is worked out again from public_key, label, from and expires, so it cannot be read as an approval of another key (packages/naive/src/interfaces/hosted/approval.ts) */
+  approval?: {
+    /**
+     * @format date-time
+     */
+    from: string;
+    client_data: string;
+    authenticator_data: string;
+    signature: string;
+  };
   /** Who activated it: the key that signed the activation, or bootstrap for the business's first person key, activated by the delegation root signing with this key itself */
   activated?: {
     by: string;

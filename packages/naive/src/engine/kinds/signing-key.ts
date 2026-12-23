@@ -128,7 +128,7 @@ export function eventBetween(from: SigningKeyState, to: SigningKeyState): Signin
   return hit ? hit.on : null;
 }
 
-const FIXED = ["id", "holder", "alg", "public_key", "proposed_at", "expires"] as const;
+const FIXED = ["id", "holder", "alg", "public_key", "proposed_at", "expires", "approval"] as const;
 const refused = (rule: string, why: string): Admission => ({ then: "refuse", rule, why, run: null });
 const obj = (x: unknown): Record<string, unknown> | null => (x !== null && typeof x === "object" && !Array.isArray(x) ? x as Record<string, unknown> : null);
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
