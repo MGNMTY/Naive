@@ -27,7 +27,7 @@
       "packages/naive/importers/element-folders-test.ts",
       "packages/daedalus/scripts/dependency-rules-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2c4d9323a4e4834b6e5cfdd3322bb2e25abb1b00",
     "frozen": [
       "packages/naive/importers/element-folders-test.ts",
       "packages/daedalus/scripts/dependency-rules-test.ts"

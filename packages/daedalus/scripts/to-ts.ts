@@ -81,7 +81,7 @@ function main(argv: string[]): void {
   const files = argv.filter((a) => a !== "--dry-run");
   if (!files.length) { console.error("usage: node packages/daedalus/scripts/to-ts.ts <file.mjs>... [--dry-run]"); process.exit(2); }
   const root = fileURLToPath(new URL("../../..", import.meta.url));
-  const tracked = new Set(execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean));
+  const tracked = new Set(execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean));
   const renames = plan(files, tracked);
   let changed = 0;
   for (const f of tracked) {

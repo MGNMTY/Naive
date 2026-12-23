@@ -60,6 +60,11 @@ export const importFindings = (sources: readonly Source[]): Finding[] => {
         if (levelOf(id) !== 1) for (const n of names) findings.push({ rule: "cross-function", fn: s.fn, file: s.file, detail: `${id} is level ${levelOf(id)} and names ${n} of ${other[1]}; only level 1 crosses functions` });
         continue;
       }
+      const handed = /^\.\/p([0-9-]+)\.from-parent\.ts$/.exec(from)?.[1]?.replaceAll("-", ".");
+      if (handed !== undefined) {
+        if (id !== handed && !id.startsWith(`${handed}.`)) findings.push({ rule: "full-import", fn: s.fn, file: s.file, detail: `${id} imports what ${handed} hands down to the elements inside it, and it is not one of them` });
+        continue;
+      }
       const full = /^\.\/(p[0-9-]+\.ts)$/.exec(from);
       if (full) {
         if (full[1] !== parentFile(id)) findings.push({ rule: "full-import", fn: s.fn, file: s.file, detail: `${id} imports the full module ${full[1]}; an element imports only its parent's module (${parentFile(id) ?? "none: a function has no parent module"}) and names every other element by its handle` });

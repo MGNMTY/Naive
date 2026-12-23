@@ -15,7 +15,6 @@
     "packages/naive/src/engine": "orphan",
     "packages/naive/src/engine/agents": "orphan",
     "packages/naive/src/engine/anatomy": "orphan",
-    "packages/naive/src/engine/element-code": "orphan",
     "packages/naive/src/engine/kinds": "orphan",
     "packages/naive/src/engine/library": "orphan",
     "packages/naive/src/engine/program": "orphan",

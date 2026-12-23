@@ -71,7 +71,7 @@ export interface Corpus {
   readonly coverage: Readonly<Record<string, string>> | null;
 }
 
-const isTest = (p: string): boolean => /-test\.(ts|mjs)$|\/tests?\//.test(p) || /\/test\.ts$/.test(p);
+const isTest = (p: string): boolean => /-(?:test|for-tests)\.(ts|mjs)$|\/tests?\//.test(p) || /\/test\.ts$/.test(p);
 const testsNaming = (tests: readonly TextFile[], needle: string): string[] => tests.filter((t) => t.text.includes(needle)).map((t) => t.path);
 
 /** Every TypeScript and mjs file under `dir`, depth first, skipping node_modules and fixtures. */

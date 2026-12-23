@@ -21,8 +21,9 @@ const test = (name: string, fn: () => void) => {
 };
 const ROOT = fileURLToPath(new URL("../../../../..", import.meta.url));
 const read = (p: string) => readFileSync(`${ROOT}${p}`, "utf8");
-const MODULE = "packages/naive/src/functions/service-delivery/pcf/p5-1-1.ts";
+const MODULE = "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts";
 
+const BELOW = "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/5.1.1.1-set-up-and-maintain-service-delivery-governance-and-management-system/element.ts";
 const NAME = "Establish the governance of service delivery";
 const DEFINITION = "Establish the governance of service delivery, so that decisions about service delivery are made by the right party, under known rules, and can be checked and changed. The decisions it governs are the scope change decision, the deliverable sign off decision, the offer change decision and the delivery direction decision. Who holds each decision is stated by the decision rights record. Each decision is held to the service level record that activity 5.1.1.2 writes. Whether the rules are kept is seen from service performance, which process 5.3.4 computes. A broken rule is answered by a remedy request that process 5.3.4 raises. The governance itself changes only by the delivery governance decision. It starts when a service offer is first approved, a governance review falls due or shortfalls form a pattern. It reads the service offer, service engagement, goal, spend register, timesheet and survey records. It is held to the decision rights record. The delivery lead performs it. It writes the service level record. It computes engagement margin.";
 
@@ -113,12 +114,13 @@ test("a line edited by hand, a stale line or a line above an element that is not
   const text = read(MODULE), file = read(OURS_FILE);
   const edited = text.replace("so that decisions about", "so that choices about");
   assert.notEqual(edited, text);
-  assert.match(oursProblems([{ path: MODULE, text: edited }], file, pcfElements).join("\n"), /p5-1-1\.ts/);
+  assert.match(oursProblems([{ path: MODULE, text: edited }], file, pcfElements).join("\n"), /5\.1\.1-[^/]*\/element\.ts/);
   assert.match(oursProblems([{ path: MODULE, text }], file.replace("delivery lead", "service lead"), pcfElements).join("\n"), /our-definitions\.ts/);
-  const stray = text.replace("export const e5_1_1_1: Element = {", `${OURS}name: "Set up a system"\nexport const e5_1_1_1: Element = {`);
-  assert.match(oursProblems([{ path: MODULE, text: stray }], file, pcfElements).join("\n"), /p5-1-1\.ts/);
+  const stray = read(BELOW).replace("export const e5_1_1_1: Element = {", `${OURS}name: "Set up a system"\nexport const e5_1_1_1: Element = {`);
+  assert.ok(stray.includes("Set up a system"));
+  assert.match(oursProblems([{ path: BELOW, text: stray }], file, pcfElements).join("\n"), /5\.1\.1\.1-[^/]*\/element\.ts/);
   const stale: Element = { ...e5_1_1, inputs: hole("x") };
-  assert.match(oursProblems([{ path: MODULE, text }], file, [stale]).join("\n"), /p5-1-1\.ts/);
+  assert.match(oursProblems([{ path: MODULE, text }], file, [stale]).join("\n"), /5\.1\.1-[^/]*\/element\.ts/);
 });
 
 test("the file of definitions holds every rewritten element and no other", () => {

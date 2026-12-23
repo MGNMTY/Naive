@@ -15,13 +15,15 @@ export const flatName = (path: string, functionNo: number): string => {
   const own = basename(dirname(path)), id = /^\d[0-9.]*(?=-)/.exec(own)?.[0];
   return basename(path) === "element.ts" || basename(path) === "program.ts" ? `p${(id ?? `${functionNo}.0`).replaceAll(".", "-")}.ts` : basename(path);
 };
+/** What an element hands down to the elements inside it, in its own folder: a name they owe, stated once for all of them. */
+const HANDED_DOWN = /^[^/]+\/(?:\d[^/]*\/)+from-parent\.ts$/;
 const IMPORTED = /(\bfrom\s+")(\.[^"]+)(")/g;
 /** A module's text with each import written as if it and every module it names were in a flat `pcf/`. Pure. */
 export const asInPcf = (path: string, text: string, no: (fn: string) => number): string => {
   const fn = path.split("/")[0] ?? "", from = join("/", fn, "pcf");
   return text.replace(IMPORTED, (_, a: string, to: string, b: string) => {
     const at = relative("/", resolve("/", "x", dirname(path), to)), below = at.startsWith("x/") ? at.slice(2) : null, its = below?.split("/")[0] ?? "";
-    const flat = below === null ? at : homeOf(below) === "pcf" ? join(its, "pcf", flatName(below, no(its))) : /^[^/]+\/handles\.ts$/.test(below) ? join(its, "pcf/handles.ts") : below;
+    const flat = below === null ? at : homeOf(below) === "pcf" ? join(its, "pcf", flatName(below, no(its))) : /^[^/]+\/handles\.ts$/.test(below) ? join(its, "pcf/handles.ts") : HANDED_DOWN.test(below) ? join(its, "pcf", flatName(join(dirname(below), "element.ts"), no(its)).replace(".ts", ".from-parent.ts")) : below;
     const r = relative(join("/x", from), below === null ? join("/", flat) : join("/x", flat));
     return `${a}${r.startsWith(".") ? r : `./${r}`}${b}`;
   });

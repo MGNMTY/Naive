@@ -21,7 +21,7 @@ const walk = (d: string): string[] => !existsSync(d) ? [] : [...(isVentureDir(d)
   .flatMap((e) => e.name === "node_modules" || e.name.startsWith(".") || !e.isDirectory() ? [] : walk(join(d, e.name)))];
 const load = (p: string): { id?: string, sensitive?: unknown } => JSON.parse(readFileSync(p, "utf8"));
 const tracked = (root: string, rel: string) => {
-  const g = spawnSync("git", ["ls-files", "--error-unmatch", "--", rel], { cwd: root, encoding: "utf8" });
+  const g = spawnSync("git", ["ls-files", "--error-unmatch", "--", rel], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   return g.status === 0;
 };
 const inGit = (root: string) => spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: root, encoding: "utf8" }).status === 0;

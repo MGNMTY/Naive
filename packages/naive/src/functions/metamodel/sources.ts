@@ -1,4 +1,4 @@
-// Where the proposals in each function's pcf/ modules came from (EE-337). A proposal names one of these; none is confirmed.
+// Where the proposals in the element modules came from (EE-337). A proposal names one of these; none is confirmed.
 // The evidence itself is packages/naive/src/functions/metamodel/proposals.json, made on 2026-12-15 in the master design restructure.
 
 /** Jev (jev-1.14.0) chose the MIT Process Handbook generic verb from the name and definition, the same answer in both option orders. */

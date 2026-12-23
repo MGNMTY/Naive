@@ -63,7 +63,7 @@ const CODE = /\.(ts|mts|mjs|cjs)$/;
 /** Folders the check does not walk. */
 const SKIP_DIR = /^(node_modules|dist|tests|fixtures|examples|\.naive)$/;
 /** Files the check does not read: tests, step definitions and declaration files. */
-const SKIP_FILE = /-test\.(ts|mts|mjs|cjs|js|tsx)$|(^|\/)test\.ts$|\.steps\.(ts|mjs)$|\.d\.ts$/;
+const SKIP_FILE = /-(?:test|for-tests)\.(ts|mts|mjs|cjs|js|tsx)$|(^|\/)test\.ts$|\.steps\.(ts|mjs)$|\.d\.ts$/;
 /** A module's own command line: a top-level `if` on import.meta.url or process.argv[1]. */
 const MAIN_GUARD = /import\.meta\.url|process\.argv\[1\]/;
 

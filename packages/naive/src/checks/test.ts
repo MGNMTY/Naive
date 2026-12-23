@@ -435,7 +435,7 @@ edit(join(repo, "packages/naive/src/records/layers/knowledge/tooling/integration
 
 // check-data-model reads a whole repository too: each case breaks a fresh copy.
 // Files git ignores (such as a synced bank stream's events) are left out, as a clone would leave them out.
-const ignored = new Set((spawnSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory"], { cwd: root, encoding: "utf8" }).stdout ?? "").split("\n").filter(Boolean).map((p) => join(root, p).replace(/\/$/, "")));
+const ignored = new Set((spawnSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).stdout ?? "").split("\n").filter(Boolean).map((p) => join(root, p).replace(/\/$/, "")));
 // Patterns match the path inside the repository, so a checkout under a folder named .claude still copies; only the
 // repository's own .claude folder is left out.
 const skipped = (s: string): boolean => { const rel = `/${relative(root, s)}`; return /^\/\.claude(\/|$)/.test(rel) || /\/(\.git|node_modules|\.naive|\.next|_pagefind)(\/|$)|\/site\/(generated|out)(\/|$)/.test(rel); };

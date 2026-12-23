@@ -67,7 +67,7 @@ test("a value handed on and read nowhere is still unread", () => {
   assert.ok(unread(`import type { Element } from "./element.ts"; const run = (_e: { readonly id: string }) => 1; export const f = (e: Element) => run(e);`).includes("Element.id"));
 });
 test("tests, checks, the metamodel, the element declarations and the importers do not count as code that runs", () => {
-  for (const f of ["engine/run-test.ts", "checks/test.ts", "checks/check-pcf-elements.ts", "records/check-private.ts", "functions/metamodel/prose.ts", "functions/strategy/pcf/p1-1.ts", "functions/strategy/level-1-contract.ts", "records/types/records.d.ts"]) assert.equal(isRunning(f), false, f);
+  for (const f of ["engine/run-test.ts", "checks/test.ts", "checks/check-pcf-elements.ts", "records/check-private.ts", "functions/metamodel/prose.ts", "functions/strategy/1.1-define/element.ts", "functions/strategy/level-1-contract.ts", "records/types/records.d.ts"]) assert.equal(isRunning(f), false, f);
   for (const f of ["engine/program/run.ts", "router/router.ts", "functions/customer-service/6.2-plan/6.2.2-manage/6.2.2.2-analyze/case-triage.ts"]) assert.equal(isRunning(f), true, f);
 });
 const field = (name: string): Field => ({ name, file: "element.ts", line: 1 });

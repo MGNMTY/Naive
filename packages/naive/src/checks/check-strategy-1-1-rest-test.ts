@@ -8,6 +8,8 @@
 // sets off (EE-484), and to the done conditions of its process on records.
 //
 // Frozen by build spec strategy-1-1-rest (docs/master/builds/strategy-1-1-rest.json).
+import { elementFile } from "../../importers/element-folder.ts";
+import { APQC_NAME } from "../functions/metamodel/apqc-names.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -113,10 +115,7 @@ const strings = (v: unknown, at: string): string[] => {
   });
 };
 
-const moduleOf = (id: string): string => {
-  const at = id.split(".").slice(0, 3).join("-");
-  return readFileSync(`${ROOT}packages/naive/src/functions/strategy/pcf/p${at}.ts`, "utf8");
-};
+const moduleOf = (id: string): string => readFileSync(`${ROOT}packages/naive/src/functions/strategy/${elementFile(id, (i) => APQC_NAME[i] ?? "")}`, "utf8");
 
 for (const [group, nouns] of Object.entries(NOUNS)) {
   for (const [id, wanted] of Object.entries(nouns)) {

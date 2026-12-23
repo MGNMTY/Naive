@@ -36,6 +36,10 @@ test("a sibling's full module fails, and no list can hold it", () => {
   assert.deepEqual(f.map((x) => x.rule), ["full-import"]);
   assert.ok(importProblems(f, { says: "", cross_function: { "service-delivery": 9999 } }).length === 1);
 });
+test("what an element hands down is read by the elements inside it, and by no other", () => {
+  assert.deepEqual(rules(one("p1-1-4-1.ts", 'import { fromParent } from "./p1-1.from-parent.ts";')), []);
+  assert.deepEqual(rules(one("p1-2-1.ts", 'import { fromParent } from "./p1-1.from-parent.ts";')), ["full-import"]);
+});
 test("a child's full module fails", () => assert.deepEqual(rules(one("p5-1.ts", 'import { e5_1_1 } from "./p5-1-1.ts";')), ["full-import"]));
 test("another function's full module fails", () => assert.deepEqual(rules(one("p5-1-1.ts", 'import { e8_6_1 } from "../../it/pcf/p8-6-1.ts";')), ["not-allowed"]));
 test("anything else fails", () => assert.deepEqual(rules(one("p5-1-1.ts", 'import { readFileSync } from "node:fs";')), ["not-allowed"]));

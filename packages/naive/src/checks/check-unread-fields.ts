@@ -41,8 +41,8 @@ export type Baseline = { readonly says: string; readonly fields: readonly string
 
 /** True for a file of packages/naive/src that does a business's work, by its path under that folder. Pure. */
 export const isRunning = (path: string): boolean =>
-  path.endsWith(".ts") && !path.endsWith(".d.ts") && !path.endsWith("-test.ts")
-  && !/^checks\/|(?:^|\/)check-[^/]*$|^functions\/metamodel\/|^functions\/[^/]+\/pcf\/|\/level-1-contract\.ts$/.test(path);
+  path.endsWith(".ts") && !path.endsWith(".d.ts") && !path.endsWith("-test.ts") && !path.endsWith("-for-tests.ts")
+  && !/^checks\/|(?:^|\/)check-[^/]*$|^functions\/metamodel\/|(?:^|\/)element\.ts$|^functions\/[^/]+\/(?:handles|elements)\.ts$|\/level-1-contract\.ts$/.test(path);
 
 /** Every field of a contract, from its root shape through each shape of the same file it names. Pure over the program. */
 export const fieldsOf = (program: ts.Program, file: string, root: string): Declared[] => {

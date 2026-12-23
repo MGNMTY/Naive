@@ -19,7 +19,6 @@
     "packages/naive/src/engine/harness-sandbox.ts",
     "packages/naive/src/engine/view-draft.ts",
     "packages/naive/src/functions/code-steps.ts",
-    "packages/naive/src/functions/strategy/level-1-contract.ts",
     "packages/naive/src/router/orchestration/setup.ts",
     "packages/naive/src/terms/sources.ts"
   ]

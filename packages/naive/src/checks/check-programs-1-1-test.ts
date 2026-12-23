@@ -4,6 +4,8 @@
 // agrees with its element both ways. The element's slots are suggestions, which the program check skips, so this test
 // reads each suggestion's value first. What the programs' exit checks refuse, and where a run writes, is asserted on
 // records and on an in-memory business.
+import { nestedPath } from "../../importers/element-folder.ts";
+import { APQC_NAME } from "../functions/metamodel/apqc-names.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -56,14 +58,13 @@ const REWRITTEN: Readonly<Record<string, { readonly name: string, readonly defin
 };
 
 test("each rewritten element prints its pinned name and definition, and the comment above it and the file of definitions hold them", () => {
-  const module = readFileSync(`${ROOT}packages/naive/src/functions/strategy/pcf/p1-1-1.ts`, "utf8");
   for (const [id, { name, definition }] of Object.entries(REWRITTEN)) {
     const e = elementOf(id);
     assert.equal(ourName(e), name);
     assert.equal(ourDefinition(e), definition);
     assert.deepEqual(rewriteProblems(e), []);
     assert.deepEqual(OUR_DEFINITIONS[id], { name, definition });
-    assert.ok(module.includes(`${OURS}name: ${JSON.stringify(name)}\n${OURS}definition: ${JSON.stringify(definition)}\nexport const e${id.replaceAll(".", "_")}: Element = {`), `the comment above ${id}`);
+    assert.ok(readFileSync(`${ROOT}packages/naive/src/functions/strategy/${nestedPath(id, (i) => APQC_NAME[i] ?? "")}/element.ts`, "utf8").includes(`${OURS}name: ${JSON.stringify(name)}\n${OURS}definition: ${JSON.stringify(definition)}\nexport const e${id.replaceAll(".", "_")}: Element = {`), `the comment above ${id}`);
   }
 });
 

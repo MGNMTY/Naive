@@ -1,7 +1,7 @@
 // The shape of a hand-written rule a program runs (B15, EE-340): Effect code that settles a task by rule (a body) or
 // says whether an activity is needed at all (a test). It reads records and writes none. A rule lives in the folder of
-// the element it serves, and that element's program imports it. The rules of the functions not merged yet are in
-// packages/naive/src/engine/element-code/, and their programs find one with `codeStep`.
+// the element it serves, and that element's program imports it.
+// `codeStep` finds one in a function's list by the workflow and step it came from.
 
 import type { Effect } from "effect";
 import { Refused, type NaiveError } from "../../core/effect/errors.ts";

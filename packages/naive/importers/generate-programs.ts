@@ -4,7 +4,7 @@
 //                                               programs-graph.json and programs-facts.json
 //   node packages/naive/importers/generate-programs.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
 //
-// For each level 3 element of packages/naive/src/functions/<function>/pcf/ it writes
+// For each level 3 element under packages/naive/src/functions/<function>/ it writes
 // program.ts in the process's own folder, below a folder per level: one activity per level 4 child, its entry guard and
 // exit check unwritten, a task per level 5 child as a hole, and the hand-written code steps of
 // packages/naive/src/functions/code-steps.ts attached by the element they serve: a test to its activity's `when`, a body
@@ -28,6 +28,7 @@ import { out } from "../src/core/effect/print.ts";
 import { runMain } from "../src/core/effect/run.ts";
 import { hole, isDerived, isHole, isProposed, isVerified, type Element } from "../src/functions/metamodel/element.ts";
 import { APQC_NAME } from "../src/functions/metamodel/apqc-names.ts";
+import { nestedPath as folderBelow } from "./element-folder.ts";
 import { pcfElements } from "../src/functions/metamodel/pcf-elements.ts";
 import type { Program } from "../src/engine/program/program.ts";
 import { graphWorkflowOf } from "../src/engine/program/graph.ts";
@@ -49,19 +50,16 @@ export const FUNCTIONS = ["strategy", "products", "marketing-and-sales", "supply
 
 /** The function folder an element belongs to. Pure. */
 export const folderOf = (id: string): string => FUNCTIONS[Number(id.split(".")[0]) - 1] ?? "strategy";
-/** An element's own folder name: its id and APQC's name. Pure. */
-export const elementFolder = (id: string): string => `${id}-${(APQC_NAME[id] ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-/** An element's folder below its function's folder, a folder per level from level 2 down. Pure. */
-export const nestedPath = (id: string): string => id.split(".").slice(1).map((_, i) => elementFolder(id.split(".").slice(0, i + 2).join("."))).join("/");
-/** An element's module in its function's `pcf/` folder. Pure. */
-export const flatFile = (id: string): string => `p${id.replaceAll(".", "-")}.ts`;
+const nameById = (id: string): string => APQC_NAME[id] ?? "";
+/** An element's folder below its function's, a folder per level. Pure. */
+export const nestedPath = (id: string): string => folderBelow(id, nameById);
 /** A process's program module, below its function's folder. Pure. */
 export const programFile = (id: string): string => `${nestedPath(id)}/program.ts`;
 /** A function's index of programs, below its folder. */
 export const INDEX = "programs.ts";
 /** A program's export name in an index. Pure. */
 export const programName = (id: string): string => `p${id.replaceAll(".", "_")}`;
-/** An element's export name in its pcf module. Pure, the same rule as packages/naive/importers/generate-pcf-elements.ts. */
+/** An element's export name in its module. Pure, the same rule as packages/naive/importers/generate-pcf-elements.ts. */
 const elementName = (id: string): string => `e${id.replaceAll(".", "_")}`;
 
 const quote = (s: string): string => JSON.stringify(s);
@@ -98,8 +96,8 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
     `// ${fn} ${p.id} "${APQC_NAME[p.id] ?? p.id}". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).`,
     "// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.",
     "",
-    `import { ${elementName(p.id)} } from "${"../".repeat(below)}pcf/${flatFile(p.id)}";`,
-    ...(usesCode ? [`import { CODE_STEPS } from ${engine(`element-code/${fn}.ts`)};`, `import { codeStep } from ${engine("program/code.ts")};`] : []),
+    `import { ${elementName(p.id)} } from "./element.ts";`,
+    ...(usesCode ? [`import { CODE_STEPS } from "${"../".repeat(below)}code-steps.ts";`, `import { codeStep } from ${engine("program/code.ts")};`] : []),
     `import { ${names.join(", ")} } from ${engine("program/program.ts")};`,
     "",
     `export const program = process(${elementName(p.id)}, {`,

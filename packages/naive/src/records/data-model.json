@@ -7717,7 +7717,7 @@
     },
     {
       "path": "packages/naive/src/functions/metamodel/holes.json",
-      "reason": "The open slots per function of the elements in each function's pcf/ folder, a baseline that may only shrink, read by packages/naive/src/checks/check-pcf-elements.ts (EE-337); repository tooling, not a record"
+      "reason": "The open slots per function of each function's elements, a baseline that may only shrink, read by packages/naive/src/checks/check-pcf-elements.ts (EE-337); repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/functions/pcf-definitions/definitions.json",

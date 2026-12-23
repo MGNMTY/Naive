@@ -60,7 +60,7 @@ export const LIST = "packages/daedalus/scripts/code-placement.json";
 const LAYERS = "packages/daedalus/scripts/layers.json";
 
 /** Tests, fixtures and demos: they run the code and do not hold it in place. */
-const TEST = /-test\.(mjs|cjs|js|ts|tsx)$|\/(tests|fixtures|demo)\/|(^|\/)test\.ts$|^packages\/naive\/test\//;
+const TEST = /-(?:test|for-tests)\.(mjs|cjs|js|ts|tsx)$|\/(tests|fixtures|demo)\/|(^|\/)test\.ts$|^packages\/naive\/test\//;
 /** Folders whose files are commands found by the folder, which judge the code they import. */
 const COMMANDS = /^packages\/[^/]+\/(src\/checks|scripts)\//;
 /** The command line's table of commands. */

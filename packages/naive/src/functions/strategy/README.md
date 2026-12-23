@@ -21,8 +21,8 @@ Its exit checks hold what the contract asks of code: a person registered each pr
 Both ask a person after one try, because what is missing then is a person's.
 Each task they leave as a hole says why. [`1.1.4/program.ts`](./1.1-define-the-business-concept-and-long-term-vision/1.1.4-establish-strategic-vision/program.ts), 1.1.4 Establish strategic vision, drafts the vision for the founder to accept, then asks Marketing and Sales for a marketing message and External Relationships for a stakeholder update. A vision whose date is left open meets 1.1.4.1 graded lower. Its activity 1.1.4.2 stays a hole, because no record type holds a stakeholder profile. [`1.1.5/program.ts`](./1.1-define-the-business-concept-and-long-term-vision/1.1.5-conduct-organization-restructuring-opportunities/program.ts), 1.1.5 Conduct organization restructuring opportunities, keeps each way to restructure the business as one corporate transaction. A model drafts it, writes what diligence found and says whether it fits; a person puts one in force or cancels it. The run asks about one deal to pursue and never two at once, because one answer settles every deal a person task asks about. A deal in force raises a request to Finance for the ownership record. [`1.1.5/program-test.ts`](./1.1-define-the-business-concept-and-long-term-vision/1.1.5-conduct-organization-restructuring-opportunities/program-test.ts) runs it on an in-memory business.
 
-The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/strategy.ts`](../../engine/element-code/strategy.ts), and [`engine/element-code/strategy-test.ts`](../../engine/element-code/strategy-test.ts) tests them.
-A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).
+The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are each in the folder of the element they serve, listed in [`code-steps.ts`](./code-steps.ts), and [`code-steps-test.ts`](./code-steps-test.ts) tests them.
+A program imports the ones its elements run ([the shape of a rule](../../engine/program/code.ts)).
 
 | Path | Holds |
 |---|---|
@@ -37,7 +37,7 @@ A program attaches each one to its element ([the element code README](../../engi
 
 ## Its APQC elements as code
 
-[`pcf/`](./elements.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+Each element of levels 1 to 5 has its own folder here, with its description in `element.ts` (EE-337) and its program, effects and tests beside it; [`elements.ts`](./elements.ts) lists them all. In a description, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
 Process group 1.1 is written in the agreed shape (EE-483): the outputs, inputs, controls, mechanism and trigger of its five processes come from [the Strategy view's contracts](../../../../../docs/master/C2-1-strategy-apqc-1-0/processes.md), all suggestions until a person confirms them, and an activity's outputs and inputs from the view and its written program.
 All 35 of its elements have an object, and so a name and a definition of ours, each a proposal until a person reads it.
 [`check-programs-1-1-test.ts`](../../checks/check-programs-1-1-test.ts) lists every slot still open and holds each written program to its element both ways.
