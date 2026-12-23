@@ -2213,6 +2213,10 @@ export type DataModel = {
       field: string;
       /** A record type id, or a parenthesised name for a non-record target */
       to: string;
+      /** What the reference means on the graph: an edge word. Required when both record types have a node kind (packages/naive/src/engine/kinds/record-edges.ts) */
+      edge?: string;
+      /** `other` when the record it names is the one that depends: the whole of a part, or what an incident harms */
+      dependent?: "other";
       /** The check that resolves this reference, or null when nothing does yet */
       checked_by: string | null;
     }[];
@@ -10890,6 +10894,10 @@ export type RecordTypeCatalog = {
     refs?: {
       field: string;
       to: string;
+      /** What the reference means on the graph: an edge word. Required when both record types have a node kind */
+      edge?: string;
+      /** `other` when the record it names is the one that depends: the whole of a part, or what an incident harms */
+      dependent?: "other";
     }[];
     decision_class?: string;
     writer?: "function" | "person";
