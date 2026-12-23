@@ -1,0 +1,58 @@
+{
+  "says": "The strings in the programs that stand for a record type, a route written out where the type should be imported (EE-483), by process and place. Read by packages/naive/src/checks/check-program-places.ts. The list may only shrink: name the type by importing it, then print the lowered list with --lower.",
+  "places": {
+    "1.1.1": {
+      "industries": 25,
+      "operations/requests": 4,
+      "product": 1,
+      "purpose/competitor": 18,
+      "strategy/icp": 9,
+      "strategy/problem": 5,
+      "validation/interviews": 5,
+      "validation/research-syntheses": 5
+    },
+    "1.1.2": {
+      "product": 1,
+      "strategy/icp": 4,
+      "strategy/pre-registration": 4,
+      "strategy/problem": 9,
+      "validation/feedback": 4,
+      "validation/interviews": 10,
+      "validation/plan": 3,
+      "validation/research-syntheses": 5
+    },
+    "1.1.3": {
+      "finance/budget": 4,
+      "it/connections": 5,
+      "people/team-plan": 5,
+      "product": 3,
+      "purpose/money/summary": 3,
+      "strategy/constraints": 7,
+      "strategy/goals": 6,
+      "strategy/swot": 4
+    },
+    "1.1.4": {
+      "operations/requests": 1,
+      "strategy/constraints": 3,
+      "strategy/goals": 2,
+      "strategy/problem": 3,
+      "strategy/vision": 1
+    },
+    "1.1.5": {
+      "governance/exit": 2,
+      "governance/ownership": 3,
+      "operations/requests": 1,
+      "purpose/competitor": 2,
+      "purpose/money/summary": 2,
+      "strategy/constraints": 3,
+      "strategy/corporate-transactions": 1,
+      "strategy/goals": 3
+    },
+    "6.2.2": {
+      "product/bugs": 1,
+      "product/capabilities": 1,
+      "support/cases": 2,
+      "support/policy": 1
+    }
+  }
+}
