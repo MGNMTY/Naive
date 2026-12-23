@@ -7776,6 +7776,10 @@
       "reason": "EE-483: by kind, the places that still name a thing by a string and not an import, read by check-string-references.ts; a ratchet count, not a record"
     },
     {
+      "path": "packages/naive/src/checks/program-places.json",
+      "reason": "EE-483: by process and place, the record routes the programs still write as strings where the type should be imported, a list that may only shrink, read by packages/naive/src/checks/check-program-places.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/owed-names.json",
       "reason": "EE-483: per function and kind, how many names its elements and programs use for things that have no module yet, written by check-owed-names.ts --report and compared by it; a report of today's counts, not a record"
     },
