@@ -4,7 +4,7 @@ Up: [interfaces](../README.md)
 
 ## What this is
 
-The boxes of the hosted Naive platform. Each box is one Durable Object that keeps its records as signed lines in its own SQLite, copies each line to R2 before anyone hears of it, and encrypts what the lines say under keys in Workers KV ([EE-344](../../../../../docs/decisions/EE-344.json), [EE-386](../../../../../docs/decisions/EE-386.json)). One more object of the same class is the platform's own: it knows which boxes there are and which account founded each. The [Worker in front](../../../../hosted/README.md) finds out who is asking and passes the request on. It is the smallest box that founds, writes and reads back, and it is not deployed.
+The boxes of the hosted Naive platform. Each box is one Durable Object that keeps its records as signed lines in its own SQLite, copies each line to R2 before anyone hears of it, and encrypts what the lines say under keys in Workers KV ([EE-344](../../../../../docs/decisions/EE-344.json), [EE-386](../../../../../docs/decisions/EE-386.json)). One more object of the same class is the Naive platform's own: it knows which boxes there are and which account founded each. The [Worker in front](../../../../hosted/README.md) finds out who is asking and passes the request on. It is the smallest box that founds, writes and reads back, and it is not deployed.
 
 ```mermaid
 sequenceDiagram
@@ -31,11 +31,11 @@ sequenceDiagram
   end
 ```
 
-A box is founded through the platform's object, and each step can be cut and sent again.
+A box is founded through the Naive platform's object, and each step can be cut and sent again.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> provisioning: found, a line of the platform's object names the box, the account, the person and their passkey
+  [*] --> provisioning: found, a line of the Naive platform's object names the box, the account, the person and their passkey
   provisioning --> provisioning: the box did not answer, the device sends the same act again
   provisioning --> active: the box holds its first line, seen by the answer or by the alarm
   active --> active: the same founding again gets the same receipt
@@ -50,8 +50,8 @@ stateDiagram-v2
 | [`approval.ts`](./approval.ts) | What a passkey approves, a device or an assistant, and the one check that it did |
 | [`front.ts`](./front.ts), [`accounts.ts`](./accounts.ts) | The way from the Worker to a box, and the port `Accounts` that says which account a request comes from |
 | [`box-object.ts`](./box-object.ts) | The Durable Object: its bindings, its alarm and the one Effect runtime |
-| [`life.ts`](./life.ts) | A timeline asleep and awake, which a box and the platform's object share |
-| [`box.ts`](./box.ts), [`platform.ts`](./platform.ts) | What a box, and the platform's object, do with a request and with their alarm, whatever they run on |
+| [`life.ts`](./life.ts) | A timeline asleep and awake, which a box and the Naive platform's object share |
+| [`box.ts`](./box.ts), [`platform.ts`](./platform.ts) | What a box, and the Naive platform's object, do with a request and with their alarm, whatever they run on |
 | [`judge.ts`](./judge.ts), [`authority.ts`](./authority.ts), [`world.ts`](./world.ts) | The door: what it decides about one act, who signed it, and what it judges by |
 | [`reader.ts`](./reader.ts), [`answers.ts`](./answers.ts) | Who may read, and what each refusal says |
 | [`tests/`](./tests) | The cases, and the labs that run them: in this process, in Cloudflare's own runtime, and in [`packages/hosted`](../../../../hosted/README.md) through the real sign-in |
@@ -70,7 +70,7 @@ Every request needs an account. A body and every answer is JSON, and a refusal i
 
 | Request | Answer |
 |---|---|
-| `POST /b/<box>/found`, the box's first act | The same as an act's. It goes to the platform's object, which sends it on to the box |
+| `POST /b/<box>/found`, the box's first act | The same as an act's. It goes to the Naive platform's object, which sends it on to the box |
 | `POST /b/<box>/acts`, a signed envelope | `{ receipt: { box, seq, recordedAt, hash, outcome } }`, or 202 when it is kept and not confirmed yet |
 | `GET /b/<box>/records/<type>/<id>` | `{ record: { id, value, version, line, seen } }`. An act that changes the record states `seen` |
 | `GET /b/<box>/records/<type>` | `{ records }`, sorted by id |
@@ -112,6 +112,6 @@ Bindings: `BOXES`, `KEYS`, `LINES_EU`, `LINES_US`. Variables: `PLATFORM_ORIGIN` 
 - A receipt someone else can check, drafts, observations, overrides, files, timers and a limit on how often one person acts: the kernel's door brings the first four, and none is built here (not built).
 - Changing a business's phase through this door, because its gates are not asked here (not built).
 - Closing or deleting a box, and moving one to another region (not built).
-- Ending one assistant inside the boxes: the platform ends it at once, and a box knows only the date the approval names (not built).
+- Ending one assistant inside the boxes: the Naive platform ends it at once, and a box knows only the date the approval names (not built).
 - A check that a founder's country and time zone are real: the schema of `founder-private` leaves its fields open (not built).
 - Replacing the master key (not built).

@@ -16,7 +16,7 @@ sequenceDiagram
   participant C as Command line
   participant B as Page in the browser
   participant W as Worker, in front
-  participant O as The platform's object
+  participant O as The Naive platform's object
   participant X as Their boxes
   P->>C: naive sign-up, then an email address
   C->>W: ask for a code
@@ -38,7 +38,7 @@ sequenceDiagram
 
 - **A mailed code opens nothing.** It starts a request that only the account's passkey finishes. The one exception is an account that has never had a passkey: there the page adds the first. An account with a passkey never gets another from a mailed code, however the page is gone round.
 - **The Worker in front cannot act for anyone.** The device's key is made on the device and stays there. The passkey approves that key for 12 hours, and each box checks the passkey's signature itself.
-- **Which organizations a person has** stands in their own space and in no organization's box. The platform's object knows which account founded which box, and not what it is called.
+- **Which organizations a person has** stands in their own space and in no organization's box. The Naive platform's object knows which account founded which box, and not what it is called.
 - **A second computer** signs in with the address, a mailed code and the same passkey, and gets a key of its own. After 12 hours the passkey is asked again, and nothing is typed.
 - **An assistant** is let in on the same page, for 30 days, to read. It has three tools: `who_am_i`, `my_organizations` and `read_record`. Writing through an assistant is not built, because each write must first ask the person.
 

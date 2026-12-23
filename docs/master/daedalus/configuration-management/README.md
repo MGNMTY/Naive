@@ -105,7 +105,7 @@ Live generated package inventory (derived from `daedalus.manifest.json` by `chec
 |---|---|---|
 | `create-venture` | `packages/create-venture` | CLI scaffolder for creating a new Naive venture. |
 | `daedalus` | `packages/daedalus` | Daedalus, the build kit: the architecture graph, configuration management, monorepo management, preflight, claims and the checks every package is built under (EE-359, EE-491). |
-| `hosted` | `packages/hosted` | The Naive platform's Worker (D13, EE-363): accounts, the passkey page, sign-in for assistants and an MCP endpoint. Run on one machine, not deployed. |
+| `hosted` | `packages/hosted` | The Naive platform's Worker (D13, EE-363): accounts, the passkey page, sign-in for assistants, an MCP endpoint, and the boxes of people and organizations behind them (EE-344). Run on one machine, not deployed. |
 | `kernel` | `packages/kernel` | The shared kernel every product runs on (EE-497, EE-511): its driven ports for errors, files, processes, tracing and running an effect, used by packages/daedalus and packages/naive. |
 | `naive-framework` | `.` (`packages/naive`) | Naive, a venture in a box: one live model of a business as code, every part a stateful object on one graph, driven by one timeline. |
 | `naive-site` | `company/site` | Our marketing site (Next.js and Nextra), in the company zone. |
