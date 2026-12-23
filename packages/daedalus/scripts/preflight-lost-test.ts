@@ -16,7 +16,7 @@ const decision = (id: string, supersedes?: readonly string[]): string => json({ 
 const item = (...builds: readonly string[]): string => json({ id: "kernel", builds, exit: "a test passes" });
 
 const run = (repo: string, command: string, ...args: readonly string[]) => runProcess({ feature: "test", command, args, cwd: repo });
-const git = (repo: string, ...args: readonly string[]) => run(repo, "git", ...args).pipe(
+const git = (repo: string, ...args: readonly string[]) => run(repo, "git", "-c", "user.name=t", "-c", "user.email=t@example.com", ...args).pipe(
   Effect.flatMap((r) => (r.status === 0 ? Effect.succeed(r.stdout.trim()) : Effect.die(new Error(`git ${args.join(" ")}: ${r.stderr.trim()}`)))),
 );
 
@@ -31,7 +31,7 @@ const repository = Effect.fn("preflight-lost-test.repository")(function* () {
       else yield* fs.writeText(join(repo, path), text);
     }
     yield* git(repo, "add", "-A");
-    yield* git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", message);
+    yield* git(repo, "commit", "-q", "--allow-empty", "-m", message);
     return yield* git(repo, "rev-parse", "HEAD");
   });
   yield* git(repo, "init", "-q", "-b", "main");
