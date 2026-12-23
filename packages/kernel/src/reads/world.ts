@@ -1,0 +1,70 @@
+// One executable model as its timeline says it stands: every node's own state by replay, and what its edges bring.
+// Pure over the lines, so the door judges against the same state replay will reach. A guard's answer is read from the
+// line, never asked again, because what it read may have changed since (models/replay-guard).
+
+import { parseNodeId, type Actor, type EdgeKind, type Effective, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind } from "../machine/machine.ts";
+import { answersFrom } from "../machine/compare-append.ts";
+import { edgeRules, graphStates, unknownNode, type Edge } from "../machine/propagate.ts";
+import type { Envelope, Line, MovedEvent } from "../ports/timeline.ts";
+import type { Vocabulary } from "../vocabulary/vocabulary.ts";
+import type { Change } from "./payload-parts.ts";
+
+export type Kinds = ReadonlyMap<KindId, RegisteredKind>;
+/** The edges of a model, worked out from where its nodes are. */
+export type EdgesOf = (own: ReadonlyMap<NodeId, NodeState<string, unknown>>) => readonly Edge[];
+/** What a model is read by: its kinds, its edges, and the words whose rules carry harm along them. */
+export interface Model { readonly kinds: Kinds; readonly edgesOf: EdgesOf; readonly vocabulary: Vocabulary }
+
+export interface World {
+  readonly at: Instant;
+  readonly own: ReadonlyMap<NodeId, NodeState<string, unknown>>;
+  readonly depends: (node: NodeId, edge: EdgeKind) => readonly Effective[];
+  /** The nodes with a line their kind could not replay. The door admits no such line, so any is a fault. */
+  readonly broken: readonly NodeId[];
+}
+
+/** Who a line says acted. The authority port proved it when the line was admitted. */
+export const actorOf = (e: Pick<Envelope, "entryclass" | "actor">): Actor =>
+  e.entryclass === "act" ? { kind: "person", id: e.actor, verified: true }
+  : e.entryclass === "draft" ? { kind: "agent", id: e.actor, session: null }
+  : { kind: "system", id: e.actor as Extract<Actor, { kind: "system" }>["id"] };
+
+/** An event that changes only what a node says, on a kind that gives it no row of its own. */
+export const contentOnly = (kind: RegisteredKind, event: string): boolean => (event === "amend" || event === "revise") && !kind.table.events.some((e) => e.kind === event);
+/** What an event hands its kind: the fields it set, or the whole change when changing them is all it does. */
+export const payloadOf = (kind: RegisteredKind | undefined, event: string, change: Change | null | undefined): unknown =>
+  kind && contentOnly(kind, event) ? change ?? { set: {}, removed: [] } : change?.set ?? {};
+
+/** The world from every node's own state. */
+export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = []): World => {
+  const { kinds, vocabulary } = model, edges = model.edgesOf(own);
+  const views = [...own].map(([id, state]) => ({ id, own: state, stage: kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
+  const states = graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) });
+  return { at, own, broken, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)) };
+};
+
+/** The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per event. */
+export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null)[], model: Model, at: Instant): World => {
+  const { kinds } = model;
+  const events = new Map<NodeId, Occurrence[]>();
+  for (const l of lines) {
+    if (l.outcome._tag !== "moved") continue;
+    const changes = opened(l), did: readonly MovedEvent[] = l.outcome.events;
+    for (const [i, e] of l.envelope.events.entries()) {
+      const node = e.node as NodeId, kind = kinds.get(e.kind as KindId), moved = did[i]!;
+      if (!events.has(node)) events.set(node, []);
+      events.get(node)!.push({
+        node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null,
+        guards: answersFrom(moved),
+        timers: moved.timers.map((t) => ({ timer: t.timer, due: new Date(t.due).toISOString() as Instant })),
+      });
+    }
+  }
+  const own = new Map<NodeId, NodeState<string, unknown>>(), broken: NodeId[] = [];
+  for (const [id, log] of events) {
+    const now = kinds.get(parseNodeId(id)!.kind)?.replayRaw?.(log, at);
+    if (now) own.set(id, now.state);
+    if (!now || now.anomalies.length) broken.push(id);
+  }
+  return worldFrom(own, model, at, broken);
+};

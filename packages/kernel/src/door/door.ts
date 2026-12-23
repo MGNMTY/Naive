@@ -1,0 +1,104 @@
+// The one way into an executable model. It proves who signed, judges what they ask against the model as it stands, and
+// lands one line, judging again whenever another line landed first. Nothing about a line leaves before the line is
+// kept outside the host.
+
+import type { KeyObject } from "node:crypto";
+import { Clock, Context, Data, Effect } from "effect";
+import type { Instant } from "../machine/machine.ts";
+import { Refused } from "../ports/errors.ts";
+import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
+import { answers, IdReused, movedSince, signedBytes, snapshotOf, Timeline, type Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
+import { openParts, type Change, type Part } from "../reads/payload-parts.ts";
+import { worldAt } from "../reads/world.ts";
+import { judge, type Rules } from "./judge.ts";
+import { limitRefusal, type Limits } from "./limits.ts";
+
+/** The envelope's signature is not its actor's. */
+export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
+/** The key was good and is not now. */
+export class KeyInactive extends Data.TaggedError("KeyInactive")<{ readonly actor: string; readonly key: string }> {}
+
+/** What a product fills: whether this actor signed these bytes with a key that is active now, as the class they claim. */
+export const Authority = Context.Service<"kernel/Authority", { readonly proves: (e: Envelope) => Effect.Effect<void, Unsigned | KeyInactive> }>("kernel/Authority");
+
+/** A payload opened with the keys the model still holds. A part whose key was deleted is null. */
+export interface Opened { readonly digests: readonly string[]; readonly parts: readonly (Part | null)[] }
+/** What a host fills: which model this is, its receipt key and limits, how a payload opens, and where lines are kept outside it. */
+export interface HostShape {
+  readonly source: string;
+  readonly key: KeyObject;
+  readonly limits: Limits;
+  readonly open: (payload: string) => Effect.Effect<Opened, StoreFailed>;
+  /** Returns once every line through this one is kept outside the host. */
+  readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
+}
+export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
+export const Registry = Context.Service<"kernel/DoorRegistry", Rules>("kernel/DoorRegistry");
+
+export interface Answer { readonly seq: number; readonly outcome: Outcome; readonly receipt: Receipt }
+
+const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
+
+export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
+  const timeline = yield* Timeline, host = yield* Host, rules = yield* Registry, authority = yield* Authority;
+  const answer = Effect.fnUntraced(function* (line: Line) {
+    yield* host.ship(line.seq);
+    const receipt = receiptFor(host.source, (yield* timeline.read(0)).slice(0, line.seq), host.key)!;
+    yield* Effect.annotateCurrentSpan({ "kernel.outcome": line.outcome._tag, "kernel.seq": line.seq, ...(line.outcome._tag === "refused" ? { "kernel.rule": line.outcome.rule } : {}) });
+    return { seq: line.seq, outcome: line.outcome, receipt } satisfies Answer;
+  });
+
+  yield* Effect.annotateCurrentSpan({ "kernel.node": envelope.events[0]?.node ?? null, "kernel.entryclass": envelope.entryclass });
+  const already = snapshotOf(yield* timeline.read(0)).byId(envelope.id);
+  // The very same signed act again is answered as it was, though its key was revoked since.
+  if (already && already.envelope.signature === envelope.signature && signedBytes(already.envelope) === signedBytes(envelope)) return yield* answer(already);
+
+  const now = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
+  const recent = (yield* timeline.read(0)).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
+  const over = limitRefusal(host.limits, recent, { signer: envelope.actor, at: now, bytes: Buffer.byteLength(JSON.stringify(envelope)) });
+  if (over) return yield* over._tag === "TooLarge" ? refuse("too-large", `${over.bytes} bytes is over the limit of ${over.max}`) : refuse("rate-limited", `${envelope.actor} has added ${over.inWindow} lines, the limit is ${over.max}`, `again after ${over.retryAfter}`);
+
+  yield* authority.proves(envelope);
+  if (already) return yield* new IdReused({ id: envelope.id, seq: already.seq });
+  const foreign = envelope.source !== host.source;
+  if (foreign && envelope.entryclass !== "observation") return yield* new Unsigned({ actor: envelope.actor, why: `signed for ${envelope.source}, not ${host.source}` });
+  const draft = answers(envelope), closes = envelope.declines !== null;
+  if (closes !== (envelope.events.length === 0) || (closes && envelope.accepts !== null)) return yield* refuse("no-event", "an envelope carries events, or it declines a draft and carries none");
+  if (draft !== null && envelope.entryclass !== (closes ? envelope.entryclass : "act")) return yield* refuse("authority", "only a person accepts a draft");
+  if (closes && envelope.entryclass === "observation") return yield* refuse("authority", "a system answers no draft");
+
+  const openChanges = Effect.fnUntraced(function* (e: Envelope) {
+    const { digests, parts } = yield* host.open(e.payload), out = openParts(e.payloadDigest, digests, parts);
+    if (out._tag === "NotSigned") return yield* new Unsigned({ actor: e.actor, why: "the payload is not what was signed" });
+    return out;
+  });
+  const { changes, erased } = yield* openChanges(envelope);
+  if (changes.length !== envelope.events.length || erased.length) return yield* new Unsigned({ actor: envelope.actor, why: "the payload does not hold one readable part for each event" });
+
+  const once = Effect.gen(function* () {
+    const lines = yield* timeline.read(0), snap = snapshotOf(lines);
+    const moved = movedSince(envelope, snap.nodeSeq);
+    if (moved) return yield* moved;
+    // The time judged at is the time recorded, so replay fires the timers the judgment saw and no other.
+    const clock = new Date(yield* Clock.currentTimeMillis).toISOString(), last = snap.head.recordedAt;
+    const recordedAt = last !== null && last > clock ? last : clock;
+    const land = (outcome: Outcome) => timeline.append({
+      envelope, outcome, recordedAt, vocabulary: rules.vocabulary.hash,
+      tableVersions: envelope.events.map((e) => rules.kinds.get(e.kind as never)?.machine ?? ""),
+    } satisfies Judged, snap.head.seq);
+
+    if (closes) {
+      if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
+      return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
+    }
+    const opened = new Map<number, readonly (Change | null)[]>();
+    for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
+    const verdict = judge(envelope, changes, worldAt(lines, (l) => opened.get(l.seq) ?? [], rules, recordedAt as Instant), rules);
+    if (verdict._tag === "Line") return yield* land(verdict.outcome);
+    // A refusal is a line only where something waits on the answer: a draft, or another model's next message.
+    if (draft !== null || foreign) return yield* land({ _tag: "refused", rule: verdict.refusal.rule });
+    return yield* refuse(verdict.refusal.rule, verdict.refusal.why);
+  });
+  const landed: Effect.Effect<Line, Effect.Error<typeof once>, never> = once.pipe(Effect.catchTag("HeadMoved", () => landed));
+  return yield* answer(yield* landed);
+}, Effect.tapError((e) => Effect.annotateCurrentSpan({ "kernel.outcome": "refused", "kernel.rule": e._tag === "Refused" ? e.rule : e._tag })));

@@ -63,12 +63,7 @@ These files are the shared kernel's design written as the code it is ([the kerne
 |---|---|
 | [`kind-aspects.ts`](./kind-aspects.ts) | The kernel kind contract: side effects and visibility written, or `none` with a reason; guards that name the edges they read; function, purpose and the other aspects computed. [`kind-aspects-probe-test.ts`](./kind-aspects-probe-test.ts) compiles five broken kinds and requires tsc to refuse each |
 | [`kernel-goal.ts`](./kernel-goal.ts) | The goal kind: measures that read kinds, the person's `life` region and the computed `progress` region, and which goals a kind serves; [`kernel-goal-test.ts`](./kernel-goal-test.ts) holds each guard |
-| [`valid-time.ts`](./valid-time.ts) | Which lines a read as of a valid time folds. Tested by [`valid-time-test.ts`](./valid-time-test.ts). Design for the kernel, not wired |
-| [`content-change.ts`](./content-change.ts) | Which states are settled, worked out from the kind's table, and who may change what a node says in each. Tested by [`content-change-test.ts`](./content-change-test.ts). Design for the kernel, not wired |
-| [`payload-parts.ts`](./payload-parts.ts) | What a line's payload holds: one part per event with its own key, salt and digest, holding what the event changed, and a node's content folded from the changes. Tested by [`payload-parts-test.ts`](./payload-parts-test.ts). Design for the kernel, not wired |
 | [`side-effect-run.ts`](./side-effect-run.ts), [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | A side effect's run and a program's cancel, the receiver's order rule for messages and what its door answers while it is paused or closing (`receiverAnswer`), and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
-| [`held-draft.ts`](./held-draft.ts) | An agent's held draft: `heldLine` moves nothing, and `accept` judges the drafted event again. Tested by [`held-draft-test.ts`](./held-draft-test.ts) |
-| [`door-limits.ts`](./door-limits.ts) | Rate and size limits at the door. Tested by [`door-limits-test.ts`](./door-limits-test.ts) |
 
 ## The three strata of a read
 

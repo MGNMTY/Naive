@@ -1,0 +1,70 @@
+// What the door says of one envelope against one world. Pure: no clock, no store, no key. The events are judged in
+// order, each against the world the one before left, and the line is all or nothing.
+
+import { parseNodeId, type FieldPath, type NodeId, type StepCtx } from "../machine/machine.ts";
+import type { Change } from "../reads/payload-parts.ts";
+import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/world.ts";
+import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
+import { changeOf } from "./content-change.ts";
+
+export interface Refusal { readonly rule: string; readonly why: string; readonly node: string | null }
+export type Verdict =
+  | { readonly _tag: "Line"; readonly outcome: Extract<Outcome, { _tag: "moved" | "held" }> }
+  | { readonly _tag: "Refuse"; readonly refusal: Refusal };
+
+export interface Rules extends Model {
+  /** Whether the model has a product's kinds on. A kernel kind has no product. */
+  readonly enabled: (product: string) => boolean;
+}
+
+/** Whether the value at a path is this actor: `owner`, `claim.by`, or `approvers[]` for any item. */
+const names = (data: unknown, path: FieldPath, actor: string): boolean => {
+  let at: readonly unknown[] = [data];
+  for (const step of path.split(".")) {
+    const list = step.endsWith("[]"), key = list ? step.slice(0, -2) : step;
+    at = at.flatMap((x) => { const v = x !== null && typeof x === "object" ? (x as Record<string, unknown>)[key] : undefined; return list ? (Array.isArray(v) ? v : []) : [v]; });
+  }
+  return at.includes(actor);
+};
+
+export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, rules: Rules): Verdict => {
+  const actor = actorOf(envelope), did: MovedEvent[] = [];
+  let world = start;
+  for (const [i, e] of envelope.events.entries()) {
+    const refuse = (rule: string, why: string): Verdict => ({ _tag: "Refuse", refusal: { rule, why, node: e.node } });
+    const parsed = parseNodeId(e.node), kind = parsed ? rules.kinds.get(parsed.kind) : undefined;
+    if (!parsed || !kind || parsed.kind !== e.kind) return refuse("unknown-kind", `${e.node} is not a ${e.kind} this model knows`);
+    const product = e.kind.includes(":") ? e.kind.slice(0, e.kind.indexOf(":")) : null;
+    if (product !== null && !rules.enabled(product)) return refuse("extension-off", `${product} is off in this model, so ${e.node} does not move`);
+    const initial = kind.initial, spec = kind.table.events.find((x) => x.kind === e.event);
+    if (!initial) return refuse("no-event", `a ${e.kind} is worked out from its edges and takes no event`);
+    if (spec && (spec.class === "timer" || spec.class === "reaction")) return refuse("authority", `${e.event} is raised by replay, never sent`);
+    if (envelope.entryclass === "observation" && spec?.class === "act") return refuse("authority", `an observation reports what happened, and ${e.event} is a decision`);
+
+    const node = e.node as NodeId, state = world.own.get(node) ?? initial, change = changes[i];
+    // Asked of the state before the write, also when the write moves it, so no move carries a change past an approval.
+    const said = change && envelope.entryclass !== "observation" && (Object.keys(change.set).length > 0 || change.removed.length > 0)
+      ? changeOf(kind.table, initial.s, state.cfg?.active ?? [state.s], actor) : null;
+    if (said?.then === "refuse") return refuse(said.rule, `a ${state.s} ${e.kind} is over, so what it says stands`);
+    if (contentOnly(kind, e.event)) {
+      if (!said) return refuse("no-event", `${e.event} changes nothing`);
+      if (said.event !== e.event) return refuse("no-row", `a ${state.s} ${e.kind} has no ${e.event}: it takes ${said.event}`);
+    }
+    const named = envelope.entryclass === "act" ? e.override : null;
+    const ctx: StepCtx = {
+      actor, at: world.at, admitted: false, override: named?.reason ?? null, passes: named ? [named.guard] : [],
+      party: (field) => names(state.data, field, actor.id), depends: (edge) => world.depends(node, edge),
+    };
+    const out = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
+    if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, out.refused.why);
+    if (out.held && envelope.entryclass === "observation") return refuse("authority", spec?.why ?? "");
+    if (out.held || said?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
+    const before = state.waiting ?? [];
+    did.push({
+      guardsHeld: out.guards.held, overridden: named && out.guards.failed.includes(named.guard) ? [named] : [],
+      timers: (out.to.waiting ?? []).filter((w) => !before.includes(w)).map((w) => ({ timer: w.timer, due: Date.parse(w.due) })),
+    });
+    world = worldFrom(new Map(world.own).set(node, out.to), rules, world.at);
+  }
+  return { _tag: "Line", outcome: { _tag: "moved", events: did } };
+};
