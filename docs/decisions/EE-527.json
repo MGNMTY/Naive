@@ -1,0 +1,33 @@
+{
+  "id": "EE-527",
+  "date": "2026-12-23",
+  "decision": "Daedalus is loaded as skills, beside pstack, at the start of every task. (1) Daedalus ships as a Claude Code plugin of its own, listed in this repository's marketplace and installed the way pstack is. (2) Two new skills lead the set: daedalus, the way in, which names the instruction each step needs, and check-design, which runs Daedalus's checks on a draft wherever the file sits, before anyone sees it. (3) Each instruction has one copy, and Daedalus holds it. The set is those two and concept-family, critical-path, decision-record, gap-hunt, master-build, master-design, reference-placement, roadmap, runtime-view, scholastic-disputation and state-machines-and-effect. Nine of the thirteen are files in packages/daedalus/work-instructions today; scholastic-disputation and reference-placement are not in this repository yet, and the build adds their text. The copies in a person's Claude account are removed once a new session has loaded the ones from Daedalus. (4) The startup instructions name Daedalus beside pstack: pstack says how to work, and Daedalus says what a finished design must contain. (5) The command behind check-design holds no rule of its own. It calls the rules the checks on docs/master already use, and it says what it did not check. The skills are written by hand until agent packs are compiled (EE-414). The plugin, the command, the two new skills and the move to one folder are not built.",
+  "why": "Threads followed pstack and skipped Daedalus. The startup text named only pstack, the checks read only docs/master so a draft kept elsewhere was never checked, and no skill led to Daedalus. The alternative, a file argument on each of the checks, was rejected: a thread would have to know which checks to run and how to read each one.",
+  "status": "in-force",
+  "related": [
+    "EE-369",
+    "EE-406",
+    "EE-413",
+    "EE-414",
+    "EE-447"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/work-instructions",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/build-method-program/skills.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design shown or merged with no run of Daedalus's checks on the draft, or an instruction with a second copy. The test of the draft check replaces this judgment when it is built.",
+    "owner": "F-master"
+  }
+}
