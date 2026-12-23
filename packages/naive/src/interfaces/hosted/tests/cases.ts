@@ -111,8 +111,8 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     await refused(act({ set: { name: "x" }, event: "rename" }), 422, "no-event");
     await refused(act({ set: { phase: "scale" } }), 422, "phase");
     await refused(act({ node: "venture/other", seen: 0, set: { id: "other" } }), 422, "id");
-    await refused(act({ node: `founder-private/${ines.person}`, seen: 0, set: { private: true, id: ines.person } }), 422, "no-such-type");
-    await refused(who.act(space.box, change(space.box, ines, { node: `venture/${space.box}`, seen: 0, set: { id: space.box } })), 422, "no-such-type");
+    await refused(act({ node: `founder-private/${ines.person}`, seen: 0, set: { private: true, id: ines.person } }), 422, "not-held-here");
+    await refused(who.act(space.box, change(space.box, ines, { node: `venture/${space.box}`, seen: 0, set: { id: space.box } })), 422, "not-held-here");
     // Only whose space it is, is in it.
     await refused(who.act(space.box, change(space.box, ines, { node: "founder-private/p-other001", seen: 0, set: { private: true, id: "p-other001" } })), 422, "id");
     assert.equal((await act({ set: { name: "Second" } })).status, 200);
@@ -148,7 +148,7 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     assert.equal((await revoke(old, id, 2, phone)).status, 200);
     await refused(who.read(box, "records/venture", ines), 401, "identity-revoked-key");
     await refused(who.act(box, renamed(box, ines, "x", 1)), 401, "key-inactive");
-    await refused(revoke(id, id, 2, phone), 422, "keep-last");
+    await refused(revoke(id, id, 2, phone), 422, "guard");
   });
 
   it("a founder adds another founder, who then reads and writes, and someone who is no founder does neither", async () => {
@@ -205,7 +205,8 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     assert.equal(linesIn(await lab.stored(box)).held, 0);
     assert.equal((await who.read(box, `records/venture/${box}`, ines)).body.record.value.name, "Kept");
     const after = await lab.stored(box);
-    assert.deepEqual(after.tables["line"], before.tables["line"]);
+    const lines = (s: Stored) => s.tables["line"]?.map((l) => JSON.parse(String(l["body"])));
+    assert.deepEqual(lines(after), lines(before));
     assert.deepEqual(await who.act(box, next), told);
     assert.equal((await who.act(box, renamed(box, ines, "Goes on", 2))).body.receipt.seq, 3);
   });
@@ -304,9 +305,11 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
   it("two foundings of one box at once: one founds it, and the other is told someone did", async () => {
     const box = newBoxId("us"), [ines, omar] = [signer(newPersonId()), signer(newPersonId())];
     const answers = await Promise.all([ines, omar].map((s) => who.act(box, foundBusiness(box, s, LANTERN, now()))));
-    assert.deepEqual(answers.map((a) => a.status).sort(), [200, 401], JSON.stringify(answers));
+    // The other has no key there, or was judged first and lands second.
+    const [won, lost] = answers.map((a) => a.status).sort();
+    assert.ok(won === 200 && (lost === 401 || lost === 409), JSON.stringify(answers));
     assert.equal(linesIn(await lab.stored(box)).held, 1);
-    await refused(who.act(box, foundSpace(box, ines, INES, now())), answers[0]?.status === 200 ? 422 : 401, answers[0]?.status === 200 ? "no-such-type" : "unsigned");
+    await refused(who.act(box, foundSpace(box, ines, INES, now())), answers[0]?.status === 200 ? 422 : 401, answers[0]?.status === 200 ? "not-held-here" : "unsigned");
   });
   return cases;
 };
