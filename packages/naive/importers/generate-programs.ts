@@ -26,7 +26,7 @@ import { CannotRun } from "../src/core/effect/errors.ts";
 import { VentureFs } from "../src/core/effect/fs.ts";
 import { out } from "../src/core/effect/print.ts";
 import { runMain } from "../src/core/effect/run.ts";
-import { hole, isHole, isProposed, isVerified, type Element } from "../src/functions/metamodel/element.ts";
+import { hole, isDerived, isHole, isProposed, isVerified, type Element } from "../src/functions/metamodel/element.ts";
 import { APQC_NAME } from "../src/functions/metamodel/apqc-names.ts";
 import { pcfElements } from "../src/functions/metamodel/pcf-elements.ts";
 import type { Program } from "../src/engine/program/program.ts";
@@ -127,12 +127,12 @@ export const allSource = (): string => [
 ].join("\n");
 
 /**
- * The role an element's mechanism names, or null (EE-487). A hole and a proposal name none, because nothing settled
+ * The role an element's mechanism names, or null (EE-487). A hole, a rule and a proposal name none, because nothing settled
  * them, and neither does a mechanism outside the box. No role has a handle an element can import, so a declared
  * mechanism names one as an owed name, which counts once the role library has a role of that id. Pure.
  */
 export const mechanismRole = (slot: Element["mechanism"], roles: ReadonlySet<string>): string | null => {
-  if (isHole(slot) || isProposed(slot)) return null;
+  if (isHole(slot) || isDerived(slot) || isProposed(slot)) return null;
   const { role, place } = isVerified(slot) ? slot.value : slot;
   return place === "inside" && isOwed(role) && role.owed === "role" && roles.has(role.id) ? role.id : null;
 };

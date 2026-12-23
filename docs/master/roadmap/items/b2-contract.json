@@ -17,6 +17,7 @@
     "shared-schema-modules",
     "computed-output-function",
     "printed-definition",
-    "owed-names-count"
+    "owed-names-count",
+    "process-contracts"
   ]
 }

@@ -119,7 +119,7 @@ The metamodel above is general. A **binding** says how the parts are realized an
 | | Software binding | Physical binding |
 |---|---|---|
 | Where an element lives | a folder, declared by its module | a part number in a product data record |
-| The one event stream | git: a commit, a pull request, a merge | a change order in a product lifecycle system |
+| What the timeline observes | git: a pull request, a merge | a change order in a product lifecycle system |
 | Realization words | encoded, then built | manufactured, then inspected |
 | Viewpoints it offers | context, metamodel, model, and binding to a named runtime | context, assembly, manufacturing, and binding to a process |
 | Evidence | tests, checks, models, the canary corpus | inspection records, test reports, simulation runs |

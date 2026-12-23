@@ -3,70 +3,132 @@
   "counts": {
     "strategy": {
       "record-type": 17,
-      "control": 5,
-      "computation": 3,
-      "document-kind": 4,
-      "role": 2,
-      "trigger": 8,
-      "decision": 3,
-      "request": 3
+      "control": 4,
+      "computation": 12,
+      "document-kind": 7,
+      "role": 3,
+      "trigger": 38,
+      "decision": 7,
+      "request": 10
     },
     "products": {
-      "record-type": 5,
-      "control": 6,
-      "role": 4
+      "record-type": 16,
+      "control": 5,
+      "computation": 10,
+      "role": 2,
+      "trigger": 32,
+      "decision": 8,
+      "request": 19
     },
     "marketing-and-sales": {
-      "record-type": 13,
-      "control": 4,
-      "role": 9
+      "record-type": 28,
+      "control": 13,
+      "computation": 21,
+      "document-kind": 8,
+      "role": 2,
+      "trigger": 63,
+      "decision": 8,
+      "request": 13
     },
     "supply-chain": {
-      "record-type": 6,
-      "control": 3,
-      "role": 8
+      "record-type": 27,
+      "control": 5,
+      "computation": 24,
+      "document-kind": 2,
+      "role": 3,
+      "trigger": 67,
+      "decision": 5,
+      "request": 20
     },
     "service-delivery": {
-      "record-type": 4,
-      "control": 3,
-      "computation": 2,
+      "record-type": 16,
+      "control": 1,
+      "computation": 11,
+      "document-kind": 2,
       "role": 3,
-      "trigger": 4,
-      "decision": 5,
-      "request": 1
+      "trigger": 30,
+      "decision": 9,
+      "request": 16
     },
     "customer-service": {
-      "record-type": 4,
-      "role": 3,
-      "trigger": 1
+      "record-type": 17,
+      "control": 6,
+      "computation": 11,
+      "document-kind": 6,
+      "role": 2,
+      "trigger": 47,
+      "decision": 11,
+      "request": 20
     },
     "human-capital": {
-      "record-type": 5,
-      "control": 2,
-      "role": 6
+      "record-type": 33,
+      "control": 6,
+      "computation": 23,
+      "document-kind": 1,
+      "role": 2,
+      "trigger": 62,
+      "decision": 6,
+      "request": 21
     },
     "it": {
-      "record-type": 7,
-      "control": 6,
-      "role": 6
+      "record-type": 27,
+      "control": 2,
+      "computation": 28,
+      "document-kind": 5,
+      "role": 2,
+      "trigger": 82,
+      "decision": 24,
+      "request": 15
     },
     "finance": {
-      "record-type": 9,
-      "control": 4,
-      "role": 3
+      "record-type": 27,
+      "control": 15,
+      "computation": 20,
+      "document-kind": 14,
+      "role": 2,
+      "trigger": 83,
+      "decision": 16,
+      "request": 21
     },
     "assets": {
-      "record-type": 2,
-      "role": 2
+      "record-type": 12,
+      "control": 10,
+      "computation": 6,
+      "document-kind": 3,
+      "role": 2,
+      "trigger": 49,
+      "decision": 14,
+      "request": 16
+    },
+    "risk-and-compliance": {
+      "record-type": 10,
+      "control": 4,
+      "computation": 8,
+      "document-kind": 4,
+      "role": 2,
+      "trigger": 53,
+      "decision": 6,
+      "request": 18
     },
     "external-relationships": {
-      "role": 3
+      "record-type": 10,
+      "control": 5,
+      "computation": 6,
+      "document-kind": 8,
+      "role": 2,
+      "trigger": 59,
+      "decision": 6,
+      "request": 21
     },
     "capabilities": {
-      "record-type": 9,
-      "control": 1,
-      "role": 5,
-      "trigger": 1
+      "record-type": 28,
+      "control": 10,
+      "computation": 17,
+      "document-kind": 11,
+      "role": 2,
+      "trigger": 88,
+      "decision": 19,
+      "request": 39
     }
   }
 }
