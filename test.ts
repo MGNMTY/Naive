@@ -216,6 +216,7 @@ export const steps: Step[] = [
   ["the loop's watch journal: read back, kept position, and recovery of a start a stopped tick left behind (EE-183)", "node", ["packages/naive/src/engine/loop-journal-test.ts"]],
   ["the site's words before the site: gap report, one decision per element, a person's choice writes the record, the copy gate (EE-216)", "node", ["packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts"]],
   ["the record type catalog's pure rules: the schema, the data-model entry, the merge and each refusal", "node", ["packages/naive/src/records/record-catalog-test.ts"]],
+  ["every file a catalog record type needs matches the function catalogs (regenerate with node packages/naive/importers/record-catalog.ts)", "node", ["packages/naive/importers/record-catalog.ts", "--check"]],
   ["the registry check: a new file a registry must cover fails until the registry names it, by path, by file name or by the registry's own checker (D11, EE-346)", "node", ["packages/daedalus/scripts/check-registries-test.ts"]],
   ["the decision log: composed from one file per decision, sorted by id with the schema's key order, the combined file refused, and a misnamed file, a shared id and a file that is not an object refused", "node", ["packages/daedalus/scripts/decisions-test.ts"]],
   ["split-ledgers converts a branch's combined ledger into one file per item and leaves the composed bytes equal to that ledger", "node", ["packages/daedalus/scripts/split-ledgers-test.ts"]],

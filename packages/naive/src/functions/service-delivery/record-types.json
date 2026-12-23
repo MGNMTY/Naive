@@ -37,7 +37,7 @@
         "effective_to": { "type": "string", "format": "date" },
         "owner": { "type": "string", "description": "The person or role who answers for it" }
       },
-      "refs": [{ "field": "offer", "to": "service-offer" }, { "field": "customer", "to": "customer" }],
+      "refs": [{ "field": "offer", "to": "service-offer" }, { "field": "customer", "to": "customer", "edge": "on" }],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
       "why": "Once the business delivers a service for money, what it promised has to be written somewhere other than a sales conversation, because that is what a missed target is read against"
