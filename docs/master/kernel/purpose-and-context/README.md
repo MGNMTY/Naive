@@ -15,7 +15,7 @@ The shared kernel is the runtime every product runs on: one machine of stateful 
 | Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; the vocabulary, registry and port types are not built |
 | Implemented | partial: the pure core runs inside `packages/naive/src/platform/graph/`; the kernel package is not built |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json) to [EE-391](../../../decisions/EE-391.json), [EE-479](../../../decisions/EE-479.json), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 03:32Z |
-| Fold pass | new view of 2026-12-22, not verified: Torian has not yet confirmed this view by name |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
