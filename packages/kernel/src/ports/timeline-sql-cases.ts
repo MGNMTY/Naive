@@ -8,7 +8,7 @@ import { TestClock } from "effect/testing";
 import { type SqlRun, SqlStore } from "./sql.ts";
 import { act } from "./timeline-contract.ts";
 import { memoryTimeline } from "./timeline-memory.ts";
-import { LIMITS, linesAfter, sqlTimeline } from "./timeline-sql.ts";
+import { LIMITS, linesAfter, linesOf, nodesOf, sqlTimeline } from "./timeline-sql.ts";
 import { type Envelope, hashOf, type Judged, type Line, snapshotOf, Timeline } from "./timeline.ts";
 
 type Store = typeof SqlStore.Service;
@@ -178,6 +178,38 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
     assert.deepEqual(yield* t.read(0), lines);
     assert.equal((yield* Effect.flip(t.append(act("d", { events: [grant("a")] }), 3)))._tag, "SubjectMoved");
     assert.equal((yield* Effect.flip(open(store, LIMITS, lines)))._tag, "StoreFailed");
+  }));
+
+  const seqsOf = (store: Store, node: string) => linesOf(node).pipe(Stream.map((l) => l.seq), Stream.runCollect, Effect.provideService(SqlStore, store));
+  it("the lines of a node are those that moved it or a part of it, once each and in order, however many", (store) => Effect.gen(function* () {
+    const t = yield* open(store);
+    const moved: Readonly<Record<string, readonly string[]>> = { a: ["r/a"], b: ["r/a#x", "r/a", "r/a#y"], c: ["r/ab", "r/a!"], d: ["r/a#x"], e: ["r"], f: ["r/A", "s/a"] };
+    for (const [i, [id, nodes]] of Object.entries(moved).entries()) yield* t.append(act(id, { entryclass: "observation", events: [grant(nodes[0] ?? ""), ...nodes.slice(1).map((n) => grant(n))] }), i);
+    yield* t.append(act("held", { entryclass: "draft", events: [grant("r/a")] }, { _tag: "held" }), 6);
+    assert.deepEqual([yield* seqsOf(store, "r/a"), yield* seqsOf(store, "r/ab"), yield* seqsOf(store, "r/none")], [[1, 2, 4], [3], []]);
+    for (let i = 7; i < 47; i++) yield* t.append(act(`l${i}`, { entryclass: "observation", events: [grant(i % 2 ? "r/a#x" : "r/b")] }), i);
+    assert.deepEqual(yield* seqsOf(store, "r/a"), [1, 2, 4, ...Array.from({ length: 20 }, (_, i) => 8 + 2 * i)]);
+  }));
+
+  it("a damaged line stops the read of the nodes it moved and of no other", (store) => Effect.gen(function* () {
+    const t = yield* open(store);
+    for (const [i, node] of ["r/a", "r/b", "r/a"].entries()) yield* t.append(act(`l${i}`, { entryclass: "observation", events: [grant(node)] }), i);
+    yield* run(store, "UPDATE line SET body = replace(body, 'ada', 'eve') WHERE seq = 3");
+    assert.deepEqual(yield* seqsOf(store, "r/b"), [2]);
+    const e = yield* Effect.flip(seqsOf(store, "r/a"));
+    assert.ok(e._tag === "ChainBroken" && e.seq === 3);
+  }));
+
+  it("the nodes of a kind are listed once each, a page at a time, whatever their names hold", (store) => Effect.gen(function* () {
+    const t = yield* open(store);
+    const names = ["r/a", "r/a#x", "r/B", "r/\u{1F600}", "r/\uFF5E", "r/quote\"", "r/nul\0", "r/lone\uD800", "r/z/deep"], others = ["q/a", "r", "s/a", "rr/a", "r0/a"];
+    for (const [i, node] of [...names, ...others, ...names].entries()) yield* t.append(act(`l${i}`, { entryclass: "observation", events: [grant(node)] }), i);
+    const found: string[] = [];
+    for (let page = yield* nodesOf("r", "", 2).pipe(Effect.provideService(SqlStore, store)); page.length > 0; page = yield* nodesOf("r", found.at(-1) ?? "", 2).pipe(Effect.provideService(SqlStore, store))) {
+      assert.ok(page.length <= 2 && found.length < names.length);
+      found.push(...page);
+    }
+    assert.deepEqual([...found].sort(), [...names].sort());
   }));
 
   for (let seed = 1; seed <= 25; seed++) it(`random work, restarts and stops answer as the timeline in memory does (seed ${seed})`, (store) => sameAsMemory(store, seed));

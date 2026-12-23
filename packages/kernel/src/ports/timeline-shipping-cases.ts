@@ -160,6 +160,23 @@ export const shippingCases = (layer: Layer.Layer<Where, unknown>, walks = 40): R
     assert.deepEqual((yield* shown(host, 1)).map((l) => l.envelope.id), ["b", "c"]);
   }));
 
+  it("the lines of one node are shown as every line is: once they are outside, and not by a host that stopped", ({ store, outside }) => Effect.gen(function* () {
+    const s = scripted(outside), host = yield* wake({ store, outside: s.outside });
+    const of = (node: string) => host.showOf(node).pipe(Stream.map((l) => l.envelope.id), Stream.runCollect);
+    const tell = (id: string, at: number) => host.send(act(id, { entryclass: "observation" }), at);
+    yield* tell("a", 0);
+    yield* land(host, { store, outside }, ["b"]);
+    s.script.others = "fails";
+    yield* tell("c", 2);
+    assert.deepEqual([yield* of("grant/1"), yield* of("b"), yield* of("c")], [["a"], ["b"], []]);
+    s.script.others = "works";
+    yield* host.ship;
+    assert.deepEqual(yield* of("grant/1"), ["a", "c"]);
+    yield* outside.putIfAbsent(lineName(4), "another line");
+    yield* Effect.flip(tell("d", 3));
+    assert.equal((yield* Effect.flip(of("grant/1")))._tag, "HostStopped");
+  }));
+
   it("a refusal that tells of a line waits until that line is outside", ({ store, outside }) => Effect.gen(function* () {
     const s = scripted(outside), host = yield* wake({ store, outside: s.outside });
     s.script.others = "fails";
