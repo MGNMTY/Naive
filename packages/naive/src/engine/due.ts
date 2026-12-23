@@ -273,13 +273,14 @@ export const readRuns = Effect.fnUntraced(function* (dir: string): Effect.fn.Ret
  * that became one of them, which the observed runner still records until the workflow files are deleted (row D2).
  */
 export const knownKeys = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
-  const keys = (yield* programsOf(dir)).map((p) => p.key);
+  // A business that lists no functions yet, as every new one does, may run any of them by hand.
+  const keys = ((yield* functionsOfEffect(dir)).length ? yield* programsOf(dir) : programFacts().programs).map((p) => p.key);
   const mine = new Set(keys);
   return [...keys, ...Object.entries(programFacts().renamed).filter(([, to]) => mine.has(to)).map(([from]) => from)];
 });
 
 /**
- * Record that a program ran. Refused for a program of a function the venture does not list. The line is chained to
+ * Record that a program ran. Refused for a program of a function the venture does not list, when it lists any. The line is chained to
  * the one before it under the one timeline lock, and it takes the next `seq` from the same counter as provenance.
  */
 export const recordRun = Effect.fnUntraced(function* (dir: string, run: WorkflowRun): Effect.fn.Return<WorkflowRun, NaiveError, "kernel/Files"> {
@@ -313,15 +314,23 @@ export const reportedPackage = Effect.fnUntraced(function* (dir: string, { file,
   return { run, started: new Date(started).toISOString(), results, observed: false };
 });
 
-/** What is due for a venture at `now`. */
+/** The programs the venture's phase lists as active, by key; none before it has a phase. */
+const activeIn = Effect.fnUntraced(function* (dir: string, facts: ProgramFacts) {
+  const { phase } = (yield* readJson(ventureFile(dir, "venture.json"))) as { phase?: string };
+  return phase ? new Set((yield* loadPhase(phase)).workflows.map((w) => programKeyOf(facts, w))) : new Set<string>();
+});
+
+/**
+ * What is due for a venture at `now`, of the functions it lists, or of the one named. A new business lists none yet, so
+ * what its phase lists as active is read instead: otherwise a founder's first `naive due` would say there is nothing to do.
+ */
 export const dueFor = Effect.fnUntraced(function* (dir: string, now: string, only?: string): Effect.fn.Return<DueEntry[], NaiveError, "kernel/Files"> {
-  const facts = programFacts();
-  const venture = (yield* readJson(ventureFile(dir, "venture.json"))) as { phase?: string };
-  const active = venture.phase ? new Set((yield* loadPhase(venture.phase)).workflows.map((w) => programKeyOf(facts, w))) : new Set<string>();
+  const facts = programFacts(), active = yield* activeIn(dir, facts);
   const written = (yield* entriesEffect(dir)).flatMap((e) => (e.route && e.at && LIVE.has(e.activity) ? [{ route: e.route, at: e.at }] : []));
   // A time box written before the programs names old workflow keys; each is read under its program.
   const boxes = (yield* readTimeBoxes(dir)).map((b) => (b.workflows ? { ...b, workflows: b.workflows.map((w) => programKeyOf(facts, w)) } : b));
-  const programs = yield* programsOf(dir, only);
+  const none = only === undefined && !(yield* functionsOfEffect(dir)).length;
+  const programs = none ? facts.programs.filter((p) => active.has(p.key)) : yield* programsOf(dir, only);
   return due(programs, underPrograms(yield* readRuns(dir), facts), written, now, active, boxes, yield* blockedForEffect(dir), yield* toolLocksOf(dir, programs.map((p) => p.key)));
 });
 
@@ -351,7 +360,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     const found = yield* dueFor(dir, now, flag("--function"));
     if (args.includes("--json")) { console.log(JSON.stringify({ at: now, due: found }, null, 2)); return; }
-    if (!found.length) console.log("The venture lists no functions in venture.json departments, so nothing is due.");
+    if (!found.length) console.log("Nothing is due: this business lists no function, and its phase names no process as active.");
     for (const e of found) console.log(`${e.status.padEnd(10)} ${e.workflow.padEnd(28)} ${e.title.slice(0, 48).padEnd(48)} ${e.why}${e.in_phase ? "" : "  (not listed as active in this phase)"}`);
   });
   await runMain(program);

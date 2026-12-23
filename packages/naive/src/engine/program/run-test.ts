@@ -93,7 +93,7 @@ test("an unmet activity goes back to its tasks with the reason, then meets, and 
   assert.equal(calls.length, 2);
   assert.equal(calls[0]?.route, "purpose/competitor/acme");
   assert.match(calls[0]?.provenance?.agent?.session ?? "", /^run:[0-9a-f-]{36}\/1\.1\.1\.1\.N1$/);
-  assert.match(calls[0]?.provenance?.derived_from?.[0] ?? "", /^strategy\/problem\/problem@[0-9a-f]{12}$/);
+  assert.match(calls[0]?.provenance?.derived_from?.[0] ?? "", /^strategy\/problem@[0-9a-f]{12}$/);
 });
 
 test("a draft that fails its schema is refused and asked for again, and only the valid one is written", async () => {
