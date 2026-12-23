@@ -195,6 +195,7 @@ A sends a message while B is paused. If B refused it (`refuseclosing.cfg`, 3 sta
 | [models/causal-order](../models/causal-order/CausalOrder.tla) | a message is decided after the messages that caused it; every message is decided, a refusal by a refused line | `design.cfg` | `noafter.cfg`, `norefusedline.cfg` |
 | [models/two-doors](../models/two-doors/TwoDoors.tla) | Cited, Once | `design.cfg` | `sendfirst.cfg`, `unkeyed.cfg` |
 | [models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla) | only a deleted receiver refuses at its door; every message ends | `design.cfg` | `refuseclosing.cfg`, `nobound.cfg` |
+| [models/file-removal](../models/file-removal/FileRemoval.tla) | every large file a line names stays stored, also while an unused one is removed | `design.cfg`, 256,944 distinct states | `nonote.cfg`, `noask.cfg`, `nomark.cfg`, `samename.cfg`, `together.cfg` |
 | Executable model lifecycle, import, erasure (D13) | as listed there | design configs | their bug configs |
 
 ## Quality

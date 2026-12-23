@@ -4,7 +4,7 @@ Up: [the repository](../../README.md)
 
 ## What this is
 
-The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, the timeline port with its adapters in memory, in a folder and in SQLite, and the host that ships the SQLite timeline outside itself and takes it back when it wakes. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
+The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, the timeline port with its adapters in memory, in a folder and in SQLite, the host that ships the SQLite timeline outside itself and takes it back when it wakes, and the large files its lines name. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
 
 ## Where things are
 
@@ -27,6 +27,10 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/ports/outside.ts`](./src/ports/outside.ts) | `Outside`, storage outside the host: a text put under a name only when none is there, read, and names listed a page at a time. It is filled by a map, a folder or an R2 bucket |
 | [`src/ports/timeline-shipping.ts`](./src/ports/timeline-shipping.ts) | `TimelineHost`, the one way in and out of a hosted timeline ([below](#a-host-that-ships-its-timeline)) |
 | [`src/ports/timeline-shipping-cases.ts`](./src/ports/timeline-shipping-cases.ts), [`src/ports/timeline-shipping-test.ts`](./src/ports/timeline-shipping-test.ts) | What a storage outside and a shipping host must do, for any runtime to run, and their run over node:sqlite with each of the three storages |
+| [`src/ports/outside-files.ts`](./src/ports/outside-files.ts) | `OutsideFiles`, the bytes of files outside the host, which unlike lines can be removed. It is filled by a map, a folder or an R2 bucket |
+| [`src/ports/cipher.ts`](./src/ports/cipher.ts) | `Cipher`, encryption under a named key, with a version in memory. The key store that would fill it on a host is not built |
+| [`src/ports/large-files.ts`](./src/ports/large-files.ts) | `LargeFiles`, which puts, gives back and removes a host's large files ([below](#large-files)) |
+| [`src/ports/large-files-cases.ts`](./src/ports/large-files-cases.ts), [`src/ports/large-files-test.ts`](./src/ports/large-files-test.ts) | What a storage for files and a host's large files must do, for any runtime to run, and their run over node:sqlite with each of the three storages |
 | [`src/ports/store-box-model.ts`](./src/ports/store-box-model.ts) | The TLA+ model store-box in TypeScript, for tests only: a host is walked beside it, and its state count and shortest bug paths must be TLC's own |
 | [`src/ports/index.ts`](./src/ports/index.ts) | The ports' barrel export |
 | [`src/ports/ports-test.ts`](./src/ports/ports-test.ts) | The ports' tests, and the check that no file here imports Naive or Daedalus |
@@ -42,10 +46,21 @@ A line is final once it is also stored outside the host, as one object named by 
 - Another line outside at a sequence, a missing one or a damaged one is `HostStopped`, with the sequence. The host then serves nothing, and a person must look. Nothing outside is ever replaced.
 - The host asks to be called again through `later`, before a line lands. A Durable Object sets its alarm there, and its alarm calls `ship`. The Durable Object that does this is not built.
 
+## Large files
+
+A large file is not on the timeline. `LargeFiles` stores it outside the host as `files/<name>`, and a line names it in the open, in its envelope's `files`. The model is [file-removal](../../docs/master/kernel/models/file-removal/README.md).
+
+- `put(key, bytes)` encrypts the file under the key of whom it is about, stores it and answers its name, which is the hash of the encrypted bytes. The same content under the same key is one file. A file over 32 MB is refused.
+- **A line can name a file only when the host has a note that it is stored.** The append looks at the note in its own transaction, and otherwise answers `FileMissing` and writes nothing. The timelines in memory and in a folder hold no files, so they take no such line.
+- `get(key, name)` gives the bytes, or `FileUnreadable` with the name: the file is missing, damaged or under another key. A key that is gone is `KeyUnavailable`.
+- `sweep`, asked for once a day, removes each file that no line names 30 days after it was last put. It drops the note first, then stores the mark `removed/<name>`, then removes the file. Marks stay for good, and a marked name is never used again: the same content put later is encrypted again and gets another name. So a removal that arrives late takes nothing anyone needs.
+- A host put back to an earlier day may still have a note of a file that was removed since, so `send` looks for the mark of each file that no line names yet. While storage outside does not answer, an act that names a new file is not taken.
+- The Durable Object that would ask for the sweep each day is not built.
+
 ## Run and test
 
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
-- `node packages/kernel/src/ports/timeline-shipping-test.ts` runs the shipping host's tests; the other timeline tests run the same way.
+- `node packages/kernel/src/ports/timeline-shipping-test.ts` runs the shipping host's tests; the other timeline tests and `large-files-test.ts` run the same way.
 - `node packages/daedalus/scripts/dependency-rules.ts` holds the package as a leaf unit: it imports nothing from the repository.
 
 ## How it connects

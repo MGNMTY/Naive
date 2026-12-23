@@ -75,7 +75,7 @@ Provided: nothing on the timeline is derived; every derived state is computed fr
 
 ### Effects
 
-Provided: every operation is an Effect with tagged errors (`HeadMoved`, `SubjectMoved`, `IdReused`, `DraftAnswered`, `OverLimit`, `ChainBroken`, `StoreFailed`). Required: the host provides the adapter as a `Layer`.
+Provided: every operation is an Effect with tagged errors (`HeadMoved`, `SubjectMoved`, `IdReused`, `DraftAnswered`, `FileMissing`, `OverLimit`, `ChainBroken`, `StoreFailed`). Required: the host provides the adapter as a `Layer`.
 
 ### Observation
 
