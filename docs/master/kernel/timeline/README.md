@@ -15,7 +15,7 @@ An executable model has one timeline: an append-only log of every admitted event
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
 | Implemented | partial: the port and its adapters in memory and in a folder, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns
@@ -67,7 +67,7 @@ Provided: the log only grows. A crash between line and counter is repaired on th
 
 ### Structure
 
-Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, with its outcome (moved with the guards that held, held, or refused with its rule) and the door's stamps (table version per event, vocabulary hash, record time), ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (encrypted under the subject person's key when it carries their data) + chain position. Required: none.
+Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, with its outcome (moved with the guards that held, held, or refused with its rule) and the door's stamps (table version per event, vocabulary hash, record time), ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (one part per event, each encrypted under the key of the person it is about; [what the payload holds](#what-the-payload-holds)) + chain position. Required: none.
 
 ### Derivation
 
@@ -115,6 +115,23 @@ Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`) and `pac
 
 Bound to `packages/kernel/src/ports/timeline-proofs.ts` (the Merkle tree over the lines, signed checkpoints, receipts, and the proofs an auditor checks) and `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapshots). The place outside the host that keeps the checkpoints is not built.
 
+#### What the payload holds
+
+The port reads the payload as one string. Opened, it is one part per event, in the events' order (`packages/naive/src/platform/graph/payload-parts.ts`, tested in `payload-parts-test.ts`):
+
+- **Each part has its own key**, that of the person it is about. One act can touch two people's records, and under one key, erasing one person would make the other's part unreadable.
+- **Each part has its own salt and digest.** The digests stay in the open beside the encrypted parts, and the envelope's signed `payloadDigest` covers the list of them. With one digest over the whole payload, erasing one part would leave nothing to prove the parts that remain.
+- **A part holds what its event changed**, the fields set and the fields removed, never the whole content. A correction stated for January but recorded in April would otherwise carry March's facts into a read as of February. A node's content is folded from its changes (`contentAsOf`), and a checkpoint caches it.
+
+#### The SQL adapter's tables
+
+| Table | Columns | Answers |
+|---|---|---|
+| `line` | `seq`, the primary key; `id`, unique; `answers`, unique, set when a line that is not held answers a draft; `body`, the whole line | the head, a line by its id or sequence, the answer to a draft |
+| `moved` | `node`, `node_seq` and `seq`, keyed by the first two | a node's last sequence |
+
+Both are written in one transaction with the rules of the append. `body` is the line, and every other column is worked out from it, so the tables can be rebuilt from the bodies.
+
 #### Archiving old segments
 
 When an executable model's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
@@ -128,7 +145,7 @@ export const startTimer = (timer: string, rule: (at: number) => number, at: numb
 export const dueOnReplay = (moved: MovedEvent, timer: string): number | undefined => moved.timers.find((t) => t.timer === timer)?.due;
 ```
 
-Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
+Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, or any date a node waits on ([a deadline that a deadline started](../the-machine/README.md#timers) is on no line), the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
 
 ```ts
 export const admitRelease = (check: ReleaseCheck, versionChanged: boolean) =>

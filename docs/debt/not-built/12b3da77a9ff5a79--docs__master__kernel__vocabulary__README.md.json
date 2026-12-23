@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/vocabulary/README.md",
-  "anchor": "12b3da77a9ff5a79",
-  "owner": "F-master",
-  "text": "- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its box's vocabulary (not built)."
-}
