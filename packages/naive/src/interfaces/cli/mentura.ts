@@ -100,7 +100,7 @@ import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { call, draftOf, files, glob, groups, lockRoutes, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
-import { agentFromEnv, entries, record } from "../../core/provenance.ts";
+import { actingAgent, agentFromEnv, entries, record } from "../../core/provenance.ts";
 import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
 import { addCandidate, approve, type CandidateInput, decisionFile, decisions, merge, propose, reopen, rollback, withdraw } from "../../engine/decisions.ts";
 import { reasonsFromArgs, whyLines } from "../../engine/reasons.ts";
@@ -263,6 +263,8 @@ if (cmd === "accept") {
   // person merges) remains the gate that holds; this makes the person's step explicit.
   const venture = opt("venture"), rt = action;
   if (!venture || !rt) usage();
+  const agent = actingAgent(opt("by") ?? process.env.MENTURA_PERSON);
+  if (agent) { console.error(`not accepted: ${agent} is acting, and only a person accepts a draft`); process.exit(1); }
   // A recipe's held tip is accepted only through its route, which runs the holdout check (autoresearch build plan item 8).
   if (rt.startsWith("recipes/")) {
     const a = await call({ venture, route: rt, action: "accept", input: { over_holdout: flag("over-holdout") }, actor: "person", actor_id: opt("by"), workspace, via: "cli" });
@@ -294,8 +296,9 @@ if (cmd === "accept") {
     if (!confirmed) { console.error("not accepted: the confirmation did not match"); process.exit(1); }
   }
   const w = await call({ venture, route: d.route, action: "write", input: JSON.parse(readFileSync(chosenFile, "utf8")), actor: "person", workspace, via: "cli",
-    provenance: { activity: "accept", derived_from: [chosen], note: opt("note") } });
+    provenance: { activity: "accept", derived_from: [chosen], note: opt("note"), ...(opt("by") ? { agent: { id: opt("by") } } : {}) } });
   if (!w.ok) { console.error(w.error); process.exit(1); }
+  if ((w.result as { draft?: boolean }).draft) { console.error(`not accepted: the write was held again, so the draft of ${d.route} stays`); process.exit(1); }
   // Gate group hook (X-2): removes the draft, its variants and sidecar, and decides the variants decision.
   const settled = settleDraft(d.dir, d.draft, { picked: opt("pick") ?? "a", by: opt("by") });
   out(`accepted: ${(w.result as { written: string }).written}${settled.decision ? ` (draft ${settled.picked}; decision ${settled.decision} ${settled.decided ? "decided" : `not decided: ${settled.error}`})` : ""}`);
@@ -558,7 +561,7 @@ if (flag("as-is")) input = { ...(input ?? {}), as_is: true };
 const where = opt("where");
 if (["read", "view"].includes(action) && where) input = { ...(input ?? {}), where: Object.fromEntries(where.split(",").map((kv) => kv.split("=")).map(([k, ...v]) => [k, v.join("=").includes("|") ? v.join("=").split("|") : v.join("=")])) };
 if (["read", "view"].includes(action) && flag("hierarchy")) input = { ...(input ?? {}), hierarchy: true };
-const provenance: { derived_from?: string[], decision?: string, note?: string, confidence?: number, activity?: string, override?: { by?: string, why?: string } } = { derived_from: opt("derived-from")?.split(",").filter(Boolean), decision: opt("decision"), note: opt("note") };
+const provenance: { derived_from?: string[], decision?: string, note?: string, confidence?: number, activity?: string, override?: { by?: string, why?: string }, agent?: { id: string } } = { derived_from: opt("derived-from")?.split(",").filter(Boolean), decision: opt("decision"), note: opt("note") };
 // Gate group hook (X-4): a confidence score computed before the write, for the gate's confidence rules.
 if (opt("confidence") !== undefined) provenance.confidence = Number(opt("confidence"));
 // Detection ledger hook: --revert marks a person's write as restoring the version before (activity rollback), which
@@ -568,6 +571,9 @@ if (flag("revert")) provenance.activity = "rollback";
 if (flag("override")) provenance.override = { by: opt("by") ?? process.env.MENTURA_PERSON, why: opt("why") };
 const as = opt("as");
 const actor = as === "person" || as === "public" ? as : "agent";
+// Who a person's act is for: --by names them, and the door proves it (packages/naive/src/router/identity.ts).
+const by = opt("by");
+if (actor === "person" && by) provenance.agent = { id: by };
 // Compare on write: --base <version> names the version of the record the caller read (a read's source.version), or
 // none for a record it believes is new; a write of a decision record that moved since is refused and writes nothing.
 const baseOpt = opt("base");
