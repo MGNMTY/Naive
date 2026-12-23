@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-The model of one box's install of one extension ([A5 section 6](../../../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The kinds an extension carries join the business's registry as one more product beside Naive's own kinds, [`productOf` in extension.ts](../../../../../packages/naive/src/platform/extensions/extension.ts#L100).
+The model of one box's install of one extension ([A5 section 6](../../../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The kinds an extension carries join the business's registry as one more product beside Naive's own kinds, [`productOf` in extension.ts](../../../../../packages/naive/src/platform/extensions/extension.ts#L101).
 
 | Config | Result |
 |---|---|
