@@ -50,7 +50,7 @@ export const PAGE = `<!doctype html>
   <section id="let" hidden>
     <h1>Is the new passkey yours?</h1>
     <dl><dt>The new passkey</dt><dd id="let-mark" class="mark"></dd></dl>
-    <p>Now use a passkey you had before. It says that the new one opens your account too.</p>
+    <p>Now use a passkey you had before, to say that the new one opens your account too. If it is on another device, open the same address there and type the same code.</p>
     <button id="let-go">Use my passkey</button>
     <button id="let-no" class="plain">This was not me</button>
   </section>
