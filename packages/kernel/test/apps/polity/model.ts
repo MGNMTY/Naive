@@ -1,0 +1,57 @@
+// One model of Polity in this process, and what a caller of it says and reads back.
+import { generateKeyPairSync } from "node:crypto";
+import { Effect, Layer } from "effect";
+import { TestClock } from "effect/testing";
+import { act, localModel, look, perform, sign, Timeline, type Envelope, type Line, type Signer } from "../../../src/index.ts";
+import { dutyOf, POLITY, Tell, type Wording } from "./kinds.ts";
+
+/** Four people who are equals, `mal` a party to nothing, and an agent. */
+const names = { ada: "act", ben: "act", cyd: "act", mal: "act", scout: "draft" } as const;
+export type Who = keyof typeof names;
+const pairs = new Map(Object.keys(names).map((n) => [n, generateKeyPairSync("ed25519")]));
+export const signer = (actor: Who): Signer => ({ actor, as: names[actor], key: pairs.get(actor)!.privateKey });
+
+/** The clock is the test's, so a date comes when the walk says. `letters` stands for the notices the parties read. */
+export const polity = (letters: string[] = []) => localModel({
+  source: "polity", products: [POLITY],
+  signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
+  programs: perform(Tell, (key, step) => step({
+    name: "tell", run: Effect.sync(() => { letters.push(key.node); }), happened: Effect.sync(() => letters.includes(key.node)),
+    undo: Effect.sync(() => { letters.splice(letters.indexOf(key.node), 1); }),
+  })),
+}).pipe(Layer.provideMerge(TestClock.layer()));
+
+export const date = (d: number): string => `2027-01-${String(d).padStart(2, "0")}T00:00:00.000Z`;
+export const at = (d: number) => TestClock.setTime(Date.parse(date(d)));
+
+export const WELL = "contract/well", DIG = dutyOf(WELL, "dig"), LINE = dutyOf(WELL, "line"), ROPE = dutyOf(WELL, "rope");
+export const wording: Wording = {
+  parties: ["ada", "ben", "cyd"], repair_days: 5, open_until: date(5),
+  owes: [
+    { duty: "dig", by: "ada", does: "dig the well", due: date(10) },
+    { duty: "line", by: "ben", does: "line the well", due: date(12) },
+    { duty: "rope", by: "cyd", does: "bring the rope", due: date(14) },
+  ],
+};
+export interface Told { readonly node: string; readonly event: string; readonly set?: Readonly<Record<string, unknown>> }
+export const begins: readonly Told[] = wording.owes.map(({ duty, ...o }) => ({ node: dutyOf(WELL, duty), event: "begin", set: { ...o, contract: WELL, repair_days: wording.repair_days } }));
+
+export const lines = Effect.gen(function* () { return yield* (yield* Timeline).read(0); });
+/** Signed on what the caller reads now, unless it says what it read before. */
+export const signed = Effect.fnUntraced(function* (who: Who, events: readonly Told[], more: { readonly accepts?: number; readonly seen?: number; readonly id?: string } = {}) {
+  const now = yield* look(), { seen, ...rest } = more;
+  return yield* sign(signer(who), { source: "polity", ...rest, events: events.map((e) => ({ ...e, seen: seen ?? now.node(e.node)?.seen ?? 0 })) });
+});
+
+/** What came of an envelope, by the timeline and not by the door's word: the outcome of its line, or why none landed. */
+export const send = Effect.fnUntraced(function* (envelope: Envelope) {
+  const refused = yield* act(envelope).pipe(Effect.as(null), Effect.catch((e) => Effect.succeed(e._tag === "Refused" ? `${e.rule}: ${e.message}` : e._tag)));
+  const line: Line | undefined = (yield* lines).find((l) => l.envelope.id === envelope.id && l.envelope.signature === envelope.signature);
+  return line === undefined ? `no line, ${refused}` : line.outcome._tag === "refused" ? `refused line, ${line.outcome.rule}` : line.outcome._tag;
+});
+export const say = (who: Who, events: readonly Told[], more: Parameters<typeof signed>[2] = {}) => Effect.flatMap(signed(who, events, more), send);
+/** How a node reads: its innermost state, and its standing when it is not sound. */
+export const reads = Effect.fnUntraced(function* (node: string) {
+  const n = (yield* look()).node(node);
+  return n === null ? "nothing" : `${n.active.at(-1)}${n.standing === "sound" ? "" : `, ${n.standing}`}`;
+});

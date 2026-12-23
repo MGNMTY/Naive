@@ -119,7 +119,7 @@
       "packages/kernel/src/keepers-test.ts",
       "packages/kernel/test/apps/polity/wrong-turns-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "02e0044785a3a31d7515d3c7b6fdefdaf32458dd",
     "frozen": [
       "packages/kernel/src/keepers-test.ts",
       "packages/kernel/test/apps/polity/wrong-turns-test.ts"

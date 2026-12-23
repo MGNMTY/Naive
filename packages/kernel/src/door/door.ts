@@ -11,7 +11,7 @@ import { answers, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, T
 import { openParts, Part, type Change } from "../reads/index.ts";
 import { unreadable, worldAt, type Model } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
-import { judge } from "./judge.ts";
+import { judge, notTheirs } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
 
 /** The envelope's signature is not its actor's. */
@@ -110,7 +110,11 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       tableVersions: envelope.events.map((e) => model.kinds.get(e.kind as never)?.machine ?? ""),
     } satisfies Judged, snap.head.seq);
 
-    const world = yield* modelAt(lines, recordedAt as Instant);
+    const world = yield* modelAt(lines, recordedAt as Instant), drafted = draft === null ? null : snap.at(draft);
+    if (drafted?.outcome._tag === "held" && envelope.entryclass === "act") {
+      const waits = notTheirs(drafted.envelope, (yield* openChanges(drafted.envelope)).changes, envelope, world, model);
+      if (waits) return yield* refuse(waits.rule, waits.why);
+    }
     if (closes) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });

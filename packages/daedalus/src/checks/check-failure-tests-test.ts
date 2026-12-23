@@ -26,6 +26,10 @@ test("a title names one config, several of one model, or two models", () => {
   assert.deepEqual(named('// test (models/kind, late)\nconst x = "models/kind, late";'), []);
 });
 
+test("a test beside a package's source names a config as one in it does", async () => {
+  assert.deepEqual(await judged({ ...repo("it holds (models/kind, late)"), "/r/packages/kernel/test/apps/polity-test.ts": 'it("it stops (models/kind, no-stamp)", body);\n' }), []);
+});
+
 test("a config no test names fails, unless the list holds it", async () => {
   assert.deepEqual((await judged(repo("it holds (models/kind, late)"))).map((f) => f.slice(0, 36)), ["no test names models/kind, no-stamp: "].map((f) => f.slice(0, 36)));
   assert.deepEqual(await judged(repo("it holds (models/kind, late)", ["kind/no-stamp"])), []);

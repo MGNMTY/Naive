@@ -17,4 +17,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [An accept judges the drafted event again](../../../../../packages/kernel/src/door/door.ts#L118-L118), the action `Accept`.
+- [An accept judges the drafted event again](../../../../../packages/kernel/src/door/door.ts#L122), the action `Accept`. The model has one person, so who may answer a draft is held by `door-test.ts`.

@@ -2,8 +2,9 @@
 // order, each against the world the one before left, and the line is all or nothing.
 
 import { isDeepStrictEqual } from "node:util";
-import { parseNodeId, type FieldPath, type NodeId, type StepCtx } from "../machine/machine.ts";
+import { mayFire, parseNodeId, type FieldPath, type KindId, type NodeId, type StepCtx } from "../machine/machine.ts";
 import type { Change } from "../reads/index.ts";
+import { RELATION, type RelationData } from "../graph/relation.ts";
 import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
 import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
 import { changeOf } from "./content-change.ts";
@@ -29,6 +30,44 @@ const names = (data: unknown, path: FieldPath, actor: string): boolean => {
     at = at.flatMap((x) => { const v = x !== null && typeof x === "object" ? (x as Record<string, unknown>)[key] : undefined; return list ? (Array.isArray(v) ? v : []) : [v]; });
   }
   return at.includes(actor);
+};
+
+/**
+ * The field that names who keeps a node, when this actor is not among them. A node nobody started has no keeper yet, so
+ * its first event is asked by its own spec and an edge onto it is nobody's to assert.
+ */
+const keptFrom = (model: Model, world: World, node: NodeId, actor: string): FieldPath | null => {
+  const field = model.kinds.get(parseNodeId(node)?.kind as KindId)?.keepers ?? null;
+  return field === null || names(world.own.get(node)?.data, field, actor) ? null : field;
+};
+/** The node an event of a relation puts an edge on, or takes one off. */
+const relatedTo = (event: string, node: NodeId, world: World): NodeId | null =>
+  parseNodeId(node)?.kind === RELATION && event !== "propose" ? (world.own.get(node)?.data as RelationData | undefined)?.related?.dependent ?? null : null;
+/** The node a draft's own proposal names, when the draft also asserts it. */
+const proposedOn = (e: Envelope["events"][number], change: Change | null | undefined): NodeId | null => {
+  const on = e.kind === RELATION && e.event === "propose" ? change?.set["dependent"] : null;
+  return typeof on === "string" ? on as NodeId : null;
+};
+
+/**
+ * The first of a draft's moves that is not this person's to answer: it belongs to a party they are not, or changes what
+ * a node they do not keep says or depends on. It is no more theirs to decline, or to close with an accept that is
+ * refused, than it is theirs to make.
+ */
+export const notTheirs = (drafted: Envelope, changes: readonly (Change | null)[], by: Envelope, world: World, model: Model): Refusal | null => {
+  const actor = actorOf(by);
+  const waits = (node: string, on: string, field: FieldPath): Refusal => ({ rule: "authority", why: `the draft waits for whoever ${on} names at ${field}, and ${actor.id} is not`, node });
+  for (const [i, e] of drafted.events.entries()) {
+    const node = e.node as NodeId, kind = model.kinds.get(e.kind as KindId), spec = kind?.table.events.find((x) => x.kind === e.event), data = world.own.get(node)?.data;
+    const related = proposedOn(e, changes[i]) ?? relatedTo(e.event, node, world), kept = related === null ? null : keptFrom(model, world, related, actor.id);
+    if (kept !== null) return waits(node, related!, kept);
+    // A node the draft itself would start names nobody yet.
+    if (!kind || data === undefined) continue;
+    if (spec?.by.who === "party" && !mayFire(spec.by, { actor, party: (field) => names(data, field, actor.id) })) return waits(node, node, spec.by.field);
+    const mine = keptFrom(model, world, node, actor.id);
+    if (mine !== null && (spec === undefined || changesOf(changes[i], spec.sets).length > 0)) return waits(node, node, mine);
+  }
+  return null;
 };
 
 /** The fields a write changes that its event does not say it sets, which is content. */
@@ -60,7 +99,11 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     const taken = keys.find((f) => owners(f).length > 0 && !isDeepStrictEqual(writes?.set[f], (state.data as Record<string, unknown> | null)?.[f]));
     if (taken !== undefined) return refuse("frozen", `${e.node}: only ${owners(taken).join(" or ")} writes ${taken}`);
     const said = changesOf(writes, sets).length > 0 && envelope.entryclass !== "observation" ? changeOf(kind.table, initial.s, active, actor) : null;
-    if (said?.then === "refuse") return refuse(said.rule, `a ${state.s} ${e.kind} is over, so what it says stands`);
+    if (said?.then === "refuse") return refuse(said.rule, said.rule === "frozen"
+      ? `what a ${state.s} ${e.kind} says was agreed by those it names, so only an event of its own changes it` : `a ${state.s} ${e.kind} is over, so what it says stands`);
+    const related = relatedTo(e.event, node, world), about = related ?? (said && world.own.has(node) ? node : null);
+    const kept = about === null || envelope.entryclass === "observation" ? null : keptFrom(model, world, about, actor.id);
+    if (kept !== null && envelope.entryclass === "act") return refuse("authority", `only whoever ${about} names at ${kept} changes what it ${related === null ? "says" : "depends on"}, and ${actor.id} is not`);
     // A system's report is held to them too: it may say what it saw, and not change what nobody or only a person changes.
     const fields = writes ? fieldsOf(active.flatMap((s) => kind.fields[s] ?? []), state.data, writes, actor) : null;
     if (fields?.then === "refuse") return refuse(fields.rule, `${e.node}: ${fields.why}`);
@@ -85,8 +128,9 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     const right = asked.held && envelope.entryclass === "draft" && spec?.right !== undefined && model.holds(spec.right, actor, (of) => world.nodes(of) ?? []) ? spec.right : undefined;
     const out = right === undefined ? asked : kind.stepRaw(state, e.event, payload, { ...ctx, admitted: true });
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
-    if (out.held && envelope.entryclass === "observation") return refuse("authority", told(spec?.why ?? ""));
-    if (out.held || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
+    // Only an agent drafts. A person who may not make a move is told so, and asks nobody to sign it for them.
+    if (out.held && envelope.entryclass !== "draft") return refuse("authority", told(spec?.why ?? ""));
+    if (out.held || kept !== null || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
     const before = state.waiting ?? [];
     const starts: Record<string, string[]> = {};
     for (const x of kind.effects) if (x.on === e.event || kind.table.events.some((t) => t.class === "timer" && t.kind === x.on)) (starts[x.on] ??= []).push(x.program._tag);

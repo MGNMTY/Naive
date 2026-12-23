@@ -345,6 +345,26 @@ it("an event only the party a field names may fire", Effect.gen(function* () {
   assert.deepEqual(yield* says(signed({ by: "scout", event: "assign" })), [5, "moved"]);
 }));
 
+it("a person who is not the party a field names is refused and leaves no draft", Effect.gen(function* () {
+  yield* start;
+  yield* admit(signed({ by: "scout", event: "amend", set: { claim: { by: "ben" } } }));
+  assert.equal(yield* no(signed({ by: "ada", event: "assign", seen: 2 })), "authority");
+  assert.equal((yield* (yield* Timeline).head).seq, 3);
+  assert.deepEqual(yield* says(signed({ by: "ben", event: "assign", seen: 2 })), [4, "moved"]);
+}));
+
+it("a draft that waits for a named party is answered by that party, and a stranger neither declines it nor closes it", Effect.gen(function* () {
+  yield* start;
+  yield* admit(signed({ by: "scout", event: "amend", set: { claim: { by: "ben" } } }));
+  for (const event of ["assign", "assign"]) assert.deepEqual((yield* says(signed({ by: "rover", event })))[1], "held");
+  assert.equal(yield* no(signed({ by: "ada", declines: 4 })), "authority");
+  assert.equal(yield* no(signed({ by: "ada", event: "assign", seen: 2, accepts: 4 })), "authority");
+  // An accept that carries another move answers the draft all the same.
+  assert.equal(yield* no(signed({ by: "ada", event: "remind", seen: 2, accepts: 4 })), "authority");
+  assert.deepEqual(yield* says(signed({ by: "ben", event: "assign", seen: 2, accepts: 4 })), [6, "moved"]);
+  assert.deepEqual(yield* says(signed({ by: "ben", declines: 5 })), [7, "refused", "rejected"]);
+}));
+
 it("what an event's own spec cannot read is refused with its reason, and never reaches a guard", Effect.gen(function* () {
   yield* start;
   const relate = (set: Fields) => signed({ by: "ada", on: "relation/1", event: "propose", set });
