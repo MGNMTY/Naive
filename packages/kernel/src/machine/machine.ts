@@ -185,6 +185,10 @@ export interface EventSpec<P> {
   readonly overridable?: true;
   /** An admitted event of this kind starts the relate loop for the node. Not built. */
   readonly relate?: true;
+  /**
+   * Whether what a sender set is this event's payload. The door asks before any guard or `reduce` reads it, and replay
+   * never does. Only the answer is used: the line keeps what was signed, so `reduce` reads that and not `value`.
+   */
   readonly parse: (raw: unknown) => Parsed<P>;
 }
 /** One of a kind's events, with the payload its spec parses. */

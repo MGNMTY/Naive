@@ -66,7 +66,7 @@ Required: an authority port that answers whether the envelope's actor signed it,
 
 ### Behavior
 
-Provided: the judgment order: authenticate, class, kind known and enabled, transition exists, guards hold (or a person overrides with a reason), actor may fire it, then compare and append. An event of a product the executable model has not enabled is refused with `extension-off` ([EE-353](../../../decisions/EE-353.json)). A person may override a failed guard with a reason, never on a move into an absorbing state. Required: none.
+Provided: the judgment order: authenticate, class, kind known and enabled, transition exists, guards hold (or a person overrides with a reason), actor may fire it, then compare and append. An event of a product the executable model has not enabled is refused with `extension-off` ([EE-353](../../../decisions/EE-353.json)). A payload its event's own `parse` does not take is refused with `no-event` before any guard reads it, and replay never asks `parse`, so a stricter one never stops an old line. The envelope's `time` is written as a UTC instant with milliseconds, because valid times are compared as text. A person may override a failed guard with a reason, never on a move into an absorbing state. Required: none.
 
 ### Structure
 

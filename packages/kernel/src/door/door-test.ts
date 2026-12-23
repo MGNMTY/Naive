@@ -27,7 +27,8 @@ const payment: NodeKind<"absent" | "draft" | "approved" | "sending" | "paid" | "
   },
   initial: { s: "absent", data: {} },
   events: {
-    propose: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "anyone proposes a payment" },
+    propose: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "anyone proposes a payment",
+      parse: (raw) => { const { amount } = raw as Fields; return amount === undefined || typeof amount === "number" ? { ok: true, value: raw as Fields } : { ok: false, why: "an amount is a number" }; } },
     approve: { ...row, class: "act", by: { who: "person" }, agent: "hold", why: "only a person approves a payment", overridable: true },
     send: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "anyone sends an approved payment" },
     settled: { ...row, class: "observation", by: { who: "system", id: "sync" }, agent: "refuse", refuse_rule: "wrong-party", why: "the bank says it settled" },
@@ -139,6 +140,19 @@ it("an envelope that holds a field no envelope has, or lacks one, lands nothing"
   assert.equal(yield* no(signed({ by: "ada", event: "approve", seen: 1, raw: { more: 1 } as Partial<Envelope> })), "Unsigned");
   assert.equal(yield* no(less as Envelope), "Unsigned");
   assert.equal((yield* (yield* Timeline).read(0)).length, 2);
+}));
+
+it("a payload that is not its event's lands nothing", Effect.gen(function* () {
+  const e = yield* admit(signed({ by: "scout", event: "propose", set: { amount: "5" } })).pipe(Effect.flip);
+  assert.deepEqual(e._tag === "Refused" && [e.rule, e.message], ["no-event", "payment/1 cannot read this propose: an amount is a number"]);
+  assert.equal((yield* (yield* Timeline).read(0)).length, 0);
+}));
+
+it("a signed envelope whose time is no instant, or whose part is no change, is refused and lands nothing", Effect.gen(function* () {
+  for (const time of ["yesterday", "", "2026-01-01", "2026-01-01T00:00:00Z", "2026-01-01T01:00:00.000+01:00"]) assert.equal(yield* no(signed({ by: "ada", on: "budget/1", event: "open", raw: { time } })), "Unsigned");
+  const part = { salt: "s", text: '{"set":{}}' }, digests = [partDigest(part)];
+  assert.equal(yield* no(signed({ by: "ada", on: "budget/1", event: "open", raw: { payloadDigest: payloadDigest(digests), payload: JSON.stringify({ digests, parts: [part] }) } })), "Unsigned");
+  assert.equal((yield* (yield* Timeline).read(0)).length, 0);
 }));
 
 it("an agent's approval waits, a person's accept lands it once, and a second accept is refused (models/held-draft, twice)", Effect.gen(function* () {

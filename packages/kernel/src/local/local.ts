@@ -3,10 +3,10 @@
 // nothing it keeps is sealed, and no line is kept anywhere but the timeline it is given.
 
 import { generateKeyPairSync, randomUUID, sign as signature, verify, type KeyObject } from "node:crypto";
-import { Clock, Effect, Layer, Queue } from "effect";
+import { Clock, Effect, Layer, Option, Queue, Schema } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
-import { Authority, Host, Unsigned, type HostShape } from "../door/index.ts";
+import { Authority, Host, Opened, Unsigned, type HostShape } from "../door/index.ts";
 import { layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
@@ -29,6 +29,7 @@ export interface LocalModel<P> {
 }
 
 const RUNNER = "runner";
+const opened = Schema.decodeUnknownOption(Schema.fromJsonString(Opened));
 const proves = (known: readonly Known[]) => (e: Envelope): Effect.Effect<void, Unsigned> => {
   const who = known.find((k) => k.actor === e.actor && k.as === e.entryclass);
   return who && verify(null, Buffer.from(signedBytes(e)), who.publicKey, Buffer.from(e.signature, "base64"))
@@ -40,7 +41,8 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
   const receipts = generateKeyPairSync("ed25519"), runner = generateKeyPairSync("ed25519");
   const host = Layer.succeed(Host, {
     source: m.source, key: receipts.privateKey, limits: m.limits ?? { perSigner: { lines: 10_000, windowSeconds: 60 }, envelopeBytes: 1_000_000 },
-    open: (payload) => Effect.sync(() => JSON.parse(payload)), ship: () => Effect.void,
+    // A payload that does not open is not what anybody signed, so it opens to nothing and the door says that.
+    open: (payload) => Effect.succeed(Option.getOrElse(opened(payload), () => ({ digests: [], parts: [] }))), ship: () => Effect.void,
   });
   const authority = Layer.succeed(Authority, { proves: proves([...m.signers, { actor: RUNNER, as: "observation", publicKey: runner.publicKey }]) });
   const sign = (r: Report): Envelope => {

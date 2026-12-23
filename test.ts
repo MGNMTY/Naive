@@ -588,6 +588,7 @@ export const steps: Step[] = [
   ["Polity on the kernel: a contract among three equals, from an empty model to its end by the rule they agreed (EE-497)", "node", ["packages/kernel/test/apps/polity/walk.ts"]],
   ["Polity on the kernel: nobody consents, answers a draft, rewords or performs for another (EE-497)", "node", ["packages/kernel/test/apps/polity/wrong-turns-test.ts"]],
   ["kernel design: a payload holds one part per event, what it changed, with its own salt, digest and key", "node", ["packages/kernel/src/reads/payload-parts-test.ts"]],
+  ["the kernel's one way in: a model over a folder goes on after a restart, and a payload that does not open is refused", "node", ["packages/kernel/src/index-test.ts"]],
   ["lean canvas: the shared kernel, owners from the data model, the gate-first roadmap, unlocks, each box at its own route (EE-155)", "node", ["packages/naive/src/engine/lean-canvas-test.ts"]],
   ["venture anatomy: every cell unknown at init, a router write raises confidence, as-of and valid-at time travel, S-K coverage, views, routes (EE-157)", "node", ["packages/naive/src/engine/venture-anatomy-test.ts"]],
   ["gate strength: evidence ladders per gate item, policies and presets, enforcement in the lifecycle, the CLI and the route (EE-156)", "node", ["packages/naive/src/engine/phase-gate-test.ts"]],
