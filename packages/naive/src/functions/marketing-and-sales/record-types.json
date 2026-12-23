@@ -144,7 +144,7 @@
         { "field": "objectives[].goal", "to": "goal", "edge": "on" },
         { "field": "segments[]", "to": "segment", "edge": "on" },
         { "field": "campaigns[]", "to": "campaign", "edge": "contains" },
-        { "field": "budget", "to": "budget" }
+        { "field": "budget", "to": "budget", "edge": "naive:feeds" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
       "why": "Once the business is selling, the period's marketing needs one approved plan so a campaign, a channel and a spend request each trace to something a person agreed to"
@@ -337,8 +337,8 @@
         "terms": { "type": "string", "description": "The payment and delivery terms, and any term that is not the standard one" }
       },
       "refs": [
-        { "field": "party", "to": "party" },
-        { "field": "customer", "to": "customer" },
+        { "field": "party", "to": "party", "edge": "on" },
+        { "field": "customer", "to": "customer", "edge": "on" },
         { "field": "supplier", "to": "supplier" },
         { "field": "opportunity", "to": "opportunity" },
         { "field": "lines[].product", "to": "product" },
@@ -403,8 +403,8 @@
         "engagement": { "type": "string", "description": "The service delivery engagement id this order starts, when it starts one" }
       },
       "refs": [
-        { "field": "customer", "to": "customer" },
-        { "field": "party", "to": "party" },
+        { "field": "customer", "to": "customer", "edge": "on" },
+        { "field": "party", "to": "party", "edge": "on" },
         { "field": "opportunity", "to": "opportunity" },
         { "field": "quote", "to": "quote", "edge": "derives" },
         { "field": "lines[].product", "to": "product" },
@@ -448,8 +448,8 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" }
       },
       "refs": [
-        { "field": "icp", "to": "icp" },
-        { "field": "market", "to": "market-anatomy" },
+        { "field": "icp", "to": "icp", "edge": "on" },
+        { "field": "market", "to": "market-anatomy", "edge": "on" },
         { "field": "study", "to": "market-study", "edge": "derives" }
       ],
       "need_now": { "discovery": 0.2, "validation": 0.4, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
@@ -547,7 +547,7 @@
         "segments": { "type": "array", "items": { "type": "string" }, "description": "The segment ids it bears on" }
       },
       "refs": [
-        { "field": "market", "to": "market-anatomy" },
+        { "field": "market", "to": "market-anatomy", "edge": "on" },
         { "field": "segments[]", "to": "segment", "edge": "on" }
       ],
       "need_now": { "discovery": 0.3, "validation": 0.4, "beachhead": 0.5, "scale": 0.5, "platform": 0.5 },
@@ -593,7 +593,7 @@
       "refs": [
         { "field": "segment", "to": "segment", "edge": "on" },
         { "field": "stages[].channel", "to": "channel", "edge": "naive:feeds" },
-        { "field": "stages[].message", "to": "marketing-message" },
+        { "field": "stages[].message", "to": "marketing-message", "edge": "naive:feeds" },
         { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.6, "platform": 0.6 },

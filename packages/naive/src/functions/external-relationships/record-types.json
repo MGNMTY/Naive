@@ -44,8 +44,8 @@
         "renews_on": { "type": "string", "format": "date", "description": "The next renewal date, which is the cheap moment to leave" }
       },
       "refs": [
-        { "field": "party", "to": "party" },
-        { "field": "contacts[].party", "to": "party" },
+        { "field": "party", "to": "party", "edge": "inheres-in" },
+        { "field": "contacts[].party", "to": "party", "edge": "on" },
         { "field": "agreement", "to": "contract", "edge": "naive:cites" },
         { "field": "obligations", "to": "obligation" }
       ],
@@ -126,7 +126,7 @@
       },
       "refs": [
         { "field": "issued_to", "to": "partner", "edge": "on" },
-        { "field": "publication", "to": "publications" },
+        { "field": "publication", "to": "publications", "edge": "on" },
         { "field": "approval", "to": "decision-record", "edge": "naive:cites" }
       ],
       "decision_class": "public-commitment",
@@ -193,7 +193,7 @@
         "decisions": { "type": "array", "items": { "type": "string" }, "description": "The decision ids this meeting settled or raised" }
       },
       "refs": [
-        { "field": "board", "to": "board" },
+        { "field": "board", "to": "board", "edge": "on" },
         { "field": "materials", "to": "artifact" },
         { "field": "decisions", "to": "decision-record", "edge": "naive:cites" }
       ],
@@ -248,7 +248,7 @@
         "obligations": { "type": "array", "items": { "type": "string" }, "description": "The obligation ids risk and compliance opened from its terms" }
       },
       "refs": [
-        { "field": "counterparty", "to": "party" },
+        { "field": "counterparty", "to": "party", "edge": "on" },
         { "field": "document", "to": "artifact" },
         { "field": "obligations", "to": "obligation" }
       ],
@@ -293,8 +293,8 @@
         "outcome": { "type": "string", "description": "How it ended, and whether that matched what counsel predicted" }
       },
       "refs": [
-        { "field": "counsel", "to": "party" },
-        { "field": "counterparty", "to": "party" },
+        { "field": "counsel", "to": "party", "edge": "on" },
+        { "field": "counterparty", "to": "party", "edge": "on" },
         { "field": "risk", "to": "risk", "edge": "on" }
       ],
       "decision_class": "legal-or-terms",
@@ -330,7 +330,7 @@
         "products": { "type": "array", "items": { "type": "string" }, "description": "The product ids it protects" }
       },
       "refs": [
-        { "field": "holder", "to": "party" },
+        { "field": "holder", "to": "party", "edge": "on" },
         { "field": "products", "to": "product" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
