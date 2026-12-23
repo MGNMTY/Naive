@@ -118,6 +118,12 @@ export const linesOf = (node: string) => Stream.paginate(0, Effect.fnUntraced(fu
   return yield* Effect.forEach(lines, (line) => (line instanceof ChainBroken ? Effect.fail(line) : Effect.succeed(line)));
 })), Stream.flatMap((lines) => Stream.fromArray(lines)));
 
+/** The line an act already has, so the very same act is answered without being judged again. */
+export const lineOfAct = Effect.fnUntraced(function* (id: string) {
+  const line = yield* transact("read of an act", (run) => oneLine(run, "WHERE id = ?", asText(id)));
+  return line instanceof ChainBroken ? yield* line : line;
+});
+
 /** The nodes of a kind that a line has moved, parts of nodes too, from the one that follows `after`, in the order SQLite sorts them. */
 export const nodesOf = (kind: string, after: string, limit: number) => transact("list nodes", (run) => {
   const found: string[] = [], end = `${asText(kind)}0`;

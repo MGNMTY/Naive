@@ -4,7 +4,7 @@
 // the note is not here yet. An opened key is kept in memory only.
 
 import { createHash } from "node:crypto";
-import { Effect, Layer, Option, Schema } from "effect";
+import { Effect, Layer, Option, Schema, Semaphore } from "effect";
 import { Aead, SecureRandom } from "effect/crypto";
 import { NONCE, webCrypto } from "./cipher.ts";
 import { type HeldKey, Keys, KeyUnavailable, LOOKUP } from "./keys.ts";
@@ -61,6 +61,8 @@ export const kvKeys = ({ kv, master, box, answerMillis }: KvKeysSettings) => Lay
   }, Effect.mapError((e) => fault("unwrap", e)));
 
   const opened = new Map<string, Uint8Array>();
+  /** Two acts that bring one name in at once make one key, and two writes of the lookups' entry never lose one. */
+  const oneAtATime = Semaphore.makeUnsafe(1);
   const keyOf = (bytes: Uint8Array) => Aead.key(Aead.aes256Gcm, bytes).pipe(Effect.mapError((e) => fault("open", e)));
   /** What an entry is encrypted under. */
   const over: (name: string) => Effect.Effect<Aead.Key, KeyUnavailable | StoreFailed> = Effect.fnUntraced(function* (name) {
@@ -119,7 +121,7 @@ export const kvKeys = ({ kv, master, box, answerMillis }: KvKeysSettings) => Lay
       yield* call("put", () => kv.put(entry(name), value));
       yield* note(name, sha(key));
       opened.set(name, key);
-    }),
+    }, oneAtATime.withPermit),
     destroy: Effect.fnUntraced(function* (name) {
       opened.delete(name);
       yield* call("put", () => kv.put(entry(name), "destroyed"));
@@ -130,13 +132,13 @@ export const kvKeys = ({ kv, master, box, answerMillis }: KvKeysSettings) => Lay
         const name = `${LOOKUP}${number + 1}-${id}`;
         yield* write({ number: number + 1, keys: { ...keys, [name]: Buffer.from(yield* random.randomBytes(32)).toString("base64") } });
         return name;
-      }),
+      }).pipe(oneAtATime.withPermit),
       keepOnly: Effect.fnUntraced(function* (names) {
         const { number, keys } = yield* now, kept = Object.entries(keys).filter(([name]) => names.includes(name));
         if (kept.length === Object.keys(keys).length) return;
         yield* write({ number: number + 1, keys: Object.fromEntries(kept) });
         for (const name of Object.keys(keys)) if (!names.includes(name)) opened.delete(name);
-      }),
+      }, oneAtATime.withPermit),
     },
   };
 })).pipe(Layer.provide(webCrypto));

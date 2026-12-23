@@ -35,6 +35,15 @@ export const keysCases = (empty: Effect.Effect<{ readonly store: typeof SqlStore
     assert.equal(yield* two.cipher.open("business", sealed), null);
   }));
 
+  it("a key asked for by several at once is made once", (place) => Effect.gen(function* () {
+    const { keys, cipher } = yield* life(place), all = { concurrency: "unbounded" } as const;
+    const sealed = yield* Effect.forEach([1, 2, 3, 4], () => Effect.andThen(keys.make("business"), cipher.seal("business", bytes("one"), 0)), all);
+    const later = yield* life(place);
+    for (const s of sealed) assert.equal(text(yield* later.cipher.open("business", s)), "one");
+    const names = yield* Effect.forEach([1, 2, 3], () => keys.lookups.make, all);
+    for (const name of names) assert.ok((yield* later.keys.get(name)) instanceof Uint8Array);
+  }));
+
   it("nothing found means not here yet, and only the word says destroyed, for good", (place) => Effect.gen(function* () {
     const one = yield* life(place);
     assert.equal(yield* one.keys.get("person/p-ines01"), null);
