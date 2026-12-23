@@ -69,6 +69,21 @@
       "why": "Says how an idea starts."
     },
     {
+      "paths": "packages/naive/src/phases/discovery/phase.json",
+      "verdict": "keep",
+      "why": "Its first subphase exits only on an idea graph, whose builder was deleted in #617, so no founder can leave it. The exit asks for something a founder can make."
+    },
+    {
+      "paths": "packages/naive/src/phases/spec-gates.json",
+      "verdict": "keep",
+      "why": "Reads the same idea graph for one of its answers."
+    },
+    {
+      "paths": "packages/naive/src/engine/position*.ts",
+      "verdict": "keep",
+      "why": "Judges that exit, so its test holds the new condition."
+    },
+    {
       "paths": "packages/create-venture/index.mjs",
       "verdict": "keep",
       "why": "Joins a new venture to the workspace above it."
