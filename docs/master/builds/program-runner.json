@@ -1,0 +1,75 @@
+{
+  "id": "program-runner",
+  "realizes": [
+    "B15",
+    "B12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-531",
+    "EE-348",
+    "EE-524"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "a founder starts a process, reads its question in words and answers it, by flags alone",
+        "test": "packages/naive/src/interfaces/tests/process-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "a process that stops part way says so in a sentence, not a stack, and starts again from what it wrote",
+        "test": "packages/naive/src/interfaces/tests/process-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "an assistant reads the same question through its connection, prints nothing of its own and cannot answer it",
+        "test": "packages/naive/src/interfaces/tests/process-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "a process that lacks its first records says which, what they hold back and how to write one",
+        "test": "packages/naive/src/interfaces/tests/process-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "a program drafts, another task of the run changes it, a person approves it, and a later program's write is held",
+        "test": "packages/naive/src/engine/program/program-draft-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "held: a program that moves the record past proposed",
+        "test": "packages/naive/src/engine/program/program-draft-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "held: a record a person edited and left proposed",
+        "test": "packages/naive/src/engine/program/program-draft-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "a person who acts while a program's write is being checked is never written over",
+        "test": "packages/naive/src/engine/program/program-draft-test.ts"
+      },
+      {
+        "source": "2026-12-23-first-functions",
+        "case": "held: an agent's own write, and a caller that says it is a program",
+        "test": "packages/naive/src/engine/program/program-draft-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/process-test.ts",
+      "packages/naive/src/engine/program/program-draft-test.ts"
+    ],
+    "skeleton": "731cb0cf2bf1f562bf25d53f3ab6a4b3d9c7963d",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/process-test.ts",
+      "packages/naive/src/engine/program/program-draft-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WGwvn9hta3Ydh4vcNq4cqU"
+  }
+}
