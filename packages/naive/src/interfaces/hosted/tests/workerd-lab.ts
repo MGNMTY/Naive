@@ -6,11 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Lab } from "./lab.ts";
+import { SITE } from "./passkey.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url)), root = join(here, "../../../../../..");
 /** The settings of the deployed Worker, so the lab runs under the same ones. */
 export const config = (): { compatibility_date: string; compatibility_flags: string[]; define: Record<string, string> } =>
-  JSON.parse(readFileSync(join(here, "../wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, ""));
+  JSON.parse(readFileSync(join(root, "packages/hosted/wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, ""));
 
 /** The runtime over one Worker of this folder, whose class `object` it holds under the binding `binding`. */
 const over = async (tools: string, file: string, object: string, binding: string) => {
@@ -31,6 +32,7 @@ const over = async (tools: string, file: string, object: string, binding: string
       env: {
         [binding]: { type: "durable-object", worker: "hosted", exportName: object }, KEYS: { type: "kv", id: "keys" },
         LINES_EU: { type: "r2", name: "lines-eu" }, LINES_US: { type: "r2", name: "lines-us" },
+        PLATFORM_ORIGIN: { type: "text", value: SITE.origin }, PASSKEY_DOMAIN: { type: "text", value: SITE.passkeyDomain },
         KEYS_MASTER: { type: "text", value: Buffer.alloc(32, 5).toString("base64") },
       },
     } }],
@@ -53,6 +55,7 @@ export const workerdLab = async (tools: string): Promise<Lab & { readonly close:
   };
   return {
     send: (method, path, headers, body) => ask(path, { method, headers, ...(body === undefined ? {} : { body }) }),
+    behind: (object, method, path, headers, body) => ask(`/lab/${object}/behind`, { method: "POST", body: JSON.stringify({ behind: { method, path, headers, ...(body === undefined ? {} : { body }) } }) }),
     control: async (box, what) => { await ask(`/lab/${box}/control`, { method: "POST", body: JSON.stringify(what) }); },
     // Asked again once: workerd closes a connection whose act it refused unread, and the next request may still be sent on it.
     stored: async (box) => { const look = () => ask(`/lab/${box}/stored`, { method: "GET" }); return (await look().catch(look)).body; },

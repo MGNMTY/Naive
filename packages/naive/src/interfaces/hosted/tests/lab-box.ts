@@ -59,7 +59,7 @@ export class LabBox extends BoxObject {
   }
 }
 
-/** Two accounts, named by a header in place of a session. */
+/** Any number of accounts, each named by a header in place of a session. */
 export const labAccounts = Layer.succeed(Accounts, {
-  who: (headers) => Effect.succeed(Option.filter(Option.fromNullishOr(headers.get("x-lab-account")), (a) => ["account-1", "account-2"].includes(a))),
+  who: (headers) => Effect.succeed(Option.filter(Option.fromNullishOr(headers.get("x-lab-account")), (a) => a.startsWith("account-"))),
 });

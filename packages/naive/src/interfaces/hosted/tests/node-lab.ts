@@ -6,9 +6,10 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Bucket } from "../../../../../kernel/src/ports/outside.ts";
 import type { BoxEnv } from "../box-object.ts";
-import { platform } from "../front.ts";
+import { frontOver } from "../front.ts";
 import { cutOf, cutOff, LabBox, labAccounts } from "./lab-box.ts";
 import type { Lab } from "./lab.ts";
+import { SITE } from "./passkey.ts";
 
 const bucketOf = (held: Map<string, string>): Bucket => ({
   put: async (key, value) => (held.has(key) ? null : (held.set(key, value), { key })),
@@ -53,14 +54,18 @@ export const nodeLab = (): Lab & { readonly close: () => void } => {
   const namespace = { idFromName: (name: string) => name, get: (id: unknown) => ({ fetch: (r: Request) => objectOf(String(id)).fetch(r) }) };
   const bucket = bucketOf(objects);
   const env: BoxEnv = {
-    BOXES: { jurisdiction: () => namespace }, LINES_EU: bucket, LINES_US: bucket, KEYS_MASTER: Buffer.alloc(32, 5).toString("base64"),
+    BOXES: { jurisdiction: () => namespace }, LINES_EU: bucket, LINES_US: bucket, PLATFORM_ORIGIN: SITE.origin, PASSKEY_DOMAIN: SITE.passkeyDomain, KEYS_MASTER: Buffer.alloc(32, 5).toString("base64"),
     KEYS: { get: async (k) => keys.get(k) ?? null, put: async (k, v) => { keys.set(k, v); } },
   };
-  let front = platform(labAccounts);
+  let front = frontOver(labAccounts);
   return {
     send: async (method, path, headers, body) => {
       const length: Record<string, string> = body === undefined ? {} : { "content-length": String(Buffer.byteLength(body)) };
       const answer = await front.fetch(new Request(`http://localhost${path}`, { method, headers: { ...headers, ...length }, ...(body === undefined ? {} : { body }) }), env);
+      return { status: answer.status, body: JSON.parse(await answer.text()) };
+    },
+    behind: async (object, method, path, headers, body) => {
+      const answer = await objectOf(object).fetch(new Request(`http://localhost${path}`, { method, headers, ...(body === undefined ? {} : { body }) }));
       return { status: answer.status, body: JSON.parse(await answer.text()) };
     },
     control: async (box, what) => {
@@ -74,7 +79,7 @@ export const nodeLab = (): Lab & { readonly close: () => void } => {
       return { life: object?.life ?? "", endAt: cutOf(box).endAt, alarm: alarm !== null, tables: Object.fromEntries(names.map((n) => [n, db.prepare(`SELECT * FROM ${n}`).all().map((r) => ({ ...r }))])), objects: under(objects, box), keys: under(keys, box) };
     },
     restart: async () => {
-      front = platform(labAccounts);
+      front = frontOver(labAccounts);
       for (const [box, held] of boxes) { held.object?.end(); held.db.close(); held.db = new DatabaseSync(file(box)); arm(box); }
     },
     close: () => { for (const held of boxes.values()) { held.object?.end(); if (held.timer) clearTimeout(held.timer); held.db.close(); } boxes.clear(); rmSync(dir, { recursive: true, force: true }); },

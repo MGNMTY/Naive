@@ -1,8 +1,10 @@
 // What a test may do to the hosted platform: send it requests as anyone on the network does, and cut off what it stands on.
 // Two labs fill it: node-lab.ts, in this process, and run-workerd.ts, in Cloudflare's own runtime.
 import { newKeyPair } from "../../../core/signing.ts";
-import { type Asked, foundBusiness, foundSpace, newBoxId, newPersonId, readHeaders, signedAct, type Signer } from "../acts.ts";
+import { type Approved, type Asked, foundBusiness, foundSpace, newBoxId, newPersonId, readHeaders, signedAct, type Signer } from "../acts.ts";
 import type { Envelope } from "../../../../../kernel/src/ports/timeline.ts";
+import { actsStatement } from "../approval.ts";
+import { type Passkey, softPasskey } from "./passkey.ts";
 
 export interface Told { readonly id: string; readonly value: Readonly<Record<string, string>>; readonly version: string; readonly line: { readonly seq: number }; readonly seen: number }
 /** Every part an answer may have. A test reads the ones it expects, and one that is not there is undefined and fails it. */
@@ -10,6 +12,7 @@ export interface Body {
   readonly refused: string; readonly message: string; readonly waits: boolean;
   readonly receipt: { readonly box: string; readonly seq: number; readonly recordedAt: string; readonly hash: string; readonly outcome: { readonly _tag: string } };
   readonly record: Told; readonly records: readonly Told[];
+  readonly space: { readonly box: string; readonly person: string; readonly state: string } | null;
 }
 export interface Answered { readonly status: number; readonly body: Body }
 export type Control =
@@ -33,34 +36,58 @@ export interface Stored {
 }
 export interface Lab {
   readonly send: (method: string, path: string, headers: Readonly<Record<string, string>>, body?: string) => Promise<Answered>;
+  /** Puts a request before an object itself, as a front that lies about who asks could. */
+  readonly behind: (object: string, method: string, path: string, headers: Readonly<Record<string, string>>, body?: string) => Promise<Answered>;
   readonly control: (box: string, what: Control) => Promise<void>;
   readonly stored: (box: string) => Promise<Stored>;
   /** Stops the whole runtime and starts it over what it stored. */
   readonly restart: () => Promise<void>;
 }
 
-export const signer = (person = newPersonId()): Signer => ({ person, ...newKeyPair() });
+/** A person at one of their devices: the key it made, their passkey, and the passkey's yes to that key. */
+export interface Device extends Signer { readonly passkey: Passkey; readonly approved: Approved }
+export const DEVICE = "Red laptop";
+/** A device's key and the yes to it, for as long as asked. */
+export const deviceOf = (person: string, passkey: Passkey, { label = DEVICE, from = Date.now(), millis = 12 * 3_600_000 } = {}): Device => {
+  const pair = newKeyPair(), statement = { ...actsStatement(pair.publicKey, label, from), until: new Date(from + millis).toISOString() };
+  return { person, ...pair, passkey, approved: { passkey: passkey.publicKey, statement, assertion: passkey.touched(statement) } };
+};
+export const signer = (person = newPersonId(), passkey = softPasskey()): Device => deviceOf(person, passkey);
 export const now = (): string => new Date().toISOString();
-/** A person as the platform meets them: the account their browser is signed in with, and what they send. All of it is invented. */
-export const visitor = (lab: Lab, account = "account-1") => {
-  const headers = { "x-lab-account": account };
+export const accountOf = (person: string): string => `account-${person}`;
+/** People as the platform meets them, each signed in with an account of their own unless one is given. All of it is invented. */
+export const visitor = (lab: Lab, account?: string) => {
+  const as = (person: string) => ({ "x-lab-account": account ?? accountOf(person) });
   return {
-    act: (box: string, act: Envelope) => lab.send("POST", `/b/${box}/acts`, headers, JSON.stringify(act)),
-    raw: (box: string, body: string) => lab.send("POST", `/b/${box}/acts`, headers, body),
-    read: (box: string, path: string, by: Signer, at = now()) => lab.send("GET", `/b/${box}/${path}`, { ...headers, ...readHeaders(box, path, by, at) }),
-    unnamed: (box: string, path: string) => lab.send("GET", `/b/${box}/${path}`, headers),
+    found: (box: string, act: Envelope) => lab.send("POST", `/b/${box}/found`, as(act.actor), JSON.stringify(act)),
+    act: (box: string, act: Envelope) => lab.send("POST", `/b/${box}/acts`, as(act.actor), JSON.stringify(act)),
+    raw: (box: string, body: string) => lab.send("POST", `/b/${box}/acts`, as("anyone"), body),
+    read: (box: string, path: string, by: Signer, at = now()) => lab.send("GET", `/b/${box}/${path}`, { ...as(by.person), ...readHeaders(box, path, by, at) }),
+    unnamed: (box: string, path: string) => lab.send("GET", `/b/${box}/${path}`, as("anyone")),
   };
 };
 export type Visitor = ReturnType<typeof visitor>;
 
-export const INES = { handle: "ines", name: "Ines Quintela", country: "PT", time_zone: "Europe/Lisbon" };
+export const INES = { name: "Ines Quintela", country: "PT", time_zone: "Europe/Lisbon" };
 export const LANTERN = { name: "Lantern Orchard", country: "PT", founder: "Ines Quintela" };
-export const spaceOf = async (who: Visitor, by: Signer, about = INES) => {
-  const box = newBoxId("eu"), act = foundSpace(box, by, about, now()), answer = await who.act(box, act);
+const spaces = new Map<string, string>();
+/** Founds a person's own space, with nothing in it but them. */
+export const emptySpaceOf = async (who: Visitor, by: Device) => {
+  const box = newBoxId("eu"), act = foundSpace(box, by, by.approved, now()), answer = await who.found(box, act);
+  spaces.set(by.person, box);
   return { box, act, answer };
 };
-export const businessOf = async (who: Visitor, by: Signer, about = LANTERN, region: "eu" | "us" = "eu") => {
-  const box = newBoxId(region), act = foundBusiness(box, by, about, now()), answer = await who.act(box, act);
+export const facts = (box: string, by: Signer, about: Readonly<Record<string, string>> = INES, seen = 0): Envelope =>
+  signedAct(box, by, [{ node: `founder-private/${by.person}`, seen, set: { private: true, id: by.person, ...about } }], now());
+export const spaceOf = async (who: Visitor, by: Device, about = INES) => {
+  const { box, act, answer } = await emptySpaceOf(who, by), told = await who.act(box, facts(box, by, about));
+  if (told.status !== 200) throw new Error(`the facts were not taken: ${JSON.stringify(told.body)}`);
+  return { box, act, answer };
+};
+/** Founds an organization's box, and the founder's own space before their first. */
+export const businessOf = async (who: Visitor, by: Device, about = LANTERN, region: "eu" | "us" = "eu") => {
+  if (!spaces.has(by.person)) await emptySpaceOf(who, by);
+  const box = newBoxId(region), act = foundBusiness(box, by, by.approved, about, now()), answer = await who.found(box, act);
   return { box, act, answer };
 };
 /** The next change of the business's record, by the sequence it was read at. */
