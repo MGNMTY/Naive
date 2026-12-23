@@ -51,7 +51,7 @@
       "request": 16
     },
     "customer-service": {
-      "record-type": 16,
+      "record-type": 17,
       "control": 6,
       "computation": 11,
       "document-kind": 6,
