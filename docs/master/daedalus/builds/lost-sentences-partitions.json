@@ -1,0 +1,35 @@
+{
+  "id": "lost-sentences-partitions",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-497"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-497",
+        "case": "a page of a kernel view is read by the lost sentences gate, as a page of a Daedalus view is",
+        "test": "packages/daedalus/src/checks/lost-sentences-partitions-test.ts"
+      },
+      {
+        "source": "LS-1",
+        "case": "a sentence taken out of a kernel view fails until a line under Lost sentences names it",
+        "test": "packages/daedalus/src/checks/lost-sentences-partitions-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/lost-sentences-partitions-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/checks/lost-sentences-partitions-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PaMBxVGNsMXteMmBz4jofQ"
+  }
+}
