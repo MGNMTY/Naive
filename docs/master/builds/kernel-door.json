@@ -96,12 +96,17 @@
         "source": "docs/master/kernel/door-and-entry-classes/README.md",
         "case": "a system reports what it saw and decides nothing",
         "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "models/kind",
+        "case": "a line judged under a table this release does not have is never read under another, and nothing is judged on it",
+        "test": "packages/kernel/src/door/door-test.ts"
       }
     ],
     "acceptance": [
       "packages/kernel/src/door/door-test.ts"
     ],
-    "skeleton": "935e21ea1255b3db9e2879c3c38e79c7ad37a65d",
+    "skeleton": "81c5ceba22a14dd7e9cc33985b34901b10baf931",
     "frozen": [
       "packages/kernel/src/door/door-test.ts"
     ],

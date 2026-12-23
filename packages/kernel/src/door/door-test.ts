@@ -13,7 +13,7 @@ import { partDigest, payloadDigest, type Change, type Part } from "../reads/payl
 import { worldAt, type World } from "../reads/world.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
 import { registryOf, KindRegistry, type AnyKind } from "../registry/kind-registry.ts";
-import { admit, Authority, Host, KeyInactive, Unsigned } from "./door.ts";
+import { admit, Authority, Host, KeyInactive, Unreadable, Unsigned } from "./door.ts";
 
 const any = <P,>() => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 type Fields = Readonly<Record<string, unknown>>;
@@ -54,6 +54,9 @@ const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; clo
 };
 const registry = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [payment as unknown as AnyKind, budget as unknown as AnyKind] }]));
 const { kinds } = registry, model = registry;
+/** A later release: a payment is approved from another state, and may be sent while it is a draft. */
+const next = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [{ ...payment, moves: payment.moves.map((m) =>
+  (m.on === "approve" ? { ...m, from: "approved", to: "same" } : m.on === "send" ? { ...m, from: "draft" } : m)) } as unknown as AnyKind, budget as unknown as AnyKind] }]));
 
 const host = generateKeyPairSync("ed25519");
 const keys = new Map(["ada", "ben", "scout", "rover", "sync"].map((n) => [n, generateKeyPairSync("ed25519")]));
@@ -327,5 +330,15 @@ it("a line that lands first sends the act back to be judged again, not to its si
   if (!first || j.envelope.events[0]?.event !== "approve") return t.append(j, x);
   first = false;
   const close = signed({ by: "ben", on: "budget/1", event: "close", seen: 1 });
-  return t.append({ ...j, envelope: close, outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
+  return t.append({ ...j, envelope: close, tableVersions: [kinds.get("budget" as KindId)!.machine], outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
 } }));
+
+it("a line judged under a table this release does not have is never read under another, and nothing is judged on it (models/kind, nostamp)", Effect.gen(function* () {
+  yield* start;
+  yield* admit(signed({ by: "ada", event: "approve", seen: 1 }));
+  const later = (e: Envelope) => admit(e).pipe(Effect.provideService(KindRegistry, next), Effect.flip);
+  assert.deepEqual(yield* later(signed({ by: "scout", event: "send" })), new Unreadable({ seq: 2, node: "payment/1", kind: "payment" }));
+  assert.equal((yield* later(signed({ by: "ada", on: "budget/2", event: "open" })))._tag, "Unreadable");
+  assert.equal((yield* (yield* Timeline).head).seq, 3);
+  assert.equal(yield* s("payment/1"), "approved");
+}));

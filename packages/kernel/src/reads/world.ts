@@ -44,6 +44,20 @@ export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: 
   return { at, own, broken, fired, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)) };
 };
 
+/**
+ * The first event of a moved line that was judged under another table of its kind than this release has. Its row may be
+ * gone or lead elsewhere, so reading it here could undo what a person approved (models/kind, nostamp). A kind of a
+ * product that is off has no table here, and its nodes stay unread.
+ */
+export const unreadable = (lines: readonly Line[], kinds: Kinds): { readonly seq: number; readonly node: string; readonly kind: string } | null => {
+  for (const l of lines) {
+    if (l.outcome._tag !== "moved") continue;
+    const e = l.envelope.events.find((x, i) => { const kind = kinds.get(x.kind as KindId); return kind !== undefined && kind.machine !== l.tableVersions[i]; });
+    if (e) return { seq: l.seq, node: e.node, kind: e.kind };
+  }
+  return null;
+};
+
 /** The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per event. */
 export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null)[], model: Model, at: Instant): World => {
   const { kinds } = model;

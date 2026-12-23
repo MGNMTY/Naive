@@ -115,10 +115,21 @@ test("imports only: a bounded folder that imports a unit it does not name fails,
   ]);
 });
 
-test("imports only: the repository's platform imports only core, records and store; one with no code must leave the list", () => {
+test("imports only: a bounded folder may import a leaf, and a folder that is no leaf stays refused", () => {
+  const r = repo({
+    "packages/naive/src/platform/sync.ts": `import "../../../kernel/src/m.ts";\nimport "../engine/e.ts";`,
+    "packages/kernel/src/m.ts": "export {};",
+    "packages/naive/src/engine/e.ts": "export {};",
+  });
+  const refused = (leaves: readonly string[]) => checkImportsOnly(r.dir, PLATFORM, r.paths, leaves).map((f) => /imports (\S+),/.exec(f.detail)?.[1]);
+  assert.deepEqual(refused([]), ["packages/kernel/src/m.ts", "packages/naive/src/engine/e.ts"]);
+  assert.deepEqual(refused(["packages/kernel"]), ["packages/naive/src/engine/e.ts"]);
+});
+
+test("imports only: the repository's platform imports only core, records, store and the leaves; one with no code must leave the list", () => {
   const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8"));
   assert.deepEqual(Object.keys(rules.imports_only), ["packages/naive/src/platform"]);
-  assert.deepEqual(checkImportsOnly(root, rules.imports_only), []);
+  assert.deepEqual(checkImportsOnly(root, rules.imports_only, undefined, Object.keys(rules.leaves)), []);
   assert.match(checkImportsOnly(root, { "packages/gone": { units: [], why: "x" } })[0].detail, /packages\/gone holds no code; remove it from imports_only/);
 });
 
