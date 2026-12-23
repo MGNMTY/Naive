@@ -1,0 +1,34 @@
+{
+  "id": "frame-exit",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-23-exit-and-help",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-exit-and-help",
+        "case": "the first subphase of Discovery exits on a first test and asks for no idea graph",
+        "test": "packages/naive/src/engine/position-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/position-test.ts",
+      "packages/naive/src/engine/need-now-test.ts",
+      "packages/naive/src/engine/staffing-test.ts",
+      "packages/naive/src/interfaces/tests/capability-lock-test.ts"
+    ],
+    "skeleton": "736560aa3186269c36add9bc9c88005cc9a9ef38",
+    "frozen": [
+      "packages/naive/src/engine/position-test.ts",
+      "packages/naive/src/engine/need-now-test.ts",
+      "packages/naive/src/engine/staffing-test.ts",
+      "packages/naive/src/interfaces/tests/capability-lock-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+  }
+}

@@ -42,6 +42,17 @@ t("naive help lists naive's commands and the record commands, named naive", () =
   assert.doesNotMatch(r.stderr, /naive naive/);
 });
 
+t("a command asked with --help says what it does and does nothing", () => {
+  const before = readdirSync(root).sort();
+  const said = (...args: string[]) => { const r = naive(root, ...args, "--help"); assert.equal(r.status, 0, r.stderr); return r.stderr; };
+  assert.match(said("capture"), /^naive capture "<text>"/m);
+  assert.doesNotMatch(said("capture"), /^naive prereg /m, "only this command's lines");
+  assert.match(said("prereg", "register"), /^naive prereg register <id>/m);
+  assert.match(said("decide"), /^naive decide /m, "a record command too");
+  assert.match(said("strategy/goals"), /^Record commands/m, "a route has no line of its own, so it gets the whole help");
+  assert.deepEqual(readdirSync(root).sort(), before, "nothing was written");
+});
+
 t("naive check runs every checker that reads a venture, and honours checks.off and checks.warn", () => {
   const units = ["../../checks/", "../../platform/"].map((u) => fileURLToPath(new URL(u, import.meta.url)));
   // The checkers of Naive's own files, and the ones that need an argument a venture folder does not give.

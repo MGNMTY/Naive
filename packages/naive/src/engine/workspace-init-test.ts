@@ -1,5 +1,5 @@
 // naive workspace init, rename and the clock (Torian, 2026-10-30): a workspace starts with its clock and
-// always holds a venture, created, ported or migrated in. It keeps no calendar of its own (deleted 2026-12-14).
+// holds no venture yet, or one created, ported or migrated in. It keeps no calendar of its own (deleted 2026-12-14).
 //
 //   node packages/naive/src/engine/workspace-init-test.ts
 
@@ -39,9 +39,22 @@ const ok = (c: unknown, m?: string) => { if (!c) throw new Error(m ?? "assertion
 const FLAGS = ["--skip-install", "--no-git", "--layout", "flat"];
 const validate = (schema: string, file: string) => spawnSync(process.execPath, [join(repo, "packages/naive/src/records/validate.ts"), "--schema", schema, "--file", file], { encoding: "utf8" });
 
-await t("init refuses without a venture to create, port or migrate", () => {
+await t("a named workspace needs no venture: the organization comes first, and its first offering joins it later", () => {
+  const r = sh(["workspace", "init", "org", "--name", "An Organization", "--time-zone", "America/Chicago"]);
+  ok(r.status === 0 && /naive new/.test(r.stdout), r.stderr + r.stdout);
+  const org = join(base, "org"), file = join(org, "naive-workspace.json");
+  ok(load(file).name === "An Organization" && load(file).ventures.length === 0, JSON.stringify(load(file)));
+  const v = validate("workspace.schema.json", file);
+  ok(v.status === 0, v.stdout + v.stderr);
+  const made = sh(["new", "first", "--yes", ...FLAGS], { cwd: org });
+  ok(made.status === 0, made.stderr + made.stdout);
+  ok(load(file).ventures.join() === "first" && load(file).name === "An Organization", JSON.stringify(load(file)));
+  ok(sh(["workspace", "init", "org", "--name", "Another"]).status !== 0 && load(file).name === "An Organization", "naming it again is refused");
+});
+
+await t("init refuses with neither a name nor a venture to create, port or migrate", () => {
   const r = sh(["workspace", "init", "empty"]);
-  ok(r.status === 2 && /always has a venture/.test(r.stderr), r.stderr);
+  ok(r.status === 2 && /--name/.test(r.stderr), r.stderr);
   ok(!existsSync(join(base, "empty")), "nothing is written when it refuses");
   ok(sh(["workspace", "init", "two", "--venture", "A", "--port", base]).status === 2, "two ways in at once are refused");
 });
