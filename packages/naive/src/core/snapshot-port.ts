@@ -12,7 +12,7 @@ export const RELEASE_PIN_FILE = ".naive/graph/release-pin.json";
 /** Reads the raw text of the venture's signed snapshot log, or null when no snapshot has been cut yet. */
 export const readSnapshotLog = Effect.fnUntraced(function* (
   dir: string,
-): Effect.fn.Return<string | null, IoError, "naive/VentureFs"> {
+): Effect.fn.Return<string | null, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const path = ventureFile(dir, SNAPSHOTS_FILE);
   if (!(yield* fs.exists(path))) return null;
@@ -23,7 +23,7 @@ export const readSnapshotLog = Effect.fnUntraced(function* (
 export const appendSnapshotLine = Effect.fnUntraced(function* (
   dir: string,
   line: string,
-): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
+): Effect.fn.Return<void, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const path = ventureFile(dir, SNAPSHOTS_FILE);
   const existing = (yield* fs.exists(path))
@@ -37,7 +37,7 @@ export const appendSnapshotLine = Effect.fnUntraced(function* (
 export const writeReleasePinRecord = Effect.fnUntraced(function* (
   dir: string,
   record: Readonly<Record<string, unknown>>,
-): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
+): Effect.fn.Return<void, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   yield* fs.writeText(ventureFile(dir, RELEASE_PIN_FILE), `${JSON.stringify(record, null, 2)}\n`);
 });

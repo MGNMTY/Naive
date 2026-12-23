@@ -55,7 +55,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = words.length && words[0] !== "criteria" && words[0] !== "score" && (words.length > 1 || scored !== undefined) ? words.shift() : undefined;
   const [what = scored !== undefined ? "score" : "criteria", given, ...stray] = words;
   const file = scored !== undefined ? (given === undefined ? scored : undefined) : given;
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (stray.length || (scored !== undefined && (what !== "score" || given !== undefined)) || args.some((a, i) => a.startsWith("--") && a !== "--json" && i !== at) || !(what === "criteria" ? file === undefined : what === "score" && file !== undefined))
       return yield* new CannotRun({ message: USAGE });
     const rubric = (yield* readJson(join(root, RUBRIC))) as LanguageRubric;

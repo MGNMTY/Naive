@@ -155,7 +155,7 @@ export function events(dir: string): FreshnessLog[] {
 }
 
 /** The freshness log read through VentureFs: a missing log is none, a line that is not JSON fails with ParseError. */
-export const eventsEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<FreshnessLog[], IoError | ParseError, "naive/VentureFs"> {
+export const eventsEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<FreshnessLog[], IoError | ParseError, "kernel/Files"> {
   const f = ventureFile(dir, LOG);
   const fs = yield* VentureFs;
   if (!(yield* fs.exists(f))) return [];
@@ -396,7 +396,7 @@ const logLine = (event: Event, by: Agent) => ({ at: event.at, event: event.event
 const logNote = (event: Event) => `${event.event} ${event.target ? `${event.target.kind}:${event.target.value}` : `${event.from} -> ${event.to}`}${event.reason ? `: ${event.reason}` : ""}`;
 
 /** Appends one line to the freshness log through VentureFs, checked against its schema first, then its provenance line. */
-const appendEffect = Effect.fnUntraced(function* (dir: string, event: Event, by: Agent): Effect.fn.Return<{ line: ReturnType<typeof logLine>; provenance: string }, SchemaInvalid | IoError | NotFound | ParseError, "naive/VentureFs"> {
+const appendEffect = Effect.fnUntraced(function* (dir: string, event: Event, by: Agent): Effect.fn.Return<{ line: ReturnType<typeof logLine>; provenance: string }, SchemaInvalid | IoError | NotFound | ParseError, "kernel/Files"> {
   const line = logLine(event, by);
   const v = validateValue("freshness-log.schema.json", line);
   if (v.status !== 0) return yield* new SchemaInvalid({ schema: "freshness-log.schema.json", errors: (v.stdout || v.stderr).trim().split("\n").filter(Boolean) });
@@ -466,7 +466,7 @@ export interface PhaseChanged { venture: string; from: PhaseId; to: PhaseId; at:
  * A decision id is kept for a recycle only when that decision is decided and records exactly this move, so the phase
  * kind's `decided` guard reads a fact and not a claim (BackMovesDecided in docs/master/C1-the-venture-and-the-13-functions/models/phase/Phase.tla).
  */
-const decidedRecycle = Effect.fnUntraced(function* (dir: string, id: string | undefined, from: PhaseId, to: string): Effect.fn.Return<string | undefined, IoError | ParseError, "naive/VentureFs"> {
+const decidedRecycle = Effect.fnUntraced(function* (dir: string, id: string | undefined, from: PhaseId, to: string): Effect.fn.Return<string | undefined, IoError | ParseError, "kernel/Files"> {
   if (!id) return undefined;
   // A decision that is not there is no decided recycle; a file that cannot be read or parsed fails with its own error.
   const d = yield* readJson(ventureFile(dir, `decisions/${id}.decision.json`)).pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)));
@@ -487,7 +487,7 @@ export const PHASE_LOCK = ".naive/phase.lock";
  * phase and is refused by `fresh`. The lock is taken before the timeline lock the writes inside take.
  */
 export const changePhase = Effect.fn("changePhase")(function* (dir: string, event: PhaseEvent, payload: PhasePayload, options: { reason?: string; by?: Agent; now?: string | number } = {}):
-  Effect.fn.Return<PhaseChanged, Refused | SchemaInvalid | IoError | NotFound | ParseError, "naive/VentureFs"> {
+  Effect.fn.Return<PhaseChanged, Refused | SchemaInvalid | IoError | NotFound | ParseError, "kernel/Files"> {
   const lock = ventureFile(dir, PHASE_LOCK);
   return yield* withLockFileEffect(lock, changeHeld(dir, event, payload, options)).pipe(
     Effect.mapError((e) => e._tag === "IoError" && e.op === "lock" && e.path === lock ? new Refused({ rule: "one-phase-change", message: "another phase change is running in this venture", hint: `It holds ${PHASE_LOCK}.` }) : e),
@@ -496,7 +496,7 @@ export const changePhase = Effect.fn("changePhase")(function* (dir: string, even
 
 /** changePhase's body, run only while it holds PHASE_LOCK. */
 const changeHeld = Effect.fnUntraced(function* (dir: string, event: PhaseEvent, payload: PhasePayload, { reason, by, now }: { reason?: string; by?: Agent; now?: string | number }):
-  Effect.fn.Return<PhaseChanged, Refused | SchemaInvalid | IoError | NotFound | ParseError, "naive/VentureFs"> {
+  Effect.fn.Return<PhaseChanged, Refused | SchemaInvalid | IoError | NotFound | ParseError, "kernel/Files"> {
   const v = (yield* readJson(ventureFile(dir, "venture.json"))) as { id: string; phase: unknown; core?: unknown };
   if (!isPhaseId(v.phase)) return yield* new Refused({ rule: "phase", message: `${v.id} names no phase the lifecycle knows (${String(v.phase)})` });
   const from = v.phase;

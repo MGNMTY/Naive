@@ -64,7 +64,7 @@ export const answer = Effect.fnUntraced(function* (path: string, query: URLSearc
  * Answers a GET under /library on the SQLite store in NAIVE_LIBRARY_DIR, or null when the path is not one of the
  * library's. No folder set, or no index in it, is a 404 saying so; a store that cannot be read is a 500.
  */
-export const libraryRoute = Effect.fnUntraced(function* (path: string, query: URLSearchParams): Effect.fn.Return<Answer | null, never, "naive/VentureFs"> {
+export const libraryRoute = Effect.fnUntraced(function* (path: string, query: URLSearchParams): Effect.fn.Return<Answer | null, never, "kernel/Files"> {
   if (path !== "/library" && !path.startsWith("/library/")) return null;
   const dir = process.env.NAIVE_LIBRARY_DIR;
   if (!dir) return notFound(NO_LIBRARY);

@@ -28,6 +28,18 @@
     }
   },
   {
+    "id": "daedalus:draft",
+    "file": "packages/daedalus/src/checks/check-draft.ts",
+    "about": "A design draft in any file, or one page of a view, meets the rules its view must meet before a person reads it (EE-527).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-draft.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:tlc",
     "file": "packages/daedalus/scripts/tla.ts",
     "about": "TLC on one config of one model in a view's models folder, read as the rule it broke.",
@@ -116,6 +128,18 @@
       "argv": [
         "node",
         "packages/naive/src/checks/check-string-references.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:program-places",
+    "file": "packages/naive/src/checks/check-program-places.ts",
+    "about": "A program's guards, checks and tasks name a record type by its imported module, never by a route written out; the strings on main are listed by process and place and only shrink (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-program-places.ts"
       ]
     }
   },

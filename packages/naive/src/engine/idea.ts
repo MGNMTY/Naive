@@ -137,7 +137,7 @@ export const parseValue = (raw: string): unknown => { try { return JSON.parse(ra
 export interface Located { readonly id: string; readonly path: string; readonly profilePath: string; readonly owner: string; readonly profile: IdeaProfile; readonly exists: boolean }
 
 /** Finds the idea and reads its profile, or the empty profile a first reading starts. */
-export const locateIdea = Effect.fn("locateIdea")(function* (ws: string, idea: string): Effect.fn.Return<Located, NaiveError, "naive/VentureFs"> {
+export const locateIdea = Effect.fn("locateIdea")(function* (ws: string, idea: string): Effect.fn.Return<Located, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const path = yield* findIdea(ws, idea);
   const [, owner = ""] = path.split("/");
@@ -157,7 +157,7 @@ export interface ActInput { readonly idea: string; readonly slot: string; readon
 const isSlot = (s: string): s is SlotName => (ASK_ORDER as readonly string[]).includes(s);
 
 /** One act on one slot: who is acting, asked of the idea-slot table, then the profile written with its provenance line. */
-export const actOnSlot = Effect.fn("actOnSlot")(function* (ws: string, o: ActInput): Effect.fn.Return<Acted, NaiveError, "naive/VentureFs"> {
+export const actOnSlot = Effect.fn("actOnSlot")(function* (ws: string, o: ActInput): Effect.fn.Return<Acted, NaiveError, "kernel/Files"> {
   if (!isSlot(o.slot)) return yield* new Refused({ rule: "idea-slot", message: `${o.slot} is not a slot of the idea profile: ${ASK_ORDER.join(", ")}` });
   const at = (o.now ?? clockNow()).toISOString();
   const loc = yield* locateIdea(ws, o.idea);
@@ -257,7 +257,7 @@ export type Heard = { readonly slot: SlotName; readonly wrote: boolean; readonly
  * The words are sent only with `send`, the person's own command. With no judge or no consent it fails closed and says
  * so, and nothing is written.
  */
-export const listen = Effect.fn("listen")(function* (ws: string, o: { idea: string; words: string; send?: boolean; now?: Date; cmd?: string | string[] }): Effect.fn.Return<{ idea: string; model: string | null; heard: Heard[] }, NaiveError, "naive/VentureFs"> {
+export const listen = Effect.fn("listen")(function* (ws: string, o: { idea: string; words: string; send?: boolean; now?: Date; cmd?: string | string[] }): Effect.fn.Return<{ idea: string; model: string | null; heard: Heard[] }, NaiveError, "kernel/Files"> {
   if (!o.words.trim()) return yield* new Refused({ rule: "idea-listen", message: "listen reads the person's own words: give them (--words)" });
   yield* locateIdea(ws, o.idea);
   const n = (yield* readJson(NAICS_FILE)) as Naics;

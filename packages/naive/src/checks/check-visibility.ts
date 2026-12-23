@@ -33,7 +33,7 @@ export const FACT_FIELDS: Record<string, [string, string]> = {
 };
 
 /** Every .mdx page under d. */
-const pagesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const pagesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
   for (const name of yield* fs.list(d).pipe(Effect.orElseSucceed((): string[] => []))) {
@@ -44,7 +44,7 @@ const pagesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<str
 });
 
 /** The fact names the pages use: { name: [page, ...] }. */
-export const factsUsed = Effect.fn("factsUsed")(function* (content: string): Effect.fn.Return<Record<string, string[]>, Read, "naive/VentureFs"> {
+export const factsUsed = Effect.fn("factsUsed")(function* (content: string): Effect.fn.Return<Record<string, string[]>, Read, "kernel/Files"> {
   const fs = yield* VentureFs;
   const used: Record<string, string[]> = {};
   for (const f of yield* pagesUnder(content)) {
@@ -61,7 +61,7 @@ export type Refusal = { name: string, record: string, field: string, visibility:
  * Each refusal: { name, record, field, visibility, why, pages }.
  * dir is the venture; where holds the app's pages (MDX) and its facts file.
  */
-export const refusals = Effect.fn("visibilityRefusals")(function* (dir: string, { content, facts }: { content: string, facts: string }): Effect.fn.Return<Refusal[], Read, "naive/VentureFs"> {
+export const refusals = Effect.fn("visibilityRefusals")(function* (dir: string, { content, facts }: { content: string, facts: string }): Effect.fn.Return<Refusal[], Read, "kernel/Files"> {
   const fs = yield* VentureFs;
   const have = ((yield* fs.exists(facts)) ? yield* readJson(facts) : {}) as Record<string, unknown>;
   const out: Refusal[] = [];

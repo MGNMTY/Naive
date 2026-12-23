@@ -50,7 +50,7 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 const parsed = (text: string): unknown => { try { return JSON.parse(text) as unknown; } catch { return null; } };
 
 /** The business's keys, people and root, read from its records. A record that does not parse is left out. */
-export const readIdentity = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<IdentityFacts, IoError, "naive/VentureFs"> {
+export const readIdentity = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<IdentityFacts, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const readOr = (file: string) => fs.readText(file).pipe(Effect.map(parsed), Effect.catchTag("NotFound", () => Effect.succeed(null)));
   const venture = yield* readOr(ventureFile(dir, "venture.json"));
@@ -197,7 +197,7 @@ export function judgeSigned(facts: IdentityFacts, raw: unknown, call: Call, nowM
  * Takes one signed act: refuses it when the business took the same act already, else records its digest. Acts older
  * than twice the window are dropped from the file when it is rewritten, because `judgeSigned` refuses them anyway.
  */
-export const takeAct = Effect.fnUntraced(function* (dir: string, signed: SignedAct, nowMs: number): Effect.fn.Return<{ ok: true } | { ok: false; why: string }, IoError, "naive/VentureFs"> {
+export const takeAct = Effect.fnUntraced(function* (dir: string, signed: SignedAct, nowMs: number): Effect.fn.Return<{ ok: true } | { ok: false; why: string }, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const file = ventureFile(dir, SIGNED_ACTS);
   const digest = actDigest(signed.act);

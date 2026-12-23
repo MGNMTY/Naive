@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { NodeFs, VentureFs } from "../../kernel/src/ports/fs.ts";
+import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
 import { CASES, TABLES, renderCases, renderTables } from "./graph-lean.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
@@ -15,7 +15,7 @@ test("two runs over the same kinds write the same bytes", () => {
   assert.equal(renderCases(), renderCases());
 });
 
-const read = (path: string) => Effect.runPromise(Effect.gen(function* () { return yield* (yield* VentureFs).readText(join(root, path)); }).pipe(Effect.provide(NodeFs)));
+const read = (path: string) => Effect.runPromise(Effect.gen(function* () { return yield* (yield* Files).readText(join(root, path)); }).pipe(Effect.provide(NodeFs)));
 
 test("the committed files are a fresh run, and a changed copy is told apart", async () => {
   const committed = await read(TABLES);

@@ -24,7 +24,7 @@
 
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
@@ -120,8 +120,8 @@ const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new Cann
 
 const parse = (path: string, text: string) => Effect.try({ try: () => JSON.parse(text) as unknown, catch: (cause) => new CannotRun({ message: `check-stack-register: ${path} is not valid JSON`, cause }) });
 
-export const checkStackRegister = Effect.fn("check-stack-register")(function* (root: string): Effect.fn.Return<Result, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
-  const fs = yield* VentureFs;
+export const checkStackRegister = Effect.fn("check-stack-register")(function* (root: string): Effect.fn.Return<Result, CannotRun, "kernel/Files" | "kernel/Process"> {
+  const fs = yield* Files;
   const at = (path: string) => `${root}/${path}`;
   const register = yield* Schema.decodeUnknownEffect(Register)(yield* parse(REGISTER, yield* fs.readText(at(REGISTER)).pipe(Effect.mapError(cannot(REGISTER))))).pipe(
     Effect.mapError((cause) => new CannotRun({ message: `check-stack-register: ${REGISTER} does not have the register's shape: ${cause.message}`, cause })));

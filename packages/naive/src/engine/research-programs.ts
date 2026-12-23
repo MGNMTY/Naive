@@ -51,7 +51,7 @@ export function functionsOf(dir: string): string[] {
 }
 
 /** functionsOf as an Effect: venture.json read through VentureFs. The catalog is the package's own departments.json. */
-export const functionsOfEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const functionsOfEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError | NotFound | ParseError, "kernel/Files"> {
   const f = ventureFile(dir, "venture.json");
   if (!(yield* (yield* VentureFs).exists(f))) return [];
   const venture = (yield* readJson(f)) as { departments?: unknown[] };

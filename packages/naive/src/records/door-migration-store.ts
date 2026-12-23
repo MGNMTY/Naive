@@ -90,7 +90,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 export const readRecordSchemaVersions = Effect.fnUntraced(function* (
   dir: string,
-): Effect.fn.Return<RecordSchemaVersions, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<RecordSchemaVersions, IoError | ParseError, "kernel/Files"> {
   const path = recordSchemaVersionsFile(dir);
   const raw = yield* readJson(path).pipe(
     Effect.catchTag("NotFound", () => Effect.succeed(null)),
@@ -112,7 +112,7 @@ export const readRecordSchemaVersions = Effect.fnUntraced(function* (
 /** Reads a venture's live run schema pins, defaulting to empty when the file is absent. */
 export const readRecordSchemaPins = Effect.fnUntraced(function* (
   dir: string,
-): Effect.fn.Return<RecordSchemaPins, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<RecordSchemaPins, IoError | ParseError, "kernel/Files"> {
   const path = recordSchemaPinsFile(dir);
   const raw = yield* readJson(path).pipe(
     Effect.catchTag("NotFound", () => Effect.succeed(null)),
@@ -136,7 +136,7 @@ export const migrateDoorWrite = Effect.fn("door-migration.migrateDoorWrite")(fun
 ): Effect.fn.Return<
   { readonly input: Readonly<Record<string, unknown>>; readonly migratedFrom?: number; readonly publishedSchemaValidated?: boolean },
   DoorMigrationRefused | IoError | ParseError,
-  "naive/VentureFs"
+  "kernel/Files"
 > {
   const runId = runOfSession(write.session);
   if (runId === null) return { input: write.input };

@@ -6,7 +6,7 @@
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe } from "../../../kernel/src/ports/run.ts";
 import { BLOCK_KINDS, registerKinds } from "../../../naive/src/engine/kinds/index.ts";
 import { buildRecords } from "../builds.ts";
@@ -37,7 +37,7 @@ export function invariantsOf(cfg: string): string[] {
 const decode = Schema.decodeUnknownExit(KindContract);
 
 export const contractFindingsOnDisk = Effect.fn("contractFindingsOnDisk")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const folders = (yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).filter((e) => e.isDirectory).map((e) => e.name).sort();
   const located: Located[] = [];
   for (const folder of folders) {

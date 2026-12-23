@@ -73,7 +73,7 @@ expect("finish and fail are the claimant's, and refuse anyone else", described.t
 expect("done and filled are absorbing, and the start keeps no record", described.table.states.filter((s) => s.absorbing).map((s) => s.s).sort().join() === "done,filled" && described.stored === null);
 
 // The claim, the undo and the release, through VentureFs on an in-memory file system.
-const run = <A>(fs: Record<string, string>, e: Effect.Effect<A, unknown, "naive/VentureFs">) => Effect.runSync(Effect.gen(function* () {
+const run = <A>(fs: Record<string, string>, e: Effect.Effect<A, unknown, "kernel/Files">) => Effect.runSync(Effect.gen(function* () {
   const out = yield* e;
   const files = yield* (yield* VentureFs).list("/w/biz");
   return { out, files };

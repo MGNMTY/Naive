@@ -18,8 +18,8 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 
 /** The coaching example venture, a real business folder: two production assets in use, one still under warranty. */
 const COACHING = fileURLToPath(new URL("../../records/examples/coaching/ventures/steadfast", import.meta.url));
-const onDisk = <A>(e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
-const inMemory = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "naive/VentureFs">): A =>
+const onDisk = <A>(e: Effect.Effect<A, unknown, "kernel/Files">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
+const inMemory = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "kernel/Files">): A =>
   Effect.runSync(e.pipe(Effect.provide(MemoryFs(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]))))));
 const ctx = (dir: string, step = "specify-maintenance-policies"): StepContext => ({ dir, workflow: "assets/10-3-1-plan-asset-maintenance", run: "r1", step });
 

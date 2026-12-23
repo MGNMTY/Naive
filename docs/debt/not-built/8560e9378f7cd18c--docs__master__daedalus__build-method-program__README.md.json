@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/build-method-program/README.md",
-  "anchor": "8560e9378f7cd18c",
-  "owner": "F-master",
-  "text": "2. **Work-instruction manifest and version check.** Give each file in `packages/daedalus/work-instructions/` an id, sha256 version, status and `extendsPstackPrinciple` field, plus an orphan-instruction check on a shrink-only baseline. Not built."
-}

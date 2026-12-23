@@ -40,7 +40,7 @@ export class GateToolError extends Error {
 
 const isRecord = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 
-const rulesFor = Effect.fnUntraced(function* (root: string, file: string): Effect.fn.Return<OperatingRules, IoError | NotFound, "naive/VentureFs"> {
+const rulesFor = Effect.fnUntraced(function* (root: string, file: string): Effect.fn.Return<OperatingRules, IoError | NotFound, "kernel/Files"> {
   try {
     return yield* operatingRulesFor(root, file);
   } catch (e) {
@@ -50,7 +50,7 @@ const rulesFor = Effect.fnUntraced(function* (root: string, file: string): Effec
 });
 const strings = (x: unknown): string[] | undefined => Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : undefined;
 
-const loadNouns = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Noun[], CannotRun | IoError | NotFound, "naive/VentureFs"> {
+const loadNouns = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Noun[], CannotRun | IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const raw = JSON.parse(yield* fs.readText(join(root, "packages/naive/src/terms/ontology.json"))) as unknown;
   if (!isRecord(raw) || !Array.isArray(raw.nouns)) return yield* new CannotRun({ message: "packages/naive/src/terms/ontology.json has no nouns" });
@@ -71,14 +71,14 @@ const loadNouns = Effect.fnUntraced(function* (root: string): Effect.fn.Return<N
   }));
 });
 
-const departmentIds = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Set<string>, IoError | NotFound, "naive/VentureFs"> {
+const departmentIds = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Set<string>, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const raw = JSON.parse(yield* fs.readText(join(root, "packages/naive/src/functions/departments.json"))) as unknown;
   if (!isRecord(raw) || !Array.isArray(raw.departments)) return new Set();
   return new Set(raw.departments.filter(isRecord).map((d) => d.id).filter((id): id is string => typeof id === "string"));
 });
 
-const termById = Effect.fnUntraced(function* (id: string): Effect.fn.Return<Term<Base> | null, IoError | NotFound, "naive/VentureFs"> {
+const termById = Effect.fnUntraced(function* (id: string): Effect.fn.Return<Term<Base> | null, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const raw = JSON.parse(yield* fs.readText(fileURLToPath(new URL("./admitted.json", import.meta.url)))) as { terms?: { id?: string; valid?: boolean }[] };
   const row = raw.terms?.find((t) => t.id === id);
@@ -118,7 +118,7 @@ function stable(value: unknown): string {
 }
 
 /** Property ids that do not hold. Empty when the type defines none, or when every one holds. */
-export const failedProperties = Effect.fnUntraced(function* (noun: Noun, facts: Block["facts"]): Effect.fn.Return<string[], IoError | NotFound, "naive/VentureFs"> {
+export const failedProperties = Effect.fnUntraced(function* (noun: Noun, facts: Block["facts"]): Effect.fn.Return<string[], IoError | NotFound, "kernel/Files"> {
   const properties = noun.properties ?? [];
   if (!properties.length) return [];
   const term = noun.term ? (yield* termById(noun.term)) : null;
@@ -162,7 +162,7 @@ export const failedProperties = Effect.fnUntraced(function* (noun: Noun, facts: 
 });
 
 /** Ontology rules that are not about one package: standards, function ids, capabilities. */
-export const checkOntology = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], CannotRun | IoError | NotFound, "naive/VentureFs"> {
+export const checkOntology = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], CannotRun | IoError | NotFound, "kernel/Files"> {
   const errors: string[] = [];
   const nouns = yield* loadNouns(root);
   const departments = yield* departmentIds(root);
@@ -211,7 +211,7 @@ function checkScopes(nouns: Noun[], departments: Set<string>, errors: string[]):
   }
 }
 
-const checkProperties = Effect.fnUntraced(function* (noun: Noun, errors: string[]): Effect.fn.Return<void, IoError | NotFound, "naive/VentureFs"> {
+const checkProperties = Effect.fnUntraced(function* (noun: Noun, errors: string[]): Effect.fn.Return<void, IoError | NotFound, "kernel/Files"> {
   if (!noun.term) { errors.push(`packages/naive/src/terms/ontology.json: ${noun.noun}: properties need a term`); return; }
   const term = yield* termById(noun.term);
   if (!term) { errors.push(`packages/naive/src/terms/ontology.json: ${noun.noun}: term ${noun.term} is not admitted`); return; }
@@ -263,7 +263,7 @@ function blockOf(raw: Record<string, unknown>): Block | null {
 }
 
 /** One verdict. The first failing check wins, so a package is never both rejected and referred. */
-export const decidePackage = Effect.fnUntraced(function* (file: string, functionId: string, options: { root: string; record?: boolean }): Effect.fn.Return<Judgment, CannotRun | IoError | NotFound, "naive/VentureFs"> {
+export const decidePackage = Effect.fnUntraced(function* (file: string, functionId: string, options: { root: string; record?: boolean }): Effect.fn.Return<Judgment, CannotRun | IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!file.endsWith(".json")) throw new GateToolError("a handoff package is a .json file");
   const rules = yield* rulesFor(options.root, file);
@@ -281,7 +281,7 @@ export const decidePackage = Effect.fnUntraced(function* (file: string, function
   return finish(yield* judge(ontology, functionId, options.root, rules));
 });
 
-const judge = Effect.fnUntraced(function* (ontology: Block, functionId: string, root: string, rules: OperatingRules): Effect.fn.Return<Judgment, CannotRun | IoError | NotFound, "naive/VentureFs"> {
+const judge = Effect.fnUntraced(function* (ontology: Block, functionId: string, root: string, rules: OperatingRules): Effect.fn.Return<Judgment, CannotRun | IoError | NotFound, "kernel/Files"> {
   const nouns = yield* loadNouns(root);
   const byName = new Map(nouns.map((n) => [n.noun, n]));
   const departments = yield* departmentIds(root);

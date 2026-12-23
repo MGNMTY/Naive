@@ -7,7 +7,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../kernel/src/ports/fs.ts";
+import { readJson, Files, writeJson } from "../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { buildRecords } from "../src/builds.ts";
 import { viewId } from "../src/placement.ts";
@@ -86,7 +86,7 @@ export function lowered(baseline: Coverage, now: Coverage): Coverage {
 
 /** The coverage of the tree under root: the views under docs/master by their ids, the items, the build records. */
 export const readCoverage = Effect.fn("roadmap-coverage.read")(function* (root: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const folders = (yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError((e) => new CannotRun({ message: MASTER + ": " + describe(e) })))).filter((e) => e.isDirectory).map((e) => e.name);
   const views = folders.map(viewId).filter((v): v is string => v !== null);
   const roadmap = yield* readRoadmap(fsReader(root));

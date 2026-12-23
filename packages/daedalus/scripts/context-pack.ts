@@ -11,8 +11,8 @@ import { Effect } from "effect";
 import { join } from "node:path";
 import { partitionViewOf } from "../src/manifest.ts";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
-import { NaiveProcess } from "../../kernel/src/ports/process.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { Process } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** The most a pack may hold, in tokens, to start (EE-415). */
@@ -181,8 +181,8 @@ export function packGaps(pack: Pack): string[] {
  * The pack of one build, read from the working tree, or from a git ref (such as `origin/<branch>`, already fetched) when
  * `ref` is given: the builder queue reads each open build on its own branch.
  */
-export const buildPack = Effect.fn("context-pack")(function* (root: string, build: string, ref?: string): Effect.fn.Return<Pack, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
-  const fs = yield* VentureFs, proc = yield* NaiveProcess;
+export const buildPack = Effect.fn("context-pack")(function* (root: string, build: string, ref?: string): Effect.fn.Return<Pack, CannotRun, "kernel/Files" | "kernel/Process"> {
+  const fs = yield* Files, proc = yield* Process;
   const git = (args: readonly string[]) => proc.run({ feature: "context-pack", command: "git", args, cwd: root }).pipe(
     Effect.mapError((e) => new CannotRun({ message: `git ${args.join(" ")}: ${e.message}` })));
   const readOr = (path: string): Effect.Effect<string | undefined, CannotRun> => ref

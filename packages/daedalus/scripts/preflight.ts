@@ -24,7 +24,7 @@ import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
 import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { NodeFs, VentureFs } from "../../kernel/src/ports/fs.ts";
+import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
@@ -313,7 +313,7 @@ const recordAt = Effect.fn("preflight.recordAt")(function* (root: string, ref: s
   return undefined;
 });
 
-/** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar (packages/daedalus/scripts/tla.ts). */
+/** Runs TLC on one config of one model and reports whether it holds. Through Process, with the pinned jar (packages/daedalus/scripts/tla.ts). */
 export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: string, model: string, cfg: string) {
   return { holds: yield* tlc(join(root, model), cfg) } satisfies ModelRun;
 });
@@ -323,7 +323,7 @@ export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: str
  * whose node_modules is a link to the root's, and the worktree is removed whatever the run did.
  */
 export const testAt = Effect.fn("preflight.testAt")(function* (root: string, commit: string, file: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const dir = yield* fs.makeTempDirectory("naive-preflight-").pipe(Effect.mapError((e) => new CannotRun({ message: `preflight: ${e.message}`, cause: e })));
   const tree = join(dir, "tree");
   const run = Effect.gen(function* () {

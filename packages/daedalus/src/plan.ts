@@ -10,7 +10,7 @@ import { Effect } from "effect";
 import { MANIFEST, ZONE_ROOT, type ModuleManifest } from "./manifest.ts";
 import { checkPlacement, decodeManifest, type Placement } from "./placement.ts";
 import { Refused, type IoError } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** One line of the plan. */
@@ -54,12 +54,12 @@ const readme = (path: string, m: ModuleManifest): string => [
 export interface Scaffolded { readonly wrote: readonly string[] }
 
 /** Make the module at `path` (repository-relative) under `root`. */
-export const scaffold = Effect.fn("daedalus.scaffold")(function* (root: string, path: string, manifest: ModuleManifest): Effect.fn.Return<Scaffolded, IoError | Refused, "naive/VentureFs"> {
+export const scaffold = Effect.fn("daedalus.scaffold")(function* (root: string, path: string, manifest: ModuleManifest): Effect.fn.Return<Scaffolded, IoError | Refused, "kernel/Files"> {
   const zoneRoot = ZONE_ROOT[manifest.zone];
   if (path !== zoneRoot && !path.startsWith(`${zoneRoot}/`)) {
     return yield* new Refused({ rule: "misplaced", message: `${path} is outside the ${manifest.zone} zone's folder, ${zoneRoot}/`, hint: `scaffold it under ${zoneRoot}/` });
   }
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const files: readonly [string, string][] = [
     [`${path}/${MANIFEST}`, `${JSON.stringify(manifest, null, 2)}\n`],
     [`${path}/README.md`, readme(path, manifest)],

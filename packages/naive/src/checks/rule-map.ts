@@ -75,7 +75,7 @@ const isTest = (p: string): boolean => /-test\.(ts|mjs)$|\/tests?\//.test(p) || 
 const testsNaming = (tests: readonly TextFile[], needle: string): string[] => tests.filter((t) => t.text.includes(needle)).map((t) => t.path);
 
 /** Every TypeScript and mjs file under `dir`, depth first, skipping node_modules and fixtures. */
-const sourceFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+const sourceFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
   for (const e of yield* fs.listEntries(dir)) {
@@ -91,7 +91,7 @@ const sourceFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<
  * Every model folder, by repository path: a folder directly under the `models/` folder of a folder of docs/master.
  * The tree is the list, so a model moved from one view to another needs no change here (EE-361).
  */
-export const modelFolders = Effect.fnUntraced(function* (): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+export const modelFolders = Effect.fnUntraced(function* (): Effect.fn.Return<string[], IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
   for (const view of yield* fs.listEntries(MASTER)) {
@@ -103,13 +103,13 @@ export const modelFolders = Effect.fnUntraced(function* (): Effect.fn.Return<str
   return out.sort();
 });
 
-const readNamed = Effect.fnUntraced(function* (dir: string, name: string): Effect.fn.Return<TextFile, IoError | NotFound, "naive/VentureFs"> {
+const readNamed = Effect.fnUntraced(function* (dir: string, name: string): Effect.fn.Return<TextFile, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   return { path: rel(join(dir, name)), text: yield* fs.readText(join(dir, name)) };
 });
 
 /** One read of the repository texts the map is built from. */
-export const loadCorpus = Effect.fnUntraced(function* (): Effect.fn.Return<Corpus, IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const loadCorpus = Effect.fnUntraced(function* (): Effect.fn.Return<Corpus, IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const files: TextFile[] = [];
   for (const p of yield* sourceFiles(SRC)) files.push({ path: rel(p), text: yield* fs.readText(p) });
@@ -317,7 +317,7 @@ export function markdown(rules: readonly Rule[]): string {
 }
 
 /** Prints the map. `--check` renders the page and reports its size, so the suite proves it still renders. */
-export const report = Effect.fnUntraced(function* (args: readonly string[]): Effect.fn.Return<0 | 1, IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const report = Effect.fnUntraced(function* (args: readonly string[]): Effect.fn.Return<0 | 1, IoError | NotFound | ParseError, "kernel/Files"> {
   const rules = ruleMap(yield* loadCorpus());
   const page = markdown(rules);
   const write = (text: string) => Effect.sync(() => { process.stdout.write(text); });

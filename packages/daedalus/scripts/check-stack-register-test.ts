@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Exit, Layer } from "effect";
 import { MemoryFs } from "../../kernel/src/ports/fs.ts";
-import { NaiveProcess, fakeProcess } from "../../kernel/src/ports/process.ts";
+import { Process, fakeProcess } from "../../kernel/src/ports/process.ts";
 import { REGISTER, checkStackRegister, report, type Result } from "./check-stack-register.ts";
 
 type Json = Record<string, unknown>;
@@ -58,7 +58,7 @@ const run = (change: Change = () => {}) => {
   };
   for (const [k, v] of Object.entries(files)) if (v === "") delete files[k];
   const proc = fakeProcess(() => ({ status: 0, stderr: "", stdout: tracked }));
-  return Effect.runPromiseExit(checkStackRegister("/r").pipe(Effect.provide(Layer.mergeAll(MemoryFs(files), Layer.succeed(NaiveProcess, proc)))));
+  return Effect.runPromiseExit(checkStackRegister("/r").pipe(Effect.provide(Layer.mergeAll(MemoryFs(files), Layer.succeed(Process, proc)))));
 };
 const result = async (change?: Change): Promise<Result> => {
   const exit = await run(change);

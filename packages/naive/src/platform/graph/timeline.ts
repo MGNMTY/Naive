@@ -165,13 +165,13 @@ const decorate = (journal: JournalId, written: JournalWrite): Appended => fromLi
  */
 export const appendLine = (
   dir: string, journal: JournalRef, line: Readonly<Record<string, unknown>>, events: readonly RawEvent[], key: string, seq?: number,
-): Effect.Effect<Appended, IoError | ParseError | ChainBroken | Refused, "naive/VentureFs"> => {
+): Effect.Effect<Appended, IoError | ParseError | ChainBroken | Refused, "kernel/Files"> => {
   const stamped = typeof line.at === "string" ? line : { ...line, at: nowIso() };
   return appendJournal(dir, journal, stamped, events, key, seq).pipe(Effect.map((w) => decorate(journalOf(journal), w)));
 };
 
 /** Takes `n` sequence numbers under the lock and releases it before any body is written. */
-export const reserve = (dir: string, journal: JournalId, n: number): Effect.Effect<readonly Seq[], IoError | ParseError | Refused, "naive/VentureFs"> =>
+export const reserve = (dir: string, journal: JournalId, n: number): Effect.Effect<readonly Seq[], IoError | ParseError | Refused, "kernel/Files"> =>
   reserveJournal(dir, journal, n).pipe(Effect.map((seqs) => seqs.map(asSeq)));
 
 /** One line as it was read, with where it sits and what it decoded to. */
@@ -208,7 +208,7 @@ export function headOf(lines: readonly TimelineLine[]): Sha {
 
 const readJournal = Effect.fnUntraced(function* (
   dir: string, journal: JournalId, blobs: (_sha: Sha) => unknown | null,
-): Effect.fn.Return<readonly TimelineLine[], IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<readonly TimelineLine[], IoError | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const path = journalFile(dir, journal);
   if (!path || !(yield* fs.exists(path))) return [];
@@ -241,7 +241,7 @@ const readJournal = Effect.fnUntraced(function* (
  */
 export const readTimeline = Effect.fnUntraced(function* (
   dir: string, blobs: (_sha: Sha) => unknown | null,
-): Effect.fn.Return<Timeline, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<Timeline, IoError | ParseError, "kernel/Files"> {
   const lines: TimelineLine[] = [];
   for (const journal of JOURNALS) lines.push(...(yield* readJournal(dir, journal, blobs)));
   lines.sort((a, b) => comparePlaces(a.place, b.place));

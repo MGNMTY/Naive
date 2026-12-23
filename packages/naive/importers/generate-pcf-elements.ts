@@ -145,7 +145,7 @@ export const plan = (pcf: Pcf, defs: Defs, depts: Dept, props: Props = { proposa
   return files;
 };
 
-const generate = Effect.fnUntraced(function* (check: boolean): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
+const generate = Effect.fnUntraced(function* (check: boolean): Effect.fn.Return<void, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const read = <T>(p: string) => fs.readText(join(ROOT, p)).pipe(
     Effect.flatMap((t) => Effect.try({ try: () => JSON.parse(t) as T, catch: () => new CannotRun({ message: `${p}: not JSON` }) })),

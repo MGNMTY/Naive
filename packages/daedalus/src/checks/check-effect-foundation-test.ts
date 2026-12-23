@@ -14,7 +14,7 @@ import {
 } from "./check-effect-foundation.ts";
 
 const S = "packages/naive/src";
-const run = <A, E>(effect: Effect.Effect<A, E, "naive/VentureFs">, files: Record<string, string> = {}) =>
+const run = <A, E>(effect: Effect.Effect<A, E, "kernel/Files">, files: Record<string, string> = {}) =>
   Effect.runPromise(Effect.provide(effect, MemoryFs(files)));
 
 /** One file of each pattern, away from any entry point. */
@@ -128,7 +128,7 @@ test("lowered() lowers a count, drops a clean file and a file that is gone, and 
   assert.deepEqual(lowered({ [`${S}/engine/a.ts`]: {} }, baseline).files, {});
   assert.deepEqual(lowered({}, baseline).files, {});
   assert.deepEqual(briefErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 2, "console": 1 } }, next), [
-    `${S}/engine/a.ts: 2 fs-sync and ${BASELINE} allows 1; the new one goes through Effect (a synchronous node:fs call; reach files through VentureFs (core/effect/fs.ts))`,
+    `${S}/engine/a.ts: 2 fs-sync and ${BASELINE} allows 1; the new one goes through Effect (a synchronous node:fs call; reach files through Files (core/effect/fs.ts))`,
   ]);
 });
 

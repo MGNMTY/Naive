@@ -10,7 +10,7 @@
 // Cursor's usage panel), and a person reads the ledger.
 import { Effect } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { NaiveProcess } from "../../kernel/src/ports/process.ts";
+import { Process } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { nowIso } from "../../naive/src/platform/clock.ts";
 
@@ -51,7 +51,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const flag = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
   await runMain(Effect.gen(function* () {
     const base = flag("--base") ?? "origin/main";
-    const proc = yield* NaiveProcess;
+    const proc = yield* Process;
     const log = yield* proc.run({ feature: "token-line", command: "git", args: ["log", "--format=%B%x00", `${base}..HEAD`], cwd: process.cwd() }).pipe(
       Effect.mapError((e) => new CannotRun({ message: `git log: ${e.message}` })));
     const labels = (process.env["LABELS"] ?? "").split(",").map((l) => l.trim()).filter(Boolean);

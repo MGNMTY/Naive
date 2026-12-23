@@ -36,7 +36,7 @@ export type Made = {
   [key: string]: unknown;
 };
 /** What the suite needs to run: a file system, and a process for `git hash-object` and a git fixture. */
-export type SuiteServices = "naive/VentureFs" | "naive/NaiveProcess";
+export type SuiteServices = "kernel/Files" | "kernel/Process";
 /** A connector made ready for one run of the suite. It reads and writes files, so it is an Effect. */
 export type Make = (opts?: { writes?: string }) => Effect.Effect<Made, NaiveError, SuiteServices>;
 /** The harness one eval keeps: its scratch folder, its counters, and what it prints. */
@@ -44,16 +44,16 @@ export type Harness = {
   /** The folder every file this run writes sits under. It is removed by `finish`. */
   readonly scratch: string;
   /** A new empty folder under `scratch`, named `<prefix><n>`. */
-  readonly temp: (prefix: string) => Effect.Effect<string, IoError, "naive/VentureFs">;
+  readonly temp: (prefix: string) => Effect.Effect<string, IoError, "kernel/Files">;
   readonly expect: (n: string, ok: boolean, detail?: string) => Effect.Effect<void>;
   /** Whether `f` failed, and with a message `re` matches. `f` may throw or reject. */
   readonly throws: (f: () => unknown, re?: RegExp) => Effect.Effect<boolean>;
   readonly skip: (why: string) => Effect.Effect<void>;
   /** What `git hash-object --stdin` prints for some content. */
-  readonly gitHash: (content: string) => Effect.Effect<string, CannotRun | Refused, "naive/NaiveProcess">;
-  readonly write: (root: string, files: Record<string, string>) => Effect.Effect<void, IoError, "naive/VentureFs">;
+  readonly gitHash: (content: string) => Effect.Effect<string, CannotRun | Refused, "kernel/Process">;
+  readonly write: (root: string, files: Record<string, string>) => Effect.Effect<void, IoError, "kernel/Files">;
   /** Removes the scratch folder, prints the count and ends the process with 1 when anything failed. */
-  readonly finish: () => Effect.Effect<never, IoError, "naive/VentureFs">;
+  readonly finish: () => Effect.Effect<never, IoError, "kernel/Files">;
 };
 
 /** A thrown or rejected value's message, as `e.message` reads it. */
@@ -66,13 +66,13 @@ export const promised = <A>(f: () => Promise<A>): Effect.Effect<A, CannotRun> =>
 });
 
 /** The harness for one eval: its scratch folder, its counters, and the lines it prints. */
-export const harness = Effect.fnUntraced(function* (name: string): Effect.fn.Return<Harness, IoError, "naive/VentureFs"> {
+export const harness = Effect.fnUntraced(function* (name: string): Effect.fn.Return<Harness, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const scratch = yield* fs.makeTempDirectory(`mentura-${name}-`);
   let failed = 0, passed = 0, skipped = 0, made = 0;
   return {
     scratch,
-    temp: Effect.fnUntraced(function* (prefix: string): Effect.fn.Return<string, IoError, "naive/VentureFs"> {
+    temp: Effect.fnUntraced(function* (prefix: string): Effect.fn.Return<string, IoError, "kernel/Files"> {
       const d = join(scratch, `${prefix}${++made}`);
       yield* (yield* VentureFs).makeDirectory(d);
       return d;
@@ -86,16 +86,16 @@ export const harness = Effect.fnUntraced(function* (name: string): Effect.fn.Ret
       (r) => (r._tag === "Failure" ? (re ? re.test(String(messageOf(r.failure))) : true) : false),
     ),
     skip: (why: string): Effect.Effect<void> => Effect.suspend(() => { skipped++; return out(`skip ${why}`); }),
-    gitHash: Effect.fnUntraced(function* (content: string): Effect.fn.Return<string, CannotRun | Refused, "naive/NaiveProcess"> {
+    gitHash: Effect.fnUntraced(function* (content: string): Effect.fn.Return<string, CannotRun | Refused, "kernel/Process"> {
       const r = yield* runProcess({ feature: "the connector contract suite's git blob hash", command: "git", args: ["hash-object", "--stdin"], input: content });
       return r.stdout.trim();
     }),
-    write: Effect.fnUntraced(function* (root: string, files: Record<string, string>): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
+    write: Effect.fnUntraced(function* (root: string, files: Record<string, string>): Effect.fn.Return<void, IoError, "kernel/Files"> {
       const fs2 = yield* VentureFs;
       // writeText makes the folders above the file, so a fixture names its path and nothing else.
       for (const [p, c] of Object.entries(files)) yield* fs2.writeText(join(root, p), c);
     }),
-    finish: Effect.fnUntraced(function* (): Effect.fn.Return<never, IoError, "naive/VentureFs"> {
+    finish: Effect.fnUntraced(function* (): Effect.fn.Return<never, IoError, "kernel/Files"> {
       yield* (yield* VentureFs).remove(scratch);
       yield* out(`\n${passed} passed, ${failed} failing${skipped ? `, ${skipped} skipped` : ""}`);
       // The eval's answer is its exit status, and this is the last thing it does.

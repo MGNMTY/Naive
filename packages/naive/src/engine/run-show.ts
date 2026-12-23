@@ -170,7 +170,7 @@ export function runReportText(r: RunReport): string {
 }
 
 /** One run of a venture, laid out. The reads are run proof's own. */
-export const showRun = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<RunReport, NaiveError, "naive/VentureFs"> {
+export const showRun = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<RunReport, NaiveError, "kernel/Files"> {
   const check = yield* verifyRunById(dir, id);
   const lines = yield* readRuns(dir);
   return runShow(check, lines.filter((l) => l.run === check.run).at(-1), lines);

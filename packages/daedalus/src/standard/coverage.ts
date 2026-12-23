@@ -15,7 +15,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 
 export const DIR = "packages/daedalus/src/standard/coverage";
@@ -104,7 +104,7 @@ export function lowered(listed: Baseline, indexes: readonly Index[]): Baseline {
 
 const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
 const readParsed = Effect.fnUntraced(function* (path: string, what: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(what)));
   return yield* Effect.try({ try: (): unknown => JSON.parse(text), catch: (e) => new CannotRun({ message: `${what}: ${String(e)}`, cause: e }) });
 });
@@ -112,7 +112,7 @@ const isObject = (u: unknown): u is Record<string, unknown> => typeof u === "obj
 
 /** The check's input, read from the tree at `root`. */
 export const readInput = Effect.fn("daedalus.coverage.readInput")(function* (root: string, complete: boolean) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const views = new Set((yield* fs.listTree(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).filter((p) => p.endsWith("/README.md")).map((p) => p.slice(0, -"/README.md".length)));
   const records = new Map<string, string>();
   for (const e of yield* fs.listEntries(join(root, STANDARDS)).pipe(Effect.mapError(cannot(STANDARDS)))) {

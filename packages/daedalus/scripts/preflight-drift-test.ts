@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runPromise } from "../../kernel/src/ports/run.ts";
 import { drifted, specInputs, specNodes, type BuildRecord, type SpecEvidence } from "./preflight.ts";
@@ -45,7 +45,7 @@ const git = (repo: string, ...args: readonly string[]) =>
 
 /** A skeleton, then main changing the contract, the model, and an unrelated file, each on its own branch. */
 const history = Effect.fn("preflight-drift-test.history")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const repo = yield* fs.makeTempDirectory("naive-drift-");
   const write = (path: string, text: string) => fs.writeText(join(repo, path), text);
   const commit = (message: string) => git(repo, "add", "-A").pipe(

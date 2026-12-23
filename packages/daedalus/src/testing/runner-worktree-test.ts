@@ -18,7 +18,7 @@ import {
 } from "./runner.ts";
 
 const Live = Layer.mergeAll(NodeFs, NodeProcessLive);
-const run = <A, E>(eff: Effect.Effect<A, E, "naive/VentureFs" | "naive/NaiveProcess">) =>
+const run = <A, E>(eff: Effect.Effect<A, E, "kernel/Files" | "kernel/Process">) =>
   Effect.runPromise(eff.pipe(Effect.provide(Live)));
 
 test("resolveNodeModulesSource walks up from nested checkout to find node_modules", async () => {

@@ -24,7 +24,7 @@ import type { ImageAsset, JudgeQuestion } from "../core/judge-protocol.ts";
 import { type JudgeError, judgeEffect, JudgeWithheld, type JudgeOptions } from "./caching.ts";
 
 /** The services the judge seam runs on, which the layer takes from where it is built: files and the host's judge. */
-export type JudgeServices = "naive/VentureFs" | "naive/Judge";
+export type JudgeServices = "kernel/Files" | "naive/Judge";
 
 /** The module name every failure of this provider carries, so withheldOf reads only Naive's own refusals. */
 export const MODULE = "naive/Judge";

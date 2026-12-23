@@ -4,7 +4,7 @@
 // handed to a combinator and keep its name:
 //
 //   function read(p: string): string { ... }
-//   const read = Effect.fnUntraced(function* (p: string): Effect.fn.Return<string, IoError | NotFound, "naive/VentureFs"> { ... });
+//   const read = Effect.fnUntraced(function* (p: string): Effect.fn.Return<string, IoError | NotFound, "kernel/Files"> { ... });
 //
 // An arrow or a function expression bound to a const becomes the same thing in place. The return type is rewritten
 // only when the source declared one: with none, Effect.fnUntraced infers the value, the error and the services, and

@@ -3,7 +3,7 @@
 import { Effect, Schema } from "effect";
 import { join } from "node:path";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { MANIFEST_PIN, PIN, resolvePinFromObjects } from "../testing/release.ts";
 import { migrationV02ToV03 } from "./codemods/v0_2_to_v0_3.ts";
 import {
@@ -52,8 +52,8 @@ export function selectMigrations(
 
 const readOptionalJson = Effect.fnUntraced(function* (
   path: string,
-): Effect.fn.Return<unknown, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+): Effect.fn.Return<unknown, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   if (!(yield* fs.exists(path))) return null;
   const text = yield* fs.readText(path).pipe(
     Effect.mapError((e) => new CannotRun({ message: `cannot read ${path}: ${e.message}` })),
@@ -78,7 +78,7 @@ export interface RunMigrationsInput {
  */
 export const runMigrations = Effect.fn("daedalus.migrations.run")(function* (
   input: RunMigrationsInput,
-): Effect.fn.Return<MigrationPlan, CannotRun, "naive/VentureFs"> {
+): Effect.fn.Return<MigrationPlan, CannotRun, "kernel/Files"> {
   const targetVersion = yield* Schema.decodeUnknownEffect(Semver)(input.targetVersion).pipe(
     Effect.mapError(() => new CannotRun({ message: `invalid target version: ${input.targetVersion}` })),
   );

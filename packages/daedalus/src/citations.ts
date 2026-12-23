@@ -10,14 +10,14 @@
 //   C4 a citation the detector finds outside any ref link is not in citations.json, or one listed there is no longer
 //      found (stale). The detector reads author-year citations and standard-shaped names (check-adopted's PATTERNS).
 // citations/ lists today's unlinked citations per file and may only shrink; --fix lowers it and never adds.
-// The rules are pure; files are read through VentureFs at the edge, so the test breaks each rule on an in-memory tree.
+// The rules are pure; files are read through Files at the edge, so the test breaks each rule on an in-memory tree.
 //
 //   node packages/daedalus/src/citations.ts [--root <dir>] [--json] [--fix]
 
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { PATTERNS } from "../../naive/src/terms/standards/check-adopted.ts";
@@ -133,7 +133,7 @@ export function lowered(listed: Baseline, found: ReadonlyMap<string, readonly st
 const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
 
 const readParsed = Effect.fnUntraced(function* (path: string, what: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(what)));
   return yield* Effect.try({ try: (): unknown => JSON.parse(text), catch: (e) => new CannotRun({ message: `${what}: ${String(e)}`, cause: e }) });
 });
@@ -143,7 +143,7 @@ const strings = (u: unknown): string[] => (Array.isArray(u) ? u.filter((x): x is
 
 /** The check's input, read from the tree at `root`. */
 export const readInput = Effect.fn("daedalus.citations.readInput")(function* (root: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const tree = (yield* fs.listTree(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).map((p) => `${MASTER}/${p}`);
   const docs: Doc[] = [];
   for (const path of tree.filter((p) => p.endsWith(".md"))) docs.push({ path, text: yield* fs.readText(join(root, path)).pipe(Effect.mapError(cannot(path))) });

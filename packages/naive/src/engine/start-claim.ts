@@ -33,7 +33,7 @@ export type Checked = { readonly from: Phase; readonly refused: string | null };
 const CLAIMED: ClaimResult = { claim: null, refused: "claimed", why: transition("writing", "claim", { owner: true, entries: [] }).refused };
 
 /** What the folder shows now (its lock, stale when the pid it names is gone here, any other entry, or nothing), asked of the kind. */
-export const checkFolder = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Checked, IoError, "naive/VentureFs"> {
+export const checkFolder = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Checked, IoError, "kernel/Files"> {
   const all = yield* (yield* VentureFs).list(dir);
   const holder = all.includes(LOCK) ? yield* lockHolderEffect(join(dir, LOCK)) : null;
   const from = observed(all, holder !== null && holderGone(holder));
@@ -42,7 +42,7 @@ export const checkFolder = Effect.fnUntraced(function* (dir: string): Effect.fn.
 });
 
 /** The state the folder shows now. */
-export const observe = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Phase, IoError, "naive/VentureFs"> {
+export const observe = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Phase, IoError, "kernel/Files"> {
   return (yield* checkFolder(dir)).from;
 });
 
@@ -50,7 +50,7 @@ export const observe = Effect.fnUntraced(function* (dir: string): Effect.fn.Retu
  * Takes the lock on dir, whose check found it `from` (unclaimed by default), and asks the kind for the claim. pid is
  * the claimant the lock names: this process, or the parent that holds the claim after this process exits (--hold).
  */
-export const claimFolder = Effect.fnUntraced(function* (dir: string, from: Phase = "unclaimed", pid: number = process.pid): Effect.fn.Return<ClaimResult, IoError, "naive/VentureFs"> {
+export const claimFolder = Effect.fnUntraced(function* (dir: string, from: Phase = "unclaimed", pid: number = process.pid): Effect.fn.Return<ClaimResult, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const lock = join(dir, LOCK);
   const made: string[] = [];
@@ -80,7 +80,7 @@ export const claimFolder = Effect.fnUntraced(function* (dir: string, from: Phase
 });
 
 /** The claimant's fail: removes what the run made, the lock last, so no other run claims the folder while it empties. */
-export const undo = Effect.fnUntraced(function* (claim: Claim): Effect.fn.Return<Phase, IoError, "naive/VentureFs"> {
+export const undo = Effect.fnUntraced(function* (claim: Claim): Effect.fn.Return<Phase, IoError, "kernel/Files"> {
   const asked = transition("writing", "fail", { owner: true, entries: [] });
   if (asked.refused) return "writing";
   const fs = yield* VentureFs;
@@ -92,7 +92,7 @@ export const undo = Effect.fnUntraced(function* (claim: Claim): Effect.fn.Return
 });
 
 /** The claimant's finish: the business is written, so the lock goes. */
-export const release = Effect.fnUntraced(function* (claim: Claim): Effect.fn.Return<Phase, IoError, "naive/VentureFs"> {
+export const release = Effect.fnUntraced(function* (claim: Claim): Effect.fn.Return<Phase, IoError, "kernel/Files"> {
   const asked = transition("writing", "finish", { owner: true, entries: [] });
   if (asked.refused) return "writing";
   yield* (yield* VentureFs).remove(join(claim.dir, LOCK));

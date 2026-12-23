@@ -409,7 +409,7 @@ export function countReport(venture: string, elements: number, cells: readonly C
 
 const strings = (v: unknown): string[] => Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 
-const readLines = Effect.fnUntraced(function* (path: string): Effect.fn.Return<unknown[], NaiveError, "naive/VentureFs"> {
+const readLines = Effect.fnUntraced(function* (path: string): Effect.fn.Return<unknown[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!(yield* fs.exists(path))) return [];
   const text = yield* fs.readText(path);
@@ -419,7 +419,7 @@ const readLines = Effect.fnUntraced(function* (path: string): Effect.fn.Return<u
   });
 });
 
-const decisionFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
+const decisionFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
   const stack = [dir];
@@ -438,7 +438,7 @@ const decisionFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Retur
   return out.sort();
 });
 
-const readDecisions = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<DecisionOff[], NaiveError, "naive/VentureFs"> {
+const readDecisions = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<DecisionOff[], NaiveError, "kernel/Files"> {
   const out: DecisionOff[] = [];
   for (const path of yield* decisionFiles(dir)) {
     const value = yield* readJson(path);
@@ -454,7 +454,7 @@ const readDecisions = Effect.fnUntraced(function* (dir: string): Effect.fn.Retur
   return out;
 });
 
-const readClusters = Effect.fnUntraced(function* (): Effect.fn.Return<Map<string, readonly string[]>, NaiveError, "naive/VentureFs"> {
+const readClusters = Effect.fnUntraced(function* (): Effect.fn.Return<Map<string, readonly string[]>, NaiveError, "kernel/Files"> {
   const value = yield* readJson(CLUSTERS);
   const map = new Map<string, readonly string[]>();
   if (!isRecord(value) || !Array.isArray(value.clusters)) return map;
@@ -464,7 +464,7 @@ const readClusters = Effect.fnUntraced(function* (): Effect.fn.Return<Map<string
   return map;
 });
 
-const readConnections = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<ConnectionFact[], NaiveError, "naive/VentureFs"> {
+const readConnections = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<ConnectionFact[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, "it/connections");
   if (!(yield* fs.isDirectory(folder))) return [];
@@ -486,7 +486,7 @@ const byIdOf = <T extends { readonly id: string }>(a: T, b: T): number => (a.id 
  * The goals and requirements, by goals.ts's readers. A goal's functions are its owner's: a function id, or a role
  * whose reach (element-owners.ts's role table) names functions. A requirement's goals are derivesFrom's.
  */
-const readGoalFacts = Effect.fnUntraced(function* (dir: string, roles: ReadonlyMap<string, { readonly reach: readonly string[] | "all" }>, functions: readonly string[]): Effect.fn.Return<{ goals: GoalFact[]; requirements: RequirementFact[] }, NaiveError, "naive/VentureFs"> {
+const readGoalFacts = Effect.fnUntraced(function* (dir: string, roles: ReadonlyMap<string, { readonly reach: readonly string[] | "all" }>, functions: readonly string[]): Effect.fn.Return<{ goals: GoalFact[]; requirements: RequirementFact[] }, NaiveError, "kernel/Files"> {
   const records = (yield* readGoals(dir)).map((g) => g.goal);
   const goals = records.map((goal): GoalFact => {
     const owner = goal.owner;
@@ -505,7 +505,7 @@ const readGoalFacts = Effect.fnUntraced(function* (dir: string, roles: ReadonlyM
 });
 
 /** The business's own role overlay, governance/roles/<id>/role.json, each extended from the library as loadRoles does. */
-const readRoleOverlay = Effect.fnUntraced(function* (dir: string, provenance: readonly ProvenanceFact[]): Effect.fn.Return<RoleOverlayFact[], NaiveError, "naive/VentureFs"> {
+const readRoleOverlay = Effect.fnUntraced(function* (dir: string, provenance: readonly ProvenanceFact[]): Effect.fn.Return<RoleOverlayFact[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const base = ventureFile(dir, VENTURE_ROLES);
   if (!(yield* fs.isDirectory(base))) return [];
@@ -524,7 +524,7 @@ const readRoleOverlay = Effect.fnUntraced(function* (dir: string, provenance: re
 });
 
 /** The classes governance/decision-rights.json defines, each granted when a live grant of its delegation holds it. */
-const readClassFacts = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<DecisionClassFact[], NaiveError, "naive/VentureFs"> {
+const readClassFacts = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<DecisionClassFact[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const file = ventureFile(dir, "governance/decision-rights.json");
   if (!(yield* fs.exists(file))) return [];
@@ -540,7 +540,7 @@ const readClassFacts = Effect.fnUntraced(function* (dir: string): Effect.fn.Retu
 });
 
 /** Artifact records, artifacts/*.json, that declare a document kind. approved_by set is approved. */
-const readArtifacts = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<ArtifactFact[], NaiveError, "naive/VentureFs"> {
+const readArtifacts = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<ArtifactFact[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, "artifacts");
   if (!(yield* fs.isDirectory(folder))) return [];
@@ -556,7 +556,7 @@ const readArtifacts = Effect.fnUntraced(function* (dir: string): Effect.fn.Retur
 });
 
 /** Each element's state after propagation, from element-effects.ts at now. */
-const readElementStates = Effect.fnUntraced(function* (dir: string, input: GraphInput): Effect.fn.Return<Record<string, ElementStateTag>, NaiveError, "naive/VentureFs"> {
+const readElementStates = Effect.fnUntraced(function* (dir: string, input: GraphInput): Effect.fn.Return<Record<string, ElementStateTag>, NaiveError, "kernel/Files"> {
   const at = nowIso();
   const out: Record<string, ElementStateTag> = {};
   for (const row of effectsReport(effectsGraph(input), yield* evidenceOf(dir, at), at)) out[row.element.id] = row.effective.state.tag;
@@ -567,7 +567,7 @@ const readElementStates = Effect.fnUntraced(function* (dir: string, input: Graph
  * The venture's business facts, through VentureFs. Workers are readWorkers, the graph's own reader. input is the
  * shipped graph input, read when the caller has not read it already.
  */
-export const readFacts = Effect.fn("readFacts")(function* (dir: string, given?: GraphInput): Effect.fn.Return<BusinessFacts, NaiveError, "naive/VentureFs"> {
+export const readFacts = Effect.fn("readFacts")(function* (dir: string, given?: GraphInput): Effect.fn.Return<BusinessFacts, NaiveError, "kernel/Files"> {
   const venture = yield* readJson(ventureFile(dir, "venture.json"));
   if (!isRecord(venture) || typeof venture.id !== "string") return yield* new CannotRun({ message: `${dir}/venture.json has no id` });
   if (venture.departments !== undefined && !Array.isArray(venture.departments)) return yield* new CannotRun({ message: `${dir}/venture.json departments is not a list` });
@@ -625,7 +625,7 @@ export const readFacts = Effect.fn("readFacts")(function* (dir: string, given?: 
 });
 
 /** The shipped graph, with this venture's workers on it, and every element's business cells. */
-export const loadBusiness = Effect.fn("loadBusiness")(function* (dir: string): Effect.fn.Return<{ facts: BusinessFacts; reports: BusinessReport[] }, NaiveError, "naive/VentureFs"> {
+export const loadBusiness = Effect.fn("loadBusiness")(function* (dir: string): Effect.fn.Return<{ facts: BusinessFacts; reports: BusinessReport[] }, NaiveError, "kernel/Files"> {
   const shipped = yield* shippedInput();
   const facts = yield* readFacts(dir, shipped);
   const parts = yield* readParts();
@@ -691,7 +691,7 @@ const formatElement = (report: BusinessReport): string => {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const usage = "usage: node packages/naive/src/engine/anatomy/business.ts <venture dir> count [--element <id>] [--category <id>] [--level <n>] [--part <id>] [--layer business|framework] [--state <state>] [--json]\n       node packages/naive/src/engine/anatomy/business.ts <venture dir> gaps [the same selectors] [--json]\n       node packages/naive/src/engine/anatomy/business.ts <venture dir> read [--element <id>] [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     const [dir, what, ...rest] = args;
     if (!dir || dir.startsWith("--") || (what !== "count" && what !== "gaps" && what !== "read")) return yield* new CannotRun({ message: usage });
     const json = rest.includes("--json");

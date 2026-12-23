@@ -84,7 +84,7 @@ export function workerRefusal(key: string, lock: ToolLock | undefined): string |
 }
 
 /** The answer for each program named, by its key. An old workflow key is read as the program it became. It writes nothing. */
-export const toolLocksOf = Effect.fn("toolLocksOf")(function* (dir: string, keys: readonly string[], programs?: readonly ProgramFact[]): Effect.fn.Return<Map<string, ToolLock>, NaiveError, "naive/VentureFs"> {
+export const toolLocksOf = Effect.fn("toolLocksOf")(function* (dir: string, keys: readonly string[], programs?: readonly ProgramFact[]): Effect.fn.Return<Map<string, ToolLock>, NaiveError, "kernel/Files"> {
   const facts = yield* readProgramFacts();
   const byKey = new Map((programs ?? facts.programs).map((p) => [p.key, p] as const));
   const asked = keys.flatMap((key) => { const p = byKey.get(programKeyOf(facts, key)); return p ? [{ key, role: p.mechanism }] : []; });

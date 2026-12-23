@@ -104,7 +104,7 @@ export const claimFile = (dir: string, kind: string, name: string): string => ru
  * (rule one-run), naming the run, so two processes never open one run. A claim whose holder died is taken, because
  * the lock file names its holder's pid and a dead holder's lock is stolen (lockFile in core/provenance.ts).
  */
-export const claimRun = (dir: string, kind: string, name: string): Effect.Effect<string, IoError | Refused, "naive/VentureFs" | Scope> =>
+export const claimRun = (dir: string, kind: string, name: string): Effect.Effect<string, IoError | Refused, "kernel/Files" | Scope> =>
   lockFile(claimFile(dir, kind, name), 0).pipe(
     Effect.mapError((e): IoError | Refused => e.op === "lock" && e.cause === "timed out waiting for the lock"
       ? new Refused({ rule: "one-run", message: `another process is running ${name} in ${dir}`, hint: `It holds ${claimFile(dir, kind, name)}. Wait for it to finish, then run it again.` })
@@ -121,7 +121,7 @@ export const claimRun = (dir: string, kind: string, name: string): Effect.Effect
  * than minting one passes it as `derived`, which is how a child run takes the id its parent run and step give it:
  * the id is then the same on every attempt, whether or not the file survived.
  */
-export const openRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string, derived?: string, version?: string): Effect.fn.Return<string, IoError, "naive/VentureFs"> {
+export const openRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string, derived?: string, version?: string): Effect.fn.Return<string, IoError, "kernel/Files"> {
   const f = runFile(dir, kind, name);
   const open = (yield* readJson(f).pipe(Effect.orElseSucceed(() => null))) as { id?: unknown } | null;
   if (typeof open?.id === "string") return open.id;
@@ -132,13 +132,13 @@ export const openRunEffect = Effect.fnUntraced(function* (dir: string, kind: str
 });
 
 /** The version a run of durable work was pinned to when it was opened (B15 8.1), or null opened before pinning. */
-export const openRunVersion = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<string | null, IoError, "naive/VentureFs"> {
+export const openRunVersion = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<string | null, IoError, "kernel/Files"> {
   const open = (yield* readJson(runFile(dir, kind, name)).pipe(Effect.orElseSucceed(() => null))) as { version?: unknown } | null;
   return typeof open?.version === "string" ? open.version : null;
 });
 
 /** Closes the open run of one kind of durable work, so the next run starts afresh. */
-export const closeRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
+export const closeRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<void, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   yield* fs.remove(runFile(dir, kind, name));
 });
@@ -150,7 +150,7 @@ export const closeRunEffect = Effect.fnUntraced(function* (dir: string, kind: st
  * signal pull and the recipe search drive their runs through it (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla,
  * ConcurrentDurableClaimed.cfg).
  */
-export const claimedRun = <A, E, R>(dir: string, kind: string, name: string, drive: (run: string) => Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError | Refused, R | "naive/VentureFs"> =>
+export const claimedRun = <A, E, R>(dir: string, kind: string, name: string, drive: (run: string) => Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError | Refused, R | "kernel/Files"> =>
   claimRun(dir, kind, name).pipe(
     Effect.andThen(openRunEffect(dir, kind, name)),
     Effect.flatMap(drive),
@@ -169,7 +169,7 @@ export type OpenRun = { id: string; name: string; opened?: string };
  * wrote fall outside it and the step cannot be proven (EE-227). With no open run the moment given is the answer and
  * nothing is written, because the run it would belong to is already recorded.
  */
-export const stepBegan = Effect.fnUntraced(function* (dir: string, kind: string, name: string, step: string, at: string): Effect.fn.Return<string, IoError, "naive/VentureFs"> {
+export const stepBegan = Effect.fnUntraced(function* (dir: string, kind: string, name: string, step: string, at: string): Effect.fn.Return<string, IoError, "kernel/Files"> {
   const f = runFile(dir, kind, name);
   const open = (yield* readJson(f).pipe(Effect.orElseSucceed(() => null))) as { steps?: Record<string, string> } | null;
   if (open === null) return at;
@@ -185,7 +185,7 @@ export const stepBegan = Effect.fnUntraced(function* (dir: string, kind: string,
  * held by (naive workflow resume). A run opened before the name was kept is listed by the file's slugged name, and
  * a file that is not a readable open run is left out rather than failing the list.
  */
-export const openRuns = Effect.fnUntraced(function* (dir: string, kind: string): Effect.fn.Return<OpenRun[], never, "naive/VentureFs"> {
+export const openRuns = Effect.fnUntraced(function* (dir: string, kind: string): Effect.fn.Return<OpenRun[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = join(dir, ".naive", "durable-runs");
   const names = yield* fs.list(folder).pipe(Effect.orElseSucceed((): string[] => []));

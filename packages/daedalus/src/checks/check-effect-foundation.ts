@@ -15,7 +15,7 @@
 // a string or a comment is not counted.
 //
 // The seven patterns, each counted per file (PATTERNS):
-//   fs-sync      a synchronous node:fs call (readFileSync and the rest): files are reached through VentureFs.
+//   fs-sync      a synchronous node:fs call (readFileSync and the rest): files are reached through Files.
 //   throw-error  `throw new Error(...)`: an Effect fails with a tagged error, `return yield* new IoError(...)`.
 //   run-effect   runSync, runPromise or Effect.run* away from an entry point: an effect is run at the edge, once.
 //   async-fn     an `async` function, method or arrow: work that runs at once instead of an Effect the edge runs.
@@ -36,7 +36,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import ts from "typescript";
 import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
@@ -83,7 +83,7 @@ export interface Baseline {
 
 /** The patterns, in report order. `everywhere` false means an entry point may hold it and is not counted there. */
 export const PATTERNS: readonly Pattern[] = [
-  { id: "fs-sync", says: "a synchronous node:fs call; reach files through VentureFs (core/effect/fs.ts)", everywhere: true },
+  { id: "fs-sync", says: "a synchronous node:fs call; reach files through Files (core/effect/fs.ts)", everywhere: true },
   { id: "throw-error", says: "`throw new Error`; fail with a tagged error from core/effect/errors.ts", everywhere: true },
   { id: "run-effect", says: "runSync, runPromise or Effect.run* away from an entry point; run an effect at the edge", everywhere: false },
   { id: "async-fn", says: "an async function; return an Effect and let the edge run it", everywhere: true },
@@ -169,8 +169,8 @@ export function countFile(file: string, text: string): Counts {
 }
 
 /** Every file the check reads, by repository path, sorted. */
-export const sourceFiles = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const sourceFiles = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], never, "kernel/Files"> {
+  const fs = yield* Files;
   const out: string[] = [];
   const todo = [...SCOPE];
   for (let i = 0; i < todo.length; i++) {
@@ -186,8 +186,8 @@ export const sourceFiles = Effect.fnUntraced(function* (root: string): Effect.fn
 });
 
 /** What the code holds now: every file the check reads, with its counts, empty when it holds none. */
-export const foundCounts = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Found, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const foundCounts = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Found, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const out: Record<string, Counts> = {};
   for (const file of yield* sourceFiles(root)) {
     const text = yield* fs.readText(join(root, file)).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${describe(e)}`, cause: e })));
@@ -263,7 +263,7 @@ export function report(found: Found, worst = 10): string[] {
   return lines;
 }
 
-export const readBaseline = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Baseline, CannotRun, "naive/VentureFs"> {
+export const readBaseline = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Baseline, CannotRun, "kernel/Files"> {
   const read = yield* readJson(join(root, BASELINE)).pipe(Effect.mapError((e) => new CannotRun({ message: `${BASELINE}: ${describe(e)}`, cause: e })));
   if (read === null || typeof read !== "object" || !("files" in read) || read.files === null || typeof read.files !== "object") {
     return yield* new CannotRun({ message: `${BASELINE} has no files` });
@@ -271,7 +271,7 @@ export const readBaseline = Effect.fnUntraced(function* (root: string): Effect.f
   return read as Baseline;
 });
 
-export const checkEffectFoundation = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ found: Found; baseline: Baseline; errors: string[] }, CannotRun, "naive/VentureFs"> {
+export const checkEffectFoundation = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ found: Found; baseline: Baseline; errors: string[] }, CannotRun, "kernel/Files"> {
   const baseline = yield* readBaseline(root);
   const found = yield* foundCounts(root);
   return { found, baseline, errors: briefErrors(found, baseline) };
@@ -280,12 +280,12 @@ export const checkEffectFoundation = Effect.fnUntraced(function* (root: string):
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
-  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const r = yield* checkEffectFoundation(root);
     const totals = PATTERNS.map((p) => [p.id, totalOf(r.found, p.id)] as const);
     if (args.includes("--fix")) {
       const next = lowered(r.found, r.baseline);
-      const fs = yield* VentureFs;
+      const fs = yield* Files;
       yield* fs.writeText(join(root, BASELINE), formatBaseline(next));
       const gone = Object.keys(r.baseline.files).length - Object.keys(next.files).length;
       console.log(`lowered ${BASELINE} to ${Object.keys(next.files).length} files, ${gone} dropped: ${totals.map(([id, n]) => `${id} ${n}`).join(", ")}. A baseline never rises; a new count is code to write as an Effect.`);

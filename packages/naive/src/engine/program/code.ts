@@ -10,9 +10,9 @@ import { Refused, type NaiveError } from "../../core/effect/errors.ts";
 export type StepContext = { readonly dir: string; readonly workflow: string; readonly run: string; readonly step: string };
 /** A body's answer: the rule held, with what it found, or it did not, with why. */
 export type CodeResult = { readonly ok: boolean; readonly why: string };
-export type CodeBody = (ctx: StepContext) => Effect.Effect<CodeResult, NaiveError, "naive/VentureFs">;
+export type CodeBody = (ctx: StepContext) => Effect.Effect<CodeResult, NaiveError, "kernel/Files">;
 /** Whether an activity is needed, with the facts it read. */
-export type Test = (ctx: StepContext) => Effect.Effect<{ readonly holds: boolean; readonly why: string }, NaiveError, "naive/VentureFs">;
+export type Test = (ctx: StepContext) => Effect.Effect<{ readonly holds: boolean; readonly why: string }, NaiveError, "kernel/Files">;
 
 /** One hand-written rule: the element it serves, the old workflow step it came from, and what runs. */
 export type CodeStep =
