@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-23-xstate-reference",
+  "date": "2026-12-23",
+  "about": "Five-step pass that plans the copy of XState's source and the test that uses it (EE-526). Preflight reads a build's five-step lines from main, so this entry lands first. Question: the kernel's machine needs a second reader of the standard, because its own test and its own code have one author. Delete: every XState package but core, and any use of XState outside a test. Simplify: one test, over random charts, in place of a list of hand-written cases. Accelerate: the comparison runs in seconds. Automate: the vendored check fails when the pin and the copy differ.",
+  "lines": [
+    {
+      "paths": "tools/repos/**",
+      "verdict": "keep",
+      "why": "XState's core source at the pinned version, with its licence. Only the core package is copied, because nothing else of XState is used."
+    },
+    {
+      "paths": "tools/README.md",
+      "verdict": "keep",
+      "why": "Names the second vendored project."
+    },
+    {
+      "paths": "AGENTS.md",
+      "verdict": "keep",
+      "why": "The map names what is vendored and what it is for."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "Pins xstate as a development dependency, which vendored.ts compares with the copy."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The lock that npm writes for that pin."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "vendored.ts gains the new copy, so a pin that moves without its source fails, and the stack register gains the technology."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/**",
+      "verdict": "keep",
+      "why": "The comparison test sits beside the macrostep it checks."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the comparison's test step."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pins of the docs that cite a file whose lines move."
+    }
+  ]
+}

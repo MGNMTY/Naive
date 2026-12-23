@@ -44,7 +44,7 @@ export interface DispatchOptions {
 export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
   idOrLocal: string,
   options: DispatchOptions,
-): Effect.fn.Return<RuleRunReport, CannotRun | Refused, "naive/NaiveProcess"> {
+): Effect.fn.Return<RuleRunReport, CannotRun | Refused, "kernel/Process"> {
   const rules = options.rules ?? RULES;
   const rule = findRule(idOrLocal, rules);
   if (!rule) {

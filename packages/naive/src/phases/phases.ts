@@ -44,7 +44,7 @@ export const shapeErrors = (v: unknown): string[] => {
 };
 
 /** One phase module, its shape checked (the whole schema is check-phases.ts's job). */
-export const loadPhase = Effect.fnUntraced(function* (id: string, opts: Opts = {}): Effect.fn.Return<PhaseModule, LoadError, "naive/VentureFs"> {
+export const loadPhase = Effect.fnUntraced(function* (id: string, opts: Opts = {}): Effect.fn.Return<PhaseModule, LoadError, "kernel/Files"> {
   const file = phaseFile(id, opts);
   const fs = yield* VentureFs;
   if (!(yield* fs.exists(file))) return yield* Effect.fail(new NotFound({ what: `phase module ${id}`, path: file }));
@@ -65,21 +65,21 @@ export const phaseIds = Effect.fnUntraced(function* ({ root = ROOT }: Opts = {})
 });
 
 /** Every phase module, in lifecycle order (by step). */
-export const loadPhases = Effect.fnUntraced(function* (opts: Opts = {}): Effect.fn.Return<PhaseModule[], LoadError, "naive/VentureFs"> {
+export const loadPhases = Effect.fnUntraced(function* (opts: Opts = {}): Effect.fn.Return<PhaseModule[], LoadError, "kernel/Files"> {
   const ids = yield* phaseIds(opts);
   const all = yield* Effect.forEach(ids, (id) => loadPhase(id, opts));
   return all.sort((a, b) => a.step - b.step);
 });
 
 /** The weights that rank decisions across functions in one phase: each departments.json id to its weight. */
-export const phaseWeights = (phase: string, opts: Opts = {}): Effect.Effect<Record<string, number>, LoadError, "naive/VentureFs"> => Effect.map(loadPhase(phase, opts),
+export const phaseWeights = (phase: string, opts: Opts = {}): Effect.Effect<Record<string, number>, LoadError, "kernel/Files"> => Effect.map(loadPhase(phase, opts),
   (p) => Object.fromEntries(Object.entries(p.weights.functions).map(([fn, w]) => [fn, w.weight])));
 
 /**
  * The record types the phase's gate asks for as exit evidence (gate.evidence[].source), in the gate's order. The
  * decision queue raises a decision that settles one of them, so the queue asks first what the gate needs.
  */
-export const phaseGateRecords = (phase: string, opts: Opts = {}): Effect.Effect<string[], LoadError, "naive/VentureFs"> => Effect.map(loadPhase(phase, opts),
+export const phaseGateRecords = (phase: string, opts: Opts = {}): Effect.Effect<string[], LoadError, "kernel/Files"> => Effect.map(loadPhase(phase, opts),
   (p) => [...new Set((p.gate.evidence ?? []).map((e) => e.source).filter((x) => typeof x === "string"))]);
 
 /**
@@ -87,7 +87,7 @@ export const phaseGateRecords = (phase: string, opts: Opts = {}): Effect.Effect<
  * function, the base probability a venture in this phase needs it. Conditions on venture facts are applied by
  * packages/naive/src/engine/need-now.ts, not here.
  */
-export const phasePriors = Effect.fnUntraced(function* (phase: string, { root = ROOT }: Opts = {}): Effect.fn.Return<{ phase: string, suggest: number, records: Record<string, number>, functions: Record<string, number> }, LoadError, "naive/VentureFs"> {
+export const phasePriors = Effect.fnUntraced(function* (phase: string, { root = ROOT }: Opts = {}): Effect.fn.Return<{ phase: string, suggest: number, records: Record<string, number>, functions: Record<string, number> }, LoadError, "kernel/Files"> {
   yield* loadPhase(phase, { root });
   type Based = { base?: Record<string, number> };
   const need = (yield* readJson(join(root, "packages/naive/src/engine/need-now.json"))) as { suggest: number, records: Record<string, Based> };

@@ -103,7 +103,7 @@ export type RecordOf<P extends keyof Patterns> = Patterns[P];
 }
 
 /** Writes .naive/types/records.d.ts and .naive/types/recipes.d.ts in a venture, and returns the venture paths it wrote. */
-export const writeRecipeTypes = Effect.fn("writeRecipeTypes")(function* (dir: string): Effect.fn.Return<string[], IoError | NotFound, "naive/VentureFs"> {
+export const writeRecipeTypes = Effect.fn("writeRecipeTypes")(function* (dir: string): Effect.fn.Return<string[], IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const records = yield* fs.readText(RECORDS_DTS);
   const found = patternTypes(projectedPatterns(), records);

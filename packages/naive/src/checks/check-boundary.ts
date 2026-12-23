@@ -45,7 +45,7 @@ const SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)(["'
 const NET = /\bfetch\s*\(|["']node:(https?|net|tls|dgram)["']/;
 
 /** Every code file under d, skipping the folders SKIP names. */
-const codeUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const codeUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
   for (const name of yield* fs.list(d).pipe(Effect.orElseSucceed((): string[] => []))) {
@@ -57,7 +57,7 @@ const codeUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<stri
 });
 
 /** What crosses the boundary, with how many code files and registry connectors were read. */
-export const checkBoundary = Effect.fn("checkBoundary")(function* (root: string): Effect.fn.Return<{ errors: string[], files: number, connectors: number }, Read, "naive/VentureFs"> {
+export const checkBoundary = Effect.fn("checkBoundary")(function* (root: string): Effect.fn.Return<{ errors: string[], files: number, connectors: number }, Read, "kernel/Files"> {
   const fs = yield* VentureFs;
   const errors: string[] = [];
   let files = 0;

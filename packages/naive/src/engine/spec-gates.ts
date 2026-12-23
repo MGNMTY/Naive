@@ -122,10 +122,10 @@ const SKIP = new Set(["node_modules", "repo"]);
 
 /** Every file in a venture by its logical path (so a structured or src layout reads the same), leaving out dot
  *  folders, node_modules, repo and nested ventures. */
-const venturePathsIn = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
+const venturePathsIn = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
-  const walk = Effect.fnUntraced(function* (rel: string): Effect.fn.Return<void, NaiveError, "naive/VentureFs"> {
+  const walk = Effect.fnUntraced(function* (rel: string): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
     for (const name of yield* fs.list(rel ? join(dir, rel) : dir)) {
       if (name.startsWith(".") || SKIP.has(name)) continue;
       const sub = rel ? `${rel}/${name}` : name;
@@ -146,7 +146,7 @@ const BESIDE = new Set(["decisions"]);
 const pathRegExp = (p: string): RegExp => globRegExp(BESIDE.has(p.split("/")[0]) ? `**/${p}` : p);
 
 /** The venture's records of each type the gates read, each parsed when it is JSON. A file that does not parse is left out. */
-export const snapshotEffect = Effect.fn("snapshotEffect")(function* (dir: string, types: readonly string[]): Effect.fn.Return<Record<string, Rec[]>, NaiveError, "naive/VentureFs"> {
+export const snapshotEffect = Effect.fn("snapshotEffect")(function* (dir: string, types: readonly string[]): Effect.fn.Return<Record<string, Rec[]>, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const model = readDataModel();
   const files = yield* venturePathsIn(dir);
@@ -164,7 +164,7 @@ export const snapshotEffect = Effect.fn("snapshotEffect")(function* (dir: string
 });
 
 /** The gates over a venture folder. */
-export const specGatesEffect = Effect.fnUntraced(function* (dir: string, def: SpecGates = loadGates()): Effect.fn.Return<GateReport & { snapshot: Record<string, Rec[]> }, NaiveError, "naive/VentureFs"> {
+export const specGatesEffect = Effect.fnUntraced(function* (dir: string, def: SpecGates = loadGates()): Effect.fn.Return<GateReport & { snapshot: Record<string, Rec[]> }, NaiveError, "kernel/Files"> {
   const snapshot = yield* snapshotEffect(dir, recordTypesOf(def));
   return { ...evaluateGates(def, snapshot), snapshot };
 });

@@ -29,8 +29,8 @@ import { join } from "node:path";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { isDocsPath } from "./ci-paths.ts";
 import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { NaiveProcess } from "../../kernel/src/ports/process.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Process } from "../../kernel/src/ports/process.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
@@ -139,14 +139,14 @@ function parseCommits(out: string): CommitClaims[] {
 }
 
 /**
- * Claim refs on GitHub, through git and `gh api` started by NaiveProcess. `create` pushes a parentless commit holding
+ * Claim refs on GitHub, through git and `gh api` started by Process. `create` pushes a parentless commit holding
  * `claim.json` with `--force-with-lease=refs/claims/<b>:` (empty: the ref must not exist), so of two racing takes one
  * push is rejected and nothing is overwritten. The last push and the pull request come from GitHub's API for the
  * claim's branch (`/activity`, `/pulls`), the checks from `/commits/<sha>/check-runs` and `/status`.
  */
-export const ClaimRefsGit = (root: string, remote = "origin"): Layer.Layer<"naive/ClaimRefs", CannotRun, "naive/NaiveProcess"> =>
+export const ClaimRefsGit = (root: string, remote = "origin"): Layer.Layer<"naive/ClaimRefs", CannotRun, "kernel/Process"> =>
   Layer.effect(ClaimRefs, Effect.gen(function* () {
-    const proc = yield* NaiveProcess;
+    const proc = yield* Process;
     const run = (command: string, args: readonly string[], input?: string) =>
       proc.run({ feature: "claims", command, args, cwd: root, ...(input === undefined ? {} : { input }) }).pipe(
         Effect.mapError((e) => e._tag === "CannotRun" ? e : new CannotRun({ message: e.message })));
@@ -422,7 +422,7 @@ export function specGaps(
 
 /** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
 export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
-  const proc = yield* NaiveProcess;
+  const proc = yield* Process;
   const git = Effect.fnUntraced(function* (args: readonly string[]) {
     const r = yield* proc.run({ feature: "preflight", command: "git", args, cwd: root });
     if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
@@ -481,7 +481,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const [build = ""] = words;
     if (command === "list") { for (const line of yield* claimReport(words, on)) console.log(line); return; }
     if (command === "queue") {
-      const proc = yield* NaiveProcess;
+      const proc = yield* Process;
       const gh = (args: readonly string[]) => proc.run({ feature: "claims", command: "gh", args, cwd: root }).pipe(
         Effect.flatMap((r) => (r.status === 0 ? Effect.succeed(r.stdout) : Effect.fail(new CannotRun({ message: `gh ${args.join(" ")}: ${r.stderr.trim()}` })))));
       const repo = flag("--repo") ?? "MGNMTY/Naive";
@@ -513,7 +513,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const claims = yield* claimReport(builds.flatMap((b) => b.builds), on);
       // The one registry of shrink-only baselines (EE-409) names each list's check; a list's own text is the fallback.
       const { BASELINES } = yield* Effect.promise(() => import("./preflight-baselines.ts"));
-      const fs = yield* VentureFs;
+      const fs = yield* Files;
       const lists: QueuedList[] = [];
       for (const b of [...BASELINES].sort((x, y) => x.file.localeCompare(y.file))) {
         const text = yield* fs.readText(join(root, b.file)).pipe(Effect.option);
@@ -530,7 +530,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const agent = flag("--agent") ?? "", branch = flag("--branch") ?? "";
       if (!AGENT.test(agent)) return yield* usage(`--agent is <harness>:<session or run>, such as claude:session_01: got "${agent}"`);
       if (!branch) return yield* usage("--branch names the branch the build is pushed on");
-      const proc = yield* NaiveProcess;
+      const proc = yield* Process;
       const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
       const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
       const r = head ? yield* preflight(root, "origin/main", head) : null;

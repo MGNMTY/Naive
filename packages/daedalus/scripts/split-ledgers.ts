@@ -22,8 +22,8 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { CannotRun, type KernelError } from "../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs } from "../../kernel/src/ports/fs.ts";
-import { NaiveProcess } from "../../kernel/src/ports/process.ts";
+import { readJson, Files } from "../../kernel/src/ports/fs.ts";
+import { Process } from "../../kernel/src/ports/process.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../src/checks/check-not-built.ts";
 import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../naive/src/engine/decision-log.ts";
@@ -49,14 +49,14 @@ const asLedger = (v: unknown): Ledger | undefined => {
 };
 
 const show = Effect.fnUntraced(function* (ref: string) {
-  const proc = yield* NaiveProcess;
+  const proc = yield* Process;
   const ran = yield* proc.run({ feature: "split-ledgers", command: "git", args: ["show", `${ref}:${COMBINED_LEDGER}`], cwd: root });
   if (ran.status !== 0) return yield* new CannotRun({ message: `git show ${ref}:${COMBINED_LEDGER} failed: ${ran.stderr.trim()}` });
   return ran.stdout;
 });
 
-const program: Effect.Effect<void, KernelError, "naive/VentureFs" | "naive/NaiveProcess"> = Effect.gen(function* () {
-  const fs = yield* VentureFs;
+const program: Effect.Effect<void, KernelError, "kernel/Files" | "kernel/Process"> = Effect.gen(function* () {
+  const fs = yield* Files;
   const branchPath = join(root, COMBINED_LEDGER);
   const hasBranch = yield* fs.exists(branchPath);
   if (hasBranch) {

@@ -10,7 +10,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
-import { NodeFs, VentureFs } from "../../kernel/src/ports/fs.ts";
+import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import type { PhaseRead } from "./roadmap-exit.ts";
 import { openText, roadmapState, type Item, type ItemState, type PhaseState, type Roadmap } from "./roadmap-state.ts";
@@ -90,7 +90,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const program = Effect.gen(function* () {
     const { roadmap, phases } = yield* roadmapState(root, "HEAD");
     const text = roadmapIndex(roadmap, phases);
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     const path = join(root, INDEX);
     if (!check) {
       yield* fs.writeText(path, text);

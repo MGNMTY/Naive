@@ -40,9 +40,9 @@ const test = (name: string, fn: () => void | Promise<void>): Promise<void> =>
   );
 const must = (ok: boolean, why: string): void => { if (!ok) throw new Error(why); };
 
-const onDisk = <A, E>(effect: Effect.Effect<A, E, "naive/VentureFs">): Promise<A> =>
+const onDisk = <A, E>(effect: Effect.Effect<A, E, "kernel/Files">): Promise<A> =>
   Effect.runPromise(Effect.provideService(effect, VentureFs, nodeFs));
-const exitOnDisk = <A, E>(effect: Effect.Effect<A, E, "naive/VentureFs">) =>
+const exitOnDisk = <A, E>(effect: Effect.Effect<A, E, "kernel/Files">) =>
   Effect.runPromiseExit(Effect.provideService(effect, VentureFs, nodeFs));
 
 const cleanEnv = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => {

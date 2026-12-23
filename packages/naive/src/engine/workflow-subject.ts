@@ -78,7 +78,7 @@ export const subjectKey = (key: string, given?: string): string => (given ? `${k
 const packageRoot = (): string => new URL("../../../..", import.meta.url).pathname;
 
 /** The items of the list a workflow's subject names, read from this repository. `root` reads another copy of it. */
-export const subjectsOf = (subject: Subject, root?: string): Effect.Effect<SubjectItem[], NaiveError, "naive/VentureFs"> =>
+export const subjectsOf = (subject: Subject, root?: string): Effect.Effect<SubjectItem[], NaiveError, "kernel/Files"> =>
   insideRepo(subject.from)
     ? readJson(join(root ?? packageRoot(), subject.from)).pipe(Effect.map((file) => subjectItems(file, subject.list)))
     : Effect.fail(new Refused({ rule: "subject-list", message: `${subject.from} is not a path inside this repository`, hint: "a subject's from is a path from the repository root" }));

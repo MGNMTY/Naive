@@ -12,10 +12,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { MemoryFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import { readSchema } from "../../records/index.ts";
 import * as own from "./service-delivery.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, behindOnAPromise, deliverableDueSoon, engagementRunningOrSigned, PHASES, sellsAService, twoEngagementsClosed } = own;
 
@@ -45,7 +45,7 @@ const copy = (changes: Record<string, unknown> = {}): Record<string, string> => 
   }
   return files;
 };
-const on = <A>(files: Record<string, string>, e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(MemoryFs(files))));
+const on = <A>(files: Record<string, string>, e: Effect.Effect<A, unknown, "kernel/Files">): A => Effect.runSync(e.pipe(Effect.provide(MemoryFs(files))));
 const ctx = (workflow: string, step: string, run = "r2"): StepContext => ({ dir: "/v", workflow: `service-delivery/${workflow}`, run, step });
 const read = (path: string): unknown => JSON.parse(example[path] ?? "null");
 /** The example business in an earlier phase, so a rule's phase half is out of the way and its record half decides. */

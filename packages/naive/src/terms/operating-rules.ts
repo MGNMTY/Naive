@@ -77,7 +77,7 @@ export function moduleProblems(value: unknown): string[] {
   return errors;
 }
 
-const readJson = Effect.fnUntraced(function* (file: string): Effect.fn.Return<unknown, IoError | NotFound, "naive/VentureFs"> {
+const readJson = Effect.fnUntraced(function* (file: string): Effect.fn.Return<unknown, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   let text: string;
   try { text = yield* fs.readText(file); }
@@ -103,7 +103,7 @@ function parseModule(value: unknown, label: string): OperatingRules {
 }
 
 /** The module at `file`, checked against the schema. Throws OperatingRulesError when it is invalid. */
-export const readOperatingRules = Effect.fnUntraced(function* (file: string): Effect.fn.Return<OperatingRules, IoError | NotFound, "naive/VentureFs"> {
+export const readOperatingRules = Effect.fnUntraced(function* (file: string): Effect.fn.Return<OperatingRules, IoError | NotFound, "kernel/Files"> {
   return parseModule(yield* readJson(file), file);
 });
 
@@ -113,7 +113,7 @@ export function applyOverlay(base: OperatingRules, overlay: unknown, label: stri
   return parseModule(merge(base, overlay), label);
 }
 
-const ventureDir = Effect.fnUntraced(function* (file: string): Effect.fn.Return<string | null, IoError, "naive/VentureFs"> {
+const ventureDir = Effect.fnUntraced(function* (file: string): Effect.fn.Return<string | null, IoError, "kernel/Files"> {
   let dir = dirname(file);
   for (;;) {
     if (yield* isVentureDirEffect(dir)) return dir;
@@ -127,7 +127,7 @@ const ventureDir = Effect.fnUntraced(function* (file: string): Effect.fn.Return<
  * The operating rules for a gate run. The default module lives in the framework root.
  * When the package sits inside a venture, that venture's operating-rules.json is merged over it.
  */
-export const operatingRulesFor = Effect.fnUntraced(function* (root: string, packageFile?: string): Effect.fn.Return<OperatingRules, IoError | NotFound, "naive/VentureFs"> {
+export const operatingRulesFor = Effect.fnUntraced(function* (root: string, packageFile?: string): Effect.fn.Return<OperatingRules, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const base = yield* readOperatingRules(join(root, DEFAULT_MODULE));
   const venture = packageFile ? (yield* ventureDir(resolve(packageFile))) : null;

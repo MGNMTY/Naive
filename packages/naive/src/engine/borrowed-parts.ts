@@ -181,7 +181,7 @@ export const whyFor = (pick: { block: string; p: number }, r: Extract<Ranking, {
 // ---- Reading and asking ----
 
 /** The decision filed for a slot, its status, or null. */
-const filedStatus = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<string | null, NaiveError, "naive/VentureFs"> {
+const filedStatus = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<string | null, NaiveError, "kernel/Files"> {
   const file = decisionFile(dir, id);
   if (!file) return null;
   const rec = yield* readJson(ventureFile(dir, file));
@@ -203,7 +203,7 @@ const rankSlot = (dir: string, list: SlotList, originals: readonly Original[], o
  * The recommendations for the business target's empty slots, and with propose one open decision per slot that has
  * one. A rerun leaves a decision already filed as it is.
  */
-export const recommend = Effect.fn("recommend")(function* (dir: string, opts: { propose?: boolean; send?: boolean; cmd?: string | string[]; via?: string } = {}): Effect.fn.Return<Report, NaiveError, "naive/VentureFs"> {
+export const recommend = Effect.fn("recommend")(function* (dir: string, opts: { propose?: boolean; send?: boolean; cmd?: string | string[]; via?: string } = {}): Effect.fn.Return<Report, NaiveError, "kernel/Files"> {
   const w = where({});
   const stored = yield* readTarget(dir, {});
   const parts = [...partsById(stored).values()];
@@ -264,7 +264,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   const [dir] = argv.filter((a) => !a.startsWith("--"));
   const json = argv.includes("--json");
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/engine/borrowed-parts.ts <venture dir> [--json] [--propose]" });
     const r = yield* recommend(dir, { propose: argv.includes("--propose") });
     if (json) { console.log(JSON.stringify(r, null, 2)); return; }

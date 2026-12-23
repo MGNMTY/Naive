@@ -93,7 +93,7 @@ const ID = /^[a-z0-9-]+$/;
 const inside = (rel: string): boolean => rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
 
 /** The idea's path relative to the workspace: the path given, or the one file named <id>.json in an owner's ideas/. */
-export const findIdea = Effect.fn("findIdea")(function* (root: string, idea: string): Effect.fn.Return<string, NotFound | Refused | NaiveError, "naive/VentureFs"> {
+export const findIdea = Effect.fn("findIdea")(function* (root: string, idea: string): Effect.fn.Return<string, NotFound | Refused | NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (idea.includes("/")) {
     const rel = relative(root, resolve(root, idea));
@@ -115,7 +115,7 @@ export const findIdea = Effect.fn("findIdea")(function* (root: string, idea: str
 });
 
 /** Marks the idea resolved into the business. A person's act; an idea already resolved needs --override with a reason. */
-export const resolveIdeaEffect = Effect.fn("resolveIdeaEffect")(function* (root: string, o: ResolveInput): Effect.fn.Return<Resolved, NaiveError, "naive/VentureFs"> {
+export const resolveIdeaEffect = Effect.fn("resolveIdeaEffect")(function* (root: string, o: ResolveInput): Effect.fn.Return<Resolved, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const ws = resolve(root);
   if (!o.by) return yield* new Refused({ rule: "person-only", message: "resolving an idea into a business needs the person's name (--by)" });
@@ -150,7 +150,7 @@ export const resolveIdeaEffect = Effect.fn("resolveIdeaEffect")(function* (root:
 });
 
 /** Seeds venture.json from the confirmed slots of the idea's profile, in the person's name. No profile seeds nothing. */
-const seedVenture = Effect.fn("seedVenture")(function* (ws: string, dir: string, path: string, by: string): Effect.fn.Return<Seeded[], NaiveError, "naive/VentureFs"> {
+const seedVenture = Effect.fn("seedVenture")(function* (ws: string, dir: string, path: string, by: string): Effect.fn.Return<Seeded[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const profilePath = join(ws, path.replace(/\.json$/, ".profile.json"));
   if (!(yield* fs.exists(profilePath))) return [];

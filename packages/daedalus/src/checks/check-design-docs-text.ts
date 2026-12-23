@@ -35,7 +35,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { describe } from "../../../kernel/src/ports/run.ts";
 import { type Finding, readViews, root, type View, viewId } from "./check-design-docs-baseline.ts";
@@ -214,7 +214,7 @@ export const readmePaths = Effect.fn("readmePaths")(function* () {
 
 /** Effect's module names, from the file names of the vendored source. */
 export const effectModules = Effect.fn("effectModules")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const files = (yield* fs.listTree(join(root, EFFECT_SRC)).pipe(Effect.mapError(cannot(EFFECT_SRC)))).map((f) => f.split("\\").join("/"));
   const names = moduleNames(files);
   if (!names.size) return yield* new CannotRun({ message: `${EFFECT_SRC}: no module files; is the vendored source there?` });
@@ -223,7 +223,7 @@ export const effectModules = Effect.fn("effectModules")(function* () {
 
 /** Every finding of the three text gates over the repository. */
 export const textFindings = Effect.fn("textFindings")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const views: View[] = yield* readViews();
   const modules = yield* effectModules();
   const texts = new Map<string, string>(views.map((v) => [v.file, v.text]));

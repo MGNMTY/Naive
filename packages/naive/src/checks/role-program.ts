@@ -77,7 +77,7 @@ export type RoleContext = {
 export interface RoleCheck {
   readonly id: string;
   readonly description: string;
-  readonly run: (ctx: RoleContext) => Effect.Effect<readonly RoleFinding[], NaiveError, "naive/VentureFs">;
+  readonly run: (ctx: RoleContext) => Effect.Effect<readonly RoleFinding[], NaiveError, "kernel/Files">;
 }
 
 /** A role's program: the role it checks and the checks it runs, in order. */
@@ -108,7 +108,7 @@ const SKIP_DIR = (name: string) => name.startsWith(".") || name === "node_module
 
 /** The logical paths under a venture that one data-model pattern names: a segment with `*` matches the names in
  *  that folder, and `**` matches any folders, none included, but never a hidden folder or a nested venture. */
-const expand = Effect.fnUntraced(function* (dir: string, prefix: string, rest: readonly string[]): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+const expand = Effect.fnUntraced(function* (dir: string, prefix: string, rest: readonly string[]): Effect.fn.Return<string[], IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!rest.length) return [prefix];
   const [seg, ...tail] = rest;

@@ -13,7 +13,7 @@ import {
   notBuiltErrors, OWNERS, ownerIds, readLedger, report, sameEntries, shrunk, formatLedger, withoutCode, type Item, type Ledger,
 } from "./check-not-built.ts";
 
-const run = <A, E>(effect: Effect.Effect<A, E, "naive/VentureFs">, files: Record<string, string> = {}) =>
+const run = <A, E>(effect: Effect.Effect<A, E, "kernel/Files">, files: Record<string, string> = {}) =>
   Effect.runPromise(Effect.provide(effect, MemoryFs(files)));
 
 const item = (text: string, over: Partial<Item> = {}): Item =>

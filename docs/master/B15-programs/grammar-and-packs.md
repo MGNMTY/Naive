@@ -50,6 +50,7 @@ Shape B is chosen. Inside it, only prompt text and rule tables are data. Everyth
 |---|---|
 | worker generate | read inputs, then generate, then validate (code), then write as drafted |
 | worker judge | read the record, then judge (one question, a closed set of answers), then write the verdict record |
+| worker label | read the records, then judge (one typed request per record, each question answered with a confidence), then compute (pure: which answers are sure), then write the sure fields |
 | code | read, then compute or compile (pure), then write |
 | person | read the draft, then ask the person (`DurableDeferred`, a signed act through the door), then write as confirmed |
 | send | compile, then hold until approved, then send (Effect `Activity`, memoized) |

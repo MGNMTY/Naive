@@ -104,6 +104,10 @@ example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.
 example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"] : List String) ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"] = ["venture", "1.0", "1.1"] := by decide
 
+-- record type support-case, written by 6.2.2.2
+example : owner ([["venture", "6.0", "6.2", "6.2.2", "6.2.2.2"]] : List (List String)) = some ["venture", "6.0", "6.2", "6.2.2", "6.2.2.2"] := by decide
+example : lifted ([["venture", "6.0", "6.2", "6.2.2", "6.2.2.2"]] : List (List String)) = some ["venture", "6.0", "6.2"] := by decide
+
 -- record type swot, written by 1.1.3.6
 example : owner ([["venture", "1.0", "1.1", "1.1.3", "1.1.3.6"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.3", "1.1.3.6"] := by decide
 example : lifted ([["venture", "1.0", "1.1", "1.1.3", "1.1.3.6"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide

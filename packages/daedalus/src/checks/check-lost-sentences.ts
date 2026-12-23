@@ -23,10 +23,10 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
-import { NOT_VIEWS } from "../manifest.ts";
+import { partitionViewOf } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 
 /** The reasons a line gives for a lost sentence. */
@@ -52,10 +52,8 @@ export interface Verdict { readonly state: "nothing lost" | "undeclared" | "decl
 /** The view a Markdown page sits in, at any depth below the view's folder, or null. Pure. */
 export function viewOfPage(path: string): string | null {
   if (!path.startsWith(`${MASTER}/`) || !path.endsWith(".md")) return null;
-  const [folder = "", ...rest] = path.slice(MASTER.length + 1).split("/");
-  if (rest.length === 0) return null;
-  if (folder !== "daedalus") return viewId(folder);
-  return rest.length > 1 && !NOT_VIEWS.has(rest[0]!) ? `daedalus/${rest[0]}` : null;
+  const inside = path.slice(MASTER.length + 1), [folder = "", ...rest] = inside.split("/");
+  return partitionViewOf(inside)?.view ?? (rest.length === 0 ? null : viewId(folder));
 }
 
 /** A sentence's name in a report and in a line: the first 12 characters of the sha256 of its key. Pure. */
@@ -248,7 +246,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const base = flag("--base"), file = flag("--body");
     if (base === undefined) return yield* new Refused({ rule: "usage", message: "name the base with --base", hint: "node packages/daedalus/src/checks/check-lost-sentences.ts --base <ref> [--head <ref>] [--body <file>]" });
-    const body = file === undefined ? "" : yield* (yield* VentureFs).readText(resolve(file)).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${e.message}` })));
+    const body = file === undefined ? "" : yield* (yield* Files).readText(resolve(file)).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${e.message}` })));
     const r = yield* lostSentencesGate(root, base, flag("--head") ?? "HEAD", body);
     for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
     if (r.verdict.failing.length > 0) process.exitCode = 1;

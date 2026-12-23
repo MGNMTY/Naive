@@ -24,8 +24,8 @@ import { edgesOf, readFaces, type Edge } from "../src/checks/check-view-interfac
 import { partitionViewOf } from "../src/manifest.ts";
 import { repoOf } from "./claims.ts";
 import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { NaiveProcess } from "../../kernel/src/ports/process.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Process } from "../../kernel/src/ports/process.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** Open work, named by its pull request number or, for a branch with no pull request, its branch name. */
@@ -203,7 +203,7 @@ const Excused = Schema.Struct({ says: Schema.String, open: Schema.Array(Schema.N
 
 /** Runs one command at the root; a failed run is CannotRun, so the caller exits 2 (CU-6). */
 const ok = Effect.fnUntraced(function* (root: string, command: string, argv: readonly string[]) {
-  const r = yield* (yield* NaiveProcess).run({ feature: "catch-up", command, args: argv, cwd: root });
+  const r = yield* (yield* Process).run({ feature: "catch-up", command, args: argv, cwd: root });
   if (r.status !== 0) return yield* new CannotRun({ message: `${command} ${argv.join(" ")}: ${r.stderr.trim() || r.stdout.trim()}` });
   return r.stdout;
 });
@@ -253,7 +253,7 @@ export const readWork = Effect.fn("catchUp.readWork")(function* (root: string, r
 export const catchUpGate = Effect.fn("catchUpGate")(function* (root: string, repo: string, pr: number) {
   const pulls = yield* readPulls(root, repo);
   const own = pulls.find((p) => p.number === pr) ?? (yield* readPull(root, repo, pr));
-  const text = yield* (yield* VentureFs).readText(join(root, EXCUSED)).pipe(Effect.mapError((e) => new CannotRun({ message: `${EXCUSED}: ${e.message}` })));
+  const text = yield* (yield* Files).readText(join(root, EXCUSED)).pipe(Effect.mapError((e) => new CannotRun({ message: `${EXCUSED}: ${e.message}` })));
   const excused = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Excused))(text).pipe(
     Effect.mapError((e) => new CannotRun({ message: `${EXCUSED} is not a list of pull request numbers: ${e.message}` })));
   const faces = yield* readFaces();

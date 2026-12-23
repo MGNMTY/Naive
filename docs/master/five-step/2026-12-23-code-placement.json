@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-23-code-placement",
+  "date": "2026-12-23",
+  "about": "Plans the check that holds where code lives (EE-523). Preflight reads a build's five-step lines from main, so this entry lands first. Question: a folder is context only when it is always true, and today a reviewer keeps it true. Delete: the review for placement. Simplify: one rule over who uses a file, with one list. Accelerate: the check reads the tree once, in a few seconds. Automate: test.ts and the quick check run it, and its message names the folder a file belongs in.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/code-placement*",
+      "verdict": "add",
+      "why": "The rule, its acceptance test and the shrink-only list of today's misplaced files. They sit beside the dependency rules and the layer rules, whose import reader and layer map they use."
+    },
+    {
+      "paths": "packages/daedalus/scripts/dependency-rules.ts",
+      "verdict": "keep",
+      "why": "Offers its import reader with type-only imports counted, because a type's reader is a user too."
+    },
+    {
+      "paths": "packages/daedalus/scripts/layer-rules.ts",
+      "verdict": "keep",
+      "why": "Offers the layer of a path, which decides whether a file may be told to move."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers the new list (EE-409)."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Gives the check its permanent rule id."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "Gains the check's entry, a case that holds and a case that fails."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Says the new list is repository tooling and not a record, as it does for the layer list."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Names the check beside the other rules."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the check and its test."
+    }
+  ]
+}

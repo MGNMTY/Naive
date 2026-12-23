@@ -3,7 +3,7 @@
 
 import { e8_1_2 } from "../pcf/p8-1-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/it.ts";
-import { codeStep } from "../../../engine/element-code/index.ts";
+import { codeStep } from "../../../engine/program/code.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 import { E8_1_1 } from "../pcf/handles.ts";
 import { Connection } from "../../../records/types/connection.record.ts";

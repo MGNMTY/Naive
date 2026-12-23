@@ -4,7 +4,7 @@
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { Refused, type IoError } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 
 /** Canonical iterative lifecycle phases mapped onto ISO/IEC/IEEE 15288 technical processes. */
 export const LIFECYCLE_PHASES = ["inception", "elaboration", "construction", "transition"] as const;
@@ -271,7 +271,7 @@ const ROADMAP_ITEMS_DIR = "docs/master/roadmap/items";
 export const scaffoldRoadmap = Effect.fn("daedalus.scaffoldRoadmap")(function* (
   root: string,
   input: StarterRoadmapInput,
-): Effect.fn.Return<ScaffoldedRoadmap, IoError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<ScaffoldedRoadmap, IoError | Refused, "kernel/Files"> {
   if (!PRODUCT_ID_RE.test(input.productId)) {
     return yield* new Refused({
       rule: "lifecycle-roadmap",
@@ -280,7 +280,7 @@ export const scaffoldRoadmap = Effect.fn("daedalus.scaffoldRoadmap")(function* (
     });
   }
   const starter = createStarterRoadmapPlan(input);
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const files: readonly [string, string][] = [
     [ROADMAP_PLAN_PATH, `${JSON.stringify(starter.plan, null, 2)}\n`],
     ...starter.items.map(

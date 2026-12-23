@@ -185,7 +185,7 @@ const textOf = (report: Report): string => [
 ].join("\n");
 
 /** Reads the venture and classifies. With propose, files each open decision that is not already there. */
-export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecisions: boolean): Effect.fn.Return<Report, NaiveError, "naive/VentureFs"> {
+export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecisions: boolean): Effect.fn.Return<Report, NaiveError, "kernel/Files"> {
   const venture = yield* readJson(ventureFile(dir, "venture.json"));
   if (!isObject(venture) || !Array.isArray(venture.departments)) return yield* new CannotRun({ message: `${dir}/venture.json lists no function in departments` });
   const listed = venture.departments.filter((d): d is string => typeof d === "string");
@@ -226,7 +226,7 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
   const known = new Set(["--propose", "--json"]);
   const flags = args.filter((a) => a.startsWith("--"));
   const pos = args.filter((a) => !a.startsWith("--"));
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (pos.length !== 1 || flags.some((f) => !known.has(f))) return yield* new CannotRun({ message: usage });
     const report = yield* overlap(pos[0], flags.includes("--propose"));
     console.log(flags.includes("--json") ? JSON.stringify(report, null, 2) : textOf(report));

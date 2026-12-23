@@ -35,7 +35,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { designPages, type Page } from "./gap-tables.ts";
 
@@ -168,8 +168,8 @@ export function openRowItems(page: Page): Item[] {
 }
 
 /** Every living doc, by repository path, sorted. */
-export const livingDocs = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const livingDocs = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], never, "kernel/Files"> {
+  const fs = yield* Files;
   const out: string[] = [];
   const todo = [""];
   for (let i = 0; i < todo.length; i++) {
@@ -185,8 +185,8 @@ export const livingDocs = Effect.fnUntraced(function* (root: string): Effect.fn.
 });
 
 /** Every item the living docs hold, in file and line order, then the open rows of the pages, with what is wrong with the docs themselves. */
-export const foundItems = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ items: Item[]; problems: string[] }, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const foundItems = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ items: Item[]; problems: string[] }, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const items: Item[] = [];
   const problems: string[] = [];
   for (const file of yield* livingDocs(root)) {
@@ -268,8 +268,8 @@ const isEntry = (v: unknown): v is Entry => {
 };
 
 /** The ledger, composed from one file per line. The order is file then text, which is the order formatLedger writes. */
-export const readLedger = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Ledger, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const readLedger = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Ledger, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const dir = join(root, LEDGER);
   if (!(yield* fs.isDirectory(dir))) return yield* new CannotRun({ message: `${LEDGER} is not a directory of one file per line` });
   const items: Entry[] = [];
@@ -284,15 +284,15 @@ export const readLedger = Effect.fnUntraced(function* (root: string): Effect.fn.
   return { says: SAYS, items };
 });
 
-export const readOwners = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const readOwners = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const text = yield* fs.readText(join(root, OWNERS)).pipe(Effect.mapError((e) => new CannotRun({ message: `${OWNERS}: ${describe(e)}`, cause: e })));
   const owners = ownerIds(text);
   if (owners.length === 0) return yield* new CannotRun({ message: `${OWNERS} lists no owner; each row's first cell is an owner id in backticks` });
   return owners;
 });
 
-export const checkNotBuilt = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ items: Item[]; ledger: Ledger; owners: string[]; errors: string[] }, CannotRun, "naive/VentureFs"> {
+export const checkNotBuilt = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ items: Item[]; ledger: Ledger; owners: string[]; errors: string[] }, CannotRun, "kernel/Files"> {
   const ledger = yield* readLedger(root);
   const owners = yield* readOwners(root);
   const { items, problems } = yield* foundItems(root);
@@ -302,12 +302,12 @@ export const checkNotBuilt = Effect.fnUntraced(function* (root: string): Effect.
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("../../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
-  const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const r = yield* checkNotBuilt(root);
     if (args.includes("--fix")) {
       const next = shrunk(r.items, r.ledger);
       const keep = new Set(next.items.map(entryKey));
-      const fs = yield* VentureFs;
+      const fs = yield* Files;
       let gone = 0;
       for (const entry of r.ledger.items) {
         if (keep.has(entryKey(entry))) continue;

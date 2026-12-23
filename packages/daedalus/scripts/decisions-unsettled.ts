@@ -9,7 +9,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs, readJson, writeJson } from "../../kernel/src/ports/fs.ts";
+import { Files, readJson, writeJson } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 
 export const BASELINE = "packages/daedalus/scripts/decisions-unsettled.json";
@@ -44,7 +44,7 @@ const cannot = (what: string) => (e: { readonly message: string }) => new Cannot
 
 /** Reads every decision under root and the baseline, and returns both. */
 export const readUnsettled = Effect.fn("decisions-unsettled.read")(function* (root: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const names = (yield* fs.list(join(root, DECISIONS)).pipe(Effect.mapError(cannot(DECISIONS)))).filter((n) => /^EE-\d+\.json$/.test(n));
   const decisions: { id: string; status: string }[] = [];
   for (const n of names) {

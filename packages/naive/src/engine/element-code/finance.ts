@@ -10,8 +10,7 @@ import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { now } from "../../platform/clock.ts";
 import type { Board, Budget, DataMaster, FixedAsset, Lease, Obligation, Ownership, People, SpendRegister, Venture } from "../../records/types/records.d.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // The rules more than one finance workflow asks, and the record helpers every finance step reads the business through.
 

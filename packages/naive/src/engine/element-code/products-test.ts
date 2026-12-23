@@ -8,21 +8,21 @@
 
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import * as own from "./products.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, aProductInUse, checkTouchpoints, moreThanOneOffering, validationOrAProductInUse } = own;
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
-const on = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "naive/VentureFs">): A =>
+const on = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "kernel/Files">): A =>
   Effect.runSync(e.pipe(Effect.provide(MemoryFs(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]))))));
 const ctx = (workflow: string, step: string, dir = "/v"): StepContext => ({ dir, workflow, run: "r2", step });
 
 // The coaching example venture, read where it sits, with the real file system.
 const coaching = new URL("../../records/examples/coaching/ventures/steadfast", import.meta.url).pathname;
-const live = <A>(e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
+const live = <A>(e: Effect.Effect<A, unknown, "kernel/Files">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
 
 // ---- weekly-product-review check-touchpoints, the one code body.
 const touch = (files: Record<string, unknown>) => on(files, checkTouchpoints(ctx("products/weekly-product-review", "check-touchpoints")));

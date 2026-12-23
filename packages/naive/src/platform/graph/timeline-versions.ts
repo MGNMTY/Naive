@@ -58,7 +58,7 @@ interface StoredPin {
 
 const readPin = Effect.fnUntraced(function* (
   dir: string,
-): Effect.fn.Return<StoredPin | null, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<StoredPin | null, IoError | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const path = ventureFile(dir, RELEASE_PIN_FILE);
   if (!(yield* fs.exists(path))) return null;
@@ -89,7 +89,7 @@ const isCovered = (seq: number | null, snapshot: SignedSnapshot | null): boolean
 export const upcastedTimeline = Effect.fnUntraced(function* (
   dir: string,
   timeline: Timeline,
-): Effect.fn.Return<Timeline, IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<Timeline, IoError | ParseError | Refused, "kernel/Files"> {
   const pin = yield* readPin(dir);
   if (!pin) return timeline;
   const targets = pin.target_versions ?? {};
@@ -162,7 +162,7 @@ const optOf = (args: readonly string[], name: string): string | undefined => {
  */
 export const boxPinMove = Effect.fnUntraced(function* (
   input: BoxPinMoveArgs,
-): Effect.fn.Return<{ readonly status: number; readonly out: string }, IoError | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<{ readonly status: number; readonly out: string }, IoError | ParseError, "kernel/Files"> {
   const refuse = (out: string) => ({ status: 1, out: `${out}\n` });
   const by = optOf(input.args, "by");
   const to = optOf(input.args, "to");

@@ -34,7 +34,7 @@ type Case = { readonly name: string; readonly codemod: string; readonly at: stri
 const CASES: readonly Case[] = [
   { name: "fs-sync-basic", codemod: "fs-sync", at: "packages/naive/src/terms/x.ts", refuses: [] },
   { name: "fs-sync-callback", codemod: "fs-sync", at: "packages/naive/src/terms/x.ts", refuses: ["it sits in a nested function or a callback"] },
-  { name: "fs-sync-dirents", codemod: "fs-sync", at: "packages/naive/src/roles/x.ts", refuses: ["note: VentureFs.listEntries gives { name, isDirectory }"] },
+  { name: "fs-sync-dirents", codemod: "fs-sync", at: "packages/naive/src/roles/x.ts", refuses: ["note: Files.listEntries gives { name, isDirectory }"] },
   { name: "console-channels", codemod: "console", at: "packages/naive/src/terms/x.ts", refuses: ["the function it sits in is not an Effect yet"] },
   { name: "throw-tagged", codemod: "throw-error", at: "packages/naive/src/terms/x.ts", refuses: ["still a thrown defect"] },
   { name: "async-effect", codemod: "async-fn", at: "packages/naive/src/engine/x.ts", refuses: [] },

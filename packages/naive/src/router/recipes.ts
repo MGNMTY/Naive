@@ -179,7 +179,7 @@ async function locked<T>(dir: string, pattern: string, fn: () => Promise<T>): Pr
 
 /** Appends one experiment line on the timeline, chained to the line before and checked against its schema first,
  *  and logs it in provenance as the evaluator's. The key is the line's id, so the same line is written once. */
-const appendExperiment = Effect.fnUntraced(function* (dir: string, pattern: string, route: string, line: Omit<Experiment, "prev" | "hash">): Effect.fn.Return<Experiment, NaiveError, "naive/VentureFs"> {
+const appendExperiment = Effect.fnUntraced(function* (dir: string, pattern: string, route: string, line: Omit<Experiment, "prev" | "hash">): Effect.fn.Return<Experiment, NaiveError, "kernel/Files"> {
   const file = ventureFile(dir, logFile(pattern));
   const key = `${route}#${line.id}`;
   const check = validateValue("experiment.schema.json", chainLine("genesis", { ...line, seq: 1, timeline_key: key }));

@@ -27,7 +27,7 @@
 
 import { posix } from "node:path";
 import { Effect } from "effect";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { MASTER, readViews, report, root, type Finding, type View } from "./check-design-docs-baseline.ts";
 
@@ -159,7 +159,7 @@ export function viewFindings(view: View, drivers: ReadonlySet<string>, exists: R
 
 /** Every view's findings as the repository holds them now. */
 export const checkViewHeader = Effect.fn("checkViewHeader")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const views = yield* readViews();
   const drivers = driversIn(views.find((v) => v.id === A0)?.text ?? "");
   const findings: Finding[] = [];

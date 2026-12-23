@@ -31,7 +31,7 @@ const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.l
 const AT = "2026-11-28T10:00:00.000Z";
 const V = "/role-program-test/v";
 const lint: LintContext = { model: readDataModel() as DataModel, catalog: catalog(), adapters: adapters(), style: new Map(), voice: [], documents: [] };
-const run = <A, E>(effect: Effect.Effect<A, E, "naive/VentureFs">, files: Record<string, string> = {}) => Effect.runPromise(Effect.provide(effect, MemoryFs(files)));
+const run = <A, E>(effect: Effect.Effect<A, E, "kernel/Files">, files: Record<string, string> = {}) => Effect.runPromise(Effect.provide(effect, MemoryFs(files)));
 const input = (over: Partial<RunInput> = {}): RunInput => ({ venture: null, lint, levels: levels({}), artifacts: [], ...over });
 const has = (lines: LintFinding[], rule: string, severity: string, says?: RegExp) => lines.some((l) => l.rule === rule && l.severity === severity && (!says || says.test(l.message)));
 const valid = (lines: LintFinding[]) => lines.every((l) => validateValue("lint-finding.schema.json", l).status === 0);

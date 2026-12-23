@@ -2,6 +2,7 @@
 // holes a program has, and the owned-field merge, each broken on a copy where it is a rule.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import type { QuestionFile } from "../../core/judge-questions.ts";
 import {
   activity, activityState, allOf, anyOf, both, every, has, holesOf, judged, mergeOwned, met, performerOf, process, stepsOf, task, taskId, typesOf,
   unchecked, unwritten, type Facts, type Rec,
@@ -17,6 +18,8 @@ const facts = (records: Record<string, Rec[]>, metIds: string[] = [], verdicts: 
   met: new Set(metIds),
   verdicts: new Map(Object.entries(verdicts).map(([k, v]) => [k, new Map(Object.entries(v))])),
 });
+/** A question file as small as its type allows, for a task that is never run here. */
+const questionsFor = (site: string) => ({ site, line: { yes: 0.7 }, questions: {} }) as unknown as QuestionFile;
 const rec = (id: string, value: Record<string, unknown> = {}): Rec => ({ id, value: { id, ...value } });
 
 test("each task kind expands to its fixed steps, and every write names its node and states", () => {
@@ -26,6 +29,8 @@ test("each task kind expands to its fixed steps, and every write names its node 
   const fetched = task.worker.generate({ title: "t", reads: ["a"], writes: "b", schema: "s", prompt: { id: "p", text: "x" }, fetches: ["web"] });
   assert.deepEqual(stepsOf(fetched).map((s) => s.op), ["read", "fetch", "generate", "validate", "write"]);
   assert.deepEqual(stepsOf(task.worker.judge({ title: "j", judges: "b", question: { id: "q", text: "?" }, answers: ["y", "n"] })).map((s) => s.op), ["read", "judge", "write"]);
+  const label = task.worker.label({ title: "l", reads: ["b"], writes: "b", site: questionsFor("case-triage"), only: () => true, ask: () => ({ state: {}, questions: {} }), decide: (r) => ({ value: r.value, verdict: "settled", why: "" }), owns: ["reason"] });
+  assert.deepEqual(stepsOf(label).map((s) => `${s.op}:${s.by}`), ["read:code", "judge:worker", "compute:code", "write:code"]);
   assert.deepEqual(stepsOf(task.person({ title: "p", reads: ["b"], writes: "b", asks: { id: "a", text: "?" }, confirm: { status: "approved" } })).map((s) => `${s.op}:${s.by}`), ["read:code", "ask:person", "write:code"]);
   assert.deepEqual(stepsOf(task.send({ title: "s", reads: ["b"], sends: "email" })).map((s) => s.op), ["compile", "hold", "send"]);
   assert.deepEqual(stepsOf(task.hole("h", "why")), []);
