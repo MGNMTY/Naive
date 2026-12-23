@@ -2,20 +2,22 @@
 // a table or column that packages/hosted/src/accounts/tables.ts does not list, on a value that is not of its column's
 // kind, and on any word a person typed (D13, EE-363).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
+import { Redacted } from "effect";
 import { runPromise } from "../../kernel/src/ports/run.ts";
 import { fromSettings, MIGRATIONS } from "../local/migrations.ts";
 import { differences, type Kind, TABLES } from "../src/accounts/tables.ts";
 import { newAssistant } from "./assistant.ts";
-import { ADA, calls, type Device, naive, newComputer, oneWorld, openedPage, personTest, provesMailbox, readMail, reads, sessionOf, signsUp, world } from "./person.ts";
+import { ADA, boxesOf, calls, type Device, keptOn, naive, newComputer, oneWorld, openedPage, personTest, provesMailbox, readMail, reads, sessionOf, signsUp, usesPasskey, world } from "./person.ts";
 
 type Row = Record<string, string | number | null>;
 type Query = { bind: () => { all: () => Promise<{ results: Row[] }> } };
 
 oneWorld();
 
-const all = async (sql: string): Promise<Row[]> => (await (world().platform.database.prepare(sql) as unknown as Query).bind().all()).results;
+const all = async (sql: string): Promise<Row[]> => (await (world().platform.database().prepare(sql) as unknown as Query).bind().all()).results;
 const tables = async (): Promise<string[]> => (await all(`select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '_cf_%'`)).map((r) => String(r["name"]));
 const columns = async (): Promise<{ table: string; column: string }[]> =>
   (await Promise.all((await tables()).map(async (table) => (await all(`select name from pragma_table_info('${table}')`)).map((c) => ({ table, column: String(c["name"]) }))))).flat();
@@ -44,6 +46,8 @@ const IS: Readonly<Record<Kind, (v: string | number) => boolean>> = {
   "yes-no": (v) => v === 0 || v === 1,
   word: (v) => String(v).split(/[^\w:./-]+/).filter(Boolean).every((w) => ["first", "internal", "hybrid", "singleDevice", "multiDevice", "pending", "approved", "denied", "naive-command-line", "public", "me:read", "offline_access", "none", "authorization_code", "refresh_token", "code", "native", "web", world().platform.origin + "/mcp"].includes(w)),
   assistant: () => true,
+  // It says which page the passkey was used on, and the hash of what it approved. Chromium adds a line of its own.
+  answer: (v) => { const { client_data, ...rest } = JSON.parse(String(v)) as Record<string, string>; return Object.keys(rest).sort().join() === "authenticator_data,signature" && Object.keys(JSON.parse(Buffer.from(client_data!, "base64url").toString()) as object).every((k) => ["type", "challenge", "origin", "crossOrigin", "other_keys_can_be_added_here"].includes(k)); },
   challenge: () => true,
   empty: () => false,
 };
@@ -56,6 +60,7 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
     await d.page.goto(page);
     await d.page.getByRole("button", { name: "Use my passkey" }).click();
     await reads(d.page, "Let this assistant in?");
+    await d.page.locator("#allow-until").filter({ hasText: /./ }).waitFor();
     await d.page.getByRole("button", { name: "Let it in" }).click();
   };
   await lets(device, (await assistant.connects())!);
@@ -64,6 +69,12 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
   const half = newComputer();
   const waiting = naive(world(), half, "sign-up");
   await provesMailbox(world(), waiting, "bea@example.com");
+  // Touched, and never collected: the passkey's answer waits in the database.
+  const touched = newComputer(), left = naive(world(), touched, "sign-in");
+  await provesMailbox(world(), left, ADA.address);
+  await left.closes();
+  await usesPasskey(touched, device);
+  await reads(device.page, "Done");
   await calls(world(), "/v1/sign-up/code", { body: { address: "cy@example.com" } });
   const unused = await readMail(world(), "cy@example.com");
   const { computer: gone } = await signsUp(world(), { ...ADA, address: "dee@example.com", name: "Dee Example", organization: "Lamp Works", country: "FR", zone: "Europe/Paris" });
@@ -94,7 +105,7 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
   }
   assert.deepEqual(found, []);
   // The run filled what it should have, so the lines above looked at something.
-  for (const at of ["user.email", "session.token", "passkey.publicKey", "deviceCode.userCode", "verification.value", "oauthClient.name", "oauthRefreshToken.token", "oauthConsent.scopes", "codeCount.who"]) assert.ok(filled.has(at), `${at} was filled`);
+  for (const at of ["user.email", "session.token", "passkey.publicKey", "deviceCode.userCode", "verification.value", "oauthClient.name", "oauthRefreshToken.token", "oauthConsent.scopes", "codeCount.who", "deviceCode.passkey", "deviceCode.assertion", "letIn.statement", "letIn.assertion"]) assert.ok(filled.has(at), `${at} was filled`);
   for (const table of ["account", "jwks", "oauthAccessToken", "oauthClientAssertion"]) assert.equal((await all(`select * from "${table}"`)).length, 0, `${table} stays empty`);
   // The assistant's own words, whole: its name, and where it is sent back to. Its mail address was dropped.
   const [client] = await all(`select * from "oauthClient"`);
@@ -121,4 +132,15 @@ personTest("what the command line and the Worker print holds no address and no s
   const log = world().platform.log.join("\n");
   assert.match(log, /POST \/v1\/sign-up\/code 200/, "the log was read");
   for (const word of ["@example.com", "Example", "Works", sessionOf(computer)!, "#"]) assert.equal(log.includes(word), false, `the Worker's log holds ${word}`);
+});
+
+personTest("nothing a person said can be read in anything the platform stores: the database, the objects' own, R2, the key store", async () => {
+  const { computer } = await signsUp(world(), { address: "fern@example.com", name: "Fern Oakley Example", country: "PT", zone: "Europe/Lisbon", organization: "Quillmark Orchard", region: "eu" });
+  const { person, space, organizations: [org] } = await boxesOf(world(), computer), kept = keptOn(computer);
+  const files = readdirSync(world().platform.kept, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => ({ at: join(f.parentPath, f.name), bytes: readFileSync(join(f.parentPath, f.name)) }));
+  const holding = (word: string): readonly string[] => files.filter(({ bytes }) => bytes.includes(word) || bytes.includes(Buffer.from(word, "utf16le")) || bytes.includes(Buffer.from(word).toString("base64").slice(0, -4))).map((f) => f.at.slice(world().platform.kept.length));
+  for (const word of ["fern@example.com", "Fern Oakley", "Quillmark", "Europe/Lisbon", "a Linux computer", kept.session, kept.private_key.split("\n")[1]!, Redacted.value(world().platform.secrets.master), Redacted.value(world().platform.secrets.accounts)]) assert.deepEqual(holding(word), [], word);
+  // It looked where things are: the ids are in the open, in the objects' databases and in R2 alike.
+  for (const id of [person, space, org!]) assert.ok(holding(id).length >= 2, `${id} is in ${holding(id).join()}`);
+  assert.ok(["d1", "r2", "kv", "do"].every((store) => files.some(({ at }) => at.includes(store))), files.map((f) => f.at).slice(0, 8).join());
 });

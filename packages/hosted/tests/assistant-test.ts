@@ -1,7 +1,8 @@
 // A later connection through MCP is the same person, with nothing typed again (D13, EE-363).
 import assert from "node:assert/strict";
 import { type Assistant, newAssistant } from "./assistant.ts";
-import { ADA, calls, type Device, naive, newDevice, oneWorld, personTest, reads, sessionOf, signsUp, trouble, world } from "./person.ts";
+import { signedAct } from "../../naive/src/interfaces/hosted/acts.ts";
+import { ADA, boxesOf, calls, type Device, meOf, naive, newDevice, oneWorld, personTest, reads, sessionOf, signerOf, signsUp, trouble, world } from "./person.ts";
 
 oneWorld();
 
@@ -11,9 +12,10 @@ const answersAssistant = async (device: Device, page: string, says: "Let it in" 
   await reads(device.page, "An assistant wants to connect");
   await device.page.getByRole("button", { name: "Use my passkey" }).click();
   await reads(device.page, "Let this assistant in?");
-  await device.page.locator("#allow-person").filter({ hasText: /./ }).waitFor();
+  await device.page.locator("#allow-until").filter({ hasText: /./ }).waitFor();
   const shown = await device.page.locator("main").innerText();
   await device.page.getByRole("button", { name: says }).click();
+  await device.page.waitForURL(/\/callback/);
   return shown;
 };
 const connected = async (name: string, device: Device): Promise<Assistant> => {
@@ -24,8 +26,8 @@ const connected = async (name: string, device: Device): Promise<Assistant> => {
 };
 
 personTest("an assistant connects with a touch, on another device, and is the same account as the command line", async () => {
-  const { computer, device: laptop } = await signsUp(world(), ADA);
-  const me = (await calls(world(), "/v1/me", { session: sessionOf(computer)! })).body;
+  const { computer, device: laptop } = await signsUp(world(), ADA), { person, space, organizations: [org] } = await boxesOf(world(), computer);
+  const me = await meOf(world(), sessionOf(computer)!);
   // Ada's phone has the same passkey, as a synced passkey does, and has never been signed in.
   const phone = await newDevice(world(), "phone");
   await phone.give(await laptop.passkeys());
@@ -36,17 +38,28 @@ personTest("an assistant connects with a touch, on another device, and is the sa
   const shown = await answersAssistant(phone, page, "Let it in");
   assert.match(shown, /Desk Assistant/);
   assert.match(shown, new RegExp(new URL(assistant.callback).host));
-  assert.match(shown, /Ada Example, Kettle Works/, "the page says whose account it is");
+  assert.match(shown, /read what is in your own space and in your organizations/);
+  assert.doesNotMatch(shown, /Ada Example/, "the page does not know her name: it is in her space");
   await assistant.isLetIn();
 
-  const said = await assistant.whoAmI();
-  assert.equal(said["account"], me["account"]);
-  assert.deepEqual(said, { account: me["account"], name: ADA.name, country: ADA.country, time_zone: ADA.zone, organization: ADA.organization });
+  assert.deepEqual(await assistant.tools(), ["my_organizations", "read_record", "who_am_i"], "there is nothing to write with");
+  assert.deepEqual(await assistant.uses("who_am_i"), { account: me.account, person, space, name: ADA.name, country: ADA.country, time_zone: ADA.zone });
+  assert.deepEqual(await assistant.uses("my_organizations"), [{ box: org, name: ADA.organization, phase: "discovery" }]);
+  assert.equal(((await assistant.uses("read_record", { type: "venture", id: org, box: org })) as { record: { value: { name: string } } }).record.value.name, ADA.organization);
+  assert.match(String(await assistant.uses("read_record", { type: "goal" })), /no-such-type/);
+
+  // Another founder's box, by its id, which is no secret.
+  const { computer: other } = await signsUp(world(), { ...ADA, address: "pia@example.com", name: "Pia Example" }), pias = await boxesOf(world(), other);
+  assert.match(String(await assistant.uses("read_record", { type: "founder-private", box: pias.space })), /not-in-this-business: nobody in .* let this assistant in/);
+
+  // The token alone, or a request made up around it, writes nothing and reads nothing past the MCP endpoint.
+  const token = assistant.tokens()!.access_token, thief = await signerOf(world(), other);
+  assert.equal((await calls(world(), `/b/${space}/records/founder-private/${person}`, { session: token })).status, 401);
+  assert.equal((await calls(world(), `/b/${org}/acts`, { session: token, body: signedAct(org!, thief, [{ node: `venture/${org}`, seen: 1, set: { name: "Taken" } }], new Date().toISOString()) })).status, 401);
 
   // Signing out everywhere closes the assistant at once, though its token would still be good for minutes.
   const out = naive(world(), computer, "sign-out", "--everywhere");
   await out.ends();
-  const token = assistant.tokens()!.access_token;
   const after = await calls(world(), "/mcp", { session: token, body: { jsonrpc: "2.0", id: 1, method: "tools/list" }, headers: { accept: "application/json, text/event-stream" } });
   assert.equal(after.status, 401);
   assert.ok(await assistant.connects(), "its refresh token brings nothing back either: it is sent to the browser");
@@ -90,4 +103,22 @@ personTest("a command line's session is not an assistant's token, and an assista
   assert.equal((await calls(world(), "/mcp", list)).status, 401);
   assert.equal((await calls(world(), "/v1/me", { session: assistant.tokens()!.access_token })).status, 401);
   await assistant.quits();
+});
+
+personTest("the touch that lets an assistant in is for that assistant, and one let in twice reads by the last", async () => {
+  const { device } = await signsUp(world(), { ...ADA, address: "quin@example.com", name: "Quin Example" });
+  const honest = await connected("Honest Assistant", device), kept = () => world().platform.database().prepare(`select count(*) as n from "letIn"`).bind().first<{ n: number }>();
+  const before = (await kept())!.n;
+  // Another assistant's request, answered with what was shown for the first: the page's own words are sealed to one assistant.
+  const sly = await newAssistant(world(), "Sly Assistant");
+  await device.page.goto((await sly.connects())!); // the browser is still signed in from the touch before, so the question comes at once
+  await reads(device.page, "Let this assistant in?");
+  const query = new URL(device.page.url()).search.slice(1);
+  const answers = (body: object) => device.page.evaluate((b) => fetch("/allow/answer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json().then((j) => ({ status: r.status, why: (j as { why?: string }).why }))), body);
+  assert.deepEqual(await answers({ query, allow: true }), { status: 422, why: "touch-again" }, "a yes without a touch");
+  assert.deepEqual(await answers({ query, allow: true, grant: "e30.AAAA", response: {} }), { status: 422, why: "touch-again" }, "a yes to words the platform did not write");
+  assert.equal((await kept())!.n, before);
+  assert.equal(sly.tokens(), undefined);
+  assert.equal((await honest.uses("who_am_i") as { name: string }).name, "Quin Example");
+  await honest.quits(); await sly.quits();
 });

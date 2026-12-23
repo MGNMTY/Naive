@@ -12,7 +12,9 @@ export type Assistant = {
   readonly isLetIn: () => Promise<void>;
   /** The error the person's "no" brings back. */
   readonly isTurnedAway: () => Promise<string | null>;
-  readonly whoAmI: () => Promise<Record<string, unknown>>;
+  /** Uses one tool: its answer, or the sentence it was refused with. */
+  readonly uses: (tool: string, query?: Record<string, unknown>) => Promise<unknown>;
+  readonly tools: () => Promise<readonly string[]>;
   readonly tokens: () => OAuthTokens | undefined;
   readonly callback: string;
   readonly quits: () => Promise<void>;
@@ -62,7 +64,8 @@ export const newAssistant = async (world: World, name: string, extra: Record<str
     connects: connect,
     isLetIn: async () => { const params = await came; await transport().finishAuth(params); const again = await connect(); if (again) throw new Error("the assistant was sent to the browser again"); },
     isTurnedAway: async () => (await came).get("error"),
-    whoAmI: async () => { const said = await client.callTool({ name: "who_am_i", arguments: {} }); return JSON.parse((said.content as { text: string }[])[0]!.text) as Record<string, unknown>; },
+    uses: async (name, query = {}) => { const said = await client.callTool({ name, arguments: query }), text = (said.content as { text: string }[])[0]!.text; return said.isError ? text : JSON.parse(text); },
+    tools: async () => (await client.listTools()).tools.map((t) => t.name).sort(),
     tokens: () => tokens,
     quits: async () => { await client.close().catch(() => undefined); server.close(); },
   };

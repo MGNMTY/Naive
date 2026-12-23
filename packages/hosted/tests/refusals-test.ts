@@ -1,15 +1,15 @@
 // What the Naive platform refuses, each time by someone who tries it: a wrong code, an ended one, a mailbox without the
 // passkey, another person's passkey, a stolen session, a sign-up cut short (D13, EE-363).
 import assert from "node:assert/strict";
-import { addsPasskey, calls, mailCount, naive, newComputer, newDevice, oneWorld, openedPage, personTest, provesMailbox, readMail, reads, sessionOf, signsUp, startWorld, trouble, usesPasskey, type Who, world } from "./person.ts";
+import { addsPasskey, boxesOf, calls, mailCount, mailRefuses, naive, newComputer, newDevice, oneWorld, openedPage, personTest, provesMailbox, readMail, reads, sessionOf, signerOf, signsUp, startWorld, trouble, usesPasskey, valueIn, type Who, world } from "./person.ts";
 
 oneWorld();
 const from = { get origin() { return world().platform.origin; } };
 
 const person = (name: string): Who => ({ address: `${name.toLowerCase()}@example.com`, name: `${name} Example`, country: "US", zone: "America/Chicago", organization: `${name}'s Works` });
 const PAST = "2000-01-01T00:00:00.000Z";
-const run = (sql: string, ...values: (string | number)[]) => world().platform.database.prepare(sql).bind(...values).run();
-const one = <T>(sql: string, ...values: (string | number)[]) => world().platform.database.prepare(sql).bind(...values).first<T>();
+const run = (sql: string, ...values: (string | number)[]) => world().platform.database().prepare(sql).bind(...values).run();
+const one = <T>(sql: string, ...values: (string | number)[]) => world().platform.database().prepare(sql).bind(...values).first<T>();
 const linkOf = (page: string): string => page.split("#")[1]!;
 /** A wrong code of the same length as the right one. */
 const wrong = (code: string): string => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
@@ -51,7 +51,7 @@ personTest("a used code opens nothing a second time", async () => {
   const first = await asksForCode("twice@example.com");
   first.terminal.types(first.mail.code);
   await first.terminal.sees("Waiting for your passkey.");
-  const again = await calls(world(), "/v1/sign-up/start", { body: { address: "twice@example.com", code: first.mail.code } });
+  const again = await calls(world(), "/v1/sign-up/start", { body: { address: "twice@example.com", code: first.mail.code, key: `${"A".repeat(59)}=`, device: "a Mac" } });
   assert.equal(again.status, 422);
   assert.equal(again.body["why"], "wrong-code");
   await first.terminal.closes();
@@ -86,7 +86,7 @@ personTest("the mailbox alone does not open an account that has a passkey, and c
   assert.match(terminal.screen(), /a mailed code alone does not/);
   const page = await openedPage(computer);
   await thief.page.goto(page);
-  assert.match(await reads(thief.page, "Use your passkey"), /A mailed code alone does not open it/);
+  assert.match(await reads(thief.page, "Let your command line in?"), /A mailed code alone does not open an account/);
   assert.equal(await thief.page.getByRole("button", { name: "Add a passkey" }).isVisible(), false);
   await thief.page.getByRole("button", { name: "Use my passkey" }).click();
   assert.match(await trouble(thief.page), /No passkey was used/);
@@ -106,7 +106,7 @@ personTest("two pages open for a new account add one passkey between them", asyn
   await phone.page.goto(await openedPage(a)); await laptop.page.goto(await openedPage(b));
   await reads(phone.page, "Add your passkey"); await reads(laptop.page, "Add your passkey");
   await Promise.all([phone, laptop].map((d) => d.page.getByRole("button", { name: "Add a passkey" }).click()));
-  await Promise.all([phone, laptop].map((d) => d.page.locator("#done:visible, #trouble:visible").waitFor()));
+  await Promise.all([phone, laptop].map((d) => d.page.locator("#touch:visible, #trouble:visible").waitFor()));
   const row = await one<{ n: number }>(`select count(*) as n from "passkey" where "userId" = (select "userId" from "deviceCode" order by rowid desc limit 1)`);
   assert.equal(row!.n, 1);
   await first.closes(); await second.closes();
@@ -135,7 +135,7 @@ personTest("a person sent someone else's page does not sign that person in, and 
   const eveTerminal = naive(world(), eveComputer, "sign-in");
   await provesMailbox(world(), eveTerminal, eve.address);
   await ruthDevice.page.goto(await openedPage(eveComputer));
-  const shown = await reads(ruthDevice.page, "Use your passkey");
+  const shown = await reads(ruthDevice.page, "Let your command line in?");
   assert.match(shown, /If somebody sent you this page, close it/);
   const compare = /only if it is the same: ([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(eveTerminal.screen())![1]!;
   assert.ok(shown.includes(compare), "the page shows the code of the terminal that asked");
@@ -186,7 +186,7 @@ personTest("a session ends at once when its owner signs out, and a stolen copy e
   assert.equal(await out.ends(), 0);
   assert.equal(sessionOf(computer), undefined, "the file is gone");
   assert.equal((await calls(world(), "/v1/me", { session: stolen })).status, 401);
-  assert.equal((await calls(world(), "/v1/me/facts/name", { method: "PUT", session: stolen, body: { value: "Mallory" } })).status, 401);
+  assert.equal((await calls(world(), "/v1/me/device", { session: stolen, body: { key: "A".repeat(59) + "=", device: "a Mac" } })).status, 401);
   const who = naive(world(), computer, "whoami");
   assert.equal(await who.ends(), 1);
   assert.match(who.screen(), /you are not signed in here/);
@@ -252,15 +252,30 @@ personTest("a sign-up cut short at any step goes on from there", async () => {
   await terminal.closes(); // the passkey is added after the terminal closed, so nobody collects the session
   await device.page.goto(page);
   await device.page.getByRole("button", { name: "Add a passkey" }).click();
-  await reads(device.page, "Done");
+  await reads(device.page, "Let your command line in?"); // the page is closed between its two touches
   assert.equal(sessionOf(computer), undefined);
 
   terminal = start();
   await provesMailbox(world(), terminal, katie.address);
-  await usesPasskey(computer, device); // the account has its passkey now, so it is used and not added
-  await terminal.sees("You are signed in.");
+  await usesPasskey(computer, device);
+  await reads(device.page, "Done");
+  await terminal.closes(); // touched, and closed perhaps before it collected
+
+  terminal = start();
+  if (sessionOf(computer) === undefined) {
+    await provesMailbox(world(), terminal, katie.address);
+    await usesPasskey(computer, device); // the account has its passkey now, so it is used and not added
+  }
+  await terminal.sees("eu or us?");
+  await terminal.closes(); // signed in, before the space is founded
+
+  terminal = start();
+  await terminal.sees("You are signed in here already.");
+  await terminal.sees("eu or us?"); terminal.types("mars");
+  await terminal.sees("Type eu or us.");
+  await terminal.sees("eu or us?"); terminal.types("eu");
   await terminal.sees("What is your name?");
-  await terminal.closes(); // signed in, before the name
+  await terminal.closes(); // founded, before the name
 
   terminal = start();
   await terminal.sees("You are signed in here already.");
@@ -283,8 +298,10 @@ personTest("a sign-up cut short at any step goes on from there", async () => {
   await terminal.sees("What is your organization called?"); terminal.types(katie.organization);
   await terminal.sees("Welcome, Katie Example. Katie's Works is ready.");
   assert.equal(await terminal.ends(), 0);
-  const me = await calls(world(), "/v1/me", { session: sessionOf(computer)! });
-  assert.deepEqual(me.body["facts"], { name: katie.name, country: "US", time_zone: "America/Chicago" });
+  const { person: id, space, organizations: [org, ...more] } = await boxesOf(world(), computer), by = await signerOf(world(), computer), session = sessionOf(computer)!;
+  assert.deepEqual(await valueIn(world(), space, `founder-private/${id}`, by, session), { private: true, id, name: katie.name, country: "US", time_zone: "America/Chicago" });
+  assert.equal((await valueIn(world(), org!, `venture/${org}`, by, session) as Record<string, unknown>)["name"], katie.organization);
+  assert.deepEqual([more, space.slice(0, 3), org!.slice(0, 3)], [[], "eu-", "eu-"]);
 });
 
 personTest("a fact that is not one is refused in plain words and asked again", async () => {
@@ -294,6 +311,7 @@ personTest("a fact that is not one is refused in plain words and asked again", a
   await terminal.sees("That does not look like an email address.");
   await provesMailbox(world(), terminal, "facts@example.com");
   await addsPasskey(computer, await newDevice(world()));
+  await terminal.sees("eu or us?"); terminal.types("");
   await terminal.sees("What is your name?"); terminal.types("Fay Example");
   await terminal.sees("Which country do you live in?"); terminal.types("Texas");
   await terminal.sees("A country is its two-letter code, such as US.");
@@ -325,6 +343,22 @@ personTest("only the page's own steps are open to a browser, and only from the p
     assert.equal((await calls(world(), `/api/auth/${path}`, { body: { client_id: "naive-command-line", user_id: "x" }, headers: from })).status, 404, `POST ${path}`);
     assert.equal((await calls(world(), `/api/auth/${path}`)).status, 404, `GET ${path}`);
   }
+});
+
+personTest("a letter the mail service does not take is said to be not sent, and the person tries again", async () => {
+  for (const code of ["E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_DELIVERY_FAILED", "something new"]) {
+    await mailRefuses(world(), code);
+    const terminal = naive(world(), newComputer(), "sign-up");
+    await terminal.sees("Your email address:"); terminal.types("mailless@example.com");
+    assert.equal(await terminal.ends(), 1);
+    assert.match(terminal.screen(), /The code was not sent. Try again in a minute./);
+  }
+  await mailRefuses(world(), "");
+  const log = world().platform.log.join("\n");
+  for (const code of ["E_RATE_LIMIT_EXCEEDED", "E_DAILY_LIMIT_EXCEEDED", "E_DELIVERY_FAILED", "UNKNOWN"]) assert.ok(log.includes(code), `${code} is in the log, for whoever runs the platform`);
+  assert.equal(log.includes("mailless"), false, "and nobody's address is");
+  const { terminal } = await asksForCode("mailless@example.com");
+  await terminal.closes();
 });
 
 personTest("one connection may ask ten times a minute, whatever addresses it types", async () => {

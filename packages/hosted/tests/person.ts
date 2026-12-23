@@ -11,6 +11,9 @@ import { fileURLToPath } from "node:url";
 import { Effect, Exit, Scope } from "effect";
 import { type Browser, type BrowserContext, chromium, type Page } from "playwright-core";
 import { runPromise } from "../../kernel/src/ports/run.ts";
+import type { Envelope } from "../../kernel/src/ports/timeline.ts";
+import { type Approved, readHeaders, type Signer } from "../../naive/src/interfaces/hosted/acts.ts";
+import type { Control, Stored } from "../../naive/src/interfaces/hosted/tests/lab.ts";
 import { type LocalPlatform, startPlatform } from "../local/platform.ts";
 
 const NAIVE = fileURLToPath(new URL("../../naive/src/interfaces/cli/naive.ts", import.meta.url));
@@ -35,7 +38,7 @@ export const world = (): World => { if (!only) throw new Error("the platform did
 let only: World | undefined;
 export const oneWorld = (): void => {
   before(async () => { if (CHROMIUM) only = await startWorld(); });
-  after(() => only?.end());
+  after(async () => { for (const close of open) await close(); await only?.end(); });
 };
 
 export type World = { readonly platform: LocalPlatform; readonly browser: Browser; readonly end: () => Promise<void> };
@@ -43,7 +46,7 @@ export type World = { readonly platform: LocalPlatform; readonly browser: Browse
 /** The platform and a browser, both running. */
 export const startWorld = async (perMinute = 10_000): Promise<World> => {
   const scope = Effect.runSync(Scope.make());
-  const platform = await runPromise(startPlatform({ perMinute }).pipe(Effect.provideService(Scope.Scope, scope)));
+  const platform = await runPromise(startPlatform({ perMinute, entry: "lab" }).pipe(Effect.provideService(Scope.Scope, scope)));
   const browser = await chromium.launch({ executablePath: CHROMIUM! });
   return { platform, browser, end: async () => { await browser.close(); await Effect.runPromise(Scope.close(scope, Exit.void)); } };
 };
@@ -69,6 +72,9 @@ export const newComputer = (): Computer => {
 /** The last address the command line opened. */
 export const openedPage = (computer: Computer): Promise<string> => until("the command line to open a page", () => readFileSync(join(computer.home, "opened"), "utf8").trim().split("\n").at(-1) || undefined);
 export const sessionPath = (computer: Computer): string => join(computer.home, "config", "platform-session.json");
+export type Kept = { readonly session: string; readonly public_key: string; readonly private_key: string; readonly approved: Approved };
+/** What this computer keeps of its sign-in. */
+export const keptOn = (computer: Computer): Kept => JSON.parse(readFileSync(sessionPath(computer), "utf8")) as Kept;
 export const sessionOf = (computer: Computer): string | undefined => (existsSync(sessionPath(computer)) ? (JSON.parse(readFileSync(sessionPath(computer), "utf8")) as { session: string }).session : undefined);
 
 export type Terminal = {
@@ -83,6 +89,8 @@ export type Terminal = {
   readonly closes: () => Promise<void>;
 };
 
+/** The terminals still open. A test that fails leaves its own, and the end of the file closes them. */
+const open = new Set<() => Promise<void>>();
 /** Runs one naive command as the person would. */
 export const naive = (world: World, computer: Computer, ...args: string[]): Terminal => {
   const child = spawn(process.execPath, [NAIVE, ...args], {
@@ -93,6 +101,9 @@ export const naive = (world: World, computer: Computer, ...args: string[]): Term
   let seen = 0;
   for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (d: string) => { screen += d; });
   const ended = new Promise<number | null>((r) => child.on("close", r));
+  const closes = async () => { try { process.kill(-child.pid!, "SIGKILL"); } catch { /* it ended by itself */ } await ended; };
+  open.add(closes);
+  void ended.then(() => open.delete(closes));
   return {
     screen: () => screen,
     sees: (text) => until(`"${String(text)}" on the screen, which shows:\n${screen.slice(seen)}`, () => {
@@ -100,10 +111,10 @@ export const naive = (world: World, computer: Computer, ...args: string[]): Term
       if (at < seen || (typeof text !== "string" && screen.slice(seen).search(text) < 0)) return undefined;
       seen = at + (typeof text === "string" ? text.length : text.exec(screen.slice(seen))![0].length);
       return screen;
-    }).catch((e: Error) => { throw new Error(`${e.message}\nthe whole screen:\n${screen}`); }),
+    }, 45).catch((e: Error) => { throw new Error(`${e.message}\nthe whole screen:\n${screen}`); }),
     types: (line) => { screen += `${line}\n`; seen = screen.length; child.stdin.write(`${line}\n`); },
     ends: () => ended,
-    closes: async () => { try { process.kill(-child.pid!, "SIGKILL"); } catch { /* it ended by itself */ } await ended; },
+    closes,
   };
 };
 
@@ -132,7 +143,7 @@ export const reads = async (page: Page, heading: string): Promise<string> => {
 /** The trouble the page shows. */
 export const trouble = async (page: Page): Promise<string> => { await page.locator("#trouble").waitFor({ timeout: 15_000 }); return page.locator("#trouble").innerText(); };
 
-export type Who = { readonly address: string; readonly name: string; readonly country: string; readonly zone: string; readonly organization: string };
+export type Who = { readonly address: string; readonly name: string; readonly country: string; readonly zone: string; readonly organization: string; readonly region?: "eu" | "us" };
 export const ADA: Who = { address: "ada@example.com", name: "Ada Example", country: "US", zone: "America/Chicago", organization: "Kettle Works" };
 
 /** Types the address and the mailed code, and waits for the page to be opened. */
@@ -144,18 +155,22 @@ export const provesMailbox = async (world: World, terminal: Terminal, address: s
   terminal.types((await readMail(world, address, before)).code);
   await terminal.sees("Waiting for your passkey.");
 };
-/** Adds the first passkey on the page the command line opened. */
+/** Adds the first passkey on the page the command line opened, and then lets the command line in with it. */
 export const addsPasskey = async (computer: Computer, device: Device): Promise<void> => {
   await device.page.goto(await openedPage(computer));
   await device.page.getByRole("button", { name: "Add a passkey" }).click();
+  await reads(device.page, "Let your command line in?");
+  await device.page.getByRole("button", { name: "Use my passkey" }).click();
   await reads(device.page, "Done");
 };
 export const usesPasskey = async (computer: Computer, device: Device): Promise<void> => {
   await device.page.goto(await openedPage(computer));
+  await reads(device.page, "Let your command line in?");
   await device.page.getByRole("button", { name: "Use my passkey" }).click();
 };
-/** Answers the four questions about the person and the organization. */
+/** Answers where the records are kept, and the four questions about the person and the organization. */
 export const answers = async (terminal: Terminal, who: Who): Promise<void> => {
+  await terminal.sees("eu or us?"); terminal.types(who.region ?? "");
   await terminal.sees("What is your name?"); terminal.types(who.name);
   await terminal.sees("Which country do you live in?"); terminal.types(who.country);
   await terminal.sees("Which time zone are you in?"); terminal.types(who.zone);
@@ -184,4 +199,35 @@ export const calls = async (world: World, path: string, options: { method?: stri
   let body: Record<string, unknown>;
   try { body = JSON.parse(text) as Record<string, unknown>; } catch { body = { text }; }
   return { status: response.status, body };
+};
+
+export type Known = { readonly account: string; readonly space: { readonly box: string; readonly person: string; readonly state: string } | null };
+/** What the platform itself knows of whoever holds this session. */
+export const meOf = async (world: World, session: string): Promise<Known> => (await calls(world, "/v1/me", { session })).body as unknown as Known;
+/** The person at this computer, as a program that copied their file would sign for them. */
+export const signerOf = async (world: World, computer: Computer): Promise<Signer> => {
+  const { session, public_key, private_key } = keptOn(computer);
+  return { person: (await meOf(world, session)).space!.person, publicKey: public_key, privateKeyPem: private_key };
+};
+type Told = { readonly status: number; readonly body: Record<string, unknown> };
+/** One signed read in a box, through the front. */
+export const readsIn = (world: World, box: string, path: string, by: Signer, session: string): Promise<Told> => calls(world, `/b/${box}/${path}`, { session, headers: readHeaders(box, path, by, new Date().toISOString()) });
+/** A record's value, or what the box said instead. */
+export const valueIn = async (world: World, box: string, path: string, by: Signer, session: string): Promise<unknown> => { const { status, body } = await readsIn(world, box, `records/${path}`, by, session); return status === 200 ? (body["record"] as { value: unknown }).value : body["refused"]; };
+/** One signed act, through the front. */
+export const actsIn = (world: World, box: string, act: Envelope, session: string, to: "acts" | "found" = "acts"): Promise<Told> => calls(world, `/b/${box}/${to}`, { session, body: act });
+
+/** A request put before an object itself, as a front that lies would. */
+export const behind = (world: World, object: string, method: string, path: string, headers: Record<string, string>, body?: unknown): Promise<Told> =>
+  calls(world, `/lab/${object}/behind`, { body: { behind: { method, path, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) } } });
+/** Everything that is stored for an object: its database, its lines in R2, and its keys. */
+export const storedFor = async (world: World, object: string): Promise<Stored> => (await calls(world, `/lab/${object}/stored`)).body as unknown as Stored;
+export const cuts = async (world: World, object: string, what: Control): Promise<void> => { await calls(world, `/lab/${object}/control`, { body: what }); };
+/** What the mail service refuses every letter with from now on, or nothing. */
+export const mailRefuses = async (world: World, code: string): Promise<void> => { await fetch(`${world.platform.origin}/lab-mail`, { method: "POST", body: code }); };
+/** The boxes of a person: their space, and the organizations it lists. */
+export const boxesOf = async (world: World, computer: Computer): Promise<{ readonly person: string; readonly space: string; readonly organizations: readonly string[] }> => {
+  const { session } = keptOn(computer), { space } = await meOf(world, session), by = await signerOf(world, computer);
+  const own = await valueIn(world, space!.box, `workspace-founder/${by.person}`, by, session) as { ventures?: { venture: string }[] };
+  return { person: by.person, space: space!.box, organizations: (own.ventures ?? []).map((v) => v.venture) };
 };

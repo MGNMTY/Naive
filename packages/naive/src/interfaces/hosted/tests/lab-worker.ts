@@ -1,4 +1,4 @@
-// The Worker run-workerd.ts starts: the deployed front and box, with the lab's own two paths beside them.
+// The Worker run-workerd.ts starts: the front and the boxes that would be deployed, with the lab's own paths beside them.
 import type { DurableStorage } from "../../../../../kernel/src/ports/sql.ts";
 import type { BoxEnv, ObjectState } from "../box-object.ts";
 import { frontOver } from "../front.ts";
@@ -35,12 +35,13 @@ export class Box extends LabBox {
 }
 
 type Listed = { readonly keys?: readonly { readonly name: string }[] };
-const front = frontOver(labAccounts);
-export default {
-  async fetch(request: Request, real: Omit<BoxEnv, "BOXES"> & { readonly BOXES: Here } & { readonly KEYS: { list(o: { prefix: string }): Promise<Listed> } }): Promise<Response> {
+type Given<E extends BoxEnv> = Omit<E, "BOXES"> & { readonly BOXES: Here } & { readonly KEYS: { list(o: { prefix: string }): Promise<Listed> } };
+/** A front, with the lab's own paths beside it. */
+export const labOver = <E extends BoxEnv>(front: { readonly fetch: (request: Request, env: E) => Promise<Response> }) => ({
+  async fetch(request: Request, real: Given<E>): Promise<Response> {
     const env = here(real);
     const [, lab, box = ""] = new URL(request.url).pathname.split("/");
-    if (lab !== "lab") return front.fetch(request, env);
+    if (lab !== "lab") return front.fetch(request, env as unknown as E);
     const there = env.BOXES.jurisdiction(box.slice(0, 2)), answer = await there.get(there.idFromName(box)).fetch(request).then((r) => r.text().then((text) => new Response(text, r)), () => Response.json({}));
     if (request.method === "POST") return answer;
     const prefix = `boxes/${box}/`, objects: Record<string, string> = {}, keys: Record<string, string> = {}, bucket = box.startsWith("us") ? env.LINES_US : env.LINES_EU;
@@ -52,4 +53,5 @@ export default {
     for (const { name } of (await env.KEYS.list({ prefix })).keys ?? []) keys[name] = (await env.KEYS.get(name)) ?? "";
     return Response.json({ ...await answer.json() as object, objects, keys });
   },
-};
+});
+export default labOver(frontOver(labAccounts));
