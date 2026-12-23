@@ -46,7 +46,9 @@
     "Arrow.to",
     "Arrow.kind",
     "Arrow.record_type",
+    "GenerateTask.fixtures",
     "JudgeTask.fixtures",
+    "PersonTask.deadline",
     "ProgramInput.required",
     "ProgramDef.budget",
     "ProgramDef.budget.modelCalls"
