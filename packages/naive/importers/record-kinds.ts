@@ -19,7 +19,7 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { blockProblems, coverageKey, describeBlock, resolve, type Block, type Catalog, type KeptRecord, type Lifecycle, type ResolvedBlock } from "../src/engine/kinds/record-kind.ts";
+import { keptBlock, blockProblems, coverageKey, describeBlock, resolve, type Block, type Catalog, type KeptRecord, type Lifecycle, type ResolvedBlock } from "../src/engine/kinds/record-kind.ts";
 import { BY_HAND, kindOfRecord, NOT_ONE_NODE, withRefs, type ModelRef } from "../src/engine/kinds/record-edges.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
 import type { KindId, RegisteredKind } from "../../kernel/src/machine/machine.ts";
@@ -80,7 +80,7 @@ export function shapeProblems(block: unknown, where: string, v: Validator): read
  * caller hands it the catalog, the data model's schema-to-record map and each schema it read, so the rules are
  * testable with no file on disk.
  */
-export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>, schemas: ReadonlyMap<string, unknown>, validator: Validator, refs: ReadonlyMap<string, readonly ModelRef[]> = new Map()): {
+export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>, schemas: ReadonlyMap<string, unknown>, validator: Validator): {
   readonly blocks: readonly ResolvedBlock[]; readonly problems: readonly string[];
 } {
   const own: ResolvedBlock[] = [];
@@ -101,27 +101,35 @@ export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>,
       own.push(out.block);
     }
   }
-  const nodes = kindOfRecord(own);
-  const blocks = own.map((b) => {
-    const joined = withRefs(b, refs.get(b.record) ?? [], nodes);
-    problems.push(...joined.problems);
-    return joined.block;
-  });
+  return { blocks: own, problems };
+}
+
+/** The blocks and the kept record types with their references as edges, and the kinds they make held to the kernel's rules. Pure. */
+export function joined(own: readonly ResolvedBlock[], keepers: readonly KeptRecord[], life: Lifecycle, refs: ReadonlyMap<string, readonly ModelRef[]>): {
+  readonly blocks: readonly ResolvedBlock[]; readonly kept: readonly KeptRecord[]; readonly problems: readonly string[];
+} {
+  const problems: string[] = [], nodes = kindOfRecord(own, keepers);
+  const join = <B extends { readonly record: string }>(b: B) => {
+    const got = withRefs(b, refs.get(b.record) ?? [], nodes);
+    problems.push(...got.problems);
+    return got.block;
+  };
+  const blocks = own.map(join), kept = keepers.map(join);
   const kinds = new Map<KindId, RegisteredKind>();
-  for (const b of blocks) {
+  for (const b of [...blocks, ...kept.map((k) => keptBlock(life, k))]) {
     const described = describeBlock(b);
     if (kinds.has(described.id)) problems.push(`${b.record}#${b.field}: two blocks want the kind id ${described.id}; name one with kind`);
     kinds.set(described.id, described);
   }
   problems.push(...kindProblems(kinds));
-  return { blocks: blocks.sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0)), problems };
+  return { blocks: blocks.sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0)), kept, problems };
 }
 
 /**
  * The record types that say what the business holds to be so and have no status: a master record with a JSON schema and
  * no transitions block. A transactional record is not one, because code reports those too, and here only a person writes.
- * A type whose own status still has no
- * rules (an exception that says not-built) waits for its lifecycle, because kept would hide what it is owed. Pure.
+ * A type whose own status still has no rules (an exception that says not-built) waits for its lifecycle, because kept
+ * would hide what it is owed. Pure.
  */
 export function keptFrom(model: unknown, blocks: readonly ResolvedBlock[], schemas: ReadonlyMap<string, unknown>, exceptions: Readonly<Record<string, string>>): readonly KeptRecord[] {
   const records = isObj(model) && Array.isArray(model["records"]) ? model["records"] as { id: string; data?: string; schema?: string; paths?: string[] }[] : [];
@@ -146,9 +154,10 @@ export const readBlocks = Effect.fnUntraced(function* (): Effect.fn.Return<
   for (const file of (yield* fs.list(join(root, RECORDS))).filter((f) => f.endsWith(".schema.json"))) {
     schemas.set(file, yield* read(`${RECORDS}/${file}`));
   }
-  const got = blocksFrom(catalog, recordTypes(model), schemas, new Validator(registryOf(join(root, RECORDS))), recordRefs(model));
+  const got = blocksFrom(catalog, recordTypes(model), schemas, new Validator(registryOf(join(root, RECORDS))));
   const { exceptions } = withCoverage((yield* read(COVERAGE)) as Coverage, got.blocks);
-  return { ...got, kept: keptFrom(model, got.blocks, schemas, exceptions), life: catalog.lifecycles["kept"]! };
+  const life = catalog.lifecycles["kept"]!, out = joined(got.blocks, keptFrom(model, got.blocks, schemas, exceptions), life, recordRefs(model));
+  return { ...out, problems: [...got.problems, ...out.problems], life };
 });
 
 /** The generated module holding the resolved blocks. */

@@ -373,6 +373,7 @@
         {
           "field": "member_of",
           "to": "party",
+          "edge": "member-of",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
@@ -421,6 +422,7 @@
         {
           "field": "owner_outcome.path",
           "to": "exit",
+          "edge": "relates",
           "checked_by": "packages/naive/src/checks/check-telos.ts"
         },
         {
@@ -556,6 +558,7 @@
         {
           "field": "for",
           "to": "icp",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -578,6 +581,7 @@
         {
           "field": "segments[].icp",
           "to": "icp",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -604,6 +608,7 @@
         {
           "field": "cost_structure.budget",
           "to": "budget",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -778,6 +783,7 @@
         {
           "field": "criteria[].serves",
           "to": "goal",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-telos.ts"
         },
         {
@@ -964,6 +970,7 @@
         {
           "field": "problem",
           "to": "validation-problem",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-problems.ts"
         }
       ],
@@ -1045,11 +1052,13 @@
         {
           "field": "industry",
           "to": "industry-anatomy",
+          "edge": "instance-of",
           "checked_by": "packages/naive/src/engine/venture-anatomy.ts"
         },
         {
           "field": "icp",
           "to": "icp",
+          "edge": "on",
           "checked_by": "packages/naive/src/engine/venture-anatomy.ts"
         }
       ],
@@ -2003,11 +2012,13 @@
         {
           "field": "lead",
           "to": "role",
+          "edge": "naive:accountable",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         },
         {
           "field": "measures",
           "to": "telos",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         },
         {
@@ -2092,21 +2103,27 @@
         {
           "field": "members[].seat",
           "to": "role",
+          "edge": "member-of",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         },
         {
           "field": "members[].worker",
           "to": "worker",
+          "edge": "member-of",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         },
         {
           "field": "lead.role",
           "to": "role",
+          "edge": "naive:accountable",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         },
         {
           "field": "interactions[].team",
           "to": "team",
+          "edge": "relates",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         }
       ],
@@ -2330,6 +2347,7 @@
         {
           "field": "classes[].owner",
           "to": "role",
+          "edge": "naive:accountable",
           "checked_by": "packages/naive/src/checks/check-execution.ts"
         }
       ],
@@ -2430,6 +2448,7 @@
         {
           "field": "boards[].seats[].appointed_by",
           "to": "ownership",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-governance.ts"
         }
       ],
@@ -2451,6 +2470,7 @@
         {
           "field": "founders[].holder",
           "to": "ownership",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-governance.ts"
         },
         {
@@ -2477,11 +2497,13 @@
         {
           "field": "scenarios",
           "to": "ownership",
+          "edge": "derives",
           "checked_by": "packages/naive/src/engine/payouts.ts"
         },
         {
           "field": "paths",
           "to": "telos",
+          "edge": "relates",
           "checked_by": "packages/naive/src/checks/check-telos.ts"
         }
       ],
@@ -2503,6 +2525,7 @@
         {
           "field": "channels[].rules[].approvers",
           "to": "role",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-publication.ts"
         },
         {
@@ -2783,11 +2806,13 @@
         {
           "field": "roles[].authority",
           "to": "decision-rights",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         },
         {
           "field": "roles[].id",
           "to": "role",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-team.ts"
         }
       ],
@@ -2963,11 +2988,13 @@
         {
           "field": "problem_forms",
           "to": "validation-problem",
+          "edge": "on",
           "checked_by": "packages/naive/src/engine/strategy-brief.ts"
         },
         {
           "field": "core_problem",
           "to": "validation-problem",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-problems.ts"
         }
       ],
@@ -3096,6 +3123,7 @@
         {
           "field": "party",
           "to": "party",
+          "edge": "inheres-in",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
@@ -3118,6 +3146,7 @@
         {
           "field": "channels[].connection",
           "to": "connection",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -3141,11 +3170,13 @@
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "reason",
           "to": "support-policy",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -3178,6 +3209,7 @@
         {
           "field": "party",
           "to": "party",
+          "edge": "inheres-in",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
@@ -3543,16 +3575,19 @@
         {
           "field": "grants[].from",
           "to": "role",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-delegation.ts"
         },
         {
           "field": "grants[].to",
           "to": "role",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-delegation.ts"
         },
         {
           "field": "grants[].classes",
           "to": "decision-rights",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-delegation.ts"
         }
       ],
@@ -4034,16 +4069,18 @@
         {
           "field": "brand",
           "to": "marketing-brand",
+          "edge": "derives",
           "checked_by": "packages/naive/src/engine/design-system.ts"
         },
         {
           "field": "audiences",
           "to": "icp",
+          "edge": "on",
           "checked_by": "packages/naive/src/engine/design-system.ts"
         },
         {
           "field": "choices[].from",
-          "to": "validation-problem",
+          "to": "(what a choice rests on: the mission, a value, the problem, an audience or a competitor)",
           "checked_by": "packages/naive/src/engine/design-system.ts"
         }
       ],
@@ -4065,11 +4102,13 @@
         {
           "field": "marks[].asset",
           "to": "public-assets",
+          "edge": "naive:feeds",
           "checked_by": "packages/naive/src/checks/check-brand.ts"
         },
         {
           "field": "typefaces[].files",
           "to": "public-assets",
+          "edge": "naive:feeds",
           "checked_by": "packages/naive/src/checks/check-brand.ts"
         }
       ],
@@ -4723,6 +4762,7 @@
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -4806,6 +4846,7 @@
         {
           "field": "budget",
           "to": "budget",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -5081,11 +5122,13 @@
         {
           "field": "party",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "person",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5116,11 +5159,13 @@
         {
           "field": "party",
           "to": "party",
+          "edge": "inheres-in",
           "checked_by": null
         },
         {
           "field": "contacts[].party",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5192,6 +5237,7 @@
         {
           "field": "publication",
           "to": "publications",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5222,6 +5268,7 @@
         {
           "field": "board",
           "to": "board",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5256,6 +5303,7 @@
         {
           "field": "counterparty",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5290,11 +5338,13 @@
         {
           "field": "counsel",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "counterparty",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5325,6 +5375,7 @@
         {
           "field": "holder",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5360,6 +5411,7 @@
         {
           "field": "money_account",
           "to": "money-account",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5453,6 +5505,7 @@
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5502,11 +5555,13 @@
         {
           "field": "money_account",
           "to": "money-account",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "counterparty",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5549,6 +5604,7 @@
         {
           "field": "person",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5560,6 +5616,7 @@
         {
           "field": "money_account",
           "to": "money-account",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5624,6 +5681,7 @@
         {
           "field": "budget",
           "to": "budget",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5647,11 +5705,13 @@
         {
           "field": "counterparty",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "money_account",
           "to": "money-account",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5681,6 +5741,7 @@
         {
           "field": "authority",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5709,16 +5770,19 @@
         {
           "field": "accounts[]",
           "to": "money-account",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "involves[]",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "reported_to",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5754,6 +5818,7 @@
         {
           "field": "lines[].person",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5825,16 +5890,19 @@
         {
           "field": "exporter",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "importer",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "broker",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5877,6 +5945,7 @@
         {
           "field": "head.person",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5894,6 +5963,7 @@
         {
           "field": "posts[].person",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5905,6 +5975,7 @@
         {
           "field": "team",
           "to": "team",
+          "edge": "contains",
           "checked_by": null
         }
       ],
@@ -5928,6 +5999,7 @@
         {
           "field": "held_by[].person",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5977,6 +6049,7 @@
         {
           "field": "needs[].people",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5989,6 +6062,7 @@
         {
           "field": "actions[].provider",
           "to": "party",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6062,6 +6136,7 @@
         {
           "field": "shifts[].person",
           "to": "people",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6102,16 +6177,19 @@
         {
           "field": "person",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "approver",
           "to": "people",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "entries[].customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6543,6 +6621,7 @@
         {
           "field": "budget",
           "to": "budget",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -6661,11 +6740,13 @@
         {
           "field": "party",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6711,11 +6792,13 @@
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "party",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6761,11 +6844,13 @@
         {
           "field": "icp",
           "to": "icp",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "market",
           "to": "market-anatomy",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6795,6 +6880,7 @@
         {
           "field": "market",
           "to": "market-anatomy",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6836,6 +6922,7 @@
         {
           "field": "stages[].message",
           "to": "marketing-message",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -7007,6 +7094,7 @@
         {
           "field": "party",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7130,6 +7218,7 @@
         {
           "field": "dependencies[].party",
           "to": "party",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -7202,6 +7291,7 @@
         {
           "field": "counsel",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7238,6 +7328,7 @@
         {
           "field": "money_account",
           "to": "money-account",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -7309,6 +7400,7 @@
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -7333,6 +7425,7 @@
         {
           "field": "counterparty",
           "to": "party",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7459,6 +7552,7 @@
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7516,6 +7610,7 @@
         {
           "field": "budget",
           "to": "budget",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {

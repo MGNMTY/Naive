@@ -385,6 +385,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "party",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
         "field": "findings[]",
         "kind": "audit-finding",
         "edge": "contains"
@@ -864,6 +869,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "board",
+        "kind": "board",
+        "edge": "on",
+        "one": true
+      },
       {
         "field": "decisions",
         "kind": "decision",
@@ -1525,6 +1536,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "naive:feeds"
       },
       {
+        "field": "dependencies[].party",
+        "kind": "party",
+        "edge": "naive:feeds"
+      },
+      {
         "field": "risks[]",
         "kind": "risk",
         "edge": "on"
@@ -1646,6 +1662,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "void-draft",
         "to": "void"
+      }
+    ],
+    "refs": [
+      {
+        "field": "counterparty",
+        "kind": "party",
+        "edge": "on"
       }
     ]
   },
@@ -1842,6 +1865,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "counterparty",
+        "kind": "party",
+        "edge": "on"
+      },
       {
         "field": "decision",
         "kind": "decision",
@@ -2092,6 +2120,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "naive:feeds"
       },
       {
+        "field": "stages[].message",
+        "kind": "marketing-message",
+        "edge": "naive:feeds"
+      },
+      {
         "field": "decision",
         "kind": "decision",
         "edge": "naive:cites"
@@ -2211,6 +2244,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "exporter",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "importer",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "broker",
+        "kind": "party",
+        "edge": "on"
+      },
       {
         "field": "payment",
         "kind": "payment",
@@ -2671,9 +2719,20 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "person",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
+      {
         "field": "lines[].account",
         "kind": "ledger-account",
         "edge": "naive:feeds"
+      },
+      {
+        "field": "money_account",
+        "kind": "money-account",
+        "edge": "on"
       },
       {
         "field": "payment",
@@ -2794,6 +2853,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "void-draft",
         "to": "void"
       }
+    ],
+    "refs": [
+      {
+        "field": "money_account",
+        "kind": "money-account",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -2864,6 +2930,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "counterparty",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "money_account",
+        "kind": "money-account",
+        "edge": "on"
       }
     ]
   },
@@ -3093,6 +3171,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "lines[].account",
         "kind": "ledger-account",
         "edge": "naive:feeds"
+      },
+      {
+        "field": "budget",
+        "kind": "budget",
+        "edge": "on"
       }
     ]
   },
@@ -3201,6 +3284,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "accounts[]",
+        "kind": "money-account",
+        "edge": "on"
+      },
+      {
+        "field": "involves[]",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "reported_to",
+        "kind": "party",
+        "edge": "on"
+      },
       {
         "field": "decision",
         "kind": "decision",
@@ -3824,6 +3922,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
+      },
+      {
         "field": "lines[].account",
         "kind": "ledger-account",
         "edge": "naive:feeds"
@@ -3898,6 +4001,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "holder",
+        "kind": "party",
+        "edge": "on"
       }
     ]
   },
@@ -4214,6 +4324,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "kind": "ledger-account",
         "edge": "contains",
         "dependent": "other"
+      },
+      {
+        "field": "money_account",
+        "kind": "money-account",
+        "edge": "on"
       }
     ]
   },
@@ -4328,6 +4443,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "counsel",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
         "field": "decision",
         "kind": "decision",
         "edge": "naive:cites"
@@ -4439,6 +4559,16 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "counsel",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "counterparty",
+        "kind": "party",
+        "edge": "on"
+      },
       {
         "field": "risk",
         "kind": "risk",
@@ -4753,6 +4883,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "capital_lines[].goal",
         "kind": "goal",
         "edge": "on"
+      },
+      {
+        "field": "budget",
+        "kind": "budget",
+        "edge": "naive:feeds"
       }
     ]
   },
@@ -4861,6 +4996,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "market",
+        "kind": "market-anatomy",
+        "edge": "on"
+      },
       {
         "field": "segments[]",
         "kind": "segment",
@@ -4987,6 +5127,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "campaigns[]",
         "kind": "campaign",
         "edge": "contains"
+      },
+      {
+        "field": "budget",
+        "kind": "budget",
+        "edge": "naive:feeds"
       }
     ]
   },
@@ -5311,6 +5456,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "dependent": "other"
       },
       {
+        "field": "head.person",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
+      {
         "field": "head.role",
         "kind": "role",
         "edge": "contains"
@@ -5321,8 +5472,19 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "contains"
       },
       {
+        "field": "posts[].person",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
+      {
         "field": "posts[].worker",
         "kind": "worker",
+        "edge": "contains"
+      },
+      {
+        "field": "team",
+        "kind": "team",
         "edge": "contains"
       }
     ]
@@ -5398,6 +5560,16 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "party",
+        "kind": "party",
+        "edge": "inheres-in"
+      },
+      {
+        "field": "contacts[].party",
+        "kind": "party",
+        "edge": "on"
+      },
       {
         "field": "agreement",
         "kind": "contract",
@@ -5520,6 +5692,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "lines[].person",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
       {
         "field": "tax_registration",
         "kind": "tax-registration",
@@ -5653,6 +5831,16 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "money_account",
+        "kind": "money-account",
+        "edge": "on"
+      },
+      {
+        "field": "counterparty",
+        "kind": "party",
+        "edge": "on"
+      },
       {
         "field": "invoice",
         "kind": "invoice",
@@ -6152,6 +6340,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "issued_to",
         "kind": "partner",
         "edge": "on"
+      },
+      {
+        "field": "publication",
+        "kind": "publications",
+        "edge": "on",
+        "one": true
       },
       {
         "field": "approval",
@@ -6711,6 +6905,17 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "party",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "person",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
+      {
         "field": "project",
         "kind": "project",
         "edge": "contains",
@@ -6902,6 +7107,16 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "party",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
+      },
       {
         "field": "price_list",
         "kind": "price-list",
@@ -7213,6 +7428,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel-draft",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "budget",
+        "kind": "budget",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -7444,6 +7666,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
+      },
+      {
         "field": "case",
         "kind": "support-case",
         "edge": "on"
@@ -7640,6 +7867,16 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
+      },
+      {
+        "field": "party",
+        "kind": "party",
+        "edge": "on"
+      },
+      {
         "field": "quote",
         "kind": "quote",
         "edge": "derives"
@@ -7717,6 +7954,16 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "icp",
+        "kind": "icp",
+        "edge": "on"
+      },
+      {
+        "field": "market",
+        "kind": "market-anatomy",
+        "edge": "on"
+      },
       {
         "field": "study",
         "kind": "market-study",
@@ -7909,6 +8156,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
       }
     ]
   },
@@ -8145,6 +8399,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "shifts[].person",
+        "kind": "people",
+        "edge": "naive:feeds",
+        "one": true
+      },
+      {
         "field": "shifts[].role",
         "kind": "role",
         "edge": "naive:feeds"
@@ -8269,6 +8529,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -8342,6 +8609,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "held_by[].person",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
       {
         "field": "needed_by[].role",
         "kind": "role",
@@ -8618,6 +8891,17 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
+      },
+      {
+        "field": "reason",
+        "kind": "support-policy",
+        "edge": "on",
+        "one": true
+      },
+      {
         "field": "bug",
         "kind": "bug",
         "edge": "on"
@@ -8808,6 +9092,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "authority",
+        "kind": "party",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -8926,6 +9217,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "person",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
+      {
+        "field": "approver",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
+      {
+        "field": "entries[].customer",
+        "kind": "customer",
+        "edge": "on"
+      },
+      {
         "field": "schedule",
         "kind": "shift-schedule",
         "edge": "instance-of"
@@ -9043,10 +9351,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "on"
       },
       {
+        "field": "needs[].people",
+        "kind": "people",
+        "edge": "on",
+        "one": true
+      },
+      {
         "field": "needs[].blocks",
         "kind": "goal",
         "edge": "requires",
         "dependent": "other"
+      },
+      {
+        "field": "actions[].provider",
+        "kind": "party",
+        "edge": "naive:feeds"
       },
       {
         "field": "decision",
@@ -9456,59 +9775,59 @@ export const KEPT: Lifecycle = {
 export const KEPT_RECORDS: readonly KeptRecord[] = [
   {"record":"activity-assignments","schema":"activity-assignments.schema.json","key":"one"},
   {"record":"alignment","schema":"alignment.schema.json","key":"one"},
-  {"record":"board","schema":"board.schema.json","key":"one"},
+  {"record":"board","schema":"board.schema.json","key":"one","refs":[{"field":"boards[].seats[].appointed_by","kind":"ownership","edge":"on","one":true}]},
   {"record":"budget","schema":"budget.schema.json","key":"id"},
-  {"record":"business-model","schema":"business-model.schema.json","key":"one"},
+  {"record":"business-model","schema":"business-model.schema.json","key":"one","refs":[{"field":"cost_structure.budget","kind":"budget","edge":"naive:feeds"}]},
   {"record":"competitor","schema":"competitor.schema.json","key":"id"},
   {"record":"constraints","schema":"constraints.schema.json","key":"one"},
-  {"record":"customer","schema":"data-master.schema.json","key":"id"},
+  {"record":"customer","schema":"data-master.schema.json","key":"id","refs":[{"field":"party","kind":"party","edge":"inheres-in"}]},
   {"record":"data-stream","schema":"stream.schema.json","key":"id"},
-  {"record":"decision-rights","schema":"decision-rights.schema.json","key":"one"},
-  {"record":"delegation","schema":"delegation.schema.json","key":"one"},
+  {"record":"decision-rights","schema":"decision-rights.schema.json","key":"one","refs":[{"field":"classes[].owner","kind":"role","edge":"naive:accountable"}]},
+  {"record":"delegation","schema":"delegation.schema.json","key":"one","refs":[{"field":"grants[].from","kind":"role","edge":"on"},{"field":"grants[].to","kind":"role","edge":"on"},{"field":"grants[].classes","kind":"decision-rights","edge":"on","one":true}]},
   {"record":"department","schema":"department.schema.json","key":"given"},
   {"record":"element-owners","schema":"element-owners.schema.json","key":"one"},
-  {"record":"exit","schema":"exit.schema.json","key":"one"},
-  {"record":"exit-criteria","schema":"exit-criteria.schema.json","key":"given"},
+  {"record":"exit","schema":"exit.schema.json","key":"one","refs":[{"field":"scenarios","kind":"ownership","edge":"derives","one":true},{"field":"paths","kind":"telos","edge":"relates","one":true}]},
+  {"record":"exit-criteria","schema":"exit-criteria.schema.json","key":"given","refs":[{"field":"criteria[].serves","kind":"goal","edge":"on"}]},
   {"record":"founder","schema":"founder.schema.json","key":"id"},
-  {"record":"founder-agreement","schema":"founder-agreement.schema.json","key":"one"},
+  {"record":"founder-agreement","schema":"founder-agreement.schema.json","key":"one","refs":[{"field":"founders[].holder","kind":"ownership","edge":"on","one":true}]},
   {"record":"founder-private","schema":"founder-private.schema.json","key":"given"},
   {"record":"fund-terms","schema":"fund-terms.schema.json","key":"one"},
   {"record":"fund-thesis","schema":"fund-thesis.schema.json","key":"one"},
-  {"record":"icp","schema":"icp-profile.schema.json","key":"id"},
+  {"record":"icp","schema":"icp-profile.schema.json","key":"id","refs":[{"field":"problem_forms","kind":"validation-problem","edge":"on","one":true},{"field":"core_problem","kind":"validation-problem","edge":"on","one":true}]},
   {"record":"industry-anatomy","schema":"industry-anatomy.schema.json","key":"id"},
   {"record":"internal-terms","schema":"internal-terms.schema.json","key":"one"},
-  {"record":"investor","schema":"data-master.schema.json","key":"id"},
-  {"record":"lead-plan","schema":"lead-plan.schema.json","key":"given"},
-  {"record":"market-analysis","schema":"market-analysis.schema.json","key":"one"},
-  {"record":"market-anatomy","schema":"market-anatomy.schema.json","key":"id"},
-  {"record":"marketing-brand","schema":"marketing-brand.schema.json","key":"one"},
-  {"record":"marketing-design-system","schema":"marketing-design-system.schema.json","key":"one"},
+  {"record":"investor","schema":"data-master.schema.json","key":"id","refs":[{"field":"party","kind":"party","edge":"inheres-in"}]},
+  {"record":"lead-plan","schema":"lead-plan.schema.json","key":"given","refs":[{"field":"lead","kind":"role","edge":"naive:accountable"},{"field":"measures","kind":"telos","edge":"on","one":true}]},
+  {"record":"market-analysis","schema":"market-analysis.schema.json","key":"one","refs":[{"field":"segments[].icp","kind":"icp","edge":"on"}]},
+  {"record":"market-anatomy","schema":"market-anatomy.schema.json","key":"id","refs":[{"field":"industry","kind":"industry-anatomy","edge":"instance-of"},{"field":"icp","kind":"icp","edge":"on"}]},
+  {"record":"marketing-brand","schema":"marketing-brand.schema.json","key":"one","refs":[{"field":"marks[].asset","kind":"public-assets","edge":"naive:feeds","one":true},{"field":"typefaces[].files","kind":"public-assets","edge":"naive:feeds","one":true}]},
+  {"record":"marketing-design-system","schema":"marketing-design-system.schema.json","key":"one","refs":[{"field":"brand","kind":"marketing-brand","edge":"derives","one":true},{"field":"audiences","kind":"icp","edge":"on"}]},
   {"record":"marketing-message","schema":"marketing-message.schema.json","key":"id"},
   {"record":"marketing-sitemap","schema":"marketing-sitemap.schema.json","key":"one"},
   {"record":"mission","schema":"mission.schema.json","key":"one"},
   {"record":"money-account","schema":"data-master.schema.json","key":"id"},
   {"record":"ownership","schema":"ownership.schema.json","key":"one"},
-  {"record":"party","schema":"party.schema.json","key":"id"},
+  {"record":"party","schema":"party.schema.json","key":"id","refs":[{"field":"member_of","kind":"party","edge":"member-of"}]},
   {"record":"people","schema":"people.schema.json","key":"one"},
   {"record":"public-assets","schema":"public-assets.schema.json","key":"one"},
-  {"record":"publication-policy","schema":"publication-policy.schema.json","key":"one"},
+  {"record":"publication-policy","schema":"publication-policy.schema.json","key":"one","refs":[{"field":"channels[].rules[].approvers","kind":"role","edge":"on"}]},
   {"record":"publications","schema":"publications.schema.json","key":"one"},
   {"record":"publish-terms","schema":"publish-terms.schema.json","key":"one"},
   {"record":"site-presence","schema":"site-presence.schema.json","key":"one"},
-  {"record":"support-policy","schema":"support-policy.schema.json","key":"one"},
+  {"record":"support-policy","schema":"support-policy.schema.json","key":"one","refs":[{"field":"channels[].connection","kind":"connection","edge":"naive:feeds"}]},
   {"record":"swot","schema":"swot.schema.json","key":"one"},
-  {"record":"team","schema":"team.schema.json","key":"id"},
-  {"record":"team-plan","schema":"team-plan.schema.json","key":"one"},
-  {"record":"telos","schema":"telos.schema.json","key":"one"},
+  {"record":"team","schema":"team.schema.json","key":"id","refs":[{"field":"members[].seat","kind":"role","edge":"member-of","dependent":"other"},{"field":"members[].worker","kind":"worker","edge":"member-of","dependent":"other"},{"field":"lead.role","kind":"role","edge":"naive:accountable"},{"field":"interactions[].team","kind":"team","edge":"relates"}]},
+  {"record":"team-plan","schema":"team-plan.schema.json","key":"one","refs":[{"field":"roles[].authority","kind":"decision-rights","edge":"on","one":true},{"field":"roles[].id","kind":"role","edge":"on"}]},
+  {"record":"telos","schema":"telos.schema.json","key":"one","refs":[{"field":"owner_outcome.path","kind":"exit","edge":"relates","one":true}]},
   {"record":"validation-go-to-market","schema":"validation-go-to-market.schema.json","key":"one"},
   {"record":"validation-operations-readiness","schema":"validation-operations-readiness.schema.json","key":"one"},
   {"record":"validation-plan","schema":"validation-plan.schema.json","key":"one"},
   {"record":"validation-pricing","schema":"validation-pricing.schema.json","key":"one"},
   {"record":"validation-problem","schema":"validation-problem.schema.json","key":"one"},
   {"record":"validation-product-market-fit","schema":"validation-product-market-fit.schema.json","key":"one"},
-  {"record":"validation-solution","schema":"validation-solution.schema.json","key":"one"},
+  {"record":"validation-solution","schema":"validation-solution.schema.json","key":"one","refs":[{"field":"problem","kind":"validation-problem","edge":"on","one":true}]},
   {"record":"validation-team","schema":"validation-team.schema.json","key":"one"},
-  {"record":"value-proposition","schema":"value-proposition.schema.json","key":"one"},
+  {"record":"value-proposition","schema":"value-proposition.schema.json","key":"one","refs":[{"field":"for","kind":"icp","edge":"on"}]},
   {"record":"values","schema":"values.schema.json","key":"one"},
   {"record":"vision","schema":"vision.schema.json","key":"one"},
   {"record":"workspace","schema":"workspace.schema.json","key":"one"},

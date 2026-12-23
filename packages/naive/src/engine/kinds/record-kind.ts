@@ -248,11 +248,11 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
 
 /** A record type with no status of its own, and how its node is named: by the record's id, by its type when a business
  *  has one, or by whoever writes it when only its file's place tells it from another. */
-export interface KeptRecord { readonly record: string; readonly schema: string; readonly key: "id" | "one" | "given" }
+export interface KeptRecord { readonly record: string; readonly schema: string; readonly key: "id" | "one" | "given"; readonly refs?: readonly EdgeRef[] }
 /** The block of a record type with no status: the shared lifecycle `kept`, with nothing said twice. */
 export const keptBlock = (life: Lifecycle, k: KeptRecord): ResolvedBlock => ({
   kind: k.record, record: k.record, schema: k.schema, field: "", list: null, at: "", part_id: null, says: null, fallback: "kept", silent: true,
-  states: life.states, events: life.events, moves: life.moves,
+  states: life.states, events: life.events, moves: life.moves, ...(k.refs ? { refs: k.refs } : {}),
 });
 
 /** The events that take a node from one state to another, shortest first, or null when the table has no way. */
