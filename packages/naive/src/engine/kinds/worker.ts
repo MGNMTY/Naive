@@ -28,7 +28,8 @@ import type {
   Actor as GraphActor, EventSpec, FieldPath, Instant, KindId, Move, NodeKind, NodeState, Parsed,
   Principal, RegisteredKind, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
-import { describe } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import { role } from "./role.ts";
 
 const id = (s: string): KindId => s as KindId;
 const f = (s: string): FieldPath => s as FieldPath;
@@ -109,6 +110,8 @@ export const worker: NodeKind<Phase, WorkerData, WorkerEvents> = {
     { from: ["proposed", "active", "suspended"], on: "end", to: "ended" },
     { from: ["proposed", "active", "suspended"], on: "expire", to: "ended" },
   ],
+  /** A worker is one instance of the role it was deployed as. */
+  produces: producer(["instance-of"], ({ data }) => (data.role ? [{ kind: "instance-of", on: nodeId(role.id, data.role), at: f("role") }] : [])),
   reduce: (data, event): WorkerData => (event.kind === "propose" ? { ...data, ...event.payload } : data),
   fields: { proposed: FIXED, active: FIXED, suspended: FIXED },
   stored: {
