@@ -24,6 +24,7 @@
     "core-kit-port",
     "preflight-merge-queue",
     "leave-a-phase",
+    "phase-questions",
     "organization-first",
     "claims-dry-run",
     "view-sections-daedalus",

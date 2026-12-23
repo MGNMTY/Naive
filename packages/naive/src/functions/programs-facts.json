@@ -179,6 +179,7 @@
         "validation/interviews/[id]",
         "validation/plan",
         "validation/pricing",
+        "validation/product-market-fit",
         "validation/research-syntheses",
         "validation/solution"
       ]
@@ -2595,7 +2596,8 @@
       },
       "activities": [],
       "writes": [
-        "decisions/[id]"
+        "decisions/[id]",
+        "validation/go-to-market"
       ]
     },
     {
