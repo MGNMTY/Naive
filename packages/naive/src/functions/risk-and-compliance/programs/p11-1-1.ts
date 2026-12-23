@@ -3,7 +3,7 @@
 
 import { e11_1_1 } from "../pcf/p11-1-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/risk-and-compliance.ts";
-import { codeStep } from "../../../engine/element-code/index.ts";
+import { codeStep } from "../../../engine/program/code.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../records/types/handoff.record.ts";

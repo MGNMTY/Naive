@@ -65,18 +65,6 @@
       "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
     },
     {
-      "key": "customer-service/intake#ask-channels#test",
-      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
-    },
-    {
-      "key": "customer-service/intake#ask-open-cases#test",
-      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
-    },
-    {
-      "key": "customer-service/weekly-contact-review#measure#body",
-      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
-    },
-    {
       "key": "it/intake#ask-systems#test",
       "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
     },

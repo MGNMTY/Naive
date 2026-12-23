@@ -6,8 +6,8 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Cause, Duration, Effect, Exit, Layer, Schema } from "effect";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { NodeFs } from "../../../effect-core/src/fs.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { NodeFs } from "../../../kernel/src/ports/fs.ts";
 import { DEFAULT_STAGE_BUDGETS, validateStageBudgets, type StageBudgetConfig } from "./config.ts";
 import {
   computeBundleHash,
@@ -58,7 +58,7 @@ const assertRefusedRule = <A, E>(exit: Exit.Exit<A, E>, expectedRule: string): v
 const loadRepoBundle = (): Promise<PromptBundle> =>
   Effect.runPromise(loadPromptBundle(repoRoot).pipe(Effect.provide(NodeFs)));
 
-test("packages/daedalus/src/method has zero imports from packages/naive (EE-479)", () => {
+test("packages/daedalus/src/method has zero imports from packages/naive (EE-511)", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
   const files = readdirSync(here).filter((f) => f.endsWith(".ts"));
   assert.ok(files.length >= 6);

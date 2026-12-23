@@ -19,7 +19,8 @@
     "b1-wire-door-migration",
     "b1-wire-schema-check",
     "program-run-crash",
-    "runner-reads-by-layout"
+    "runner-reads-by-layout",
+    "customer-service-merge"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86heVDeZdt4N6vpVWeS2tWt"
 }

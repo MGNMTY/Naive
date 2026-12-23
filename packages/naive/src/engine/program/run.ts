@@ -41,12 +41,14 @@ import { Model } from "../../core/effect/model.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { VentureLayer, type VentureOverrides, type VentureServices } from "../../core/effect/runtime.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
+import type { JudgeAnswer } from "../../core/judge-protocol.ts";
 import { now } from "../../platform/clock.ts";
+import { judgeEffect } from "../caching.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { validateValue } from "../../records/validate.ts";
 import {
   DEFAULT_TRIES, activityState, mergeOwned, stepsOf, typesOf,
-  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type PersonTask, type Program, type Rec, type SourcesTask, type Step, type Task,
+  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type SourcesTask, type Step, type Task,
 } from "./program.ts";
 import { SourceReader, SourceReaderLive, citedUrls, rehash, type PageRead } from "./sources.ts";
 
@@ -90,9 +92,12 @@ export type RunTrace = {
  * seam 1). A run records the version it started on. Pure.
  */
 export const versionOf = (p: Program): string => {
-  const words = Object.entries(p.activities).map(([id, a]) => [id, a.title, a.entry.says, a.exit.says, Object.entries(a.tasks).map(([t, x]) => [t, x.title, x.kind === "generate" ? x.prompt.text : x.kind === "judge" ? x.question.text : x.kind === "person" ? x.asks.text : ""])]);
+  const words = Object.entries(p.activities).map(([id, a]) => [id, a.title, a.entry.says, a.exit.says, Object.entries(a.tasks).map(([t, x]) => [t, x.title, x.kind === "generate" ? x.prompt.text : x.kind === "judge" ? x.question.text : x.kind === "person" ? x.asks.text : x.kind === "label" ? JSON.stringify(x.site) : ""])]);
   return createHash("sha256").update(JSON.stringify([p.element, words])).digest("hex").slice(0, 16);
 };
+
+/** The program's key, `<function>/<process>`: what the run log names it, so a rule finds this program's last finished run. Pure. */
+export const programKey = (p: Program): string => `${functionOf(p)}/${p.id}`;
 
 /** A record value's version, the hash of its JSON: what a write's derived_from names. Pure. */
 const versionOfValue = (v: unknown): string => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 12);
@@ -253,7 +258,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const lines: TraceLine[] = [];
   live.set(run, lines);
   const c: Carried = { today, met: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), lowered: [], verdicts: new Map(), lines };
-  let reads = 0, asks = 0, writes = 0, fetches = 0;
+  let reads = 0, asks = 0, labels = 0, writes = 0, fetches = 0;
 
   const readAll = Effect.fnUntraced(function* () {
     const got = yield* Activity.make({
@@ -349,6 +354,36 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     c.lines.push(lineOf(aid, tid, stepAt(t, "write"), `${v.size} verdict${v.size === 1 ? "" : "s"} held in the run`));
   });
 
+  /** A label task: one request per record through the judge seam, the pure decision over its answers, and the owned fields through the door. */
+  const label = Effect.fnUntraced(function* (aid: string, tid: string, t: LabelTask, records: ReadonlyMap<string, readonly Rec[]>) {
+    const facts = factsOf(records, c);
+    const all = records.get(t.writes) ?? [], picked = all.filter(t.only);
+    c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}, ${picked.length} to label`));
+    // What an earlier try of this run settled stands, so a person is not asked the same thing twice.
+    const verdicts = new Map(c.verdicts.get(tid) ?? []);
+    for (const r of picked) {
+      const got = yield* Activity.make({
+        name: `label/${labels++}`, success: Schema.Struct({ answers: Schema.Unknown, note: Schema.String }), error: Schema.String,
+        execute: judgeEffect(dir, t.ask(r, facts), { site: t.site.site }).pipe(
+          Effect.map((j) => ({ answers: j.answers as unknown, note: `${j.model ?? "the judge"} answered ${Object.keys(j.answers).length} question${Object.keys(j.answers).length === 1 ? "" : "s"}` })),
+          Effect.catchTags({
+            JudgeWithheld: (e) => Effect.succeed({ answers: {} as unknown, note: `not asked (${e.reason}): ${e.message}` }),
+            JudgeFailed: (e) => Effect.succeed({ answers: {} as unknown, note: `the judge failed: ${e.message}` }),
+          }),
+          Effect.mapError((e) => e.message)),
+      });
+      c.lines.push(lineOf(aid, tid, stepAt(t, "judge"), `${r.id}: ${got.note}`));
+      const d = t.decide(r, got.answers as Readonly<Record<string, JudgeAnswer>>, facts);
+      verdicts.set(r.id, d.verdict);
+      c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `${r.id}: ${d.why}`));
+      const value = mergeOwned(r.value, d.value, t.owns);
+      if (JSON.stringify(value) === JSON.stringify(r.value)) continue;
+      const w = yield* write(tid, t.writes, { id: r.id, value }, basedOnOf(records, t.reads));
+      c.lines.push(writeLine(aid, tid, t, all, r.id, w));
+    }
+    c.verdicts.set(tid, verdicts);
+  });
+
   /**
    * A person task: the drafts it picks that are not yet confirmed go to a person, who confirms or rejects them at a
    * durable wait. A confirm writes the confirm fields into each draft through the door as that person; a reject writes
@@ -403,6 +438,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       switch (t.kind) {
         case "generate": yield* generate(aid, tid, t, records, reason); break;
         case "judge": yield* judge(aid, tid, t, records); break;
+        case "label": yield* label(aid, tid, t, records); break;
         case "compute": {
           c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.join(", ")}`));
           const out = t.compute(factsOf(records, c));
@@ -416,7 +452,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         case "rule": {
           const r = yield* Activity.make({
             name: `rule/${tid}/${c.tries.get(aid) ?? 0}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,
-            execute: t.code.run({ dir, workflow: `program/${p.id}`, run, step: tid }).pipe(Effect.mapError((e) => e.message)),
+            execute: t.code.run({ dir, workflow: programKey(p), run, step: tid }).pipe(Effect.mapError((e) => e.message)),
           });
           c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `${t.code.from}#${t.code.step}: ${r.why}`));
           if (!r.ok) ruleFails.push(`${tid}: ${r.why}`);
@@ -437,7 +473,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     for (const w of a.when ?? []) {
       const r = yield* Activity.make({
         name: `when/${aid}/${w.step}`, success: Schema.Struct({ holds: Schema.Boolean, why: Schema.String }), error: Schema.String,
-        execute: w.run({ dir, workflow: `program/${p.id}`, run, step: aid }).pipe(Effect.mapError((e) => e.message)),
+        execute: w.run({ dir, workflow: programKey(p), run, step: aid }).pipe(Effect.mapError((e) => e.message)),
       });
       if (!r.holds) {
         c.met.add(aid);

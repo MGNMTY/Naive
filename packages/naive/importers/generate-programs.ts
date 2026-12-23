@@ -5,9 +5,10 @@
 //   node packages/naive/importers/generate-programs.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
 //
 // For each level 3 element of packages/naive/src/functions/<function>/pcf/ it writes
-// packages/naive/src/functions/<function>/programs/p<process>.ts: one activity per level 4 child, its entry guard and
+// packages/naive/src/functions/<function>/programs/p<process>.ts, or program.ts in the process's own folder for a
+// function in NESTED: one activity per level 4 child, its entry guard and
 // exit check unwritten, a task per level 5 child as a hole, and the hand-written code steps of
-// packages/naive/src/engine/element-code/ attached by the element they serve: a test to its activity's `when`, a body
+// packages/naive/src/functions/code-steps.ts attached by the element they serve: a test to its activity's `when`, a body
 // as a rule task numbered <activity>.N<k>, and one that names the process itself to the program's `unplaced` list.
 // A process with no level 4 child gets no activity, which the check counts as a hole. Code steps that name no element
 // (the intakes and reviews) wait on the intake and review mapping and are listed in packages/naive/src/checks/programs.json.
@@ -35,11 +36,11 @@ import { factOf, placeRouteOf, writeRouteOf, type Names, type ProgramFacts } fro
 import { isOwed } from "../src/records/record-type.ts";
 import { routes } from "../src/records/routes/routes.ts";
 import { loadRoles } from "../src/roles/roles.ts";
-import type { CodeStep } from "../src/engine/element-code/types.ts";
-import { ALL_CODE_STEPS } from "../src/engine/element-code/index.ts";
+import type { CodeStep } from "../src/engine/program/code.ts";
+import { ALL_CODE_STEPS } from "../src/functions/code-steps.ts";
 
-// A generated module, three folders below src/, imports the engine; the path is built so no literal import sits in this script.
-const engine = (file: string): string => JSON.stringify(["..", "..", "..", "engine", file].join("/"));
+// A generated module imports the engine from `depth` folders below src/; the path is built so no literal import sits in this script.
+const engineFrom = (depth: number) => (file: string): string => JSON.stringify([...Array<string>(depth).fill(".."), "engine", file].join("/"));
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const FN = "packages/naive/src/functions";
@@ -49,8 +50,22 @@ export const FUNCTIONS = ["strategy", "products", "marketing-and-sales", "supply
 
 /** The function folder an element belongs to. Pure. */
 export const folderOf = (id: string): string => FUNCTIONS[Number(id.split(".")[0]) - 1] ?? "strategy";
-/** A process's program module name. Pure. */
-export const programFile = (id: string): string => `p${id.replaceAll(".", "-")}.ts`;
+/**
+ * The functions whose programs and rules live in folders nested by level: a folder per process group, process and
+ * activity, the program beside its process and a file per task. The others keep `programs/p<process>.ts` until each is
+ * merged with its engine code.
+ */
+export const NESTED: ReadonlySet<string> = new Set(["customer-service"]);
+/** An element's own folder name: its id and APQC's name. Pure. */
+export const elementFolder = (id: string): string => `${id}-${(APQC_NAME[id] ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+/** An element's folder below its function's folder, a folder per level from level 2 down. Pure. */
+export const nestedPath = (id: string): string => id.split(".").slice(1).map((_, i) => elementFolder(id.split(".").slice(0, i + 2).join("."))).join("/");
+/** A process's file name in the flat folders. Pure. */
+export const flatFile = (id: string): string => `p${id.replaceAll(".", "-")}.ts`;
+/** A process's program module, below its function's folder. Pure. */
+export const programFile = (id: string): string => NESTED.has(folderOf(id)) ? `${nestedPath(id)}/program.ts` : `programs/${flatFile(id)}`;
+/** A function's index of programs, below its folder. Pure. */
+export const indexFile = (fn: string): string => NESTED.has(fn) ? "programs.ts" : "programs/index.ts";
 /** A program's export name in an index. Pure. */
 export const programName = (id: string): string => `p${id.replaceAll(".", "_")}`;
 /** An element's export name in its pcf module. Pure, the same rule as packages/naive/importers/generate-pcf-elements.ts. */
@@ -62,6 +77,7 @@ const quote = (s: string): string => JSON.stringify(s);
 export const programSource = (p: Element, elements: readonly Element[], steps: readonly CodeStep[]): string => {
   const kids = (id: string) => elements.filter((e) => e.parent === id);
   const fn = folderOf(p.id);
+  const below = programFile(p.id).split("/").length - 1, engine = engineFrom(below + 2);
   const mine = steps.filter((c) => c.element !== null && (c.element === p.id || c.element.startsWith(`${p.id}.`)));
   const ref = (c: CodeStep) => `codeStep(CODE_STEPS, ${quote(c.from)}, ${quote(c.step)}, ${quote(c.kind)})`;
   const activities = kids(p.id).map((a) => {
@@ -89,8 +105,8 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
     `// ${fn} ${p.id} "${APQC_NAME[p.id] ?? p.id}". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).`,
     "// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.",
     "",
-    `import { ${elementName(p.id)} } from "../pcf/${programFile(p.id)}";`,
-    ...(usesCode ? [`import { CODE_STEPS } from ${engine(`element-code/${fn}.ts`)};`, `import { codeStep } from ${engine("element-code/index.ts")};`] : []),
+    `import { ${elementName(p.id)} } from "${"../".repeat(below)}pcf/${flatFile(p.id)}";`,
+    ...(usesCode ? [`import { CODE_STEPS } from ${engine(`element-code/${fn}.ts`)};`, `import { codeStep } from ${engine("program/code.ts")};`] : []),
     `import { ${names.join(", ")} } from ${engine("program/program.ts")};`,
     "",
     `export const program = process(${elementName(p.id)}, {`,
@@ -106,8 +122,8 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
 export const indexSource = (fn: string, processes: readonly string[]): string => [
   `// Every program of ${fn}, one per level 3 process. Written by packages/naive/importers/generate-programs.ts on every run; do not edit.`,
   "",
-  `import type { Program } from ${engine("program/program.ts")};`,
-  ...processes.map((id) => `import { program as ${programName(id)} } from "./${programFile(id)}";`),
+  `import type { Program } from ${engineFrom(indexFile(fn).split("/").length + 1)("program/program.ts")};`,
+  ...processes.map((id) => `import { program as ${programName(id)} } from "./${programFile(id).replace(/^programs\//, "")}";`),
   "",
   "/** Every program of this function, in hierarchy order. */",
   `export const programs: readonly Program[] = [${processes.length ? `\n${processes.map((id) => `  ${programName(id)},`).join("\n")}\n` : ""}];`,
@@ -119,7 +135,7 @@ export const allSource = (): string => [
   "// Every program of the 13 functions. Written by packages/naive/importers/generate-programs.ts on every run; do not edit.",
   "",
   `import type { Program } from "../engine/program/program.ts";`,
-  ...FUNCTIONS.map((fn) => `import { programs as ${fn.replaceAll("-", "_")} } from "./${fn}/programs/index.ts";`),
+  ...FUNCTIONS.map((fn) => `import { programs as ${fn.replaceAll("-", "_")} } from "./${fn}/${indexFile(fn)}";`),
   "",
   "/** Every program, one per level 3 process, by function in APQC's order. */",
   `export const allPrograms: readonly Program[] = [${FUNCTIONS.map((fn) => `...${fn.replaceAll("-", "_")}`).join(", ")}];`,
@@ -171,19 +187,19 @@ const generate = Effect.fnUntraced(function* (check: boolean) {
   const off: string[] = [];
   for (const fn of FUNCTIONS) {
     const processes = pcfElements.filter((e) => e.level === 3 && folderOf(e.id) === fn).map((e) => e.id);
-    const dir = join(ROOT, FN, fn, "programs");
+    const dir = join(ROOT, FN, fn);
     for (const id of processes) {
       const path = join(dir, programFile(id));
       if (yield* io(fs.exists(path))) { kept++; continue; }
-      if (check) { off.push(`${fn}/programs/${programFile(id)} is missing`); continue; }
+      if (check) { off.push(`${fn}/${programFile(id)} is missing`); continue; }
       yield* io(fs.writeText(path, programSource(pcfElements.find((e) => e.id === id) as Element, pcfElements, ALL_CODE_STEPS)));
       wrote++;
     }
-    const index = join(dir, "index.ts");
+    const index = join(dir, indexFile(fn));
     const text = indexSource(fn, processes);
     const was = (yield* io(fs.exists(index))) ? yield* io(fs.readText(index)) : null;
     if (was === text) continue;
-    if (check) off.push(`${fn}/programs/index.ts ${was === null ? "is missing" : "differs from the generator's"}`);
+    if (check) off.push(`${fn}/${indexFile(fn)} ${was === null ? "is missing" : "differs from the generator's"}`);
     else yield* io(fs.writeText(index, text));
   }
   const all = join(ROOT, FN, "programs.ts");

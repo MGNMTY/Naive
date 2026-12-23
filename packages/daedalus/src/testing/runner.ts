@@ -8,9 +8,9 @@ import { Effect, Schema } from "effect";
 import { lstat, stat, symlink, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { VentureFs } from "../../../effect-core/src/fs.ts";
-import { runProcess } from "../../../effect-core/src/process.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { argvOf, Case, CheckEntry, judge, readExit, readTlc, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 

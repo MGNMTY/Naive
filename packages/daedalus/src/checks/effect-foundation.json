@@ -105,7 +105,6 @@
     "packages/naive/src/engine/caching.ts": { "fs-sync": 26, "throw-error": 7, "run-effect": 1, "async-fn": 4 },
     "packages/naive/src/engine/canonical.ts": { "fs-sync": 4 },
     "packages/naive/src/engine/capabilities.ts": { "fs-sync": 1, "run-effect": 2 },
-    "packages/naive/src/engine/case-triage.ts": { "run-effect": 1, "async-fn": 1 },
     "packages/naive/src/engine/check-artifacts.ts": { "fs-sync": 6 },
     "packages/naive/src/engine/check-frameworks.ts": { "fs-sync": 8 },
     "packages/naive/src/engine/check-leaks.ts": { "fs-sync": 5 },

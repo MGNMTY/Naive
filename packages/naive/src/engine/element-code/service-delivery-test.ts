@@ -12,10 +12,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { MemoryFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import { readSchema } from "../../records/index.ts";
 import * as own from "./service-delivery.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, behindOnAPromise, deliverableDueSoon, engagementRunningOrSigned, PHASES, sellsAService, twoEngagementsClosed } = own;
 

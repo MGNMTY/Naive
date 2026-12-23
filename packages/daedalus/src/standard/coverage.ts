@@ -14,9 +14,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { VentureFs, writeJson } from "../../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../../effect-core/src/run.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 
 export const DIR = "packages/daedalus/src/standard/coverage";
 export const LIST = "packages/daedalus/src/standard/coverage.json";

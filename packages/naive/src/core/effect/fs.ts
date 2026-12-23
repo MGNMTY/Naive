@@ -7,7 +7,7 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { IoError, NotFound } from "./errors.ts";
-import { memoryFs, MemoryFs, readJson, VentureFs, type VentureFsShape, writeJson } from "../../../../effect-core/src/fs.ts";
+import { memoryFs, MemoryFs, readJson, VentureFs, type VentureFsShape, writeJson } from "../../../../kernel/src/ports/fs.ts";
 export { memoryFs, MemoryFs, readJson, VentureFs, type VentureFsShape, writeJson };
 
 const io = (path: string, op: string) => (cause: unknown) => new IoError({ path, op, cause });

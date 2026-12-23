@@ -1,0 +1,16 @@
+{
+  "name": "kernel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The shared kernel every product runs on (EE-497, EE-511): its driven ports first (errors, files, processes, tracing, run), then the machine, the timeline, the door and propagation as each is built.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MGNMTY/Naive.git",
+    "directory": "packages/kernel"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

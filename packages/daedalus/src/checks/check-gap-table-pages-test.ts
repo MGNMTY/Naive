@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkGapTable, coveringLine, describesBehavior, pageErrors, pageOf, PAGES_MISSING } from "./check-gap-table.ts";
-import { runMain } from "../../../effect-core/src/run.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 
 const FILE = "docs/master/B9-x/working-copies.md";
 const row = (n: number, state = "answered", answer = "[s1](#s1)") => `| ${n} | ${state} | ${answer} |`;

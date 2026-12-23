@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-The kernel is a package of the monorepo, named kernel under the packages folder (not built), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only `packages/effect-core` and the vendored Effect. It has a version, and that version is part of what a box pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
+The kernel is a package of the monorepo, named kernel under the packages folder (`packages/kernel`), built and managed by Daedalus like any other (EE-491). Every product imports it; it imports only the vendored Effect. It has a version, and that version is part of what a box pins, because a kernel change can change what replay gives. Its consumers come in order: Daedalus first (its architecture graph moves from derived kinds to event-driven kinds, so the self-healing loop has failed checks and lessons to drive), then Naive (its words and kinds move out of the kernel in one wave), then SPCT, NTS and Polity. A monorepo-wide coverage count measures the kernel's purpose: every stateful thing of every product on the machine.
 
 | Field | Value |
 |---|---|
@@ -13,9 +13,9 @@ The kernel is a package of the monorepo, named kernel under the packages folder 
 | Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (old lines under a new table); checks: `dependency-rules.ts`, `check-graph-coverage.ts`, `daedalus-naive-boundary.json` (shrink-only) |
 | Evidence | `packages/daedalus/scripts/daedalus-naive-boundary.json` (44 edges, 11 into `platform/graph`); `packages/naive/src/checks/graph-coverage.json` (99 of 183 covered, 84 exceptions) |
 | Encoded as schema | no |
-| Implemented | no |
-| Sources | [EE-391](../../../decisions/EE-391.json), [EE-479](../../../decisions/EE-479.json), [EE-491](../../../decisions/EE-491.json), [EE-518](../../../decisions/EE-518.json); roadmap item `shared-kernel` |
-| Fold pass | new view of 2026-12-22, not verified: Torian has not yet confirmed this view by name |
+| Implemented | partial: `packages/kernel` holds the driven ports; the machine, the timeline and the door are still in `packages/naive` |
+| Sources | [EE-391](../../../decisions/EE-391.json), [EE-511](../../../decisions/EE-511.json), [EE-491](../../../decisions/EE-491.json), [EE-518](../../../decisions/EE-518.json); roadmap item `shared-kernel` |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line |
 | Serves | the kernel's purpose ([Purpose and context](../purpose-and-context/README.md)) |
 
 ## Stakeholders and concerns
@@ -28,7 +28,7 @@ The kernel is a package of the monorepo, named kernel under the packages folder 
 
 ```mermaid
 flowchart TD
-  EC[packages/effect-core] --> K[packages/kernel]
+  E[tools/repos/effect] --> K[packages/kernel]
   K --> D[packages/daedalus: first consumer]
   K --> N[packages/naive]
   K --> S[packages/polity: SPCT first, later]
@@ -65,7 +65,7 @@ Required: none.
 
 ### Structure
 
-Provided: the kernel package with its `module.json` naming the kernel views it realizes; a dependency rule that the kernel imports only `effect-core` and Effect, and no product imports Daedalus. Required: none.
+Provided: the kernel package with its `module.json` naming the kernel views it realizes; a dependency rule that the kernel imports only Effect, and no product imports Daedalus. Required: none.
 
 ### Derivation
 
@@ -87,11 +87,11 @@ Bound to `packages/naive/src/checks/check-graph-coverage.ts` (Naive's count toda
 
 ### Function
 
-Bound to `packages/effect-core/package.json` (the pattern the kernel package follows).
+Bound to `packages/kernel/package.json` (the pattern the kernel package follows).
 
 #### The kernel package
 
-One workspace package, kernel, under the packages folder. It holds: the machine (`macrostep.ts`, today's `machine.ts` step and replay on it), the kind contract (`kind-aspects.ts`), the goal kind, the door (`admit.ts`, the limits, the authority port), the timeline port and its file adapter, propagation and checkpoints, the vocabulary and its generators, the driven ports that were the effect core (files, process, observation, the runners, the kernel errors), and its Lean project. It imports only Effect. Naive, Daedalus, Polity and NTS import it; it imports none of them (EE-491). The effect core of EE-479 folds into it as driven ports ([EE-511](../../../decisions/EE-511.json)).
+One workspace package, kernel, under the packages folder. It holds: the machine (`macrostep.ts`, today's `machine.ts` step and replay on it), the kind contract (`kind-aspects.ts`), the goal kind, the door (`admit.ts`, the limits, the authority port), the timeline port and its file adapter, propagation and checkpoints, the vocabulary and its generators, the driven ports that were the effect core (files, process, observation, the runners, the kernel errors), and its Lean project. It imports only Effect. Naive, Daedalus, Polity and NTS import it; it imports none of them (EE-491). The effect core folded into it as those driven ports ([EE-511](../../../decisions/EE-511.json)).
 
 ### Authority
 
@@ -160,7 +160,7 @@ Each line carries the kernel version it was admitted under ([the timeline](../ti
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md); the monorepo, managed by Daedalus.
-- **uses:** `packages/effect-core` ([EE-479](../../../decisions/EE-479.json)).
+- **uses:** `packages/kernel` ([EE-511](../../../decisions/EE-511.json)).
 - **satisfy:** the 2026-12-06 decision that every project uses one graph machine.
 
 ## Runtime view
@@ -175,7 +175,7 @@ sequenceDiagram
   participant C as Checks (preflight)
   B->>K: move the pure core and ports, tagged errors
   B->>D: import NodeId, DerivedKind from kernel instead of naive
-  C->>C: dependency-rules: kernel imports only effect-core and Effect
+  C->>C: dependency-rules: kernel imports only Effect
   C->>C: boundary list: 11 platform/graph edges gone, list shrinks
   C-->>B: green
 ```
@@ -214,7 +214,7 @@ Semantic Versioning 2.0.0 for the kernel's version.
 |---|---|
 | [EE-491](../../../decisions/EE-491.json) kernel separate, no product imports Daedalus | `dependency-rules.ts` (kernel rule not built) |
 | [EE-518](../../../decisions/EE-518.json) who moves a pin | [models/pin-move](../models/pin-move/PinMove.tla), `compare-append-test.ts` |
-| [EE-479](../../../decisions/EE-479.json) effect-core | boundary list. The decision says the package is not built; it is. An amendment is owed |
+| [EE-511](../../../decisions/EE-511.json) the effect core is the kernel's driven ports | boundary list; `packages/kernel/src/ports/ports-test.ts` |
 
 ## Gap table
 

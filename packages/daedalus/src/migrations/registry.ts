@@ -1,9 +1,9 @@
 // Versioned migration registry and execution engine (EE-371, daedalus-release-migrations).
-// Imports only Effect and packages/effect-core; zero packages/naive imports (EE-479).
+// Imports only Effect and packages/kernel; zero packages/naive imports (EE-511).
 import { Effect, Schema } from "effect";
 import { join } from "node:path";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { VentureFs } from "../../../effect-core/src/fs.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { VentureFs } from "../../../kernel/src/ports/fs.ts";
 import { MANIFEST_PIN, PIN, resolvePinFromObjects } from "../testing/release.ts";
 import { migrationV02ToV03 } from "./codemods/v0_2_to_v0_3.ts";
 import {

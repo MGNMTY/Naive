@@ -1,5 +1,5 @@
 {
-  "says": "Remaining non-effect imports from packages/daedalus into packages/naive (EE-479). This list may only shrink; packages/naive/src/core/effect/* is at zero and any new import fails dependency-rules.ts.",
+  "says": "Remaining non-effect imports from packages/daedalus into packages/naive (EE-511). This list may only shrink; packages/naive/src/core/effect/* is at zero and any new import fails dependency-rules.ts.",
   "edges": [
     "packages/daedalus/scripts/check-extensions.ts -> packages/naive/src/engine/kinds/extension-install-check.ts",
     "packages/daedalus/scripts/check-extensions.ts -> packages/naive/src/platform/extensions/bundled.ts",

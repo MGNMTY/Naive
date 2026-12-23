@@ -2,8 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Layer } from "effect";
-import { MemoryFs } from "../../effect-core/src/fs.ts";
-import { ProcessFake } from "../../effect-core/src/process.ts";
+import { MemoryFs } from "../../kernel/src/ports/fs.ts";
+import { ProcessFake } from "../../kernel/src/ports/process.ts";
 import { checkPlacement, moduleFolders, place, type Repository } from "./placement.ts";
 import { outsideGraph, rootAdded, rootErrors, ROOT_LIST, type RootList } from "./root.ts";
 

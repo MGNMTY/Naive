@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { MemoryFs } from "../../../effect-core/src/fs.ts";
+import { MemoryFs } from "../../../kernel/src/ports/fs.ts";
 import { pageErrors } from "./check-gap-table.ts";
 import { anchorOf, checkNotBuilt, entryId, formatEntry, LEDGER, OWNERS, shrunk } from "./check-not-built.ts";
 import { designPages } from "./gap-tables.ts";
