@@ -569,6 +569,12 @@ export type Artifact = {
     record: string;
     /** The record's content hash when the artifact was built */
     sha256?: string;
+    /** The record's nodes on the business's graph and what version each was at when this was built. Written where the graph holds the business, so the artifact goes stale when any of them says something else */
+    nodes?: {
+      /** The node's id, <kind>/<key> or <kind>/<key>#<part> */
+      id: string;
+      version: string;
+    }[];
   }[];
   /** The built output, as naive publish build wrote it: what a channel publishes */
   output?: {

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-rung-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rung",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/rung",
+      "design.cfg"
+    ],
+    "about": "rung/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-rung-nopin",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rung",
+      "cfg": "nopin.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/rung",
+      "nopin.cfg"
+    ],
+    "about": "rung/nopin.cfg is a bug config: TLC must find BuiltOnWhatStands broken.",
+    "expect": "fail",
+    "says": "breaks BuiltOnWhatStands"
+  },
+  {
+    "id": "model-rung-anywords",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rung",
+      "cfg": "anywords.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/rung",
+      "anywords.cfg"
+    ],
+    "about": "rung/anywords.cfg is a bug config: TLC must find WordsWereDecided broken.",
+    "expect": "fail",
+    "says": "breaks WordsWereDecided"
+  },
+  {
+    "id": "model-rung-unasked",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rung",
+      "cfg": "unasked.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/rung",
+      "unasked.cfg"
+    ],
+    "about": "rung/unasked.cfg is a bug config: TLC must find BuiltOnWhatStands broken.",
+    "expect": "fail",
+    "says": "breaks BuiltOnWhatStands"
+  }
+]

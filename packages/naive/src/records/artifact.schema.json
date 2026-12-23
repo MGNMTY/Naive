@@ -124,6 +124,29 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
             "description": "The record's content hash when the artifact was built"
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The record's nodes on the business's graph and what version each was at when this was built. Written where the graph holds the business, so the artifact goes stale when any of them says something else",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "version"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The node's id, <kind>/<key> or <kind>/<key>#<part>"
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
           }
         }
       }

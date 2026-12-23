@@ -22,7 +22,7 @@ import { passagePath, sourceOf } from "./document-sources.ts";
 import type { DocumentCatalog } from "../records/types/records.d.ts";
 import { visibleTo, type Clearance, type Level } from "./visibility.ts";
 
-const root = new URL("../../../..", import.meta.url).pathname;
+export const root = new URL("../../../..", import.meta.url).pathname;
 export const CATALOG = "packages/naive/src/functions/documents.json";
 export const AUDIENCES = "packages/naive/src/functions/audiences.json";
 

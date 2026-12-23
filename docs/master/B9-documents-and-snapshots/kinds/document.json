@@ -94,16 +94,35 @@
           ]
         },
         {
+          "from": "approved",
+          "on": "draft",
+          "to": "drafted",
+          "when": [
+            "below-approved"
+          ]
+        },
+        {
+          "from": "published",
+          "on": "draft",
+          "to": "drafted",
+          "when": [
+            "below-approved"
+          ]
+        },
+        {
           "from": "drafted",
           "on": "approve",
           "to": "approved",
-          "when": []
+          "when": [
+            "current"
+          ]
         },
         {
           "from": "approved",
           "on": "publish",
           "to": "published",
           "when": [
+            "current",
             "publicly-committed"
           ]
         },
@@ -128,6 +147,7 @@
       ],
       "guards": [
         "below-approved",
+        "current",
         "publicly-committed"
       ]
     }
@@ -135,7 +155,7 @@
   "events": [
     {
       "kind": "draft",
-      "payload": "artifact record artifacts/<kind>-<rung>.json: built_from, each bound record with the sha256 it had when the rung was rendered",
+      "payload": "artifact record artifacts/<kind>-<rung>.json: built_from, each bound record with the sha256 it had when the rung was rendered, or with its nodes and the version each had",
       "sender": "code"
     },
     {
@@ -158,12 +178,17 @@
     {
       "name": "a rung above the first stands only on an approved rung below",
       "tla": "LadderHolds",
-      "predicate": "the below-approved guard on draft in packages/naive/src/engine/kinds/document.ts, and the staleness rungStates cascades up the ladder over the requires edges"
+      "predicate": "the below-approved guard on draft in packages/naive/src/engine/kinds/document.ts, which at the kernel's door also asks which version of the rung below the words were built on, and in a folder the staleness rungStates cascades up the ladder over the requires edges"
     },
     {
       "name": "a rung is published only with a decided public-commitment decision",
       "tla": "PublishedNeedsDecision",
-      "predicate": "the publicly-committed guard on publish in packages/naive/src/engine/kinds/document.ts"
+      "predicate": "the publicly-committed guard on publish in packages/naive/src/engine/kinds/document.ts, which at the kernel's door finds the decision that names this artifact and the sha256 of its output"
+    },
+    {
+      "name": "what is approved or published was built on what stands then",
+      "tla": "BuiltOnWhatStands",
+      "predicate": "the current guard on approve and publish in packages/naive/src/engine/kinds/document.ts, over the naive:binds edges built_from pins"
     }
   ],
   "operations": [
