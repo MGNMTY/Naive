@@ -213,7 +213,7 @@ expect("a vc-fund from create-venture has someone who merges a one-way door", ma
 
 // Setup acts as the founder a venture names, also when it names one only in delegation.json.
 const noRoster = merger({ grants: [] });
-writeFileSync(join(noRoster, "venture.json"), JSON.stringify({ id: "nr", name: "Nr", type: "software-startup", phase: "discovery" }));
+writeFileSync(join(noRoster, "venture.json"), JSON.stringify({ id: "nr", name: "Nr", type: "software-startup", parent: "[[nr-hq]]", phase: "discovery", owner: "[[nr-hq]]", status: "active", layers: ["software-startup"] }));
 const answered = await decide(noRoster, { id: "discovery-goal", answer: "Ten paying customers" });
 expect("setup answers as the founder delegation.json names", answered.ok, JSON.stringify(answered));
 

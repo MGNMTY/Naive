@@ -13,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import { hostname } from "node:os";
 import { Effect } from "effect";
 import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { LOCK, checkFolder, claimFolder, observe, release, undo } from "../start-claim.ts";
 import { EVENTS, PHASES, REGISTERED, observed, transition } from "./start.ts";
 import type { By } from "./start.ts";

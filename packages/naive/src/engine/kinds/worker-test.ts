@@ -5,7 +5,7 @@
 //   node packages/naive/src/engine/kinds/worker-test.ts
 
 import type { FieldPath, Instant } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { ACTORS, EVENTS, PHASES, REGISTERED, eventBetween, fieldRules, reachOf, transition, worker } from "./worker.ts";
 
 const at = "2026-01-01T00:00:00Z" as Instant;

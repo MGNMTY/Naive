@@ -1,20 +1,21 @@
 // The extension SDK (EE-353, A5 section 6, D14): what one extension declares, as Effect Schema, and the one way an
-// extension's kinds reach the machine. An extension is reviewed code bundled into the Naive platform's build; a person
+// extension's kinds and words reach a business's registry. An extension is reviewed code bundled into the Naive platform's build; a person
 // switches it on per box (packages/naive/src/engine/kinds/extension-install.ts), and the door admits its events only
 // while that install is enabled (packages/naive/src/platform/graph/admit.ts).
 //
 //   Extension.make({ id: "sample", version: "1.0.0", ... })   the definition decoded, or a thrown parse issue
 //   qualify("sample", "ticket")                                "sample:ticket"
 //   extensionOf("sample:ticket")                               "sample"; a core id gives null
-//   load(extension)                                            its kinds in the machine's one registry
+//   productOf(extension)                                       what the registry of a business that enables it takes
 //
 // Everything an extension adds is named `<extension>:<id>`, so it can never collide with the core or another
 // extension. A node id is `<kind>/<key>` and keys hold "/", so the separator is ":", which no core id holds.
 // The rules a definition is held to when the platform is built, E1 to E4, are rules.ts beside this one.
 
 import { Schema } from "effect";
-import type { DerivedKind, NodeKind, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { register } from "../graph/registry.ts";
+import type { AnyKind, Product } from "../../../../kernel/src/registry/kind-registry.ts";
+import { Word } from "../../../../kernel/src/vocabulary/word.ts";
+import type {} from "../graph/naive-words.ts";
 
 /** The separator of a namespaced id: `<extension>:<id>`. */
 export const SEP = ":";
@@ -24,9 +25,6 @@ const QUALIFIED = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
 /** A platform range: a lower bound, and an upper bound when there is one, `>=0.6.0` or `>=0.6.0 <1.0.0`. */
 const RANGE = /^>=\d+\.\d+\.\d+( <\d+\.\d+\.\d+)?$/;
-
-/** Any kind the machine runs, with its types erased: an extension's kinds are decoded, never trusted by type. */
-export type AnyKind = NodeKind<string, unknown, Record<string, unknown>> | DerivedKind<string, unknown>;
 
 /** Whether a value has the shape of a kind: an id, a source and a states table. The machine's rules do the rest. */
 const isKind = (u: unknown): u is AnyKind => {
@@ -57,6 +55,8 @@ export const Definition = Schema.Struct({
   platform: PlatformRange,
   /** The APQC elements whose code it carries, by PCF id. */
   realizes: Schema.Array(Schema.String),
+  /** The words its kinds use that are neither the kernel's nor another product's, each `<extension>:<word>` (EE-498). */
+  words: Schema.optionalKey(Schema.Array(Word)),
   kinds: Schema.Array(Kind),
   recordTypes: Schema.Array(QualifiedId),
   checks: Schema.Array(QualifiedId),
@@ -97,7 +97,5 @@ export const Extension = {
   make: (input: unknown): Extension => decode(input),
 };
 
-/** The extension's kinds in the machine's one registry, which refuses an id registered already. */
-export function load(x: Extension): readonly RegisteredKind[] {
-  return x.kinds.map((k) => register(k));
-}
+/** The extension as one product of an executable model. `KindRegistry.layer` refuses a kind or a word it cannot hold. */
+export const productOf = (x: Extension): Product => ({ product: x.id, words: x.words ?? [], kinds: x.kinds });

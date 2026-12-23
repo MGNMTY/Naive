@@ -34,8 +34,8 @@
 // never exits D4. The gate subphase has no exit of its own: the phase gate above is its exit, a person's go, recycle
 // or stop, so it never exits here and a venture standing there is reported at its gate.
 //
-// What the shape cannot say, it does not pretend to say. A `requires` says only that a record is live, so "a result
-// for each experiment" and "as many interviews as the pre-registration set" are counted by nothing here; each
+// What the shape cannot say, it does not pretend to say. A `requires` says that a record is live, or that every
+// pre-registration started is judged, so "as many interviews as the pre-registration set" is counted by nothing here; each
 // checkpoint's own `note` carries that, and position passes the note through so a reader sees it (note E on PR #306).
 // Each unmet entry also names the function workflows that would produce it, which is empty for a record no workflow
 // writes (note F), so a checkpoint with nothing to run says so rather than looking like work waiting to be done.

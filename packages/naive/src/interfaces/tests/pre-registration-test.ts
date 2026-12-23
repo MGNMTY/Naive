@@ -14,8 +14,10 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Effect } from "effect";
+import { runPromise } from "../../core/effect/run.ts";
 import { preRegistrationRefusal, registrationGaps } from "../../engine/pre-registration.ts";
-import { draft as draftFromCatalog, register, result, show } from "../../router/orchestration/pre-registration.ts";
+import { draft as draftFromCatalog, judge, register, result, show } from "../../router/orchestration/pre-registration.ts";
 import { call } from "../../router/router.ts";
 import type { PreRegistration } from "../../records/types/records.d.ts";
 
@@ -102,6 +104,23 @@ try {
   expect("a result for a measure the record does not have is refused", !unknown.ok && /has no measure signups/.test(unknown.error ?? ""), unknown);
   const shrink = await write({ ...live(), results: [] });
   expect("dropping a result already written is refused", !shrink.ok && /append-only/.test(shrink.error ?? ""), shrink);
+
+  // The command a person closes a test with, on a copy of the plan that nobody has observed yet.
+  writeFileSync(join(dir, "strategy/pre-registration/spare.json"), JSON.stringify(draft({ id: "spare" }), null, 2) + "\n");
+  const verdictOf = (id: string, o: Parameters<typeof judge>[2]) => runPromise(Effect.match(judge(dir, id, o), { onFailure: (e) => ({ ok: false, error: e.message }), onSuccess: () => ({ ok: true, error: "" }) }));
+  const registered = await register(dir, "spare", { by: "Torian" });
+  const tooEarly = await verdictOf("spare", { outcome: "pass", by: "Torian" });
+  expect("a test nobody observed is not judged a pass", registered.ok && !tooEarly.ok && /nobody observed/.test(tooEarly.error), { registered, tooEarly });
+  expect("a verdict names the person", !(await verdictOf("price", { outcome: "fail" })).ok);
+  expect("a verdict is one of the four outcomes", /--outcome/.test((await verdictOf("price", { outcome: "maybe", by: "Torian" })).error));
+  const unplanned = await verdictOf("price", { outcome: "inconclusive", by: "Torian" });
+  expect("an outcome the plan has no action for asks what the business does next", /--action/.test(unplanned.error), unplanned);
+  const seen = await result(dir, "spare", { measures: [{ measure: draft().measures![0].id, value: "3" }], by: "Torian" });
+  const unsaid = await verdictOf("spare", { outcome: "inconclusive", action: "stop", by: "Torian" });
+  expect("an action the plan did not name says why", /--why/.test(unsaid.error), unsaid);
+  const closed = await verdictOf("spare", { outcome: "inconclusive", action: "stop", why: "nobody answered", by: "Torian" });
+  expect("a person closes a test, and the record says judged", seen.ok && closed.ok && (await show(dir, "spare") as { result: { status: string }[] }).result[0].status === "judged", closed);
+  expect("a judged test is not judged again", /only a registered test is judged/.test((await verdictOf("spare", { outcome: "pass", by: "Torian" })).error));
 
   const verdict = await write({ ...live(), status: "judged", verdict: { outcome: "fail", action_taken: "pivot", why: "one of ten paid", at: "2026-12-21T00:00:00.000Z", by: "Torian" } });
   expect("a person writes the verdict and the action it said it would take", verdict.ok && live().verdict!.outcome === "fail", verdict);
