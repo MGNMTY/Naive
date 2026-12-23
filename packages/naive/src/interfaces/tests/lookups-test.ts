@@ -149,6 +149,7 @@ it("the old lookup answers while the new one is built, and after a day without o
   assert.equal((yield* waits(kept, Personal))[0], "building");
   assert.equal(yield* kept.keep, 0);
   assert.equal(usable(b).includes(old!), false);
+  assert.equal(yield* kept.forgot(5), false, "the old lookup is not deleted yet");
   assert.equal(yield* settle(kept), null);
   assert.deepEqual([yield* found(kept, Personal, { n: 1 }), yield* kept.forgot(5)], [["b", "c", "d"], true]);
 }));
@@ -265,6 +266,39 @@ it("finds and turns at once fold each line once, and leave one right row for eac
     assert.equal((yield* all(b, "lookup_row")).length, now.size, `seed ${seed}`);
     for (const n of [1, 2]) assert.deepEqual(yield* found(kept, Asked, { n }), [...now].flatMap(([id, v]) => (v === n ? [id] : [])).sort(), `seed ${seed}`);
   }
+}));
+
+it("turns asked for at once make one lookup with one key", Effect.gen(function* () {
+  const b = yield* business(), kept = yield* b.lookups([Asked]);
+  b.each.moment = Effect.yieldNow;
+  for (let i = 0; i < 4; i++) yield* Effect.all(Array.from({ length: 6 }, () => kept.keep), { concurrency: "unbounded" });
+  assert.deepEqual([...b.keys.keys()].filter((k) => k.startsWith("lookup/")).length, 1);
+}));
+
+/** What another caller, or the next release, gets done while a find is between two of its steps. */
+const between: Readonly<Record<string, { readonly does: (b: Business) => Effect.Effect<unknown, unknown>; readonly then: readonly string[]; readonly keeps: boolean }>> = {
+  "drops the lookup with its rows": { does: (b) => Effect.flatMap(b.lookups([]), settle), then: ["a", "b", "c"], keeps: false },
+  "folds another line": { does: (b) => Effect.all([b.tell([record("b", { n: 2 })]), Effect.flatMap(b.lookups([Asked]), settle)]), then: ["a", "c"], keeps: true },
+  "erases a person": { does: (b) => Effect.andThen(b.tell([erase("ana")]), Effect.sync(() => { b.keys.set("ana", "destroyed"); })), then: ["b", "c"], keeps: true },
+};
+for (const [what, { does, then, keeps }] of Object.entries(between)) it(`a find during which another ${what} answers as before or after it, or not yet`, Effect.gen(function* () {
+  let nth = 1;
+  for (let more = true; more; nth++) {
+    const b = yield* business(), kept = yield* b.lookups([Asked]);
+    yield* b.tell([record("a", { n: 1 }, "ana")]);
+    yield* settle(kept);
+    for (const id of ["b", "c"]) yield* b.tell([record(id, { n: 1 })]);
+    const before = usable(b);
+    let moments = 0;
+    b.each.moment = Effect.suspend(() => (++moments === nth ? Effect.asVoid(does(b)).pipe(Effect.orDie) : Effect.void));
+    const ids = yield* found(kept, Asked, { n: 1 }).pipe(Effect.catchTag("LookupNotReady", () => Effect.succeed(null)));
+    b.each.moment = Effect.void;
+    more = moments >= nth;
+    if (ids !== null) assert.ok([["a", "b", "c"], then].some((a) => JSON.stringify(a) === JSON.stringify(ids)), `moment ${nth}: ${ids.join(" ")}`);
+    if (more && keeps) assert.deepEqual(usable(b), before, `moment ${nth}: the lookup was not wrong`);
+    if (more && !keeps) assert.deepEqual([yield* all(b, "lookup_row"), yield* all(b, "lookup_about")], [[], []], `moment ${nth}: a row of no lookup`);
+  }
+  assert.ok(nth > 6, `a find has ${nth} moments`);
 }));
 
 /** A process that ended: no step after it runs, and nothing can catch it. */

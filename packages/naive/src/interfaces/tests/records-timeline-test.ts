@@ -71,6 +71,9 @@ if (dirToRead === undefined) {
     const b = yield* business(), r = yield* b.records();
     yield* b.tell([{ node: "request/a", change: set({ name: "Ana" }), key: "ana" }]);
     yield* b.tell([{ node: "request/b", change: set({ name: "Ben" }), key: "ben" }]);
+    // A line about the person that erases nobody changes nothing.
+    yield* b.tell([{ node: "person/ana", change: null }]);
+    assert.deepEqual(yield* get(r, "a"), { name: "Ana" });
     yield* b.tell([erase("ana")]);
     // The erasure's line is enough, before the key is destroyed and after.
     for (const key of [b.keys.get("ana")!, "destroyed" as const]) {
@@ -136,6 +139,7 @@ if (dirToRead === undefined) {
       yield* b.tell([erase("ana")], {}, outcome);
     }
     assert.deepEqual((yield* r.list(Request)).map((x) => [x.id, got(x), x.line?.seq]), [["a", { n: 1 }, 1]]);
+    assert.deepEqual([yield* get(r, "a"), yield* get(r, "b")], [{ n: 1 }, null]);
   }));
 
   it("a read as of a time counts what was recorded by then, and what was so by then", Effect.gen(function* () {
