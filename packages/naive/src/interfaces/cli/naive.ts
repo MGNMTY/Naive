@@ -36,6 +36,8 @@
 //   naive phase [<next phase>] [--meet <criterion> --evidence <text>] [--reason] [--override <why>]
 //                                                   the venture development lifecycle: where the venture is, its gate's exit
 //                                                   criteria, and moving to the next phase once a person has met them
+//   naive phase --require "<what must be true>" --by <person>
+//                                                   a person adds one exit criterion to the phase the venture is in
 //   naive phase recycle <earlier phase> --by <person> --why <text> [--items <a,b>]
 //                                                   the gate's recycle outcome (EE-264): a person moves the venture back to an
 //                                                   earlier phase, recorded as a decided decision with its reason
@@ -53,7 +55,7 @@
 //                                                   venture it fits, or in the workspace inbox when unsure
 //   naive capture resolve <idea> --venture <dir> --by <person> [--override --why <text>]
 //                                                   mark the moment an idea became that business (EE-271), a person's
-//   naive idea <show|next|read|listen|set|confirm|clear> <idea> [<slot>]
+//   naive idea <new|show|next|read|listen|set|confirm|clear> <idea> [<slot>]
 //                                                   the slots of an idea's profile, which only its person confirms (EE-279)
 //   naive inbox [list | assign <chunk> <venture>]   the chunks waiting for the founder, and choosing their venture
 //   naive read <venture> <path>                     read another venture's published artifact, if the workspace allows
@@ -174,7 +176,10 @@
 //                                                   never change, and a change is a deviation or a new version
 //   naive prereg result <id> --measure <m>=<value> [--evidence <ref>] [--by <person>]
 //                                                   what was observed for one measure, with its pass or fail against
-//                                                   the registered threshold; the verdict over the test is a person's
+//                                                   the registered threshold
+//   naive prereg judge <id> --outcome <pass|fail|mixed|inconclusive> --by <person> [--action <persevere|pivot|stop>] [--why <text>]
+//                                                   a person's verdict over the whole test, written once, and what the
+//                                                   venture does next: the registered action unless --why says another
 //   naive staffing [status|draft|apply] [--json]   the specification gates, SAD's 0A to 1B asked of the venture's records,
 //                                                   then the staffing plan: draft files one decision a lead drafts with
 //                                                   proposed workers, refused while a gate is missing, and apply --by
@@ -259,8 +264,8 @@
 //                                                   met, ended, closed or cancelled) and each exit criterion met,
 //                                                   unmet or unresolved (EE-264). One whose criteria are all met
 //                                                   covers no workflow, and a person closes the record
-//   naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
-//                                                   a workspace with its clock and its first venture
+//   naive workspace init [<dir>] --name <name> | [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
+//                                                   a workspace with its clock, and its first venture when one is named
 //   naive workspace rename <name>                   rename the workspace this runs in (logged in its meta/provenance.jsonl)
 //   naive bugs [--all]                              open P0 and P1 bugs; stable means none
 //   naive handoff run <id> [--runner <id>]           a handoff's done-criteria, durable when naive.config.json sets durable.engine (EE-161)
@@ -534,6 +539,24 @@ function upgradeFramework(dir: string): number {
   return spawnSync(pm, args, { cwd: dir, stdio: "inherit" }).status ?? 1;
 }
 
+/** Every command's own lines from the top of this file, then the record commands' from mentura.ts, each named naive. */
+const help = (): string[] => {
+  const lines = (file: URL, from: string): string[] => readFileSync(file, "utf8").split("\n").filter((l) => l.startsWith("//   ")).map((l) => (from ? l.slice(5).replace(from, "naive ") : l.slice(5)));
+  return [...lines(new URL(import.meta.url), ""), "", "Record commands (the same as mentura <command>):", ...lines(new URL("./mentura.ts", import.meta.url), "mentura ")];
+};
+/** One command's lines with the lines that continue them, or none when no line names it. */
+const helpFor = (command: string): string[] => {
+  let ours = false;
+  return help().filter((l) => { if (/^\S/.test(l)) ours = l === `naive ${command}` || l.startsWith(`naive ${command} `); return ours && l !== ""; });
+};
+
+// Asking what a command does never runs it. naive new prints its own help (packages/create-venture/index.mjs).
+if (cmd && cmd !== "new" && rest.includes("--help")) {
+  const own = helpFor(cmd);
+  console.error((own.length ? own : help()).join("\n"));
+  process.exit(0);
+}
+
 if (cmd === "dev") await dev(here());
 else if (cmd === "check") process.exit(check(here()));
 else if (cmd === "types") {
@@ -610,15 +633,15 @@ else if (cmd === "build" || cmd === "start") {
   process.exit(run("packages/naive/src/engine/roadmaps.ts", ["list"]));
 } else if (cmd === "phase") {
   // The venture development lifecycle (packages/naive/src/engine/lifecycle.ts): where the venture is, its gate, moving on, and going back.
-  // naive phase | naive phase --meet <criterion> [--evidence <text>] | naive phase <next> [--reason] [--override]
+  // naive phase | naive phase --require "<what must be true>" | naive phase --meet <criterion> [--evidence <text>] | naive phase <next> [--reason] [--override]
   // naive phase recycle <earlier phase> --by <person> --why <text> [--items <a,b>]   the gate's recycle outcome (EE-264)
   const back = rest[0] === "recycle";
   const args = back ? rest.slice(1) : rest;
-  const flags = ["--venture", "--meet", "--evidence", "--reason", "--override", "--by", "--why", "--items"];
+  const flags = ["--venture", "--meet", "--require", "--evidence", "--reason", "--override", "--by", "--why", "--items"];
   const target = args.find((a, i) => !a.startsWith("--") && !flags.includes(args[i - 1]));
   const pass = ["evidence", "reason", "override", "by", "why", "items"].flatMap((k) => { const v = opt(k); return v !== undefined ? [`--${k}`, v] : []; });
-  const meet = opt("meet");
-  process.exit(run("packages/naive/src/engine/lifecycle.ts", [here(), ...(back ? ["recycle", target ?? ""] : meet ? ["meet", meet] : target ? ["advance", target] : []), ...pass, ...(rest.includes("--json") ? ["--json"] : [])]));
+  const meet = opt("meet"), require = opt("require");
+  process.exit(run("packages/naive/src/engine/lifecycle.ts", [here(), ...(back ? ["recycle", target ?? ""] : meet ? ["meet", meet] : require !== undefined ? ["require", require] : target ? ["advance", target] : []), ...pass, ...(rest.includes("--json") ? ["--json"] : [])]));
 } else if (cmd === "setup") {
   // Setup in the model's harness (EE-083): the state, the artifact, and the founder confirming relayed answers.
   process.exit(run("packages/naive/src/router/orchestration/setup.ts", [here(), ...(rest.length ? rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture") : ["state"])]));
@@ -678,7 +701,7 @@ else if (cmd === "build" || cmd === "start") {
     if (!ws) { console.error("no naive-workspace.json here or above"); process.exit(1); }
     process.exit(run("packages/naive/src/engine/workspace.ts", ["rename", ws, ...args.filter((a, i) => a !== "--workspace" && args[i - 1] !== "--workspace")]));
   }
-  console.error("naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
+  console.error("naive workspace init [<dir>] --name <name>\nnaive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
   process.exit(2);
 } else if (cmd === "bugs") {
   // The bug summary (packages/naive/src/engine/bugs.ts).
@@ -1043,13 +1066,11 @@ else if (cmd === "build" || cmd === "start") {
   if (rest[0] !== "retrieval") { console.error("usage: naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]"); process.exit(2); }
   const args = rest.slice(1);
   process.exit(run("packages/naive/src/engine/retrieval-export.ts", args.length && !args[0].startsWith("--") ? args : [here(), ...args]));
-} else if (cmd && cmd !== "help" && cmd !== "--help" && !rest.includes("--help")) {
+} else if (cmd && cmd !== "help" && cmd !== "--help") {
   // Every other command is a record command: the routes, drafts, decisions and freshness over the router (EE-030).
   // They live in mentura.ts, and naive runs them, so one CLI covers the whole venture; mentura stays as an alias.
   process.exit(run("packages/naive/src/interfaces/cli/mentura.ts", [cmd, ...rest]));
 } else {
-  const lines = (file: URL, from: string): string[] => readFileSync(file, "utf8").split("\n").filter((l) => l.startsWith("//   ")).map((l) => (from ? l.slice(5).replace(from, "naive ") : l.slice(5)));
-  const records = lines(new URL("./mentura.ts", import.meta.url), "mentura ");
-  console.error([...lines(new URL(import.meta.url), ""), "", "Record commands (the same as mentura <command>):", ...records].join("\n"));
-  process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 1 : cmd ? 0 : 2);
+  console.error(help().join("\n"));
+  process.exit(cmd ? 0 : 2);
 }

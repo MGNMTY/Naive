@@ -14,13 +14,12 @@
       "exit": {
         "requires": {
           "records": [
-            "ideas/graph",
             "people/founders",
             "strategy/goals",
             "strategy/pre-registration"
           ]
         },
-        "note": "The idea written down, who is building it, the first goals and a registered pre-registration for the first test. The pre-registration sets the standard of proof before the evidence arrives (EE-220)."
+        "note": "Who is building it, the first goals and a registered pre-registration for the first test. The idea itself is kept in its person's own space, and this exit does not check it. The pre-registration sets the standard of proof before the evidence arrives (EE-220)."
       },
       "unlocks": [
         "strategy-intake",
@@ -93,8 +92,8 @@
         "note": "A registered pre-registration, which every experiment has, public or not."
       },
       "exit": {
-        "requires": { "records": ["evidence"] },
-        "note": "A result for each experiment. Its verdict is a field on the experiment's pre-registration, which the requires shape cannot read: the shape says only that a record is live."
+        "requires": { "records": ["strategy/pre-registration#judged"] },
+        "note": "Every experiment started has a verdict. Record what was observed with naive prereg result, then judge it with naive prereg judge."
       },
       "unlocks": [
         "outreach",

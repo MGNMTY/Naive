@@ -19,7 +19,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { decisionFile, propose, recordOf } from "./decisions.ts";
 import { HOME } from "./packages.ts";
-import { agentFromEnv, entries as provenance, type Entry } from "../core/provenance.ts";
+import { agentFromEnv, entries as provenance, type Entry, withoutVersion } from "../core/provenance.ts";
 import { mark, notify } from "./stale.ts";
 import { isVentureDir, layoutOf, logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { readDataModel } from "../records/index.ts";
@@ -78,7 +78,7 @@ export function structural(dir: string, d: Pick<DecisionRecord, "merged" | "appl
   const changed = [...new Set([...(d.merged?.files ?? []), ...(d.applies_to ?? []).map((t) => t.file), ...(d.decides?.path ? [d.decides.path] : [])])];
   if (!changed.length) return { changed, records: [], functions: [] };
   const log: Entry[] = all?.provenance ?? provenance(dir);
-  const readers = log.filter((e) => (e.derived_from ?? []).some((x) => changed.includes(x))).map((e) => e.entity).filter((f) => !changed.includes(f) && !f.includes("://"));
+  const readers = log.filter((e) => (e.derived_from ?? []).some((x) => changed.includes(withoutVersion(x)))).map((e) => e.entity).filter((f) => !changed.includes(f) && !f.includes("://"));
   const records = [...new Set([...readers, ...byRefs(dir, changed, all?.files)])].sort();
   const functions = [...new Set([...changed, ...records].map(functionOf).filter((f) => f !== null))].sort((a, b) => FUNCTIONS.indexOf(a) - FUNCTIONS.indexOf(b));
   return { changed, records, functions };

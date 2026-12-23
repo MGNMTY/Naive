@@ -35,7 +35,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
-import { agentFromEnv, entries as provEntries, record as prov, recordEffect, withLockFileEffect } from "../core/provenance.ts";
+import { agentFromEnv, entries as provEntries, record as prov, recordEffect, withLockFileEffect, withoutVersion } from "../core/provenance.ts";
 import { files as ventureFiles, glob, resolve as resolveRoute, routes } from "../records/routes/routes.ts";
 import { connect, LOCAL, sourcesOf } from "../store/connectors/index.ts";
 import { decisions as decisionMatrix, type RankedDecision } from "./decisions.ts";
@@ -188,7 +188,7 @@ function covers(target: Target, item: { path: string; route: string; package: st
 // the draft was derived from). URLs and decision ids are not files and are left out.
 function normalizeDeps(list: string[] | undefined, byRoute: Map<string, string>, entries: ProvenanceEntry[], seen = new Set<string>()): string[] {
   const out: string[] = [];
-  for (const d of list ?? []) {
+  for (const d of (list ?? []).map(withoutVersion)) {
     if (isUrl(d) || /^[A-Z]+-\d+$/.test(d)) continue;
     if (d.startsWith("_drafts/")) {
       if (seen.has(d)) continue;
