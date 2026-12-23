@@ -1,0 +1,51 @@
+{
+  "id": "kernel-kind-registry",
+  "realizes": [
+    "kernel/purpose-and-context"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497",
+    "EE-498"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Context.Service",
+      "Layer.effect"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/purpose-and-context/README.md",
+        "case": "two executable models in one process each hold only the kinds and words of the products they enable",
+        "test": "packages/kernel/src/registry/kind-registry-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/purpose-and-context/README.md",
+        "case": "a kind that uses a word no enabled product has is refused when the layer is built",
+        "test": "packages/kernel/src/registry/kind-registry-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/purpose-and-context/README.md",
+        "case": "two products that bring one kind are refused, with every other broken rule named at once",
+        "test": "packages/kernel/src/registry/kind-registry-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/purpose-and-context/README.md",
+        "case": "a business with Daedalus off has none of its kinds and none of its words",
+        "test": "packages/daedalus/src/registry-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/registry/kind-registry-test.ts",
+      "packages/daedalus/src/registry-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/registry/kind-registry-test.ts",
+      "packages/daedalus/src/registry-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
