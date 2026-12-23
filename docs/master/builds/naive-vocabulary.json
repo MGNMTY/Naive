@@ -1,0 +1,41 @@
+{
+  "id": "naive-vocabulary",
+  "realizes": [
+    "kernel/vocabulary",
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-498"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a kind that uses a word nobody declared is a problem that names the kind, the place and the word",
+        "test": "packages/naive/src/engine/kinds/naive-words-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a kind of Daedalus's reads its own edge only in a vocabulary that has Daedalus's words",
+        "test": "packages/naive/src/engine/kinds/naive-words-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a product word the view lists and the code lacks, or the reverse, fails",
+        "test": "packages/naive/src/engine/kinds/naive-words-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/naive-words-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/naive-words-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik"
+  }
+}
