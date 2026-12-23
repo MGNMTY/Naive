@@ -424,6 +424,8 @@ export const steps: Step[] = [
   ["transcript diagnosis (human words only, redacted first, one raw draft per run)", "node", ["scripts/diagnose-transcripts-test.ts"]],
   ["dependency rules (no new cycle between units, one version per shared dependency)", "node", ["packages/daedalus/scripts/dependency-rules.ts"]],
   ["dependency rules break on copies that violate them", "node", ["packages/daedalus/scripts/dependency-rules-test.ts"]],
+  ["code placement (every file under packages/ sits in the lowest folder that contains everything using it, or below it, beyond the shrink-only list in packages/daedalus/scripts/code-placement.json, EE-523)", "node", ["packages/daedalus/scripts/code-placement.ts"]],
+  ["code placement breaks on copies that violate it (EE-523)", "node", ["packages/daedalus/scripts/code-placement-test.ts"]],
   ["layer rules (every source file has a layer in packages/daedalus/scripts/layers.json, and no import goes the wrong way between layers beyond the list in packages/daedalus/scripts/layer-rules.json, which may only shrink)", "node", ["packages/daedalus/scripts/layer-rules.ts"]],
   ["layer rules break on copies that violate them", "node", ["packages/daedalus/scripts/layer-rules-test.ts"]],
   ["stack rules (every source file has a stack layer in packages/daedalus/scripts/stack-layers.json, and no file tagged model, harness or runtime sits outside packages/naive/src/interfaces/ beyond the list in packages/daedalus/scripts/stack-rules.json, which may only shrink)", "node", ["packages/daedalus/scripts/stack-rules.ts"]],
