@@ -123,6 +123,7 @@ export const steps: Step[] = [
   ["ontology metamodel: packages/naive/src/terms/ontology.json validates, change lines with an unknown key or a wrong kind are rejected, SKOS and OWL mappings", "node", ["packages/naive/src/terms/ontology-metamodel-test.ts"]],
   ["operating rules: default module, invalid module, venture override", "node", ["packages/naive/src/terms/operating-rules-test.ts"]],
   ["integrations and interfaces", "node", ["packages/naive/src/checks/check-integrations.ts"]],
+  ["every reference between record types is in a field its schema has, so following it reads something", "node", ["packages/naive/src/records/reference-places-test.ts"]],
   ["data model and kits", "node", ["packages/naive/src/checks/check-data-model.ts"]],
   ["decision ids are unique", "node", ["packages/daedalus/src/checks/check-decisions-test.ts"]],
   ["decision enforcers: every in-force decision names the check, test, gate or bug path that fails when the repository disagrees with it, or is listed in decision-enforcers.json, which only shrinks (EE-357)", "node", ["packages/daedalus/src/checks/check-decisions.ts"]],

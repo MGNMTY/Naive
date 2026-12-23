@@ -1,0 +1,40 @@
+{
+  "id": "naive-reference-paths",
+  "realizes": [
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a reference in a list's items, or a map's values, names the list or the map with []",
+        "test": "packages/naive/src/records/reference-places-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a reference whose field no record has is named, and the type it would have reached",
+        "test": "packages/naive/src/records/reference-places-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a record type with no JSON schema is not judged",
+        "test": "packages/naive/src/records/reference-places-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/reference-places-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/records/reference-places-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
