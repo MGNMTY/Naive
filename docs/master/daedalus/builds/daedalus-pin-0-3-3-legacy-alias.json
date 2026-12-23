@@ -11,7 +11,7 @@
       {"source": "EE-478", "case": "company/daedalus.json, Naive's legacy alias of the release pin, stays in sync with daedalusVersion at 0.3.3", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
     ],
     "acceptance": ["packages/daedalus/src/testing/release-pin-test.ts"],
-    "skeleton": "",
+    "skeleton": "232ffc523540940b5489c839188eb1b608941602",
     "frozen": ["packages/daedalus/src/testing/release-pin-test.ts"],
     "agreed_by": "EE-478"
   }
