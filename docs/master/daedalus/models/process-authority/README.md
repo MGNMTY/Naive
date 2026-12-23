@@ -11,4 +11,4 @@ The model of Daedalus's process order and authority split ([groundwork and who r
 | ideabeforegroundwork.cfg | technical processes wait until groundwork is ready | breaks: `IdeaFollowsGroundwork` fails when an idea enters technical work before groundwork is ready |
 | agentdecides.cfg | only a person settles human-owned processes | breaks: `OnlyPersonSettlesHumanProcess` and `ValidatedRequiresPersonAndProgram` fail when an agent settles validation |
 
-The code it mirrors today: [`wellFormedAgreement` in `preflight.ts`](../../../../../packages/daedalus/scripts/preflight.ts#L197-L199) enforces that human-owned agreements carry a person decision or message id.
+The code it mirrors today: [`wellFormedAgreement` in `preflight.ts`](../../../../../packages/daedalus/scripts/preflight.ts#L198-L200) enforces that human-owned agreements carry a person decision or message id.
