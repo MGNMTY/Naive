@@ -15,9 +15,9 @@ const decoded = (header: string): unknown => { try { return JSON.parse(Buffer.fr
 export const readRefusal = (box: string, world: World, path: string, header: string | null): Refused | null => {
   if (header === null) return refuse("unnamed", "a read names who asks: sign it with a key this business holds");
   const raw = decoded(header), signed = parseSigned(raw);
-  if (!signed.ok) return refuse("identity-malformed", signed.why);
+  if (signed.ok === false) return refuse("identity-malformed", signed.why);
   const { holder } = signed.signed.act;
   const judged = judgeSigned({ business: box, keys: world.keys, people: world.people, roots: world.people }, raw, { route: path, action: "read", input: null, holder }, nowMs());
-  if (!judged.ok) return judged.rule === "identity-unknown-key" ? refuse("not-in-this-business", `${holder.id} is not in this business`) : refuse(judged.rule, judged.why);
+  if (judged.ok === false) return judged.rule === "identity-unknown-key" ? refuse("not-in-this-business", `${holder.id} is not in this business`) : refuse(judged.rule, judged.why);
   return holder.kind === "person" && world.people.includes(holder.id) ? null : refuse("not-in-this-business", `${holder.id} is not in this business`);
 };

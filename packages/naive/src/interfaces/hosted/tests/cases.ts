@@ -296,6 +296,17 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     assert.deepEqual(Object.keys(keys).sort(), [`boxes/${org.box}/keys/business`, `boxes/${org.box}/keys/person/${ines.person}`]);
   });
 
+  it("what is about a person is encrypted under that person's key, and the rest under the business's", async () => {
+    const ines = signer(), space = await spaceOf(who, ines), org = await businessOf(who, ines), theirs = `person/${ines.person}`;
+    const keysOf = async (box: string) => {
+      const { envelope } = JSON.parse(Object.values((await lab.stored(box)).objects)[0]!);
+      return envelope.events.map((e: any, i: number) => [e.kind, JSON.parse(envelope.payload).parts[i].key]);
+    };
+    assert.deepEqual(await keysOf(org.box), [["venture", "business"], ["founder", theirs], ["signing-key", "business"], ["signing-key", "business"]]);
+    const own = (await keysOf(space.box)).filter(([kind]: string[]) => kind !== "signing-key");
+    assert.deepEqual(own, [["workspace-founder", theirs], ["founder-private", theirs]]);
+  });
+
   it("the lookups a type declares are kept by the alarm, through the last line, with no one asking", async () => {
     const ines = signer(), { box } = await businessOf(who, ines);
     for (const n of [1, 2, 3]) assert.equal((await who.act(box, change(box, ines, { node: `support-case/case-${n}`, seen: 0, set: { id: `case-${n}`, opened: now(), channel: "email", summary: "Cannot sign in", status: "new", external_id: `h-${n}` } }))).status, 200);
