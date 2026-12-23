@@ -700,6 +700,8 @@ export interface RegisteredKind {
   readonly stageOf: (s: string) => Stage;
   /** `step` with the types erased, so one registry holds every kind. A derived kind refuses every event. */
   readonly stepRaw: (state: NodeState<string, unknown>, kind: string, payload: unknown, ctx: StepCtx) => Outcome<string, unknown>;
+  /** Why the event's spec cannot read this payload, or null. The door asks it of what a sender wrote, and replay never does. */
+  readonly unread: (event: string, payload: unknown) => string | null;
   /**
    * `stepRaw` with the kind's own guards replaced by the names in `holds`, which is the `g : String -> Bool` the Lean
    * model reads, and with `reduce`, `raises`, `clears` and `timers` left out, which it does not model. The generated
@@ -806,6 +808,10 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const initial: NodeState<string, unknown> | null = kind.source === "events"
     ? arriveAt(kind, kind.initial.s, kind.initial.data) as NodeState<string, unknown>
     : null;
+  const unread = (event: string, payload: unknown): string | null => {
+    const read = kind.source === "events" ? kind.events[event as keyof M & string]?.parse(payload) : undefined;
+    return read && !read.ok ? read.why : null;
+  };
   const machine = shaOf(table), earlier = kind.source === "events" && kind.earlier ? { ...kind.earlier, kind: describe(kind.earlier.kind) } : null;
   const alone = (events: readonly Occurrence[], on: Instant, from?: NodeState<string, unknown>): Replayed<string, unknown> =>
     replay(kind as NodeKind<string, unknown, Record<string, unknown>>, events, on, from as NodeState<string, unknown> | undefined);
@@ -834,7 +840,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const replayRaw = kind.source === "events" ? across : null;
   const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
   const registered: RegisteredKind = {
-    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,

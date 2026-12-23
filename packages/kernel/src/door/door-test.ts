@@ -351,6 +351,14 @@ it("a draft that waits for a named party is answered by that party, and a strang
   assert.deepEqual(yield* says(signed({ by: "ben", declines: 5 })), [7, "refused", "rejected"]);
 }));
 
+it("what an event's own spec cannot read is refused with its reason, and never reaches a guard", Effect.gen(function* () {
+  yield* start;
+  const relate = (set: Fields) => signed({ by: "ada", on: "relation/1", event: "propose", set });
+  assert.equal(yield* no(relate({ edge: "requires" })), "no-event");
+  assert.equal(yield* no(relate({ edge: "requires", dependent: "part/a", on: "part/a", valid: null })), "no-event");
+  assert.deepEqual(yield* says(relate({ edge: "requires", dependent: "part/a", on: "part/b", valid: null })), [3, "moved"]);
+}));
+
 it("a deadline stands as the line that started it recorded it, though its rule changed (models/replay-fix, gateonly)", Effect.gen(function* () {
   yield* start;
   const due = Date.parse("2026-01-31T00:00:00.000Z"), lines = yield* (yield* Timeline).read(0);

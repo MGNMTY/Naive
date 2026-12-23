@@ -80,6 +80,8 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       if (!said) return refuse("no-event", `${e.event} changes nothing`);
       if (said.event !== e.event) return refuse("no-row", `a ${state.s} ${e.kind} has no ${e.event}: it takes ${said.event}`);
     }
+    const payload = payloadOf(kind, e.event, change), unread = kind.unread(e.event, payload);
+    if (unread !== null) return refuse("no-event", `${e.node} cannot read this ${e.event}: ${unread}`);
     const named = envelope.entryclass === "act" ? e.override : null;
     const ctx: StepCtx = {
       node, actor, at: world.at, admitted: false, override: named?.reason ?? null, passes: named ? [named.guard] : [],
@@ -90,10 +92,10 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       const value = name === "id" ? parsed.part ?? parsed.key : change?.set[name] ?? (state.data as Record<string, unknown> | null)?.[name];
       return typeof value === "string" ? value : token;
     });
-    const asked = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
+    const asked = kind.stepRaw(state, e.event, payload, ctx);
     // A person may have given this class of decision away before. It covers the move and never the content: `said` and `fields` still hold it.
     const right = asked.held && envelope.entryclass === "draft" && spec?.right !== undefined && model.holds(spec.right, actor, (of) => world.nodes(of) ?? []) ? spec.right : undefined;
-    const out = right === undefined ? asked : kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), { ...ctx, admitted: true });
+    const out = right === undefined ? asked : kind.stepRaw(state, e.event, payload, { ...ctx, admitted: true });
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
     // Only an agent drafts. A person who may not make a move is told so, and asks nobody to sign it for them.
     if (out.held && envelope.entryclass !== "draft") return refuse("authority", told(spec?.why ?? ""));
