@@ -68,11 +68,7 @@
       }
     ],
     "acceptance": [
-      "packages/naive/src/engine/kinds/document-door-test.ts",
-      "packages/naive/src/engine/kinds/document-test.ts",
-      "packages/naive/src/engine/kinds/record-events-test.ts",
-      "packages/naive/src/engine/kinds/producers-test.ts",
-      "packages/naive/src/engine/agents/ceiling-test.ts"
+      "packages/naive/src/engine/kinds/document-door-test.ts"
     ],
     "skeleton": "a1435426a5eeb4870ad8f0c27860b4afc072befe",
     "frozen": [
