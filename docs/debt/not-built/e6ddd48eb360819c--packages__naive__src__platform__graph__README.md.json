@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "e6ddd48eb360819c",
+  "owner": "V5",
+  "text": "- `get` reads the lines that touched its record and the lines of the person whose key it is under, and no other. `list` goes through every line from the first, 16 at a time. The cache of folded values is not built."
+}

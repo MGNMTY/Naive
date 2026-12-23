@@ -339,7 +339,7 @@ const snapshot = (b: Business) => b.store.transact((sql): Snapshot => sql("SELEC
 const putBack = (b: Business, to: Snapshot) => b.store.transact((sql) => {
   for (const [name, rows] of to) {
     sql(`DELETE FROM ${name}`);
-    for (const row of rows) sql(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row).map((v) => (typeof v === "number" || v === null ? v : String(v))));
+    for (const row of rows) sql(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row).map((v) => (typeof v === "number" ? v : v === null ? null : String(v))));
   }
 });
 const tableOf = (from: Snapshot, name: string) => from.find(([t]) => t === name)?.[1] ?? [];

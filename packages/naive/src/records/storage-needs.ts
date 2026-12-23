@@ -1,7 +1,7 @@
 // What a record type needs from storage, what a store provides, and whether the store can hold the type (EE-486,
 // docs/master/B7-ownership-and-master-records/storage-needs.md). A record type declares its needs in its module:
-// volume, the record types it must change together with in one act, numbering, and the fields it is looked up by. A type that declares none takes
-// its data category's defaults. A store is a module that states what it provides. `fits` compares the two. Every
+// volume, the record types it must change together with in one act, numbering, and the fields it is looked up by. A type
+// that declares none takes its data category's defaults. A store is a module that states what it provides. `fits` compares the two. Every
 // function here is pure: asking twice gives the same answer, and nothing is written.
 //
 // The three computed needs (lookup, large content, erasable) are not built: a store states them, and `fits` does not

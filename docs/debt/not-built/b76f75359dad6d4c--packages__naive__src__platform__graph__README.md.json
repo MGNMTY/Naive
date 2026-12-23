@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "b76f75359dad6d4c",
+  "owner": "V5",
+  "text": "- `keep` does the next step and says when to call it again: at most 500 records read, 500 lines folded or 500 rows deleted. The host calls it from its alarm, which is not built. A record that cannot be read stops the lookups of its type, is named by `find`, and is tried again after a minute."
+}

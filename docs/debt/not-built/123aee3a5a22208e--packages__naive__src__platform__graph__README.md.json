@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "123aee3a5a22208e",
+  "owner": "V5",
+  "text": "- `find` answers only when the lookup has folded every shipped line. It folds up to 2,000 lines itself first, and else fails with `LookupNotReady`. Each record it found is read again before it is given. When one does not hold the value, the lookup is dropped and built again, and an error is logged; raising a finding is not built."
+}

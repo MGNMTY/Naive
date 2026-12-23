@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/platform/graph/README.md",
-  "anchor": "5dd580abe0f245d5",
-  "owner": "V5",
-  "text": "- Each read goes through every line from the first, 16 at a time, and keeps the records it was asked for. The cache of folded values is not built."
-}
