@@ -1,6 +1,5 @@
 // A whole executable model in this process, for an application's own tests and its first run. It is the kernel's real
-// door, timeline and durable work. What it leaves out is what a host is for: its receipt key dies with the process,
-// nothing it keeps is sealed, and no line is kept anywhere but the timeline it is given.
+// door, timeline and durable work. What it leaves out is what a host is for: it keeps no key, nothing it holds is sealed, and no line is kept anywhere but the timeline it is given.
 
 import { generateKeyPairSync, randomUUID, sign as signature, verify, type KeyObject } from "node:crypto";
 import { Clock, Effect, Layer, Option, Queue, Schema } from "effect";
@@ -26,6 +25,8 @@ export interface LocalModel<P> {
   /** Left out, the lines are in memory. */
   readonly timeline?: ReturnType<typeof memoryTimeline>;
   readonly limits?: HostShape["limits"];
+  /** The private key its receipts are signed with. Left out, one that dies with the process, so a receipt from before is checked by nobody. */
+  readonly receipts?: KeyObject;
 }
 
 const RUNNER = "runner";
@@ -38,9 +39,9 @@ const proves = (known: readonly Known[]) => (e: Envelope): Effect.Effect<void, U
 
 /** Every service a caller needs, with the model running: what its lines owe is started, and its deadlines ring. */
 export const localModel = <P = never>(m: LocalModel<P>) => {
-  const receipts = generateKeyPairSync("ed25519"), runner = generateKeyPairSync("ed25519");
+  const receipts = m.receipts ?? generateKeyPairSync("ed25519").privateKey, runner = generateKeyPairSync("ed25519");
   const host = Layer.succeed(Host, {
-    source: m.source, key: receipts.privateKey, limits: m.limits ?? { perSigner: { lines: 10_000, windowSeconds: 60 }, envelopeBytes: 1_000_000 },
+    source: m.source, key: receipts, limits: m.limits ?? { perSigner: { lines: 10_000, windowSeconds: 60 }, envelopeBytes: 1_000_000 },
     // A payload that does not open is not what anybody signed, so it opens to nothing and the door says that.
     open: (payload) => Effect.succeed(Option.getOrElse(opened(payload), () => ({ digests: [], parts: [] }))), ship: () => Effect.void,
   });

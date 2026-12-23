@@ -19,5 +19,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 ## The code it is held to
 
 - [What named parties agreed to](../../../../../packages/kernel/src/door/content-change.ts#L53-L54) is no one person's to change, the action `Revise`.
-- [An act names what its signer read](../../../../../packages/kernel/src/door/door.ts#L103-L104), the condition on `read` in `Consent`.
+- [An act names what its signer read](../../../../../packages/kernel/src/door/door.ts#L106-L107), the condition on `read` in `Consent`.
 - Clearing the consents is the kind's own, as in [the contract Polity's walk uses](../../../../../packages/kernel/test/apps/polity/kinds.ts), the action `Reword`.

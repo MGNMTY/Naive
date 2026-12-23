@@ -2,7 +2,7 @@
 // lands one line, judging again whenever another line landed first. Nothing about a line leaves before the line is
 // kept outside the host.
 
-import type { KeyObject } from "node:crypto";
+import { createPublicKey, type KeyObject } from "node:crypto";
 import { Clock, Context, Data, Effect, Schema } from "effect";
 import type { Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
@@ -38,6 +38,9 @@ export interface HostShape {
   readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
 }
 export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
+
+/** The public half of the key this model signs receipts with. A caller elsewhere gets it from the host once, and keeps it. */
+export const receiptKey = Effect.map(Host, ({ key }) => createPublicKey(key));
 
 export interface Answer { readonly seq: number; readonly outcome: Outcome; readonly receipt: Receipt }
 

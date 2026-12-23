@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/kernel/src/receipts-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "be2be7a1c18e2fccfa97b268f56aa45692f2ec2d",
     "frozen": [
       "packages/kernel/src/receipts-test.ts"
     ],

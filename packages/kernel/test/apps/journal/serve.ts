@@ -1,9 +1,10 @@
 // The door of a journal over HTTP, for a client in another language: `POST /act` takes a signed envelope and `GET /`
 // gives what the reader who signed the question may read. For this walk only: it listens on this machine.
-//   node serve.ts <folder> '{"ada": {"as": "act", "publicKey": "<PEM>"}}'
-import { createPublicKey, verify } from "node:crypto";
+//   node serve.ts <folder> '{"ada": {"as": "act", "publicKey": "<PEM>"}}' < <the key it signs receipts with, as PEM>
+import { createPrivateKey, createPublicKey, verify } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { text } from "node:stream/consumers";
 import { Cause, Effect, Layer } from "effect";
 import { act, filesTimeline, localModel, look, NodeFs, type Envelope, type Reader } from "../../../src/index.ts";
 import { NTS } from "./kinds.ts";
@@ -12,7 +13,7 @@ const [folder = "", known = "{}"] = process.argv.slice(2);
 const signers = Object.entries(JSON.parse(known) as Record<string, { as: Envelope["entryclass"]; publicKey: string }>).map(([actor, k]) => ({ actor, as: k.as, publicKey: createPublicKey(k.publicKey) }));
 const model = localModel({
   source: "journal", products: [NTS], timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)),
-  signers,
+  signers, receipts: createPrivateKey(await text(process.stdin)),
 });
 
 const body = (req: IncomingMessage) => Effect.tryPromise(async () => { const all: Buffer[] = []; for await (const c of req) all.push(c as Buffer); return JSON.parse(Buffer.concat(all).toString()) as Envelope; });

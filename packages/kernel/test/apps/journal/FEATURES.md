@@ -42,6 +42,14 @@ It prints each act, each answer and each check, and exits 1 when a check fails. 
 - **What proves it works?** The same envelope three times is one line and one answer, the same id over other bytes is `IdReused`, a stale read is `SubjectMoved`, and a payload altered after signing is `Unsigned`.
 - **What goes wrong?** A client that lost the answer must send the envelope it kept. A new one with the same words is a new act.
 
+## Receipts
+
+- **What is it?** The model's signature that it keeps this act, with this outcome, at this place. It holds the line beside the envelope, so whoever sent the envelope can hash the two together.
+- **How does the app reach it?** `kept` in `nts.py`, given the envelope it sent, the answer and the model's public key. In TypeScript that is `provesKept`, and `receiptKey` gives the key.
+- **How do I run it?** The walk, "Wrong turns" and "The process dies between two acts".
+- **What proves it works?** The receipt holds for its own act and for no other act, outcome or key, and it holds after the process that gave it is gone.
+- **What goes wrong?** A client that asks the model for its key each time trusts whoever answers. It gets the key once, from whoever runs the host.
+
 ## Reading: `look` and `visibility`
 
 - **What is it?** Every node the reader may read, as the door would judge it now, with what reaches it and the `seen` to sign with.
@@ -56,4 +64,4 @@ It prints each act, each answer and each check, and exits 1 when a check fails. 
 - **How does the app reach it?** `localModel({ timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)) })`.
 - **How do I run it?** The walk, "The process dies between two acts".
 - **What proves it works?** Killed before the write and after it, and sent the same envelope again, the act is there once. Python checks every hash in the chain itself.
-- **What goes wrong?** Nothing is sealed: the journal's words are in the files. `localModel` makes a new receipt key at each start and shows it to nobody, so this client cannot check a receipt.
+- **What goes wrong?** Nothing is sealed: the journal's words are in the files.

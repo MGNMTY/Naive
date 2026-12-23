@@ -17,13 +17,15 @@ from http.client import HTTPException
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+from cryptography.hazmat.primitives import serialization as pem  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
 
-from nts import SAFE, Door, Signer, ask, canonical, number, sign  # noqa: E402
+from nts import SAFE, Door, Signer, ask, canonical, kept as provably_kept, number, sign  # noqa: E402
 
 HERE = Path(__file__).parent
 PUBLISHED = HERE.parents[2] / "published" / "envelope-vectors.json"
 ada, ben, reader = Signer("ada", "act"), Signer("ben", "act"), Signer("reader", "draft")
+operator = Ed25519PrivateKey.generate()  # whoever runs the host keeps this, and gives everyone its public half
 stranger = Signer("ada", "act")  # ada's name over a key nobody here knows
 
 
@@ -36,7 +38,9 @@ class Host:
 
     def start(self) -> None:
         known = json.dumps({s.actor: s.public for s in (ada, ben, reader)})
-        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.folder), known], stdout=subprocess.PIPE, text=True)
+        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.folder), known], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.process.stdin.write(operator.private_bytes(pem.Encoding.PEM, pem.PrivateFormat.PKCS8, pem.NoEncryption()).decode())
+        self.process.stdin.close()
         self.door = Door(f"http://127.0.0.1:{self.process.stdout.readline().strip()}/")
 
     def kill(self) -> None:
@@ -161,6 +165,9 @@ with tempfile.TemporaryDirectory() as folder:
         count = len(host.lines())
         again = [host.door.send(confirmed) for _ in range(2)]
         check("the same envelope twice more has the same answer and adds no line", [a[1]["seq"] for a in again] == [count, count] and len(host.lines()) == count)
+        check("the receipt proves that this act was kept, under the operator's key alone", provably_kept(confirmed, again[0][1], operator.public_key()) and not provably_kept(confirmed, again[0][1], ben.key.public_key()))
+        other = sign(ada, [ask("entry/b", "write", host.node("entry/b")["seen"], words="And slower still.")])
+        check("and proves nothing of another act, or of another outcome", not provably_kept(other, again[0][1], operator.public_key()) and not provably_kept(confirmed, {**again[0][1], "outcome": {"_tag": "held"}}, operator.public_key()))
         refused("the same id over other bytes", sign(ada, [ask("entry/c", "start", words="x")], id=confirmed["id"]), "IdReused")
         say(ada, "grant/b", "revoke")
         say(ada, "reading/b", "keep")
@@ -218,6 +225,7 @@ with tempfile.TemporaryDirectory() as folder:
         count = len(host.lines())
         answer = host.door.send(kept)
         check("sent again after a crash that lost the answer, it is answered and not done twice", answer[0] == 200 and answer[1]["seq"] == count == len(host.lines()))
+        check("and its receipt holds, though the process that did it is gone", provably_kept(kept, answer[1], operator.public_key()))
         # Killed a little later each time, until the process has died on both sides of the write.
         found: dict[bool, int] = {False: 0, True: 0}
         for ms in range(0, 200, 3):

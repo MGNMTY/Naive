@@ -17,7 +17,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 SAFE = 2**53 - 1
@@ -103,6 +104,24 @@ def sign(who: Signer, asks: list[dict], source: str = "journal", salts: list[str
     }
     signature = base64.b64encode(who.key.sign(canonical(envelope).encode())).decode()
     return {**envelope, "payload": canonical({"digests": digests, "parts": parts}), "signature": signature}
+
+
+def kept(envelope: dict, answer: dict, key: Ed25519PublicKey) -> bool:
+    """Whether the model whose key this is keeps this very envelope, with this outcome, at this place."""
+    receipt, seq = answer["receipt"], answer["seq"]
+    beside, signed = receipt["beside"], receipt["signed"]["checkpoint"]
+    if not (beside["seq"] == signed["size"] == seq and beside["outcome"] == answer["outcome"]):
+        return False
+    line = sha(canonical({**beside, "envelope": envelope}))
+    # The tree of RFC 9162: a leaf is hashed after a 0, a pair after a 1. This is the last leaf, so each step has it on the right.
+    root = hashlib.sha256(b"\0" + bytes.fromhex(line)).digest()
+    for left in receipt["proof"]:
+        root = hashlib.sha256(b"\1" + bytes.fromhex(left) + root).digest()
+    try:
+        key.verify(base64.b64decode(receipt["signed"]["signature"]), canonical(["kernel/checkpoint/v1", signed["source"], seq, signed["root"]]).encode())
+    except InvalidSignature:
+        return False
+    return receipt["line"] == line and signed["root"] == root.hex()
 
 
 @dataclass

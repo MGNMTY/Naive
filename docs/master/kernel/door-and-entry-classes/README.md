@@ -250,7 +250,7 @@ Bound to `packages/kernel/src/ports/errors.ts` (`Refused`), `packages/kernel/src
 
 ### Observation
 
-Bound to `packages/kernel/src/door/door.ts` (the span `kernel/admit`, with the node, the outcome and the rule) and `packages/kernel/src/ports/timeline-proofs.ts` (the signed receipt).
+Bound to `packages/kernel/src/door/door.ts` (the span `kernel/admit`, with the node, the outcome and the rule) and `packages/kernel/src/ports/timeline-proofs.ts` (the signed receipt). A receipt carries all its line says beside the envelope, so whoever sent the envelope hashes the two together and checks with the model's public key that this act was kept, with this outcome, at this place (`provesKept`). A line's hash alone would tie it to no act.
 
 ## Relationships
 
