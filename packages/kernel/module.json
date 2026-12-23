@@ -2,7 +2,8 @@
   "realizes": [
     "kernel/releases-and-consumers",
     "kernel/purpose-and-context",
-    "kernel/timeline"
+    "kernel/timeline",
+    "kernel/vocabulary"
   ],
   "zone": "product"
 }

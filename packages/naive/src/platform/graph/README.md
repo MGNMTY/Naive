@@ -72,10 +72,9 @@ These files are the shared kernel's design written as the code it is ([the kerne
 | [`content-change.ts`](./content-change.ts) | Which states are settled, worked out from the kind's table, and who may change what a node says in each. Tested by [`content-change-test.ts`](./content-change-test.ts). Design for the kernel, not wired |
 | [`payload-parts.ts`](./payload-parts.ts) | What a line's payload holds: one part per event with its own key, salt and digest, holding what the event changed, and a node's content folded from the changes. Tested by [`payload-parts-test.ts`](./payload-parts-test.ts). Design for the kernel, not wired |
 | [`side-effect-run.ts`](./side-effect-run.ts), [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | A side effect's run and a program's cancel, the receiver's order rule for messages and what its door answers while it is paused or closing (`receiverAnswer`), and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
-| [`vocabulary-merge.ts`](./vocabulary-merge.ts) | One executable model's vocabulary: `mergeVocabulary` refuses a word outside its product's prefix, `storeOnce` keeps each vocabulary under its hash, `wordsFor` reads a line with its own. Tested by [`vocabulary-merge-test.ts`](./vocabulary-merge-test.ts) |
 | [`held-draft.ts`](./held-draft.ts) | An agent's held draft: `heldLine` moves nothing, and `accept` judges the drafted event again. Tested by [`held-draft-test.ts`](./held-draft-test.ts) |
 | [`compare-append.ts`](./compare-append.ts) | What replay does with a line: `stepsOnReplay` steps only a moved one, `answersFrom` takes the guards' answers from it, `judgeAll` judges a line's events in order; the replay check a release must pass, and who moves a pin (`pinMove`). The envelope and compare and append are the kernel's [timeline port](../../../../kernel/src/ports/timeline.ts). Tested by [`compare-append-test.ts`](./compare-append-test.ts) |
-| [`door-limits.ts`](./door-limits.ts), [`kernel-word.ts`](./kernel-word.ts) | Rate and size limits at the door, and a word's life. Tested by their `-test.ts` files |
+| [`door-limits.ts`](./door-limits.ts) | Rate and size limits at the door. Tested by [`door-limits-test.ts`](./door-limits-test.ts) |
 
 ## The three strata of a read
 

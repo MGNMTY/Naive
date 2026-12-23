@@ -81,7 +81,7 @@ export class StoreFailed extends Data.TaggedError("StoreFailed")<{ readonly op: 
 
 const sorted = (x: unknown): unknown => Array.isArray(x) ? x.map(sorted)
   : x !== null && typeof x === "object" ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, sorted(v)])) : x;
-const canonical = (x: unknown): string => JSON.stringify(sorted(x));
+export const canonical = (x: unknown): string => JSON.stringify(sorted(x));
 
 /** The bytes a signature covers. */
 export const signedBytes = ({ signature: _s, payload: _p, ...signed }: Envelope): string => canonical(signed);
