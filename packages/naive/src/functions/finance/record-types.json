@@ -23,7 +23,7 @@
         "cost_driver": { "type": "string", "description": "What drives the cost on this account, in plain words, when it is a cost the business measures by driver" },
         "note": { "type": "string", "description": "What belongs on it and what does not" }
       },
-      "refs": [{ "field": "parent", "to": "ledger-account", "edge": "contains", "dependent": "other" }, { "field": "money_account", "to": "money-account" }],
+      "refs": [{ "field": "parent", "to": "ledger-account", "edge": "contains", "dependent": "other" }, { "field": "money_account", "to": "money-account", "edge": "on" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },
       "why": "Once money moves in and out every week, the business needs one agreed list of accounts or every report counts the same cost twice"
     },
@@ -158,7 +158,7 @@
         "spend": { "type": "string", "description": "The spend register id a bill received was recorded under" }
       },
       "refs": [
-        { "field": "customer", "to": "customer" },
+        { "field": "customer", "to": "customer", "edge": "on" },
         { "field": "supplier", "to": "supplier" },
         { "field": "order", "to": "purchase-order" },
         { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
@@ -193,8 +193,8 @@
         "journal_entry": { "type": "string", "description": "The journal entry id posted for it" }
       },
       "refs": [
-        { "field": "money_account", "to": "money-account" },
-        { "field": "counterparty", "to": "party" },
+        { "field": "money_account", "to": "money-account", "edge": "on" },
+        { "field": "counterparty", "to": "party", "edge": "on" },
         { "field": "invoice", "to": "invoice", "edge": "derives" },
         { "field": "spend", "to": "spend-register" },
         { "field": "journal_entry", "to": "journal-entry", "edge": "on", "dependent": "other" }
@@ -237,9 +237,9 @@
         "spend": { "type": "string", "description": "The spend register id the cost was recorded under" }
       },
       "refs": [
-        { "field": "person", "to": "people" },
+        { "field": "person", "to": "people", "edge": "on" },
         { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
-        { "field": "money_account", "to": "money-account" },
+        { "field": "money_account", "to": "money-account", "edge": "on" },
         { "field": "payment", "to": "payment", "edge": "on", "dependent": "other" },
         { "field": "spend", "to": "spend-register" }
       ],
@@ -306,7 +306,7 @@
       "refs": [
         { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
         { "field": "lines[].product", "to": "product" },
-        { "field": "budget", "to": "budget" }
+        { "field": "budget", "to": "budget", "edge": "on" }
       ],
       "need_now": { "discovery": 0.1, "validation": 0.3, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
       "why": "A business with money going out needs to say when it runs out, and a forecast nobody can read back against its assumptions is only a feeling"
@@ -336,8 +336,8 @@
         "terms": { "type": "string", "description": "What the business is bound to beyond the rate and the date, in plain words, with the contract holding the full wording" }
       },
       "refs": [
-        { "field": "counterparty", "to": "party" },
-        { "field": "money_account", "to": "money-account" },
+        { "field": "counterparty", "to": "party", "edge": "on" },
+        { "field": "money_account", "to": "money-account", "edge": "on" },
         { "field": "collateral", "to": "fixed-asset" }
       ],
       "decision_class": "legal-or-terms",
@@ -366,7 +366,7 @@
         "exemption_reason": { "type": "string", "description": "Why the business is exempt or zero rated, where it is" },
         "obligation": { "type": "string", "description": "The obligation id that tracks the duty this registration creates" }
       },
-      "refs": [{ "field": "authority", "to": "party" }, { "field": "obligation", "to": "obligation" }],
+      "refs": [{ "field": "authority", "to": "party", "edge": "on" }, { "field": "obligation", "to": "obligation" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.7, "scale": 0.8, "platform": 0.8 },
       "why": "A missed registration or a missed due date costs a small business real money, and the list of what it is registered for has to live outside the founder's memory"
     },
@@ -394,9 +394,9 @@
         "risk": { "type": "string", "description": "The risk id it realises, where one was already on the register" }
       },
       "refs": [
-        { "field": "accounts[]", "to": "money-account" },
-        { "field": "involves[]", "to": "party" },
-        { "field": "reported_to", "to": "party" },
+        { "field": "accounts[]", "to": "money-account", "edge": "on" },
+        { "field": "involves[]", "to": "party", "edge": "on" },
+        { "field": "reported_to", "to": "party", "edge": "on" },
         { "field": "decision", "to": "decision-record", "edge": "naive:cites" },
         { "field": "risk", "to": "risk", "edge": "on" }
       ],
@@ -449,7 +449,7 @@
         "journal_entry": { "type": "string", "description": "The journal entry id posted for the run" }
       },
       "refs": [
-        { "field": "lines[].person", "to": "people" },
+        { "field": "lines[].person", "to": "people", "edge": "on" },
         { "field": "tax_registration", "to": "tax-registration", "edge": "naive:feeds" },
         { "field": "payment", "to": "payment", "edge": "contains" },
         { "field": "journal_entry", "to": "journal-entry", "edge": "on", "dependent": "other" }
@@ -528,9 +528,9 @@
         "payment": { "type": "string", "description": "The payment id that settled the duty and tax" }
       },
       "refs": [
-        { "field": "exporter", "to": "party" },
-        { "field": "importer", "to": "party" },
-        { "field": "broker", "to": "party" },
+        { "field": "exporter", "to": "party", "edge": "on" },
+        { "field": "importer", "to": "party", "edge": "on" },
+        { "field": "broker", "to": "party", "edge": "on" },
         { "field": "screening", "to": "trade-screening" },
         { "field": "payment", "to": "payment", "edge": "requires" }
       ],

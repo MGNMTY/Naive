@@ -119,7 +119,7 @@
         },
         "received": { "type": "string", "format": "date" }
       },
-      "refs": [{ "field": "customer", "to": "customer" }, { "field": "case", "to": "support-case", "edge": "on" }],
+      "refs": [{ "field": "customer", "to": "customer", "edge": "on" }, { "field": "case", "to": "support-case", "edge": "on" }],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that sells goods takes some back, and each return moves money and stock"

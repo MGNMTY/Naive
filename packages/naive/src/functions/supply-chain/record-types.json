@@ -100,7 +100,7 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         }
       },
-      "refs": [{ "field": "purchase_order", "to": "purchase-order" }, { "field": "customer", "to": "customer" }, { "field": "carrier", "to": "supplier" }],
+      "refs": [{ "field": "purchase_order", "to": "purchase-order" }, { "field": "customer", "to": "customer", "edge": "on" }, { "field": "carrier", "to": "supplier" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that moves goods needs each consignment tracked to the door, because the date it arrived is the supplier's real lead time and the carrier's real score"
     },
@@ -181,7 +181,7 @@
         "purchase_order": { "type": "string", "description": "The purchase order id raised to fulfil it" },
         "note": { "type": "string" }
       },
-      "refs": [{ "field": "budget", "to": "budget" }, { "field": "suggested_supplier", "to": "supplier" }, { "field": "purchase_order", "to": "purchase-order" }],
+      "refs": [{ "field": "budget", "to": "budget", "edge": "naive:feeds" }, { "field": "suggested_supplier", "to": "supplier" }, { "field": "purchase_order", "to": "purchase-order" }],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "Once more than one person can ask the business to buy something, the ask is written down and approved before any money moves"
