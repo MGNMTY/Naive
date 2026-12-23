@@ -67,7 +67,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | Path | README |
 |---|---|
 | `packages/naive/src/interfaces/` | [The CLI, MCP server, HTTP API, harness adapters and plugin skills](./packages/naive/src/interfaces/README.md) |
-| `packages/hosted/` | [The Naive platform's Worker: accounts, the passkey page and sign-in for assistants](./packages/hosted/README.md) |
+| `packages/hosted/` | [The Naive platform's Worker](./packages/hosted/README.md) |
 | `company/agents/` | [Naive's own roles, which work on this repository](./company/agents/README.md) |
 | `company/site/` | Naive's marketing site, its own npm project (`company/site/AGENTS.md`) |
 
@@ -82,7 +82,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
 | `scripts/` | The quick check and the transcript diagnosis |
-| `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion, the shard seconds, the layer, stack and dependency rules with the lists they read, the registry check (`registries.json`, D11, EE-346) and the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
+| `packages/daedalus/scripts/` | [The build kit's tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored pins, the reflow, the `.mjs` to `.ts` conversion, the shard seconds, the layer, stack and dependency rules, the registry check (`registries.json`, D11, EE-346) and the stack register (`stack-register.json`, every technology with its version and view, held by `check-stack-register.ts`, EE-355) |
 | `tools/` | [The tools zone: the vendored source we build against](./tools/README.md) |
 
 ## Layers the checks enforce
