@@ -21,3 +21,18 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 - `row` and what `Bounds` decides: [the runs in a row since the last write by hand](../../../../../packages/naive/src/engine/due.ts#L333-L336), after which [the loop asks](../../../../../packages/naive/src/engine/loop.ts#L201).
 
 The bound is three in the code and two in the model. The model leaves out clock slots: a program with a schedule also comes round at its next one.
+
+## Runtime view: a run finds its records missing
+
+Trigger: the loop starts a due program whose entry guards need a record nobody has written. Actors: the loop and the runner (code), a person outside. The steps are in [grammar-and-packs.md, 9.2](../../grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program).
+
+1. The runner starts the run: workflow-run, absent to running. No entry guard holds, so it ends the run: running to incomplete, with the record types the closed guards read.
+2. The run log keeps the line. The loop asks nobody, because nothing failed.
+3. A person writes the record through the door. At the next tick due finds a write to one of those types after the run began, and the loop starts a new run.
+4. End state: the new run is finished, and the old one stays incomplete.
+
+Failure path, from the models' bug paths:
+
+- `mr-end.cfg`: the person writes the record while the first run is still ending. Counting only writes after its line would lose the record, so a write counts from when the run began.
+- `mr-echo.cfg`: two programs wait on each other, and each writes something the other one waits for. After three such runs in a row with no write by hand between them, a person is asked.
+- `mr-failed.cfg` and `mr-deaf.cfg`: the line says failed, so a person is asked to repeat what never failed, or nothing starts the program again at all.

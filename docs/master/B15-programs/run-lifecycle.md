@@ -417,4 +417,4 @@ stateDiagram-v2
   s3 --> [*]
 ```
 
-The walk from draft to answer, with each bug path, is the [runtime view](README.md#one-order-three-tasks-one-question-the-held-chain-bug-paths) on the view's page.
+The walk from draft to answer, with each bug path, is the [runtime view](models/held-chain/README.md#one-order-three-tasks-one-question-the-held-chain-bug-paths) on the view's page.
