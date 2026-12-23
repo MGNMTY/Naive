@@ -1,0 +1,40 @@
+{
+  "id": "kernel-receipts",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-384"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "whoever sent an act checks its receipt with the model's key alone, at every length of the timeline",
+        "test": "packages/kernel/src/receipts-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a receipt for one act proves no other act, outcome or place",
+        "test": "packages/kernel/src/receipts-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a receipt from before a restart holds after it, under the key the operator kept",
+        "test": "packages/kernel/src/receipts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/receipts-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/receipts-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
