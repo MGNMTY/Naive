@@ -9,8 +9,9 @@ import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
 import { answers, IdReused, movedSince, signedBytes, snapshotOf, Timeline, type Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, type Change, type Part } from "../reads/payload-parts.ts";
-import { worldAt } from "../reads/world.ts";
-import { judge, type Rules } from "./judge.ts";
+import { worldAt, type EdgesOf, type Model } from "../reads/world.ts";
+import { KindRegistry } from "../registry/kind-registry.ts";
+import { judge } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
 
 /** The envelope's signature is not its actor's. */
@@ -33,14 +34,16 @@ export interface HostShape {
   readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
 }
 export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
-export const Registry = Context.Service<"kernel/DoorRegistry", Rules>("kernel/DoorRegistry");
+/** How one model's nodes hang together, until its kinds say so themselves. */
+export const Edges = Context.Service<"kernel/Edges", { readonly edgesOf: EdgesOf }>("kernel/Edges");
 
 export interface Answer { readonly seq: number; readonly outcome: Outcome; readonly receipt: Receipt }
 
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
-  const timeline = yield* Timeline, host = yield* Host, rules = yield* Registry, authority = yield* Authority;
+  const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
+  const model: Model = { ...(yield* KindRegistry), ...(yield* Edges) };
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
     const receipt = receiptFor(host.source, (yield* timeline.read(0)).slice(0, line.seq), host.key)!;
@@ -83,8 +86,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     const clock = new Date(yield* Clock.currentTimeMillis).toISOString(), last = snap.head.recordedAt;
     const recordedAt = last !== null && last > clock ? last : clock;
     const land = (outcome: Outcome) => timeline.append({
-      envelope, outcome, recordedAt, vocabulary: rules.vocabulary.hash,
-      tableVersions: envelope.events.map((e) => rules.kinds.get(e.kind as never)?.machine ?? ""),
+      envelope, outcome, recordedAt, vocabulary: model.vocabulary.hash,
+      tableVersions: envelope.events.map((e) => model.kinds.get(e.kind as never)?.machine ?? ""),
     } satisfies Judged, snap.head.seq);
 
     if (closes) {
@@ -93,7 +96,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     }
     const opened = new Map<number, readonly (Change | null)[]>();
     for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
-    const verdict = judge(envelope, changes, worldAt(lines, (l) => opened.get(l.seq) ?? [], rules, recordedAt as Instant), rules);
+    const verdict = judge(envelope, changes, worldAt(lines, (l) => opened.get(l.seq) ?? [], model, recordedAt as Instant), model);
     if (verdict._tag === "Line") return yield* land(verdict.outcome);
     // A refusal is a line only where something waits on the answer: a draft, or another model's next message.
     if (draft !== null || foreign) return yield* land({ _tag: "refused", rule: verdict.refusal.rule });

@@ -12,10 +12,11 @@ export type Verdict =
   | { readonly _tag: "Line"; readonly outcome: Extract<Outcome, { _tag: "moved" | "held" }> }
   | { readonly _tag: "Refuse"; readonly refusal: Refusal };
 
-export interface Rules extends Model {
-  /** Whether the model has a product's kinds on. A kernel kind has no product. */
-  readonly enabled: (product: string) => boolean;
-}
+/** A kind that names a product no kind and no word of this model comes from. */
+const off = (model: Model, kind: string): string | null => {
+  const at = kind.indexOf(":"), product = kind.slice(0, at + 1);
+  return at < 0 || [...model.kinds.keys(), ...model.vocabulary.words.map((w) => w.word)].some((x) => x.startsWith(product)) ? null : kind.slice(0, at);
+};
 
 /** Whether the value at a path is this actor: `owner`, `claim.by`, or `approvers[]` for any item. */
 const names = (data: unknown, path: FieldPath, actor: string): boolean => {
@@ -27,15 +28,15 @@ const names = (data: unknown, path: FieldPath, actor: string): boolean => {
   return at.includes(actor);
 };
 
-export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, rules: Rules): Verdict => {
+export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model): Verdict => {
   const actor = actorOf(envelope), did: MovedEvent[] = [];
   let world = start;
   for (const [i, e] of envelope.events.entries()) {
     const refuse = (rule: string, why: string): Verdict => ({ _tag: "Refuse", refusal: { rule, why, node: e.node } });
-    const parsed = parseNodeId(e.node), kind = parsed ? rules.kinds.get(parsed.kind) : undefined;
+    const parsed = parseNodeId(e.node), kind = parsed ? model.kinds.get(parsed.kind) : undefined;
+    const product = kind ? null : off(model, e.kind);
+    if (product !== null) return refuse("extension-off", `${product} is off in this model, so ${e.node} does not move`);
     if (!parsed || !kind || parsed.kind !== e.kind) return refuse("unknown-kind", `${e.node} is not a ${e.kind} this model knows`);
-    const product = e.kind.includes(":") ? e.kind.slice(0, e.kind.indexOf(":")) : null;
-    if (product !== null && !rules.enabled(product)) return refuse("extension-off", `${product} is off in this model, so ${e.node} does not move`);
     const initial = kind.initial, spec = kind.table.events.find((x) => x.kind === e.event);
     if (!initial) return refuse("no-event", `a ${e.kind} is worked out from its edges and takes no event`);
     if (spec && (spec.class === "timer" || spec.class === "reaction")) return refuse("authority", `${e.event} is raised by replay, never sent`);
@@ -64,7 +65,7 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       guardsHeld: out.guards.held, overridden: named && out.guards.failed.includes(named.guard) ? [named] : [],
       timers: (out.to.waiting ?? []).filter((w) => !before.includes(w)).map((w) => ({ timer: w.timer, due: Date.parse(w.due) })),
     });
-    world = worldFrom(new Map(world.own).set(node, out.to), rules, world.at);
+    world = worldFrom(new Map(world.own).set(node, out.to), model, world.at);
   }
   return { _tag: "Line", outcome: { _tag: "moved", events: did } };
 };
