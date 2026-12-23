@@ -19,7 +19,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/naive-cli-test.ts"
     ],
-    "skeleton": "112b6c8432480950a5bc0f13050fd2aef2d7b106",
+    "skeleton": "6e39a5fef5223ea46d9f8e2d88d353e8ff442008",
     "frozen": [
       "packages/naive/src/interfaces/tests/naive-cli-test.ts"
     ],
