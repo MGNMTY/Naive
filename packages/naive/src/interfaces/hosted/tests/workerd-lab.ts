@@ -54,7 +54,8 @@ export const workerdLab = async (tools: string): Promise<Lab & { readonly close:
   return {
     send: (method, path, headers, body) => ask(path, { method, headers, ...(body === undefined ? {} : { body }) }),
     control: async (box, what) => { await ask(`/lab/${box}/control`, { method: "POST", body: JSON.stringify(what) }); },
-    stored: async (box) => (await ask(`/lab/${box}/stored`, { method: "GET" })).body,
+    // Asked again once: workerd closes a connection whose act it refused unread, and the next request may still be sent on it.
+    stored: async (box) => { const look = () => ask(`/lab/${box}/stored`, { method: "GET" }); return (await look().catch(look)).body; },
     restart: async () => { await runtime.dispose(); runtime = start(); },
     close: async () => { await runtime.dispose(); remove(); },
   };
