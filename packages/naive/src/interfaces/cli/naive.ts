@@ -17,6 +17,8 @@
 //   naive info                                      versions, the venture, and which agents are connected (I-6)
 //   naive api [--port 4330]                         serve the router over HTTP on 127.0.0.1, with the capability lock
 //   naive mcp                                       serve the venture to an agent over MCP (stdio)
+//   naive sign-up | sign-in | whoami | sign-out [--everywhere]
+//                                                   your account on the Naive platform: a mailed code, then a passkey in the browser (EE-363)
 //   naive types                                     the venture types, each with its roles, packages and first decisions (EE-082)
 //   naive setup [state|artifact|answer|point|confirm]  set the venture up: the state, an artifact of it, and
 //                                                   confirming the answers the model relayed (EE-083)
@@ -545,6 +547,8 @@ else if (cmd === "types") {
 else if (cmd === "api") {
   // The local HTTP API with the capability registry's route lock registered (packages/naive/src/interfaces/cli/api.ts).
   process.exit(run("packages/naive/src/interfaces/cli/api.ts", rest));
+} else if (cmd === "sign-up" || cmd === "sign-in" || cmd === "whoami" || cmd === "sign-out") {
+  process.exit(run("packages/naive/src/interfaces/sign-up/sign-up.ts", [cmd, ...rest]));
 } else if (cmd === "mcp") {
   // The MCP server, on the venture this runs in: `claude mcp add naive -- npx naive mcp`. Outside a
   // venture (a plugin starts it in every project), the current folder is the workspace, so a venture
