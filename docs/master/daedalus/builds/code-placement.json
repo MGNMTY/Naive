@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/daedalus/scripts/code-placement-test.ts"
     ],
-    "skeleton": "1310dde60e27939b57cb67ee1fcc3c5908bb8dbe",
+    "skeleton": "ad6e86a46301601cbbd067dc6beea801f4f39f34",
     "frozen": [
       "packages/daedalus/scripts/code-placement-test.ts"
     ],
