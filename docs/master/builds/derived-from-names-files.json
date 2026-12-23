@@ -19,7 +19,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/derived-from-test.ts"
     ],
-    "skeleton": "508dc331fa1ef3e4628b12ce6d32007cec343b19",
+    "skeleton": "1de497036f945f3dfd39c1cda85014e6c2880582",
     "frozen": [
       "packages/naive/src/interfaces/tests/derived-from-test.ts"
     ],
