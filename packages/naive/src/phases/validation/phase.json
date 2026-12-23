@@ -40,8 +40,8 @@
       "title": "Validation experiments",
       "runs": { "parallel": "v2-run" },
       "exit": {
-        "requires": { "records": ["evidence"] },
-        "note": "A result for each experiment, its verdict a field on that experiment's pre-registration. One region per experiment, named when the experiment is registered."
+        "requires": { "records": ["strategy/pre-registration#judged"] },
+        "note": "Every experiment started has a verdict, written with naive prereg judge. One region per experiment, named when the experiment is registered."
       },
       "unlocks": [
         "payments"

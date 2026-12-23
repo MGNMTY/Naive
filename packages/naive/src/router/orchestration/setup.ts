@@ -15,6 +15,9 @@ import { basename, dirname, join, resolve } from "node:path";
 import { sync, syncCommand } from "../../core/sync.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
 import type { KnowledgeSources, People, SystemsCatalog, Venture, VentureTypes } from "../../records/types/records.d.ts";
+import { exitCriteria } from "../../engine/canonical.ts";
+import { withCriterion } from "../../engine/lifecycle.ts";
+import { call } from "../router.ts";
 import type { ProposeInput, RankedDecision } from "../../engine/decisions.ts";
 import { now as clockNow } from "../../platform/clock.ts";
 
@@ -65,6 +68,15 @@ export async function state(dir: string) {
 // An open decision whose wording an agent wrote: in setup, the founder's words the model relayed.
 const relayed = (d: Dec) => d.status !== "decided" && !!d.answer && d.provenance?.drafted_by?.kind === "agent";
 
+/** The write that makes the founder's decided answer about leaving discovery an exit criterion, which is what the
+ *  phase gate reads. None for a business that still keeps its criteria in its telos: it moves them first. */
+const leaveDiscovery = (dir: string, words: string, by: string, via: string) => {
+  const ec = exitCriteria(dir, "discovery");
+  return ec.source === "telos" ? null : { workspace: dirname(dir), venture: basename(dir), route: "strategy/exit-criteria/discovery", action: "write", via, actor: "person",
+    input: { ...(ec.record ?? { phase: "discovery" }), criteria: withCriterion(ec.criteria, words).criteria },
+    provenance: { note: `to leave discovery: ${words}`, agent: { id: by } } };
+};
+
 // One answer: a decision on file is approved; a strategy statement (or the goal) becomes a decision a person approves.
 export async function decide(dir: string, { id, answer, via = "api", where = "/setup" }: { id: string; answer?: unknown; via?: string; where?: string }): Promise<Answer> {
   const { approve, decisions, founderName, propose } = await import("../../engine/decisions.ts");
@@ -74,7 +86,10 @@ export async function decide(dir: string, { id, answer, via = "api", where = "/s
   if (id === GOAL && !d) {
     const p = propose(dir, { id: GOAL, question: "What must be true for the venture to leave discovery? Name the goal this phase works toward.", decides: { record: "exit-criteria", path: "strategy/exit-criteria/discovery.json" }, layer: "purpose", needed_in: "discovery", boundary: "fail-open" }, { via });
     if (!p.ok) return p;
-    return approve(dir, GOAL, { by, answer: String(answer).trim(), via, note: `set at ${where}` } as Parameters<typeof approve>[2]);
+    const set = approve(dir, GOAL, { by, answer: String(answer).trim(), via, note: `set at ${where}` } as Parameters<typeof approve>[2]);
+    const write = set.ok ? leaveDiscovery(dir, String(answer).trim(), by, via) : null;
+    const landed = write ? await call(write) : set;
+    return landed.ok ? set : landed;
   }
   if (!d) return { ok: false, error: `no decision ${id}` };
   // The door checks the proposal against the decision schema, so a resolved decision's null record or phase passes through to it as before.
@@ -85,7 +100,10 @@ export async function decide(dir: string, { id, answer, via = "api", where = "/s
     if (!p.ok) return p;
     return approve(dir, did, { by, answer: String(answer).trim(), via, note: `the founder's words at ${where}` } as Parameters<typeof approve>[2]);
   }
-  return approve(dir, id, { by, answer: String(answer).trim(), via, note: `decided at ${where}` } as Parameters<typeof approve>[2]);
+  const approved = approve(dir, id, { by, answer: String(answer).trim(), via, note: `decided at ${where}` } as Parameters<typeof approve>[2]);
+  const write = id === GOAL && approved.ok ? leaveDiscovery(dir, String(answer).trim(), by, via) : null;
+  const landed = write ? await call(write) : approved;
+  return landed.ok ? approved : landed;
 }
 
 // One pointer: where a function keeps its truth, merged into knowledge/sources.json through the router.
@@ -100,7 +118,6 @@ export async function point(dir: string, { fn, system, address, via = "api", act
   const synced = sync(system, dir);
   if (synced.ran && synced.ok) Object.assign(entry, { status: "connected", synced: clockNow().toISOString().replace(/\.\d+Z$/, "Z"), ...(synced.fixture ? { fixture: true } : {}), ...(address || synced.address ? { address: address || synced.address } : {}) });
   f.systems = [...f.systems.filter((s) => s.system !== system), entry];
-  const { call } = await import("../router.ts");
   const r = await call({ workspace: dirname(dir), venture: basename(dir), route: "knowledge/knowledge-sources", action: "write", input: map, actor, ...(agentId ? { actor_id: agentId } : {}), via, provenance: { note: `${fn}: ${system}${address ? ` at ${address}` : ""} (${entry.status})` } });
   return r.ok ? { ok: true, result: entry } : r;
 }
@@ -131,7 +148,10 @@ export async function confirm(dir: string, { by }: { by?: string } = {}): Promis
   const { approve } = await import("../../engine/decisions.ts");
   const out: string[] = [];
   for (const w of (await state(dir)).waiting) {
-    const r = approve(dir, w.id, { by, via: "cli", note: `confirmed at setup: ${by}'s words, relayed by the model` } as Parameters<typeof approve>[2]);
+    const approved = approve(dir, w.id, { by, via: "cli", note: `confirmed at setup: ${by}'s words, relayed by the model` } as Parameters<typeof approve>[2]);
+    const write = approved.ok && w.id === GOAL && w.answer ? leaveDiscovery(dir, String(w.answer), by, "cli") : null;
+    const landed = write ? await call(write) : approved;
+    const r = landed.ok ? approved : landed;
     if (!r.ok) return { ...r, confirmed: out };
     out.push(w.id);
   }

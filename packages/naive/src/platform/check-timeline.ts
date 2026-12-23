@@ -3,6 +3,7 @@
 // bytes are the state it claims. A last line whose hash is the file's is explained by the log. A last line whose
 // blob is gone is a baseline of the record as it stands. A record whose bytes changed after its last line was
 // written outside the router, which is a warning as check-provenance's is, because git holds that history.
+// A held draft leaves the folder when a person accepts its record, so a draft with a later accept is not missing.
 // A broken chain or a line that does not decode is an error. The judge log and the run log are checked as chains: a line
 // written before the chain is left as it is, and a line rewritten after the chain began fails.
 // A sequence number is one place on the timeline, so the same number in two journals is an error. The ledgers
@@ -16,7 +17,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { blobFile } from "../core/blobs.ts";
-import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
+import { isVentureDir, ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import { checkRunChain, type RunLine } from "./run-chain.ts";
 import { decodeProvenance, journalFile, JOURNALS, type JournalId } from "./graph/timeline.ts";
 import type { Sha } from "../../../kernel/src/machine/machine.ts";
@@ -57,8 +58,6 @@ const ledgerFiles = (root: string, d = root): [JournalId, string][] => readdirSy
   return [];
 });
 
-const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-  e.name === "node_modules" || e.name.startsWith(".") ? [] : e.isDirectory() ? walk(join(d, e.name)) : e.name === "venture.json" ? [d] : []);
 
 /** A file's text, or null when there is none to read. */
 const textOf = (path: string): string | null => {
@@ -79,6 +78,9 @@ const chainErrors = (id: string, journal: JournalId, path: string): string[] => 
   return verdict.ok ? [] : verdict.breaks.map((b) => `${id} ${journal}:${b.line}: ${b.why}`);
 };
 
+/** The record a held draft waits for (packages/naive/src/engine/gate-drafts.ts names the file), or null for any other file. */
+const draftedRecord = (entity: string): string | null => /^_drafts\/(.+)\.draft(?:\.[a-z])?$/.exec(entity)?.[1]?.replaceAll("__", "/") ?? null;
+
 /** One venture. `explained` lines hash to the record. `baseline` lines name bytes the store does not hold, so the record as it stands is the observation. */
 export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
   const errors: string[] = [];
@@ -88,7 +90,8 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
   let lines = 0, explained = 0, baseline = 0;
   if (existsSync(log)) {
     const raw = readFileSync(log, "utf8").split("\n").filter((l) => l.trim());
-    const last = new Map<string, { payload: unknown; fromLog: boolean }>();
+    const last = new Map<string, { payload: unknown; fromLog: boolean; line: number }>();
+    const accepted = new Map<string, number>();
     raw.forEach((text, i) => {
       const where = `${id}/provenance.jsonl:${i + 1}`;
       let line: Record<string, unknown>;
@@ -112,11 +115,16 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
       const decoded = decodeProvenance(line, blobs, live);
       if (decoded.ok === false) { errors.push(`${where}: ${decoded.why}`); return; }
       const payload = decoded.value[0]?.payload;
-      if (entity) last.set(entity, { payload, fromLog: fileHash !== null && fileHash === logged });
+      if (entity) last.set(entity, { payload, fromLog: fileHash !== null && fileHash === logged, line: i });
+      if (entity && line.activity === "accept") accepted.set(entity, i);
     });
     for (const [entity, held] of last) {
       const file = ventureFile(dir, entity);
-      if (!existsSync(file)) { errors.push(`${id}: ${entity} is named by the log and is not in the venture`); continue; }
+      if (!existsSync(file)) {
+        const waits = draftedRecord(entity);
+        if (waits === null || (accepted.get(waits) ?? -1) <= held.line) errors.push(`${id}: ${entity} is named by the log and is not in the venture`);
+        continue;
+      }
       const live = parseLive(readFileSync(file));
       if (held.fromLog) explained++;
       else if (same(held.payload, live)) baseline++;
@@ -153,7 +161,7 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
 
 /** Every venture under `dir`, including `dir` itself when it is one. */
 export function checkTree(dir: string): TimelineReport {
-  const roots = isVentureDir(dir) ? [dir] : walk(dir);
+  const roots = isVentureDir(dir) ? [dir] : ventureDirs(dir);
   const all = roots.map(checkVenture);
   return {
     errors: all.flatMap((r) => r.errors),

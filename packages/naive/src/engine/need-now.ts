@@ -35,6 +35,7 @@ import { positionOf } from "./position.ts";
 
 import type { DataModel } from "../records/types/records.d.ts";
 import type { CheckpointKind, Position } from "./position.ts";
+import { recordRef } from "./prerequisites.ts";
 import type { RequireKind } from "./prerequisites.ts";
 
 /** A condition that raises or lowers a prior: a fact test (key, key:value or key>=n), optionally in one phase. */
@@ -138,7 +139,7 @@ export const recordOfRoute = (ref: string): string | null => { const r = resolve
 export function needsOf(p: Pick<Position, "next">, typeOf: (_ref: string) => string | null = recordOfRoute): CheckpointNeed[] {
   return p.next.flatMap((cp) => cp.needs.map((n): CheckpointNeed => ({
     subphase: cp.subphase, title: cp.title, checkpoint: cp.kind, kind: n.kind, ref: n.ref,
-    record: n.kind === "record" ? typeOf(n.ref) : null, why: n.why, produced_by: n.produced_by, unlocks: cp.unlocks,
+    record: n.kind === "record" ? typeOf(recordRef(n.ref).route) : null, why: n.why, produced_by: n.produced_by, unlocks: cp.unlocks,
   })));
 }
 

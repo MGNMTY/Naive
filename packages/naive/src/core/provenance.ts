@@ -60,6 +60,8 @@ export type RecordInput = {
 export type LockStat = { ino: number; mtimeMs: number };
 
 export const LOG = "provenance.jsonl";
+/** What an item of `derived_from` names, without the version it was read at (`strategy/problem.json@86abcc4a2b88`). A reader that looks for a changed file asks this first. Pure. */
+export const withoutVersion = (from: string): string => from.replace(/@(?:none|[0-9a-f]{12}|[0-9a-f]{64})$/, "");
 export { lineHash };
 
 /** The SHA-256 of a file's bytes. */

@@ -1,0 +1,107 @@
+{
+  "id": "2026-12-23-founder-run-reads",
+  "date": "2026-12-23",
+  "about": "Two faults found by running Strategy's first process to its end on a new business from the command line and then running the health check. Question: a check must read the business it is pointed at, and a record a program writes must say what it was worked out from in words the rest of Naive reads. Delete: five copies of the walk that looks for a file named venture.json, which the hidden layout does not have. Simplify: one function finds every business under a folder on any layout, and the door names each source record by its file, as the log names every record. Accelerate: nothing new is stored and nobody is asked anything. Automate: a test plants a broken file for each check on the hidden layout, and a test changes a record and asks which records were worked out from it.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/core/venture-paths.ts",
+      "verdict": "keep",
+      "why": "Says whether a folder is a business on any layout. It will also list every business under a folder."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-provenance.ts",
+      "verdict": "keep",
+      "why": "Walks for venture.json, so on the hidden layout it reads no log and says every chain holds. It also reads a source record's version as part of its name."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-traces.ts",
+      "verdict": "keep",
+      "why": "Has its own copy of that walk, so it reads no trace file on the hidden layout."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-sources.ts",
+      "verdict": "keep",
+      "why": "Has its own copy of that walk, so it reads no source map on the hidden layout."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-where-used.ts",
+      "verdict": "keep",
+      "why": "Has its own copy of that walk, so it reads no where-used list on the hidden layout."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-timeline.ts",
+      "verdict": "keep",
+      "why": "Has its own copy of that walk, so from a folder above a hidden business it finds none."
+    },
+    {
+      "paths": "packages/naive/src/platform/README.md",
+      "verdict": "keep",
+      "why": "Says what each check reads."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/hidden-layout-test.ts",
+      "verdict": "keep",
+      "why": "Its last line says the moved log is read, and it passes when no log is read. It will plant one broken file for each check."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run.ts",
+      "verdict": "keep",
+      "why": "Names what a write was worked out from as `strategy/problem/problem@86abcc4a2b88`, which is no file and no route."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run-test.ts",
+      "verdict": "keep",
+      "why": "Expects that name."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/door-migration-test.ts",
+      "verdict": "keep",
+      "why": "Expects that name."
+    },
+    {
+      "paths": "packages/naive/src/router/router.ts",
+      "verdict": "keep",
+      "why": "Keeps a source record in the log as the caller wrote it. It will name it by its file."
+    },
+    {
+      "paths": "packages/naive/src/router/README.md",
+      "verdict": "keep",
+      "why": "Says what the door adds to a write's line in the log."
+    },
+    {
+      "paths": "packages/naive/src/core/provenance.ts",
+      "verdict": "keep",
+      "why": "Owns the log's line. It will say how a source record's name is read without its version."
+    },
+    {
+      "paths": "packages/naive/src/engine/stale.ts",
+      "verdict": "keep",
+      "why": "Compares a source record's name with the changed file, so a name with a version is never found."
+    },
+    {
+      "paths": "packages/naive/src/engine/impact.ts",
+      "verdict": "keep",
+      "why": "The same comparison, for the records a decision would touch."
+    },
+    {
+      "paths": "packages/naive/src/engine/freshness.ts",
+      "verdict": "keep",
+      "why": "The same comparison, for what a record depends on."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/derived-from-test.ts",
+      "verdict": "add",
+      "why": "A program's write, a change to the record it was worked out from, and the readers that must find it."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "Counts each file's calls made outside Effect, and may only shrink. The five checks lose their own walk, so their counts go down by one each."
+    }
+  ]
+}

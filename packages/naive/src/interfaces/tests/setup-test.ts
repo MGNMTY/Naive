@@ -90,6 +90,9 @@ await t("confirming needs the founder: without yes nothing is decided; with it, 
   ok(d.status === "decided" && d.provenance.approved_by === "Pat Doe" && d.provenance.wording === "approved" && d.provenance.drafted_by.kind === "agent", JSON.stringify(d.provenance));
   ok(need("statement-problem").status === "decided" && need("discovery-goal").status === "decided");
   ok(readFileSync(ventureFile(dir, "provenance.jsonl"), "utf8").includes("relayed by the model"));
+  // The answer about leaving discovery is what the phase gate reads, so it lands there and not only in the decision.
+  const left = JSON.parse(readFileSync(ventureFile(dir, "strategy/exit-criteria/discovery.json"), "utf8")) as { criteria: { statement: string }[] };
+  ok(left.criteria.some((c) => c.statement === "Ten clinic owners confirm the problem by December"), JSON.stringify(left));
 });
 
 await t("the artifact shows the progress after each answer", async () => {
