@@ -1,0 +1,67 @@
+{
+  "id": "2026-12-23-correction-checks",
+  "date": "2026-12-23",
+  "about": "Plans two checks that hold what Torian has corrected by hand more than once. Preflight reads a build's five-step lines from main, so this entry lands first. Question: a program must name a record type by importing it, never by writing its route as a string (EE-483), and a field an element or a program states must be read by code that runs. Delete: the reviewer's reading for both, and the lines of prose that repeat each correction. Simplify: one checker for each correction, each with one list of today's cases that only shrinks. Accelerate: each reads the tree once. Automate: test.ts and the quick check run them, and a finding names the file, the line and the way out.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/checks/check-program-places*",
+      "verdict": "add",
+      "why": "The first checker and its acceptance test. A string that stands for a record type can name one that does not exist, and an import can't."
+    },
+    {
+      "paths": "packages/naive/src/checks/program-places.json",
+      "verdict": "add",
+      "why": "Today's strings, by process and place. The list only shrinks."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-unread-fields*",
+      "verdict": "add",
+      "why": "The second checker and its acceptance test. A field nobody reads is a promise that no code keeps."
+    },
+    {
+      "paths": "packages/naive/src/checks/unread-fields.json",
+      "verdict": "add",
+      "why": "Today's unread fields. The list only shrinks."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Says what each checker holds, so both join it."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "The canary corpus: each check brings the real mistake it must catch."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The registry of lists that only shrink (EE-409). Both lists join it."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "The rules a check enforces. Both join it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Lists the checks that read this repository and not a business. Both join it."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Declares each JSON file that is not a record. Both lists join it."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "The bypass guard (EE-095) lists every check. Both join it."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list. Both tests and both checks join it."
+    }
+  ]
+}
