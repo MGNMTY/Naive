@@ -42,7 +42,7 @@ import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = "packages/daedalus/src/checks/effect-foundation.json";
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/kernel/src", "packages/daedalus/src/ports", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
+export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/kernel/src", "packages/hosted/src", "packages/daedalus/src/ports", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",
@@ -52,6 +52,7 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/hosted/box-object.ts": "the Durable Object of one hosted box: Cloudflare calls its fetch and its alarm",
   "packages/naive/src/interfaces/hosted/front.ts": "the Worker in front of the hosted boxes: Cloudflare calls its fetch",
   "packages/kernel/src/ports/run.ts": "neutral shared CLI Effect runner (EE-511)",
+  "packages/hosted/src/worker.ts": "the Naive platform's Worker: one Effect per request (EE-363)",
   "packages/daedalus/src/ports/cli.ts": "Daedalus CLI driving port (EE-392, EE-477)",
   "packages/daedalus/src/ports/mcp.ts": "Daedalus MCP stdio driving port (EE-392, EE-425)",
   "packages/daedalus/src/ports/http.ts": "Daedalus local HTTP driving port (EE-392, EE-428)",

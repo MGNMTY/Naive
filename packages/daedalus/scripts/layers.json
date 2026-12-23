@@ -122,6 +122,7 @@
     "packages/naive/src/roles": "B",
     "packages/naive/src/terms": "B",
     "packages/kernel": "A",
+    "packages/hosted": "C",
     "packages/daedalus/src/ports": "C"
   }
 }

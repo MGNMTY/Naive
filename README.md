@@ -17,6 +17,7 @@ flowchart LR
     CV[create-venture: the generator]
     D[daedalus: the build kit]
     EC[kernel: the shared kernel's driven ports]
+    H[hosted: the platform that Naive runs]
   end
   subgraph C[company/: our own business]
     AG[agents: the roles that work here]
@@ -26,6 +27,8 @@ flowchart LR
     R[repos: vendored source, read-only]
   end
   N --> EC
+  H --> EC
+  H --> N
   D --> EC
   CV --> N
   D -. checks .-> N

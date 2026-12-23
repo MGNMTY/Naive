@@ -22,6 +22,9 @@
     "packages/daedalus -> packages/naive": {
       "baseline": "packages/daedalus/scripts/daedalus-naive-boundary.json",
       "why": "Daedalus is self-contained and must not import Naive surfaces; shared low-level Effect primitives live in packages/kernel (EE-511)"
+    },
+    "packages/naive -> packages/hosted": {
+      "why": "packages/naive is installed on a person's machine and packages/hosted runs on the platform; the command line knows the platform by its contract alone (packages/naive/src/interfaces/sign-up/contract.ts)"
     }
   }
 }

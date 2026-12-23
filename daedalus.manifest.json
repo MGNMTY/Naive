@@ -22,6 +22,11 @@
       "description": "The shared kernel every product runs on (EE-497, EE-511): its driven ports for errors, files, processes, tracing and running an effect, used by packages/daedalus and packages/naive."
     },
     {
+      "name": "hosted",
+      "path": "packages/hosted",
+      "description": "The Naive platform's Worker (D13, EE-363): accounts, the passkey page, sign-in for assistants and an MCP endpoint. Run on one machine, not deployed."
+    },
+    {
       "name": "create-venture",
       "path": "packages/create-venture",
       "description": "CLI scaffolder for creating a new Naive venture."
