@@ -32,6 +32,7 @@
 
 import type { Actor, EventOf, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, step } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 /** The four states of a recipe. */
 export type RecipeState = "none" | "held" | "live" | "rollback-proposed";

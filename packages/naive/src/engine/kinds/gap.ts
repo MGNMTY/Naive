@@ -29,6 +29,7 @@ import type {
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, step } from "../../../../kernel/src/machine/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, hasReason, type GapDecision, type Reading } from "../gap-state.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 /** The five states of a gap. `unread` is the state before any baseline was read against the part. */
 export type GapState = "unread" | "met" | "open" | "changing_thing" | "target_changed";
