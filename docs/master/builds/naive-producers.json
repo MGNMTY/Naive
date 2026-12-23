@@ -47,7 +47,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/producers-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "da7cd79d75e7a978b47e6447677b9c3d6e79e66e",
     "frozen": [
       "packages/naive/src/engine/kinds/producers-test.ts"
     ],

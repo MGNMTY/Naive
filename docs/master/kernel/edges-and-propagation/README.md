@@ -9,11 +9,11 @@ Edges have one source of truth. An edge that a node's own state already implies 
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Structure of the executable model's graph, and how harm travels on it |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any product; white box specific to `effect@4.2.1` (`Graph`) |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for propagation, producers, relations and the Effect `Graph`; implementation for the producers of Naive's kinds |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for propagation, producers, relations and the Effect `Graph`; implementation for the producers of Naive's record kinds |
 | Verification method | analysis: [models/edges](../models/edges/Edges.tla) (design settles in 7 distinct states; `unstratified.cfg` oscillates in 2 steps); [Propagate.tla and Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (TLC); `Naive/Graph/Propagate.lean` (least fixpoint, proved) |
 | Evidence | the models above; `propagate-test.ts`; `model-graph-test.ts` |
 | Encoded as schema | `Edge` in `propagate.ts`, `EdgeRule` in the kernel's `word.ts`, `Producer` and `Produced` in `machine.ts`, and the relation's data in `relation.ts` |
-| Implemented | partial: the graph, the producers' contract, the `relation` kind and propagation in the kernel; Naive's reads still take their edges from their caller |
+| Implemented | partial: the graph, the producers' contract, the `relation` kind and propagation in the kernel; the producers of Naive's hand-written kinds, which its graph read takes its edges from; the generated record kinds have none |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-354](../../../decisions/EE-354.json); EE-493 (open PR 1484) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. Takes over `A1-the-box-and-its-zones/models/graph-propagation` by the five-step pass |
 | Serves | FD1 (edges carry state) |
@@ -124,7 +124,7 @@ Bound to `packages/kernel/src/machine/propagate.ts` (`Edge`, and `EDGE_RULES` re
 
 ### Derivation
 
-Bound to `packages/naive/src/engine/kinds/document.ts` (the one producer today, for document rungs). Producers on every kind are not built.
+Bound to the `produces` of each of Naive's hand-written kinds in `packages/naive/src/engine/kinds/`, tested in `producers-test.ts` beside them, which lists each kind that has none and why. `graphOf` reads its edges from them. The kinds generated from record schemas have no producer, because their state holds their id alone: a producer for them is not built.
 
 ### Effects
 
