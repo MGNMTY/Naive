@@ -1,0 +1,25 @@
+{
+  "id": "EE-523",
+  "date": "2026-12-23",
+  "decision": "All code lives at the lowest level that contains everything that uses it. The levels are those of the levels view: code that one activity or its tasks use sits with that activity, code that several activities of one process use sits with the process, and so on up through the process group and the function to the business. Code that the programs of more than one function run on sits above the functions, in the engine. Code moves up only when something outside its level starts to use it. A function whose code still sits elsewhere is moved in its turn (EE-524), and is not in breach before that.",
+  "why": "Torian agreed the rule on 2026-12-23 at 01:46Z. It is the placement rule for records (the owner is the lowest common ancestor of the writers) applied to code. A reader who opens an element then finds the code it runs, and code far from its one user no longer looks shared. The folder of rules per function inside the engine breaks it, because the engine then holds code that only one task uses.",
+  "status": "in-force",
+  "related": [
+    "EE-337",
+    "EE-340",
+    "EE-524"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A rule that only one activity's task runs is added to packages/naive/src/engine/ for a function that is already merged, or a helper is put at the function's root while one process alone reads it.",
+    "owner": "F-workflows"
+  }
+}
