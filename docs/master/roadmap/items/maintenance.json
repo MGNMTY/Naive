@@ -22,6 +22,7 @@
     "decisions-unsettled",
     "core-kit-port",
     "preflight-merge-queue",
+    "organization-first",
     "claims-dry-run",
     "view-sections-daedalus",
     "ci-paths-docs-catalog",
