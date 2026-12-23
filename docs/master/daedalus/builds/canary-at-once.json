@@ -1,0 +1,49 @@
+{
+  "id": "canary-at-once",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Semaphore.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "several cases run at once, every case of the corpus still runs, and the results keep the corpus's order",
+        "test": "packages/daedalus/src/testing/runner-at-once-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "two cases that edit files start together: git adds, prunes and removes their worktrees one at a time",
+        "test": "packages/daedalus/src/testing/runner-at-once-test.ts"
+      },
+      {
+        "source": "EE-371",
+        "case": "two TLC runs start at the same moment, in one canary or in the released kit's and the branch's: each unpacks the standard modules in a folder of its own",
+        "test": "packages/daedalus/src/testing/runner-at-once-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "the first TLC runs on a machine with no jar start together: one downloads it and the others wait",
+        "test": "packages/daedalus/src/testing/runner-at-once-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/runner-at-once-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/src/testing/runner-at-once-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
