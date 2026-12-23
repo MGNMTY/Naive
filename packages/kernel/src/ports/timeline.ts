@@ -7,7 +7,9 @@ import { Context, Data, type Effect, Schema } from "effect";
 
 /** A failed guard a person passed, and why. */
 const Override = Schema.Struct({ guard: Schema.String, reason: Schema.String });
-const NodeId = Schema.String, Sha = Schema.String, Instant = Schema.String;
+const NodeId = Schema.String, Sha = Schema.String;
+/** Instants are compared as text, so each is written one way: UTC, to the millisecond. */
+const Instant = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u, { message: "an instant is written as 2026-01-31T09:30:00.000Z" }));
 
 /** One event of an act: the node it moves, and that node's sequence when the signer read it.
  *  Only an act's is compared: a draft or an observation approves nothing. */

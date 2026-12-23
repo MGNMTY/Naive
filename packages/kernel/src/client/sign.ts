@@ -4,7 +4,7 @@
 import { randomUUID, sign as signature, type KeyObject } from "node:crypto";
 import { Clock, Effect } from "effect";
 import type { Envelope } from "../ports/timeline.ts";
-import { signedBytes } from "../ports/timeline.ts";
+import { canonical, signedBytes } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/index.ts";
 
 /** Who signs, and as what: a person acts, an agent drafts, a system observes. */
@@ -32,11 +32,12 @@ interface About {
 export type Act = About & ({ readonly events: readonly Ask[]; readonly accepts?: number } | { readonly declines: number });
 
 /** The payload as it travels to a host that seals nothing: each event's change beside the digest that was signed. */
-export const payloadText = (parts: readonly Part[]): string => JSON.stringify({ digests: parts.map(partDigest), parts });
+export const payloadText = (parts: readonly Part[]): string => canonical({ digests: parts.map(partDigest), parts });
 
-const envelopeOf = (signer: Signer, act: Act, id: string, time: string, salt: () => string): Envelope => {
+/** The same act, id, time and salts give the same envelope, byte for byte, in any language: every text in it is `canonical`. Pure. */
+export const envelopeOf = (signer: Signer, act: Act, id: string, time: string, salt: () => string): Envelope => {
   const events = "events" in act ? act.events : [];
-  const parts = events.map((e): Part => ({ salt: salt(), text: JSON.stringify({ set: e.set ?? {}, removed: e.removed ?? [] } satisfies Change) }));
+  const parts = events.map((e): Part => ({ salt: salt(), text: canonical({ set: e.set ?? {}, removed: e.removed ?? [] } satisfies Change) }));
   const unsigned: Envelope = {
     id, source: act.source, time, actor: signer.actor, entryclass: signer.as,
     events: events.map((e) => ({ node: e.node, kind: e.node.slice(0, e.node.indexOf("/")), event: e.event, seen: e.seen ?? 0, override: e.override ?? null })),

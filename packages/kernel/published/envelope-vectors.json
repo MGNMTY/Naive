@@ -1,0 +1,425 @@
+{
+  "about": "Sign each `act` with the seed, id, time and salts given, and every other field comes out as it is here. The seed is RFC 8032's first test key.",
+  "seed": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+  "publicKey": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+  "vectors": [
+    {
+      "name": "one event on a node nobody wrote yet",
+      "act": {
+        "actor": "ada",
+        "as": "act",
+        "id": "act-1",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "events": [
+          {
+            "node": "note/1",
+            "event": "write",
+            "set": {
+              "text": "hello"
+            }
+          }
+        ]
+      },
+      "salts": [
+        "salt-1-1"
+      ],
+      "texts": [
+        "{\"removed\":[],\"set\":{\"text\":\"hello\"}}"
+      ],
+      "digests": [
+        "52d1b58efb0667b76a0f43182e52b11c760f3d61fb1f506d5e809be7f432b799"
+      ],
+      "signed": "{\"accepts\":null,\"actor\":\"ada\",\"declines\":null,\"entryclass\":\"act\",\"events\":[{\"event\":\"write\",\"kind\":\"note\",\"node\":\"note/1\",\"override\":null,\"seen\":0}],\"id\":\"act-1\",\"payloadDigest\":\"1a4670581b4c6298b383a5e503690ebf1ef5bc27d610271d23d42957931afe81\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":null}",
+      "envelope": {
+        "id": "act-1",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "act",
+        "events": [
+          {
+            "node": "note/1",
+            "kind": "note",
+            "event": "write",
+            "seen": 0,
+            "override": null
+          }
+        ],
+        "accepts": null,
+        "declines": null,
+        "payloadDigest": "1a4670581b4c6298b383a5e503690ebf1ef5bc27d610271d23d42957931afe81",
+        "payload": "{\"digests\":[\"52d1b58efb0667b76a0f43182e52b11c760f3d61fb1f506d5e809be7f432b799\"],\"parts\":[{\"salt\":\"salt-1-1\",\"text\":\"{\\\"removed\\\":[],\\\"set\\\":{\\\"text\\\":\\\"hello\\\"}}\"}]}",
+        "traceparent": null,
+        "signature": "cCZp0aJGxsTPG7dAJXgCfroGxe+fPtgP+dcvv75sGNWCtUyLW7UyuAGCyj3t+L6aMQD6cTlDhRivvQg6R0d9Ag=="
+      }
+    },
+    {
+      "name": "text other languages escape differently",
+      "act": {
+        "actor": "ada",
+        "as": "act",
+        "id": "act-2",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "events": [
+          {
+            "node": "note/é",
+            "event": "write",
+            "set": {
+              "text": "a \"quote\" \\ </b> & é 😀    \u0001 \n",
+              "ключ": null
+            }
+          }
+        ]
+      },
+      "salts": [
+        "salt-2-1"
+      ],
+      "texts": [
+        "{\"removed\":[],\"set\":{\"text\":\"a \\\"quote\\\" \\\\ </b> & é 😀    \\u0001 \\n\",\"ключ\":null}}"
+      ],
+      "digests": [
+        "ddeb42f2321a556c074935e9c0f34e3a3b02fe31382996e8f8971abfdbc765f6"
+      ],
+      "signed": "{\"accepts\":null,\"actor\":\"ada\",\"declines\":null,\"entryclass\":\"act\",\"events\":[{\"event\":\"write\",\"kind\":\"note\",\"node\":\"note/é\",\"override\":null,\"seen\":0}],\"id\":\"act-2\",\"payloadDigest\":\"4a691b9f8369c3c4d936f33003edf4f150d1ae34b2570448a1b777794c663a15\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":null}",
+      "envelope": {
+        "id": "act-2",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "act",
+        "events": [
+          {
+            "node": "note/é",
+            "kind": "note",
+            "event": "write",
+            "seen": 0,
+            "override": null
+          }
+        ],
+        "accepts": null,
+        "declines": null,
+        "payloadDigest": "4a691b9f8369c3c4d936f33003edf4f150d1ae34b2570448a1b777794c663a15",
+        "payload": "{\"digests\":[\"ddeb42f2321a556c074935e9c0f34e3a3b02fe31382996e8f8971abfdbc765f6\"],\"parts\":[{\"salt\":\"salt-2-1\",\"text\":\"{\\\"removed\\\":[],\\\"set\\\":{\\\"text\\\":\\\"a \\\\\\\"quote\\\\\\\" \\\\\\\\ </b> & é 😀    \\\\u0001 \\\\n\\\",\\\"ключ\\\":null}}\"}]}",
+        "traceparent": null,
+        "signature": "u15qCeJZDNlATzdtqCdRY2KK889bhDtkQJA8nNiwjb2Qgk8q6VZ1GT5fI/yPBCnimint9g1WVFYPVIrPYAs2Dg=="
+      }
+    },
+    {
+      "name": "numbers other languages print differently",
+      "act": {
+        "actor": "ada",
+        "as": "act",
+        "id": "act-3",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "events": [
+          {
+            "node": "note/1",
+            "event": "write",
+            "set": {
+              "whole": 1,
+              "tenth": 0.1,
+              "small": 1e-7,
+              "big": 1e+21,
+              "long": 123456789012345680000,
+              "below": -0.5
+            }
+          }
+        ]
+      },
+      "salts": [
+        "salt-3-1"
+      ],
+      "texts": [
+        "{\"removed\":[],\"set\":{\"below\":-0.5,\"big\":1e+21,\"long\":123456789012345680000,\"small\":1e-7,\"tenth\":0.1,\"whole\":1}}"
+      ],
+      "digests": [
+        "19bf3caff27310f846680e47c345632c5a2915c382ec3d2927e1525c4bfb99a6"
+      ],
+      "signed": "{\"accepts\":null,\"actor\":\"ada\",\"declines\":null,\"entryclass\":\"act\",\"events\":[{\"event\":\"write\",\"kind\":\"note\",\"node\":\"note/1\",\"override\":null,\"seen\":0}],\"id\":\"act-3\",\"payloadDigest\":\"5ef7aa3a80e7f2864c8dffdd6c4bffe0a5d7ae9087a3631ff6ae1a66f3e0ecc1\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":null}",
+      "envelope": {
+        "id": "act-3",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "act",
+        "events": [
+          {
+            "node": "note/1",
+            "kind": "note",
+            "event": "write",
+            "seen": 0,
+            "override": null
+          }
+        ],
+        "accepts": null,
+        "declines": null,
+        "payloadDigest": "5ef7aa3a80e7f2864c8dffdd6c4bffe0a5d7ae9087a3631ff6ae1a66f3e0ecc1",
+        "payload": "{\"digests\":[\"19bf3caff27310f846680e47c345632c5a2915c382ec3d2927e1525c4bfb99a6\"],\"parts\":[{\"salt\":\"salt-3-1\",\"text\":\"{\\\"removed\\\":[],\\\"set\\\":{\\\"below\\\":-0.5,\\\"big\\\":1e+21,\\\"long\\\":123456789012345680000,\\\"small\\\":1e-7,\\\"tenth\\\":0.1,\\\"whole\\\":1}}\"}]}",
+        "traceparent": null,
+        "signature": "95ivboQGItqZPfMygCwCoJlTPwOwxMxN6rA/P4zyfJd+VYdZmPye4RBMd0QjbzVYQNs2xnN1OSzoQ9LH0W9KDQ=="
+      }
+    },
+    {
+      "name": "two events, on versions the signer read, with a field taken away",
+      "act": {
+        "actor": "ada",
+        "as": "act",
+        "id": "act-4",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "events": [
+          {
+            "node": "note/1",
+            "event": "revise",
+            "seen": 3,
+            "set": {
+              "text": "again"
+            },
+            "removed": [
+              "draft"
+            ]
+          },
+          {
+            "node": "note/2",
+            "event": "close",
+            "seen": 7
+          }
+        ]
+      },
+      "salts": [
+        "salt-4-1",
+        "salt-4-2"
+      ],
+      "texts": [
+        "{\"removed\":[\"draft\"],\"set\":{\"text\":\"again\"}}",
+        "{\"removed\":[],\"set\":{}}"
+      ],
+      "digests": [
+        "d9c4953a7b8f66b029086e2c279fdaab140512606eff1f6107a3a7c53ca8f6bd",
+        "e3ad5f118a0454943c80bae7da6e6aa36259c17a1304397852143075ec0a1b0f"
+      ],
+      "signed": "{\"accepts\":null,\"actor\":\"ada\",\"declines\":null,\"entryclass\":\"act\",\"events\":[{\"event\":\"revise\",\"kind\":\"note\",\"node\":\"note/1\",\"override\":null,\"seen\":3},{\"event\":\"close\",\"kind\":\"note\",\"node\":\"note/2\",\"override\":null,\"seen\":7}],\"id\":\"act-4\",\"payloadDigest\":\"074e93bc11023e431becc3cf0b2ac500b01d377ffcf7eb42cb0be7a7803279d1\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":null}",
+      "envelope": {
+        "id": "act-4",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "act",
+        "events": [
+          {
+            "node": "note/1",
+            "kind": "note",
+            "event": "revise",
+            "seen": 3,
+            "override": null
+          },
+          {
+            "node": "note/2",
+            "kind": "note",
+            "event": "close",
+            "seen": 7,
+            "override": null
+          }
+        ],
+        "accepts": null,
+        "declines": null,
+        "payloadDigest": "074e93bc11023e431becc3cf0b2ac500b01d377ffcf7eb42cb0be7a7803279d1",
+        "payload": "{\"digests\":[\"d9c4953a7b8f66b029086e2c279fdaab140512606eff1f6107a3a7c53ca8f6bd\",\"e3ad5f118a0454943c80bae7da6e6aa36259c17a1304397852143075ec0a1b0f\"],\"parts\":[{\"salt\":\"salt-4-1\",\"text\":\"{\\\"removed\\\":[\\\"draft\\\"],\\\"set\\\":{\\\"text\\\":\\\"again\\\"}}\"},{\"salt\":\"salt-4-2\",\"text\":\"{\\\"removed\\\":[],\\\"set\\\":{}}\"}]}",
+        "traceparent": null,
+        "signature": "4Zbo4qD3hMtaTz5YB4DH6D7HQEASP3PFKMqykTtXd7VYw2EQ7NZKC3DWHyXaAJn6O9UP6UOIELB8HMDU3KSaDQ=="
+      }
+    },
+    {
+      "name": "a guard a person passes, with their reason",
+      "act": {
+        "actor": "ada",
+        "as": "act",
+        "id": "act-5",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "events": [
+          {
+            "node": "note/1",
+            "event": "close",
+            "seen": 3,
+            "override": {
+              "guard": "has-text",
+              "reason": "it is a drawing"
+            }
+          }
+        ]
+      },
+      "salts": [
+        "salt-5-1"
+      ],
+      "texts": [
+        "{\"removed\":[],\"set\":{}}"
+      ],
+      "digests": [
+        "38255ae372c6de29e24d0a2e1477d27ca4fd809cbf6a14fb7e7457563461186f"
+      ],
+      "signed": "{\"accepts\":null,\"actor\":\"ada\",\"declines\":null,\"entryclass\":\"act\",\"events\":[{\"event\":\"close\",\"kind\":\"note\",\"node\":\"note/1\",\"override\":{\"guard\":\"has-text\",\"reason\":\"it is a drawing\"},\"seen\":3}],\"id\":\"act-5\",\"payloadDigest\":\"b7b9d29964aacd4268263b89ab21bcce1580e1fdfc5286c1b87c62ad917c4434\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":null}",
+      "envelope": {
+        "id": "act-5",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "act",
+        "events": [
+          {
+            "node": "note/1",
+            "kind": "note",
+            "event": "close",
+            "seen": 3,
+            "override": {
+              "guard": "has-text",
+              "reason": "it is a drawing"
+            }
+          }
+        ],
+        "accepts": null,
+        "declines": null,
+        "payloadDigest": "b7b9d29964aacd4268263b89ab21bcce1580e1fdfc5286c1b87c62ad917c4434",
+        "payload": "{\"digests\":[\"38255ae372c6de29e24d0a2e1477d27ca4fd809cbf6a14fb7e7457563461186f\"],\"parts\":[{\"salt\":\"salt-5-1\",\"text\":\"{\\\"removed\\\":[],\\\"set\\\":{}}\"}]}",
+        "traceparent": null,
+        "signature": "0qHf1U1el/gRnCXEpLBT2HoO5nkHYrQbkJ+KmvPfvPwIeHcUmT7SmPw+G1ua9YXEYVvP8h4qeYD2JclGSLtjBw=="
+      }
+    },
+    {
+      "name": "an agent's draft",
+      "act": {
+        "actor": "ada",
+        "as": "draft",
+        "id": "act-6",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "events": [
+          {
+            "node": "note/1",
+            "event": "write",
+            "set": {
+              "text": "a guess"
+            }
+          }
+        ],
+        "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+      },
+      "salts": [
+        "salt-6-1"
+      ],
+      "texts": [
+        "{\"removed\":[],\"set\":{\"text\":\"a guess\"}}"
+      ],
+      "digests": [
+        "66ce2c470deff0ea221815896ddba78a12fb89481786aa8ba82644ff9a9b24e8"
+      ],
+      "signed": "{\"accepts\":null,\"actor\":\"ada\",\"declines\":null,\"entryclass\":\"draft\",\"events\":[{\"event\":\"write\",\"kind\":\"note\",\"node\":\"note/1\",\"override\":null,\"seen\":0}],\"id\":\"act-6\",\"payloadDigest\":\"554afc0620907f233c3058cf111e06021a14c680b1e64021ab0fe295b5abba8f\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":\"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\"}",
+      "envelope": {
+        "id": "act-6",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "draft",
+        "events": [
+          {
+            "node": "note/1",
+            "kind": "note",
+            "event": "write",
+            "seen": 0,
+            "override": null
+          }
+        ],
+        "accepts": null,
+        "declines": null,
+        "payloadDigest": "554afc0620907f233c3058cf111e06021a14c680b1e64021ab0fe295b5abba8f",
+        "payload": "{\"digests\":[\"66ce2c470deff0ea221815896ddba78a12fb89481786aa8ba82644ff9a9b24e8\"],\"parts\":[{\"salt\":\"salt-6-1\",\"text\":\"{\\\"removed\\\":[],\\\"set\\\":{\\\"text\\\":\\\"a guess\\\"}}\"}]}",
+        "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+        "signature": "/jugMo8izCZyAs5JYyp6Q4b0d4jg0RQVq1hucCab4EwzB7IvHqlXqjK4cjKBteU/cELRvIJcpdJRe16sMcjsDA=="
+      }
+    },
+    {
+      "name": "a person accepts the draft on line 4",
+      "act": {
+        "actor": "ada",
+        "as": "act",
+        "id": "act-7",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "accepts": 4,
+        "events": [
+          {
+            "node": "note/1",
+            "event": "write",
+            "set": {
+              "text": "a guess"
+            }
+          }
+        ]
+      },
+      "salts": [
+        "salt-7-1"
+      ],
+      "texts": [
+        "{\"removed\":[],\"set\":{\"text\":\"a guess\"}}"
+      ],
+      "digests": [
+        "d15da42657bb13684e2f5c67e6a863b3beab2a9dfd432b4a0a58b493462a6e55"
+      ],
+      "signed": "{\"accepts\":4,\"actor\":\"ada\",\"declines\":null,\"entryclass\":\"act\",\"events\":[{\"event\":\"write\",\"kind\":\"note\",\"node\":\"note/1\",\"override\":null,\"seen\":0}],\"id\":\"act-7\",\"payloadDigest\":\"949e55ff54b4e26b19caa12e240119f619068d6b56b31d93a14fd8a6a7bbc20e\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":null}",
+      "envelope": {
+        "id": "act-7",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "act",
+        "events": [
+          {
+            "node": "note/1",
+            "kind": "note",
+            "event": "write",
+            "seen": 0,
+            "override": null
+          }
+        ],
+        "accepts": 4,
+        "declines": null,
+        "payloadDigest": "949e55ff54b4e26b19caa12e240119f619068d6b56b31d93a14fd8a6a7bbc20e",
+        "payload": "{\"digests\":[\"d15da42657bb13684e2f5c67e6a863b3beab2a9dfd432b4a0a58b493462a6e55\"],\"parts\":[{\"salt\":\"salt-7-1\",\"text\":\"{\\\"removed\\\":[],\\\"set\\\":{\\\"text\\\":\\\"a guess\\\"}}\"}]}",
+        "traceparent": null,
+        "signature": "e4lzl/NRbwsdpcvy9UnKHF2ao27HwN0tKxiDp4icnIqzyqT1TfFMBzH6OCIU1n3ixGys/wcQrV65lL0u12CXDA=="
+      }
+    },
+    {
+      "name": "a person declines the draft on line 4",
+      "act": {
+        "actor": "ada",
+        "as": "act",
+        "id": "act-8",
+        "time": "2026-01-31T09:30:00.000Z",
+        "source": "notes",
+        "declines": 4
+      },
+      "salts": [],
+      "texts": [],
+      "digests": [],
+      "signed": "{\"accepts\":null,\"actor\":\"ada\",\"declines\":4,\"entryclass\":\"act\",\"events\":[],\"id\":\"act-8\",\"payloadDigest\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"source\":\"notes\",\"time\":\"2026-01-31T09:30:00.000Z\",\"traceparent\":null}",
+      "envelope": {
+        "id": "act-8",
+        "source": "notes",
+        "time": "2026-01-31T09:30:00.000Z",
+        "actor": "ada",
+        "entryclass": "act",
+        "events": [],
+        "accepts": null,
+        "declines": 4,
+        "payloadDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "payload": "{\"digests\":[],\"parts\":[]}",
+        "traceparent": null,
+        "signature": "WGtjtcW7fC/tJx2cpF6sWjhH51cjFn7iAJEOGjx87rzYUoURc+jnMCfVD0wg2o5KuNxWhJ5Haw/YeK5lC2zjCg=="
+      }
+    }
+  ]
+}

@@ -82,15 +82,17 @@ def ask(node: str, event: str, seen: int = 0, **fields: object) -> dict:
     return {"node": node, "event": event, "seen": seen, "set": fields}
 
 
-def sign(who: Signer, asks: list[dict], source: str = "journal", **over: object) -> dict:
-    """The signed envelope. `over` names any other signed field, such as `id` or `accepts`."""
+def sign(who: Signer, asks: list[dict], source: str = "journal", salts: list[str] | None = None, **over: object) -> dict:
+    """The signed envelope. `over` names any other signed field, such as `id` or `accepts`. Leave `salts` out but to
+    make a published envelope again."""
     # Each event's change goes under a salt of its own, and only the digest of the digests is signed.
-    parts = [{"salt": str(uuid.uuid4()), "text": canonical({"set": a["set"], "removed": []})} for a in asks]
+    salts = salts or [str(uuid.uuid4()) for _ in asks]
+    parts = [{"salt": salt, "text": canonical({"set": a.get("set", {}), "removed": a.get("removed", [])})} for salt, a in zip(salts, asks, strict=True)]
     digests = [sha(canonical([p["salt"], p["text"]])) for p in parts]
     envelope = {
         "id": str(uuid.uuid4()), "source": source, "actor": who.actor, "entryclass": who.entryclass,
         "time": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-        "events": [{"node": a["node"], "kind": a["node"].split("/")[0], "event": a["event"], "seen": a["seen"], "override": None} for a in asks],
+        "events": [{"node": a["node"], "kind": a["node"].split("/")[0], "event": a["event"], "seen": a.get("seen", 0), "override": a.get("override")} for a in asks],
         "accepts": None, "declines": None, "payloadDigest": sha(canonical(digests)), "traceparent": None, **over,
     }
     signature = base64.b64encode(who.key.sign(canonical(envelope).encode())).decode()

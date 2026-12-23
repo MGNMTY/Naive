@@ -17,5 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Nothing about a line leaves before the line is shipped](../../../../../packages/kernel/src/ports/timeline.ts#L157), the constant `SHIPFIRST`.
-- [A restore starts from every shipped line and refuses a gap](../../../../../packages/kernel/src/ports/timeline.ts#L161-L167), the constant `FROMSHIPPED`.
+- [Nothing about a line leaves before the line is shipped](../../../../../packages/kernel/src/ports/timeline.ts#L159), the constant `SHIPFIRST`.
+- [A restore starts from every shipped line and refuses a gap](../../../../../packages/kernel/src/ports/timeline.ts#L163-L169), the constant `FROMSHIPPED`.

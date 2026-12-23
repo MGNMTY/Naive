@@ -17,9 +17,12 @@ from http.client import HTTPException
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from nts import Door, Signer, ask, canonical, number, sign  # noqa: E402
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
+
+from nts import SAFE, Door, Signer, ask, canonical, number, sign  # noqa: E402
 
 HERE = Path(__file__).parent
+PUBLISHED = HERE.parents[2] / "published" / "envelope-vectors.json"
 ada, ben, reader = Signer("ada", "act"), Signer("ben", "act"), Signer("reader", "draft")
 stranger = Signer("ada", "act")  # ada's name over a key nobody here knows
 
@@ -51,6 +54,18 @@ class Host:
 
     def node(self, node: str) -> dict:
         return self.door.nodes().get(node, {"s": "absent", "seen": 0, "standing": "sound", "data": {}})
+
+
+def whole(text: str) -> int | float:
+    """A whole number as JavaScript reads it: past 2^53 it is a float."""
+    return int(text) if abs(int(text)) <= SAFE else float(text)
+
+
+def remake(vectors: dict, v: dict) -> dict:
+    """A published envelope, made again from its act."""
+    act = dict(v["act"])
+    who = Signer(act.pop("actor"), act.pop("as"), Ed25519PrivateKey.from_private_bytes(bytes.fromhex(vectors["seed"])))
+    return sign(who, act.pop("events", []), act.pop("source"), v["salts"], **act)
 
 
 def told(answer: tuple[int, dict]) -> str:
@@ -145,6 +160,9 @@ with tempfile.TemporaryDirectory() as folder:
         say(ada, r1, "remove")
 
         print("# What Python writes, the kernel reads")
+        vectors = json.loads(PUBLISHED.read_text(), parse_int=whole)
+        for v in vectors["vectors"]:
+            check(f"the published envelope for {v['name']}, made again to its signature", remake(vectors, v) == v["envelope"])
         words = 'Ça m\'a manqué. 妹に電話した 📞 "quoted" \\ back\u2028slash\ttab \x7f \x01 e\u0301'
         node = "entry/été-📞-e\u0301"
         say(ada, node, "start", words=words)

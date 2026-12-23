@@ -31,7 +31,7 @@ It prints each act, each answer and each check, and exits 1 when a check fails. 
 - **What is it?** Ed25519 over the envelope as canonical JSON, with each event's change under a salted digest.
 - **How does the app reach it?** `sign` in `nts.py`. `canonical` there writes the bytes `signedBytes` writes.
 - **How do I run it?** The walk, "What Python writes, the kernel reads".
-- **What proves it works?** 300 envelopes of odd letters verify at the door, and 2,042 numbers are written as JavaScript writes them, `1.0` as `1` and `1e21` as `1e+21`.
+- **What proves it works?** Python makes each of the kernel's [published envelopes](../../../published/envelope-vectors.json) again from its act, down to the signature. 300 envelopes of odd letters verify at the door, and 2,042 numbers are written as JavaScript writes them, `1.0` as `1` and `1e21` as `1e+21`.
 - **What goes wrong?** `json.dumps` alone writes `1.0`, escapes letters and orders keys another way, and the door says "the signature is not theirs". A whole number past 2^53 would change on the way, so the client refuses it. A time with an offset or microseconds is refused: Python's `isoformat()` writes both.
 
 ## The door: `act`

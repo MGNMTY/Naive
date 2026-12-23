@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/kernel/src/published-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "6b8d12f3004afefe26c54bfa033b292e07d0af2d",
     "frozen": [
       "packages/kernel/src/published-test.ts"
     ],
