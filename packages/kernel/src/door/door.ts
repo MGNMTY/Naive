@@ -8,7 +8,7 @@ import type { Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
 import { answers, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
-import { openParts, type Change, type Part } from "../reads/index.ts";
+import { openParts, Part, type Change } from "../reads/index.ts";
 import { unreadable, worldAt, type Model } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge } from "./judge.ts";
@@ -26,7 +26,8 @@ export class Unreadable extends Data.TaggedError("Unreadable")<{ readonly seq: n
 export const Authority = Context.Service<"kernel/Authority", { readonly proves: (e: Envelope) => Effect.Effect<void, Unsigned | KeyInactive> }>("kernel/Authority");
 
 /** A payload opened with the keys the model still holds. A part whose key was deleted is null. */
-export interface Opened { readonly digests: readonly string[]; readonly parts: readonly (Part | null)[] }
+export const Opened = Schema.Struct({ digests: Schema.Array(Schema.String), parts: Schema.Array(Schema.NullOr(Part)) });
+export type Opened = typeof Opened.Type;
 /** What a host fills: which model this is, its receipt key and limits, how a payload opens, and where lines are kept outside it. */
 export interface HostShape {
   readonly source: string;
@@ -42,9 +43,11 @@ export interface Answer { readonly seq: number; readonly outcome: Outcome; reado
 
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
-const openChanges = Effect.fnUntraced(function* (e: Envelope) {
+/** What each event of an envelope changes, null where the key to its part was destroyed. */
+export const openChanges = Effect.fnUntraced(function* (e: Envelope) {
   const { digests, parts } = yield* (yield* Host).open(e.payload), out = openParts(e.payloadDigest, digests, parts);
   if (out._tag === "NotSigned") return yield* new Unsigned({ actor: e.actor, why: "the payload is not what was signed" });
+  if (out._tag === "NotAChange") return yield* new Unsigned({ actor: e.actor, why: `part ${out.part} of the payload is not a change: it says which fields are \`set\` and which are \`removed\`` });
   return out;
 });
 /** The model after these lines, opened with the keys the host still holds. */
@@ -58,6 +61,7 @@ export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: 
 
 /** A field an envelope does not have would land with the line, and no later read of the timeline could decode it. */
 const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
+const isInstant = (time: string): boolean => { const at = new Date(time); return !Number.isNaN(at.getTime()) && at.toISOString() === time; };
 
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
@@ -74,6 +78,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const already = snapshotOf(yield* timeline.read(0)).byId(envelope.id);
   // The very same signed act again is answered as it was, though its key was revoked since.
   if (already && already.envelope.signature === envelope.signature && signedBytes(already.envelope) === signedBytes(envelope)) return yield* answer(already);
+  // Valid times are compared as text, so an instant written any other way would sort wrongly on every later read.
+  if (!isInstant(envelope.time)) return yield* new Unsigned({ actor: envelope.actor, why: `its time is ${JSON.stringify(envelope.time)}, and an instant is written as 2026-01-31T09:30:00.000Z` });
 
   const now = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
   const recent = (yield* timeline.read(0)).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
@@ -104,11 +110,12 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       tableVersions: envelope.events.map((e) => model.kinds.get(e.kind as never)?.machine ?? ""),
     } satisfies Judged, snap.head.seq);
 
+    const world = yield* modelAt(lines, recordedAt as Instant);
     if (closes) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
-    const verdict = judge(envelope, changes, yield* modelAt(lines, recordedAt as Instant), model);
+    const verdict = judge(envelope, changes, world, model);
     if (verdict._tag === "Line") {
       const { outcome } = verdict;
       // An agent that decides under a right decides on what it read, as a person does.

@@ -9,25 +9,31 @@
  * the open beside the encrypted parts, so a part still readable is still proved after another's key is deleted.
  */
 import { createHash } from "node:crypto";
+import { Option, Schema } from "effect";
 import { linesAsOf, type TimedLine } from "./valid-time.ts";
 
 /** The fields an event set, and the ones it removed. Null when the event changes no content. */
-export interface Change { readonly set: Readonly<Record<string, unknown>>; readonly removed: readonly string[] }
+export const Change = Schema.Struct({ set: Schema.Record(Schema.String, Schema.Unknown), removed: Schema.Array(Schema.String) });
+export type Change = typeof Change.Type;
+const changeIn = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.NullOr(Change)));
 /** `text` is the change as JSON, kept as signed, so no second serialization can differ. */
-export interface Part { readonly salt: string; readonly text: string }
+export const Part = Schema.Struct({ salt: Schema.String, text: Schema.String });
+export type Part = typeof Part.Type;
 
 const sha = (s: string): string => createHash("sha256").update(s).digest("hex");
 export const partDigest = (p: Part): string => sha(JSON.stringify([p.salt, p.text]));
 /** The envelope's `payloadDigest`. */
 export const payloadDigest = (partDigests: readonly string[]): string => sha(JSON.stringify(partDigests));
 
-/** The changes a payload opens to, null where a key is gone, or the index of the first part that is not what was signed. Pure. */
+/** The changes a payload opens to, null where a key is gone, or the index of the first part that is not what was signed, or that was signed and is no change. Pure. */
 export const openParts = (signed: string, digests: readonly string[], parts: readonly (Part | null)[]):
-  { readonly _tag: "Opened"; readonly changes: readonly (Change | null)[]; readonly erased: readonly number[] } | { readonly _tag: "NotSigned"; readonly part: number | null } => {
+  { readonly _tag: "Opened"; readonly changes: readonly (Change | null)[]; readonly erased: readonly number[] } | { readonly _tag: "NotSigned"; readonly part: number | null } | { readonly _tag: "NotAChange"; readonly part: number } => {
   if (payloadDigest(digests) !== signed || digests.length !== parts.length) return { _tag: "NotSigned", part: null };
   const bad = parts.findIndex((p, i) => p !== null && partDigest(p) !== digests[i]);
   if (bad !== -1) return { _tag: "NotSigned", part: bad };
-  return { _tag: "Opened", changes: parts.map((p) => (p ? JSON.parse(p.text) as Change | null : null)), erased: parts.flatMap((p, i) => (p ? [] : [i])) };
+  const changes = parts.map((p) => (p ? Option.getOrUndefined(changeIn(p.text)) : null)), unsaid = changes.indexOf(undefined);
+  if (unsaid !== -1) return { _tag: "NotAChange", part: unsaid };
+  return { _tag: "Opened", changes: changes.map((c) => c ?? null), erased: parts.flatMap((p, i) => (p ? [] : [i])) };
 };
 
 /** One node's content after its changes, in record order. A field a change both takes away and sets is set, as the machine reads it. Pure. */

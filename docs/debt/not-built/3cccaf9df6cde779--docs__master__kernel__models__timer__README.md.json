@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/models/timer/README.md",
-  "anchor": "3cccaf9df6cde779",
-  "owner": "F-master",
-  "text": "- [Replay records the earliest timer a state still owes](../../../../../packages/kernel/src/machine/machine.ts#L596-L601), what the host's alarm in `Fire` wakes for; the keyed start of EE-502 is not built."
-}

@@ -115,7 +115,7 @@ const Called = Schema.Struct({ is: Schema.Literals(["done", "not-done", "lost"])
  * can be undone is, newest first.
  */
 export const perform = <Tag extends string, R>(program: Program<Tag>, body: (
-  key: RunKey, step: <R1, R2, R3>(it: Step<R1, R2, R3>) => ReturnType<ReturnType<typeof stepOf<R1, R2, R3>>>,
+  key: RunKey, step: <R1 = never, R2 = never, R3 = never>(it: Step<R1, R2, R3>) => Effect.Effect<void, NotDone | Cancelled, R1 | R2 | R3 | StepServices>,
 ) => Effect.Effect<void, NotDone | Cancelled, R>) => program.toLayer((key) => {
   const run: Performing = { key, stays: [], doubt: false, missing: [] };
   // An engine that forgot this run is told what each step did by the world, because it cannot say which it had begun.
@@ -128,6 +128,8 @@ export const perform = <Tag extends string, R>(program: Program<Tag>, body: (
   );
 });
 
+/** What a step itself needs, which the host and its engine provide. */
+type StepServices = Effect.Services<ReturnType<ReturnType<typeof stepOf<never, never, never>>>>;
 interface Performing { readonly key: RunKey; readonly stays: string[]; readonly doubt: boolean; /** In doubt, the steps the world says did not happen. */ readonly missing: string[] }
 const cancelled = (key: RunKey, when: string) => Activity.make({ name: `cancelled/${when}`, success: Schema.Boolean, execute: until(Effect.map(readRun(key), ({ data }) => data?.cancel ?? false)) });
 const stepOf = <R1, R2, R3>({ key, stays, doubt, missing }: Performing) => Effect.fnUntraced(function* (it: Step<R1, R2, R3>) {

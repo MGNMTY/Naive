@@ -48,7 +48,7 @@
       "packages/kernel/src/index-test.ts",
       "packages/kernel/src/own-fields-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e966dadd4a22fab75eb3f334ea23d242b7eb6a5c",
     "frozen": [
       "packages/kernel/src/index-test.ts",
       "packages/kernel/src/own-fields-test.ts"

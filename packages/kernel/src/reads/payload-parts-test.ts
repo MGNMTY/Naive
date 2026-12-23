@@ -29,3 +29,12 @@ test("after one person is erased, the other person's part is still proved", () =
   assert.deepEqual(openParts(signed, digests, [null, { ...ben, text: JSON.stringify(set({ name: "Bob" })) }]), { _tag: "NotSigned", part: 1 });
   assert.deepEqual(openParts(signed, [digests[0]!, partDigest(ana)], [null, ana]), { _tag: "NotSigned", part: null });
 });
+
+test("a part that was signed and is no change opens to nothing, and one that changes nothing is null", () => {
+  for (const text of ["NaN", "[]", "{}", '{"set":{"a":1}}', '{"set":null,"removed":[]}', '{"set":{},"removed":"a"}']) {
+    const part = { salt: "s", text }, digests = [partDigest(part)];
+    assert.deepEqual(openParts(payloadDigest(digests), digests, [part]), { _tag: "NotAChange", part: 0 }, text);
+  }
+  const none = { salt: "s", text: "null" }, digests = [partDigest(none)];
+  assert.deepEqual(openParts(payloadDigest(digests), digests, [none]), { _tag: "Opened", changes: [null], erased: [] });
+});

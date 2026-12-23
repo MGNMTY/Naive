@@ -1,6 +1,7 @@
 // What the door says of one envelope against one world. Pure: no clock, no store, no key. The events are judged in
 // order, each against the world the one before left, and the line is all or nothing.
 
+import { isDeepStrictEqual } from "node:util";
 import { parseNodeId, type FieldPath, type NodeId, type StepCtx } from "../machine/machine.ts";
 import type { Change } from "../reads/index.ts";
 import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
@@ -30,6 +31,10 @@ const names = (data: unknown, path: FieldPath, actor: string): boolean => {
   return at.includes(actor);
 };
 
+/** The fields a write changes that its event does not say it sets, which is content. */
+const changesOf = (change: Change | null | undefined, sets: readonly string[] = []): readonly string[] =>
+  change ? [...Object.keys(change.set), ...change.removed].filter((f) => !sets.includes(f)) : [];
+
 export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model & Pick<Registry, "holds">): Verdict => {
   const actor = actorOf(envelope), did: MovedEvent[] = [];
   let world = start;
@@ -49,7 +54,12 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     if (spec && change && change.removed.length > 0) return refuse("no-event", `${e.event} takes no field away: that is a change of its own, amend or revise, beside it in the envelope`);
     // Asked of the state before the write, also when the write moves it, so no move carries a change past an approval.
     const writes = change && (Object.keys(change.set).length > 0 || change.removed.length > 0) ? change : null, active = state.cfg?.active ?? [state.s];
-    const said = writes && envelope.entryclass !== "observation" ? changeOf(kind.table, initial.s, active, actor) : null;
+    // What an event says it sets is part of the move, and no other event writes it. All else a write says is content.
+    const sets = spec?.sets ?? [], keys = writes ? [...Object.keys(writes.set), ...writes.removed] : [];
+    const owners = (f: string): readonly string[] => (sets.includes(f) ? [] : kind.table.events.filter((x) => x.sets?.includes(f)).map((x) => x.kind));
+    const taken = keys.find((f) => owners(f).length > 0 && !isDeepStrictEqual(writes?.set[f], (state.data as Record<string, unknown> | null)?.[f]));
+    if (taken !== undefined) return refuse("frozen", `${e.node}: only ${owners(taken).join(" or ")} writes ${taken}`);
+    const said = changesOf(writes, sets).length > 0 && envelope.entryclass !== "observation" ? changeOf(kind.table, initial.s, active, actor) : null;
     if (said?.then === "refuse") return refuse(said.rule, `a ${state.s} ${e.kind} is over, so what it says stands`);
     // A system's report is held to them too: it may say what it saw, and not change what nobody or only a person changes.
     const fields = writes ? fieldsOf(active.flatMap((s) => kind.fields[s] ?? []), state.data, writes, actor) : null;
@@ -58,9 +68,11 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       if (!said) return refuse("no-event", `${e.event} changes nothing`);
       if (said.event !== e.event) return refuse("no-row", `a ${state.s} ${e.kind} has no ${e.event}: it takes ${said.event}`);
     }
+    const payload = payloadOf(kind, e.event, change), unread = kind.unread(e.event, payload);
+    if (unread !== null) return refuse("no-event", `${e.node} cannot read this ${e.event}: ${unread}`);
     const named = envelope.entryclass === "act" ? e.override : null;
     const ctx: StepCtx = {
-      actor, at: world.at, admitted: false, override: named?.reason ?? null, passes: named ? [named.guard] : [],
+      node, actor, at: world.at, admitted: false, override: named?.reason ?? null, passes: named ? [named.guard] : [],
       party: (field) => names(state.data, field, actor.id), depends: (edge) => world.depends(node, edge), nodes: world.nodes,
     };
     /** A rule's sentence with its `{names}` filled: the node's own key, what this write sets, then what the node says. */
@@ -68,10 +80,10 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       const value = name === "id" ? parsed.part ?? parsed.key : change?.set[name] ?? (state.data as Record<string, unknown> | null)?.[name];
       return typeof value === "string" ? value : token;
     });
-    const asked = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
+    const asked = kind.stepRaw(state, e.event, payload, ctx);
     // A person may have given this class of decision away before. It covers the move and never the content: `said` and `fields` still hold it.
     const right = asked.held && envelope.entryclass === "draft" && spec?.right !== undefined && model.holds(spec.right, actor, (of) => world.nodes(of) ?? []) ? spec.right : undefined;
-    const out = right === undefined ? asked : kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), { ...ctx, admitted: true });
+    const out = right === undefined ? asked : kind.stepRaw(state, e.event, payload, { ...ctx, admitted: true });
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
     if (out.held && envelope.entryclass === "observation") return refuse("authority", told(spec?.why ?? ""));
     if (out.held || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
