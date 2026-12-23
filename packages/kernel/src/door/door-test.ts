@@ -331,6 +331,14 @@ it("an event only the party a field names may fire", Effect.gen(function* () {
   assert.deepEqual(yield* says(signed({ by: "scout", event: "assign" })), [5, "moved"]);
 }));
 
+it("a person who is not the party a field names is refused and leaves no draft", Effect.gen(function* () {
+  yield* start;
+  yield* admit(signed({ by: "scout", event: "amend", set: { claim: { by: "ben" } } }));
+  assert.equal(yield* no(signed({ by: "ada", event: "assign", seen: 2 })), "authority");
+  assert.equal((yield* (yield* Timeline).head).seq, 3);
+  assert.deepEqual(yield* says(signed({ by: "ben", event: "assign", seen: 2 })), [4, "moved"]);
+}));
+
 it("a deadline stands as the line that started it recorded it, though its rule changed (models/replay-fix, gateonly)", Effect.gen(function* () {
   yield* start;
   const due = Date.parse("2026-01-31T00:00:00.000Z"), lines = yield* (yield* Timeline).read(0);

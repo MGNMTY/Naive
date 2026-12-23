@@ -79,7 +79,8 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     const right = asked.held && envelope.entryclass === "draft" && spec?.right !== undefined && model.holds(spec.right, actor, (of) => world.nodes(of) ?? []) ? spec.right : undefined;
     const out = right === undefined ? asked : kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), { ...ctx, admitted: true });
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
-    if (out.held && envelope.entryclass === "observation") return refuse("authority", told(spec?.why ?? ""));
+    // Only an agent drafts. A person who may not make a move is told so, and asks nobody to sign it for them.
+    if (out.held && envelope.entryclass !== "draft") return refuse("authority", told(spec?.why ?? ""));
     if (out.held || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
     const before = state.waiting ?? [];
     const starts: Record<string, string[]> = {};
