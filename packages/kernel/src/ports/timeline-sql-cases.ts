@@ -191,6 +191,12 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
     assert.deepEqual(yield* seqsOf(store, "r/a"), [1, 2, 4, ...Array.from({ length: 20 }, (_, i) => 8 + 2 * i)]);
   }));
 
+  it("a node with more lines than one read of its index gives has all of them", (store) => Effect.gen(function* () {
+    const t = yield* open(store), LINES = 1003;
+    for (let i = 0; i < LINES; i++) yield* t.append(act(`l${i}`, { entryclass: "observation", events: [grant("r/a")] }), i);
+    assert.deepEqual(yield* seqsOf(store, "r/a"), Array.from({ length: LINES }, (_, i) => i + 1));
+  }));
+
   it("a damaged line stops the read of the nodes it moved and of no other", (store) => Effect.gen(function* () {
     const t = yield* open(store);
     for (const [i, node] of ["r/a", "r/b", "r/a"].entries()) yield* t.append(act(`l${i}`, { entryclass: "observation", events: [grant(node)] }), i);
