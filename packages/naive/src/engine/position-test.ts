@@ -170,21 +170,20 @@ const d1 = at();
 expect("a venture in Discovery is at D1, and the phase, its question and its gate come from the phase module",
   d1.phase === "discovery" && d1.name === "Discovery" && d1.step === 1 && d1.of === 5 && d1.gate === "Problem-solution fit" && d1.active.join() === "d1-frame", d1);
 expect("D1's exit is the checkpoint in the way, with every record it still needs",
-  d1.next.length === 1 && d1.next[0].subphase === "d1-frame" && d1.next[0].needs.map((n) => n.ref).join() === "ideas/graph,people/founders,strategy/goals,strategy/pre-registration", d1.next[0]);
-expect("each unmet record names the workflows that would produce it, and says so when none does",
-  d1.next[0].needs.find((n) => n.ref === "ideas/graph")?.produced_by.length === 0
+  d1.next.length === 1 && d1.next[0].subphase === "d1-frame" && d1.next[0].needs.map((n) => n.ref).join() === "people/founders,strategy/goals,strategy/pre-registration", d1.next[0]);
+expect("each unmet record names the workflows that would produce it, and the first subphase asks for none that nothing writes",
+  d1.next[0].needs.every((n) => n.produced_by.length > 0)
   && (d1.next[0].needs.find((n) => n.ref === "strategy/pre-registration")?.produced_by ?? []).includes("strategy/1.1.1"), d1.next[0].needs);
 expect("nothing is unlocked and the venture is not at its gate", d1.unlocked.length === 0 && !d1.at_gate);
 expect("D2's regions have not started, and neither has the join or the gate",
   ["d2-customer", "d2-problem", "d2-alternatives", "d3-talk", "d4-test-interest", "d5-decide"].every((id) => stateOf(d1, id) === "not-started"), d1.subphases);
 
 // A draft the gate holds is not live, so it does not count (the lock's own rule).
-write("_drafts/ideas/graph.json", { venture: "acme", ideas: [] });
-expect("a held draft does not meet a checkpoint", at().next[0].needs.some((n) => n.ref === "ideas/graph"), at().next[0].needs.map((n) => n.ref));
+write("_drafts/strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
+expect("a held draft does not meet a checkpoint", at().next[0].needs.some((n) => n.ref === "strategy/goals"), at().next[0].needs.map((n) => n.ref));
 expect("and the subphase is still the active one", at().active.join() === "d1-frame");
 
-// D1's four records, written live.
-write("ideas/graph.json", { venture: "acme", ideas: [{ id: "relay", statement: "Agents cannot tell what is blocked." }] });
+// D1's three records, written live. Nothing in Naive writes ideas/graph, so an exit that asked for it held every founder here.
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
 write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
 write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted" });

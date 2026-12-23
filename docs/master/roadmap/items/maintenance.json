@@ -27,6 +27,7 @@
     "ci-paths-docs-catalog",
     "repo-urls-readme-cleanup",
     "daedalus-repository-url",
+    "frame-exit",
     "daedalus-configuration-management-guardrails",
     "daedalus-upgrade-baseline-exemption",
     "daedalus-build-1-walking-skeleton",
