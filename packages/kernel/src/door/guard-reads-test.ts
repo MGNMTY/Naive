@@ -1,0 +1,61 @@
+// A guard may ask for every node of a kind, and the door answers from the timeline: the sender of an event never does.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Effect } from "effect";
+import { describe, type Actor, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type StepCtx } from "../machine/machine.ts";
+import type { Envelope } from "../ports/timeline.ts";
+import { worldFrom, type Change } from "../reads/index.ts";
+import { registryOf, type AnyKind } from "../registry/kind-registry.ts";
+import { judge } from "./judge.ts";
+
+type Fields = Readonly<Record<string, unknown>>;
+const by = { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "grants-reach", why: "only a person moves a key", parse: (raw: unknown): Parsed<Fields> => ({ ok: true, value: raw as Fields }) } as const;
+/** A key whose last active one is never revoked, and one rule that asks for a kind this model may lack. */
+const key: NodeKind<"absent" | "active" | "revoked", Fields, { issue: Fields; revoke: Fields; transfer: Fields }> = {
+  id: "key" as KindId, source: "events",
+  states: { absent: { stage: "absent" }, active: { stage: "open" }, revoked: { stage: "gone", absorbing: true } },
+  initial: { s: "absent", data: {} },
+  events: { issue: by, revoke: by, transfer: by },
+  moves: [{ from: "absent", on: "issue", to: "active" }, { from: "active", on: "revoke", to: "revoked", when: ["not-last"] }, { from: "active", on: "transfer", to: "same", when: ["no-lock"] }],
+  guards: {
+    "not-last": (c) => (c.nodes("key").filter((k) => k.own.s === "active").length > 1 ? null : "it is the last active key"),
+    "no-lock": (c) => (c.nodes("lock").length === 0 ? null : "a lock holds it"),
+  },
+  reduce: (data, e) => ({ ...data, ...e.payload }),
+};
+const K1 = "key/k1" as NodeId, K2 = "key/k2" as NodeId, now = "2026-12-23T00:00:00.000Z" as Instant;
+const model = await Effect.runPromise(registryOf([{ product: "shop", words: [], kinds: [key as unknown as AnyKind] }]));
+const world = (...active: readonly NodeId[]) => worldFrom(new Map(active.map((id) => [id, { s: "active", data: {}, causes: [] }])), model, now);
+const sent = (events: readonly (readonly [NodeId, string, Fields?])[], start = world(K1, K2)) => {
+  const envelope = { entryclass: "act", actor: "ada", events: events.map(([node, event]) => ({ node, kind: "key", event, seen: 1, override: null })) } as unknown as Envelope;
+  const v = judge(envelope, events.map(([, , set]): Change | null => (set ? { set, removed: [] } : null)), start, model);
+  return v._tag === "Refuse" ? `${v.refusal.rule}: ${v.refusal.why}` : v.outcome._tag;
+};
+
+test("a guard reads every node of a kind, so a rule about the whole model holds", () => {
+  assert.equal(sent([[K1, "revoke"]]), "moved");
+  assert.equal(sent([[K1, "revoke"]], world(K1)), "guard: it is the last active key");
+});
+
+test("what the sender says of the other nodes changes nothing", () => {
+  assert.equal(sent([[K1, "revoke", { last: false, nodes: ["key/k2"], active: 2 }]], world(K1)), "guard: it is the last active key");
+});
+
+test("two events of one envelope are judged in turn, each on what the one before left", () => {
+  assert.equal(sent([[K1, "revoke"], [K2, "revoke"]]), "guard: it is the last active key");
+  assert.equal(sent([["key/k3" as NodeId, "issue"], [K1, "revoke"]], world(K1)), "moved");
+});
+
+test("a guard that asks for nodes nobody can name does not hold, even when none would have let it pass", () => {
+  const unread = /^guard: no-lock reads every lock, and nothing here can say which there are$/;
+  assert.match(sent([[K1, "transfer"]]), unread);
+  const ada: Actor = { kind: "person", id: "ada", verified: true };
+  const ctx: StepCtx = { actor: ada, at: now, depends: () => [], override: null, party: () => false, admitted: false };
+  const one = describe(key).stepRaw({ s: "active", data: {}, causes: [] }, "transfer", {}, ctx);
+  assert.match(`guard: ${one.refused?.why}`, unread);
+});
+
+test("replay takes the guard's answer from the line and asks for no node", () => {
+  const ctx: StepCtx = { actor: { kind: "person", id: "ada", verified: true }, at: now, depends: () => [], override: null, party: () => false, admitted: true, guards: () => true };
+  assert.equal(describe(key).stepRaw({ s: "active", data: {}, causes: [] }, "revoke", {}, ctx).to.s, "revoked");
+});

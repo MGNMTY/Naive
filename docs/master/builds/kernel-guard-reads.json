@@ -1,0 +1,45 @@
+{
+  "id": "kernel-guard-reads",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-500"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a rule about every node of a kind holds, and the sender's claim about them changes nothing",
+        "test": "packages/kernel/src/door/guard-reads-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "two events of one envelope are judged in turn",
+        "test": "packages/kernel/src/door/guard-reads-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a guard that asks for nodes nobody can name does not hold",
+        "test": "packages/kernel/src/door/guard-reads-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "replay takes the guard's answer from the line",
+        "test": "packages/kernel/src/door/guard-reads-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/door/guard-reads-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/door/guard-reads-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
