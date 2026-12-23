@@ -41,6 +41,7 @@ expect("one for another holder is a mismatch", rule(facts([key("active")]), sign
 expect("a key the business does not have is unknown", rule(facts([]), signed) === "identity-unknown-key");
 expect("a key held by someone else is the wrong holder", rule(facts([key("active", { holder: { kind: "person", id: "p2" } })]), signed) === "identity-wrong-holder");
 expect("a forged signature is a bad signature", rule(facts([key("active")]), { ...signed, sig: signAct(act, other.privateKeyPem, other.publicKey).sig }) === "identity-bad-signature");
+expect("a passkey approves keys, and what it signs is no act", rule(facts([key("active", { alg: "webauthn" })]), signed) === "identity-wrong-holder");
 expect("a revoked key no longer signs", rule(facts([key("revoked")]), signed) === "identity-revoked-key");
 expect("an expired key no longer signs", rule(facts([key("expired")]), signed) === "identity-expired");
 expect("the last active person key still signs after its expires time", rule(facts([key("active", { expires: "2020-01-01T00:00:00.000Z" })]), signed) === "ok");
