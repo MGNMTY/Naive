@@ -10,6 +10,7 @@
  */
 import { Context, Data, Effect, Layer } from "effect";
 import { edgesOf, unproduced, type OwnStates, type Unproduced } from "../graph/model-graph.ts";
+import { RunKind } from "../runs/run-kind.ts";
 import { relation } from "../graph/relation.ts";
 import { describe, kindProblems, type DerivedKind, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
 import type { Edge } from "../machine/propagate.ts";
@@ -30,8 +31,8 @@ export interface Registry {
   readonly unproduced: (own: OwnStates) => readonly Unproduced[];
 }
 
-/** The kernel's own kinds, which every executable model has: a relation between two nodes of any product. */
-const KERNEL_KINDS: readonly RegisteredKind[] = [describe(relation)];
+/** The kernel's own kinds, which every executable model has: a relation between two nodes of any product, and a run of a program. */
+const KERNEL_KINDS: readonly RegisteredKind[] = [describe(relation), describe(RunKind)];
 
 /** The kinds do not make a registry: every rule they break, each naming its kind. */
 export class KindsRefused extends Data.TaggedError("KindsRefused")<{ readonly problems: readonly string[]; readonly message: string }> {

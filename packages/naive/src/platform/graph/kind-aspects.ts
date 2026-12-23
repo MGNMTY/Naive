@@ -6,7 +6,7 @@
  *
  * Design for the kernel (EE-497), not wired: today's `NodeKind` lacks the three written slots.
  */
-import type * as Workflow from "effect/workflow/Workflow";
+import type { SideEffect } from "../../../../kernel/src/runs/program.ts";
 import type { Authority, EdgeKind, FieldPath, Effective, EventOf, GuardCtx, KindId, NodeKind, NodeState } from "../../../../kernel/src/machine/machine.ts";
 
 // ---------------------------------------------------------------- the deliberate absence
@@ -22,28 +22,6 @@ export interface None<R extends NoneReason = NoneReason> { readonly _tag: "None"
 export const none = <R extends NoneReason>(why: R): None<R> => ({ _tag: "None", why });
 
 // ---------------------------------------------------------------- written slots
-
-/** A workflow by import: the `effect/workflow` value itself, never its name. */
-export type WorkflowRef = Workflow.Any;
-export interface Money { readonly amount: bigint; readonly currency: string }
-
-/**
- * Something a move does to the world outside the kernel: a payment, an email, a deploy. An `effect/workflow`
- * program runs it after the event is admitted, never inside `step`. An irreversible one waits for a person, and the
- * type says so: `approval` must be "person" when `undo` is "irreversible".
- */
-export type SideEffect<M> = {
-  /** The admitted event that starts it. */
-  readonly on: keyof M & string;
-  readonly program: WorkflowRef;
-  /** An outside call whose outcome is unknown is read back by this program, never retried blind. */
-  readonly reconcile: WorkflowRef;
-  readonly bound: { readonly seconds: number; readonly cost?: Money };
-} & (
-  | { readonly undo: "reversible"; readonly approval: "none" | "person" }
-  | { readonly undo: { readonly compensate: WorkflowRef }; readonly approval: "none" | "person" }
-  | { readonly undo: "irreversible"; readonly approval: "person" }
-);
 
 /**
  * Who may read. The write side is already each event's `by`. `R` is the product's own role type: the kernel names no
@@ -80,9 +58,9 @@ export const guard = <S extends string, D, const E extends EdgeKind>(
 ): DeclaredGuard<S, D, E> => ({ reads, test }) as DeclaredGuard<S, D, E>;
 
 /** The kernel's kind: today's fields, plus the three slots the world needs written. */
-export interface KernelKind<S extends string, D, M extends Record<string, unknown>, R = never> extends Omit<NodeKind<S, D, M>, "guards"> {
+export interface KernelKind<S extends string, D, M extends Record<string, unknown>, R = never> extends Omit<NodeKind<S, D, M>, "guards" | "effects"> {
   readonly guards?: Readonly<Record<string, DeclaredGuard<S, D>>>;
-  readonly effects: readonly SideEffect<M>[] | None<"no-outside-world">;
+  readonly effects: readonly SideEffect<keyof M & string>[] | None<"no-outside-world">;
   readonly visibility: Visibility<R, D> | None<"public-to-box" | "kernel-internal">;
 }
 
@@ -120,7 +98,7 @@ export interface Aspects<M, R, D> {
   readonly structure: { readonly states: readonly string[]; readonly record: string | null };
   readonly behavior: { readonly initial: string; readonly rows: number; readonly timers: boolean };
   readonly function: Icom;
-  readonly effects: readonly SideEffect<M>[] | None;
+  readonly effects: readonly SideEffect<keyof M & string>[] | None;
   readonly derivation: { readonly reduce: boolean };
   readonly authority: { readonly write: readonly Authority[]; readonly read: Visibility<R, D> | None };
   /** Every admitted event is a line of the timeline. The kernel gives it to every kind, so a kind writes nothing. */
