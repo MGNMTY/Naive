@@ -76,6 +76,8 @@ export class IdReused extends Data.TaggedError("IdReused")<{ readonly id: string
 export class DraftAnswered extends Data.TaggedError("DraftAnswered")<{ readonly draft: number; readonly by: number | null }> {}
 /** A stored line does not match its hash, or does not follow the one before it. */
 export class ChainBroken extends Data.TaggedError("ChainBroken")<{ readonly seq: number }> {}
+/** An act, the lines one read asks for, or a file is larger than the host allows. Nothing was cut to fit and nothing was written. */
+export class OverLimit extends Data.TaggedError("OverLimit")<{ readonly what: "envelope" | "read" | "file"; readonly bytes: number; readonly limit: number }> {}
 /** The store itself failed. */
 export class StoreFailed extends Data.TaggedError("StoreFailed")<{ readonly op: string; readonly cause: unknown }> {}
 
@@ -153,9 +155,9 @@ export const restoreFrom = (shipped: readonly Line[]): { readonly _tag: "Restore
 
 export interface TimelineShape {
   /** Lands the line after `expected`, or answers the line the same act already has. */
-  readonly append: (judged: Judged, expected: number) => Effect.Effect<Line, HeadMoved | SubjectMoved | IdReused | DraftAnswered | ChainBroken | StoreFailed>;
+  readonly append: (judged: Judged, expected: number) => Effect.Effect<Line, HeadMoved | SubjectMoved | IdReused | DraftAnswered | OverLimit | ChainBroken | StoreFailed>;
   /** The lines after a sequence, in order, checked against the chain. */
-  readonly read: (after: number) => Effect.Effect<readonly Line[], ChainBroken | StoreFailed>;
+  readonly read: (after: number) => Effect.Effect<readonly Line[], OverLimit | ChainBroken | StoreFailed>;
   readonly head: Effect.Effect<Head, ChainBroken | StoreFailed>;
 }
 export const Timeline = Context.Service<"kernel/Timeline", TimelineShape>("kernel/Timeline");
