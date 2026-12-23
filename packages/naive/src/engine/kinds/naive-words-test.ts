@@ -8,10 +8,10 @@ import test from "node:test";
 import { Effect } from "effect";
 import { edgeWord, edgeWordsOf, KERNEL_WORDS } from "../../../../kernel/src/vocabulary/kernel-words.ts";
 import { merge } from "../../../../kernel/src/vocabulary/vocabulary.ts";
-import { registerKinds } from "./index.ts";
+import { REGISTERED } from "./index.ts";
 import { conformance } from "../../../../kernel/src/machine/conformance.ts";
 import { describe, type EdgeKind, type KindId, type RegisteredKind, type SystemId } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { NAIVE_WORDS, WORDS } from "../../platform/graph/naive-words.ts";
 
 test("the kernel's words and Naive's merge with no clash, and need no other product", () => {
@@ -29,9 +29,8 @@ test("Naive's words are the ones the vocabulary view moves out of the kernel", (
 });
 
 test("every registered kind uses only the words of its vocabulary", () => {
-  const all = registerKinds();
-  assert.ok(all.length > 100);
-  assert.deepEqual(kindProblems(new Map(all.map((k) => [k.id, k]))), []);
+  assert.ok(REGISTERED.size > 100);
+  assert.deepEqual(kindProblems(REGISTERED), []);
 });
 
 test("a kind that uses a word nobody declared is a problem, named with the kind, the place and the word", () => {

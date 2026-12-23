@@ -9,11 +9,11 @@ The shared kernel is the runtime every product runs on: one machine of stateful 
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Context and boundary of the runtime, with Effect bindings in the white box |
 | Layer (MOF) | M2 for the kernel's vocabulary and kind interface; M1 for each product's kinds, which live in the product |
 | Platform (MDA, relative) | Black box independent of any product and of any store; white box specific to the Effect platform (`effect@4.2.1`) and to the three storage adapters |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition. The machine, propagation, the vocabulary and the ports are in operation in `packages/kernel`; the registry and the door are not built there |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition. The machine, propagation, the vocabulary, the kind registry and the ports are in operation in `packages/kernel`; the door is not built there |
 | Verification method | analysis: [models/admit](../models/admit/Admit.tla) (design holds in 10 distinct states, `nocas.cfg` breaks in 4 steps) and [models/kind](../models/kind/KindVersion.tla) (design holds in 5 distinct states, `nostamp.cfg` breaks in 3 steps), TLC 1.7.4; the existing Lean model `packages/naive/lean/Naive/Graph/` |
 | Evidence | the two models above; `packages/kernel/src/machine/machine-test.ts`, `propagate-test.ts`, `checkpoints-test.ts` |
-| Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; `Word` and `Vocabulary` are schemas; the registry's type is not built |
-| Implemented | partial: `packages/kernel` holds the machine, propagation, the vocabulary and the driven ports; the door and the checkpoints run in `packages/naive/src/platform/graph/` |
+| Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; `Word` and `Vocabulary` are schemas; `Product` and `Registry` are types in `kind-registry.ts`, because a kind holds functions |
+| Implemented | partial: `packages/kernel` holds the machine, propagation, the vocabulary, the kind registry and the driven ports; the door and the checkpoints run in `packages/naive/src/platform/graph/` |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json) to [EE-391](../../../decisions/EE-391.json), [EE-511](../../../decisions/EE-511.json), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 03:32Z |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
@@ -128,7 +128,9 @@ Bound to `packages/kernel/src/machine/machine.ts` and `packages/kernel/src/machi
 
 #### The kind registry per executable model
 
-The registry is a value, not a module-level map: `KindRegistry` is an Effect service built per executable model as a `Layer` from the executable model's vocabulary and the kinds of the products the executable model enables (EE-497). Two executable models in one process, or two products in one executable model, each get their own; a kind that uses a word the executable model has not declared is refused when the layer is built.
+Bound to `packages/kernel/src/registry/kind-registry.ts`; `registryFor` in `packages/naive/src/engine/kinds/index.ts` is Naive's.
+
+The registry is a value, not a module-level map: `KindRegistry` is an Effect service built per executable model as a `Layer` from the executable model's vocabulary and the kinds of the products the executable model enables (EE-497). Two executable models in one process, or two products in one executable model, each get their own; a kind that uses a word the executable model has not declared is refused when the layer is built. A product is its words and its kinds; an extension a person switches on is one more product.
 
 ### Derivation
 

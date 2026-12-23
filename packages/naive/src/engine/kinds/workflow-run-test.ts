@@ -7,7 +7,7 @@
 //   node packages/naive/src/engine/kinds/workflow-run-test.ts
 
 import type { Actor, EventOf, Instant, NodeState, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { step } from "../../../../kernel/src/machine/machine.ts";
 import type { RunData, RunEvents, RunState } from "./workflow-run.ts";
 import { REGISTERED, RUN_STATES, runEvents, runStateOf, workflowRun } from "./workflow-run.ts";

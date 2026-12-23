@@ -12,7 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Actor, Instant, KindId, NodeState } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { EMPTY, EVENTS, REGISTERED, STATES, catalogFindings, noun, nounState, retireChange, splitOntology, textHash, transition } from "./noun.ts";
 import type { Answer, Catalog, NounData, NounEvent, NounFile, NounState, NounText, Verdict } from "./noun.ts";
 
