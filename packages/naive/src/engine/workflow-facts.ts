@@ -11,7 +11,7 @@ import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { readRuns } from "./due.ts";
 import { PHASES } from "./premise-graph.ts";
-import type { StepContext } from "./workflow-module.ts";
+import type { StepContext } from "./program/code.ts";
 import type { People, Venture } from "../records/types/records.d.ts";
 
 /** One record of the business by its logical path, or null when the file is missing or is not a JSON object. */

@@ -8,8 +8,7 @@
 import { Effect } from "effect";
 import type { TeamPlan } from "../../records/types/records.d.ts";
 import { nonFounders, peopleOf, readRecord } from "../workflow-facts.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // From the workflow human-capital/7-1-1-develop-human-resources-strategy.
 

@@ -9,7 +9,7 @@
 
 import { e1_1_1 } from "../pcf/p1-1-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/strategy.ts";
-import { codeStep } from "../../../engine/element-code/index.ts";
+import { codeStep } from "../../../engine/program/code.ts";
 import { citationProblem } from "../../../engine/program/sources.ts";
 import { Competitor } from "../../../records/types/competitor.record.ts";
 import { Constraints } from "../../../records/types/constraints.record.ts";

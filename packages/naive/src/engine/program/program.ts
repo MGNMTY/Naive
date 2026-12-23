@@ -29,10 +29,11 @@
 // section 7), so the runner fails them with the reason; the judge's verdict is kept in the run's journal and not
 // written as a record, because no verdict record type exists.
 
-import type { CodeBody, Test } from "../workflow-module.ts";
-import type { CodeStep } from "../element-code/types.ts";
+import type { CodeBody, CodeStep, Test } from "./code.ts";
 import { Refused } from "../../core/effect/errors.ts";
 import type { ElementId } from "../../core/element-id.ts";
+import type { JudgeAnswer, JudgeQuestion } from "../../core/judge-protocol.ts";
+import type { QuestionFile } from "../../core/judge-questions.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 
 /** One record as a program reads it: its id and its value. */
@@ -180,6 +181,26 @@ export type JudgeTask = {
   /** Saved answers a test or an eval replays in place of the model (run lifecycle, seam 6). Not read by the runner yet. */
   readonly fixtures?: readonly string[];
 };
+/** What a label task's answers settle for one record: the record with its labels, whether a person must look, and why. */
+export type Labelled = { readonly value: Readonly<Record<string, unknown>>; readonly verdict: "settled" | "person"; readonly why: string };
+/**
+ * A task that labels records through the judge seam (EE-252): one typed request per record `only` picks, answered with
+ * a confidence for each question. The task supplies two pure functions, `ask` (the request) and `decide` (what the
+ * answers settle), so code decides and the judge only answers. The fields in `owns` are written through the door, and
+ * the verdict says whether a person must look. With no judge or no consent `decide` gets no answers.
+ */
+export type LabelTask = {
+  readonly kind: "label";
+  readonly title: string;
+  readonly reads: readonly string[];
+  readonly writes: string;
+  /** The judge site: its question file (EE-253), which names its detector and is hashed into the program version. */
+  readonly site: QuestionFile;
+  readonly only: (_r: Rec) => boolean;
+  readonly ask: (_r: Rec, _f: Facts) => { readonly state: Readonly<Record<string, unknown>>; readonly questions: Readonly<Record<string, JudgeQuestion>> };
+  readonly decide: (_r: Rec, _answers: Readonly<Record<string, JudgeAnswer>>, _f: Facts) => Labelled;
+  readonly owns: readonly [string, ...string[]];
+};
 /** A task code settles by a pure rule over the facts, writing what the rule worked out. */
 export type ComputeTask = {
   readonly kind: "compute";
@@ -188,7 +209,7 @@ export type ComputeTask = {
   readonly writes: string;
   readonly compute: (_f: Facts) => readonly Rec[];
 };
-/** A task one of the hand-written code steps settles (engine/element-code): it reads records and writes nothing. */
+/** A task a hand-written rule settles (./code.ts): it reads records and writes nothing. */
 export type RuleTask = { readonly kind: "rule"; readonly title: string; readonly code: CodeStep & { readonly kind: "body"; readonly run: CodeBody } };
 /**
  * A task a person settles: read the drafts, ask the person, write as confirmed. The person answers confirm or reject for
@@ -213,11 +234,11 @@ export type SendTask = { readonly kind: "send"; readonly title: string; readonly
 /** A task nobody has written yet, with why. A check counts it until it is zero. */
 export type HoleTask = { readonly kind: "hole"; readonly title: string; readonly reason: string };
 
-export type Task = GenerateTask | JudgeTask | ComputeTask | RuleTask | SourcesTask | PersonTask | SendTask | HoleTask;
+export type Task = GenerateTask | JudgeTask | LabelTask | ComputeTask | RuleTask | SourcesTask | PersonTask | SendTask | HoleTask;
 
 /** The performer each task kind has. A hole has none yet. */
 export const performerOf = (t: Task): Performer | null =>
-  t.kind === "generate" || t.kind === "judge" ? "worker" : t.kind === "person" ? "person" : t.kind === "hole" ? null : "code";
+  t.kind === "generate" || t.kind === "judge" || t.kind === "label" ? "worker" : t.kind === "person" ? "person" : t.kind === "hole" ? null : "code";
 
 /**
  * One constructor per allowed pair of operation and performer (B15 section 4). There is no worker decide and no code
@@ -227,6 +248,7 @@ export const task = {
   worker: {
     generate: (t: Omit<GenerateTask, "kind">): GenerateTask => ({ kind: "generate", ...t }),
     judge: (t: Omit<JudgeTask, "kind">): JudgeTask => ({ kind: "judge", ...t }),
+    label: (t: Omit<LabelTask, "kind">): LabelTask => ({ kind: "label", ...t }),
   },
   code: {
     compute: (t: Omit<ComputeTask, "kind">): ComputeTask => ({ kind: "compute", ...t }),
@@ -272,6 +294,8 @@ export const stepsOf = (t: Task): readonly Step[] => {
     }
     case "judge":
       return [step(1, "read", "code", t.judges, "drafted", "drafted"), step(2, "judge", "worker"), step(3, "write", "code", `verdict of ${t.judges}`, "absent", "held in the run")];
+    case "label":
+      return [step(1, "read", "code", t.reads.join(", "), "unchanged", "unchanged"), step(2, "judge", "worker"), step(3, "compute", "code"), step(4, "write", "code", t.writes, "unlabelled", "labelled")];
     case "compute":
       return [step(1, "read", "code", t.reads.join(", ") || null, "unchanged", "unchanged"), step(2, "compute", "code"), step(3, "write", "code", t.writes, "absent", "computed")];
     case "rule":
@@ -292,7 +316,7 @@ export type Activity = {
   readonly title: string;
   readonly entry: Guard;
   readonly exit: Check;
-  /** Hand-written tests (engine/element-code): the activity is needed only while every one holds. */
+  /** Hand-written tests (./code.ts): the activity is needed only while every one holds. */
   readonly when?: readonly (CodeStep & { readonly kind: "test"; readonly run: Test })[];
   readonly tasks: Readonly<Record<string, Task>>;
 };
@@ -393,7 +417,7 @@ export const activityState = (a: Activity, f: Facts, id: string, seen: { readonl
 /** Every record type a program reads or writes, for the runner to read before each activity. */
 export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap((a) => [
   ...a.entry.reads, ...a.exit.reads,
-  ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : []),
+  ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : []),
 ]))].toSorted();
 
 /** Where a program is still open. Every kind is counted until it is zero (B15 rule 2). */

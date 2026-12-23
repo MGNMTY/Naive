@@ -3,7 +3,7 @@
 
 import { e12_3_2 } from "../pcf/p12-3-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/external-relationships.ts";
-import { codeStep } from "../../../engine/element-code/index.ts";
+import { codeStep } from "../../../engine/program/code.ts";
 import { process } from "../../../engine/program/program.ts";
 import { E12_1_1 } from "../pcf/handles.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
