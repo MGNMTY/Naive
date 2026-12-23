@@ -201,7 +201,7 @@ t("hidden layout: the top of the folder holds the function folders, the rules fo
   // hidden store, the dotfile git reads only here, and the npm manifest.
   const top = readdirSync(b).sort();
   const machinery = top.filter((e) => !/^[A-Z]/.test(e) || e === "AGENTS.md").join(" ");
-  ok(machinery === ".claude .cursor .gitignore .mcp.json .naive AGENTS.md package.json", machinery);
+  ok(machinery === ".claude .codex .cursor .gitignore .mcp.json .naive AGENTS.md package.json", machinery);
   ok(top.filter((e) => /^[A-Z]/.test(e) && e !== "AGENTS.md").includes("Strategy"), top.join(" "));
   ok(!existsSync(join(b, "src")) && !existsSync(join(b, ".vscode")) && !existsSync(join(b, "venture.json")) && !existsSync(join(b, "decisions")),
     "no src/, no .vscode/, no venture.json and no top-level decisions/");
