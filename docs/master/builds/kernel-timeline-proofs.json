@@ -41,7 +41,7 @@
     "acceptance": [
       "packages/kernel/src/ports/timeline-proofs-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "a24178de9d47e078a8aa17abf470d86aa447ba5e",
     "frozen": [
       "packages/kernel/src/ports/timeline-proofs-test.ts"
     ],

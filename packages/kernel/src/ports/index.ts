@@ -5,3 +5,4 @@ export * from "./process.ts";
 export * from "./tracer.ts";
 export * from "./run.ts";
 export * from "./timeline.ts";
+export * from "./timeline-proofs.ts";
