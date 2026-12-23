@@ -6,6 +6,7 @@ import type { Change } from "../reads/index.ts";
 import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
 import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
 import { changeOf } from "./content-change.ts";
+import type { Registry } from "../registry/kind-registry.ts";
 import { fieldsOf } from "./field-rules.ts";
 
 export interface Refusal { readonly rule: string; readonly why: string; readonly node: string | null }
@@ -29,7 +30,7 @@ const names = (data: unknown, path: FieldPath, actor: string): boolean => {
   return at.includes(actor);
 };
 
-export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model): Verdict => {
+export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model & Pick<Registry, "holds">): Verdict => {
   const actor = actorOf(envelope), did: MovedEvent[] = [];
   let world = start;
   for (const [i, e] of envelope.events.entries()) {
@@ -67,7 +68,10 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       const value = name === "id" ? parsed.part ?? parsed.key : change?.set[name] ?? (state.data as Record<string, unknown> | null)?.[name];
       return typeof value === "string" ? value : token;
     });
-    const out = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
+    const asked = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
+    // A person may have given this class of decision away before. It covers the move and never the content: `said` and `fields` still hold it.
+    const right = asked.held && envelope.entryclass === "draft" && spec?.right !== undefined && model.holds(spec.right, actor, (of) => world.nodes(of) ?? []) ? spec.right : undefined;
+    const out = right === undefined ? asked : kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), { ...ctx, admitted: true });
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
     if (out.held && envelope.entryclass === "observation") return refuse("authority", told(spec?.why ?? ""));
     if (out.held || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
@@ -77,7 +81,7 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     did.push({
       guardsHeld: out.guards.held, overridden: named && out.guards.failed.includes(named.guard) ? [named] : [],
       timers: (out.to.waiting ?? []).filter((w) => !before.includes(w)).map((w) => ({ timer: w.timer, due: Date.parse(w.due) })),
-      ...(Object.keys(starts).length ? { starts } : {}),
+      ...(Object.keys(starts).length ? { starts } : {}), ...(right === undefined ? {} : { right }),
     });
     world = worldFrom(new Map(world.own).set(node, out.to), model, world.at);
   }

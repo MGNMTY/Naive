@@ -172,6 +172,8 @@ export interface EventSpec<P> {
   /** What an actor who may not fire it gets. Read only when `by` is not `anyone`. */
   readonly agent: "hold" | "refuse";
   readonly refuse_rule: RefuseRule | null;
+  /** The class of decision this is. The door lets an agent a person gave that class make the move itself (`Registry.holds`). */
+  readonly right?: string;
   /** The rule in one sentence, rendered in refusals and in the authority table. */
   readonly why: string;
   /** A person may pass a failed guard with a reason, which the stamp keeps. Never on an absorbing move. */
@@ -661,6 +663,8 @@ export interface MachineTable {
   readonly events: readonly {
     readonly kind: string; readonly class: EventClass; readonly by: Authority;
     readonly agent: "hold" | "refuse"; readonly refuse_rule: RefuseRule | null; readonly overridable: boolean;
+    /** There only for an event that names a class of decision, so any other kind's table and its sha never change. */
+    readonly right?: string;
     /** The rule in one sentence. The door fills `{name}` from the event's payload when it refuses. */
     readonly why: string;
   }[];
@@ -739,7 +743,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const events = kind.source === "events"
     ? (Object.keys(kind.events) as (keyof M & string)[]).map((k) => {
       const spec = kind.events[k];
-      return { kind: k as string, class: spec.class, by: spec.by, agent: spec.agent, refuse_rule: spec.refuse_rule, overridable: spec.overridable === true, why: spec.why };
+      return { kind: k as string, class: spec.class, by: spec.by, agent: spec.agent, refuse_rule: spec.refuse_rule, overridable: spec.overridable === true, ...(spec.right === undefined ? {} : { right: spec.right }), why: spec.why };
     })
     : [];
   const moves = kind.source === "events"
@@ -867,6 +871,7 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>, words: re
     for (const e of events) {
       if (!moves.some((m) => m.on === e.kind)) out.push(`${id}: the event ${e.kind} has no row: a dead event`);
       if (e.by.who !== "anyone" && e.agent === "refuse" && e.refuse_rule === null) out.push(`${id}: ${e.kind} refuses and names no refuse rule: every refusal says which of the four reasons applies`);
+      if (e.right !== undefined && (e.by.who !== "person" || e.agent !== "hold" || e.class !== "act")) out.push(`${id}: ${e.kind} names the right ${e.right}, and only an act of a person's that waits for one can be given away`);
       if (e.agent === "hold" && e.refuse_rule !== null) out.push(`${id}: ${e.kind} holds and names a refuse rule, ${e.refuse_rule}`);
       if (e.by.who === "anyone" && e.refuse_rule !== null) out.push(`${id}: ${e.kind} is anyone's and names a refuse rule, ${e.refuse_rule}`);
     }

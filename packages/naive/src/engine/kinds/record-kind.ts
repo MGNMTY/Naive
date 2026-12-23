@@ -194,6 +194,7 @@ export type RecordNodeKind = NodeKind<string, BlockData, BlockEvents>;
 const asIs = (raw: unknown): Parsed<BlockPayload> => ({ ok: true, value: (isObj(raw) ? raw : {}) as BlockPayload });
 
 const eventSpec = (e: BlockEvent): EventSpec<BlockPayload> => ({
+  ...(e.right === undefined ? {} : { right: e.right }),
   class: e.class ?? "act",
   by: typeof e.by === "string" ? { who: e.by } : "system" in e.by ? { who: "system", id: e.by.system } : { who: "party", field: e.by.party as FieldPath },
   agent: e.agent ?? "hold",

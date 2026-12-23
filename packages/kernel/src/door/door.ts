@@ -7,7 +7,7 @@ import { Clock, Context, Data, Effect, Schema } from "effect";
 import type { Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
-import { answers, IdReused, movedSince, signedBytes, snapshotOf, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
+import { answers, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, type Change, type Part } from "../reads/index.ts";
 import { unreadable, worldAt, type Model } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
@@ -62,7 +62,7 @@ const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" }
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
   yield* whole(envelope).pipe(Effect.mapError((e) => new Unsigned({ actor: String(envelope?.actor), why: `it is not an envelope: ${e.message}` })));
-  const model: Model = yield* KindRegistry;
+  const model = yield* KindRegistry;
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
     const receipt = receiptFor(host.source, (yield* timeline.read(0)).slice(0, line.seq), host.key)!;
@@ -109,7 +109,13 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
     const verdict = judge(envelope, changes, yield* modelAt(lines, recordedAt as Instant), model);
-    if (verdict._tag === "Line") return yield* land(verdict.outcome);
+    if (verdict._tag === "Line") {
+      const { outcome } = verdict;
+      // An agent that decides under a right decides on what it read, as a person does.
+      const stale = outcome._tag === "moved" ? envelope.events.find((e, i) => outcome.events[i]?.right !== undefined && e.seen !== snap.nodeSeq(e.node)) : undefined;
+      if (stale) return yield* new SubjectMoved({ node: stale.node, seen: stale.seen, now: snap.nodeSeq(stale.node) });
+      return yield* land(outcome);
+    }
     // A refusal is a line only where something waits on the answer: a draft, or another model's next message.
     if (draft !== null || foreign) return yield* land({ _tag: "refused", rule: verdict.refusal.rule });
     return yield* refuse(verdict.refusal.rule, verdict.refusal.why);

@@ -15,7 +15,7 @@ Every event enters an executable model through one door. The door authenticates 
 | Encoded as schema | yes: `Envelope`, `Judged` and `Line` in `packages/kernel/src/ports/timeline.ts` |
 | Implemented | the kernel's door, on the timeline port; Naive still writes through its own, for six record types |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json), [EE-384](../../../decisions/EE-384.json), [EE-387](../../../decisions/EE-387.json), [EE-389](../../../decisions/EE-389.json), [EE-390](../../../decisions/EE-390.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part was added after that |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The payload's digest per part and [a decision a person gave away before](#a-decision-a-person-gave-away-before) were added after that |
 | Serves | FD3 (only a person decides) |
 
 ## Stakeholders and concerns
@@ -56,7 +56,7 @@ Provided, the entry classes and what each may do:
 | Class | Who | Signed by | May decide | Refused or held |
 |---|---|---|---|---|
 | Act | a person | the person's active key | yes | refused by the four reasons of EE-300, or by a guard |
-| Draft | a worker or agent | its worker id and token | no | held for a person or a rule to accept; refused by `grants-reach` or `wrong-party` |
+| Draft | a worker or agent | its worker id and token | only a class of decision [a person gave it before](#a-decision-a-person-gave-away-before) | held for a person to accept; refused by `grants-reach` or `wrong-party` |
 | Observation | a connector, CI, the host's release check (EE-518), another executable model's message (EE-389) | a connector key of the Naive platform, origin grade stated | no | never refused when the system its `by` names fires it; refused when the signer is not that system |
 | Timer, reaction and done event | the machine, in replay | none | no | never enter the door and are never lines: replay raises them, and what a timer or reaction starts is a program keyed by its `RunKey` ([durable work](../durable-work/README.md#timer-wake-ups)) |
 
@@ -110,7 +110,7 @@ One pure function, `planAppend`, holds every append rule in a fixed order: the s
 
 #### What a line says it did
 
-Every line carries an outcome: moved (per event, the guards that held and the guards a person overrode with their signed reason), held (with the draft) or refused (with its rule). Replay steps only moved lines, and takes each guard's answer from the line (`worldAt` in `packages/kernel/src/reads/world.ts`), so an overridden move replays the row it allowed, and it runs the row's `reduce`, `raises` and `clears` as the live step did: unlike `stepByGuards`, which leaves them out because the Lean model covers control only, the replay step drops only the guard calls. A timer and a done event have no line of their own, so their guards are given no dependency, live or in replay, and give one answer in both.
+Every line carries an outcome: moved (per event, the guards that held, the guards a person overrode with their signed reason, and the class of decision an agent moved it under), held (with the draft) or refused (with its rule). Replay steps only moved lines, and takes each guard's answer from the line (`worldAt` in `packages/kernel/src/reads/world.ts`), so an overridden move replays the row it allowed, and it runs the row's `reduce`, `raises` and `clears` as the live step did: unlike `stepByGuards`, which leaves them out because the Lean model covers control only, the replay step drops only the guard calls. A timer and a done event have no line of their own, so their guards are given no dependency, live or in replay, and give one answer in both.
 
 Several events in one line are judged in order, each against the state the one before left, and the line is all or nothing: one refusal refuses the line (`judge`). An act goes back to the person when any event's node moved since that event's `seen`.
 
@@ -131,6 +131,36 @@ A write that changes a node's content and keeps its state is still an event: `am
 | absorbing, such as paid | refused with `no-row` | refused with `no-row` |
 
 Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. In a kind with nested states a done event opens its target only when the final states behind it are open, so a region a person finished stays settled. A kind that defines either event itself takes no other content change, so the generator of Naive's record kinds refuses a lifecycle with a move of either name (`blockProblems` in `packages/naive/src/engine/kinds/record-kind.ts`). The change itself is folded into the node's data, so a guard reads the amount as amended. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. A move may set fields but takes none away: a writer who wants a field gone sends an `amend` or `revise` beside the move in the same envelope, and the door refuses a move that names a removed field with `no-event`. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
+
+#### A decision a person gave away before
+
+A person may let an agent decide a class of decision alone, such as what goes in the register of what the business pays for. An event that is a person's may name that class (`right` in `EventSpec`, `packages/kernel/src/machine/machine.ts`). When an agent sends it, the door asks the model whether this agent holds the class (`holds` in `packages/kernel/src/registry/kind-registry.ts`). If it does, the move lands as the agent's own, and the line names the class it moved under. If not, the draft waits for a person as before.
+
+Five rules keep this a person's decision:
+
+1. The answer comes from the model's own nodes at the head the door judges at, never from the write. A right taken back a moment before the judging is gone.
+2. A right covers the moves whose events name it. It passes no guard and no other event.
+3. It never covers a change to what a person approved. That still waits ([EE-525](../../../decisions/EE-525.json)).
+4. The agent decides on what it read, so the door compares `seen` as it does for a person, and answers `SubjectMoved`.
+5. Giving a right is itself a person's event, so no agent gives itself one.
+
+Where rights are kept is the product's, so the kernel has no kind for them. Naive keeps them in the business's decision rights ([EE-017](../../../decisions/EE-017.json)): the classes Naive ships, tightened by the business's own record. A class that ships as the founder's alone stays so. Model: [models/delegated-right](../models/delegated-right/DelegatedRight.tla).
+
+```mermaid
+sequenceDiagram
+  participant A as Finance agent
+  participant D as Door
+  participant R as decision-rights node
+  participant S as spend-register/hosting
+  A->>D: add, signed as the finance agent
+  D->>R: who decides spend-register-upkeep alone?
+  alt the finance agent does
+    D->>S: absent to active, under spend-register-upkeep
+    D-->>A: moved
+  else the founder took it back
+    D-->>A: held, for the founder to accept
+  end
+```
 
 #### The rules a kind gives its fields
 
@@ -245,6 +275,10 @@ An agent drafts a payment of 5 and the door holds it. Two people each accept it.
 
 A person approves a payment of 5 and an agent then writes the same payment, still approved, with 50. If a write that keeps the state passes unread (`keepstate.cfg`, 3 states), 50 stands approved and nobody agreed to it. If only the move is judged (`carried.cfg`, 3 states), the agent changes the amount in the write that starts the sending. The design reads the state before the write, finds it settled and holds the agent's change as a draft. End state: 5 is approved, and 50 waits for a person.
 
+### Failure scenario: a right taken back while the act was on its way (TLC bug paths of models/delegated-right)
+
+A founder lets the finance agent keep the spend register, and the agent signs a new line. Before the door judges it, the founder takes the right back. If the door took the right as it stood at the signing (`signed.cfg`, 5 states), the line would land against the founder's last word. If it took the agent's word (`claimed.cfg`, 3 states), any agent could decide anything. The design reads the right where it judges, so the line is held for the founder. A right that also covered content (`content.cfg`, 5 states) would let the agent rewrite a price the founder approved while asking for the end of the subscription; the design holds that write. End state: the draft waits, and nothing the founder approved has changed.
+
 ### Failure scenario: harm two hops away (TLC bug paths of models/judge-at-head)
 
 Node a requires b, and b requires c. Writer A is judged to start a while nothing a reads is harmed. Writer C then breaks c; harm reaches b by propagation, but b's own sequence does not move. With expected per node (`twohops.cfg`), A's append still lands on a harmed graph. Likewise when C adds a new requirement of a on c, a node A's judgment never saw (`newedge.cfg`). Appending at the model's last sequence (`design.cfg`, `designlink.cfg`, 11 states each) refuses A with `HeadMoved`, the door judges A again and refuses it, and every writer is answered. End state: c broken, A refused with the guard's rule.
@@ -271,6 +305,7 @@ A person approves a payment under version 1 of its kind. A release ships version
 | [models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla) | every line is legal where it lands, and every writer is answered | `design.cfg`, `designlink.cfg` | `twohops.cfg`, `newedge.cfg` |
 | [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla) | an approval names the version its signer read | `design.cfg` | `judgedagain.cfg` |
 | [models/content-change](../models/content-change/ContentChange.tla) | past an approval, the content is what a person last agreed to | `design.cfg`, 16 states | `keepstate.cfg`, `carried.cfg` |
+| [models/delegated-right](../models/delegated-right/DelegatedRight.tla) | an agent makes a person's move only while a person lets it, and never rewrites what a person approved | `design.cfg`, 138 states | `signed.cfg`, `claimed.cfg`, `content.cfg` |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
 
 ## Quality
@@ -288,6 +323,7 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 | [EE-300](../../../decisions/EE-300.json) one door | `check-authority.ts` |
 | [EE-387](../../../decisions/EE-387.json) entry classes | `door-test.ts` |
 | [EE-525](../../../decisions/EE-525.json) approved content changes only by a person | [models/content-change](../models/content-change/ContentChange.tla); `content-change-test.ts` |
+| [EE-017](../../../decisions/EE-017.json) decision rights | [models/delegated-right](../models/delegated-right/DelegatedRight.tla); `delegated-right-test.ts`; `rights-door-test.ts` in Naive |
 | [EE-500](../../../decisions/EE-500.json) compare and append | the model; `door-test.ts` and `timeline-contract.ts`, which replay its bug path |
 
 ## Gap table
@@ -305,7 +341,7 @@ CloudEvents 1.0 (envelope), W3C PROV (agent and activity), [RFC 9162](ref:rfc-91
 | 9 | answered | What leaves the box and cannot be undone: only the receipt or the refusal goes back to the caller; a message to another executable model leaves through an outbox that sends only lines already appended ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), `sendfirst.cfg`) |
 | 10 | answered | Two of it run at once on the same thing: two writers judged against one configuration cannot both land, because the second append is refused with `HeadMoved`, judged again and answered ([Admit.tla](../models/admit/Admit.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: a connector key retires only after its successor is active, and a revoked key stops the connector until a person issues a new one; an extension turned off refuses its kind's events with `extension-off`; a crash that wrote a line and not the counter is repaired from the journal's tail ([ConnectorKey.tla](../models/connector-key/ConnectorKey.tla), [extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts), [timeline-test.ts](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: only a person's signed act decides; a worker's or agent's draft is held or refused; an observation is admitted only from the system its `by` names and never decides ([machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts), [admit-test.ts](../../../../packages/naive/src/interfaces/tests/admit-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: only a person's signed act decides; a worker's or agent's draft is held or refused, unless a person gave it that class of decision before ([DelegatedRight.tla](../models/delegated-right/DelegatedRight.tla)); an observation is admitted only from the system its `by` names and never decides ([machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts), [admit-test.ts](../../../../packages/naive/src/interfaces/tests/admit-test.ts)) |
 
 ## Open work
 

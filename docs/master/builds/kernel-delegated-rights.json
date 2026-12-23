@@ -94,7 +94,7 @@
       "packages/kernel/src/door/delegated-right-test.ts",
       "packages/naive/src/engine/kinds/rights-door-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "73f37af3e1f134a6fe8902afa87740800d1c7e84",
     "frozen": [
       "packages/kernel/src/door/delegated-right-test.ts",
       "packages/naive/src/engine/kinds/rights-door-test.ts"

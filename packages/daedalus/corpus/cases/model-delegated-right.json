@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-delegated-right-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "delegated-right",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/delegated-right",
+      "design.cfg"
+    ],
+    "about": "delegated-right/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-delegated-right-signed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "delegated-right",
+      "cfg": "signed.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/delegated-right",
+      "signed.cfg"
+    ],
+    "about": "delegated-right/signed.cfg is a bug config: TLC must find MovesOnlyWithTheRight broken.",
+    "expect": "fail",
+    "says": "breaks MovesOnlyWithTheRight"
+  },
+  {
+    "id": "model-delegated-right-claimed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "delegated-right",
+      "cfg": "claimed.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/delegated-right",
+      "claimed.cfg"
+    ],
+    "about": "delegated-right/claimed.cfg is a bug config: TLC must find MovesOnlyWithTheRight broken.",
+    "expect": "fail",
+    "says": "breaks MovesOnlyWithTheRight"
+  },
+  {
+    "id": "model-delegated-right-content",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "delegated-right",
+      "cfg": "content.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/delegated-right",
+      "content.cfg"
+    ],
+    "about": "delegated-right/content.cfg is a bug config: TLC must find ApprovedWordsStay broken.",
+    "expect": "fail",
+    "says": "breaks ApprovedWordsStay"
+  }
+]
