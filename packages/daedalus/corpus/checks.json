@@ -232,7 +232,7 @@
     }
   },
   {
-    "id": "naive:record-references",
+    "id": "daedalus:record-references",
     "file": "packages/naive/src/checks/check-record-references.ts",
     "about": "A reference from one record to another names a record the business holds (EE-483).",
     "run": {

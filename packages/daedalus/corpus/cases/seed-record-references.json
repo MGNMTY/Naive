@@ -1,7 +1,7 @@
 [
   {
     "id": "record-references-hold",
-    "check": "naive:record-references",
+    "check": "daedalus:record-references",
     "source": {
       "_tag": "seed"
     },
@@ -10,7 +10,7 @@
   },
   {
     "id": "record-references-name-nothing",
-    "check": "naive:record-references",
+    "check": "daedalus:record-references",
     "source": {
       "_tag": "seed"
     },
