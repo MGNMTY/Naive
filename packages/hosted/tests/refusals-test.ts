@@ -27,7 +27,7 @@ const asksForCode = async (address: string, computer = newComputer()) => {
 personTest("a wrong code is refused and the right one still works", async () => {
   const { terminal, mail } = await asksForCode("wrong@example.com");
   terminal.types(wrong(mail.code));
-  await terminal.sees("That is not the code");
+  await terminal.sees("That code does not work.");
   terminal.types(mail.code);
   await terminal.sees("Waiting for your passkey.");
   await terminal.closes();
@@ -37,7 +37,7 @@ personTest("an ended code is refused, and a new one can be asked for with one ke
   const { terminal, mail } = await asksForCode("late@example.com");
   await run(`update "verification" set "expiresAt" = ?`, PAST);
   terminal.types(mail.code);
-  await terminal.sees("That code has ended: a code works for 5 minutes.");
+  await terminal.sees("That code does not work. A code is good once, for 5 minutes and 3 tries");
   await terminal.sees("The code (or press Enter for a new one):");
   terminal.types("");
   const fresh = await readMail(world(), "late@example.com", 1);
@@ -57,11 +57,21 @@ personTest("a used code opens nothing a second time", async () => {
   await first.terminal.closes();
 });
 
+personTest("a wrong code gets one and the same answer, whether the address never asked, asked not long ago, or guessed too often", async () => {
+  const guess = (address: string) => calls(world(), "/v1/sign-up/start", { body: { address, code: "000000", key: `${"A".repeat(59)}=`, device: "a Mac" } });
+  const never = await guess("never@example.com");
+  await calls(world(), "/v1/sign-up/code", { body: { address: "once@example.com" } });
+  await run(`update "verification" set "expiresAt" = ?`, PAST);
+  assert.deepEqual(await guess("once@example.com"), never);
+  await calls(world(), "/v1/sign-up/code", { body: { address: "often@example.com" } });
+  for (let i = 0; i < 5; i++) assert.deepEqual(await guess("often@example.com"), never);
+});
+
 personTest("three wrong tries end a code, and the right one is refused after them", async () => {
   const { terminal, mail } = await asksForCode("guess@example.com");
-  for (let i = 0; i < 3; i++) { terminal.types(wrong(mail.code)); await terminal.sees("That is not the code"); }
+  for (let i = 0; i < 3; i++) { terminal.types(wrong(mail.code)); await terminal.sees("That code does not work."); }
   terminal.types(mail.code);
-  await terminal.sees("That code was tried too often and no longer works.");
+  await terminal.sees("That code does not work.");
   await terminal.closes();
 });
 
@@ -364,7 +374,7 @@ personTest("a letter the mail service does not take is said to be not sent, and 
 personTest("one connection may ask ten times a minute, whatever addresses it types", async () => {
   const small = await startWorld(10);
   try {
-    const ask = (i: number) => calls(small, "/v1/sign-up/code", { body: { address: `many${i}@example.com` } });
+    const ask = (i: number) => calls(small, "/v1/sign-up/code", { body: { address: `many${i}@example.com` }, headers: { "lab-from": "203.0.113.9" } });
     const said: number[] = [];
     for (let i = 0; i < 12; i++) said.push((await ask(i)).status);
     assert.deepEqual(said, [...Array<number>(10).fill(200), 429, 429]);

@@ -38,7 +38,7 @@ personTest("the database has the tables and columns that are listed, and no othe
 /** What a value of each kind looks like. */
 const IS: Readonly<Record<Kind, (v: string | number) => boolean>> = {
   id: (v) => /^[\w-]{16,}$/.test(String(v)),
-  hash: (v) => /^([0-9a-f]{64}(@account\.invalid)?(\/(hour|day))?|[\w-]{43}|everyone\/day)$/.test(String(v)),
+  hash: (v) => /^([0-9a-f]{64}(@account\.invalid)?(\/(hour|day))?|[\w-]{43}|new|new-again|everyone|sweep|[\w-]{43}\/(hour|day))$/.test(String(v)),
   stored: (v) => /^[A-Za-z0-9]{8,64}$/.test(String(v)),
   "public-key": (v) => /^[A-Za-z0-9+/=]+$/.test(String(v)),
   time: (v) => typeof v === "number" || !Number.isNaN(Date.parse(String(v))),

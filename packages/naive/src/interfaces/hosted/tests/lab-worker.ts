@@ -36,12 +36,14 @@ export class Box extends LabBox {
 
 type Listed = { readonly keys?: readonly { readonly name: string }[] };
 type Given<E extends BoxEnv> = Omit<E, "BOXES"> & { readonly BOXES: Here } & { readonly KEYS: { list(o: { prefix: string }): Promise<Listed> } };
+/** What Workers give beside the request: a way to go on after the answer. */
+type Later = { readonly waitUntil: (work: Promise<unknown>) => void };
 /** A front, with the lab's own paths beside it. */
-export const labOver = <E extends BoxEnv>(front: { readonly fetch: (request: Request, env: E) => Promise<Response> }) => ({
-  async fetch(request: Request, real: Given<E>): Promise<Response> {
+export const labOver = <E extends BoxEnv>(front: { readonly fetch: (request: Request, env: E, later: Later) => Promise<Response> }) => ({
+  async fetch(request: Request, real: Given<E>, later: Later): Promise<Response> {
     const env = here(real);
     const [, lab, box = ""] = new URL(request.url).pathname.split("/");
-    if (lab !== "lab") return front.fetch(request, env as unknown as E);
+    if (lab !== "lab") return front.fetch(request, env as unknown as E, later);
     const there = env.BOXES.jurisdiction(box.slice(0, 2)), answer = await there.get(there.idFromName(box)).fetch(request).then((r) => r.text().then((text) => new Response(text, r)), () => Response.json({}));
     if (request.method === "POST") return answer;
     const prefix = `boxes/${box}/`, objects: Record<string, string> = {}, keys: Record<string, string> = {}, bucket = box.startsWith("us") ? env.LINES_US : env.LINES_EU;
