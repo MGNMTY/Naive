@@ -1,0 +1,131 @@
+// The timeline in SQL: the adapter for a Durable Object's own SQLite, over the small `SqlStore`. The rules of an append,
+// its line and the rows that find it are one transaction, so an append lands whole or leaves nothing. `body` is the line;
+// every other column is worked out from it.
+
+import { Buffer } from "node:buffer";
+import { Clock, Effect, Layer, Option, Schema, Stream } from "effect";
+import { type SqlRun, SqlStore, type SqlValue } from "./sql.ts";
+import { brokenAt, ChainBroken, type Judged, Line, OverLimit, planAppend, restoreFrom, snapshotOf, StoreFailed, Timeline } from "./timeline.ts";
+
+/** What the host lets one act and one `read` hold, in bytes of UTF-8. An object has 128 MB of memory and a value at most 8 MB. */
+export interface TimelineLimits { readonly envelopeBytes: number; readonly readBytes: number }
+export const LIMITS: TimelineLimits = { envelopeBytes: 1_000_000, readBytes: 16_000_000 };
+
+/** What each version of the tables adds to the one before. A released step never changes; a change is a new step. */
+const TABLES: readonly (readonly string[])[] = [[
+  "CREATE TABLE line (seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, answers INTEGER UNIQUE, body TEXT NOT NULL)",
+  "CREATE TABLE moved (node TEXT NOT NULL, node_seq INTEGER NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY (node, node_seq)) WITHOUT ROWID",
+]];
+/** The version found when it is newer than this code, else null with every table there. SQLite's own `user_version` is refused in a Durable Object. */
+const openTables = (run: SqlRun): number | null => {
+  run("CREATE TABLE IF NOT EXISTS timeline_version (one INTEGER PRIMARY KEY CHECK (one = 1), version INTEGER NOT NULL)");
+  const at = Number(run("SELECT version FROM timeline_version")[0]?.["version"] ?? 0);
+  if (at > TABLES.length) return at;
+  if (at === TABLES.length) return null;
+  for (const text of TABLES.slice(at).flat()) run(text);
+  run("INSERT INTO timeline_version (one, version) VALUES (1, ?) ON CONFLICT (one) DO UPDATE SET version = excluded.version", TABLES.length);
+  return null;
+};
+
+/** A name as its column holds it: itself, with what UTF-8 or a C string would lose written as JSON escapes it, so two names never share a row. */
+const key = (name: string): string => JSON.stringify(name).slice(1, -1);
+const bytes = (text: string): number => Buffer.byteLength(text, "utf8");
+
+const insert = (run: SqlRun, line: Line): void => {
+  run("INSERT INTO line (seq, id, answers, body) VALUES (?, ?, ?, ?)", line.seq, key(line.envelope.id), line.outcome._tag === "held" ? null : line.envelope.accepts, JSON.stringify(line));
+  for (const [node, seq] of Object.entries(line.nodeSeqs)) run("INSERT INTO moved (node, node_seq, seq) VALUES (?, ?, ?)", key(node), seq, line.seq);
+};
+
+const decode = Schema.decodeUnknownOption(Schema.fromJsonString(Line), { onExcessProperty: "error" });
+/** The line a row holds, when it is one and it is the row's own. */
+const lineIn = (row: ReturnType<SqlRun>[number]): Line | null => Option.getOrNull(Option.filter(decode(row["body"]), (l) => l.seq === row["seq"]));
+/** The one line a condition finds, checked against its own hash, because a judgment is about to rest on it. */
+const oneLine = (run: SqlRun, where: string, ...values: readonly SqlValue[]): Line | null | ChainBroken => {
+  const row = run(`SELECT seq, body FROM line ${where}`, ...values)[0];
+  if (!row) return null;
+  const line = lineIn(row);
+  return line && brokenAt([line], line.prev) === null ? line : new ChainBroken({ seq: Number(row["seq"]) });
+};
+const lastLine = (run: SqlRun) => oneLine(run, "ORDER BY seq DESC LIMIT 1");
+
+const append = (run: SqlRun, judged: Judged, expected: number, clock: string, limit: number) => {
+  const broken: ChainBroken[] = [];
+  const found = (line: ReturnType<typeof oneLine>): Line | null => (line instanceof ChainBroken ? (broken.push(line), null) : line);
+  const last = found(lastLine(run));
+  const plan = planAppend({
+    head: snapshotOf(last ? [last] : []).head,
+    byId: (id) => found(oneLine(run, "WHERE id = ?", key(id))),
+    at: (seq) => found(oneLine(run, "WHERE seq = ?", seq)),
+    answerTo: (draft) => found(oneLine(run, "WHERE answers = ?", draft)),
+    nodeSeq: (node) => Number(run("SELECT max(node_seq) AS n FROM moved WHERE node = ?", key(node))[0]?.["n"] ?? 0),
+  }, judged, expected, clock);
+  if (broken[0]) return broken[0];
+  if (plan._tag !== "Write") return plan;
+  const size = bytes(JSON.stringify(judged.envelope));
+  if (size > limit) return new OverLimit({ what: "envelope", bytes: size, limit });
+  insert(run, plan.line);
+  return plan;
+};
+
+/** The most rows one statement reads: at the envelope limit, a page is still a small part of an object's memory. */
+const PAGE = 16;
+interface Page { readonly lines: readonly Line[]; readonly bytes: number }
+/** `prev` is the hash before the page, or undefined for a page that starts in the middle and has only itself to go by. */
+const pageAfter = (run: SqlRun, seq: number, prev: string | null | undefined): Page | ChainBroken => {
+  const lines: Line[] = [];
+  let size = 0;
+  for (const row of run("SELECT seq, body FROM line WHERE seq > ? ORDER BY seq LIMIT ?", seq, PAGE)) {
+    const line = lineIn(row), next = seq + lines.length + 1;
+    if (line?.seq !== next) return new ChainBroken({ seq: next });
+    lines.push(line);
+    size += bytes(String(row["body"]));
+  }
+  const broken = brokenAt(lines, prev === undefined ? lines[0]?.prev ?? null : prev);
+  return broken === null ? { lines, bytes: size } : new ChainBroken({ seq: broken });
+};
+
+const transact = Effect.fnUntraced(function* <A>(op: string, body: (run: SqlRun) => A) {
+  return yield* (yield* SqlStore).transact(body).pipe(Effect.mapError((cause) => new StoreFailed({ op, cause })));
+});
+
+/** The pages from the line at `after`, which is there to be chained to, or from the first. */
+const pagesFrom = (after: number) => Stream.paginate({ seq: Math.max(after, 1) - 1, prev: after > 0 ? undefined : null as string | null | undefined }, Effect.fnUntraced(function* ({ seq, prev }) {
+  const page = yield* transact("read", (run) => pageAfter(run, seq, prev));
+  if (page instanceof ChainBroken) return yield* page;
+  const last = page.lines.at(-1), lines = page.lines.filter((l) => l.seq > after);
+  return [[{ ...page, lines }], last && page.lines.length === PAGE ? Option.some({ seq: last.seq, prev: last.hash }) : Option.none()] as const;
+}));
+
+/** The lines after a sequence, a page at a time, for a reader of a timeline longer than one `read` may hold. */
+export const linesAfter = (after: number) => pagesFrom(after).pipe(Stream.flatMap((page) => Stream.fromArray(page.lines)));
+
+/** The timeline in this store. An empty store may start from these lines, as a restored host does; a store that holds a line refuses them. */
+export const sqlTimeline = (from: readonly Line[] = [], limits: TimelineLimits = LIMITS) => Layer.effect(Timeline, Effect.gen(function* () {
+  const store = yield* SqlStore;
+  const inStore = Effect.provideService(SqlStore, store);
+  const start = restoreFrom(from);
+  if (start._tag !== "Restored") return yield* start._tag === "Gap" ? new ChainBroken({ seq: start.missing }) : start;
+  const refused = yield* transact("open", (run) => {
+    const newer = openTables(run);
+    if (newer !== null) return `the tables are at version ${newer} and this code reads ${TABLES.length}`;
+    // A store that holds a line already refuses these at the first sequence they share.
+    for (const line of start.lines) insert(run, line);
+    return null;
+  }).pipe(inStore);
+  if (refused !== null) return yield* new StoreFailed({ op: "open", cause: refused });
+  return {
+    append: Effect.fnUntraced(function* (judged, expected) {
+      const clock = new Date(yield* Clock.currentTimeMillis).toISOString();
+      const plan = yield* transact("append", (run) => append(run, judged, expected, clock, limits.envelopeBytes));
+      return plan._tag === "Write" || plan._tag === "Already" ? plan.line : yield* plan;
+    }, inStore),
+    head: transact("head", lastLine).pipe(
+      Effect.flatMap((last) => (last instanceof ChainBroken ? Effect.fail(last) : Effect.succeed(snapshotOf(last ? [last] : []).head))), inStore),
+    read: (after) => pagesFrom(after).pipe(
+      Stream.runFoldEffect((): Page => ({ lines: [], bytes: 0 }), (all, page) => {
+        const size = all.bytes + page.bytes;
+        return size > limits.readBytes ? Effect.fail(new OverLimit({ what: "read", bytes: size, limit: limits.readBytes })) : Effect.succeed({ lines: [...all.lines, ...page.lines], bytes: size });
+      }),
+      Effect.map((all) => all.lines), inStore),
+  };
+}));

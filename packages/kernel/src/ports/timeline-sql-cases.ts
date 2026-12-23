@@ -9,7 +9,7 @@ import { type SqlRun, SqlStore } from "./sql.ts";
 import { act } from "./timeline-contract.ts";
 import { memoryTimeline } from "./timeline-memory.ts";
 import { LIMITS, linesAfter, sqlTimeline } from "./timeline-sql.ts";
-import { type Envelope, type Judged, type Line, snapshotOf, Timeline } from "./timeline.ts";
+import { type Envelope, hashOf, type Judged, type Line, snapshotOf, Timeline } from "./timeline.ts";
 
 type Store = typeof SqlStore.Service;
 type Port = typeof Timeline.Service;
@@ -36,6 +36,7 @@ const stopsAt = (store: Store, nth: number, orAtTheEnd: boolean): Store => ({
 const rows = (store: Store) => store.transact((sql) =>
   sql("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('line', 'moved') ORDER BY name").map(({ name }) => [name, sql(`SELECT * FROM ${name} ORDER BY 1, 2`)]));
 
+const grant = (node: string, seen = 0): Envelope["events"][number] => ({ node, kind: "grant", event: "fund", seen, override: null });
 const observation = (id: string, payload = "sealed") => act(id, { entryclass: "observation", payload });
 const bytesOf = (envelope: Envelope) => new TextEncoder().encode(JSON.stringify(envelope)).length;
 
@@ -58,7 +59,7 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
   it("an append stopped at any statement, or before its commit, leaves no row, and the same act then lands", (store) => Effect.gen(function* () {
     const t = yield* open(store);
     yield* t.append(act("first", { entryclass: "draft" }, { _tag: "held" }), 0);
-    const before = yield* rows(store), next = act("next", { accepts: 1, events: ["a/1", "b/1"].map((node) => ({ node, kind: "grant", event: "fund", seen: 0, override: null })) });
+    const before = yield* rows(store), next = act("next", { accepts: 1, events: [grant("a/1"), grant("b/1")] });
     let statement = 1;
     for (; statement < 50; statement++) {
       const tried = yield* (yield* opened(store, stopsAt(store, statement, false))).append(next, 1).pipe(Effect.result);
@@ -95,7 +96,7 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
     yield* run(store, "UPDATE timeline_version SET version = 1000");
     const e = yield* Effect.flip(open(store));
     assert.deepEqual([e._tag, "op" in e && e.op], ["StoreFailed", "open"]);
-    assert.deepEqual(yield* run(store, "SELECT version FROM timeline_version"), [{ version: 1000 }]);
+    assert.equal((yield* run(store, "SELECT version FROM timeline_version"))[0]?.["version"], 1000);
   }));
 
   it("an act at the envelope limit lands whole, and one byte more is refused and leaves no row", (store) => Effect.gen(function* () {
@@ -124,6 +125,13 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
     const e = yield* Effect.flip(small.read(0));
     assert.deepEqual([e._tag, "what" in e && e.what, "limit" in e && e.limit], ["OverLimit", "read", 10_000]);
     assert.deepEqual(yield* small.read(98), landed.slice(98));
+    // A line that hashes right and follows another history is found where two pages meet, and from the line before it.
+    const [forged] = landed.slice(16, 17).map((l) => ({ ...l, prev: "another history" })).map((l) => ({ ...l, hash: hashOf(l) }));
+    yield* run(store, "UPDATE line SET body = ? WHERE seq = 17", JSON.stringify(forged));
+    for (const after of [0, 16]) {
+      const broken = yield* Effect.flip(t.read(after));
+      assert.deepEqual([broken._tag, "seq" in broken && broken.seq], ["ChainBroken", 17]);
+    }
   }));
 
   it("a row edited, cut short, given a field, moved or removed is refused where it happened", (store) => Effect.gen(function* () {
@@ -158,7 +166,7 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
 
   it("lines are taken back only whole and only into an empty store", (store) => Effect.gen(function* () {
     const source = yield* Timeline.pipe(Effect.provide(memoryTimeline()));
-    for (const [i, id] of ["a", "b", "c"].entries()) yield* source.append(act(id, { events: [{ node: id, kind: "grant", event: "fund", seen: 0, override: null }] }), i);
+    for (const [i, id] of ["a", "b", "c"].entries()) yield* source.append(act(id, { events: [grant(id)] }), i);
     const lines = yield* source.read(0);
     for (const bad of [lines.slice(1), lines.filter((l) => l.seq !== 2), lines.map((l) => (l.seq === 2 ? { ...l, vocabulary: "other" } : l))]) {
       assert.equal((yield* Effect.flip(open(store, LIMITS, bad)))._tag, "ChainBroken");
@@ -166,7 +174,7 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
     }
     const t = yield* open(store, LIMITS, lines);
     assert.deepEqual(yield* t.read(0), lines);
-    assert.equal((yield* Effect.flip(t.append(act("d", { events: [{ node: "a", kind: "grant", event: "fund", seen: 0, override: null }] }), 3)))._tag, "SubjectMoved");
+    assert.equal((yield* Effect.flip(t.append(act("d", { events: [grant("a")] }), 3)))._tag, "SubjectMoved");
     assert.equal((yield* Effect.flip(open(store, LIMITS, lines)))._tag, "StoreFailed");
   }));
 
@@ -200,23 +208,23 @@ const sameAsMemory = Effect.fnUntraced(function* (store: Store, seed: number) {
   const sent: Judged[] = [], seen = new Map<string, number>();
   const saw = (what: string) => seen.set(what, (seen.get(what) ?? 0) + 1);
 
-  for (let step = 0; step < 80; step++) {
+  for (let step = 0; step < 100; step++) {
     const at = `seed ${seed}, step ${step}`;
     yield* TestClock.setTime(Date.parse("2026-01-01T00:00:00.000Z") + random(1_000_000));
     if (random(12) === 0) { sql = yield* open(store); saw("restart"); }
     const lines = yield* memory.read(0), now = snapshotOf(lines);
     const outcome = pick(["moved", "moved", "moved", "held", "refused"]);
-    const events = Array.from({ length: 1 + random(3) }, () => pick(NAMES)).map((node) => ({ node, kind: "grant", event: "fund", seen: random(8) === 0 ? random(4) : now.nodeSeq(node), override: null }));
+    const events = Array.from({ length: 1 + random(3) }, () => pick(NAMES)).map((node) => grant(node, random(8) === 0 ? random(4) : now.nodeSeq(node)));
     const [first, ...rest] = events;
     assert.ok(first);
     const held = lines.filter((l) => l.outcome._tag === "held").map((l) => l.seq);
-    const fresh = act(random(3) === 0 ? pick(NAMES) : `act/${step}`, {
+    const fresh = act(random(2) === 0 ? pick(NAMES) : `act/${step}`, {
       events: [first, ...rest], entryclass: outcome === "held" ? "draft" : pick(["act", "act", "observation"]), payloadDigest: String(random(2)),
       accepts: random(3) > 0 ? null : held.length > 0 && random(4) > 0 ? pick(held) : random(lines.length + 2),
     }, outcome === "held" ? { _tag: "held" } : outcome === "refused" ? { _tag: "refused", rule: "no-row" } : undefined);
     const judged = sent.length > 0 && random(6) === 0 ? pick(sent) : fresh;
     sent.push(judged);
-    const expected = random(8) === 0 ? random(lines.length + 2) : lines.length;
+    const expected = random(4) === 0 ? random(lines.length + 2) : lines.length;
 
     const wanted = yield* answer(memory.append(judged, expected));
     if (random(4) === 0) {

@@ -18,9 +18,9 @@ import { Timeline } from "./timeline.ts";
 const [, , killIn] = process.argv;
 if (killIn !== undefined) await Effect.runPromise(killedInAppend(killIn));
 else {
-  const memory = nodeSql(":memory:");
-  for (const [what, run] of timelineContract((from) => sqlTimeline(from).pipe(Layer.provide(memory)))) test(`node:sqlite: ${what}`, () => Effect.runPromise(run));
-  for (const [what, run] of sqlTimelineCases(memory)) test(`node:sqlite: ${what}`, () => Effect.runPromise(run));
+  // A new layer each time, because Effect builds one layer once and a restored host's store is another one.
+  for (const [what, run] of timelineContract((from) => sqlTimeline(from).pipe(Layer.provide(nodeSql(":memory:"))))) test(`node:sqlite: ${what}`, () => Effect.runPromise(run));
+  for (const [what, run] of sqlTimelineCases(nodeSql(":memory:"))) test(`node:sqlite: ${what}`, () => Effect.runPromise(run));
 
   test("node:sqlite: a process killed inside its transaction leaves the head it started from, and the act then lands", () => {
     const dir = mkdtempSync(join(tmpdir(), "timeline-sql-")), file = join(dir, "box.sqlite");
