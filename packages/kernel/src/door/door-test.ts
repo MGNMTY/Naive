@@ -9,11 +9,11 @@ import { memoryTracer } from "../ports/tracer.ts";
 import { receiptHolds } from "../ports/timeline-proofs.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
 import { signedBytes, Timeline, type Envelope, type TimelineShape } from "../ports/timeline.ts";
-import { partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
+import { contentOf, partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt, type World } from "../reads/world.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
 import { registryOf, KindRegistry, type AnyKind } from "../registry/kind-registry.ts";
-import { admit, Authority, Host, KeyInactive, Unsigned } from "./door.ts";
+import { admit, Authority, Host, KeyInactive, Unreadable, Unsigned } from "./door.ts";
 
 const any = <P,>() => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 type Fields = Readonly<Record<string, unknown>>;
@@ -54,6 +54,9 @@ const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; clo
 };
 const registry = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [payment as unknown as AnyKind, budget as unknown as AnyKind] }]));
 const { kinds } = registry, model = registry;
+/** A later release: a payment is approved from another state, and may be sent while it is a draft. */
+const next = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [{ ...payment, moves: payment.moves.map((m) =>
+  (m.on === "approve" ? { ...m, from: "approved", to: "same" } : m.on === "send" ? { ...m, from: "draft" } : m)) } as unknown as AnyKind, budget as unknown as AnyKind] }]));
 
 const host = generateKeyPairSync("ed25519");
 const keys = new Map(["ada", "ben", "scout", "rover", "sync"].map((n) => [n, generateKeyPairSync("ed25519")]));
@@ -67,10 +70,10 @@ const verdictOf = (e: Envelope) => {
 };
 const NONE: Change = { set: {}, removed: [] };
 let n = 0;
-interface Ask { readonly by: string; readonly on?: string; readonly event?: string; readonly seen?: number; readonly set?: Fields; readonly override?: { guard: string; reason: string }; readonly accepts?: number; readonly declines?: number; readonly id?: string; readonly source?: string; readonly raw?: Partial<Envelope> }
+interface Ask { readonly by: string; readonly on?: string; readonly event?: string; readonly seen?: number; readonly set?: Fields; readonly removed?: readonly string[]; readonly override?: { guard: string; reason: string }; readonly accepts?: number; readonly declines?: number; readonly id?: string; readonly source?: string; readonly raw?: Partial<Envelope> }
 const signed = (a: Ask, more: readonly Ask[] = []): Envelope => {
   const all = a.declines === undefined ? [a, ...more] : [];
-  const parts: Part[] = all.map((x, i) => ({ salt: `s${n}${i}`, text: JSON.stringify(x.set ? { set: x.set, removed: [] } : NONE) }));
+  const parts: Part[] = all.map((x, i) => ({ salt: `s${n}${i}`, text: JSON.stringify(x.set || x.removed ? { set: x.set ?? {}, removed: x.removed ?? [] } : NONE) }));
   const digests = parts.map(partDigest);
   const e: Envelope = { ...{
     id: a.id ?? `e${++n}`, source: a.source ?? "acme", time: "2026-01-01T00:00:00.000Z", actor: a.by, entryclass: classOf(a.by),
@@ -182,6 +185,23 @@ it("an agent changes a draft, and what a person approved waits for a person, als
   assert.deepEqual(yield* says(signed({ by: "scout", event: "send", seen: 3, set: { amount: 50 } })), [6, "held"]);
   yield* TestClock.adjust(120_000);
   assert.deepEqual(yield* says(signed({ by: "scout", event: "send", seen: 3 })), [7, "moved"]);
+}));
+
+it("a node's state and its content agree on a field taken away, and a move takes none away", Effect.gen(function* () {
+  yield* start;
+  const agree = Effect.gen(function* () {
+    const lines = (yield* (yield* Timeline).read(0)).filter((l) => l.outcome._tag === "moved");
+    const said = contentOf(lines.flatMap((l) => l.envelope.events.flatMap((e, i) => (e.node === "payment/1" ? [JSON.parse(JSON.parse(l.envelope.payload).parts[i].text) as Change] : []))));
+    assert.deepEqual((yield* stateNow).get("payment/1" as NodeId)?.data, said);
+    return said;
+  });
+  yield* admit(signed({ by: "scout", event: "amend", seen: 1, set: { note: "x", memo: "y" } }));
+  assert.equal(yield* no(signed({ by: "ada", event: "approve", seen: 2, removed: ["note"] })), "no-event");
+  assert.equal(yield* no(signed({ by: "sync", event: "seen", removed: ["note"] })), "no-event");
+  yield* admit(signed({ by: "scout", event: "remind" }, [{ by: "scout", event: "amend", removed: ["note"] }]));
+  assert.deepEqual(yield* agree, { amount: 5, memo: "y" });
+  yield* admit(signed({ by: "scout", event: "amend", set: { memo: "z" }, removed: ["memo"] }));
+  assert.deepEqual(yield* agree, { amount: 5, memo: "z" });
 }));
 
 it("a guard and a party read what an amendment changed", Effect.gen(function* () {
@@ -327,5 +347,15 @@ it("a line that lands first sends the act back to be judged again, not to its si
   if (!first || j.envelope.events[0]?.event !== "approve") return t.append(j, x);
   first = false;
   const close = signed({ by: "ben", on: "budget/1", event: "close", seen: 1 });
-  return t.append({ ...j, envelope: close, outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
+  return t.append({ ...j, envelope: close, tableVersions: [kinds.get("budget" as KindId)!.machine], outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
 } }));
+
+it("a line judged under a table this release does not have is never read under another, and nothing is judged on it (models/kind, nostamp)", Effect.gen(function* () {
+  yield* start;
+  yield* admit(signed({ by: "ada", event: "approve", seen: 1 }));
+  const later = (e: Envelope) => admit(e).pipe(Effect.provideService(KindRegistry, next), Effect.flip);
+  assert.deepEqual(yield* later(signed({ by: "scout", event: "send" })), new Unreadable({ seq: 2, node: "payment/1", kind: "payment" }));
+  assert.equal((yield* later(signed({ by: "ada", on: "budget/2", event: "open" })))._tag, "Unreadable");
+  assert.equal((yield* (yield* Timeline).head).seq, 3);
+  assert.equal(yield* s("payment/1"), "approved");
+}));
