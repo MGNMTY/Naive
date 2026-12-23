@@ -10855,8 +10855,6 @@ export type RawSource = {
   url?: string | null;
   /** The live URL this capture archives, or null when it is not an archive */
   archive_of?: string | null;
-  /** The business's own connection the text came through, an it/connections id that was connected when it was fetched. Left out when it was fetched with no login. */
-  connection?: string;
   /** The HTTP status of the fetch, or null when there was none */
   http_status?: number | null;
   /** sha256 of text.md as written, set by the router */

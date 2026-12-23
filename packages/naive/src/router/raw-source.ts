@@ -1,26 +1,21 @@
 // A raw source write (EE-192): { source, text } becomes source.json and text.md.
 // Create-only and a duplicate text are path and sha256 checks. The host policy is judgeSource.
-// A fetch behind a login is kept only when it names a connection of this business that a person connected.
 // The guardrail screen (engine/screen.ts, EE-259) reads the text before anything is written: an agent's write of text
 // it quarantines is refused with the reason, and a person's write of it lands with the reason on its answer and its
 // provenance line, since a person writing it is the person deciding.
-// A source with no public address may be somebody's own words, such as an interview, and nobody has said yet that they
-// agreed to its use. So its text stays on this machine and only code screens it. engine/interview-coding.ts has the judge
-// screen it once an interview that records consent names it.
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { ventureFile } from "../core/venture-paths.ts";
-import { Files, readJson } from "../core/effect/fs.ts";
 import { recordProvenance } from "../core/effect/provenance.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import type { VentureServices } from "../core/effect/runtime.ts";
 import { schemaFailureEffect } from "./write-effects.ts";
 import type { SourceJudgment } from "../terms/sources.ts";
 import type { EntryAgent } from "../core/provenance.ts";
-import { codeScreen, quarantineWhy, screenText, type Screen } from "../engine/screen.ts";
+import { quarantineWhy, screenText, type Screen } from "../engine/screen.ts";
 
 type Obj = Record<string, unknown>;
 const isRecord = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -51,17 +46,6 @@ export function sourceHashes(dir: string, id: string): { id: string; sha256: str
   return out;
 }
 
-/** The connection a raw source input names, when this business has it and a person connected it. */
-const connectedOf = Effect.fnUntraced(function* (dir: string, input: unknown) {
-  const id = isRecord(input) && isRecord(input.source) ? input.source.connection : undefined;
-  if (typeof id !== "string" || !/^[a-z0-9-]+$/.test(id)) return null;
-  const files = yield* Files;
-  const file = ventureFile(dir, `it/connections/${id}.json`);
-  if (!(yield* files.exists(file))) return null;
-  const read: unknown = yield* readJson(file);
-  return isRecord(read) && read.status === "connected" ? id : null;
-});
-
 export function sourceOccupied(dir: string, sourceFile: string, textFile: string): boolean {
   return existsSync(ventureFile(dir, sourceFile)) || existsSync(ventureFile(dir, textFile));
 }
@@ -69,12 +53,9 @@ export function sourceOccupied(dir: string, sourceFile: string, textFile: string
 type Plan = { ok: true; record: Obj; text: string; sha256: string } | { ok: false; error: string };
 
 /** The record the router will write, or why it will not. Writes nothing. */
-export function planRawSource(id: string, input: unknown, existing: { id: string; sha256: string }[], judge: (input: { url: string | null; archiveOf: string | null; loggedIn: boolean; ownConnection: boolean }) => SourceJudgment, connected: string | null = null): Plan {
+export function planRawSource(id: string, input: unknown, existing: { id: string; sha256: string }[], judge: (input: { url: string | null; archiveOf: string | null; loggedIn: boolean }) => SourceJudgment): Plan {
   if (!isRecord(input) || !isRecord(input.source) || typeof input.text !== "string") return { ok: false, error: "write needs { source, text }" };
   if ("logged_in" in input && typeof input.logged_in !== "boolean") return { ok: false, error: "logged_in is true or false" };
-  const connection = nullableString(input.source.connection, "connection");
-  if (connection.ok === false) return { ok: false, error: connection.error };
-  if (connection.value !== null && connection.value !== connected) return { ok: false, error: `the connection ${connection.value} is not connected in this business, so nothing can have come through it` };
   const source = input.source;
   if (source.id !== undefined && source.id !== id) return { ok: false, error: `the source id is ${String(source.id)}, but the route is raw/sources/${id}` };
   if (typeof source.origin !== "string" || source.origin === "") return { ok: false, error: "a source needs an origin" };
@@ -92,7 +73,7 @@ export function planRawSource(id: string, input: unknown, existing: { id: string
   if (fetchedAt.ok === false) return { ok: false, error: fetchedAt.error };
   if (source.http_status !== undefined && source.http_status !== null && !Number.isInteger(source.http_status)) return { ok: false, error: "http_status is an integer or null" };
   if (source.self_reported !== undefined && source.self_reported !== null && typeof source.self_reported !== "boolean") return { ok: false, error: "self_reported is true, false or null" };
-  const judged = judge({ url: url.value, archiveOf: archive.value, loggedIn: input.logged_in === true, ownConnection: connection.value !== null });
+  const judged = judge({ url: url.value, archiveOf: archive.value, loggedIn: input.logged_in === true });
   if (judged.verdict === "refused") return { ok: false, error: `this source is not an allowed source (${judged.result.failed.join(", ")})` };
   const hash = sha256(input.text);
   const prior = existing.find((s) => s.sha256 === hash);
@@ -104,18 +85,12 @@ export function planRawSource(id: string, input: unknown, existing: { id: string
     fetched_at: fetchedAt.value,
     url: url.value,
     archive_of: archive.value,
-    ...(connection.value === null ? {} : { connection: connection.value }),
     http_status: source.http_status === undefined ? null : source.http_status,
     sha256: hash,
     self_reported: source.self_reported === undefined ? null : source.self_reported,
   };
   return { ok: true, record, text: input.text, sha256: hash };
 }
-
-/** What the answer says of a source whose text no judge was shown. */
-export const HELD = "screened on this machine only, for secret-shaped content: it names no public address, so it may be somebody's own words, and none of it is sent to a judge before an interview that records their consent names it";
-/** Whether a source was public before it came here, so that sending its text on tells nobody anything new. Pure. */
-const isPublic = (record: Obj): boolean => typeof record.url === "string" || typeof record.archive_of === "string";
 
 type Store = { writes: string; write: (path: string, content: string) => Promise<unknown> };
 
@@ -137,17 +112,14 @@ export const commitRawSourceEffect = Effect.fnUntraced(function* ({ dir, id, rou
   const textFile = sourceFile.replace(/source\.json$/, "text.md");
   if (sourceOccupied(dir, sourceFile, textFile)) return { ok: false, error: `${route} is raw and immutable: add a new capture, do not edit this one` };
   const { judgeSource } = yield* Effect.promise(() => import("../terms/sources.ts"));
-  const planned = planRawSource(id, input, sourceHashes(dir, id), judgeSource, yield* connectedOf(dir, input));
+  const planned = planRawSource(id, input, sourceHashes(dir, id), judgeSource);
   if (planned.ok === false) return { ok: false, error: planned.error };
   const recordText = JSON.stringify(planned.record, null, 2) + "\n";
   const failed = yield* schemaFailureEffect(schemaName, JSON.parse(recordText) as unknown);
   if (failed !== null) return { ok: false, error: `does not match ${schemaName}:\n${failed}` };
   if (store.writes === "none") return { ok: false, error: `${route} is read-only` };
   const title = typeof planned.record.title === "string" ? `${planned.record.title}\n\n` : "";
-  const said = title + planned.text;
-  const screen: Screen = isPublic(planned.record)
-    ? yield* Effect.promise(() => screenText(dir, said, { site: "raw-source", topic: "a source the venture keeps about its market, its customers, its competitors or its own work" }))
-    : { ...codeScreen(said), note: HELD };
+  const screen = yield* Effect.promise(() => screenText(dir, title + planned.text, { site: "raw-source", topic: "a source the venture keeps about its market, its customers, its competitors or its own work" }));
   if (screen.quarantined && !person) return { ok: false, error: `${route} was not written: ${quarantineWhy(screen)}, so it is kept from agents. A person who has read it may write it themselves (mentura ${route} write --as person), which records that they decided`, screen };
   const screened = screen.quarantined ? `; ${quarantineWhy(screen)}, and a person wrote it anyway` : "";
   const put = (file: string, content: string) => Effect.result(Effect.tryPromise({ try: () => store.write(file, content), catch: (e) => messageOf(e) }));

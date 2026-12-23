@@ -14,7 +14,6 @@
     "fetched_at": { "type": ["string", "null"], "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$", "description": "When it was fetched, with a timezone offset, or null when not known" },
     "url": { "type": ["string", "null"], "description": "The live URL, or null when the source names none" },
     "archive_of": { "type": ["string", "null"], "description": "The live URL this capture archives, or null when it is not an archive" },
-    "connection": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The business's own connection the text came through, an it/connections id that was connected when it was fetched. Left out when it was fetched with no login." },
     "http_status": { "type": ["integer", "null"], "description": "The HTTP status of the fetch, or null when there was none" },
     "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "sha256 of text.md as written, set by the router" },
     "self_reported": { "type": ["boolean", "null"], "description": "Whether the source is the subject's own account, or null when that is not judged" }

@@ -5,7 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,19 +57,6 @@ expect("a refused linkedin source writes nothing", !existsSync(sourceDir("profil
 
 const logged = run(root, "raw/sources/member", "write", "--venture", "acme", "--input", file("in.json", { source: { origin: "https://example.com/page", url: "https://example.com/page" }, text: "Seen while logged in.\n", logged_in: true }));
 expect("a logged-in fetch is refused and writes nothing", logged.status !== 0 && /allowed source/.test(logged.stderr) && !existsSync(sourceDir("member")), logged.stderr);
-
-const report = (id: string, extra: object) => run(root, `raw/sources/${id}`, "write", "--venture", "acme", "--input", file("report.json", { source: { origin: "the analytics tool", ...extra }, text: "visits,412\n", logged_in: true }));
-const unknown = report("visits", { connection: "analytics" });
-expect("a report through a connection this business does not have is refused", unknown.status !== 0 && /connection analytics is not connected/.test(unknown.stderr) && !existsSync(sourceDir("visits")), unknown.stderr);
-const connection = (status: string) => { mkdirSync(ventureFile(venture, "it/connections"), { recursive: true }); writeFileSync(ventureFile(venture, "it/connections/analytics.json"), JSON.stringify({ id: "analytics", status })); };
-connection("revoked");
-expect("and through one a person revoked", report("visits", { connection: "analytics" }).status !== 0 && !existsSync(sourceDir("visits")));
-connection("connected");
-const own = report("visits", { connection: "analytics" });
-expect("a report behind a login is kept when it came through the business's own connection, and says which", own.status === 0 && (JSON.parse(readFileSync(join(sourceDir("visits"), "source.json"), "utf8")) as { connection?: string }).connection === "analytics", own.stderr);
-const denied = report("posts", { connection: "analytics", url: "https://www.linkedin.com/feed" });
-expect("a denied site is still refused through a connection", denied.status !== 0 && /allowed source/.test(denied.stderr), denied.stderr);
-rmSync(sourceDir("visits"), { recursive: true, force: true });
 
 expect("the venture still has only the first source", readdirSync(ventureFile(venture, "raw/sources")).join(",") === "sec-filing");
 

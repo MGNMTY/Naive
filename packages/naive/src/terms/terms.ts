@@ -685,13 +685,13 @@ export function hostDenied(url: string | null, archiveOf: string | null): boolea
 export const allowedSource: Term<SourceFacts> = {
   id: "allowed-source", form: "compound", label: "Allowed source", level: "source", kind: "act",
   labels: sharedTerm("operationally-coined", "none"),
-  meaning: "A source we may keep. Its host is not on the closed deny list, and the fetch was logged off or went through a connection the business holds itself.",
+  meaning: "A source we may keep. Its host is not on the closed deny list, and the fetch was logged off.",
   props: [
     { id: "A1", says: "the host of the url or the archive is not denied", check: (f) => !f.hostDenied, uses: [hostDenied] },
-    { id: "A2", says: "the fetch was logged off, or went through the business's own connection", check: (f) => f.loggedOff || f.ownConnection },
+    { id: "A2", says: "the fetch was logged off", check: (f) => f.loggedOff },
   ],
   sources: ["EE-192"],
-  lean: ["denied_host_never_allowed", "borrowed_login_never_allowed"],
+  lean: ["denied_host_never_allowed"],
 };
 
 // Eval items (EE-198). held-out-item is id membership, so it is a term. person-label is the same rule the
