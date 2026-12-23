@@ -30,8 +30,9 @@
 // counted only when that recipe is live at the end; nothing fires `decide-rollback` yet, because the decision door
 // answers the question and a question no longer open is simply not read; and the recipe's events on the timeline.
 
-import type { Actor, EventOf, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe, step } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventOf, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
+import { decision } from "./decision.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 /** The four states of a recipe. */
@@ -112,6 +113,8 @@ export const recipe: NodeKind<RecipeState, RecipeData, RecipeEvents> = {
     },
     "answers-the-open": ({ state, payload }) => (state.data.rollback !== null && payloadOf(payload)["decision"] === state.data.rollback ? null : "the answer names no open rollback question of the live recipe"),
   },
+  /** A recipe with an open rollback question waits on the decision that answers it. */
+  produces: producer(["naive:decides"], ({ data }) => (data.rollback ? [{ kind: "naive:decides", on: nodeId(decision.id, data.rollback), at: "rollback" as FieldPath }] : [])),
   reduce: (data, event): RecipeData => {
     switch (event.kind) {
       case "keep": return { ...data, held: event.payload.candidate === data.live ? null : event.payload.candidate };

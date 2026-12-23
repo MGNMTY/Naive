@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "4fb8ee55af898495",
+  "owner": "V1",
+  "text": "- A producer for the kinds generated from record schemas. `graphOf` takes its edges from the kinds it is given, and the hand-written ones say theirs ([kinds](../../engine/kinds/README.md#edges)), but a generated kind's state holds its record's id alone, so what its record names is not on the graph. The route has none either: its `requires` edges would point at a capability and a prerequisite, and neither is a node kind yet."
+}
