@@ -43,14 +43,17 @@ export function moduleFor(files: readonly string[], cfg: string): string | undef
 const cannot = (message: string) => (e: IoError | NotFound) => new CannotRun({ message: `${message}: ${e.message}`, cause: e });
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-/** Java's arguments for one run of TLC. Pure. */
+/**
+ * Java's arguments for one run of TLC, pure. TLC unpacks its standard modules (Naturals.tla) into Java's temporary folder
+ * under fixed names, so that folder is the run's own: two runs that share one can read a file the other is still writing.
+ */
 export function tlcArgs(jar: string, meta: string, cfg: string, module: string): string[] {
-  return ["-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module];
+  return ["-XX:+UseParallelGC", `-Djava.io.tmpdir=${meta}`, "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module];
 }
 
-/** Where one run writes the jar while it downloads. Pure. */
-export function partFor(jar: string, _pid: number): string {
-  return `${jar}.part`;
+/** Where one run writes the jar while it downloads: a file of its own beside the jar, so the rename stays on one disk. Pure. */
+export function partFor(jar: string, pid: number): string {
+  return `${jar}.${pid}.part`;
 }
 
 /**

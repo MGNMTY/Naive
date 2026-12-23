@@ -3,7 +3,7 @@
   "realizes": [
     "D11"
   ],
-  "five_step": "2026-12-17-gaps-first",
+  "five_step": "2026-12-17-ci-pin",
   "decisions": [
     "EE-371"
   ],
@@ -26,7 +26,7 @@
     "acceptance": [
       "packages/daedalus/scripts/tla-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "64c7df9de5bbccd7a0d52719e392620d298372c0",
     "frozen": [
       "packages/daedalus/scripts/tla-test.ts"
     ],
