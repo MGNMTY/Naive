@@ -1,5 +1,6 @@
 // Seconds each step took on GitHub Actions run 48459625839, from the pass lines.
-// The two canaries are from run 51401858409, the first with several cases at once. A step with no entry is a short one. The function-module check is split from its entry in test.ts.
+// The two canaries came later, as planning weights: each fills a whole runner, so neither may count as a short step.
+// A step with no entry is a short one. The function-module check is split from its entry in test.ts.
 export const SHARD_SECONDS = {
   "sourceRun": "48459625839",
   "defaultSeconds": 15,
