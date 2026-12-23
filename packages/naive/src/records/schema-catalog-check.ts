@@ -44,7 +44,7 @@ export interface SchemaCatalogRun {
 
 const SUFFIX = ".schema.json";
 
-type Services = "naive/VentureFs" | "naive/NaiveProcess";
+type Services = "kernel/Files" | "kernel/Process";
 
 const cannot = (message: string, cause?: unknown): CannotRun => new CannotRun({ message, cause });
 
@@ -56,7 +56,7 @@ const git = Effect.fnUntraced(function* (root: string, args: readonly string[], 
 });
 
 /** The files directly in SCHEMA_DIR at a git ref, as name and content, read by git ls-tree and git cat-file --batch. */
-const schemasAtRef = Effect.fnUntraced(function* (root: string, ref: string): Effect.fn.Return<Map<string, string>, CannotRun | Refused, "naive/NaiveProcess"> {
+const schemasAtRef = Effect.fnUntraced(function* (root: string, ref: string): Effect.fn.Return<Map<string, string>, CannotRun | Refused, "kernel/Process"> {
   const listed = yield* git(root, ["ls-tree", `${ref}:${SCHEMA_DIR}`]);
   const names = listed.split("\n").flatMap((line) => {
     const tab = line.indexOf("\t");

@@ -26,9 +26,9 @@ export type StepDefinition = FunctionWorkflow["steps"][number];
 export type StepContext = { readonly dir: string; readonly workflow: string; readonly run: string; readonly step: string };
 /** A code body's answer: the rule held, with what it found, or it did not, with why, which fails a required step. */
 export type CodeResult = { readonly ok: boolean; readonly why: string };
-export type CodeBody = (ctx: StepContext) => Effect.Effect<CodeResult, NaiveError, "naive/VentureFs">;
+export type CodeBody = (ctx: StepContext) => Effect.Effect<CodeResult, NaiveError, "kernel/Files">;
 /** Whether a step to consider runs: the `when` decided in code, with the facts it read. */
-export type Test = (ctx: StepContext) => Effect.Effect<{ readonly holds: boolean; readonly why: string }, NaiveError, "naive/VentureFs">;
+export type Test = (ctx: StepContext) => Effect.Effect<{ readonly holds: boolean; readonly why: string }, NaiveError, "kernel/Files">;
 /** One step as a builder makes it: its definition and, when it has them, its body and its test. */
 export type BuiltStep = { readonly definition: StepDefinition; readonly body?: CodeBody; readonly test?: Test };
 type Fields = Omit<StepDefinition, "id" | "engine" | "consider" | "group" | "calls">;

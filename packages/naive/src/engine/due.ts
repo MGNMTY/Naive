@@ -244,7 +244,7 @@ function dueOne(p: DueProgram, t: TriggerFact, runs: readonly WorkflowRun[], wri
 export const ofType = (type: string, route: string): boolean => route === type || routeMatches(`${type}/[id]`, route);
 
 /** The programs of the functions a venture lists, from programs-facts.json, in their order there. */
-export const programsOf = Effect.fnUntraced(function* (dir: string, only?: string): Effect.fn.Return<ProgramFact[], NaiveError, "naive/VentureFs"> {
+export const programsOf = Effect.fnUntraced(function* (dir: string, only?: string): Effect.fn.Return<ProgramFact[], NaiveError, "kernel/Files"> {
   const fns = new Set((yield* functionsOfEffect(dir)).filter((x) => only === undefined || x === only));
   return programFacts().programs.filter((p) => fns.has(p.function));
 });
@@ -260,7 +260,7 @@ export const underPrograms = (runs: readonly WorkflowRun[], facts: ProgramFacts 
   runs.map((r) => { const k = programKeyOf(facts, r.workflow); return k === r.workflow ? r : { ...r, workflow: k }; });
 
 /** The venture's run log, oldest first. A missing log is no runs. */
-export const readRuns = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<WorkflowRun[], NaiveError, "naive/VentureFs"> {
+export const readRuns = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<WorkflowRun[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const file = ventureFile(dir, RUNS);
   if (!(yield* fs.exists(file))) return [];
@@ -272,7 +272,7 @@ export const readRuns = Effect.fnUntraced(function* (dir: string): Effect.fn.Ret
  * The keys a run, a mode or a prerequisite may name in this venture: its programs' keys, and the old workflow keys
  * that became one of them, which the observed runner still records until the workflow files are deleted (row D2).
  */
-export const knownKeys = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
+export const knownKeys = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
   const keys = (yield* programsOf(dir)).map((p) => p.key);
   const mine = new Set(keys);
   return [...keys, ...Object.entries(programFacts().renamed).filter(([, to]) => mine.has(to)).map(([from]) => from)];
@@ -282,7 +282,7 @@ export const knownKeys = Effect.fnUntraced(function* (dir: string): Effect.fn.Re
  * Record that a program ran. Refused for a program of a function the venture does not list. The line is chained to
  * the one before it under the one timeline lock, and it takes the next `seq` from the same counter as provenance.
  */
-export const recordRun = Effect.fnUntraced(function* (dir: string, run: WorkflowRun): Effect.fn.Return<WorkflowRun, NaiveError, "naive/VentureFs"> {
+export const recordRun = Effect.fnUntraced(function* (dir: string, run: WorkflowRun): Effect.fn.Return<WorkflowRun, NaiveError, "kernel/Files"> {
   const known = yield* knownKeys(dir);
   if (!known.includes(run.workflow)) return yield* new Refused({ rule: "known-workflow", message: `${run.workflow} is not a program of a function this venture lists`, hint: `one of: ${(yield* programsOf(dir)).map((p) => p.key).join(", ") || "none"}` });
   const body: Record<string, unknown> = { ...run };
@@ -299,7 +299,7 @@ export const recordRun = Effect.fnUntraced(function* (dir: string, run: Workflow
  * evidence gathered from the provenance log under its session `run:<run>/<step>`. A run id is required, because the
  * sessions name it; the start time bounds every step's window.
  */
-export const reportedPackage = Effect.fnUntraced(function* (dir: string, { file, run, started }: { file: string; run?: string; started?: string }): Effect.fn.Return<Pick<WorkflowRun, "run" | "started" | "results" | "observed"> | null, NaiveError, "naive/VentureFs"> {
+export const reportedPackage = Effect.fnUntraced(function* (dir: string, { file, run, started }: { file: string; run?: string; started?: string }): Effect.fn.Return<Pick<WorkflowRun, "run" | "started" | "results" | "observed"> | null, NaiveError, "kernel/Files"> {
   if (!run || !started || Number.isNaN(Date.parse(started))) return null;
   const raw = (yield* readJson(file)) as unknown;
   if (!Array.isArray(raw)) return yield* new Refused({ rule: "run-results", message: `${file} must hold an array of step results`, hint: '[{ "step": "<id>", "status": "done" }, { "step": "<id>", "status": "skipped", "why": "<why>" }]' });
@@ -314,7 +314,7 @@ export const reportedPackage = Effect.fnUntraced(function* (dir: string, { file,
 });
 
 /** What is due for a venture at `now`. */
-export const dueFor = Effect.fnUntraced(function* (dir: string, now: string, only?: string): Effect.fn.Return<DueEntry[], NaiveError, "naive/VentureFs"> {
+export const dueFor = Effect.fnUntraced(function* (dir: string, now: string, only?: string): Effect.fn.Return<DueEntry[], NaiveError, "kernel/Files"> {
   const facts = programFacts();
   const venture = (yield* readJson(ventureFile(dir, "venture.json"))) as { phase?: string };
   const active = venture.phase ? new Set((yield* loadPhase(venture.phase)).workflows.map((w) => programKeyOf(facts, w))) : new Set<string>();
@@ -332,7 +332,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir, cmd, target] = args.filter((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1]));
   const at = flag("--at") ?? clockNow().toISOString();
   const usage = "usage: node packages/naive/src/engine/due.ts <venture dir> [--at <iso>] [--function <id>] [--json]\n       node packages/naive/src/engine/due.ts <venture dir> record <function>/<process> [--outcome done|failed|skipped] [--by <who>] [--at <iso>] [--steps a,b] [--run <id> --started <iso> --results <file.json>]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || Number.isNaN(Date.parse(at)) || (cmd !== undefined && cmd !== "record") || (cmd === "record" && !target)) return yield* new CannotRun({ message: usage });
     const now = new Date(at).toISOString();
     if (cmd === "record") {

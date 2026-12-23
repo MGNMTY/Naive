@@ -89,7 +89,7 @@ export type SiteContext = { dir: string; run: string; step: Step; flow: DueWorkf
  * screen's none settles every later step of the run; a site that acts itself hands every call to the judge step's own
  * agent (self).
  */
-export type JudgeSite = { prepare: (_ctx: SiteContext) => Prepared | Effect.Effect<Prepared, NaiveError, "naive/VentureFs">; screen?: boolean; self?: boolean };
+export type JudgeSite = { prepare: (_ctx: SiteContext) => Prepared | Effect.Effect<Prepared, NaiveError, "kernel/Files">; screen?: boolean; self?: boolean };
 
 /** What a judge step hands the step that takes its call. */
 export type Handoff = { from: string; site: string; call: string; p: number; line: string | null; why: string; task: string; to: string | null; rest: boolean };
@@ -210,7 +210,7 @@ const askAll = Effect.fnUntraced(function* (dir: string, site: string, first: As
  * a fallback with why the agent must run it instead. `run` is the run id and `flow` the workflow, which names the step
  * that takes the call; the step's window is timed here.
  */
-export const judgeStepEffect = Effect.fn("judgeStep")(function* (dir: string, step: Step, run: string, session: string, flow: DueWorkflow | null = null): Effect.fn.Return<JudgeStepOutcome, never, "naive/VentureFs" | "naive/Judge"> {
+export const judgeStepEffect = Effect.fn("judgeStep")(function* (dir: string, step: Step, run: string, session: string, flow: DueWorkflow | null = null): Effect.fn.Return<JudgeStepOutcome, never, "kernel/Files" | "naive/Judge"> {
   const q = step.judge?.questions;
   const file = typeof q === "string" ? loadQuestions(join(repo, q)) : inlineFile(step);
   if (!file) return { kind: "fallback", why: "its inline questions include a Score, a Box or a Choice whose options come from records, which the runner builds no state for (not built)" };

@@ -14,7 +14,7 @@
 
 import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
@@ -99,7 +99,7 @@ export const newFiles = Effect.fn("check-registries.newFiles")(function* (root: 
 
 /** Reads the manifest, the registries and the new files, and finds what is missing. */
 export const checkRegistries = Effect.fn("check-registries")(function* (root: string, base: string, all: boolean) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const raw = yield* fs.readText(`${root}/${MANIFEST}`);
   const parsed = yield* Effect.try({ try: () => JSON.parse(raw) as unknown, catch: () => new Refused({ rule: "check-registries", message: `${MANIFEST} is not valid JSON` }) });
   const manifest = yield* Schema.decodeUnknownEffect(Manifest)(parsed).pipe(

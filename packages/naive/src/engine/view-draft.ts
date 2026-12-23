@@ -57,7 +57,7 @@ export type HarnessAnswer = { ok: true; text: string | null } | { ok: false; err
 
 /** The harness's answer to the prompt, null when no harness is set, or why it failed. It never fails: a harness
  *  that did not start, that a hosted run refuses or that exited non-zero is an error the caller shows. */
-export const askHarness = Effect.fnUntraced(function* (prompt: string, cwd: string): Effect.fn.Return<HarnessAnswer, never, "naive/HostRuntime" | "naive/NaiveProcess"> {
+export const askHarness = Effect.fnUntraced(function* (prompt: string, cwd: string): Effect.fn.Return<HarnessAnswer, never, "naive/HostRuntime" | "kernel/Process"> {
   const harness = yield* (yield* HostRuntime).envCommand("NAIVE_AGENT_CMD");
   if (!harness) return { ok: true, text: null };
   const [bin, ...args] = harness.trim().split(/\s+/);

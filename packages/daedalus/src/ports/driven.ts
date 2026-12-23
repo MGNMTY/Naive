@@ -1,10 +1,10 @@
 // Driven port for Git repository mechanics (EE-423, EE-477, EE-511).
-// Provides both a deterministic in-memory adapter for unit tests and a real git worktree adapter over NaiveProcess and VentureFs.
+// Provides both a deterministic in-memory adapter for unit tests and a real git worktree adapter over Process and Files.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
 import { CannotRun, type Refused } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
-import { NaiveProcess, runProcess } from "../../../kernel/src/ports/process.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
+import { Process, runProcess } from "../../../kernel/src/ports/process.ts";
 
 export type GitRepoPortShape = {
   readonly headCommit: (repoRoot: string) => Effect.Effect<string, CannotRun | Refused>;
@@ -51,12 +51,12 @@ export const MemoryGitRepoPort = (fixtures: Readonly<Record<string, MemoryGitFix
     },
   });
 
-/** Real git adapter backed by NaiveProcess and VentureFs from packages/kernel (zero direct node:fs calls). */
-export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "naive/NaiveProcess" | "naive/VentureFs"> = Layer.effect(
+/** Real git adapter backed by Process and Files from packages/kernel (zero direct node:fs calls). */
+export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "kernel/Process" | "kernel/Files"> = Layer.effect(
   GitRepoPort,
   Effect.gen(function* () {
-    const proc = yield* NaiveProcess;
-    const fs = yield* VentureFs;
+    const proc = yield* Process;
+    const fs = yield* Files;
     const git = (repoRoot: string, args: readonly string[], feature: string) =>
       proc.run({ feature, command: "git", args, cwd: repoRoot });
 
@@ -108,7 +108,7 @@ export const RealGitRepoPort: Layer.Layer<"daedalus/GitRepoPort", never, "naive/
   }),
 );
 
-/** Convenience helper to verify git binary availability through NaiveProcess. */
+/** Convenience helper to verify git binary availability through Process. */
 export const gitVersion = Effect.gen(function* () {
   const res = yield* runProcess({ feature: "git version", command: "git", args: ["--version"] });
   if (res.status !== 0) return yield* Effect.fail(new CannotRun({ message: `git --version failed: ${res.stderr.trim()}` }));

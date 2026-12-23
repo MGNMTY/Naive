@@ -15,7 +15,7 @@ import { judgeConduct, type ConductJudgment } from "../terms/conduct.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 
 /** The conduct judgment on one venture's record. */
-export const checkVentureMode = Effect.fn("checkVentureMode")(function* (dir: string): Effect.fn.Return<ConductJudgment, CannotRun, "naive/VentureFs"> {
+export const checkVentureMode = Effect.fn("checkVentureMode")(function* (dir: string): Effect.fn.Return<ConductJudgment, CannotRun, "kernel/Files"> {
   const raw = yield* readJson(ventureFile(dir, "venture.json")).pipe(Effect.mapError(() => new CannotRun({ message: `no venture.json in ${dir}` })));
   return judgeConduct(raw);
 });

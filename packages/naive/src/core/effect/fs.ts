@@ -1,5 +1,5 @@
 // The file system as an Effect service (EE-125). Naive code that reads or writes files asks for
-// VentureFs instead of importing node:fs, so a test can provide an in-memory one (MemoryFs) and a
+// Files instead of importing node:fs, so a test can provide an in-memory one (MemoryFs) and a
 // host can provide its own. NodeFs is the default, backed by node:fs.
 import { Effect, Layer, Predicate } from "effect";
 import { appendFileSync, closeSync, existsSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -7,8 +7,9 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { IoError, NotFound } from "./errors.ts";
-import { memoryFs, MemoryFs, readJson, VentureFs, type VentureFsShape, writeJson } from "../../../../kernel/src/ports/fs.ts";
-export { memoryFs, MemoryFs, readJson, VentureFs, type VentureFsShape, writeJson };
+import { Files, type FilesShape, memoryFs, MemoryFs, readJson, writeJson } from "../../../../kernel/src/ports/fs.ts";
+// Files is the kernel's name for the port (EE-511). VentureFs is the same service, for the importers written before it.
+export { Files, Files as VentureFs, type FilesShape, type FilesShape as VentureFsShape, memoryFs, MemoryFs, readJson, writeJson };
 
 const io = (path: string, op: string) => (cause: unknown) => new IoError({ path, op, cause });
 
@@ -25,7 +26,7 @@ const treeOf = (dir: string): string[] => entriesOf(dir)
   .flatMap((e) => (e.isDirectory ? [e.name, ...treeOf(join(dir, e.name)).map((p) => join(e.name, p))] : [e.name]))
   .sort();
 
-export const nodeFs: VentureFsShape = {
+export const nodeFs: FilesShape = {
   exists: (path) => Effect.sync(() => existsSync(path)),
   readText: (path) => Effect.suspend((): Effect.Effect<string, IoError | NotFound> => (existsSync(path)
     ? Effect.try({ try: () => readFileSync(path, "utf8"), catch: io(path, "read") })
@@ -56,6 +57,6 @@ export const nodeFs: VentureFsShape = {
   link: (from, to) => Effect.try({ try: () => linkSync(from, to), catch: io(from, "link") }),
 };
 
-export const NodeFs = Layer.succeed(VentureFs, nodeFs);
+export const NodeFs = Layer.succeed(Files, nodeFs);
 
 /** An in-memory file system for tests: paths are keys, folders are implied by prefixes. */

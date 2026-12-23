@@ -31,13 +31,13 @@ import { runMain } from "../../core/effect/run.ts";
 /** One run of git in a fixture folder. The eval reads nothing from it but a commit hash. */
 const git = (d: string, ...args: string[]) => runProcess({ feature: "the connectors eval's git fixture", command: "git", args: ["-C", d, ...args] });
 
-const evals = Effect.fnUntraced(function* (): Effect.fn.Return<never, NaiveError, "naive/VentureFs" | "naive/NaiveProcess"> {
+const evals = Effect.fnUntraced(function* (): Effect.fn.Return<never, NaiveError, "kernel/Files" | "kernel/Process"> {
   const fs = yield* VentureFs;
   const h = yield* harness("connectors");
   const { expect, write, temp, finish } = h;
 
   // The filesystem connector, in a plain folder.
-  const fsMake = (inGit: boolean): Make => Effect.fnUntraced(function* ({ writes = "direct" } = {}): Effect.fn.Return<Made, NaiveError, "naive/VentureFs" | "naive/NaiveProcess"> {
+  const fsMake = (inGit: boolean): Make => Effect.fnUntraced(function* ({ writes = "direct" } = {}): Effect.fn.Return<Made, NaiveError, "kernel/Files" | "kernel/Process"> {
     const d = yield* temp("fs-");
     yield* write(join(d, "kb"), FIXTURE);
     yield* write(d, OUTSIDE);

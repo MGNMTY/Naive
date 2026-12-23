@@ -27,8 +27,8 @@ export type CatalogExperiment = ExperimentCatalog["experiments"][number];
 const packageRoot = (): string => new URL("../../../..", import.meta.url).pathname;
 
 /** The catalog Naive ships. `root` reads another copy of the repository. */
-export const readCatalog = (root?: string): Effect.Effect<ExperimentCatalog, NaiveError, "naive/VentureFs"> =>
-  readJson(join(root ?? packageRoot(), CATALOG)) as Effect.Effect<ExperimentCatalog, NaiveError, "naive/VentureFs">;
+export const readCatalog = (root?: string): Effect.Effect<ExperimentCatalog, NaiveError, "kernel/Files"> =>
+  readJson(join(root ?? packageRoot(), CATALOG)) as Effect.Effect<ExperimentCatalog, NaiveError, "kernel/Files">;
 
 /** One experiment by its catalog id, or null when the catalog has none. Pure. */
 export const experimentById = (catalog: ExperimentCatalog, id: string): CatalogExperiment | null =>

@@ -18,7 +18,7 @@ export type ProvenanceShape = {
 export const Provenance = Context.Service<"naive/Provenance", ProvenanceShape>("naive/Provenance");
 
 /** The file log, over the VentureFs this layer is given. */
-export const ProvenanceLog: Layer.Layer<"naive/Provenance", never, "naive/VentureFs"> = Layer.effect(Provenance, Effect.gen(function* () {
+export const ProvenanceLog: Layer.Layer<"naive/Provenance", never, "kernel/Files"> = Layer.effect(Provenance, Effect.gen(function* () {
   const fs = yield* VentureFs;
   return {
     record: (dir, input) => Effect.provideService(recordEffect(dir, input), VentureFs, fs),

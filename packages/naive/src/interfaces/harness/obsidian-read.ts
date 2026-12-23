@@ -266,7 +266,7 @@ function documentNotes(mirror: string): { path: string; text: string }[] {
 }
 
 /** Reads every document note in the mirror back into the business, through `readNotesBack` below. */
-export const readBack = Effect.fnUntraced(function* (dir: string, mirror: string, { dryRun = false, catalog = documentCatalog() }: { dryRun?: boolean; catalog?: DocumentCatalog } = {}): Effect.fn.Return<ReadBack[], IoError | Refused, "naive/VentureFs"> {
+export const readBack = Effect.fnUntraced(function* (dir: string, mirror: string, { dryRun = false, catalog = documentCatalog() }: { dryRun?: boolean; catalog?: DocumentCatalog } = {}): Effect.fn.Return<ReadBack[], IoError | Refused, "kernel/Files"> {
   const fs = yield* VentureFs;
   const where = (yield* fs.exists(join(mirror, "Home.md"))) ? mirror : join(mirror, located(dir).venture);
   if (!(yield* fs.exists(join(where, "Home.md")))) return yield* new Refused({

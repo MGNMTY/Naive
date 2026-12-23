@@ -1,5 +1,5 @@
 // Neutral shared process primitive for Effect services (EE-125, EE-511).
-// Both packages/naive and packages/daedalus import NaiveProcess, ProcessFake, runProcess, and NodeProcessLive
+// Both packages/naive and packages/daedalus import Process, ProcessFake, runProcess, and NodeProcessLive
 // from here so they share one Context.Service tag without packages/daedalus importing packages/naive.
 import { Context, Effect, Layer, Stream } from "effect";
 import type { PlatformError } from "effect/PlatformError";
@@ -38,12 +38,12 @@ export type ProcessRun = {
 /** What a run came to. `status` is null when a signal killed the child, as spawnSync reports it. */
 export type ProcessResult = { readonly status: number | null; readonly stdout: string; readonly stderr: string };
 
-export type NaiveProcessShape = {
+export type ProcessShape = {
   readonly run: (spec: ProcessRun) => Effect.Effect<ProcessResult, CannotRun | Refused>;
 };
 
-/** The shared process service. Yield it inside Effect.gen: `const p = yield* NaiveProcess`. */
-export const NaiveProcess = Context.Service<"naive/NaiveProcess", NaiveProcessShape>("naive/NaiveProcess");
+/** The shared process service. Yield it inside Effect.gen: `const p = yield* Process`. */
+export const Process = Context.Service<"kernel/Process", ProcessShape>("kernel/Process");
 
 /** The refusal a hosted run gets: hosted mode runs no outside process, and host hooks are per feature. */
 export const hostedRefusal = (feature: string): Refused =>
@@ -90,8 +90,8 @@ export const spawnedRun = Effect.fnUntraced(function* (spec: ProcessRun) {
 export const NodeSpawner = Layer.provide(NodeChildProcessSpawner.layer, Layer.merge(NodeFileSystem.layer, NodePath.layer));
 
 /** Neutral local Node process layer with no Naive HostRuntime dependency (EE-511). */
-export const NodeProcessLive: Layer.Layer<"naive/NaiveProcess"> = Layer.effect(
-  NaiveProcess,
+export const NodeProcessLive: Layer.Layer<"kernel/Process"> = Layer.effect(
+  Process,
   Effect.gen(function* () {
     const spawner = yield* Effect.provide(Effect.context<ChildProcessSpawner.ChildProcessSpawner>(), NodeSpawner);
     return {
@@ -110,7 +110,7 @@ export type ProcessScript = (spec: ProcessRun) => Scripted;
 const ok: Scripted = { status: 0, stdout: "", stderr: "" };
 
 /** A process service that starts nothing: it records every run in `calls` and answers from `script`. */
-export const fakeProcess = (script: ProcessScript = () => ok): NaiveProcessShape & { calls: ProcessRun[] } => {
+export const fakeProcess = (script: ProcessScript = () => ok): ProcessShape & { calls: ProcessRun[] } => {
   const calls: ProcessRun[] = [];
   return {
     calls,
@@ -125,9 +125,9 @@ export const fakeProcess = (script: ProcessScript = () => ok): NaiveProcessShape
 };
 
 /** The stand-in as a layer. A test that reads what was asked builds `fakeProcess` itself and provides it. */
-export const ProcessFake = (script?: ProcessScript): Layer.Layer<"naive/NaiveProcess"> => Layer.succeed(NaiveProcess, fakeProcess(script));
+export const ProcessFake = (script?: ProcessScript): Layer.Layer<"kernel/Process"> => Layer.succeed(Process, fakeProcess(script));
 
-/** Runs one process through whichever NaiveProcess is provided. */
-export const runProcess = Effect.fnUntraced(function* (spec: ProcessRun): Effect.fn.Return<ProcessResult, CannotRun | Refused, "naive/NaiveProcess"> {
-  return yield* (yield* NaiveProcess).run(spec);
+/** Runs one process through whichever Process is provided. */
+export const runProcess = Effect.fnUntraced(function* (spec: ProcessRun): Effect.fn.Return<ProcessResult, CannotRun | Refused, "kernel/Process"> {
+  return yield* (yield* Process).run(spec);
 });

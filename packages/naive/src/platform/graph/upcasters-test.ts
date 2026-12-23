@@ -34,12 +34,12 @@ import {
 } from "./upcasters.ts";
 
 const DIR = "/v";
-const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "naive/VentureFs">) => {
+const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "kernel/Files">) => {
   const exit = Effect.runSyncExit(Effect.provideService(effect, VentureFs, fs));
   if (exit._tag === "Failure") throw exit.cause;
   return exit.value;
 };
-const exitOf = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "naive/VentureFs">) =>
+const exitOf = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "kernel/Files">) =>
   Effect.runSyncExit(Effect.provideService(effect, VentureFs, fs));
 
 let passed = 0;

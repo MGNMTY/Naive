@@ -55,7 +55,7 @@
       "name": "@effect/platform-node-shared",
       "kind": "library",
       "version": "4.2.1",
-      "purpose": "Effect's Node layers: the child-process spawner, file system and path that NaiveProcess runs on.",
+      "purpose": "Effect's Node layers: the child-process spawner, file system and path that the Process port runs on.",
       "view": "none",
       "standard": null,
       "status": "adopted",

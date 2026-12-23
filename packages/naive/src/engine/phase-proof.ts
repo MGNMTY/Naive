@@ -100,7 +100,7 @@ export function programCheck(run: WorkflowRun, p: ProgramFact, facts: ProofFacts
 }
 
 /** Gathers and judges the proof of a venture's phase (its current phase unless named). */
-export const phaseProof = Effect.fn("phaseProof")(function* (dir: string, phaseId?: string): Effect.fn.Return<PhaseProof, NaiveError, "naive/VentureFs"> {
+export const phaseProof = Effect.fn("phaseProof")(function* (dir: string, phaseId?: string): Effect.fn.Return<PhaseProof, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const venture = (yield* readJson(ventureFile(dir, "venture.json"))) as { phase?: string };
   const phase = phaseId ?? venture.phase ?? "discovery";

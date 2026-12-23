@@ -410,7 +410,7 @@ const latestSeqOfEntries = (entries: readonly { readonly seq: number | null }[])
 export const readBoxSnapshots = Effect.fnUntraced(function* (
   dir: string,
   publicKey: string,
-): Effect.fn.Return<readonly SignedSnapshot[], IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<readonly SignedSnapshot[], IoError | ParseError | Refused, "kernel/Files"> {
   const path = `${dir}/${SNAPSHOTS_FILE}`;
   const text = yield* readSnapshotLog(dir);
   if (text === null || text.trim() === "") return [];
@@ -443,7 +443,7 @@ export const moveBoxReleasePin = Effect.fnUntraced(function* (
   dir: string,
   request: MoveReleasePinRequest,
   registry: UpcasterRegistry,
-): Effect.fn.Return<ReleasePinMoveResult, IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<ReleasePinMoveResult, IoError | ParseError | Refused, "kernel/Files"> {
   if (!verifyAct(request.signedAct, request.actorPublicKey)) {
     return yield* Effect.fail(new Refused({ rule: "EE-391", message: "release pin move requires a valid signed act" }));
   }
@@ -517,7 +517,7 @@ export const readUpcastedTimeline = Effect.fnUntraced(function* (
   targetVersions: TargetVersions,
   registry: UpcasterRegistry,
   snapshotPublicKey?: string,
-): Effect.fn.Return<UpcastedTimelineRead, IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<UpcastedTimelineRead, IoError | ParseError | Refused, "kernel/Files"> {
   const timeline = yield* readTimeline(dir, () => null);
   const snapshots = snapshotPublicKey ? yield* readBoxSnapshots(dir, snapshotPublicKey) : [];
   const latestSnapshot = snapshots.length > 0 ? (snapshots[snapshots.length - 1] ?? null) : null;

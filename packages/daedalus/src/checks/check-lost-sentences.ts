@@ -23,7 +23,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { NOT_VIEWS } from "../manifest.ts";
@@ -248,7 +248,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const base = flag("--base"), file = flag("--body");
     if (base === undefined) return yield* new Refused({ rule: "usage", message: "name the base with --base", hint: "node packages/daedalus/src/checks/check-lost-sentences.ts --base <ref> [--head <ref>] [--body <file>]" });
-    const body = file === undefined ? "" : yield* (yield* VentureFs).readText(resolve(file)).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${e.message}` })));
+    const body = file === undefined ? "" : yield* (yield* Files).readText(resolve(file)).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${e.message}` })));
     const r = yield* lostSentencesGate(root, base, flag("--head") ?? "HEAD", body);
     for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
     if (r.verdict.failing.length > 0) process.exitCode = 1;

@@ -27,7 +27,7 @@ const parsed = (text: string): unknown => { try { return JSON.parse(text); } cat
  * The registered pre-registrations of this venture that test the bet, by id, in file order. A plan still being
  * drafted freezes nothing: a person registering it is what fixes the claim it was written against.
  */
-export const frozenByEffect = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+export const frozenByEffect = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<string[], IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, PREREG);
   const out: string[] = [];
@@ -45,7 +45,7 @@ type Ruled = { ok: false; error: string } | { ok: true; base: string | null };
  * The rule for one router write of a bet. { ok: false, error } when refused, else { ok: true, base }: base is the
  * version read here, which the write names, or null for a new record.
  */
-export const betWriteRuleEffect = Effect.fnUntraced(function* ({ store, dir, file, input, person }: BetWrite): Effect.fn.Return<Ruled, IoError, "naive/VentureFs"> {
+export const betWriteRuleEffect = Effect.fnUntraced(function* ({ store, dir, file, input, person }: BetWrite): Effect.fn.Return<Ruled, IoError, "kernel/Files"> {
   const read = yield* Effect.result(readItem(store, file));
   if (read._tag === "Failure") return { ok: false, error: read.failure.message };
   const cur = read.success;

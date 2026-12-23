@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { DaedalusManifest, MANIFEST_PATH } from "./check-config-manifest.ts";
 
@@ -229,8 +229,8 @@ export function processMarkdown(
 const walkMarkdown = Effect.fnUntraced(function* (
   root: string,
   relDir = "",
-): Effect.fn.Return<string[], CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+): Effect.fn.Return<string[], CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const absDir = relDir ? join(root, relDir) : root;
   const entries = yield* fs.listEntries(absDir).pipe(
     Effect.mapError((e) => new CannotRun({ message: `list ${absDir}: ${describe(e)}`, cause: e })),
@@ -255,8 +255,8 @@ const walkMarkdown = Effect.fnUntraced(function* (
 export const checkGeneratedBlocks = Effect.fnUntraced(function* (
   root: string,
   options: { readonly fix?: boolean } = {},
-): Effect.fn.Return<GeneratedBlocksResult, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+): Effect.fn.Return<GeneratedBlocksResult, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const manifestAbs = join(root, MANIFEST_PATH);
   const rawManifest = yield* readJson(manifestAbs).pipe(
     Effect.mapError((e) => new CannotRun({ message: `${MANIFEST_PATH}: ${describe(e)}`, cause: e })),

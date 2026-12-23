@@ -66,7 +66,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 ## How it connects
 
 - Called by: [`scripts/check-extensions.ts`](./scripts/check-extensions.ts), which bundles `DAEDALUS` through the core's `Bundled` port (EE-420), and `node test.ts`.
-- Calls: [the extension SDK](../naive/src/platform/extensions/README.md) (`Extension.make`, `qualify`), [the machine's types](../naive/src/platform/graph/machine.ts), `VentureFs` and `runProcess` in [`core/effect`](../naive/src/core/effect/), and git.
+- Calls: [the extension SDK](../naive/src/platform/extensions/README.md) (`Extension.make`, `qualify`), [the machine's types](../naive/src/platform/graph/machine.ts), `Files` and `runProcess` in [`core/effect`](../naive/src/core/effect/), and git.
 - Models: [arch-graph](../../docs/master/daedalus/models/arch-graph/README.md). The `design.cfg` config holds and `registry.cfg` breaks. The first test in `src/placement-test.ts` replays that bug path.
 
 ## Not built

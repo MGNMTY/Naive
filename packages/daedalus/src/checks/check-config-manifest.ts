@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { NodeFs, readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { NodeFs, readJson, Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runCliEffect } from "../../../kernel/src/ports/run.ts";
 
 /** Canonical manifest file at the repository root (EE-471). */
@@ -83,7 +83,7 @@ const parseGitignoreDirs = (text: string): Set<string> => {
 
 /** Checks whether a target path exists on disk, allowing a dist/ .mjs target to resolve to its .ts source before build. */
 const targetExists = Effect.fnUntraced(function* (baseDir: string, relTarget: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const clean = relTarget.replace(/^\.\//, "");
   if (yield* fs.exists(join(baseDir, clean))) return true;
   if (clean.startsWith("dist/") && clean.endsWith(".mjs")) {
@@ -112,8 +112,8 @@ function collectExportTargets(value: unknown, out: string[] = []): string[] {
 /** Reads and validates daedalus.manifest.json, top-level folders, package.json files, and plugin.json metadata. */
 export const checkConfigManifest = Effect.fnUntraced(function* (
   root: string,
-): Effect.fn.Return<{ readonly manifest: DaedalusManifest | null; readonly findings: readonly ManifestFinding[] }, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+): Effect.fn.Return<{ readonly manifest: DaedalusManifest | null; readonly findings: readonly ManifestFinding[] }, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const findings: ManifestFinding[] = [];
   const manifestFile = join(root, MANIFEST_PATH);
 

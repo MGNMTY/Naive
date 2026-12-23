@@ -21,10 +21,10 @@ const dir = mkdtempSync(join(tmpdir(), "publish-"));
 let failed = 0;
 const expect = (name: string, ok: unknown, detail = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${detail}`}`); if (!ok) failed++; };
 // The test is an entry point, so it runs the programs: with the real adapters, or with a host that fails quietly.
-let host: Layer.Layer<Deployer, never, "naive/VentureFs"> = Deployer.layer;
+let host: Layer.Layer<Deployer, never, "kernel/Files"> = Deployer.layer;
 // The business here is a bare test folder, so its capabilities are opened by hand; the real lock is tested below.
 let lock: Layer.Layer<never> = Layer.succeed(PublishLock, () => null);
-const run = async <A,>(eff: Effect.Effect<A, Refused, Deployer | "naive/VentureFs">): Promise<A> => {
+const run = async <A,>(eff: Effect.Effect<A, Refused, Deployer | "kernel/Files">): Promise<A> => {
   const exit = await Effect.runPromiseExit(eff.pipe(Effect.provide(Layer.provideMerge(Layer.merge(host, lock), NodeFs))));
   if (Exit.isFailure(exit)) throw Cause.squash(exit.cause);
   return exit.value;

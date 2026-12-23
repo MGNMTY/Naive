@@ -34,7 +34,7 @@ A SKILL.md is not a program. It is the prompt text for one generate or judge ste
 1. Each step is one Effect activity, durable so a killed run resumes without repeating finished steps.
 2. Each step names its engine: code (pure or Effect, preferred), judge (a typed question through the judge seam, read at a detector's line), generate (a model drafts, the program checks), or person (the run waits on a person's event).
 3. Prerequisites, gates and authority are checks the program calls before a step, never sentences in a prompt.
-4. Failures are Naive's tagged errors (`packages/naive/src/core/effect/errors.ts`). Files go through `VentureFs`. Business time comes from the one clock.
+4. Failures are Naive's tagged errors (`packages/naive/src/core/effect/errors.ts`). A file is read or written through the kernel's `Files` port. Business time comes from the one clock.
 5. The run fires events on its workflow-run node (started, step done, waiting on a person, failed, finished), so proof of work reads the graph and not a claim.
 6. Write the runtime view (the runtime-view skill) with each step's node and state.
 

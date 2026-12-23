@@ -73,15 +73,15 @@ export function glossary(nouns: readonly OntologyMetamodelNoun[]): string {
 }
 
 /** The ontology, read from the copy of the repository at dir. */
-export const ontologyAt = Effect.fn("readOntology")(function* (dir: string): Effect.fn.Return<OntologyMetamodelOntology, CannotRun, "naive/VentureFs"> {
+export const ontologyAt = Effect.fn("readOntology")(function* (dir: string): Effect.fn.Return<OntologyMetamodelOntology, CannotRun, "kernel/Files"> {
   const file = join(dir, "packages/naive/src/terms/ontology.json");
   return (yield* readJson(file).pipe(Effect.mapError((e) => new CannotRun({ message: describe(e), cause: e })))) as OntologyMetamodelOntology;
 });
 
 /** Every file the ontology's `check` list covers: a folder is walked, a file is taken as it is. */
-const checkedFiles = Effect.fnUntraced(function* (dir: string, check: readonly string[]): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const checkedFiles = Effect.fnUntraced(function* (dir: string, check: readonly string[]): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const walk = Effect.fnUntraced(function* (p: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+  const walk = Effect.fnUntraced(function* (p: string): Effect.fn.Return<string[], never, "kernel/Files"> {
     if (yield* fs.isDirectory(p)) {
       const out: string[] = [];
       for (const e of yield* fs.list(p).pipe(Effect.orElseSucceed((): string[] => []))) out.push(...(yield* walk(join(p, e))));
@@ -99,7 +99,7 @@ const checkedFiles = Effect.fnUntraced(function* (dir: string, check: readonly s
 });
 
 /** Every reference the layers hold, with the file it is in. */
-const knownReferences = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<HeldReference[], CannotRun, "naive/VentureFs"> {
+const knownReferences = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<HeldReference[], CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const sub = (d: string) => fs.list(join(dir, d)).pipe(Effect.orElseSucceed((): string[] => []));
   const refFiles = (yield* sub(LAYERS)).map((l) => join(LAYERS, l, "references/references.json"));
@@ -113,7 +113,7 @@ const knownReferences = Effect.fnUntraced(function* (dir: string): Effect.fn.Ret
 });
 
 /** Every standard in the catalog of standards, in file name order. */
-const catalogStandards = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Standard[], CannotRun, "naive/VentureFs"> {
+const catalogStandards = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Standard[], CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const files = (yield* fs.list(join(dir, STANDARDS)).pipe(Effect.mapError((e) => new CannotRun({ message: describe(e), cause: e })))).filter((f) => f.endsWith(".json"));
   const out: Standard[] = [];
@@ -122,7 +122,7 @@ const catalogStandards = Effect.fnUntraced(function* (dir: string): Effect.fn.Re
 });
 
 /** Every retired noun in use, every unknown reference a noun cites, and the membership rules. */
-export const checkNouns = Effect.fn("checkNouns")(function* (dir: string): Effect.fn.Return<{ errors: string[], files: number, nouns: readonly OntologyMetamodelNoun[] }, CannotRun | IoError | NotFound, "naive/VentureFs"> {
+export const checkNouns = Effect.fn("checkNouns")(function* (dir: string): Effect.fn.Return<{ errors: string[], files: number, nouns: readonly OntologyMetamodelNoun[] }, CannotRun | IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const { check, nouns } = yield* ontologyAt(dir);
   const files = (yield* checkedFiles(dir, check))
@@ -149,7 +149,7 @@ export const checkNouns = Effect.fn("checkNouns")(function* (dir: string): Effec
   return { errors, files: files.length, nouns };
 });
 
-const program: Effect.Effect<void, CannotRun | IoError | NotFound, "naive/VentureFs"> = Effect.gen(function* () {
+const program: Effect.Effect<void, CannotRun | IoError | NotFound, "kernel/Files"> = Effect.gen(function* () {
   if (process.argv.includes("--md")) {
     const { nouns } = yield* ontologyAt(root);
     // Stdout to a pipe is asynchronous, so process.exit right after console.log drops what the reader has not taken

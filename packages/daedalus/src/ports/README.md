@@ -14,7 +14,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 |---|---|
 | `capabilities.ts` | Canonical capability table (`pin.read`, `rules.list`, `check.run`, `check.config-manifest`, `worktree.inspect`, `graph.query`, person-only `baseline.lower`) |
 | `contract.ts` | Pure driving-port renderers (`renderCliCommands`, `renderMcpTools`, `renderHttpRoutes`, `renderOpenApiDocument`) and invariant validators (`validateTable`, `validateOpenApiNoWrites`) |
-| `driven.ts` | `GitRepoPort` driven port with `MemoryGitRepoPort` and `RealGitRepoPort` (detached git worktrees over `NaiveProcess` with guaranteed cleanup) |
+| `driven.ts` | `GitRepoPort` driven port with `MemoryGitRepoPort` and `RealGitRepoPort` (detached git worktrees over `Process` with guaranteed cleanup) |
 | `query.ts` | Architecture graph query port (`nodes`, `edges`, `neighbors`, `dependencies`, `dependents`, `cycles`, `realizers`, `decision-checks`) |
 | `kit.ts` | `DaedalusKit` service opening one Effect span per capability call |
 | `mcp.ts` | Read-only MCP stdio driving port over newline-delimited JSON-RPC 2.0 |

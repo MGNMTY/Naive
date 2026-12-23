@@ -24,7 +24,7 @@ const door = () => {
   useRouter((args) => Effect.sync(() => { calls.push(args); return { ok: true }; }));
   return calls;
 };
-const run = <A, E>(e: Effect.Effect<A, E, "naive/VentureFs">, f: Record<string, string>) => Effect.runPromiseExit(e.pipe(Effect.provide(MemoryFs(f))));
+const run = <A, E>(e: Effect.Effect<A, E, "kernel/Files">, f: Record<string, string>) => Effect.runPromiseExit(e.pipe(Effect.provide(MemoryFs(f))));
 
 test("metric 8: compute writes one reading with its inputs and definition version", async () => {
   const calls = door();

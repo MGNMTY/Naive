@@ -21,7 +21,7 @@ import { isVentureDirEffect } from "../core/venture-paths-effect.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 
 /** Every venture folder at or under d, nested ones included, skipping dot folders and node_modules. */
-const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = (yield* isVentureDirEffect(d)) ? [d] : [];
   for (const name of yield* fs.list(d).pipe(Effect.orElseSucceed((): string[] => []))) {
@@ -32,7 +32,7 @@ const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<
 });
 
 /** What is wrong with the departments of every venture under dir, and how many ventures and folders were read. */
-export const checkDepartments = Effect.fn("checkDepartments")(function* (dir: string): Effect.fn.Return<{ errors: string[], ventures: number, folders: number }, IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const checkDepartments = Effect.fn("checkDepartments")(function* (dir: string): Effect.fn.Return<{ errors: string[], ventures: number, folders: number }, IoError | NotFound | ParseError, "kernel/Files"> {
   const byId = new Map((catalog() as DepartmentCatalog["departments"]).map((d) => [d.id, d]));
   const errors: string[] = [];
   let ventures = 0, folders = 0;

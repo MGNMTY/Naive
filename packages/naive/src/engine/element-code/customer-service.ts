@@ -49,15 +49,15 @@ export const recordAt = Effect.fnUntraced(function* <T>(dir: string, path: strin
 });
 
 /** Every support case the business holds. */
-export const casesOf = (dir: string): Effect.Effect<SupportCase[], IoError, "naive/VentureFs"> =>
+export const casesOf = (dir: string): Effect.Effect<SupportCase[], IoError, "kernel/Files"> =>
   Effect.map(recordsIn<SupportCase>(dir, "support/cases"), (all) => all.map((c) => c.record));
 
 /** The support policy, or null when the business has written none. */
-export const policyOf = (dir: string): Effect.Effect<SupportPolicy | null, never, "naive/VentureFs"> =>
+export const policyOf = (dir: string): Effect.Effect<SupportPolicy | null, never, "kernel/Files"> =>
   recordAt<SupportPolicy>(dir, "support/policy.json");
 
 /** Every spend line the business holds. */
-export const spendOf = (dir: string): Effect.Effect<SpendRegister[], IoError, "naive/VentureFs"> =>
+export const spendOf = (dir: string): Effect.Effect<SpendRegister[], IoError, "kernel/Files"> =>
   Effect.map(recordsIn<SpendRegister>(dir, "finance/spend"), (all) => all.map((s) => s.record));
 
 /** When this workflow last finished a run before this one, or null. */

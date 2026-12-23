@@ -294,7 +294,7 @@ const targetGap = Effect.fnUntraced(function* (ctx: Ctx, level: Level, gate: Rea
 });
 
 /** The gap report for a venture: every target, or one product's with product, against its current phase's gate or the phase named. */
-export const gapReport = Effect.fn("gapReport")(function* (dir: string, opts: Level & { phase?: string } = {}): Effect.fn.Return<GapReport, NaiveError, "naive/VentureFs"> {
+export const gapReport = Effect.fn("gapReport")(function* (dir: string, opts: Level & { phase?: string } = {}): Effect.fn.Return<GapReport, NaiveError, "kernel/Files"> {
   const venture = yield* readRecord(dir, "venture.json");
   const phase = opts.phase ?? (isObject(venture) && typeof venture.phase === "string" ? venture.phase : "discovery");
   const mod = yield* loadPhase(phase);
@@ -353,7 +353,7 @@ const anyAccepted = Effect.fnUntraced(function* (dir: string) {
 });
 
 /** The gaps that block a phase's gate (the venture's current phase unless named), with the gate's name. None when no target holds an accepted part. */
-export const gateGaps = Effect.fnUntraced(function* (dir: string, phase?: string): Effect.fn.Return<{ gate: string | null; blocking: GapBlock[] }, NaiveError, "naive/VentureFs"> {
+export const gateGaps = Effect.fnUntraced(function* (dir: string, phase?: string): Effect.fn.Return<{ gate: string | null; blocking: GapBlock[] }, NaiveError, "kernel/Files"> {
   if (!(yield* anyAccepted(dir))) return { gate: null, blocking: [] };
   const r = yield* gapReport(dir, { phase });
   return { gate: r.gate.name, blocking: blockingGaps(r) };
@@ -370,7 +370,7 @@ export function changeTargetCandidate(p: Part, gap: PartGap, level: Level) {
 }
 
 /** File one open decision per blocking gap that has none. A rerun files nothing for a decision already filed. */
-export const proposeGaps = Effect.fn("proposeGaps")(function* (dir: string, opts: Level & { via?: string } = {}): Effect.fn.Return<GapReport, NaiveError, "naive/VentureFs"> {
+export const proposeGaps = Effect.fn("proposeGaps")(function* (dir: string, opts: Level & { via?: string } = {}): Effect.fn.Return<GapReport, NaiveError, "kernel/Files"> {
   const report = yield* gapReport(dir, opts);
   const via = opts.via ?? "cli";
   for (const t of report.targets) {
@@ -408,7 +408,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir] = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--product");
   const json = argv.includes("--json");
   const product = flag("--product");
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/engine/gap.ts <venture dir> [--product <id>] [--json] [--propose]" });
     const r = argv.includes("--propose") ? yield* proposeGaps(dir, { product }) : yield* gapReport(dir, { product });
     if (json) { console.log(JSON.stringify(r, null, 2)); return; }

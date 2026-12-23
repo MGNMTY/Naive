@@ -43,7 +43,7 @@ export const Judge = Context.Service<"naive/Judge", JudgeShape>("naive/Judge");
 
 /** The default judge: the host's hook when hosted, else the command through the process service, over whichever
  *  HostRuntime and NaiveProcess are provided. */
-export const JudgeLive: Layer.Layer<"naive/Judge", never, "naive/HostRuntime" | "naive/NaiveProcess"> = Layer.effect(Judge, Effect.gen(function* () {
+export const JudgeLive: Layer.Layer<"naive/Judge", never, "naive/HostRuntime" | "kernel/Process"> = Layer.effect(Judge, Effect.gen(function* () {
   const host = yield* HostRuntime;
   const spawner = yield* NaiveProcess;
   return {

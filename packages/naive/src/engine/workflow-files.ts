@@ -27,7 +27,7 @@ export type WorkflowTrigger = { kind: "intake" | "schedule" | "event" | "request
 export type DueWorkflow = { id: string; function: string; title: string; trigger: WorkflowTrigger; steps?: FunctionWorkflow["steps"]; subject?: FunctionWorkflow["subject"]; reads?: FunctionWorkflow["reads"] };
 
 /** The ids of one function's workflow files, sorted. A function with no workflows folder has none. */
-export const workflowIdsOf = Effect.fnUntraced(function* (fn: string): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
+export const workflowIdsOf = Effect.fnUntraced(function* (fn: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const dir = join(moduleOf(fn), "workflows");
   if (!(yield* fs.exists(dir))) return [];
@@ -35,7 +35,7 @@ export const workflowIdsOf = Effect.fnUntraced(function* (fn: string): Effect.fn
 });
 
 /** One function's workflow files, read whole, in id order. */
-export const workflowFilesOf = Effect.fnUntraced(function* (fn: string): Effect.fn.Return<unknown[], NaiveError, "naive/VentureFs"> {
+export const workflowFilesOf = Effect.fnUntraced(function* (fn: string): Effect.fn.Return<unknown[], NaiveError, "kernel/Files"> {
   const module = moduleOf(fn);
   const out: unknown[] = [];
   for (const w of yield* workflowIdsOf(fn)) out.push(yield* readJson(join(module, "workflows", `${w}.json`)));
@@ -43,7 +43,7 @@ export const workflowFilesOf = Effect.fnUntraced(function* (fn: string): Effect.
 });
 
 /** The workflows of the functions a venture lists, as its shipped function modules define them. */
-export const workflowsOf = Effect.fnUntraced(function* (dir: string, only?: string): Effect.fn.Return<DueWorkflow[], NaiveError, "naive/VentureFs"> {
+export const workflowsOf = Effect.fnUntraced(function* (dir: string, only?: string): Effect.fn.Return<DueWorkflow[], NaiveError, "kernel/Files"> {
   const out: DueWorkflow[] = [];
   for (const f of (yield* functionsOfEffect(dir)).filter((x) => only === undefined || x === only)) {
     for (const w of yield* workflowFilesOf(f)) out.push(w as DueWorkflow);

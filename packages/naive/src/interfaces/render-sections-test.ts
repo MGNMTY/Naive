@@ -50,9 +50,9 @@ const written: Record<string, unknown> = {
   "people/team-plan.json": teamPlan,
   "decisions/store.decision.json": decision,
 };
-const run = <A, E>(e: Effect.Effect<A, E, "naive/VentureFs">, layer: Layer.Layer<"naive/VentureFs">): Promise<A> => Effect.runPromise(e.pipe(Effect.provide(layer)));
+const run = <A, E>(e: Effect.Effect<A, E, "kernel/Files">, layer: Layer.Layer<"kernel/Files">): Promise<A> => Effect.runPromise(e.pipe(Effect.provide(layer)));
 const audiences = { [join(repo, AUDIENCES)]: readFileSync(join(repo, AUDIENCES), "utf8") };
-const memory = (files: Record<string, unknown>): Layer.Layer<"naive/VentureFs"> => MemoryFs({ ...audiences, ...json(files) });
+const memory = (files: Record<string, unknown>): Layer.Layer<"kernel/Files"> => MemoryFs({ ...audiences, ...json(files) });
 const copyOf = async (kindId: string, files: Record<string, unknown>, audience?: string): Promise<string> =>
   unfootnoted((await run(compose(DIR, kindId, { at: AT, ...(audience ? { audience } : {}) }), memory(files))).md);
 const titleOf = (kindId: string, id: string): string => {

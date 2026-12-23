@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { checkGeneratedBlocks, formatBlockFindings } from "../src/checks/check-generated-blocks.ts";
 
@@ -23,7 +23,7 @@ if (isMain) {
 
   void runMain(
     Effect.gen(function* () {
-      const fs = yield* VentureFs;
+      const fs = yield* Files;
       const result = yield* checkGeneratedBlocks(root, { fix: true });
       for (const r of result.rewrites) {
         yield* fs.writeText(join(root, r.file), r.content).pipe(

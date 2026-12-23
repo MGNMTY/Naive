@@ -5,9 +5,9 @@ import { NodeFs } from "./fs.ts";
 import { NodeProcessLive } from "./process.ts";
 
 /** The kernel's own Node services, which every product may use. */
-export type CoreServices = "naive/VentureFs" | "naive/NaiveProcess";
+export type CoreServices = "kernel/Files" | "kernel/Process";
 
-/** Default Node layer providing VentureFs, NaiveProcess, and the native tracer. */
+/** Default Node layer providing Files, Process, and the native tracer. */
 export const CoreLive: Layer.Layer<CoreServices> = Layer.mergeAll(
   NodeFs,
   NodeProcessLive,

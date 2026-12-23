@@ -18,7 +18,7 @@ const isHandle = (u: unknown): u is NeedsOf => isRecordRef(u) && "data" in u;
 const HERE = new URL(".", import.meta.url).pathname;
 export const UNSTATED_LIST = "packages/naive/src/records/storage-needs-unstated.json";
 
-const check = Effect.fnUntraced(function* (): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
+const check = Effect.fnUntraced(function* (): Effect.fn.Return<void, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const failed = (e: unknown) => new CannotRun({ message: String(e) });
   const files = (yield* fs.list(join(HERE, "types")).pipe(Effect.mapError(failed))).filter((f) => f.endsWith(".record.ts"));

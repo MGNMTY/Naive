@@ -18,7 +18,7 @@ import { routes } from "../../records/routes/routes.ts";
 
 const USAGE = "usage: naive sets-off <function>/<process> | --write <record type> [--json]";
 
-const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
   const args = process.argv.slice(2), json = args.includes("--json"), rest = args.filter((a) => a !== "--json");
   const action: Action | null = rest.length === 2 && rest[0] === "--write" ? { kind: "write", record: rest[1]! } : rest.length === 1 && !rest[0]!.startsWith("--") ? { kind: "start", program: rest[0]! } : null;
   if (!action) return yield* new CannotRun({ message: USAGE });

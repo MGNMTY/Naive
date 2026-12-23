@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Graph, Layer } from "effect";
-import { MemoryFs, memoryFs, VentureFs } from "../../kernel/src/ports/fs.ts";
+import { MemoryFs, memoryFs, Files } from "../../kernel/src/ports/fs.ts";
 import { ProcessFake } from "../../kernel/src/ports/process.ts";
 import { e1, e3 } from "../../naive/src/platform/extensions/rules.ts";
 import { architectureGraph, moduleNode, viewNode } from "./graph.ts";
@@ -103,7 +103,7 @@ test("the plan lists every module not built, failing ones first", () => {
 
 test("scaffold writes the README and manifest in the zone's folder, changes nothing on a rerun, and refuses a misplaced path", async () => {
   const fs = memoryFs({});
-  const layer = Layer.succeed(VentureFs, fs);
+  const layer = Layer.succeed(Files, fs);
   const m: ModuleManifest = { realizes: ["D14"], zone: "product" };
   const first = await Effect.runPromise(Effect.provide(scaffold("/r", "packages/kit", m), layer));
   assert.deepEqual([...first.wrote].sort(), ["packages/kit/README.md", "packages/kit/module.json"]);

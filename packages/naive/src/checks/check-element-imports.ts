@@ -84,7 +84,7 @@ export const importProblems = (findings: readonly Finding[], baseline: Baseline)
     ? [`${fn}: ${n} names of another function's elements below level 1, more than the baseline ${baseline.cross_function[fn] ?? 0} in ${BASELINE}; the newest: ${findings.filter((f) => f.fn === fn && f.rule === "cross-function").at(-1)?.detail ?? ""}`] : []),
 ];
 
-const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effect.fn.Return<void, CannotRun | Refused, "naive/VentureFs"> {
+const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effect.fn.Return<void, CannotRun | Refused, "kernel/Files"> {
   const fs = yield* VentureFs;
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
   const sources: Source[] = [];

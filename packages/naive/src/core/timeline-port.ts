@@ -99,7 +99,7 @@ const parseJsonl = (path: string, text: string): Effect.Effect<unknown[], ParseE
   catch: (cause) => new ParseError({ path, cause }),
 });
 
-const readCounter = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<CounterFile, IoError, "naive/VentureFs"> {
+const readCounter = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<CounterFile, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const path = ventureFile(dir, COUNTER);
   if (!(yield* fs.exists(path))) return { next: 1, counted_from: null };
@@ -111,7 +111,7 @@ const readCounter = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<
   return { next: parsed.next, counted_from: typeof parsed.counted_from === "string" ? parsed.counted_from : null };
 });
 
-const tailSeqs = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<number[], IoError | ParseError, "naive/VentureFs"> {
+const tailSeqs = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<number[], IoError | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const seqs: number[] = [];
   for (const id of JOURNALS) {
@@ -123,7 +123,7 @@ const tailSeqs = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<num
   return seqs;
 });
 
-const writeCounter = Effect.fnUntraced(function* (dir: string, counter: CounterFile): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
+const writeCounter = Effect.fnUntraced(function* (dir: string, counter: CounterFile): Effect.fn.Return<void, IoError, "kernel/Files"> {
   yield* (yield* VentureFs).writeText(ventureFile(dir, COUNTER), `${JSON.stringify(counter)}\n`);
 });
 
@@ -157,7 +157,7 @@ const refusal = (ref: JournalRef): Refused => {
  * Appends one line. The same key returns the line already written and does not take another number. A journal that
  * is one file writes its line and then the counter; a ledger moves the counter first, so its line is never past it.
  */
-export const appendJournal = (dir: string, ref: JournalRef, line: Readonly<Record<string, unknown>>, events: readonly TimelineEventIn[], key: string, seq?: number): Effect.Effect<JournalWrite, IoError | ParseError | ChainBroken | Refused, "naive/VentureFs"> => {
+export const appendJournal = (dir: string, ref: JournalRef, line: Readonly<Record<string, unknown>>, events: readonly TimelineEventIn[], key: string, seq?: number): Effect.Effect<JournalWrite, IoError | ParseError | ChainBroken | Refused, "kernel/Files"> => {
   const path = journalFile(dir, ref);
   if (!path) return Effect.fail(refusal(ref));
   const journal = typeof ref === "string" ? ref : `${ref.journal} ${ref.name}`;
@@ -203,7 +203,7 @@ export const appendJournal = (dir: string, ref: JournalRef, line: Readonly<Recor
  * Takes `n` sequence numbers under the lock and releases it before any body is written.
  * `appendJournal` with one of them fills it in.
  */
-export const reserveJournal = (dir: string, journal: JournalId, n: number): Effect.Effect<readonly number[], IoError | ParseError | Refused, "naive/VentureFs"> => {
+export const reserveJournal = (dir: string, journal: JournalId, n: number): Effect.Effect<readonly number[], IoError | ParseError | Refused, "kernel/Files"> => {
   if (!(JOURNALS as readonly string[]).includes(journal)) return Effect.fail(new Refused({ rule: "journal", message: `${journal} is not a journal` }));
   if (!Number.isInteger(n) || n < 1) return Effect.fail(new Refused({ rule: "seq", message: "a reservation is at least one number" }));
   return lockOrFail(dir)(ventureFile(dir, LOCK), Effect.gen(function* () {
@@ -221,7 +221,7 @@ export function freshKey(seed: string): string {
   return createHash("sha256").update(`${seed}\0${Date.now()}\0${Math.random()}`).digest("hex");
 }
 
-type Locker = <A, E>(_lock: string, _use: Effect.Effect<A, E, "naive/VentureFs">) => Effect.Effect<A, E | IoError, "naive/VentureFs">;
+type Locker = <A, E>(_lock: string, _use: Effect.Effect<A, E, "kernel/Files">) => Effect.Effect<A, E | IoError, "kernel/Files">;
 let lockWith: Locker | null = null;
 
 /** Provenance registers its lock here. The counter does not import provenance, so the two do not cycle. */

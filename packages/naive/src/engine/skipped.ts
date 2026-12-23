@@ -185,7 +185,7 @@ export function withBlocks(items: readonly SkippedItem[], g: ElementGraph): Skip
 }
 
 /** Each function's APQC category and each catalog activity's process group, from the shipped data. */
-export const hierarchyOf = Effect.fnUntraced(function* (functions: readonly string[]): Effect.fn.Return<Hierarchy, NaiveError, "naive/VentureFs"> {
+export const hierarchyOf = Effect.fnUntraced(function* (functions: readonly string[]): Effect.fn.Return<Hierarchy, NaiveError, "kernel/Files"> {
   const category: Record<string, string> = {};
   for (const f of functions) category[f] = functionAgent(f).charter.apqc.split(" ")[0] ?? "";
   const group: Record<string, string> = {};
@@ -194,7 +194,7 @@ export const hierarchyOf = Effect.fnUntraced(function* (functions: readonly stri
 });
 
 /** Everything left behind in a venture at `now`, with what each item blocks. */
-export const skippedFor = Effect.fn("skippedFor")(function* (dir: string, now: string, only?: string): Effect.fn.Return<SkippedItem[], NaiveError, "naive/VentureFs"> {
+export const skippedFor = Effect.fn("skippedFor")(function* (dir: string, now: string, only?: string): Effect.fn.Return<SkippedItem[], NaiveError, "kernel/Files"> {
   const programs = yield* programsOf(dir, only);
   const items = skipped(programs, yield* readRuns(dir), now, yield* hierarchyOf([...new Set(programs.map((p) => p.function))]), programFacts().renamed);
   return items.length ? withBlocks(items, buildGraph(yield* shippedInput())) : items;
@@ -233,7 +233,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const at = flag("--at") ?? nowIso();
   const json = args.includes("--json");
   const usage = "usage: node packages/naive/src/engine/skipped.ts <venture dir> [--function <id>] [--at <iso>] [--json]\n       node packages/naive/src/engine/skipped.ts <venture dir> handback <item> [--to <role>]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || Number.isNaN(Date.parse(at)) || (cmd !== undefined && cmd !== "handback") || (cmd === "handback" && !target)) return yield* new CannotRun({ message: usage });
     const now = new Date(at).toISOString();
     const found = yield* skippedFor(dir, now, flag("--function"));

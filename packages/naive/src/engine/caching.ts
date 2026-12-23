@@ -387,7 +387,7 @@ const isVenture = (dir: string | null): dir is string => !!dir && isVentureDir(d
  * null keeps nothing. In a venture every request is logged to .naive/judge-answers.jsonl, cached or not. It fails with
  * JudgeWithheld (asked no judge) or JudgeFailed (the judge failed), never a thrown Error.
  */
-export const judgeEffect = Effect.fn("judge")(function* (dir: string | null, request: JudgeInput, { cmd, life, actor, actor_id, private: priv = false, packages, now = nowMs(), allowStale = false, site = "system/judge", send }: JudgeOptions = {}): Effect.fn.Return<Judged, JudgeError, "naive/VentureFs" | "naive/Judge"> {
+export const judgeEffect = Effect.fn("judge")(function* (dir: string | null, request: JudgeInput, { cmd, life, actor, actor_id, private: priv = false, packages, now = nowMs(), allowStale = false, site = "system/judge", send }: JudgeOptions = {}): Effect.fn.Return<Judged, JudgeError, "kernel/Files" | "naive/Judge"> {
   const bad = requestErrors(request);
   if (bad.length) return yield* new JudgeFailed({ message: `not a judgment request: ${bad.join("; ")}` });
   const req = request as JudgeRequest; // requestErrors checked every question
