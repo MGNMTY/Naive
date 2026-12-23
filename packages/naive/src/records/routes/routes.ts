@@ -15,6 +15,7 @@ import {
   BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, strategyLintCommands,
   investorsLintCommands, legalCommands, moneyCommands, peopleLintCommands, productCommands, validationCommands,
 } from "./commands.ts";
+import { classesOver, type DecisionClass } from "../decision-rights.ts";
 import { readDataModel, venturePaths } from "../index.ts";
 import type {
   DataModel, DecisionRights, DepartmentCatalog, Layer, LeanCanvas, PhaseModule, RouteAliases, TeamPlan, Venture, VentureAnatomy,
@@ -75,7 +76,6 @@ export type VentureEntry =
   | { id: string; name: null; phase: null; path: string; dir: string; broken: true };
 /** need-now.json: per record type, its prior for each phase, and the prior from which need-now suggests it. It has no schema. */
 type NeedNowPriors = { suggest: number; records: Record<string, { base?: Partial<Record<string, number>> } | undefined> };
-type DecisionClass = DecisionRights["classes"][number];
 
 export const repo = fileURLToPath(new URL("../../../../..", import.meta.url));
 /** A JSON file Naive ships or a venture keeps, read as the type its schema gives it; unknown when no type is named. */
@@ -381,12 +381,9 @@ export function ventures(workspace: string = defaultWorkspace()): VentureEntry[]
 }
 
 // The venture's decision rights: the template, tightened by the venture's own file.
-function decisionRights(dir: string): Map<string, DecisionClass> {
-  const t = load<DecisionRights>(join(repo, "packages/naive/template/governance/decision-rights.json"));
-  const classes = new Map(t.classes.map((c) => [c.id, c]));
+function decisionRights(dir: string): ReadonlyMap<string, DecisionClass> {
   const own = join(ventureFile(dir, "governance/decision-rights.json"));
-  if (existsSync(own)) for (const c of load<DecisionRights>(own).classes) classes.set(c.id, { ...classes.get(c.id), ...c, level: classes.get(c.id)?.level === "escalate" ? "escalate" : c.level });
-  return classes;
+  return classesOver(load<DecisionRights>(join(repo, "packages/naive/template/governance/decision-rights.json")).classes, existsSync(own) ? load<DecisionRights>(own).classes : []);
 }
 
 /** The gate on a record: its decision class from the data model, and whether an agent's write is a draft. */

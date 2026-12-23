@@ -9,12 +9,14 @@
 
 import type { Layer } from "effect";
 import { describe, type KindId, type RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { KindRegistry, type AnyKind, type KindsRefused, type Product } from "../../../../kernel/src/registry/kind-registry.ts";
+import { KindRegistry, type AnyKind, type Holds, type KindsRefused, type Product } from "../../../../kernel/src/registry/kind-registry.ts";
 import type { UnknownWord, VocabularyClash } from "../../../../kernel/src/vocabulary/vocabulary.ts";
 import { productOf, type Extension } from "../../platform/extensions/extension.ts";
 import { NAIVE_WORDS } from "../../platform/graph/naive-words.ts";
 /** The words those kinds are written in (`kindProblems`). */
 export { WORDS } from "../../platform/graph/naive-words.ts";
+import { classesOver, decidesAlone } from "../../records/decision-rights.ts";
+import type { DecisionRights } from "../../records/types/records.d.ts";
 import { BLOCKS, KEPT, KEPT_RECORDS } from "./blocks.ts";
 import { box } from "./box.ts";
 import { build } from "./build.ts";
@@ -73,13 +75,20 @@ export const LIFECYCLES: ReadonlyMap<KindId, RegisteredKind> = (() => {
 /** Naive as one product of an executable model: its words and its kinds. */
 export const NAIVE: Product = { ...NAIVE_WORDS, kinds: KINDS as readonly unknown[] as readonly AnyKind[] };
 
-/** What Naive ships that a guard reads and no file is opened for while the door judges: a role's ceiling, the documents' ladder, and what each program needs first. */
-export interface Library { readonly measure?: Measure; readonly ladder?: Ladder; readonly lock?: Lock }
+/** A business's rights as its own `decision-rights` node says them, over the classes Naive ships. An agent signs as its role. */
+const holdsOver = (shipped: DecisionRights["classes"]): Holds => (right, actor, nodes) => {
+  const own = nodes("decision-rights").filter((n) => n.stage === "open").flatMap((n) => (n.own.data as Partial<DecisionRights>).classes ?? []);
+  return decidesAlone(classesOver(shipped, own), right, actor.id);
+};
+
+/** What Naive ships that a guard reads and no file is opened for while the door judges: a role's ceiling, the documents' ladder, what each program needs first, and which role decides what. */
+export interface Library { readonly measure?: Measure; readonly ladder?: Ladder; readonly lock?: Lock; readonly rights?: DecisionRights["classes"] }
 /**
  * The registry of one business's executable model: Naive's kinds, and those of the extensions a person switched on for
- * it. With no `measure` no permission is activated, with no `ladder` no document of a known kind is drafted, and with no `lock` no program runs.
+ * it. With no `measure` no permission is activated, with no `ladder` no document of a known kind is drafted, with no `lock` no
+ * program runs, and with no `rights` every move that is a person's waits for one.
  */
-export const registryFor = (enabled: readonly Extension[] = [], { measure, ladder, lock }: Library = {}): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> => {
+export const registryFor = (enabled: readonly Extension[] = [], { measure, ladder, lock, rights }: Library = {}): Layer.Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord> => {
   const over = new Map<KindId, unknown>([...(measure ? [[permission.id, permissionOver(measure)] as const] : []), ...(ladder ? [[document.id, documentOver(ladder)] as const] : []), ...(lock ? [[workflowRun.id, workflowRunOver(lock)] as const] : [])]);
-  return KindRegistry.layer([{ ...NAIVE, kinds: NAIVE.kinds.map((k) => (over.get(k.id) ?? k) as AnyKind) }, ...enabled.map(productOf)]);
+  return KindRegistry.layer([{ ...NAIVE, kinds: NAIVE.kinds.map((k) => (over.get(k.id) ?? k) as AnyKind), ...(rights ? { holds: holdsOver(rights) } : {}) }, ...enabled.map(productOf)]);
 };

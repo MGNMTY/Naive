@@ -37,7 +37,9 @@ export const startTimer = (timer: string, rule: (at: number) => number, at: numb
 /** What one event did. Replay reads the guards that held or were overridden and the due dates here, and runs neither rule again. */
 export const MovedEvent = Schema.Struct({ guardsHeld: Schema.Array(Schema.String), overridden: Schema.Array(Override), timers: Schema.Array(StartedTimer),
   /** The programs its kind starts, by the event that starts them: this one, or one a timer fires before the node's next line. Absent when none. */
-  starts: Schema.optionalKey(Schema.Record(Schema.String, Schema.Array(Schema.String))) });
+  starts: Schema.optionalKey(Schema.Record(Schema.String, Schema.Array(Schema.String))),
+  /** The class of decision an agent made this move under, which a person had given it. Absent when a person moved it, or anyone may. */
+  right: Schema.optionalKey(Schema.String) });
 export type MovedEvent = typeof MovedEvent.Type;
 export const dueOnReplay = (moved: MovedEvent, timer: string): number | undefined => moved.timers.find((t) => t.timer === timer)?.due;
 

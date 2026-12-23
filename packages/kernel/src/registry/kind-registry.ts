@@ -11,7 +11,7 @@
 import { Context, Data, Effect, Layer } from "effect";
 import { edgesOf, relation, unproduced, type OwnStates, type Unproduced } from "../graph/index.ts";
 import { RunKind } from "../runs/run-kind.ts";
-import { describe, kindProblems, type DerivedKind, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
+import { describe, kindProblems, type Actor, type DerivedKind, type Effective, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
 import type { Edge } from "../machine/propagate.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
 import { merge, type ProductWords, type UnknownWord, type Vocabulary, type VocabularyClash } from "../vocabulary/vocabulary.ts";
@@ -19,13 +19,20 @@ import { merge, type ProductWords, type UnknownWord, type Vocabulary, type Vocab
 /** Any kind the machine runs, with its types erased. */
 export type AnyKind = NodeKind<string, unknown, Record<string, unknown>> | DerivedKind<string, unknown>;
 /** What one product gives an executable model that enables it: its words and its kinds. */
-export interface Product extends ProductWords { readonly kinds: readonly AnyKind[] }
+export interface Product extends ProductWords { readonly kinds: readonly AnyKind[]; readonly holds?: Holds }
+/**
+ * Whether a person gave this actor a class of decision to make alone, read off the model's own nodes at the head the
+ * door judges at. Where such rights are kept is the product's: no kernel kind holds one.
+ */
+export type Holds = (right: string, actor: Actor, nodes: (kind: string) => readonly Effective[]) => boolean;
 
 export interface Registry {
   readonly vocabulary: Vocabulary;
   readonly kinds: ReadonlyMap<KindId, RegisteredKind>;
   /** The edges the nodes' own states give, by these kinds' producers and the active relations (EE-501). */
   readonly edgesOf: (own: OwnStates) => readonly Edge[];
+  /** Whether any product of this model says the actor holds the right. With none that says, every such move waits for a person. */
+  readonly holds: Holds;
   /** Each node that names another in its data while its kind has no producer, so the graph does not show it. */
   readonly unproduced: (own: OwnStates) => readonly Unproduced[];
 }
@@ -50,7 +57,10 @@ export const registryOf = Effect.fnUntraced(function* (products: readonly Produc
     }
   }
   const problems = [...twice, ...kindProblems(kinds, vocabulary.words)];
-  return problems.length ? yield* new KindsRefused({ problems }) : { vocabulary, kinds, edgesOf: edgesOf(kinds), unproduced: unproduced(kinds) };
+  return problems.length ? yield* new KindsRefused({ problems }) : {
+    vocabulary, kinds, edgesOf: edgesOf(kinds), unproduced: unproduced(kinds),
+    holds: (right, actor, nodes) => products.some((p) => p.holds?.(right, actor, nodes) === true),
+  };
 });
 
 export class KindRegistry extends Context.Service<KindRegistry, Registry>()("kernel/KindRegistry") {
