@@ -15,6 +15,8 @@ export const LIMITS: TimelineLimits = { envelopeBytes: 1_000_000, readBytes: 16_
 const TABLES: readonly (readonly string[])[] = [[
   "CREATE TABLE line (seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, answers INTEGER UNIQUE, body TEXT NOT NULL)",
   "CREATE TABLE moved (node TEXT NOT NULL, node_seq INTEGER NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY (node, node_seq)) WITHOUT ROWID",
+], [
+  "CREATE TABLE shipped (one INTEGER PRIMARY KEY CHECK (one = 1), through INTEGER NOT NULL)",
 ]];
 /** The version found when it is newer than this code, else null with every table there. SQLite's own `user_version` is refused in a Durable Object. */
 const openTables = (run: SqlRun): number | null => {
@@ -37,8 +39,9 @@ const insert = (run: SqlRun, line: Line): void => {
 };
 
 const decode = Schema.decodeUnknownOption(Schema.fromJsonString(Line), { onExcessProperty: "error" });
-/** The line a row holds, when it is one and it is the row's own. */
-const lineIn = (row: ReturnType<SqlRun>[number]): Line | null => Option.getOrNull(Option.filter(decode(row["body"]), (l) => l.seq === row["seq"]));
+/** The line stored at a sequence, when the text is a line and it is that one. */
+export const lineAt = (seq: unknown, text: unknown): Line | null => Option.getOrNull(Option.filter(decode(text), (l) => l.seq === seq));
+const lineIn = (row: ReturnType<SqlRun>[number]): Line | null => lineAt(row["seq"], row["body"]);
 /** The one line a condition finds, checked against its own hash, because a judgment is about to rest on it. */
 const oneLine = (run: SqlRun, where: string, ...values: readonly SqlValue[]): Line | null | ChainBroken => {
   const row = run(`SELECT seq, body FROM line ${where}`, ...values)[0];
@@ -98,6 +101,38 @@ const pagesFrom = (after: number) => Stream.paginate({ seq: Math.max(after, 1) -
 
 /** The lines after a sequence, a page at a time, for a reader of a timeline longer than one `read` may hold. */
 export const linesAfter = (after: number) => pagesFrom(after).pipe(Stream.flatMap((page) => Stream.fromArray(page.lines)));
+
+const noted = (run: SqlRun): number => Number(run("SELECT through FROM shipped")[0]?.["through"] ?? 0);
+const note = (run: SqlRun, through: number): void => { run("INSERT INTO shipped (one, through) VALUES (1, ?) ON CONFLICT (one) DO UPDATE SET through = excluded.through", through); };
+
+/** How far this store knows its lines are shipped outside the host. It can be behind the truth, which is outside, and never ahead of it. */
+export const shippedThrough = transact("read shipped", noted);
+export const noteShipped = (through: number) => transact("note shipped", (run) => note(run, through));
+
+/** The first line not known to be shipped, checked against the one before it, so a damaged line is never sent out. */
+export const nextToShip = transact("next to ship", (run) => {
+  const through = noted(run), before = through > 0 ? oneLine(run, "WHERE seq = ?", through) : null;
+  if (before instanceof ChainBroken) return before;
+  const next = oneLine(run, "WHERE seq = ?", through + 1);
+  return next === null || next instanceof ChainBroken || brokenAt([next], before?.hash ?? null) === null ? next : new ChainBroken({ seq: next.seq });
+}).pipe(Effect.flatMap((next) => (next instanceof ChainBroken ? Effect.fail(next) : Effect.succeed(next))));
+
+/** Takes back a run of shipped lines whose chain was checked: those this store lacks are added and the last is noted as
+ *  shipped, in one transaction. It answers the first sequence where this store holds another line, and then changes nothing. */
+export const takeBack = Effect.fnUntraced(function* (lines: readonly Line[]) {
+  const done = yield* transact("take back", (run) => {
+    const mine = lines.map((l) => oneLine(run, "WHERE seq = ?", l.seq));
+    for (const [i, held] of mine.entries()) {
+      if (held instanceof ChainBroken) return held;
+      if (held !== null && held.hash !== lines[i]?.hash) return held.seq;
+    }
+    for (const [i, line] of lines.entries()) if (mine[i] === null) insert(run, line);
+    const last = lines.at(-1);
+    if (last) note(run, last.seq);
+    return null;
+  });
+  return done instanceof ChainBroken ? yield* done : done;
+});
 
 /** The timeline in this store. An empty store may start from these lines, as a restored host does; a store that holds a line refuses them. */
 export const sqlTimeline = (from: readonly Line[] = [], limits: TimelineLimits = LIMITS) => Layer.effect(Timeline, Effect.gen(function* () {
