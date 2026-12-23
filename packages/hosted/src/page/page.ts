@@ -20,7 +20,8 @@ const day = (at: unknown): string => new Date(String(at)).toLocaleString([], { w
 
 const post = (path: string, body: unknown): Promise<Said> =>
   fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" })
-    .then((r) => r.json().then((json: Record<string, unknown>) => ({ status: r.status, body: json })));
+    .then((r) => r.json().then((json: Record<string, unknown>) => ({ status: r.status, body: json })))
+    .catch(() => ({ status: 0, body: { message: "Naive could not be reached. Check your connection and try again." } }));
 
 /** Shows why a step was refused. A refusal that ends the page takes its buttons away. */
 const refused = (said: Said): void => {
