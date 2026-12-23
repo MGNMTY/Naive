@@ -10,7 +10,7 @@ On 2026-12-21 a pull request cut 21 views again into one shape. It paraphrased f
 
 ## 2. The rule
 
-A pull request that changes a Markdown page of a view owes one line for every sentence of that view it takes away. It gives the line in its body under the heading `Lost sentences`, the way it answers other open work under [`Caught up`](gates-before-work.md#13-the-rule).
+A pull request that changes a Markdown page of a view owes one line for every sentence of that view it takes away. It gives the line in its body under the heading `Lost sentences`, the way it answers other open work under [`Caught up`](gates-before-work.md#13-the-rule). The rule covers every partition's views, Daedalus's and the shared kernel's, as it covers the A to D views.
 
 A line names the sentence, in double quotes or by the hash the run prints (8 characters of it are enough), then gives one of four reasons and what the reason points at.
 
