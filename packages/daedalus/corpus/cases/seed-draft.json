@@ -1,0 +1,33 @@
+[
+  {
+    "id": "draft-whole-view-passes",
+    "check": "daedalus:draft",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A view on main that has every section, its header and its gap table reads as a finished draft.",
+    "args": [
+      "docs/master/daedalus/build-method-program/README.md"
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "draft-without-its-sections",
+    "check": "daedalus:draft",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A draft outside docs/master that has a title and one sentence misses the sections of a view.",
+    "edits": [
+      {
+        "write": "canary-draft.md",
+        "text": "# canary\n\nA person reads the canary.\n"
+      }
+    ],
+    "args": [
+      "canary-draft.md"
+    ],
+    "expect": "fail",
+    "says": "no \"Black box\" section"
+  }
+]
