@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/naive/src/engine/phase-questions-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "d36d358db12c1dcecff91e3ef32324bc2899d1cb",
     "frozen": [
       "packages/naive/src/engine/phase-questions-test.ts"
     ],

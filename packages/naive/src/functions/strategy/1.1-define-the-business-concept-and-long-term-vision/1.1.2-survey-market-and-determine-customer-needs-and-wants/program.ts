@@ -20,6 +20,7 @@ import { ValidationFeedback } from "../../../../records/types/validation-feedbac
 import { ValidationInterview } from "../../../../records/types/validation-interview.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
+import { ValidationProductMarketFit } from "../../../../records/types/validation-product-market-fit.record.ts";
 import { ValidationSolution } from "../../../../records/types/validation-solution.record.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -147,5 +148,5 @@ export const program = process(e1_1_2, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E1_1_1], records: [PreRegistration] },
-  writes: [PreRegistration, ValidationProblem, Competitor, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationSolution],
+  writes: [PreRegistration, ValidationProblem, Competitor, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationProductMarketFit, ValidationSolution],
 });
