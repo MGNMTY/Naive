@@ -73,3 +73,11 @@ test("checkSchemaCatalog allows non-breaking additive optional property and flag
   assert.equal(removed.findings.length, 1);
   assert.match(removed.findings[0]?.reasons[0] ?? "", /removed/);
 });
+
+test("a const is a list of one: a list that still holds it breaks nothing, and one that lost it does", () => {
+  const key = (alg: object): RecordSchemaVersion => ({ type: "signing-key", version: 1, schema: { type: "object", properties: { alg } } });
+  assert.deepEqual(checkSchemaCatalog([key({ const: "ed25519" })], [key({ enum: ["ed25519", "webauthn"] })], []).findings, []);
+  assert.equal(checkSchemaCatalog([key({ const: "ed25519" })], [key({ enum: ["webauthn"] })], []).ok, false);
+  assert.equal(checkSchemaCatalog([key({ enum: ["ed25519", "webauthn"] })], [key({ const: "ed25519" })], []).ok, false);
+  assert.equal(checkSchemaCatalog([key({ type: "string" })], [key({ const: "ed25519" })], []).ok, false);
+});
