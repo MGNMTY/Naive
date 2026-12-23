@@ -667,6 +667,7 @@ export const steps: Step[] = [
   ["the ledger check finds each kind of line, excludes code and headings, and breaks on a missing, gone, misanchored or unowned entry", "node", ["packages/daedalus/src/checks/check-not-built-test.ts"]],
   ["canonical repository manifest (daedalus.manifest.json), allowed top-level folders, and package.json / plugin.json metadata stay aligned (EE-471)", "node", ["packages/daedalus/src/checks/check-config-manifest.ts"]],
   ["configuration manifest validator catches missing manifests, stray top-level folders, and package/plugin metadata drift (EE-471)", "node", ["packages/daedalus/src/checks/check-config-manifest-test.ts"]],
+  ["packages/kernel: the kernel's driven ports (errors, files, processes, tracing, run) pass with no Naive or Daedalus import (EE-511)", "node", ["packages/kernel/src/ports/ports-test.ts"]],
   ["packages/effect-core: neutral shared Effect primitives (errors, fs, process, tracer, run) pass with zero Naive or Daedalus imports (EE-479)", "node", ["packages/effect-core/src/effect-core-test.ts"]],
   ["Daedalus Build #1 driving ports: capability table, pure renderers, OnlyPersonWrites, WriteNeverOverTheWire, and in-memory Kit/GitRepoPort pass (EE-477, EE-478, EE-479)", "node", ["packages/daedalus/src/ports/ports-test.ts"]],
   ["Daedalus Build #1 WSV-5 smoke: real temporary git repo, detached worktree at earlier commit, daedalusVersion pin + legacy fallback, cleanup, and CLI subprocess pass (EE-477, EE-478)", "node", ["packages/daedalus/src/ports/wsv5-git-smoke-test.ts"]],

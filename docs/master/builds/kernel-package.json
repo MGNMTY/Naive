@@ -1,0 +1,37 @@
+{
+  "id": "kernel-package",
+  "realizes": [
+    "kernel/releases-and-consumers",
+    "kernel/purpose-and-context"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-491",
+    "EE-511"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-511",
+        "case": "the driven ports that were the effect core still read, write, fail and run a process as before, from the kernel's package",
+        "test": "packages/kernel/src/ports/ports-test.ts"
+      },
+      {
+        "source": "EE-491",
+        "case": "the kernel imports Effect alone, and an import of a product from it fails the dependency rules",
+        "test": "packages/daedalus/scripts/dependency-rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/ports/ports-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/ports/ports-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JtaKManDceMhjBzGiWrzCk"
+  }
+}
