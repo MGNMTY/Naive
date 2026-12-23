@@ -5,6 +5,8 @@
 // What a person may know about a refusal is `why`, a closed list. `message` is the sentence the command line prints.
 import { Context, type Effect, Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSecurity } from "effect/http-api";
+import { Approved } from "../hosted/acts.ts";
+import { ActsStatement } from "../hosted/approval.ts";
 
 /** How long a mailed code can be used. */
 export const CODE_MINUTES = 5;
@@ -20,40 +22,20 @@ export type AccountId = typeof AccountId.Type;
 /** An address a person typed. It is redacted from the moment it is read, so no log or error can print it. */
 export const TypedAddress = Schema.RedactedFromValue(Schema.String.check(Schema.isTrimmed(), Schema.isMaxLength(254), Schema.isPattern(/^[^\s@<>"',;:\\()[\]]+@[^\s@.]+(\.[^\s@.]+)+$/)), { label: "address" });
 
-const isZone = (zone: string): boolean => {
-  try { return Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone.length > 0; } catch { return false; }
-};
+/** A device's public key, base64 of its SPKI DER bytes. The private half never leaves the device. */
+export const DeviceKey = Schema.String.check(Schema.isPattern(/^[A-Za-z0-9+/]{59}=$/));
+/** What a device is called on the page, in plain words that name nobody: "a Mac". */
+export const DeviceLabel = Schema.String.check(Schema.isPattern(/^[\w .,()-]{1,60}$/));
 
-/**
- * The three facts of a person that sign-up asks for, with the question and the refusal in a person's words. The keys,
- * the questions and the rules are those of the kind `founder-fact` (engine/first-day), which is not on main yet.
- */
-export const FACTS = {
-  name: { ask: "What is your name?", refusal: "a name is not empty", value: Schema.String.check(Schema.isTrimmed(), Schema.isNonEmpty(), Schema.isMaxLength(200)) },
-  country: { ask: "Which country do you live in? (two letters)", refusal: "a country is its two-letter code, such as US", value: Schema.String.check(Schema.isPattern(/^[A-Z]{2}$/)) },
-  time_zone: { ask: "Which time zone are you in?", refusal: "a time zone is an IANA name, such as America/Chicago", value: Schema.String.check(Schema.makeFilter((zone: string) => isZone(zone))) },
-} as const;
-export const FactKey = Schema.Literals(["name", "country", "time_zone"]);
-export type FactKey = typeof FactKey.Type;
-export const FACT_KEYS: readonly FactKey[] = FactKey.literals;
-
-export const Facts = Schema.Struct({
-  name: Schema.optionalKey(FACTS.name.value),
-  country: Schema.optionalKey(FACTS.country.value),
-  time_zone: Schema.optionalKey(FACTS.time_zone.value),
-});
-export type Facts = typeof Facts.Type;
-
-export const OrganizationName = Schema.String.check(Schema.isTrimmed(), Schema.isNonEmpty(), Schema.isMaxLength(200));
-export const Organization = Schema.Struct({ id: Schema.NonEmptyString, name: OrganizationName });
-export type Organization = typeof Organization.Type;
-
-/** Who the platform says the caller is, and how far their sign-up has come. */
-export const Me = Schema.Struct({ account: AccountId, facts: Facts, organization: Schema.optionalKey(Organization) });
+/** A person's own space: its box, who they are in it, and whether its founding is finished. Null before it is founded. */
+export const Space = Schema.Struct({ box: Schema.NonEmptyString, person: Schema.NonEmptyString, state: Schema.Literals(["provisioning", "active"]) });
+export type Space = typeof Space.Type;
+/** All the platform itself can say of the caller. Who they are and what they run is in their boxes, which answer to a signature only. */
+export const Me = Schema.Struct({ account: AccountId, space: Schema.NullOr(Space) });
 export type Me = typeof Me.Type;
 
 /** Why a step of signing up is refused. */
-export const Why = Schema.Literals(["wrong-code", "expired-code", "too-many-tries", "expired-link", "closed-by-person", "not-a-fact"]);
+export const Why = Schema.Literals(["wrong-code", "expired-code", "too-many-tries", "expired-link", "closed-by-person"]);
 export type Why = typeof Why.Type;
 
 /** A step the platform will not take, with the reason a person can act on. */
@@ -67,6 +49,8 @@ export class Unavailable extends Schema.TaggedError<Unavailable>()("Unavailable"
 
 /** What the command line gets once the mailed code was right: a page to open, and a secret only it can collect with. */
 export const Started = Schema.Struct({
+  /** What the passkey will be asked to approve: this device's key, what the device is called, and until when. */
+  statement: ActsStatement,
   /** Known only to this command line. With it, and after the passkey is touched, it collects its session once. */
   device: Schema.RedactedFromValue(Schema.NonEmptyString),
   /** The page to open. The part after # is a secret and never reaches a server's log. */
@@ -81,7 +65,8 @@ export type Started = typeof Started.Type;
 
 export const Collected = Schema.Union([
   Schema.Struct({ state: Schema.Literal("waiting") }),
-  Schema.Struct({ state: Schema.Literal("signed-in"), session: Schema.RedactedFromValue(Schema.NonEmptyString) }),
+  /** The session, and what the passkey answered. The device keeps the answer: it lets the device's key into each box. */
+  Schema.Struct({ state: Schema.Literal("signed-in"), session: Schema.RedactedFromValue(Schema.NonEmptyString), approved: Schema.Struct({ passkey: Approved.fields.passkey, assertion: Approved.fields.assertion }) }),
 ]);
 
 export const SignOutScope = Schema.Literals(["here", "everywhere"]);
@@ -100,7 +85,7 @@ export class Session extends HttpApiMiddleware.Service<Session, { provides: Call
 export class SignUpGroup extends HttpApiGroup.make("signUp")
   .add(
     HttpApiEndpoint.post("code", "/code", { payload: Schema.Struct({ address: TypedAddress }), success: Schema.Struct({ minutes: Schema.Number }), error: [TooMany, Unavailable] }),
-    HttpApiEndpoint.post("start", "/start", { payload: Schema.Struct({ address: TypedAddress, code: Schema.RedactedFromValue(Schema.String) }), success: Started, error: [SignUpRefused, TooMany, Unavailable] }),
+    HttpApiEndpoint.post("start", "/start", { payload: Schema.Struct({ address: TypedAddress, code: Schema.RedactedFromValue(Schema.String), key: DeviceKey, device: DeviceLabel }), success: Started, error: [SignUpRefused, TooMany, Unavailable] }),
     HttpApiEndpoint.post("collect", "/collect", { payload: Schema.Struct({ device: Schema.RedactedFromValue(Schema.String) }), success: Collected, error: [SignUpRefused, Unavailable] }),
   )
   .prefix("/v1/sign-up") {}
@@ -108,8 +93,8 @@ export class SignUpGroup extends HttpApiGroup.make("signUp")
 export class MeGroup extends HttpApiGroup.make("me")
   .add(
     HttpApiEndpoint.get("read", "/me", { success: Me, error: Unavailable }),
-    HttpApiEndpoint.put("fact", "/me/facts/:key", { params: { key: FactKey }, payload: Schema.Struct({ value: Schema.String }), success: Me, error: [SignUpRefused, Unavailable] }),
-    HttpApiEndpoint.put("organization", "/me/organization", { payload: Schema.Struct({ name: OrganizationName }), success: Me, error: Unavailable }),
+    /** The same person on the same device after its key ran out: the page again, without a mailed code. */
+    HttpApiEndpoint.post("device", "/me/device", { payload: Schema.Struct({ key: DeviceKey, device: DeviceLabel }), success: Started, error: Unavailable }),
     HttpApiEndpoint.post("signOut", "/sign-out", { payload: Schema.Struct({ scope: SignOutScope }), success: Schema.Struct({ signed_out: SignOutScope }), error: Unavailable }),
   )
   .middleware(Session)
