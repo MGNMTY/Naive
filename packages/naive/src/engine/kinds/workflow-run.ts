@@ -52,9 +52,9 @@
 // on the timeline.
 
 import type {
-  Actor, EventOf, EventSpec, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
+  Actor, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
-import { describe, step } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 
 /** The six states of a run. */
 export type RunState = "absent" | "running" | "waiting" | "finished" | "failed" | "abandoned";
@@ -206,6 +206,8 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
       return typeof reason === "string" && reason.trim().length > 0 ? null : "abandoning a run needs a reason";
     },
   },
+  /** A run has the runs its steps started as its parts. */
+  produces: producer(["contains"], ({ data }) => data.children.map((c) => ({ kind: "contains", on: nodeId("workflow-run" as KindId, c.child), at: "children" as FieldPath }))),
   reduce: (data, event): RunData => {
     // A run that ends while a child is still running abandons it with the parent, so no child is left running under
     // an ended parent (the model's NoOrphanChild).
