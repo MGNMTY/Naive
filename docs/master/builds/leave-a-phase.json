@@ -38,7 +38,7 @@
       "packages/naive/src/interfaces/tests/pre-registration-test.ts",
       "packages/naive/src/interfaces/tests/setup-test.ts"
     ],
-    "skeleton": "baa90425e26f64fa5d028b183536f26d582c869f",
+    "skeleton": "9bbefc42d20e34a80f8f8cd5aad6cb0432f4421f",
     "frozen": [
       "packages/naive/src/engine/lifecycle-test.ts",
       "packages/naive/src/engine/prerequisites-test.ts",
