@@ -50,6 +50,21 @@ export const Verified = <S extends Schema.Top>(schema: S) => Schema.TaggedStruct
 export const isVerified = (u: unknown): u is { _tag: "Verified", value: unknown, method: VerifyMethod } =>
   typeof u === "object" && u !== null && (u as { _tag?: unknown })._tag === "Verified";
 
+/** A rule that works a slot out from the other slots of the tree. Its function is in derivations.ts; a slot names the rule by import. */
+export interface Derivation { readonly id: string; readonly states: string }
+const isDerivation = (u: unknown): u is Derivation =>
+  typeof u === "object" && u !== null && typeof (u as { id?: unknown }).id === "string" && typeof (u as { states?: unknown }).states === "string";
+/**
+ * A slot code works out and nobody writes: it names the rule and holds no value, because the value follows from other
+ * slots and a copy would go stale when they change. `resolved` in derivations.ts gives the value, or a hole that says
+ * exactly what the rule lacks.
+ */
+export const Derived = Schema.TaggedStruct("Derived", { rule: Schema.declare<Derivation>(isDerivation, { identifier: "Derivation" }) });
+export type Derived = typeof Derived.Type;
+export const derived = (rule: Derivation): Derived => ({ _tag: "Derived", rule });
+export const isDerived = (u: unknown): u is Derived =>
+  typeof u === "object" && u !== null && (u as { _tag?: unknown })._tag === "Derived";
+
 /**
  * A slot's states follow the element anatomy's cell states (EE-302): absent (a hole), proposed (the evidence suggests a
  * value), declared (a value written by pull request: a choice its author makes and answers for), and verified (a declared
@@ -57,9 +72,18 @@ export const isVerified = (u: unknown): u is { _tag: "Verified", value: unknown,
  * The rules below read declared and verified values only.
  */
 export const Slot = <S extends Schema.Top>(schema: S) => Schema.Union([schema, Hole, Proposed(schema), Verified(schema)]);
+/** A slot that may also name the rule that works it out. */
+export const RuledSlot = <S extends Schema.Top>(schema: S) => Schema.Union([schema, Hole, Derived, Proposed(schema), Verified(schema)]);
+
+/** The value type of a slot type: the hole and the rule dropped, a proposal or a verified value unwrapped. */
+export type Filled<S> = S extends { readonly _tag: "Hole" | "Derived" } ? never : S extends { readonly _tag: "Proposed" | "Verified", readonly value: infer V } ? V : S;
+
+/** A slot's value when it holds one (declared, proposed or verified), else undefined for a hole or a rule nobody has resolved (derivations.ts). */
+export const valueOf = <S>(slot: S): Filled<S> | undefined =>
+  (isHole(slot) || isDerived(slot) ? undefined : isProposed(slot) || isVerified(slot) ? slot.value : slot) as Filled<S> | undefined;
 
 /** A list slot's value when it is declared or verified, else undefined: a hole or a proposal is not settled. */
-export const settled = <A>(slot: readonly A[] | Hole | { readonly _tag: "Proposed" } | { readonly _tag: "Verified", readonly value: readonly A[] }): readonly A[] | undefined =>
+export const settled = <A>(slot: readonly A[] | Hole | Derived | { readonly _tag: "Proposed" } | { readonly _tag: "Verified", readonly value: readonly A[] }): readonly A[] | undefined =>
   !("_tag" in slot) ? slot : slot._tag === "Verified" && "value" in slot ? slot.value : undefined;
 
 /** The MIT Process Handbook's generic verbs (Malone et al. 2003). */
@@ -146,12 +170,14 @@ export const Arrow = Schema.Struct({
  * What one part of an element's object holds (EE-483): a record type, a decision of the Decisions view, a computation
  * over records, a request raised to another element, or none with the reason the part does not apply here. Every name
  * is an import: a record type's handle or an owed name, a computation or an owed one, and an element's handle. A
- * record's owner is not written here, because the placement rule computes it from the writers.
+ * record's owner is not written here, because the placement rule computes it from the writers. A computation another
+ * function makes names no element: code finds the one that computes it (`computedBy` in derivations.ts), because an
+ * element below level 1 does not name another function's elements.
  */
 export const PartRef = Schema.Union([
   Schema.Struct({ record: RecordRef, writer: Schema.optionalKey(ElementId) }),
   Schema.Struct({ decision: RecordRef }),
-  Schema.Struct({ computed: ComputationRef, from: ElementId }),
+  Schema.Struct({ computed: ComputationRef, from: Schema.optionalKey(ElementId) }),
   Schema.Struct({ request: RecordRef, raised_by: ElementId }),
   Schema.Struct({ none: Schema.String }),
 ]);
@@ -196,16 +222,16 @@ export const Element = Schema.Struct({
    * (the rewritten element page, section 2). `object` holds the first, which gives the name. Left out when there is one.
    */
   also: Schema.optionalKey(Slot(Schema.Array(ElementObject))),
-  outputs: Slot(Schema.Array(Output)),
+  outputs: RuledSlot(Schema.Array(Output)),
   output_types: Slot(Schema.Array(OutputType)),
-  inputs: Slot(Schema.Array(Input)),
-  controls: Slot(Schema.Array(Control)),
-  mechanism: Slot(Mechanism),
+  inputs: RuledSlot(Schema.Array(Input)),
+  controls: RuledSlot(Schema.Array(Control)),
+  mechanism: RuledSlot(Mechanism),
   /** Every way the work starts: an element may start on more than one event, schedule or request. */
-  trigger: Slot(Schema.Array(Trigger)),
-  conditions: Slot(Schema.Array(Schema.String)),
-  purpose: Slot(Schema.String),
-  arrows: Slot(Schema.Array(Arrow)),
+  trigger: RuledSlot(Schema.Array(Trigger)),
+  conditions: RuledSlot(Schema.Array(Schema.String)),
+  purpose: RuledSlot(Schema.String),
+  arrows: RuledSlot(Schema.Array(Arrow)),
 });
 export type Element = typeof Element.Type;
 

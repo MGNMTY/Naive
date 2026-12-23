@@ -189,7 +189,7 @@ Models: [models/consumer](../daedalus/models/consumer/README.md) and [models/rea
 
 ### 7.9 Build method run: six stages
 
-View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch`, waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
+View: [the build method as a program](../daedalus/build-method-program/README.md); model: [models/method-run](../daedalus/models/method-run/README.md). A run starts in `ground`, pins work instructions and pstack, routes inquiry in code, passes `sketch` once how the sketch is best built is researched and run against our code ([EE-517](../../decisions/EE-517.json)), waits in `agree` for a person, then runs `build`, `verify` and `ship` to `done`.
 
 TLC holds `TypeOK`, `BuildRequiresPersonAgreement`, `DisputationRequiresSurvey`, `PinnedInstructionsImmutable` and `IndependentVerifier` on method-run/design.cfg (128 states).
 
@@ -288,7 +288,7 @@ Settled decisions realized or referenced by this view:
 | 3 | answered | A person's act or a check on a pull request starts every run; nothing starts itself ([White box](#5-white-box)). |
 | 4 | answered | A declared module with no folder is `declared` and appears in the plan; a lapsed connection shows actual state as unknown ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
 | 5 | not applicable | No person step waits inside a check run; views wait for verification as [D12](../D12-roadmap-state/README.md) shows. |
-| 6 | not applicable | No events for derived graph kinds: states are derived from git. |
+| 6 | not applicable | A derived graph kind takes no events; a merge seen twice has one commit id. |
 | 7 | answered | The placement check ([7.1](#71-placement-a-pull-request-adds-an-undeclared-folder)), spec gates ([7.2](#72-spec-lifecycle-a-build-lands-and-its-spec-goes)) and rules E1 to E4 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) catch wrong answers. |
 | 8 | answered | The tree walk is linear in module folders, and a module is a folder with a README, never a file ([Quality](#9-quality)). |
 | 9 | answered | Merging to main behind required checks ([7.1](#71-placement-a-pull-request-adds-an-undeclared-folder)). |

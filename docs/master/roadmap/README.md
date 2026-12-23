@@ -25,10 +25,11 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
 - `b3-theorems`: B3: the theorems T1 to T8 as checks (waiting, until every item it comes after is done)
 - `core-view-5-business-folder`: Core view 5: the business folder (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
-- `core-view-6-decisions`: Core view 6: decisions (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
-- `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `core-view-6-decisions`: Core view 6: decisions (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
+- `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (waiting, until every item it comes after is done)
 - `element-capability-need`: An element's need for an outside capability is computed, and unmet shows as locked (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `level-limits-in-code`: Each level's limits are checks on the element (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
+- `one-home-per-concept`: Each concept is described in one place, with words as its designations (waiting, until every item it comes after is done)
 - `record-of-record-or-mirrored`: Every record type declares of record or mirrored (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `record-storage-need`: A record type declares what it needs from storage, and code says whether a box can hold it (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 
@@ -82,27 +83,27 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - exit: the build kit gates every pull request of this repository, level 7 (CI runs the pinned released kit (company/daedalus.json)), unmet
 
-- `work-instructions`: Work instructions: a Daedalus element, with the orphan-skill check (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `work-instructions`: Work instructions: a Daedalus element, with the orphan-skill check (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
-- `preflight`: Preflight guards every build (building, until every build it lists is merged and every covered view reads Implemented: yes)
-- `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `preflight`: Preflight guards every build (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
+- `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-4-view-sections`: Build method 4: the 13-section view check (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `bm-5-extension-sdk`: Build method 5: the extension SDK (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
-- `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `check-parity`: Check parity: a local pass means what CI's pass means (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `healing-and-learning`: Healing and learning: the build kit repairs a failed check and learns from it (waiting, until every item it comes after is done)
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier (in progress, 8 builds merged, until a person's `closed_by` says its scope is built)
-- `quality-management`: Quality management: Daedalus ships code right the first time (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier (in progress, 9 builds merged, until a person's `closed_by` says its scope is built)
+- `quality-management`: Quality management: Daedalus ships code right the first time (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
-- `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 
 ### 1. Releases, ports and consumers: in progress
 
@@ -110,7 +111,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
-- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 3 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-page-gap-table`: A design page fails without its gap table (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
@@ -135,7 +136,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
 - `maintenance`: Maintenance: bug fixes, and builds other items drop (standing, never ends)
 - `repo-transfer`: The repository moves to the MGNMTY organization, keeping the name naive (done)
-- `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `process-realization`: 15288 elements on the architecture graph, realized by views (waiting, until every item it comes after is done)
 - `daedalus-views-move`: Roadmap state, Build readiness and The build method in Effect move into Daedalus (waiting, until every item it comes after is done)
 - `monorepo-management-view`: The Monorepo management view: infrastructure management for the monorepo (waiting, until every item it comes after is done)
@@ -145,7 +146,9 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-spct`: A five-step pass over SPCT: what moves into Polity's package and what is deleted (waiting, until every item it comes after is done)
 - `shared-kernel`: The shared kernel: the graph machine, the timeline and the Effect primitives in their own package (waiting, until every item it comes after is done)
 - `daedalus-on-kernel`: Daedalus is the kernel's first consumer: failed checks, lessons and healing runs as event-driven statechart kinds (waiting, until every item it comes after is done)
+- `git-observed`: A merge reaches Daedalus as an observation, and its states replay from its own timeline (waiting, until every item it comes after is done)
 - `naive-on-kernel`: Naive runs on the kernel: its words and kinds move out of the machine in one wave (waiting, until every item it comes after is done)
+- `node-forms`: Every definition says whether it is a node, and code finds a stateful thing nobody declared (waiting, until every item it comes after is done)
 - `unity-from-graph`: Unity and emergence read off the architecture graph (waiting, until every item it comes after is done)
 
 ## Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)
@@ -171,11 +174,14 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact
 - `five-step-nts` waits on Torian to accept the five-step verdicts for NTS, one keep, move or delete line per artifact
 - `five-step-spct` waits on Torian to accept the five-step verdicts for SPCT, one keep, move or delete line per artifact, and his act on publishing a private repository
+- `git-observed` waits on Torian to accept Daedalus's module, view and check states come out the same from its own timeline as from the repository at the same commit
 - `healing-and-learning` waits on Torian to accept a red check from a stale generated file fixed with no model and no person, and a lesson's rung read off the graph
 - `hosted-platform` waits on Torian for a Cloudflare account
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
 - `monorepo-management-view` waits on Torian to accept the view, read before anything it describes is built
 - `naive-on-kernel` waits on Torian to accept Naive runs on the kernel: its words and kinds move out of the machine in one wave
+- `node-forms` waits on Torian to accept a stateful thing under any field name is refused until it has a kind, and the coverage count is printed from the code with no hand-kept list
+- `one-home-per-concept` waits on Torian to accept no word is described in two files, starting with the 13 described in both ontology.json and terms.ts
 - `process-gaps` waits on Torian to accept for each process, a view that realizes it or a reason it is set aside
 - `process-realization` waits on Torian to accept the element-coverage kind, the realizes claims in interface.json and the generated description of Daedalus, read before the build
 - `quality-management` waits on Torian to accept 50 of the last 50 merged pull requests passing on their first CI run, with every escape counted at its station and the queue holding while main is red

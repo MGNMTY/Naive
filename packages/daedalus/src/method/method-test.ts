@@ -30,6 +30,7 @@ import {
   makeMemoryMethodRunStore,
   MethodRunStore,
   recordPersonAgreement,
+  recordResearch,
   recordVerifierPass,
   requestAgreement,
   routeGroundInquiry,
@@ -88,6 +89,9 @@ test("routeInquiry implements EE-393 and closes MethodRun.tla uncontested.cfg", 
   const sel = routeInquiry({ question: "Which DB?", classifiedType: "selection", surveyPositions: 0 });
   assert.equal(sel.routedMethod, "standards-survey");
   assert.equal(sel.downgradedFromDisputation, false);
+
+  const built = routeInquiry({ question: "How is a timer best built?", classifiedType: "implementation", surveyPositions: 0 });
+  assert.equal(built.routedMethod, "implementation-research");
 
   const miss = routeInquiry({ question: "What is missing?", classifiedType: "missing", surveyPositions: 0 });
   assert.equal(miss.routedMethod, "gap-hunt");
@@ -173,6 +177,7 @@ test("runFullMethodProgram executes all 6 stages, preserves MethodRun.tla invari
             tokensUsed: 1_200,
           }),
         sketchStep: () => Effect.succeed({ output: { sections: 13 }, tokensUsed: 2_400 }),
+        researchStep: () => Effect.succeed([]),
         awaitAgreement: () =>
           Effect.succeed({
             agreementId: "EE-448",
@@ -246,7 +251,7 @@ test("authority guards close skipagree.cfg, selfverify.cfg, target-claim conflic
         actor: "agentA",
       });
       const r2 = yield* advanceToSketch(r1, "agentA");
-      return yield* requestAgreement(r2, "agentA");
+      return yield* requestAgreement(yield* recordResearch(r2, { findings: [], actor: "agentA" }), "agentA");
     }).pipe(Effect.provide(layer)),
   );
 
@@ -421,7 +426,7 @@ test("EE-448 stale-base invalidation rejects runs when base commit modifies watc
         watchedPaths: watched,
         bundle,
       });
-      return yield* advanceToSketch(r0, "agentA");
+      return yield* recordResearch(yield* advanceToSketch(r0, "agentA"), { findings: [], actor: "agentA" });
     }).pipe(Effect.provide(layer)),
   );
   basePort.advanceMainSha("sha-unwatched-002", ["README.md"]);

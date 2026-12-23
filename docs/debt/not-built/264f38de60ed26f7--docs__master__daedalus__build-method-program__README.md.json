@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/build-method-program/README.md",
-  "anchor": "264f38de60ed26f7",
-  "owner": "F-master",
-  "text": "3. **Inquiry method router (`packages/daedalus/src/method/router.ts`).** Pure code router implementing [EE-393](../../../decisions/EE-393.json) with deliberate-break unit tests. Not built."
-}

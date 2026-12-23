@@ -173,6 +173,12 @@ export interface Facts {
   readonly decisions: ReadonlyMap<string, string>;
   /** The ids of the build records on the ref: merged builds. */
   readonly builds: ReadonlySet<string>;
+  /**
+   * The merged builds whose spec lists no acceptance test: a plan, a design or a build that predates specs. Such a build
+   * is merged work, but no test shows code doing what its item asks, so it never makes an item built. Read from every
+   * record on the ref by `readFacts`; a test's facts may leave it out.
+   */
+  readonly untested?: ReadonlySet<string>;
 }
 
 export interface ItemState {
@@ -292,6 +298,7 @@ function requiresOf(i: Item, f: Facts): Effective[] {
   for (const v of list(i.designs)) out.push(node(`design/${v}`, f.views.get(v)?.verified === true));
   for (const d of list(i.decisions)) out.push(node(`decision/${d}`, f.decisions.get(d) === "in-force"));
   for (const b of list(i.builds)) out.push(node(`build/${b}`, f.builds.has(b)));
+  if (list(i.builds).length > 0) out.push(node(`tested/${i.id}`, list(i.builds).some((b) => f.builds.has(b) && f.untested?.has(b) !== true)));
   if (i.accepts) out.push(node(`acceptance/${i.accepts.person}`, i.accepts.answered_by !== undefined));
   return out;
 }
@@ -627,7 +634,7 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
     if (!folder) continue;
     const readme = yield* git(root, ["show", `${ref}:docs/master/${folder}/README.md`]).pipe(Effect.option);
     if (readme._tag === "None") continue;
-    const open = ledger.filter((f) => f.includes(`--docs__master__${folder}__`)).length;
+    const open = ledger.filter((f) => f.includes(`--docs__master__${folder.replaceAll("/", "__")}__`)).length;
     views.set(v, factsOf(v, readme.value, missing, open));
   }
   const decisions = new Map<string, string>();
@@ -635,7 +642,7 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
     const text = yield* git(root, ["show", `${ref}:docs/decisions/${d}.json`]).pipe(Effect.option);
     if (text._tag === "Some") decisions.set(d, String(((yield* json(`${d}.json`, text.value)) as { status?: unknown }).status ?? ""));
   }
-  return { views, decisions, builds: yield* buildIdsAt(root, ref) } satisfies Facts;
+  return { views, decisions, builds: yield* buildIdsAt(root, ref), untested: yield* untestedAt(root, ref) } satisfies Facts;
 });
 
 /** The ids of every build record on a commit, from both build folders (D11, EE-361). A folder not on the commit holds none. */
@@ -648,6 +655,22 @@ export const buildIdsAt = Effect.fn("roadmap-state.buildIdsAt")(function* (root:
     }
   }
   return ids;
+});
+
+/** The builds on a commit whose record has no spec or a spec with an empty acceptance list. */
+export const untestedAt = Effect.fn("roadmap-state.untestedAt")(function* (root: string, ref: string) {
+  const records: { id: string; path: string }[] = [];
+  for (const dir of BUILD_DIRS) {
+    for (const path of lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dir}/`]))) {
+      const id = buildIdOf(path);
+      if (id !== undefined) records.push({ id, path });
+    }
+  }
+  const untested = yield* Effect.forEach(records, ({ id, path }) => Effect.gen(function* () {
+    const record = (yield* json(path, yield* git(root, ["show", `${ref}:${path}`]))) as { spec?: { acceptance?: readonly unknown[] } };
+    return (record.spec?.acceptance ?? []).length === 0 ? [id] : [];
+  }), { concurrency: 16 });
+  return new Set(untested.flat());
 });
 
 /** Reads the plan at `planRef` and the records at `ref`, and derives every item's state. */

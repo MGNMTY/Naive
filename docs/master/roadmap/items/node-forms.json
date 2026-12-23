@@ -1,0 +1,21 @@
+{
+  "id": "node-forms",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "Every definition says whether it is a node, and code finds a stateful thing nobody declared",
+  "after": [
+    "shared-kernel"
+  ],
+  "accepts": {
+    "person": "Torian",
+    "output": "a stateful thing under any field name is refused until it has a kind, and the coverage count is printed from the code with no hand-kept list"
+  },
+  "decisions": [
+    "EE-519"
+  ],
+  "builds": [
+    "node-test-design"
+  ],
+  "scope": "Build the form and category types in the kernel package, the static pass over definition modules, the history pass over the timeline, the three edge words with their rules, and exceptions compared by name; then remove the field-name pattern from check-graph-coverage.ts (EE-519).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WuuR7jcNXcqwBZpKS2T6HC"
+}

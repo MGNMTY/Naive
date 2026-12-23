@@ -1,0 +1,97 @@
+{
+  "id": "2026-12-22-kernel-service-keys",
+  "date": "2026-12-22",
+  "about": "Five-step pass that plans the change of the kernel's service keys (EE-511). Preflight reads a build's five-step lines from main, so this entry lands first. Question: a key names a port of the kernel, so it holds no product's word; EE-511 decided it. Delete: the keys naive/VentureFs and naive/NaiveProcess, with no alias, because one port under two keys is two services to Effect. Simplify: the key changes wherever it is written and no body changes. Accelerate: a script makes the change in one pass. Automate: the type gate fails a file that still asks for an old key.",
+  "lines": [
+    {
+      "paths": "packages/kernel/**",
+      "verdict": "keep",
+      "why": "The driven ports take keys under kernel/, because naive and venture are product words (EE-511). Their tests hold the new keys."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "Daedalus names the keys in its requirement types and in its effect codemod, so both follow the kernel's keys."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/**",
+      "verdict": "keep",
+      "why": "Naive's re-exports keep the names VentureFs and NaiveProcess for its importers, over the kernel's Files and Process ports."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/core/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/functions/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/phases/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/platform/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/roles/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/store/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/src/terms/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "packages/naive/importers/**",
+      "verdict": "keep",
+      "why": "Writes the service key as a string in a requirement type. It changes to the kernel's key, and nothing else in the file does."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the ports' test step."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pins of the docs that cite a file whose lines move."
+    }
+  ]
+}

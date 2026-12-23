@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/purpose-and-context/README.md",
-  "anchor": "c0b8129c8215eba3",
-  "owner": "F-master",
-  "text": "| 5 | open | A store other than files: the timeline port and its SQLite and Postgres adapters are not built ([timeline view](../timeline/README.md)) |"
-}

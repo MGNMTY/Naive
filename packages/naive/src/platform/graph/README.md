@@ -57,6 +57,21 @@ flowchart TD
   w --> u[release the lock]
 ```
 
+## The kernel's design, as code
+
+These files are the shared kernel's design written as the code it is ([the kernel partition](../../../../../docs/master/kernel/README.md)). Nothing here imports them yet: `machine.ts` keeps running the flat table until the kernel build swaps them in.
+
+| Path | Holds |
+|---|---|
+| [`macrostep.ts`](./macrostep.ts) | The Harel statechart machine with SCXML's algorithm: `microstep`, `macrostep`, `initialConfig`, `legal`, and `fromFlat`, which puts a flat kind on it. Tested by [`macrostep-test.ts`](./macrostep-test.ts) |
+| [`kind-aspects.ts`](./kind-aspects.ts) | The kernel kind contract: side effects and visibility written, or `none` with a reason; guards that name the edges they read; function, purpose and the other aspects computed. [`kind-aspects-probe-test.ts`](./kind-aspects-probe-test.ts) compiles five broken kinds and requires tsc to refuse each |
+| [`kernel-goal.ts`](./kernel-goal.ts) | The goal kind: measures that read kinds, the person's `life` region and the computed `progress` region, and which goals a kind serves; [`kernel-goal-test.ts`](./kernel-goal-test.ts) holds each guard |
+| [`side-effect-run.ts`](./side-effect-run.ts), [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | A side effect's run and a program's cancel, the receiver's order rule for messages and what its door answers while it is paused or closing (`receiverAnswer`), and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
+| [`vocabulary-merge.ts`](./vocabulary-merge.ts) | One executable model's vocabulary: `mergeVocabulary` refuses a word outside its product's prefix, `storeOnce` keeps each vocabulary under its hash, `wordsFor` reads a line with its own. Tested by [`vocabulary-merge-test.ts`](./vocabulary-merge-test.ts) |
+| [`held-draft.ts`](./held-draft.ts) | An agent's held draft: `heldLine` moves nothing, and `accept` judges the drafted event again. Tested by [`held-draft-test.ts`](./held-draft-test.ts) |
+| [`compare-append.ts`](./compare-append.ts) | Compare and append and the envelope: `appendAt` at the executable model's last sequence, `subjectMoved` refuses an act whose subject moved since its signer read it, `signedFields`, the line's `Outcome` that replay steps by, `duplicateOf` and `recordTime`, the replay check a release must pass, who moves a pin (`pinMove`), and what a line waits for before anything about it leaves (`mayLeave`, `restoreFrom`). Tested by [`compare-append-test.ts`](./compare-append-test.ts) |
+| [`door-limits.ts`](./door-limits.ts), [`kernel-word.ts`](./kernel-word.ts) | Rate and size limits at the door, and a word's life. Tested by their `-test.ts` files |
+
 ## The three strata of a read
 
 A read of the graph is three strata, in this order, and nothing in a later one feeds back into an earlier one. `checkpoints.ts` does the first and `propagate.ts` the other two.

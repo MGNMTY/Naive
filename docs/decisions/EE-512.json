@@ -1,0 +1,31 @@
+{
+  "id": "EE-512",
+  "date": "2026-12-22",
+  "decision": "The kernel's class term for what it runs is \"executable model\": a model of one system of interest that the kernel makes executable, its nodes, events, edges and authority read the same way in every product. \"Box\" stays Naive's proper name for the executable model of one business it hosts, and never appears in the kernel's views or code as a kernel word. A product not written in TypeScript joins as a client through the door: its kinds are TypeScript modules in its package, because the machine runs only in TypeScript; its own logic stays in its language (NTS's Python model, SPCT's Lean proofs) and sends signed envelopes, after the envelope JSON Schema each kernel release publishes, to the host's HTTP door, and reads through the projector. SPCT's Lean project builds against the Lean tables the kernel generates for its kinds.",
+  "why": "Torian on 2026-12-22 at 08:34Z chose \"Both as recommended\" on the card asking for the kernel's word for a box and how non-TypeScript products join (cmsg_01TRojivaFzywKqAKrsycdv8KCKpmws12P16bfLBBNnCgf). The kernel vocabulary rule (a kernel word is one every product needs with the same meaning) refuses \"box\", a Naive product name; and no second machine in Python or Lean keeps the TypeScript and Lean machines one machine.",
+  "status": "in-force",
+  "related": [
+    "EE-491",
+    "EE-497",
+    "EE-511"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/releases-and-consumers/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/vocabulary/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The word box in a kernel view or in kernel code outside a Naive name, or a product's own machine in another language. The statechart-claim check's word rule replaces this judgment when it reads kernel words.",
+    "owner": "F-master"
+  }
+}

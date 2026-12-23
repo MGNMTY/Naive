@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/vocabulary/README.md",
-  "anchor": "d9b1b91f53f1c321",
-  "owner": "F-master",
-  "text": "| 5 | open | A word moves from a product into the kernel: the upcaster that rewrites `naive:undecided` to `undecided` on read is not built |"
-}

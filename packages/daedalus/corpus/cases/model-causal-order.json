@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-causal-order-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "causal-order",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/causal-order",
+      "design.cfg"
+    ],
+    "about": "causal-order/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-causal-order-noafter",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "causal-order",
+      "cfg": "noafter.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/causal-order",
+      "noafter.cfg"
+    ],
+    "about": "causal-order/noafter.cfg is a bug config: TLC must find Causal broken.",
+    "expect": "fail",
+    "says": "breaks Causal"
+  },
+  {
+    "id": "model-causal-order-norefusedline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "causal-order",
+      "cfg": "norefusedline.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/causal-order",
+      "norefusedline.cfg"
+    ],
+    "about": "causal-order/norefusedline.cfg is a bug config: TLC must find AllDecided broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  }
+]

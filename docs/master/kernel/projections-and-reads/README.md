@@ -2,14 +2,14 @@
 
 Up: [The shared kernel](../README.md)
 
-Every read of a box is computed from its timeline: a node's configuration by replay, its effective state by the three strata, the whole box as of any two times (`known`, `on`). A checkpoint cache makes reads fast and is safe to delete, because its three keys (chain head, table sha, clock window) are proved load-bearing. A projection is the one sanctioned stored copy: after an admitted event the projector port writes what a product's record shows (status, who, when), marked derived, and never read back as authority. This view refines the Derivation face of [Purpose and context](../purpose-and-context/README.md).
+Every read of an executable model is computed from its timeline: a node's configuration by replay, its effective state by the three strata, the whole executable model as of any two times (`known`, `on`). A checkpoint cache makes reads fast and is safe to delete, because its three keys (chain head, table sha, clock window) are proved load-bearing. A projection is the one sanctioned stored copy: after an admitted event the projector port writes what a product's record shows (status, who, when), marked derived, and never read back as authority. This view refines the Derivation face of [Purpose and context](../purpose-and-context/README.md).
 
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Derivation |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any store; white box specific to `effect@4.2.1` |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for one-node replay and the cache; architecture definition for the projector port and whole-box as-of reads |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for one-node replay and the cache; architecture definition for the projector port and whole-model as-of reads |
 | Verification method | analysis: [Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (NoHead, NoMachine, NoClock bug paths), `Naive/Graph/Cache.lean` (the three keys load-bearing), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla); test: `checkpoints-test.ts` |
 | Evidence | the models and test above |
 | Encoded as schema | partial: `Checkpoint`, `Keys` in `checkpoints.ts` |
@@ -21,8 +21,8 @@ Every read of a box is computed from its timeline: a node's configuration by rep
 ## Stakeholders and concerns
 
 - **Torian.** A stored status is only ever a projection; nothing derivable is stored twice.
-- **Readers (CLI, web app, Daedalus status, documents).** Fast reads of the whole box, now or as of a past date.
-- **Auditors.** Ask what the box knew on a date about another date.
+- **Readers (CLI, web app, Daedalus status, documents).** Fast reads of the whole executable model, now or as of a past date.
+- **Auditors.** Ask what the executable model knew on a date about another date.
 
 ## Context
 
@@ -40,7 +40,7 @@ flowchart LR
 
 ### Purpose
 
-Provided: any question about the box's state has one computed answer. Required: none.
+Provided: any question about the executable model's state has one computed answer. Required: none.
 
 ### Function
 
@@ -78,11 +78,15 @@ Provided: `checkState` reports every node where the cache and full replay differ
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`) and `packages/naive/src/store/as-of.ts` (one record as of a date). Whole-box `asOf` is not built.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`) and `packages/naive/src/store/as-of.ts` (one record as of a date).
+
+#### The whole executable model as of a time
+
+`asOf(recorded, valid)` gives the executable model's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest executable model checkpoint at or before `recorded` whose folded lines are all valid by `valid` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it; with none, it starts from the executable model's first line. It folds the lines after it up to `recorded` whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`).
+Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience. A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
 
 ### Behavior
 
@@ -90,7 +94,11 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts`.
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). Configurations in checkpoints are not built.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `packages/naive/src/platform/graph/macrostep.ts`, in place of a status; its keys stay the three of the model.
+
+#### Periodic checkpoints
+
+The host writes an executable model checkpoint every N lines (N is the host's setting) and at every segment seal, in the same storage transaction as the line that reaches it, so a checkpoint never names a line that was not written.
 
 ### Derivation
 
@@ -98,7 +106,15 @@ Bound to `packages/naive/src/platform/graph/propagate.ts` (`graphStates`).
 
 ### Effects
 
-Bound to `packages/effect-core/src/fs.ts`. The cache behind the timeline port is not built.
+Bound to `packages/effect-core/src/fs.ts`.
+
+#### The projector port
+
+`Projector` is a driven port: after a line is admitted, the host calls `project(node, fields)` with what `Stored.write` gives, and the adapter writes the record (files, R2, Postgres). The record is a projection, never an authority. A failed projection is retried by the outbox and never undoes or blocks the admission; replay can always write it again. An erased person's data stays unreadable in a cached read, because the cache holds the same ciphertext as the line, under the key that erasure deletes ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)).
+
+#### Caching effective state
+
+Effective state (own state plus what edges bring) is cached under the three keys plus the sequence of the executable model's last line, and recomputed by incremental propagation after each line ([Incremental propagation](../edges-and-propagation/README.md#incremental-propagation)).
 
 ### Observation
 
@@ -112,7 +128,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`checkState`).
 
 ## Runtime view
 
-### The founder asks what the box knew on 1 March about February
+### The founder asks what the executable model knew on 1 March about February
 
 ```mermaid
 sequenceDiagram
@@ -127,7 +143,7 @@ sequenceDiagram
   CC-->>K: checkpoint at seq 900
   K->>TL: lines 901 to the last line recorded before 1 March
   K->>K: fold them; evaluate valid time for February; strata 2 and 3
-  K-->>Founder: the box as it was known then
+  K-->>Founder: the executable model as it was known then
 ```
 
 ### Failure scenario: a checkpoint with a dropped key (TLC bug paths of Cache.tla)
@@ -160,18 +176,18 @@ SQL:2011 application and system time.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The cache goes stale: three keys ([Cache.lean](../../../../packages/naive/lean/Naive/Graph/Cache.lean)) |
-| 2 | answered | A tampered checkpoint the keys miss: `checkState` ([Observation](#observation)) |
-| 3 | answered | A projected status disagrees with replay: replay wins and rewrites it ([Behavior](#behavior)) |
-| 4 | open | The whole box as of a date: not built |
-| 5 | open | Periodic checkpoints inside the append: not built |
-| 6 | open | Caching effective state: not built |
-| 7 | open | The projector port: not built |
-| 8 | answered | A late correction to the past: valid time ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
-| 9 | not applicable | A person edits a projection: the field is refused at the door |
-| 10 | open | Checkpoints of configurations rather than statuses: not built ([the machine](../the-machine/README.md)) |
-| 11 | answered | An erased person's data in a cached read: the cache holds ciphertext keyed to the deleted key ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 12 | open | Reads across boxes (a founder's view): lives in the person's account, not built (EE-389) |
+| 1 | answered | The definition changes while an instance is live: a kind's table rebuilt while a checkpoint holds its old state drops the checkpoint, because the table sha is one of its three keys, and the read replays instead ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Cache.lean](../../../../packages/naive/lean/Naive/Graph/Cache.lean), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 2 | answered | Something it read changes: a prefix rechained under a checkpoint drops it through the chain-head key, and a late correction is a new line with an earlier valid time, so a past as-of answer never changes ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
+| 3 | answered | What starts it, and can it start itself: a read starts only when a reader asks, and writes nothing; a projection starts only when the door admits a line. Neither starts itself: business time passing a timer only ends the checkpoint's clock window, and the next read fires the timer ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 4 | answered | An input is missing: a node of a kind the reader does not have is reported and never thrown, and an old line with no events is read as one observation from the blob it names ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: a fact a person states late enters as a new line with an earlier valid time, and an answer already read as of a passed record time never changes; a projector adapter that answers late is retried by the outbox and never holds the admission ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
+| 6 | answered | The same event arrives twice: a read folds lines by sequence, and the door never puts one envelope on the timeline twice, so a projection sees each event once; a cached read is keyed by the last sequence it folded, so folding again from it adds nothing ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: `checkState` replays every node in full and reports each one where the cache differs, writing nothing ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 8 | answered | What bounds its cost and time: a read starts from the node's newest checkpoint whose three keys hold and folds only the lines after it; without one it replays from the node's first line ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 9 | answered | What leaves the box and cannot be undone: an answer a reader took away, such as a sent report or a filing; so an as-of read for a record time already passed gives the same answer forever ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
+| 10 | answered | Two of it run at once on the same thing: a write moves the node's checkpoint forward inside the same lock as its line, so a read between any writes, rechains, rebuilds and clock ticks equals a full replay ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla)) |
+| 11 | answered | It is ended, cancelled or retired part way: a read stopped part way leaves nothing, because reads write nothing and the cache is safe to delete; an erased person's lines are written under their own key, so once the key is deleted no copy reads them ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
+| 12 | answered | Who may act on it, and who decides: no reader decides anything, since a read and `checkState` write nothing; only the door, through the `projector` system actor, writes a projection, and an event fired by a system its authority does not name is refused ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 
 ## Open work
 

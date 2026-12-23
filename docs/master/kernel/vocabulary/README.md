@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-The vocabulary is the set of words a box's kinds may use: stages, standing, causes, edge kinds, actors and refusal reasons. A word belongs to the kernel only when every product needs it with the same meaning. Any other word belongs to the product that needs it and carries its prefix (`naive:period-closed`, `daedalus:realizes`). Agreed by Torian on 2026-12-22 at 04:02Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik`). This view replaces the closed unions in `machine.ts` with one open, checked vocabulary per box.
+The vocabulary is the set of words an executable model's kinds may use: stages, standing, causes, edge kinds, actors and refusal reasons. A word belongs to the kernel only when every product needs it with the same meaning. Any other word belongs to the product that needs it and carries its prefix (`naive:period-closed`, `daedalus:realizes`). Agreed by Torian on 2026-12-22 at 04:02Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik`). This view replaces the closed unions in `machine.ts` with one open, checked vocabulary per executable model.
 
 | Field | Value |
 |---|---|
@@ -10,7 +10,7 @@ The vocabulary is the set of words a box's kinds may use: stages, standing, caus
 | Layer (MOF) | M2 for the kernel's words; M1 for each product's words |
 | Platform (MDA, relative) | Independent of every product and every store; white box specific to the Effect platform (`Schema`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; today's words are in operation as closed unions in `machine.ts` |
-| Verification method | inspection by Torian (the rule, 04:02Z); analysis owed: a model of two products registering words into one box (not built) |
+| Verification method | inspection by Torian (the rule, 04:02Z); analysis: [models/vocabulary-merge](../models/vocabulary-merge/VocabularyMerge.tla) (design holds in 340 distinct states, `nostore.cfg` and `noprefix.cfg` break) |
 | Evidence | `packages/naive/src/platform/graph/machine.ts` lines 70 to 153 (today's unions) |
 | Encoded as schema | no: the `Vocabulary` value and its schema are not built |
 | Implemented | no |
@@ -22,18 +22,18 @@ The vocabulary is the set of words a box's kinds may use: stages, standing, caus
 
 - **Torian.** No product's word leaks into the kernel, and no product edits the kernel to add a word.
 - **Product authors.** Declare a word once, with its meaning and, for an edge, its propagation rule, and use it in their kinds.
-- **The door and replay.** Never meet a word the box does not know.
+- **The door and replay.** Never meet a word the executable model does not know.
 - **Verifiers.** The Lean model reads causes and edges as data, so a new product word needs no new proof.
 
 ## Context
 
 ```mermaid
 flowchart TD
-  KV[Kernel words] --> BV[The box's vocabulary]
+  KV[Kernel words] --> BV[The executable model's vocabulary]
   NV[naive: words] --> BV
   DV[daedalus: words] --> BV
   PV[polity: words, later] --> BV
-  BV --> REG[Kind registry: a kind may use only the box's words]
+  BV --> REG[Kind registry: a kind may use only the executable model's words]
   BV --> PROP[Propagation: edge rules come with edge words]
   BV --> DOOR[Door: actor and refusal words]
 ```
@@ -46,15 +46,15 @@ Provided: every product can say what it means without a second interpreter. Requ
 
 ### Function
 
-Provided: one operation, merge the kernel's words with the words of each product the box enables, refusing a clash. Input: word declarations. Control: the prefix rule. Output: the box's vocabulary. Mechanism: Effect `Schema`.
+Provided: one operation, merge the kernel's words with the words of each product the executable model enables, refusing a clash. Input: word declarations. Control: the prefix rule. Output: the executable model's vocabulary. Mechanism: Effect `Schema`.
 
 ### Authority
 
-Provided: a product's words enter a box only when that product is enabled in the box, which is a person's act (the extension gate of EE-353). Required: nothing else; a word itself decides nothing.
+Provided: a product's words enter an executable model only when that product is enabled in the executable model, which is a person's act (the extension gate of EE-353). Required: nothing else; a word itself decides nothing.
 
 ### Behavior
 
-Provided: a word, once in a box, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none: words have no lifecycle beyond that.
+Provided: a word, once in an executable model, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none. A word's life is active, deprecated, retired (`packages/naive/src/platform/graph/kernel-word.ts`); retired is the last state.
 
 ### Structure
 
@@ -67,7 +67,7 @@ The kernel's words (agreed 04:02Z):
 | Refusal reasons | door-elsewhere, person-originates, grants-reach, wrong-party | none |
 | Principals | person, agent, system | the `worker` actor's role moves to `naive:` |
 | Causes | upstream, blocked, stale, expired, overdue, orphaned, hole, deprecated, unsupported, anomaly, held | `naive:period-closed`, `naive:unowned`, `naive:undecided`, `naive:run-failed` |
-| Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
+| Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates, inheres-in, member-of, participates-in | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
 | System actors | clock, door, projector, sync, cleanup | `naive:judge`, `naive:runner`, `naive:evaluator`, `naive:monitor`, `naive:evidence`, `naive:release`; Daedalus declares `daedalus:healer` and `daedalus:learner` |
 
 `run-failed` is listed with Naive because runs are Naive's programs today. If the durable work view puts runs in the kernel, it returns.
@@ -76,7 +76,7 @@ A word shared by two products stays with the product that declared it first, and
 
 ### Derivation
 
-Provided: the box's vocabulary is derived from the kernel plus the enabled products; it is never stored. Required: none.
+Provided: the executable model's vocabulary is derived from the kernel plus the enabled products. Each distinct vocabulary it has had is stored once in the executable model, keyed by its hash, the first time a line carries that hash, so replay can read a line with the words it had; the current one is never stored apart from that. Required: none.
 
 ### Effects
 
@@ -84,7 +84,7 @@ Provided: building a vocabulary fails with a tagged error (`VocabularyClash`, `U
 
 ### Observation
 
-Provided: the box's vocabulary hash goes into every timeline line's envelope with the table version, so a reader knows which words a line was written with. Required: none.
+Provided: the executable model's vocabulary hash goes into every timeline line's envelope with the table version, so a reader knows which words a line was written with. Required: none.
 
 ## White box
 
@@ -98,11 +98,27 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (the unions today). The 
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate of EE-353, which already refuses an event of a kind whose extension the box has not enabled).
+Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate of EE-353, which already refuses an event of a kind whose extension the executable model has not enabled).
 
 ### Behavior
 
-`none: words have no statechart; retirement is a field of the word's declaration (not built)`.
+A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/naive/src/platform/graph/kernel-word.ts`, eight cases in `kernel-word-test.ts`). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever. An executable model pins one kernel version, and enabling a product whose kernel range excludes it is refused ([the kernel version an executable model pins](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)).
+
+#### Node
+
+A node is a stateful thing's position in the graph. [What a node is](./what-a-node-is.md) gives the test, the five forms that are not nodes, the four categories of a kind, the three edge words that came with them, and how code finds a stateful thing nobody declared ([EE-519](../../../decisions/EE-519.json)).
+
+#### The kernel's class term
+
+What the kernel runs is an executable model: a model of one system of interest whose nodes, events, edges and authority read the same way in every product ([EE-512](../../../decisions/EE-512.json)). "Box" is Naive's proper name for the executable model of one business it hosts, a Naive word, never a kernel word.
+
+#### Moving a word into the kernel
+
+A product word that every product needs moves into the kernel by one kernel release: the kernel declares the bare word, and the product's word is deprecated with the kernel word as its successor. Old lines that say `naive:undecided` read as `undecided`; new lines are written with the bare word.
+
+#### Generated forms
+
+From one vocabulary the kernel generates, per executable model (the kernel's words and its enabled products' words): the Lean inductive types the model reads (`CauseKind`, `EdgeKind` and the rest) into the generated Lean folder, so the model's causes are never a closed list written by hand; and a JSON Schema of every word, published with each kernel release, which a product in another language validates against.
 
 ### Structure
 
@@ -118,7 +134,7 @@ Bound to `packages/effect-core/src/errors.ts`. The two errors are not built.
 
 ### Observation
 
-`none: the envelope field is in the timeline view; not built`.
+Each line carries the vocabulary hash and kernel version it was written under ([the timeline](../timeline/README.md#structure)), so replay reads it with the words it had.
 
 ## Relationships
 
@@ -138,20 +154,36 @@ sequenceDiagram
   participant V as Vocabulary merge (kernel)
   participant R as Kind registry (kernel)
   D->>V: declares daedalus:healer (system actor), daedalus:check-failing (cause)
-  Torian->>R: enables Daedalus in the box (signed act)
+  Torian->>R: enables Daedalus in the executable model (signed act)
   R->>V: merge kernel words with naive: and daedalus: words
-  V-->>R: the box's vocabulary, hash v
+  V-->>R: the executable model's vocabulary, hash v
   R->>R: register daedalus kinds; kindProblems checks each uses only words in v
   R-->>Torian: registered
 ```
 
-### Failure scenario: a clash
+### Failure scenario: a clash (TLC bug path of models/vocabulary-merge, noprefix)
 
-Daedalus declares `naive:held`. The merge refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the box's vocabulary unchanged.
+Daedalus declares `naive:held`. Without the prefix rule (`noprefix.cfg`, 6 states) both products write lines with that word, and it means two things. The merge (`packages/naive/src/platform/graph/vocabulary-merge.ts`, `mergeVocabulary`) refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the executable model's vocabulary unchanged.
+
+### Failure scenario: a disabled product's lines (TLC bug path of models/vocabulary-merge, nostore)
+
+Naive is enabled, a line uses `naive:held`, and Naive is disabled. If replay read the line with today's vocabulary (`nostore.cfg`, 9 states), the word would be unknown. The vocabulary was stored under its hash when the line first carried it (`storeOnce`), so replay reads the line with its own words (`wordsFor`). End state: every line readable.
+
+### Failure scenarios: a stateful thing the graph misses or miscounts (TLC bug paths of models/node-test)
+
+1. A field named `level` changes twice. A check that finds conditions by field name lets it merge unseen (`nameonly.cfg`, 4 states). The history pass finds it by its two facts.
+2. One listed exception gets a kind and a new one takes its place on the list (`countonly.cfg`, 3 states). The list is compared by name.
+3. A party becomes a customer by changing its kind, and its history stays under the old id (`kindchange.cfg`, 3 states). A kind is for life, and the customer role is its own node.
+4. A person leaves and their role stays live (`noinhere.cfg`, 2 states). `inheres-in` ends the role with its bearer.
+5. A record is exported and the copy becomes a second node (`pathid.cfg`, 2 states). Identity is the key.
+6. The last reader goes and the node ends with nobody retiring it (`unreadends.cfg`, 2 states). Only a person's retire act ends it.
 
 ## Models
 
-None yet. A model of two products merging words into one box while lines already use them is owed (not built).
+| Model | Rule | Holds | Breaks |
+|---|---|---|---|
+| [models/node-test](../models/node-test/NodeTest.tla) | every stateful thing is found, keeps one id, and ends only with its bearer or a person's act | `design.cfg`, 11,664 states | `nameonly.cfg`, `countonly.cfg`, `kindchange.cfg`, `noinhere.cfg`, `pathid.cfg`, `unreadends.cfg` |
+| [models/vocabulary-merge](../models/vocabulary-merge/VocabularyMerge.tla) | no word means two things; every line reads with the words it was written with | `design.cfg`, 340 states | `nostore.cfg`, `noprefix.cfg` |
 
 ## Quality
 
@@ -159,33 +191,33 @@ Maintainability after [ISO/IEC 25010](ref:iso-iec-25010): adding a product word 
 
 ## Standards
 
-The prefix follows the extension ids of EE-353. Words follow EE-014: an established term with its standard meaning first, checked through the EE-095 term engine.
+The prefix follows the extension ids of EE-353. Words follow EE-014: an established term with its standard meaning first, checked through the EE-095 term engine. The categories of a kind come from [Basic Formal Ontology](ref:bfo). A person who disagrees with a word's meaning raises it in the product's pull request that declares the word, not at run time.
 
 ## Decisions
 
 | Decision | Enforcer |
 |---|---|
 | [EE-498](../../../decisions/EE-498.json) the vocabulary rule (Torian 04:02Z) | `kindProblems` rule and the merge's `VocabularyClash` (not built) |
+| [EE-519](../../../decisions/EE-519.json) what a node is, the category of a kind, three edge words | [models/node-test](../models/node-test/NodeTest.tla) |
 
 ## Gap table
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A product needs a new word: it declares it under its prefix ([Structure](#structure)) |
-| 2 | answered | Two products declare the same bare word: impossible, every product word is prefixed ([Structure](#structure)) |
-| 3 | answered | A product claims another's prefix: refused by the merge ([Runtime view](#failure-scenario-a-clash)) |
-| 4 | open | A word is retired while lines use it: retirement as a field of the declaration is not built ([Behavior](#behavior)) |
-| 5 | open | A word moves from a product into the kernel: the upcaster that rewrites `naive:undecided` to `undecided` on read is not built |
-| 6 | answered | Replay meets a word the box no longer enables: the line carries the vocabulary hash it was written with ([Observation](#observation)) |
-| 7 | not applicable | A person disagrees with a word's meaning: words are reviewed in their product's pull request, not at run time |
-| 8 | open | The Lean model reads causes as a closed type: generating them from the vocabulary is not built |
-| 9 | answered | Propagation for a product edge: the edge word brings its rule ([Structure](#structure)) |
-| 10 | open | A product in another language reads the words: the vocabulary as JSON Schema is not built |
-| 11 | answered | The term engine: every word passes EE-095 before it is declared ([Standards](#standards)) |
-| 12 | open | Two products enabled in one box while one is pinned to an older kernel: kernel version pins are not built |
+| 1 | answered | The definition changes while an instance is live: a word deprecated while lines use it is admitted on a new line with a cause, a retired word is refused on a new line, and an old line reads through the successor; a vocabulary that changes when a product is enabled or disabled never changes how an old line reads, because each line is read with the vocabulary stored under its hash ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts)) |
+| 2 | answered | Something it read changes: a product is disabled after its words were written; replay reads each line with the vocabulary stored under the line's hash, never today's, so every line stays readable ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: the merge runs when a person enables or disables a product in the executable model, a signed act; no word enters by itself ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
+| 4 | answered | An input is missing: an event of a kind whose product the executable model has not enabled is refused at the door with `extension-off`, so no line carries a word the executable model lacks ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: nothing in the merge waits on a person; until a person enables a product, its words are not in the executable model's vocabulary and the door refuses its kinds' events ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
+| 6 | answered | The same event arrives twice: the same products give the same vocabulary hash in any order, and storing a vocabulary twice is storing it once ([vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: a product that declares a word outside its own prefix is refused by the merge with `VocabularyClash`, so no word means two things ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 8 | answered | What bounds its cost and time: the merge reads each declared word once and runs only when a product is enabled or disabled, and each distinct vocabulary is stored once under its hash, so storage grows with the vocabularies an executable model has had, not with its lines ([vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 9 | answered | What leaves the box and cannot be undone: a line written with a word, which carries its vocabulary hash into every export; so a word is never removed, only retired, and an old line reads through its successor forever ([kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts)) |
+| 10 | answered | Two of it run at once on the same thing: two products enabled together merge to the same vocabulary in either order, and neither can declare a word under the other's prefix ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-merge-test.ts](../../../../packages/naive/src/platform/graph/vocabulary-merge-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a product disabled while lines use its words leaves those lines readable, and a retired word is final, refused on new lines and read on old ones ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [kernel-word-test.ts](../../../../packages/naive/src/platform/graph/kernel-word-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: only a person enables, upgrades, disables or retires a product, and with it the product's words; a word moves into the kernel only by a decision once every product needs it ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
 
 ## Open work
 
 - Build the `Vocabulary` schema, the merge and the `kindProblems` rule (not built).
 - Move Naive's and Daedalus's words to their packages in one wave, with a codemod (not built).
-- Model two products merging words under existing lines (not built).

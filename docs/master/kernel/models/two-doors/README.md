@@ -2,12 +2,12 @@
 
 Up: [the shared kernel](../../README.md)
 
-Box A sends a message to box B: an act in A, admitted in B as an observation (EE-389, [hosts and boxes](../../hosts-and-boxes/README.md)). EE-389 asked for this model before any build.
+Executable model A sends a message to executable model B: an act in A, admitted in B as an observation (EE-389, [hosts and executable models](../../hosts-and-boxes/README.md)). EE-389 asked for this model before any build.
 
 | File | Holds |
 |---|---|
 | [`TwoDoors.tla`](TwoDoors.tla) | Rules `Cited` (every observation in B cites a line on A's timeline) and `Once` (B admits a message at most once) |
-| `design.cfg` | Holds in 7 distinct states: an outbox sends only committed lines, and B keys each message by box and sequence |
+| `design.cfg` | Holds in 7 distinct states: an outbox sends only committed lines, and B keys each message by executable model and sequence |
 | `sendfirst.cfg` | Breaks `Cited` in 2 steps: A sends before it appends, and B holds a fact A never recorded |
 | `unkeyed.cfg` | Breaks `Once` in 5 steps: the acknowledgement is lost, the relay retries, and B admits twice |
 
@@ -15,7 +15,7 @@ Box A sends a message to box B: an act in A, admitted in B as an observation (EE
 TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/kernel/models/two-doors design.cfg
 ```
 
-Not modelled: more than two boxes, ordering across senders, a closed receiver.
+Not modelled: more than two executable models, ordering across senders, a closed receiver.
 
 ## The code it is held to
 

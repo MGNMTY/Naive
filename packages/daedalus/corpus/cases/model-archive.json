@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-archive-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "archive",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/archive",
+      "design.cfg"
+    ],
+    "about": "archive/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-archive-offbyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "archive",
+      "cfg": "offbyone.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/archive",
+      "offbyone.cfg"
+    ],
+    "about": "archive/offbyone.cfg is a bug config: TLC must find SameState broken.",
+    "expect": "fail",
+    "says": "breaks SameState"
+  }
+]
