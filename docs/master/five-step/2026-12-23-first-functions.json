@@ -156,7 +156,12 @@
     {
       "paths": "packages/daedalus/corpus/**",
       "verdict": "keep",
-      "why": "One case follows a moved path."
+      "why": "One case follows a moved path, and each new model and check brings its own cases."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "The rules a check enforces. The check that a record names records the business holds joins it, as every check in the corpus must."
     },
     {
       "paths": "doc-claims.lock.json",
