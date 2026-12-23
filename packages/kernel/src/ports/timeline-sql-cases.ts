@@ -8,7 +8,7 @@ import { TestClock } from "effect/testing";
 import { type SqlRun, SqlStore } from "./sql.ts";
 import { act } from "./timeline-contract.ts";
 import { memoryTimeline } from "./timeline-memory.ts";
-import { LIMITS, linesAfter, linesOf, nodesOf, sqlTimeline } from "./timeline-sql.ts";
+import { LIMITS, linesAfter, linesOf, nodesMovedOnce, nodesOf, sqlTimeline } from "./timeline-sql.ts";
 import { type Envelope, hashOf, type Judged, type Line, snapshotOf, Timeline } from "./timeline.ts";
 
 type Store = typeof SqlStore.Service;
@@ -216,6 +216,14 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
       found.push(...page);
     }
     assert.deepEqual([...found].sort(), [...names].sort());
+  }));
+
+  it("the nodes that moved once are those of the kind that one line moved, whatever their names hold", (store) => Effect.gen(function* () {
+    const t = yield* open(store);
+    for (const [i, node] of ["r/a", "r/b", "s/a", "r/b", "r/\u{1F600}"].entries()) yield* t.append(act(`l${i}`, { entryclass: "observation", events: [grant(node)] }), i);
+    const once = (limit: number) => nodesMovedOnce("r", limit).pipe(Effect.provideService(SqlStore, store));
+    assert.deepEqual([...yield* once(9)].sort(), ["r/a", "r/\u{1F600}"].sort());
+    assert.equal((yield* once(1)).length, 1);
   }));
 
   for (let seed = 1; seed <= 25; seed++) it(`random work, restarts and stops answer as the timeline in memory does (seed ${seed})`, (store) => sameAsMemory(store, seed));
