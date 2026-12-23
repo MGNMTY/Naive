@@ -12,6 +12,7 @@ export { Refused } from "./ports/errors.ts";
 export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Line } from "./ports/timeline.ts";
 export { memoryTimeline } from "./ports/timeline-memory.ts";
 export { filesTimeline } from "./ports/timeline-files.ts";
+export { NodeFs } from "./ports/fs.ts";
 export { receiptHolds } from "./ports/timeline-proofs.ts";
 export { KindRegistry, type AnyKind, type Product } from "./registry/kind-registry.ts";
 export { edgeWord, edgeWordsOf, wordsOf } from "./vocabulary/kernel-words.ts";
