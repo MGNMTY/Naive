@@ -11,9 +11,6 @@ import { SupportCase } from "../records/types/support-case.record.ts";
 import { ValidationProblem } from "../records/types/validation-problem.record.ts";
 import { type Cursor, LookupUndeclared, type Page, Records, RecordUnreadable, type RecordAt, versionOf } from "./records.ts";
 
-/** Every type the suite looks records up in, for an adapter that has to know them before it is asked. */
-export const LOOKED_UP = [SupportCase, Interaction, Asked];
-
 /** One record as the case wants it kept: its text as written, so a case can keep one that is not a record. One id twice is one record written twice. */
 export interface Held {
   readonly type: RecordHandle;
@@ -31,6 +28,8 @@ const find = (type: RecordHandle, where: Readonly<Record<string, string | number
 const failure = (exit: Exit.Exit<unknown, unknown>): unknown => { assert.ok(Exit.isFailure(exit), "it was read"); return exit.cause.reasons.map((r) => (r as { error?: unknown }).error)[0]; };
 /** A type looked up in the ways no type of the business is yet. */
 const Asked: RecordHandle = { ...Request, needs: { lookups: [{ by: ["n"], personal: false }, { by: ["b", "a"], personal: false }, { by: ["day"], newestBy: "at", personal: false }] } };
+/** Every type the suite looks records up in, for an adapter that has to know them before it is asked. */
+export const LOOKED_UP = [SupportCase, Interaction, Asked];
 const idsOf = (page: Page): readonly string[] => page.records.map((r) => r.id);
 const unreadable = (exit: Exit.Exit<unknown, unknown>): RecordUnreadable => {
   assert.ok(Exit.isFailure(exit), "it was read");

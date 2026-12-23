@@ -3,13 +3,15 @@
 // Where a record type's files sit comes from the type's own paths in the data model. A record's id is what the
 // wildcards of its path stand for, which is the id its route has at the door (`decisions/*.decision.json` holds
 // `venture.team` in `venture.team.decision.json`). Paths are the data model's; `venturePaths` turns one into the
-// place the business's layout keeps it.
+// place the business's layout keeps it. `find` reads every record of the type and filters, which the volume of a folder
+// allows, and refuses a field no lookup declares as a host does, so a program that works here works there.
 import { Effect, Layer, Option } from "effect";
 import type { IoError } from "../core/effect/errors.ts";
 import { VentureFs, type VentureFsShape } from "../core/effect/fs.ts";
 import { BUSINESS, layoutOf, logical, physical, RECORDS } from "../core/venture-paths.ts";
 import { venturePaths } from "../records/index.ts";
-import { isRecordValue, type KeptType, type RecordAt, Records, type RecordsShape, RecordsUnavailable, RecordUnreadable, versionOf } from "./records.ts";
+import { dateOf, fillPage, inOrder, lookupOf, pageSize, textOf } from "./lookup.ts";
+import { isRecordValue, type KeptType, LookupUndeclared, type RecordAt, Records, type RecordsShape, RecordsUnavailable, RecordUnreadable, versionOf } from "./records.ts";
 
 /** Where a type's records are kept inside one business's folder: its path patterns without the folder part. Pure. */
 export const placesOf = (type: KeptType): readonly string[] => venturePaths({ paths: [...type.paths] });
@@ -117,16 +119,27 @@ export const folderRecords = Effect.fnUntraced(function* (dir: string): Effect.f
     return Option.some({ _tag: "Live", id, value, version: versionOf(value), line: null });
   });
 
+  const list: RecordsShape["list"] = Effect.fnUntraced(function* (type) {
+    const found = (yield* Effect.forEach(yield* places(type), (place) => filesAt(fs, dir, place)).pipe(Effect.mapError(unavailable(type)))).flat();
+    const byId = new Map<string, Found[]>();
+    for (const f of found) byId.set(f.id, [...(byId.get(f.id) ?? []), f]);
+    const read = yield* Effect.forEach([...byId].toSorted(([a], [b]) => (a < b ? -1 : 1)), ([id, files]) => take(type, id, files));
+    return read.flatMap((r) => (Option.isSome(r) ? [r.value] : []));
+  });
+
   return {
     get: Effect.fnUntraced(function* (type, id) {
       return yield* take(type, id, yield* filesOf(fs, dir, yield* places(type), id));
     }),
-    list: Effect.fnUntraced(function* (type) {
-      const found = (yield* Effect.forEach(yield* places(type), (place) => filesAt(fs, dir, place)).pipe(Effect.mapError(unavailable(type)))).flat();
-      const byId = new Map<string, Found[]>();
-      for (const f of found) byId.set(f.id, [...(byId.get(f.id) ?? []), f]);
-      const read = yield* Effect.forEach([...byId].toSorted(([a], [b]) => (a < b ? -1 : 1)), ([id, files]) => take(type, id, files));
-      return read.flatMap((r) => (Option.isSome(r) ? [r.value] : []));
+    list,
+    find: Effect.fnUntraced(function* (type, where, page = {}) {
+      const lookup = lookupOf(type, where);
+      if (lookup instanceof LookupUndeclared) return yield* lookup;
+      const asked = textOf(type.id, lookup, where), size = pageSize(page), { after } = page;
+      const found = (yield* list(type)).flatMap((r) => (r._tag === "Live" && textOf(type.id, lookup, r.value) === asked ? [{ at: dateOf(lookup, r.value), id: r.id, record: r }] : []))
+        .toSorted(inOrder).filter((r) => after === undefined || inOrder(after, r) < 0).slice(0, size + 1);
+      const byId = new Map(found.map((f) => [f.id, f.record]));
+      return yield* fillPage(found, size, (id) => Effect.succeed(byId.get(id) ?? null));
     }),
   };
 });

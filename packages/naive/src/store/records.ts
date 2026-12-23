@@ -47,11 +47,54 @@ export type RecordsError = RecordUnreadable | RecordsUnavailable;
 /** What a reader needs of a record type's handle: its id and where its records are kept. */
 export type KeptType = Pick<RecordHandle, "id" | "paths">;
 
+/** What `find` needs of a handle besides: the lookups its type declares. */
+export type LookedUpType = Pick<RecordHandle, "id" | "paths" | "needs">;
+/** One value for each field asked by. A record is found when it holds each exactly as it is stored. */
+export type Values = Readonly<Record<string, string | number | boolean>>;
+export type Live = Extract<RecordAt, { _tag: "Live" }>;
+/** Where a page ended. It is plain data, so a run may keep it, and give it back only to the question it came from. */
+export interface Cursor { readonly at: number; readonly id: string }
+export interface PageAsked { readonly after?: Cursor; readonly limit?: number }
+export interface Page { readonly records: readonly Live[]; readonly next: Cursor | null }
+
+/** The type declares no lookup by exactly these fields. Nothing was read, and asking again changes nothing. */
+export class LookupUndeclared extends Data.TaggedError("LookupUndeclared")<{
+  readonly record_type: string;
+  readonly asked: readonly string[];
+  readonly declared: readonly (readonly string[])[];
+  readonly message: string;
+}> {
+  constructor(fields: { readonly record_type: string; readonly asked: readonly string[]; readonly declared: readonly (readonly string[])[] }) {
+    const ways = fields.declared.map((by) => by.join(" and ")).join(", or ");
+    super({ ...fields, message: `${fields.record_type} is not looked up by ${fields.asked.join(" and ") || "no field"}: ${ways === "" ? "it declares no lookup" : `it is looked up by ${ways}`}` });
+  }
+}
+
+/** The lookup cannot answer yet, and whoever asks waits and asks again. It never gives a part of the answer, because a
+ *  program that finds no case opens one. `building` reads the records it has not read, `behind` the lines after `through`. */
+export class LookupNotReady extends Data.TaggedError("LookupNotReady")<{
+  readonly record_type: string;
+  readonly by: readonly string[];
+  readonly state: "building" | "behind";
+  /** The last line of the timeline it knows, and the line it has to know to answer. */
+  readonly through: number;
+  readonly of: number;
+  readonly message: string;
+}> {
+  constructor(fields: { readonly record_type: string; readonly by: readonly string[]; readonly state: "building" | "behind"; readonly through: number; readonly of: number }) {
+    super({ ...fields, message: `the lookup of ${fields.record_type} by ${fields.by.join(" and ")} is ${fields.state}: it knows the timeline to line ${fields.through} of ${fields.of}` });
+  }
+}
+
 export interface RecordsShape {
   /** One record of a type, or none when the business holds none by that id. It reads no other record. */
   readonly get: (type: KeptType, id: string) => Effect.Effect<Option.Option<RecordAt>, RecordsError>;
   /** Every record of a type, sorted by id. One that cannot be read fails the whole list by its name. */
   readonly list: (type: KeptType) => Effect.Effect<readonly RecordAt[], RecordsError>;
+  /** The records that hold these values now, by a lookup their type declares (`needs.lookups`): the newest first when it goes
+   *  by a date, else sorted by id. A page holds 100 unless asked otherwise, 500 at most, and ends early at 4 MB. An erased
+   *  record is left out, so whoever is about to create one asks for its id with `get`, which does say so. */
+  readonly find: (type: LookedUpType, where: Values, page?: PageAsked) => Effect.Effect<Page, RecordsError | LookupUndeclared | LookupNotReady>;
 }
 
 export const Records = Context.Service<"naive/Records", RecordsShape>("naive/Records");
