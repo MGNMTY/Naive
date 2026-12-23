@@ -43,13 +43,13 @@ test("an agent that was given the right makes the move itself, and the line says
   assert.equal(sent("ask", world(GIVEN, "active")), "moved under bookkeeping");
 });
 
-test("with no right given, another agent's, or one taken back, the move waits for a person", () => {
+test("with no right given, another agent's, or one taken back, the move waits for a person (models/delegated-right, signed)", () => {
   assert.equal(sent("add", world(null)), "held");
   assert.equal(sent("add", world(GIVEN), { actor: "sales" }), "held");
   assert.equal(sent("add", world({ bookkeeping: "ana" })), "held");
 });
 
-test("the agent's word that it holds the right counts for nothing", () => {
+test("the agent's word that it holds the right counts for nothing (models/delegated-right, claimed)", () => {
   assert.equal(sent("add", world(null), { set: { bookkeeping: "books", right: "bookkeeping" } }), "held");
   assert.equal(sent("keep", world(null), { node: "rights/ours" as NodeId, set: GIVEN }), "held", "an agent gives itself no right");
 });
@@ -58,7 +58,7 @@ test("a right covers the moves that name it and no other", () => {
   assert.equal(sent("end", world(GIVEN, "ending")), "held");
 });
 
-test("a right to move a record is no right to change what a person approved in it", () => {
+test("a right to move a record is no right to change what a person approved in it (models/delegated-right, content)", () => {
   assert.equal(sent("ask", world(GIVEN, "active", { amount: 5 }), { set: { amount: 50 } }), "held");
 });
 

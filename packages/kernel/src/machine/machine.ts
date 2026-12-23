@@ -174,12 +174,21 @@ export interface EventSpec<P> {
   readonly refuse_rule: RefuseRule | null;
   /** The class of decision this is. The door lets an agent a person gave that class make the move itself (`Registry.holds`). */
   readonly right?: string;
+  /**
+   * The fields of the node that this event writes and nothing else does: the claim a claim makes, the head a push
+   * leaves. They are part of the move and no content a person approved, so whoever may fire the event may set them.
+   */
+  readonly sets?: readonly string[];
   /** The rule in one sentence, rendered in refusals and in the authority table. */
   readonly why: string;
   /** A person may pass a failed guard with a reason, which the stamp keeps. Never on an absorbing move. */
   readonly overridable?: true;
   /** An admitted event of this kind starts the relate loop for the node. Not built. */
   readonly relate?: true;
+  /**
+   * Whether what a sender set is this event's payload. The door asks before any guard or `reduce` reads it, and replay
+   * never does. Only the answer is used: the line keeps what was signed, so `reduce` reads that and not `value`.
+   */
   readonly parse: (raw: unknown) => Parsed<P>;
 }
 /** One of a kind's events, with the payload its spec parses. */
@@ -227,6 +236,8 @@ export interface Move<S extends string, M> {
  */
 export interface DoneMove<S extends string> extends Omit<Move<S, Record<string, unknown>>, "on"> { readonly on: `done.${S}` }
 export interface GuardCtx<S extends string, D> {
+  /** The node itself, for a rule that ties what it says to its own key. A guard on a timer or a done event is given none, as with `nodes`. */
+  readonly node: NodeId;
   readonly state: NodeState<S, D>;
   readonly payload: unknown;
   readonly actor: Actor;
@@ -299,6 +310,8 @@ export interface Producer<S extends string, D, E extends string = EdgeKind> {
 /** A producer, with its edge words inferred from `edges`, so tsc refuses one that `of` uses and `edges` does not name. */
 export const producer = <S extends string, D, const E extends EdgeKind>(edges: readonly E[], of: Producer<S, D, E>["of"]): Producer<S, D, E> => ({ edges, of });
 
+/** Who fired an event, and when the door recorded it. The door proved both, so a node that names them never takes the sender's word. */
+export interface Signed { readonly by: Actor; readonly at: Instant }
 /** A node kind whose state is replayed from its own events. */
 export interface NodeKind<S extends string, D, M extends Record<string, unknown>> {
   readonly id: KindId;
@@ -311,10 +324,15 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   readonly done?: readonly DoneMove<S>[];
   readonly guards?: Readonly<Record<string, Guard<S, D>>>;
   /** The data after an admitted event. Pure. Never changes the status. */
-  readonly reduce?: (data: D, event: EventOf<M>, to: S) => D;
+  readonly reduce?: (data: D, event: EventOf<M>, to: S, signed: Signed) => D;
   readonly raises?: (event: EventOf<M>, to: S) => readonly CauseSeed[];
   readonly clears?: (event: EventOf<M>, to: S) => readonly CauseKey[];
   readonly fields?: Partial<Readonly<Record<S, FieldRules>>>;
+  /**
+   * The field that names who keeps the node: the people who may change what it says, say what it depends on, and turn
+   * down an agent's draft of either. Left out, any person may, as in a business where one founder decides.
+   */
+  readonly keepers?: FieldPath;
   readonly stored?: Stored<S, D, M>;
   /** The edges a node's own state implies. A kind whose data names no other node leaves it out. */
   readonly produces?: Producer<S, D>;
@@ -375,6 +393,8 @@ export interface StepCtx {
   readonly at: Instant;
   /** The effective state of what the node depends on, read by the guards. */
   readonly depends: (edge: EdgeKind) => readonly Effective[];
+  /** The node stepped, for its guards. A guard that asks where nobody says fails. */
+  readonly node?: NodeId;
   /** Every node of a kind, or null for a kind the model does not have. A guard that asks where nobody answers fails. */
   readonly nodes?: (kind: string) => readonly Effective[] | null;
   /** A person's reason for passing a failed guard on an overridable event. */
@@ -495,17 +515,19 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   let now = state;
   // Only the event's own rows may read another node. A done event has no line to record an answer on, so its guards
   // see no dependency and may ask for no node, live or in replay.
-  const why = (name: string, depends: StepCtx["depends"], nodes: StepCtx["nodes"]): string | null => {
+  const why = (name: string, { node, nodes, depends }: Pick<StepCtx, "node" | "nodes" | "depends">): string | null => {
     const guard = kind.guards?.[name];
     if (!guard) return `${kind.id} has no guard ${name}`;
     let unread: string | null = null;
-    const said = guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends, nodes: (of) => nodes?.(of) ?? (unread = of, []) });
+    const said = guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at, depends,
+      get node() { return node ?? (unread = "its own node's id, and nothing here can say it", "" as NodeId); },
+      nodes: (of) => nodes?.(of) ?? (unread = `every ${of}, and nothing here can say which there are`, []) });
     // An empty answer would read as "there is none", so a rule that could not look is a rule that did not hold.
-    return unread === null ? said : `${name} reads every ${String(unread)}, and nothing here can say which there are`;
+    return unread === null ? said : `${name} reads ${String(unread)}`;
   };
   const named = [...new Set(rows.flatMap((t) => k.when.get(t) ?? []))].sort();
   const failures = new Map(named.flatMap((name) => {
-    const no = ctx.guards ? (ctx.guards(name) ? null : `${name} did not hold when the event was judged`) : why(name, ctx.depends, ctx.nodes);
+    const no = ctx.guards ? (ctx.guards(name) ? null : `${name} did not hold when the event was judged`) : why(name, ctx);
     return no === null ? [] : [[name, no] as const];
   }));
   const guards: GuardAnswers = { held: named.filter((g) => !failures.has(g)), failed: named.filter((g) => failures.has(g)) };
@@ -514,7 +536,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   /** Why the first guard that stops a transition does, or null when none does. */
   const failed = (t: Transition<string, string>): string | null => {
     for (const name of k.when.get(t) ?? []) {
-      const no = t.on === event.kind ? (passed(name) ? null : failures.get(name) ?? null) : why(name, () => [], undefined);
+      const no = t.on === event.kind ? (passed(name) ? null : failures.get(name) ?? null) : why(name, { depends: () => [] });
       if (no !== null) return no;
     }
     return null;
@@ -538,7 +560,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     const at = placed(k, did.cfg) as { readonly s: S; readonly cfg?: Configuration<S> };
     const waiting = now.waiting;
     now = { ...at, data: now.data, causes: now.causes };
-    if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
+    if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s, { by: ctx.actor, at: ctx.at }) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
     for (const s of did.trace.entered) act(kind.states[s as S]?.entry, cause);
     now = { ...now, ...waitingAfter(kind, waiting ? { ...now, waiting } : now, did.trace as Trace<S>, ctx) };
   });
@@ -665,6 +687,7 @@ export interface MachineTable {
     readonly agent: "hold" | "refuse"; readonly refuse_rule: RefuseRule | null; readonly overridable: boolean;
     /** There only for an event that names a class of decision, so any other kind's table and its sha never change. */
     readonly right?: string;
+    readonly sets?: readonly string[];
     /** The rule in one sentence. The door fills `{name}` from the event's payload when it refuses. */
     readonly why: string;
   }[];
@@ -686,6 +709,8 @@ export interface RegisteredKind {
   readonly stageOf: (s: string) => Stage;
   /** `step` with the types erased, so one registry holds every kind. A derived kind refuses every event. */
   readonly stepRaw: (state: NodeState<string, unknown>, kind: string, payload: unknown, ctx: StepCtx) => Outcome<string, unknown>;
+  /** Why the event's spec cannot read this payload, or null. The door asks it of what a sender wrote, and replay never does. */
+  readonly unread: (event: string, payload: unknown) => string | null;
   /**
    * `stepRaw` with the kind's own guards replaced by the names in `holds`, which is the `g : String -> Bool` the Lean
    * model reads, and with `reduce`, `raises`, `clears` and `timers` left out, which it does not model. The generated
@@ -696,6 +721,8 @@ export interface RegisteredKind {
   readonly table: MachineTable;
   /** The rules of its fields, by state. The door asks them of a write and replay never does, so they are not in the table. */
   readonly fields: Readonly<Record<string, FieldRules>>;
+  /** The field that names its keepers, or null when any person is one. Asked by the door as `fields` is, never by replay. */
+  readonly keepers: FieldPath | null;
   /** The state a node of this kind is in before its first event. A derived kind has none. */
   readonly initial: NodeState<string, unknown> | null;
   /** The state the kind says a node starts in, as written. Null for a derived kind. */
@@ -743,7 +770,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const events = kind.source === "events"
     ? (Object.keys(kind.events) as (keyof M & string)[]).map((k) => {
       const spec = kind.events[k];
-      return { kind: k as string, class: spec.class, by: spec.by, agent: spec.agent, refuse_rule: spec.refuse_rule, overridable: spec.overridable === true, ...(spec.right === undefined ? {} : { right: spec.right }), why: spec.why };
+      return { kind: k as string, class: spec.class, by: spec.by, agent: spec.agent, refuse_rule: spec.refuse_rule, overridable: spec.overridable === true, ...(spec.right === undefined ? {} : { right: spec.right }), ...(spec.sets === undefined ? {} : { sets: spec.sets }), why: spec.why };
     })
     : [];
   const moves = kind.source === "events"
@@ -792,6 +819,10 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const initial: NodeState<string, unknown> | null = kind.source === "events"
     ? arriveAt(kind, kind.initial.s, kind.initial.data) as NodeState<string, unknown>
     : null;
+  const unread = (event: string, payload: unknown): string | null => {
+    const read = kind.source === "events" ? kind.events[event as keyof M & string]?.parse(payload) : undefined;
+    return read?.ok === false ? read.why : null;
+  };
   const machine = shaOf(table), earlier = kind.source === "events" && kind.earlier ? { ...kind.earlier, kind: describe(kind.earlier.kind) } : null;
   const alone = (events: readonly Occurrence[], on: Instant, from?: NodeState<string, unknown>): Replayed<string, unknown> =>
     replay(kind as NodeKind<string, unknown, Record<string, unknown>>, events, on, from as NodeState<string, unknown> | undefined);
@@ -820,7 +851,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const replayRaw = kind.source === "events" ? across : null;
   const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
   const registered: RegisteredKind = {
-    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,

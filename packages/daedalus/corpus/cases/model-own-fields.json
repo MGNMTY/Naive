@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-own-fields-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "own-fields",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/own-fields",
+      "design.cfg"
+    ],
+    "about": "own-fields/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-own-fields-anywrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "own-fields",
+      "cfg": "anywrite.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/own-fields",
+      "anywrite.cfg"
+    ],
+    "about": "own-fields/anywrite.cfg is a bug config: TLC must find HolderClaimedIt broken.",
+    "expect": "fail",
+    "says": "breaks HolderClaimedIt"
+  },
+  {
+    "id": "model-own-fields-sender",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "own-fields",
+      "cfg": "sender.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/own-fields",
+      "sender.cfg"
+    ],
+    "about": "own-fields/sender.cfg is a bug config: TLC must find HolderClaimedIt broken.",
+    "expect": "fail",
+    "says": "breaks HolderClaimedIt"
+  },
+  {
+    "id": "model-own-fields-wide",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "own-fields",
+      "cfg": "wide.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/own-fields",
+      "wide.cfg"
+    ],
+    "about": "own-fields/wide.cfg is a bug config: TLC must find AgreedStands broken.",
+    "expect": "fail",
+    "says": "breaks AgreedStands"
+  },
+  {
+    "id": "model-own-fields-content",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "own-fields",
+      "cfg": "content.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/own-fields",
+      "content.cfg"
+    ],
+    "about": "own-fields/content.cfg is a bug config: TLC must find SomebodyClaims broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  }
+]

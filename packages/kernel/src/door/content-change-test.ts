@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { changeOf, settledStates } from "./content-change.ts";
-import type { MachineTable } from "../machine/machine.ts";
+import type { FieldPath, MachineTable } from "../machine/machine.ts";
 
 type Table = Pick<MachineTable, "states" | "events" | "moves">;
-const event = (kind: string, who: "anyone" | "person") => ({ kind, class: "act" as const, by: { who }, agent: "hold" as const, refuse_rule: null, overridable: false, why: "" });
+const event = (kind: string, who: "anyone" | "person" | "party") => ({ kind, class: "act" as const, by: who === "party" ? { who, field: "parties[]" as FieldPath } : { who }, agent: "hold" as const, refuse_rule: null, overridable: false, why: "" });
 const move = (from: string, on: string, to: string) => ({ from, on, to, when: [] });
 const state = (s: string, absorbing = false) => ({ s, stage: "active" as MachineTable["states"][number]["stage"], absorbing });
 const payment: Table = {
@@ -30,6 +30,19 @@ test("a move anyone may make carries no change to approved content (models/conte
 
 test("a draft stays anyone's to change, also after a person returned it", () => {
   assert.deepEqual(changeOf(payment, "absent", ["draft"], agent), { then: "pass", event: "amend" });
+});
+
+test("what named parties agreed to is no one person's to change, and what a person alone approved still is (models/agreed-together, lone)", () => {
+  const pact: Table = {
+    states: [state("absent"), state("offered"), state("in_force"), state("noted")],
+    events: [event("propose", "person"), event("consent", "party"), event("note", "person")],
+    moves: [move("absent", "propose", "offered"), move("offered", "consent", "in_force"), move("in_force", "note", "noted"), move("offered", "note", "offered")],
+  };
+  for (const who of [person, agent]) for (const s of ["in_force", "noted"]) assert.deepEqual(changeOf(pact, "absent", [s], who), { then: "refuse", rule: "frozen" });
+  assert.deepEqual(changeOf(pact, "absent", ["offered"], person), { then: "pass", event: "revise" });
+  // A second way there that asks no party leaves the content a person's.
+  const open = { ...pact, moves: [...pact.moves, move("offered", "note", "in_force")] };
+  assert.deepEqual(changeOf(open, "absent", ["in_force"], person), { then: "pass", event: "revise" });
 });
 
 test("nobody changes what an absorbing state says", () => {

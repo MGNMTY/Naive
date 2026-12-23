@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-keepers-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keepers",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/keepers",
+      "design.cfg"
+    ],
+    "about": "keepers/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-keepers-open",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keepers",
+      "cfg": "open.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/keepers",
+      "open.cfg"
+    ],
+    "about": "keepers/open.cfg is a bug config: TLC must find OnlyKeepersSay broken.",
+    "expect": "fail",
+    "says": "breaks OnlyKeepersSay"
+  },
+  {
+    "id": "model-keepers-edges",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keepers",
+      "cfg": "edges.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/keepers",
+      "edges.cfg"
+    ],
+    "about": "keepers/edges.cfg is a bug config: TLC must find OnlyKeepersRelate broken.",
+    "expect": "fail",
+    "says": "breaks OnlyKeepersRelate"
+  },
+  {
+    "id": "model-keepers-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keepers",
+      "cfg": "early.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/keepers",
+      "early.cfg"
+    ],
+    "about": "keepers/early.cfg is a bug config: TLC must find OnlyKeepersRelate broken.",
+    "expect": "fail",
+    "says": "breaks OnlyKeepersRelate"
+  },
+  {
+    "id": "model-keepers-decline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "keepers",
+      "cfg": "decline.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/keepers",
+      "decline.cfg"
+    ],
+    "about": "keepers/decline.cfg is a bug config: TLC must find OnlyKeepersDecline broken.",
+    "expect": "fail",
+    "says": "breaks OnlyKeepersDecline"
+  }
+]

@@ -66,7 +66,7 @@ Required: an authority port that answers whether the envelope's actor signed it,
 
 ### Behavior
 
-Provided: the judgment order: authenticate, class, kind known and enabled, transition exists, guards hold (or a person overrides with a reason), actor may fire it, then compare and append. An event of a product the executable model has not enabled is refused with `extension-off` ([EE-353](../../../decisions/EE-353.json)). A person may override a failed guard with a reason, never on a move into an absorbing state. Required: none.
+Provided: the judgment order: authenticate, class, kind known and enabled, transition exists, guards hold (or a person overrides with a reason), actor may fire it, then compare and append. An event of a product the executable model has not enabled is refused with `extension-off` ([EE-353](../../../decisions/EE-353.json)). A payload its event's own `parse` does not take is refused with `no-event` before any guard reads it, and replay never asks `parse`, so a stricter one never stops an old line. The envelope's `time` is written as a UTC instant with milliseconds, because valid times are compared as text. A person may override a failed guard with a reason, never on a move into an absorbing state. Required: none.
 
 ### Structure
 
@@ -116,9 +116,13 @@ Several events in one line are judged in order, each against the state the one b
 
 An accept names the held line it answers (`accepts`) and carries the events the person agrees to, which are judged like any other act. A person rejects a draft, and the agent that drafted it withdraws it, with an envelope that names it in `declines` and carries no event; its line is refused with the rule `rejected` or `withdrawn`. Once a line answers a draft, any further answer is refused with `DraftAnswered` (`planAppend`), so one held payment is never paid twice.
 
+A held line is an agent's. A person who may not make a move is refused, and no draft is left for somebody else to sign. A draft whose move belongs to a named party waits for that party: anyone else who accepts or declines it is refused and no line lands, so a stranger cannot use up what another person was asked (`notTheirs` in `packages/kernel/src/door/judge.ts`).
+
+What a sender wrote is read by the event's own `parse` before any guard sees it, and what it cannot read is refused with `no-event` and the reason.
+
 #### What a guard reads
 
-A guard answers from what the timeline holds, never from what the sender says of it. It reads the node's own data, what the node depends on over an edge, and, for a rule about the whole model such as "never revoke the last active key", every node of a kind that something was written of, which a node only a reference names is not (`nodes` in `GuardCtx`, `packages/kernel/src/machine/machine.ts`). The payload says what the sender asks for, so a payload that claims another key is active changes nothing. A guard that asks for a kind this model does not have does not hold, because an empty answer would read as "there is none". The append lands only at the head the judgment read, so a key revoked in between is judged again ([models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla)). A timer and a done event have no line to record an answer on, so their guards may ask for no other node: a move that needs one is reported by the clock as an observation.
+A guard answers from what the timeline holds, never from what the sender says of it. It reads which node it is asked of (`node`), so a rule can tie a node to the person it is named after, the node's own data, what the node depends on over an edge, and, for a rule about the whole model such as "never revoke the last active key", every node of a kind that something was written of, which a node only a reference names is not (`nodes` in `GuardCtx`, `packages/kernel/src/machine/machine.ts`). The payload says what the sender asks for, so a payload that claims another key is active changes nothing. A guard that asks for a kind this model does not have does not hold, because an empty answer would read as "there is none". The append lands only at the head the judgment read, so a key revoked in between is judged again ([models/judge-at-head](../models/judge-at-head/JudgeAtHead.tla)). A timer and a done event have no line to record an answer on, so their guards may ask for no other node, nor for their own id: a move that needs one is reported by the clock as an observation.
 
 #### A change to what a person approved
 
@@ -128,9 +132,32 @@ A write that changes a node's content and keeps its state is still an event: `am
 |---|---|---|
 | open, such as a draft | `amend` lands | `amend` lands |
 | settled, such as approved or active | `revise` lands | `revise` is held as a draft |
+| agreed by named parties, such as a contract in force | refused with `frozen` | refused with `frozen` |
 | absorbing, such as paid | refused with `no-row` | refused with `no-row` |
 
+A state is agreed by named parties when only an event of a named party leads there. What it says is then what several people consented to, and one of them speaks for none of the others, so only an event of the kind changes it, and the kind says by whom.
+
 Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. In a kind with nested states a done event opens its target only when the final states behind it are open, so a region a person finished stays settled. A kind that defines either event itself takes no other content change, so the generator of Naive's record kinds refuses a lifecycle with a move of either name (`blockProblems` in `packages/naive/src/engine/kinds/record-kind.ts`). The change itself is folded into the node's data, so a guard reads the amount as amended. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. A move may set fields but takes none away: a writer who wants a field gone sends an `amend` or `revise` beside the move in the same envelope, and the door refuses a move that names a removed field with `no-event`. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
+
+#### What an event writes itself
+
+Work a person agreed may still be an agent's to claim. The fields an event writes and nothing else does, such as who claimed a build or the head a push leaves, are named in the event's `sets`. They are part of the move, so whoever may fire the event may write them, and any other write of them is refused with `frozen`. Everything else a write says is content, by the table above. Who signed is handed to the kind's own `reduce`, so a claim records the claimer the door proved and never a name the claim carries. Model: [models/own-fields](../models/own-fields/OwnFields.tla).
+
+#### Who keeps a node
+
+In a business one founder may change any record. Among equals nobody may change what is another's, so a kind may name the field that says who keeps a node (`keepers` in `NodeKind`), such as the parties of a contract or the owner of a page. Only they change what it says, say what it depends on, and turn down an agent's draft of either.
+
+```mermaid
+flowchart TD
+  W["a change to what a node says, or an edge put on it or taken off"] --> K{"does its kind name keepers?"}
+  K -- no --> S["any person may, by the table above"]
+  K -- yes --> A{"is the signer one of them?"}
+  A -- yes --> S
+  A -- "no, and a person" --> R["refused with authority"]
+  A -- "no, and an agent" --> H["held for a keeper, who alone accepts or declines it"]
+```
+
+What an event `sets` is part of its move, so anyone who may make the move may write it. An edge matters as much as a word, because it brings harm: a stranger who could relate a contract to something broken would show the contract as broken. A node nobody started has no keeper yet, so no edge lands on it either. A kind that names no keepers is as it was. Model: [models/keepers](../models/keepers/Keepers.tla).
 
 #### A decision a person gave away before
 
@@ -275,6 +302,18 @@ An agent drafts a payment of 5 and the door holds it. Two people each accept it.
 
 A person approves a payment of 5 and an agent then writes the same payment, still approved, with 50. If a write that keeps the state passes unread (`keepstate.cfg`, 3 states), 50 stands approved and nobody agreed to it. If only the move is judged (`carried.cfg`, 3 states), the agent changes the amount in the write that starts the sending. The design reads the state before the write, finds it settled and holds the agent's change as a draft. End state: 5 is approved, and 50 waits for a person.
 
+### Failure scenario: a claim that says too much (TLC bug paths of models/own-fields)
+
+Ada agrees a build and Scout claims it. If the holder were content like any other (`content.cfg`), each claim would be held and no agent would ever start. If the claim could write any field (`wide.cfg`, 2 states), Scout would rewrite the spec while claiming it. If the claim wrote the name it carries (`sender.cfg`, 2 states), Scout could claim in Rover's name, and if any change could write the holder (`anywrite.cfg`, 3 states), Rover would take the build. The door reads the event's `sets`, writes who signed, and refuses the rest. End state: `build/door` is claimed, Scout holds it, and the spec is Ada's.
+
+### Failure scenario: a contract nobody agreed to (TLC bug paths of models/agreed-together)
+
+Ada and Ben consent to a contract and it is in force. If one of them could revise it as a person may revise what they alone approved (`lone.cfg`, 6 states), the other would owe what they never agreed. If a new wording kept the old consents (`kept.cfg`, 6 states), or a consent counted for the wording that stands when it lands (`unread.cfg`, 6 states), it would come into force on words one of them never read. The door refuses the revision with `frozen`, gives a consent back with `SubjectMoved` when the wording moved, and the kind clears the consents. End state: `contract/well` in force on the words both read.
+
+### Failure scenario: a stranger speaks for a node (TLC bug paths of models/keepers)
+
+Ada starts a page and keeps it. If any person could change what it says (`open.cfg`, 3 states), Mal's words would stand under Ada's name. If only its words were asked (`edges.cfg`, 3 states), Mal would relate it to something broken and it would read as down. If the edge were asked only of a page that is there (`early.cfg`, 2 states), Mal would relate it first and wait. If a draft could be declined by anyone (`decline.cfg`, 4 states), Mal would use up what an agent asked Ada. The door asks `page/a`'s own `owner` each time, refuses Mal with `authority`, and writes no line. End state: the page says what Ada said, and the draft still waits for her.
+
 ### Failure scenario: a right taken back while the act was on its way (TLC bug paths of models/delegated-right)
 
 A founder lets the finance agent keep the spend register, and the agent signs a new line. Before the door judges it, the founder takes the right back. If the door took the right as it stood at the signing (`signed.cfg`, 5 states), the line would land against the founder's last word. If it took the agent's word (`claimed.cfg`, 3 states), any agent could decide anything. The design reads the right where it judges, so the line is held for the founder. A right that also covered content (`content.cfg`, 5 states) would let the agent rewrite a price the founder approved while asking for the end of the subscription; the design holds that write. End state: the draft waits, and nothing the founder approved has changed.
@@ -306,6 +345,9 @@ A person approves a payment under version 1 of its kind. A release ships version
 | [models/seen-by-signer](../models/seen-by-signer/SeenBySigner.tla) | an approval names the version its signer read | `design.cfg` | `judgedagain.cfg` |
 | [models/content-change](../models/content-change/ContentChange.tla) | past an approval, the content is what a person last agreed to | `design.cfg`, 16 states | `keepstate.cfg`, `carried.cfg` |
 | [models/delegated-right](../models/delegated-right/DelegatedRight.tla) | an agent makes a person's move only while a person lets it, and never rewrites what a person approved | `design.cfg`, 138 states | `signed.cfg`, `claimed.cfg`, `content.cfg` |
+| [models/own-fields](../models/own-fields/OwnFields.tla) | the holder a node names made the last claim, and a claim rewrites nothing that was agreed | `design.cfg`, 3 states | `anywrite.cfg`, `sender.cfg`, `wide.cfg`, `content.cfg` |
+| [models/agreed-together](../models/agreed-together/AgreedTogether.tla) | the wording in force is the one each party consented to | `design.cfg`, 128 states | `lone.cfg`, `kept.cfg`, `unread.cfg` |
+| [models/keepers](../models/keepers/Keepers.tla) | only a node's keepers change what it says, put an edge on it, or turn down a draft of either | `design.cfg`, 25 states | `open.cfg`, `edges.cfg`, `early.cfg`, `decline.cfg` |
 | [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
 
 ## Quality

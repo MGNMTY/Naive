@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-agreed-together-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "agreed-together",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/agreed-together",
+      "design.cfg"
+    ],
+    "about": "agreed-together/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-agreed-together-lone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "agreed-together",
+      "cfg": "lone.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/agreed-together",
+      "lone.cfg"
+    ],
+    "about": "agreed-together/lone.cfg is a bug config: TLC must find InForceIsAgreed broken.",
+    "expect": "fail",
+    "says": "breaks InForceIsAgreed"
+  },
+  {
+    "id": "model-agreed-together-kept",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "agreed-together",
+      "cfg": "kept.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/agreed-together",
+      "kept.cfg"
+    ],
+    "about": "agreed-together/kept.cfg is a bug config: TLC must find InForceIsAgreed broken.",
+    "expect": "fail",
+    "says": "breaks InForceIsAgreed"
+  },
+  {
+    "id": "model-agreed-together-unread",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "agreed-together",
+      "cfg": "unread.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/agreed-together",
+      "unread.cfg"
+    ],
+    "about": "agreed-together/unread.cfg is a bug config: TLC must find InForceIsAgreed broken.",
+    "expect": "fail",
+    "says": "breaks InForceIsAgreed"
+  }
+]

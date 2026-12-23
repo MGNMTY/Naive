@@ -1,0 +1,31 @@
+{
+  "id": "naive-first-day",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a founder's first day, from an empty model to an approved page, reads the same after a restart",
+        "test": "packages/naive/src/engine/kinds/first-day-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/first-day-door-test.ts"
+    ],
+    "skeleton": "b6f28dff265f4f857460e29cbc40a12cce5916ee",
+    "frozen": [
+      "packages/naive/src/engine/kinds/first-day-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}

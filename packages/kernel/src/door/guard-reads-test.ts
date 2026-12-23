@@ -67,3 +67,21 @@ test("replay takes the guard's answer from the line and asks for no node", () =>
   const ctx: StepCtx = { actor: { kind: "person", id: "ada", verified: true }, at: now, depends: () => [], override: null, party: () => false, admitted: true, guards: () => true };
   assert.equal(describe(key).stepRaw({ s: "active", data: {}, causes: [] }, "revoke", {}, ctx).to.s, "revoked");
 });
+
+test("a guard knows which node it is asked of, so nobody takes a name that is another's", () => {
+  const seat: typeof key = { ...key, id: "seat" as KindId, moves: [{ from: "absent", on: "issue", to: "active", when: ["own-name"] }, ...key.moves.slice(1)],
+    guards: { ...key.guards, "own-name": (c) => (c.node === `seat/${c.actor.id}` ? null : `${c.actor.id} takes a seat in their own name`) } };
+  const ctx: StepCtx = { actor: { kind: "person", id: "ada", verified: true }, at: now, depends: () => [], override: null, party: () => false, admitted: false };
+  const take = (more: Partial<StepCtx>) => describe(seat).stepRaw({ s: "absent", data: {}, causes: [] }, "issue", {}, { ...ctx, ...more });
+  assert.equal(take({ node: "seat/ada" as NodeId }).to.s, "active");
+  assert.equal(take({ node: "seat/ben" as NodeId }).refused?.why, "ada takes a seat in their own name");
+  assert.match(take({}).refused?.why ?? "", /^own-name reads its own node's id/);
+});
+
+test("the door names the node to its guards", () => {
+  const own = { ...key, guards: { ...key.guards, "no-lock": (c: { readonly node: NodeId }) => (c.node === K1 ? null : `it is ${c.node}`) } };
+  const envelope = (node: NodeId) => ({ entryclass: "act", actor: "ada", events: [{ node, kind: "key", event: "transfer", seen: 1, override: null }] }) as unknown as Envelope;
+  const kinds = new Map([...model.kinds, [own.id, describe(own)]]);
+  assert.equal(judge(envelope(K1), [null], world(K1, K2), { ...model, kinds })._tag, "Line");
+  assert.equal(judge(envelope(K2), [null], world(K1, K2), { ...model, kinds })._tag, "Refuse");
+});

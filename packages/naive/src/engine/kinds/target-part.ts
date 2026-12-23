@@ -18,6 +18,7 @@
 
 import type { Actor, FieldPath, GuardCtx, Instant, KindId, NodeId, NodeKind, Parsed, Produced, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import { changeOf } from "../../../../kernel/src/door/content-change.ts";
 import type { Admission, Intent } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
 import type { TargetArchitecture } from "../../records/types/records.d.ts";
@@ -169,7 +170,7 @@ export function targetAdmission(stored: unknown, input: unknown, actor: Actor): 
   const after = input && typeof input === "object" ? input as Partial<TargetArchitecture> : null;
   // A change to an accepted part is no row of the table: the kernel gives every kind `revise`, which is a person's.
   const results = intentsOf(before, after).map(({ intent, s, refuse }): Admission => (refuse !== undefined
-    ? actor.kind === "person" ? { then: "pass", events: [intent] } : { then: "refuse", rule: "door-elsewhere", why: refuse, run: null }
+    ? changeOf(REGISTERED[0]!.table, "absent", [s], actor).then === "pass" ? { then: "pass", events: [intent] } : { then: "refuse", rule: "door-elsewhere", why: refuse, run: null }
     : admit({ intents: [intent], states: new Map([[intent.node, { s, data: {}, causes: [] }]]), actor, at: NO_CLOCK, override: null, unverified_counts: true }, KINDS)));
   return results.find((r) => r.then !== "pass") ?? { then: "pass", events: results.flatMap((r) => (r.then === "pass" ? r.events : [])) };
 }

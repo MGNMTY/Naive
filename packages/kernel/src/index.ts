@@ -1,0 +1,21 @@
+/**
+ * The way into the kernel for an application. It says what its things are and how they move (`NodeKind`), brings them
+ * as a `Product`, and then reads the model (`look`), signs (`sign`) and sends (`act`). A host fills the ports: the
+ * hosted Naive platform does it for a real one, and `localModel` in this process.
+ */
+export * from "./client/index.ts";
+export { localModel, type Known, type LocalModel } from "./local/local.ts";
+export { admit, Authority, Host, KeyInactive, Unreadable, Unsigned, type Answer } from "./door/index.ts";
+export { act, answerTo, Lost, NotDone, perform, Runner, settle, type Step } from "./durable/durable.ts";
+export { program, Cancelled, Failed, type SideEffect } from "./runs/program.ts";
+export { Refused } from "./ports/errors.ts";
+export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Line } from "./ports/timeline.ts";
+export { memoryTimeline } from "./ports/timeline-memory.ts";
+export { filesTimeline } from "./ports/timeline-files.ts";
+export { NodeFs } from "./ports/fs.ts";
+export { receiptHolds } from "./ports/timeline-proofs.ts";
+export { KindRegistry, type AnyKind, type Product } from "./registry/kind-registry.ts";
+export { edgeWord, edgeWordsOf, wordsOf } from "./vocabulary/kernel-words.ts";
+export { causeKey, nodeId, parseNodeId, producer, type EventSpec, type FieldPath, type Guard, type GuardCtx, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "./machine/machine.ts";
+/** With a star, because only then does a product that adds to `WordTypes` through this file add to the kernel's own. */
+export type * from "./machine/words.ts";

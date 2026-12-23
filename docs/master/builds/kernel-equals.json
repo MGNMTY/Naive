@@ -1,0 +1,129 @@
+{
+  "id": "kernel-equals",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497",
+    "EE-512",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a stranger changes nothing a page says, and may still make a move that is anyone's (models/keepers, open)",
+        "test": "packages/kernel/src/keepers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a stranger puts no edge on a page, and so shows no harm on it (models/keepers, edges)",
+        "test": "packages/kernel/src/keepers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "nobody puts an edge on a page before anyone started it (models/keepers, early)",
+        "test": "packages/kernel/src/keepers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a draft of a change or an edge waits for the page's keeper, and a stranger answers neither (models/keepers, decline)",
+        "test": "packages/kernel/src/keepers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a draft says what it asks, and that the page moved since it was written",
+        "test": "packages/kernel/src/keepers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "nobody consents for another: not a stranger, not one party for the next, not by what the payload says",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "two parties consent at the same instant from the same read: one lands, the other reads again and lands, and none is lost",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "wording that changed after a party read it is nobody's consent (models/agreed-together, kept, unread)",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a contract in force is reworded by nobody, a stranger or one of its parties, and a duty's date stays as agreed",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agent drafts for a party, and only a party answers it: a stranger can neither accept it, decline it nor use it up",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a party declines what an agent drafted",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "the same envelope twice is one consent and one answer",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a duty done late, within the days for repair, repairs the contract, and nobody else can do it",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a performance signed before the date and sent after it is a late one, because the door's clock says when",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a party who leaves goes in their own name, the others see it on the contract, and may end it",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a party who leaves an offer leaves nobody bound: it cannot come into force, and it falls when its time is up",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an offer nobody can read, one with oneself, or one with a stranger is refused with its reason",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "nobody takes another's name, or another's duty",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a duty starts only under the name and on the terms the contract gives it",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a stranger relates nothing to a contract, and what a party relates to it gives nobody a ground to end or to close it",
+        "test": "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/keepers-test.ts",
+      "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+    ],
+    "skeleton": "02e0044785a3a31d7515d3c7b6fdefdaf32458dd",
+    "frozen": [
+      "packages/kernel/src/keepers-test.ts",
+      "packages/kernel/test/apps/polity/wrong-turns-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
