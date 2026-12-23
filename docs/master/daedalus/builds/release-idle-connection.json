@@ -21,7 +21,7 @@
     "acceptance": [
       "packages/naive/src/engine/releases-test.ts"
     ],
-    "skeleton": "0",
+    "skeleton": "0451258d0b88785639a632cd21f224da678b186e",
     "frozen": [
       "packages/naive/src/engine/releases-test.ts"
     ],
