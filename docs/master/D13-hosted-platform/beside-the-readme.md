@@ -2,7 +2,7 @@
 
 Up: [D13 Hosted platform](README.md)
 
-The view's README is over its size budget and may only get smaller, so two parts of it live here, word for word.
+The view's README is over its size budget and may only get smaller, so three parts of it live here, word for word.
 
 Gap table: covered by [the view's table](README.md#8-gap-table).
 
@@ -57,6 +57,10 @@ A refused import goes back to absent and founds nothing, a cancel goes back to a
 ### Row 12
 
 `found`, `suspend`, `resume`, `close` and `cancel` are the founder's or a holder of the close right's ([B14](../B14-operators/README.md)), the door's code reports, and the cleanup singleton alone deletes; Naive staff never act in a box ([B12](../B12-authority-and-threat-model/README.md), [section 10.1](README.md#101-the-box-kind)).
+
+## The laptop working copy
+
+The `sync-copy` kind and its offline sync client kept a laptop folder of a business's records in two-way sync with a business store (EE-174, EE-178). That made a second live copy of a box, which the box-only-hosted rule forbids. They were deleted on 2026-12-16 (EE-350), with their TLC models (`models/sync/`, `models/plugin-setup/sync/`). A business keeps records before it has a box in a one-way business folder ([B18](../B18-the-business-folder/README.md)), and moves them into a box by uploading it ([section 10](README.md#10-provisioning-from-a-business-folder-and-the-box-kind)). The rules that said which files of a folder are records stay, in `packages/naive/src/engine/folder-files.ts`.
 
 ## Folded out of the view
 

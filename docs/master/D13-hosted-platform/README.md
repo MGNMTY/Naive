@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Evidence | [`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
 | Encoded as schema | no |
 | Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind is built on the graph machine (build `box`), and the door that sends its events and provisioning from a business folder (section 10) are not built |
-| Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L); the sections of a complete view added 2026-12-17 (EE-406), not yet verified |
+| Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L); the sections of a complete view added 2026-12-17 (EE-406), not yet verified; [sign-in codes and the passkey page](signing-in.md) added 2026-12-23, not yet verified |
 | Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:37Z (the Naive platform on Cloudflare, Fly plus Neon the fallback, EE-344), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
 
 ## What it is
@@ -91,7 +91,7 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 | Program runs | one workflow DO per run | Durable Objects (SQLite) |
 | Blobs and archives | per box prefix in R2; owner archives in a separate bucket | R2 |
 | Keys | master key as a Worker secret; per-box data keys wrapped by it, kept in a key store with no restorable history (section 4). The private keys for signing acts never live here ([B12](../B12-authority-and-threat-model/README.md)) | Workers KV (decided 21:42Z); the Cloudflare spike confirms KV keeps no restorable history |
-| Sign-in | Better Auth, self-hosted in the Worker (decided 21:03Z) | ours |
+| Sign-in | Better Auth, self-hosted in the Worker (decided 21:03Z); [the passkey page](signing-in.md#one-request-at-the-passkey-page) | ours |
 | Connector tokens | Nango | Nango |
 | Web app | D10 | Workers (Next.js via OpenNext) or Vercel |
 | Telemetry | `CloudflareTracer` in the vendored package, then any OpenTelemetry backend | rent |
@@ -228,7 +228,7 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 
 ## 9. The laptop working copy: deleted
 
-The `sync-copy` kind and its offline sync client kept a laptop folder of a business's records in two-way sync with a business store (EE-174, EE-178). That made a second live copy of a box, which the box-only-hosted rule forbids. They were deleted on 2026-12-16 (EE-350), with their TLC models (`models/sync/`, `models/plugin-setup/sync/`). A business keeps records before it has a box in a one-way business folder ([B18](../B18-the-business-folder/README.md)), and moves them into a box by uploading it ([section 10](#10-provisioning-from-a-business-folder-and-the-box-kind)). The rules that said which files of a folder are records stay, in `packages/naive/src/engine/folder-files.ts`.
+The `sync-copy` kind and its sync client were deleted on 2026-12-16 (EE-350). Why is [beside this README](beside-the-readme.md#the-laptop-working-copy).
 
 ## 10. Provisioning from a business folder, and the `box` kind
 
@@ -468,6 +468,8 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 | [box-import](models/box-import/README.md) | the import appends nothing until every record passed (EE-398) | `ImportLedger-appendfirst.cfg`, `ImportLedger-nomanifest.cfg`, `ImportLedger-boxkey.cfg` |
 | [box-erasure](models/box-erasure/README.md) | erasure by key deletion (EE-386) | `Erasure-plain.cfg`, `Erasure-rewrite.cfg`, `Erasure-archkeys.cfg` |
 | [box-history](models/box-history/README.md) | receipts, checkpoints and bitemporal corrections (EE-384) | `Checkpoints-noreceipt.cfg`, `Checkpoints-inside.cfg`, `Bitemporal-inplace.cfg`, `Bitemporal-callertime.cfg` |
+| [mail-day](models/mail-day/README.md) | codes in a flood; `manynetworks.cfg` holds | `founderswait.cfg`, `onepool.cfg`, `atonce.cfg`, `noahead.cfg`, `countsrefused.cfg` |
+| [page-request](models/page-request/README.md) | the passkey page; `design-again.cfg`, `design-address.cfg` hold | `nocode.cfg`, `noquestion.cfg`, `twice.cfg` |
 | [box-upcasters](../B1-levels-0-to-6/models/box-upcasters/README.md) | old lines read through upcasters, never rewritten (EE-391) | `Upcast-rewrite.cfg`, `Upcast-nocheck.cfg` |
 
 ## Quality
