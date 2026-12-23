@@ -7732,6 +7732,10 @@
       "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/checks/failure-tests.json",
+      "reason": "The failing configs of the kernel's models that no test names yet, a list that may only shrink, read by packages/daedalus/src/checks/check-failure-tests.ts; repository tooling, not a record"
+    },
+    {
       "path": "docs/debt/not-built/*.json",
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
