@@ -1,7 +1,11 @@
-<!-- Copied 2026-12-19 from Torian's account skill "master-design" so builders outside Claude can read it. The account skill is the source until EE-413 work instructions move here for good. -->
-
+---
+name: master-design
+description: "Use when writing, changing, folding or reviewing any part of Naive's master design (its views), or deciding where a design fact belongs and how its status is shown."
+---
 
 # Master design
+
+Extends pstack's `principle-foundational-thinking`.
 
 Naive's master design is an architecture description under ISO/IEC/IEEE 42010: a set of views, each answering one set of concerns under one viewpoint. It is documentation of intent and status. The READMEs beside the code document what is built, and each README links up to the view it realizes (ISO/IEC/IEEE 29148 traceability). Each fact is written once, in the right place.
 
@@ -33,7 +37,7 @@ A B or C view names no Effect module, file path or TypeScript. That wording goes
 Not design, so never in a view:
 - measurements and "where the code disagrees": assessments, dated, cited as evidence;
 - alternatives considered and answered questions: the decision log (one EE record per decision);
-- planned checks and anything not built: the not-built ledger with an owner;
+- planned checks and anything that says `not built`: the not-built ledger with an owner;
 - plans, next steps, release stages: plans and bets.
 
 ## The view header
@@ -70,11 +74,9 @@ When later decisions supersede text: keep the current answer word for word, move
 
 ## Where it lives
 
-On main, as wiki-shaped READMEs: one folder per view under `docs/master/`, INDEX as the home page. Not a GitHub Wiki (a separate repo no PR, check or verifier sees) and not a long-lived design branch. Designed but not built is shown by the status header and an owner in the not-built ledger.
+On main, as wiki-shaped READMEs: one folder per view under `docs/master/`, INDEX as the home page. Not a GitHub Wiki (a separate repo no PR, check or verifier sees) and not a long-lived design branch. A part that is designed and waits for its build is shown by the status header and an owner in the not-built ledger.
 
-## Checks that lock this in (not built until Torian says build)
+## Checks that lock this in
 
-- view status: a claimed stage, method or link that does not exist fails;
-- no bare "platform" in the master design and READMEs;
-- every B concept bound in a D view, or listed in D1's gaps;
-- every README links up to the view it realizes.
+- Before anyone sees a draft: [check-design](../check-design/SKILL.md).
+- On `docs/master/`: the checks in `packages/daedalus/src/checks/` for a view's sections, header, gap table and links, for a bare "platform", and for a B concept bound in no D view. `node scripts/quick-check.ts` runs the ones a change touches.

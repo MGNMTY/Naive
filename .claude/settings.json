@@ -5,9 +5,16 @@
         "source": "github",
         "repo": "cursor/plugins"
       }
+    },
+    "naive": {
+      "source": {
+        "source": "github",
+        "repo": "MGNMTY/Naive"
+      }
     }
   },
   "enabledPlugins": {
-    "pstack@cursor-plugins": true
+    "pstack@cursor-plugins": true,
+    "daedalus@naive": true
   }
 }

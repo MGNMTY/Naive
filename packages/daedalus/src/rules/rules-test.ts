@@ -89,13 +89,13 @@ test("findRule, listRules, shrinkOnlyBaselines, and formatters work cleanly", ()
   assert.equal(findRule("daedalus:unknown-rule"), undefined);
 
   const advisory = listRules({ lands: "advisory" });
-  assert.equal(advisory.length, 5);
+  assert.equal(advisory.length, 6);
   assert.ok(advisory.every((r) => r.severity === "advisory"));
 
   const baselines = shrinkOnlyBaselines();
   assert.ok(baselines.includes("packages/daedalus/src/checks/effect-foundation.json"));
   assert.ok(formatRulesHuman(advisory).includes("daedalus:first-consumer"));
-  assert.equal((JSON.parse(formatRulesJson(advisory)) as unknown[]).length, 5);
+  assert.equal((JSON.parse(formatRulesJson(advisory)) as unknown[]).length, 6);
 });
 
 test("dispatchRule refuses unknown and retired rule IDs and enforces advisory vs error exit semantics", async () => {

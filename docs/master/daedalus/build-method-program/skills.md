@@ -3,7 +3,7 @@
 A page of [the build method as a program](./README.md).
 
 A session loads two plugins at its start: pstack says how to work, and Daedalus says what a finished design must contain.
-The plugin, its two new skills and the draft command are not built ([EE-527](../../../decisions/EE-527.json)); the roadmap item `work-instructions` owns them.
+The skills are in `packages/daedalus/skills/` and the draft command is `node packages/daedalus/src/checks/check-draft.ts <file>` ([EE-527](../../../decisions/EE-527.json)).
 
 ```mermaid
 flowchart LR

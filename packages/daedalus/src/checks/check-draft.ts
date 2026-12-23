@@ -81,7 +81,35 @@ export function inDraft(message: string, files: readonly string[]): string {
 
 /** Every rule a draft breaks. Pure. */
 export function draftReport(draft: Draft, ground: Ground): DraftReport {
-  return { checked: [], findings: [], openRows: 0, linksChecked: draft.lands !== null && ground.present.size >= 0 };
+  const landed = viewOf(draft);
+  const linksChecked = draft.lands !== null;
+  const tables = tablesIn(draft.file, landed.id, draft.text);
+  const open = tables.flatMap((t) => t.rows.filter((r) => r.state === "open").map((r) => entryId({ file: t.file, anchor: anchorOf(r.line) })));
+  const owned = new Set(open);
+  const found: Array<readonly [Rule, readonly string[]]> = [];
+
+  if (!draft.page) {
+    found.push(["sections", sectionMisses(landed, (ref, kind) => {
+      if (!linksChecked) return true;
+      const path = bindingPath(landed, ground.folders, ref, kind);
+      return path !== null && ground.present.has(path);
+    }).map((m) => m.message)]);
+    if (!isPartition(landed.folder) && headerOf(draft.text)) {
+      const exists = linksChecked ? ground.present : new Set(pathsAsked(draft, ground.folders));
+      found.push(["header", viewFindings(landed, ground.drivers, exists).map((f) => f.message)]);
+    }
+  }
+  found.push(["gap table", draft.page ? pageMessages(draft, landed.id, tables, ground, owned) : tables.flatMap((t) => tableErrors(t, owned))]);
+  found.push(["runtime view", runtimeViewFindings([landed]).map((f) => f.message)]);
+  found.push(["platform word", platformFindings(draft.file, draft.text).map((f) => f.message)]);
+  if (isBOrC(landed.id)) found.push(["binding terms", bindingFindings(landed, ground.modules).map((f) => f.message)]);
+
+  return {
+    checked: found.map(([rule]) => rule),
+    findings: found.flatMap(([rule, messages]) => messages.map((message) => ({ rule, message: inDraft(message, [draft.file, landed.file]) }))),
+    openRows: open.length,
+    linksChecked,
+  };
 }
 
 /** What a draft page breaks of the page rule (EE-485), and of the tables of the kinds it names. Pure. */
