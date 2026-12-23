@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "fe19c38b1f4baca5",
+  "owner": "F-master",
+  "text": "- The address encrypted under the account's own key is not built, so the Naive platform can mail a person only while they are typing their address."
+}

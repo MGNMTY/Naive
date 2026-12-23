@@ -7906,6 +7906,14 @@
       "reason": "The build kit's npm manifest (EE-359); not a record"
     },
     {
+      "path": "packages/hosted/package.json",
+      "reason": "npm package manifest of the Naive platform's Worker"
+    },
+    {
+      "path": "packages/hosted/tsconfig.browser.json",
+      "reason": "type-check settings for the one script a person's browser runs (packages/naive/src/checks/check-types.ts); repository tooling, not a record"
+    },
+    {
       "path": "packages/kernel/package.json",
       "reason": "The neutral shared Effect primitives package npm manifest (EE-511); not a record"
     },

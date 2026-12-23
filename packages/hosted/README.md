@@ -4,9 +4,9 @@ Up: [packages](../README.md)
 
 ## What this is
 
-The Naive platform: the Worker that Naive runs for people, as [the hosted platform view](../../docs/master/D13-hosted-platform/README.md) designs it. Today it answers for accounts only, with Better Auth hosted by ourselves ([EE-363](../../docs/decisions/EE-363.json)): a person signs up from the command line, adds a passkey on one small page, and is the same person when an assistant connects over MCP. It runs on one machine in Cloudflare's own runtime. It is not deployed.
+The Naive platform: the Worker that Naive runs for people, as [the view of the hosted Naive platform](../../docs/master/D13-hosted-platform/README.md) designs it. Today it answers for accounts only, with Better Auth hosted by ourselves ([EE-363](../../docs/decisions/EE-363.json)): a person signs up from the command line, adds a passkey on one small page, and is the same person when an assistant connects over MCP. It runs on one machine in Cloudflare's own runtime. It is not deployed.
 
-An installed Naive never carries this package. The command line knows the platform by its contract alone, [`contract.ts`](../naive/src/interfaces/sign-up/contract.ts).
+An installed Naive never carries this package. The command line knows the Naive platform by its contract alone, [`contract.ts`](../naive/src/interfaces/sign-up/contract.ts).
 
 ## How a person signs up
 
@@ -44,14 +44,14 @@ A mailed code opens nothing. It starts a request that only the account's passkey
 | [`src/accounts/mail.ts`](./src/accounts/mail.ts), [`src/accounts/founder-space.ts`](./src/accounts/founder-space.ts) | Two ports: mail, over Cloudflare Email Service or a mailbox in memory, and the person's own space, in memory |
 | [`src/accounts/tables.ts`](./src/accounts/tables.ts) | Every table and column of the accounts database, and what each may hold |
 | [`src/page/`](./src/page) | The page: its words and look (`html.ts`) and its script (`page.ts`) |
-| [`migrations/`](./migrations) | The database: Better Auth's tables, made from the settings, and the platform's own |
-| [`local/`](./local) | The platform on one machine: the build, the start, and secrets made at each start |
+| [`migrations/`](./migrations) | The database: Better Auth's tables, made from the settings, and the Naive platform's own |
+| [`local/`](./local) | The Naive platform on one machine: the build, the start, and secrets made at each start |
 | [`tests/`](./tests) | A person (`person.ts`) and an assistant (`assistant.ts`) that act on the real thing, the tests, and the founder's run |
 | [`wrangler.jsonc`](./wrangler.jsonc) | What Cloudflare needs to know, with every secret by name only |
 
 ## Run and test
 
-- `node packages/hosted/local/platform.ts` starts the platform at `http://localhost:8787` and shows the mail it sends. In another terminal, `NAIVE_PLATFORM_URL=http://localhost:8787 node packages/naive/src/interfaces/cli/naive.ts sign-up` signs you up to it, with the passkey of the computer you sit at.
+- `node packages/hosted/local/platform.ts` starts the Naive platform at `http://localhost:8787` and shows the mail it sends. In another terminal, `NAIVE_PLATFORM_URL=http://localhost:8787 node packages/naive/src/interfaces/cli/naive.ts sign-up` signs you up to it, with the passkey of the computer you sit at.
 - `node packages/hosted/tests/founder-run.ts <folder>` does a whole sign-up and every refusal as a person would, and writes what was seen, with pictures.
 - `node --test packages/hosted/tests/sign-up-test.ts`, and `refusals-test.ts`, `assistant-test.ts` and `tables-test.ts` beside it. They need Chromium, at `/opt/pw-browsers/chromium` or where `CHROMIUM` says, and pass without a run when there is none.
 - `node packages/hosted/local/migrations.ts --write` writes the tables again after a change of settings.
@@ -73,7 +73,7 @@ A mailed code opens nothing. It starts a request that only the account's passkey
 
 - The object that holds a founder's own space is not built. The names and the organization live in memory here and are gone at a restart, and `src/worker.ts` has no default export until that object exists.
 - Adding a second passkey, taking one away, and getting back in after the only passkey is lost are not built. Until they are, a person who loses their only passkey loses the account.
-- The address encrypted under the account's own key is not built, so the platform can mail a person only while they are typing their address.
+- The address encrypted under the account's own key is not built, so the Naive platform can mail a person only while they are typing their address.
 - Changing the address and erasing an account are not built.
 - Client ID Metadata Documents, which MCP prefers to an assistant registering itself, are not built.
 - The sweep that removes ended codes, requests and sessions is not built. They open nothing, and they stay as rows.
