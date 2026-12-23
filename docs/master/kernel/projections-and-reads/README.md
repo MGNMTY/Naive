@@ -15,7 +15,7 @@ Every read of an executable model is computed from its timeline: a node's config
 | Encoded as schema | partial: `Checkpoint`, `Keys` in `checkpoints.ts` |
 | Implemented | partial: replay, the cache, `checkState`; one record as of a date (`store/as-of.ts`) |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-384](../../../decisions/EE-384.json) |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | FD1; the rule that no status is ever a source of truth |
 
 ## Stakeholders and concerns
@@ -84,6 +84,8 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf
 
 `asOf(recorded, valid)` gives the executable model's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest executable model checkpoint at or before `recorded` whose folded lines are all valid by `valid` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it; with none, it starts from the executable model's first line. It folds the lines after it up to `recorded` whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
 
+Lines are legal in the order the door recorded them, and their stated valid times can go backwards: a bank's event arrives late, or a person corrects an old date. Leaving out only the lines stated to hold later can leave a move with no row. So a line that moves its node holds from the later of its stated time and the move before it, and a line that corrects data and moves no state holds from its stated time and folds data only (`holdsFrom` and `linesAsOf` in `packages/naive/src/platform/graph/valid-time.ts`). Nothing is refused for being late, and the stated time stays on the line ([models/valid-time](../models/valid-time/ValidTime.tla)).
+
 ### Authority
 
 Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience. A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
@@ -150,12 +152,17 @@ sequenceDiagram
 
 Drop the chain-head key and a sync that rechains a suffix leaves a stale checkpoint trusted (NoHead.cfg). Drop the table sha and a rebuilt kind answers from old state (NoMachine.cfg). Drop the clock window and a read past a timer misses it (NoClock.cfg). All three keys are kept; each path is a regression test in `checkpoints-test.ts`.
 
+### Failure scenario: a move with no row (TLC bug path of models/valid-time)
+
+A contract is recorded as signed from 1 March. Later the bank reports it closed, stated from 1 February. A read as of 15 February that folds only the lines stated to hold by then meets the close with no signing before it (`stated.cfg`, 3 states). The design holds the close from 1 March too, so the February read shows no contract and the March read shows it closed. End state: every read is a state the node was in.
+
 ## Models
 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
 | Cache.tla | a cached read equals a full replay | design | NoHead, NoMachine, NoClock |
 | `Cache.lean` | each key is load-bearing | proved | not applicable |
+| [models/valid-time](../models/valid-time/ValidTime.tla) | every read as of a valid time folds only moves the table has, and a correction shows from its stated time | `design.cfg`, 778 distinct states | `stated.cfg`, `clampall.cfg` |
 | Bitemporal.tla | a correction never changes a past as-of read | design | callertime, inplace |
 
 ## Quality
@@ -171,6 +178,7 @@ SQL:2011 application and system time.
 | Decision | Enforcer |
 |---|---|
 | [EE-300](../../../decisions/EE-300.json) a stored status is a projection | the door's field rules; `checkState` |
+| [EE-525](../../../decisions/EE-525.json) a move never holds from before the move before it | [models/valid-time](../models/valid-time/ValidTime.tla); `valid-time-test.ts` |
 
 ## Gap table
 
