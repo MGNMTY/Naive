@@ -11,11 +11,11 @@
 //
 //   node packages/naive/src/platform/check-traces.ts <workspace or venture dir>
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SPAN_KINDS, sessions, spanHash, traceFile, tracing } from "../core/instrumentation.ts";
 import { LOG } from "../core/provenance.ts";
-import { ventureFile } from "../core/venture-paths.ts";
+import { ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import type { ProvenanceEntry, TraceSpan } from "../records/types/records.d.ts";
 
 const CONTENT = /^(gen_ai\.(input|output)\.messages|gen_ai\.system_instructions|gen_ai\.tool\.call\.(arguments|result)|naive\.(input|output))$/;
@@ -67,15 +67,13 @@ export function checkVenture(root: string, label = root): Report {
   return { files, spans: count, errors, warnings };
 }
 
-const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === "node_modules" || e.name.startsWith(".") ? []
-  : e.isDirectory() ? walk(join(d, e.name)) : e.name === "venture.json" ? [d] : []);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = process.argv[2];
   if (!dir) { console.error("usage: node packages/naive/src/platform/check-traces.ts <workspace or venture dir>"); process.exit(2); }
   let files = 0, count = 0;
   const errors: string[] = [], warnings: string[] = [];
-  for (const root of walk(dir)) {
+  for (const root of ventureDirs(dir)) {
     const r = checkVenture(root, root);
     files += r.files; count += r.spans; errors.push(...r.errors); warnings.push(...r.warnings);
   }
