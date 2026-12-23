@@ -19,7 +19,7 @@
     "acceptance": [
       "packages/naive/src/engine/idea-test.ts"
     ],
-    "skeleton": "065a73896c1955e2bd742ddfa0737da294360a9c",
+    "skeleton": "94855ff83b0a262cd0e55d55cb6a8de7746721e4",
     "frozen": [
       "packages/naive/src/engine/idea-test.ts"
     ],
