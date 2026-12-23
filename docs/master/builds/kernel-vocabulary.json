@@ -1,0 +1,47 @@
+{
+  "id": "kernel-vocabulary",
+  "realizes": [
+    "kernel/vocabulary"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-498",
+    "EE-519",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a kernel word the view lists and the code lacks, or the reverse, fails",
+        "test": "packages/kernel/src/vocabulary/vocabulary-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a product's word under another product's prefix is refused with VocabularyClash",
+        "test": "packages/kernel/src/vocabulary/vocabulary-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a disabled product's lines read with the vocabulary stored under their hash",
+        "test": "packages/kernel/src/vocabulary/vocabulary-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "an edge that raises a cause the vocabulary lacks is refused with UnknownWord",
+        "test": "packages/kernel/src/vocabulary/vocabulary-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/vocabulary/vocabulary-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/vocabulary/vocabulary-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik"
+  }
+}
