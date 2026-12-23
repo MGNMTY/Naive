@@ -124,7 +124,7 @@ Bound to `packages/kernel/src/machine/propagate.ts` (`Edge`, and `EDGE_RULES` re
 
 ### Derivation
 
-Bound to the `produces` of each of Naive's hand-written kinds in `packages/naive/src/engine/kinds/`, tested in `producers-test.ts` beside them, which lists each kind that has none and why. `graphOf` reads its edges from them. The kinds generated from record schemas have no producer, because their state holds their id alone: a producer for them is not built.
+Bound to the `produces` of each of Naive's registered hand-written kinds in `packages/naive/src/engine/kinds/`, tested in `producers-test.ts` beside them, which lists each kind that has none and why. `graphOf` reads its edges from them. The kinds generated from record schemas have no producer, because their state holds their id alone: a producer for them is not built.
 
 ### Effects
 
