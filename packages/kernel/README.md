@@ -24,6 +24,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/door/judge.ts`](./src/door/judge.ts) | `judge`, what the door says of an envelope against the model as it stands. Pure |
 | [`src/door/content-change.ts`](./src/door/content-change.ts), [`src/door/content-change-test.ts`](./src/door/content-change-test.ts) | Which states are settled, worked out from the kind's table, and who may change what a node says in each |
 | [`src/door/limits.ts`](./src/door/limits.ts), [`src/door/limits-test.ts`](./src/door/limits-test.ts) | The size of an envelope and the number of lines a signer may add in a window |
+| [`src/reads/index.ts`](./src/reads/index.ts), [`src/machine/index.ts`](./src/machine/index.ts) | The way into each folder for the folders beside it |
 | [`src/reads/world.ts`](./src/reads/world.ts) | `worldAt`, every node's state after a timeline's lines, and what its edges bring. The door judges against it |
 | [`src/reads/payload-parts.ts`](./src/reads/payload-parts.ts), [`src/reads/payload-parts-test.ts`](./src/reads/payload-parts-test.ts) | What a line's payload holds: one part per event with its own key, salt and digest, and a node's content folded from the changes |
 | [`src/reads/valid-time.ts`](./src/reads/valid-time.ts), [`src/reads/valid-time-test.ts`](./src/reads/valid-time-test.ts) | Which lines a read as of a valid time folds. Not wired to a read yet |

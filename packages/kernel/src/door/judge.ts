@@ -2,8 +2,8 @@
 // order, each against the world the one before left, and the line is all or nothing.
 
 import { parseNodeId, type FieldPath, type NodeId, type StepCtx } from "../machine/machine.ts";
-import type { Change } from "../reads/payload-parts.ts";
-import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/world.ts";
+import type { Change } from "../reads/index.ts";
+import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
 import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
 import { changeOf } from "./content-change.ts";
 

@@ -3,7 +3,7 @@
 // line, never asked again, because what it read may have changed since (models/replay-guard).
 
 import { parseNodeId, type Actor, type EdgeKind, type Effective, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind } from "../machine/machine.ts";
-import { answersFrom } from "../machine/compare-append.ts";
+import { answersFrom } from "../machine/index.ts";
 import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
 import type { Envelope, Line, MovedEvent } from "../ports/timeline.ts";
 import type { Registry } from "../registry/kind-registry.ts";
