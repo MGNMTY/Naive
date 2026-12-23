@@ -7,7 +7,7 @@
 //
 //   node packages/naive/src/engine/kinds/permission-test.ts
 
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { actorOf } from "../../platform/graph/admit.ts";
 import {
   ACTORS, EVENTS, PHASES, REGISTERED, type ReachCheck, eventBetween, holdsReach, holdsRights, holdsTooling, permission,

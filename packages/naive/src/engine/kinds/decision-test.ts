@@ -5,7 +5,7 @@
 //
 //   node packages/naive/src/engine/kinds/decision-test.ts
 
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { EVENTS, PHASES, REGISTERED, decision, decisionAdmission, transition } from "./decision.ts";
 
 let failed = 0;
