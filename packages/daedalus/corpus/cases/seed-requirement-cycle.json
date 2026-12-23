@@ -17,34 +17,28 @@
     "about": "Finance 9.2.1 reads the forecast and writes the budget, and 9.2.2 reads the budget and writes the forecast, so each waits on the other.",
     "edits": [
       {
-        "replace": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.1-process-customer-credit/element.ts",
-        "from": "import { derived, objectOf, proposed, type Element } from \"../../metamodel/element.ts\";",
-        "to": "import { derived, objectOf, proposed, type Element } from \"../../metamodel/element.ts\";\nimport { Budget } from \"../../../records/types/budget.record.ts\";\nimport { Forecast } from \"../../../records/types/forecast.record.ts\";"
-      },
-      {
-        "replace": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.1-process-customer-credit/element.ts",
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-1.ts",
         "from": "  outputs: proposed([\n    { record: CreditDecision, type: \"stored\", place: \"inside\" },\n    { record: Policy, type: \"stored\", place: \"inside\" },\n    { record: CreditScore, type: \"computed\", place: \"inside\", by: CreditScoreComputation },\n    { record: CreditAndCollectionReportDocument, type: \"compiled\", place: \"inside\" },\n    { record: AccountStatusRequest, type: \"stored\", place: \"inside\" },\n  ], VIEW_DRAFT),\n",
-        "to": "  outputs: [{ record: Budget, type: \"stored\", place: \"inside\" }],\n"
+        "to": "  outputs: [{ record: { id: \"budget\" }, type: \"stored\", place: \"inside\" }],\n",
+        "or": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.1-process-customer-credit/element.ts"
       },
       {
-        "replace": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.1-process-customer-credit/element.ts",
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-1.ts",
         "from": "  inputs: proposed([\n    { record: Opportunity, place: \"inside\" },\n    { record: Invoice, place: \"inside\" },\n    { record: Payment, place: \"inside\" },\n    { record: Receivables, place: \"inside\" },\n    { record: CustomerAccount, place: \"inside\" },\n  ], VIEW_DRAFT),\n",
-        "to": "  inputs: [{ record: Forecast, place: \"inside\" }],\n"
+        "to": "  inputs: [{ record: { id: \"forecast\" }, place: \"inside\" }],\n",
+        "or": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.1-process-customer-credit/element.ts"
       },
       {
-        "replace": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.2-invoice-customer/element.ts",
-        "from": "import { derived, objectOf, proposed, type Element } from \"../../metamodel/element.ts\";",
-        "to": "import { derived, objectOf, proposed, type Element } from \"../../metamodel/element.ts\";\nimport { Budget } from \"../../../records/types/budget.record.ts\";\nimport { Forecast } from \"../../../records/types/forecast.record.ts\";"
-      },
-      {
-        "replace": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.2-invoice-customer/element.ts",
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-2.ts",
         "from": "  outputs: proposed([\n    { record: Invoice, type: \"stored\", place: \"inside\" },\n    { record: JournalEntry, type: \"stored\", place: \"inside\" },\n    { record: FixBillingDataRequest, type: \"stored\", place: \"inside\" },\n  ], VIEW_DRAFT),\n",
-        "to": "  outputs: [{ record: Forecast, type: \"stored\", place: \"inside\" }],\n"
+        "to": "  outputs: [{ record: { id: \"forecast\" }, type: \"stored\", place: \"inside\" }],\n",
+        "or": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.2-invoice-customer/element.ts"
       },
       {
-        "replace": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.2-invoice-customer/element.ts",
+        "replace": "packages/naive/src/functions/finance/pcf/p9-2-2.ts",
         "from": "  inputs: proposed([\n    { record: Product, place: \"inside\" },\n    { record: ServiceOffer, place: \"inside\" },\n    { record: ServiceEngagement, place: \"inside\" },\n    { record: SupportCase, place: \"inside\" },\n    { record: LedgerAccount, place: \"inside\" },\n    { record: TaxRegistration, place: \"inside\" },\n    { record: ExchangeRate, place: \"inside\" },\n    { record: CustomerAccount, place: \"inside\" },\n  ], VIEW_DRAFT),\n",
-        "to": "  inputs: [{ record: Budget, place: \"inside\" }],\n"
+        "to": "  inputs: [{ record: { id: \"budget\" }, place: \"inside\" }],\n",
+        "or": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.2-invoice-customer/element.ts"
       }
     ],
     "expect": "fail",

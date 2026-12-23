@@ -17,9 +17,10 @@
     "about": "5.1.1 owes a record type under the name goal, which has a module.",
     "edits": [
       {
-        "replace": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts",
-        "from": "owed(\"engagement-margin\", \"record-type\"",
-        "to": "owed(\"goal\", \"record-type\""
+        "replace": "packages/naive/src/functions/service-delivery/pcf/p5-1-1.ts",
+        "from": "owed(\"delivery-governance\", \"decision\"",
+        "to": "owed(\"goal\", \"record-type\"",
+        "or": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts"
       }
     ],
     "expect": "fail",
@@ -34,9 +35,10 @@
     "about": "5.1.1 owes the name delivery-lead as its role and as a request.",
     "edits": [
       {
-        "replace": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts",
+        "replace": "packages/naive/src/functions/service-delivery/pcf/p5-1-1.ts",
         "from": "owed(\"remedy\", \"request\"",
-        "to": "owed(\"delivery-lead\", \"request\""
+        "to": "owed(\"delivery-lead\", \"request\"",
+        "or": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts"
       }
     ],
     "expect": "fail",

@@ -70,7 +70,8 @@
     "canary-at-once",
     "folder-per-element",
     "canary-planned-time",
-    "element-folders"
+    "element-folders",
+    "canary-moved-files"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
