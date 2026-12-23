@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/timeline/README.md",
-  "anchor": "5e92a680faccc5f5",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/timeline.ts` (`TimelineLine`). The envelope, table version and vocabulary hash fields are not built."
-}

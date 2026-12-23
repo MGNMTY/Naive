@@ -20,4 +20,4 @@ The model covers recorded lines only. It does not say that a line not yet writte
 
 ## The code it is held to
 
-- [Who moves the pin: the door, a person, or nobody until the check has read the last line](../../../../../packages/naive/src/platform/graph/compare-append.ts#L115-L119), the constants `CHECK`, `ATHEAD` and `UNVERSIONED`.
+- [Who moves the pin: the door, a person, or nobody until the check has read the last line](../../../../../packages/naive/src/platform/graph/compare-append.ts#L52-L56), the constants `CHECK`, `ATHEAD` and `UNVERSIONED`.
