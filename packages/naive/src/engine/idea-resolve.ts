@@ -89,7 +89,7 @@ export type ResolveInput = { idea: string; venture: string; by?: string; overrid
 
 /** The folders under a workspace that hold people's ideas, one person each (EE-114, and founders/ until it moves). */
 const OWNERS = ["people", "founders"];
-const ID = /^[a-z0-9-]+$/;
+export const ID = /^[a-z0-9-]+$/;
 const inside = (rel: string): boolean => rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
 
 /** The idea's path relative to the workspace: the path given, or the one file named <id>.json in an owner's ideas/. */
