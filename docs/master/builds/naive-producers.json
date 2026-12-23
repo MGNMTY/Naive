@@ -1,0 +1,62 @@
+{
+  "id": "naive-producers",
+  "realizes": [
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-188",
+    "EE-404",
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "every hand-written kind says what its nodes depend on, or is listed with the reason it depends on nothing",
+        "test": "packages/naive/src/engine/kinds/producers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "an element is as far along as the weakest of its slots, from the slots' own ids and with no edge handed in",
+        "test": "packages/naive/src/engine/kinds/producers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/models/edges/README.md",
+        "case": "a rung is pinned to the hash it was built at, and a record with no hash was never bound",
+        "test": "packages/naive/src/engine/kinds/producers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a permission waits on its decision while it widens and rests on it after, so the edge follows the state",
+        "test": "packages/naive/src/engine/kinds/producers-test.ts"
+      },
+      {
+        "source": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+        "case": "a noun rests on the decisions about it, and the noun that replaced it takes its place",
+        "test": "packages/naive/src/engine/kinds/producers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a worker is an instance of its role, and is orphaned when the role is retired",
+        "test": "packages/naive/src/engine/kinds/producers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a gap rests on its decision, a recipe waits on its rollback question, and a run contains its child runs",
+        "test": "packages/naive/src/engine/kinds/producers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/producers-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/producers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
