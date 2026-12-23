@@ -106,23 +106,29 @@ Bound to `packages/naive/src/platform/graph/propagate-test.ts` and `checkpoints-
 
 ### The model over configurations
 
-The Lean model of the machine mirrors `packages/naive/src/platform/graph/macrostep.ts` and states four theorems in core Lean: a configuration is a `List Name`, never Mathlib's `Finset`. Their statements are the design; the build proves them, with no `sorry`.
+The Lean model of the machine mirrors `packages/naive/src/platform/graph/macrostep.ts` and proves four theorems in core Lean, with no `sorry`: a configuration is a `List Name`, never Mathlib's `Finset`. The model and the proofs are `packages/naive/lean/Naive/Graph/Statechart.lean`.
 
 ```lean
 structure Chart where states : List Node ; trans : List Trans ; root : Name
 def Legal (c : Chart) (a : List Name) : Prop          -- SCXML 3.11, as `legal`
+def LegalHistory (c : Chart) (h : List (Name × List Name)) : Prop   -- each memory is one some legal configuration left
 def replayFrom (c : Chart) (k : Config) : List Name → Config := List.foldl (macrostep c) k
 def replay (c : Chart) : List Name → Config := replayFrom c (initialConfig c)
 theorem init_legal (c : Chart) (h : c.WellFormed) : Legal c (initialConfig c).active
 theorem micro_legal (c : Chart) (h : c.WellFormed) (k : Config) (e : Name)
-    (hk : Legal c k.active) : ∀ k', microstep c k e = some k' → Legal c k'.active
+    (hk : Legal c k.active) (hh : LegalHistory c k.history) :
+    ∀ k', microstep c k e = some k' → Legal c k'.active ∧ LegalHistory c k'.history
+theorem replay_legal (c : Chart) (h : c.WellFormed) (es : List Name) :
+    Legal c (replay c es).active ∧ LegalHistory c (replay c es).history
 theorem replay_prefix (c : Chart) (t u : List Name) :      -- a checkpoint after any prefix is sound
     replay c (t ++ u) = replayFrom c (replay c t) u
-theorem done_when_final (c : Chart) (h : c.WellFormed) (k : Config) (e : Name) (s : Name) :
-    ∀ k', microstep c k e = some k' → s ∈ (doneRaised c k k') → AllRegionsFinal c k'.active s
+theorem done_when_final (c : Chart) (k : Config) (e s : Name) :
+    ∀ k', microstep c k e = some k' → s ∈ doneRaised c k e → AllRegionsFinal c k'.active s
 ```
 
-The generated cases (`GraphCases.lean`) become pairs of a configuration and an event with the expected configuration, and `lake build` checks every case against `microstep`.
+The proof changed two statements. A microstep keeps a configuration legal only when the history is legal too, because a made-up history can hold two children of one compound (`micro_legal_needs_history`); every history a run writes is legal, so `replay_legal` needs only a well-formed chart. And the done events are read from the event, not from the two configurations, because two events can lead to one configuration and only one of them finish a state (`done_needs_event`). The model covers control: a kind's timers, data and guards are held by tests.
+
+The generated cases (`packages/naive/lean/Naive/Generated/StatechartCases.lean`) are a configuration and an event with the configuration, history and trace the real `macrostep` gives, over written charts and seeded random ones, and `lake build` checks each against the model.
 
 ### The statechart-claim check
 
@@ -207,4 +213,4 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 
 ## Open work
 
-- Move `Naive/Graph/*.lean` into the kernel's Lean project; extend to configurations; generator per product; conformance suite; a named test for every TLC bug config, with the check that fails a config that has none (not built).
+- Move `Naive/Graph/*.lean` into the kernel's Lean project; generator per product; conformance suite; a named test for every TLC bug config, with the check that fails a config that has none (not built).
