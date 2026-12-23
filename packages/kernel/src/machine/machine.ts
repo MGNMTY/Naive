@@ -185,6 +185,10 @@ export interface EventSpec<P> {
   readonly overridable?: true;
   /** An admitted event of this kind starts the relate loop for the node. Not built. */
   readonly relate?: true;
+  /**
+   * Whether what a sender set is this event's payload. The door asks before any guard or `reduce` reads it, and replay
+   * never does. Only the answer is used: the line keeps what was signed, so `reduce` reads that and not `value`.
+   */
   readonly parse: (raw: unknown) => Parsed<P>;
 }
 /** One of a kind's events, with the payload its spec parses. */
@@ -702,6 +706,8 @@ export interface RegisteredKind {
    */
   readonly stepByGuards: (holds: readonly string[]) => (state: NodeState<string, unknown>, kind: string, payload: unknown, ctx: StepCtx) => Outcome<string, unknown>;
   readonly table: MachineTable;
+  /** Why a payload is not the event's, or null when it is. The door asks it of what a sender sent (`EventSpec.parse`). */
+  readonly misread: (event: string, payload: unknown) => string | null;
   /** The rules of its fields, by state. The door asks them of a write and replay never does, so they are not in the table. */
   readonly fields: Readonly<Record<string, FieldRules>>;
   /** The state a node of this kind is in before its first event. A derived kind has none. */
@@ -788,6 +794,10 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
         step(driven as NodeKind<string, unknown, Record<string, unknown>>, state, { kind: k, payload }, ctx) as Outcome<string, unknown>;
     }
     : () => derivedStep;
+  const misread = (event: string, payload: unknown): string | null => {
+    const read = kind.source === "events" ? kind.events[event as keyof M & string]?.parse(payload) : undefined;
+    return read?.ok === false ? read.why : null;
+  };
   const stored = kind.source === "events" && kind.stored
     ? { record: kind.stored.record, parts: kind.stored.parts ?? null, names_events: kind.stored.intents !== undefined }
     : null;
@@ -828,7 +838,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const replayRaw = kind.source === "events" ? across : null;
   const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
   const registered: RegisteredKind = {
-    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, stepByGuards, table, misread, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,

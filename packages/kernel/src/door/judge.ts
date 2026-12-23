@@ -74,10 +74,12 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       const value = name === "id" ? parsed.part ?? parsed.key : change?.set[name] ?? (state.data as Record<string, unknown> | null)?.[name];
       return typeof value === "string" ? value : token;
     });
-    const asked = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
+    const payload = payloadOf(kind, e.event, change), misread = spec ? kind.misread(e.event, payload) : null;
+    if (misread !== null) return refuse("no-event", `${e.node}: what ${e.event} was sent is not its payload: ${misread}`);
+    const asked = kind.stepRaw(state, e.event, payload, ctx);
     // A person may have given this class of decision away before. It covers the move and never the content: `said` and `fields` still hold it.
     const right = asked.held && envelope.entryclass === "draft" && spec?.right !== undefined && model.holds(spec.right, actor, (of) => world.nodes(of) ?? []) ? spec.right : undefined;
-    const out = right === undefined ? asked : kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), { ...ctx, admitted: true });
+    const out = right === undefined ? asked : kind.stepRaw(state, e.event, payload, { ...ctx, admitted: true });
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
     if (out.held && envelope.entryclass === "observation") return refuse("authority", told(spec?.why ?? ""));
     if (out.held || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
