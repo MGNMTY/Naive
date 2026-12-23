@@ -1,0 +1,28 @@
+{
+  "id": "verifier-evidence-limit",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-507",
+        "case": "a change so wide that its quick check outlasts the evidence job still gets a verdict: the quick check is stopped first and what it did not reach is left to the required checks",
+        "test": "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "skeleton": "3980a7651bdc59ece87c086dcaf8f34ae96ea144",
+    "frozen": [
+      "packages/daedalus/scripts/ship/verifier-verdict-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KExVasXsYNeKJJJCayzSRA"
+  }
+}
