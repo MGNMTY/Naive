@@ -56,7 +56,18 @@ const inPlace = (n: ts.Node): boolean => {
 
 /** Every string of one file that stands for a record type. `types` maps a record route to its type's id. Pure. */
 export const placesIn = (file: string, text: string, types: ReadonlyMap<string, string>): Found[] => {
-  return [];
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const found: Found[] = [];
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return;
+    if (ts.isStringLiteralLike(n)) {
+      const place = n.text.replace(/\/\[id\]$/, ""), type = types.get(place);
+      if (type !== undefined && (place.includes("/") || inPlace(n))) found.push({ file, line: source.getLineAndCharacterOfPosition(n.getStart()).line + 1, process: processOf(file), place, type });
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(source);
+  return found;
 };
 
 /** How often each process writes each place, sorted. Pure. */
@@ -73,7 +84,16 @@ const exportOf = (type: string): string => type.split("-").map((w) => w.charAt(0
 
 /** Each place written more often than the list allows, named by its last string, and each entry the code has gone below. Pure. */
 export const placeProblems = (found: readonly Found[], listed: Places): string[] => {
-  return [];
+  const now = tally(found);
+  const over = Object.entries(now).flatMap(([process, places]) => Object.entries(places).flatMap(([place, n]) => {
+    const was = listed[process]?.[place] ?? 0, last = found.findLast((f) => f.process === process && f.place === place);
+    return n > was && last ? [`${last.file}:${last.line}: ${process} names the record type ${last.type} by the string "${place}"${was ? ` (${n} times, ${was} listed)` : ""}; import ${exportOf(last.type)} from packages/naive/src/records/types/${last.type}.record.ts and work its place out from it (placeRouteOf in packages/naive/src/engine/program/facts.ts)`] : [];
+  }));
+  const under = Object.entries(listed).flatMap(([process, places]) => Object.entries(places).flatMap(([place, was]) => {
+    const n = now[process]?.[place] ?? 0;
+    return n < was ? [`${process}: "${place}" is listed ${was} times and written ${n}; lower the list: node packages/naive/src/checks/check-program-places.ts --lower prints it`] : [];
+  }));
+  return [...over, ...under];
 };
 
 /** The list lowered to today's strings: an entry goes down or away, never up. Pure. */

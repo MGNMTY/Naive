@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-program-places-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0d3b05be9b53b076be9a1823549de73b28a68ce4",
     "frozen": [
       "packages/naive/src/checks/check-program-places-test.ts"
     ],
