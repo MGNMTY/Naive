@@ -1,0 +1,56 @@
+{
+  "id": "naive-record-edges",
+  "realizes": [
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-188",
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a record's fields are its node's data, and each reference is an edge",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a connection whose calls fail harms a service two steps away until they succeed or it is revoked",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "an open incident harms the services it names, stops when it is resolved, and again when it is reopened",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a write that changes only content moves the edge, and a field taken away takes its edge with it",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a reference to the record's whole makes the other record the dependent",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a reference to a node with no edge word, and a word on a reference to no node, are refused",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/record-edges-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/record-edges-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
