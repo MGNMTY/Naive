@@ -426,6 +426,7 @@ export const steps: Step[] = [
   ["the stack register (every name a tracked package.json or pin file holds is in packages/daedalus/scripts/stack-register.json at the version it pins, and each entry names a view that exists or none, EE-355)", "node", ["packages/daedalus/scripts/check-stack-register.ts"]],
   ["the stack register check breaks on copies that violate it", "node", ["packages/daedalus/scripts/check-stack-register-test.ts"]],
   ["vendored repositories match their pins (tools/repos/effect is the installed effect version)", "node", ["packages/daedalus/scripts/vendored.ts"]],
+  ["the vendored XState source is the one in XState's own repository at its release tag (asks github.com)", "node", ["packages/daedalus/scripts/vendored.ts", "--upstream"]],
   ["vendored check breaks on copies", "node", ["packages/daedalus/scripts/vendored-test.ts"]],
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["packages/daedalus/scripts/quick-check-test.ts"]],
   ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["packages/daedalus/scripts/ship/pr-watchdog-test.ts"]],

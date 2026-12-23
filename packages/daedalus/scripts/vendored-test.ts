@@ -8,7 +8,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { Effect } from "effect";
 import { ProcessFake } from "../../kernel/src/ports/process.ts";
-import { check, edited, VENDORED } from "./vendored.ts";
+import { MemoryFs } from "../../kernel/src/ports/fs.ts";
+import { check, edited, notUpstream, VENDORED } from "./vendored.ts";
 
 const copy = (pin: string, vendored: string | null): string => {
   const root = mkdtempSync(join(tmpdir(), "vendored-"));
@@ -40,4 +41,8 @@ const hashes = (tree: string): Promise<string[]> => Effect.runPromise(edited("/r
 assert.deepEqual(await hashes(upstream.tree), [], "the release's own files pass");
 assert.match((await hashes("0".repeat(40))).join("\n"), /is not the source of xstate@5\.33\.5/, "one edited file changes the folder's hash and fails");
 console.log("ok    a vendored file that differs from the release fails");
+const released = (tree: string): Promise<string[]> => Effect.runPromise(notUpstream().pipe(Effect.provide([MemoryFs({}), ProcessFake(({ args }) => ({ status: 0, stdout: args?.[0] === "rev-parse" ? tree : "", stderr: "" }))])));
+assert.deepEqual(await released(upstream.tree), []);
+assert.match((await released("0".repeat(40))).join("\n"), /statelyai\/xstate has packages\/core at xstate@5\.33\.5 as 0+, and VENDORED says/, "a hash that is not the release's fails");
+console.log("ok    a hash the library's own repository does not have fails");
 console.log("pass  vendored check breaks on copies");
