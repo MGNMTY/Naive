@@ -69,6 +69,11 @@
       "why": "The import rules leave test files out of the units and refuse shipped code that imports a test. The lists of layers, limits and baselines name the new paths, and one baseline gets shorter."
     },
     {
+      "paths": "packages/create-venture/test.ts",
+      "verdict": "keep",
+      "why": "Its pack test asks npm for errors only, because the list of packed files, with their longer paths, outgrows the buffer the test reads npm's output into."
+    },
+    {
       "paths": "packages/daedalus/src/**",
       "verdict": "keep",
       "why": "The placement list loses the folder that ends, and three readers of git's list of files take a larger limit or know a shared test helper."
