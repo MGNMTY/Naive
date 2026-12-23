@@ -1,4 +1,4 @@
-// Breaks packages/daedalus/scripts/vendored.ts on copies: a vendored version that differs from the pin, and a missing copy.
+// Breaks packages/daedalus/scripts/vendored.ts on copies: a vendored version that differs from the pin, a missing copy, and an edited file.
 // A copy carries every entry of VENDORED, so adding one to the list is tested here without a case of its own.
 //
 //   node packages/daedalus/scripts/vendored-test.ts
@@ -6,7 +6,9 @@ import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { check, VENDORED } from "./vendored.ts";
+import { Effect } from "effect";
+import { ProcessFake } from "../../kernel/src/ports/process.ts";
+import { check, edited, VENDORED } from "./vendored.ts";
 
 const copy = (pin: string, vendored: string | null): string => {
   const root = mkdtempSync(join(tmpdir(), "vendored-"));
@@ -33,4 +35,9 @@ for (const [name, pin, vendored, expected] of cases) {
     console.log(`ok    ${name}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
+const upstream = VENDORED.find((v) => v.upstream)!.upstream!;
+const hashes = (tree: string): Promise<string[]> => Effect.runPromise(edited("/repo").pipe(Effect.provide(ProcessFake(() => ({ status: 0, stdout: `${tree}\n`, stderr: "" })))));
+assert.deepEqual(await hashes(upstream.tree), [], "the release's own files pass");
+assert.match((await hashes("0".repeat(40))).join("\n"), /is not the source of xstate@5\.33\.5/, "one edited file changes the folder's hash and fails");
+console.log("ok    a vendored file that differs from the release fails");
 console.log("pass  vendored check breaks on copies");
