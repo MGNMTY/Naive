@@ -585,6 +585,8 @@ export const steps: Step[] = [
   ["kernel design: a timer lives while its state is active, a release compares the dates a node waits on, and each due date is its own work (models/chained-timer, models/timer)", "node", ["packages/kernel/src/machine/timers-test.ts"]],
   ["kernel design: a read as of a valid time folds only moves the table has, and shows a correction from its stated time (models/valid-time)", "node", ["packages/kernel/src/reads/valid-time-test.ts"]],
   ["kernel design: content a person approved changes only by a person, worked out from the kind's own table (models/content-change)", "node", ["packages/kernel/src/door/content-change-test.ts"]],
+  ["Polity on the kernel: a contract among three equals, from an empty model to its end by the rule they agreed (EE-497)", "node", ["packages/kernel/test/apps/polity/walk.ts"]],
+  ["Polity on the kernel: nobody consents, answers a draft, rewords or performs for another (EE-497)", "node", ["packages/kernel/test/apps/polity/wrong-turns-test.ts"]],
   ["kernel design: a payload holds one part per event, what it changed, with its own salt, digest and key", "node", ["packages/kernel/src/reads/payload-parts-test.ts"]],
   ["lean canvas: the shared kernel, owners from the data model, the gate-first roadmap, unlocks, each box at its own route (EE-155)", "node", ["packages/naive/src/engine/lean-canvas-test.ts"]],
   ["venture anatomy: every cell unknown at init, a router write raises confidence, as-of and valid-at time travel, S-K coverage, views, routes (EE-157)", "node", ["packages/naive/src/engine/venture-anatomy-test.ts"]],

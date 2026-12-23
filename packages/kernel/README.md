@@ -31,6 +31,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/door/node-version-test.ts`](./src/door/node-version-test.ts) | An edge pinned to what a node said goes stale once the node says something else |
 | [`src/door/field-rules.ts`](./src/door/field-rules.ts), [`src/door/field-rules-test.ts`](./src/door/field-rules-test.ts) | The rules a kind gives its fields in each state, asked of every write |
 | [`src/door/limits.ts`](./src/door/limits.ts), [`src/door/limits-test.ts`](./src/door/limits-test.ts) | The size of an envelope and the number of lines a signer may add in a window |
+| [`test/apps/polity/`](./test/apps/polity/FEATURES.md) | An application of the kernel in which no person decides for another: a contract among three equals, walked from empty to its end, and what must not happen between them |
 | [`src/reads/index.ts`](./src/reads/index.ts), [`src/door/index.ts`](./src/door/index.ts), [`src/machine/index.ts`](./src/machine/index.ts) | The way into each folder for the folders beside it |
 | [`src/reads/world.ts`](./src/reads/world.ts) | `worldAt`, every node's state after a timeline's lines, and what its edges bring. The door judges against it. `versionOf` is the hash of what a node says, which an edge may pin |
 | [`src/reads/payload-parts.ts`](./src/reads/payload-parts.ts), [`src/reads/payload-parts-test.ts`](./src/reads/payload-parts-test.ts) | What a line's payload holds: one part per event with its own key, salt and digest, and a node's content folded from the changes |
