@@ -12073,7 +12073,7 @@ export type SigningKey = {
    * @format date-time
    */
   proposed_at: string;
-  /** The answer of the holder's passkey that approved this key on a hosted box (EE-342): since when, and the three parts of a WebAuthn assertion in base64url. What it approved is worked out again from public_key, label, from and expires, so it cannot be read as an approval of another key (packages/naive/src/interfaces/hosted/approval.ts) */
+  /** The answer of the holder's passkey that approved this key on a hosted box (EE-342): since when, and the three parts of a WebAuthn assertion in base64url. What it approved is worked out again, from public_key, label, from and expires for a device's key, and from public_key and from for another passkey, so it cannot be read as an approval of another key (packages/naive/src/interfaces/hosted/approval.ts) */
   approval?: {
     /**
      * @format date-time
@@ -12102,6 +12102,16 @@ export type SigningKey = {
      */
     at: string;
     why: string;
+    /** For a passkey: what a passkey of the same person answered when it removed this one (hosted boxes only, EE-342), in the shape of the approval above */
+    approval?: {
+      /**
+       * @format date-time
+       */
+      from: string;
+      client_data: string;
+      authenticator_data: string;
+      signature: string;
+    };
   };
 };
 

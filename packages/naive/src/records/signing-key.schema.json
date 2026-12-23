@@ -25,7 +25,7 @@
       "type": "object",
       "required": ["from", "client_data", "authenticator_data", "signature"],
       "additionalProperties": false,
-      "description": "The answer of the holder's passkey that approved this key on a hosted box (EE-342): since when, and the three parts of a WebAuthn assertion in base64url. What it approved is worked out again from public_key, label, from and expires, so it cannot be read as an approval of another key (packages/naive/src/interfaces/hosted/approval.ts)",
+      "description": "The answer of the holder's passkey that approved this key on a hosted box (EE-342): since when, and the three parts of a WebAuthn assertion in base64url. What it approved is worked out again, from public_key, label, from and expires for a device's key, and from public_key and from for another passkey, so it cannot be read as an approval of another key (packages/naive/src/interfaces/hosted/approval.ts)",
       "properties": {
         "from": { "type": "string", "format": "date-time" },
         "client_data": { "type": "string", "minLength": 1 },
@@ -53,7 +53,19 @@
         "by": { "type": "string", "pattern": "^key-[0-9a-f]{16}$", "description": "The key that signed the revocation, once the business has an active person key" },
         "person": { "type": "string", "minLength": 1 },
         "at": { "type": "string", "format": "date-time" },
-        "why": { "type": "string", "minLength": 1 }
+        "why": { "type": "string", "minLength": 1 },
+        "approval": {
+          "type": "object",
+          "required": ["from", "client_data", "authenticator_data", "signature"],
+          "additionalProperties": false,
+          "description": "For a passkey: what a passkey of the same person answered when it removed this one (hosted boxes only, EE-342), in the shape of the approval above",
+          "properties": {
+            "from": { "type": "string", "format": "date-time" },
+            "client_data": { "type": "string", "minLength": 1 },
+            "authenticator_data": { "type": "string", "minLength": 1 },
+            "signature": { "type": "string", "minLength": 1 }
+          }
+        }
       }
     }
   }
