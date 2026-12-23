@@ -186,7 +186,8 @@ const retirementRecords = Effect.fnUntraced(function* (dir: string): Effect.fn.R
   const out: { path: string, record: unknown }[] = [];
   for (const glob of venturePaths(readDataModel().records.find((r) => r.id === "element-retirement"))) {
     const folder = dirname(glob);
-    for (const f of yield* fs.list(join(dir, folder))) if (f.endsWith(".json")) out.push({ path: `${folder}/${f}`, record: yield* readJson(join(dir, folder, f)) });
+    const at = ventureFile(dir, folder);
+    for (const f of yield* fs.list(at)) if (f.endsWith(".json")) out.push({ path: `${folder}/${f}`, record: yield* readJson(join(at, f)) });
   }
   return out;
 });
