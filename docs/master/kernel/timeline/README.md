@@ -10,10 +10,10 @@ An executable model has one timeline: an append-only log of every admitted event
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
 | Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
-| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
+| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
-| Encoded as schema | partial: the line and counter in `timeline.ts`; the envelope and port are not built |
-| Implemented | partial: the file adapter, the shared counter and lock, crash repair, upcasters and signed snapshots |
+| Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
+| Implemented | partial: the port and its adapter in memory, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
@@ -49,7 +49,7 @@ Provided, the port:
 
 | Operation | Does |
 |---|---|
-| `append(line, expected)` | Compare and append: `expected` is the executable model's last sequence the writer read; refused with `HeadMoved` when any line landed since ([compare-append.ts](../../../../packages/naive/src/platform/graph/compare-append.ts)); else takes the next sequence, chains the line and returns its receipt |
+| `append(line, expected)` | Compare and append: `expected` is the executable model's last sequence the writer read; refused with `HeadMoved` when any line landed since ([timeline.ts](../../../../packages/kernel/src/ports/timeline.ts)); else takes the next sequence, chains the line and returns its receipt |
 | `read(from)` | The lines from a sequence, in order, upcast on read |
 | `head()` | The executable model's sequence and Merkle root |
 | `checkpoint()` | A signed tree head, handed outside the executable model |
@@ -89,7 +89,7 @@ Provided: the timeline is the executable model's observation record; exported li
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`). Compare and append, `prove` and the port are not built.
+Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppend`), `packages/kernel/src/ports/timeline-memory.ts` (its adapter in memory) and `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`).
 
 ### Authority
 
@@ -101,7 +101,7 @@ Bound to `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `pac
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/timeline.ts` (`TimelineLine`). The envelope, table version and vocabulary hash fields are not built.
+Bound to `packages/kernel/src/ports/timeline.ts` (`Envelope`, `Judged`, `Line`, with the table version per event and the vocabulary hash) and `packages/naive/src/platform/graph/timeline.ts` (`TimelineLine`, the lines Naive writes today).
 
 ### Derivation
 
@@ -125,8 +125,7 @@ A kind's table version names its states, events, rows and guards. It does not co
 
 ```ts
 export const startTimer = (timer: string, rule: (at: number) => number, at: number): StartedTimer => ({ timer, due: rule(at) });
-export const dueOnReplay = (line: { readonly timers?: readonly StartedTimer[] }, timer: string): number | undefined =>
-  line.timers?.find((t) => t.timer === timer)?.due;
+export const dueOnReplay = (moved: MovedEvent, timer: string): number | undefined => moved.timers.find((t) => t.timer === timer)?.due;
 ```
 
 Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
@@ -136,7 +135,7 @@ export const admitRelease = (check: ReleaseCheck, versionChanged: boolean) =>
   check._tag === "Same" || versionChanged ? { _tag: "Release" } : { _tag: "Refused", rule: "replay-differs-same-version" };
 ```
 
-Both are in `packages/naive/src/platform/graph/compare-append.ts`, with tests in `compare-append-test.ts`. The check compares what replay produces, never a hash of code, so a change to a fold, a raise or a clear is caught the same way as a change to a row. It replays every history, because a fold change can show on one history and not on another (`onehistory.cfg`).
+The timer is in `packages/kernel/src/ports/timeline.ts`, tested in `timeline-contract.ts` beside it; the release check is in `packages/naive/src/platform/graph/compare-append.ts`, tested in `compare-append-test.ts`. The check compares what replay produces, never a hash of code, so a change to a fold, a raise or a clear is caught the same way as a change to a row. It replays every history, because a fold change can show on one history and not on another (`onehistory.cfg`).
 
 #### A restore loses nothing anyone was told
 
@@ -146,14 +145,14 @@ A host can be put back to an earlier point, for example by a Durable Object's po
 export const mayLeave = (seq: number, shippedThrough: number): boolean => seq <= shippedThrough;
 ```
 
-A sequence is then reused only for a line nobody outside ever saw, so message ids stay `(box, sequence)`. Shipped lines carry the same encrypted payloads, and the keys are never shipped with them, so an erased person's data stays unreadable after a restore ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla), `Erasure-archkeys.cfg`). `mayLeave` and `restoreFrom` are in `packages/naive/src/platform/graph/compare-append.ts`, with tests in `compare-append-test.ts`.
+A sequence is then reused only for a line nobody outside ever saw, so message ids stay `(box, sequence)`. Shipped lines carry the same encrypted payloads, and the keys are never shipped with them, so an erased person's data stays unreadable after a restore ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla), `Erasure-archkeys.cfg`). `mayLeave` and `restoreFrom` are in `packages/kernel/src/ports/timeline.ts`, tested in `timeline-contract.ts` beside it, and a shipped line that was changed is refused with `ChainBroken`.
 
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md).
 - **realizes:** [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json).
 - **allocation:** the SQLite adapter to [the hosted Naive platform](../../D13-hosted-platform/README.md); the file adapter to tests and the laptop.
-- **verify:** the models listed in the header; one conformance suite run against every adapter (not built).
+- **verify:** the models listed in the header; one conformance suite run against every adapter ([timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)).
 
 ## Runtime view
 
@@ -223,14 +222,14 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 |---|---|
 | [EE-384](../../../decisions/EE-384.json) the six parts of an executable model's history | the models above; builds not started |
 | [EE-391](../../../decisions/EE-391.json) no rewrite, upcasters | `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
-| [EE-500](../../../decisions/EE-500.json) table version and vocabulary hash on every line | [models/kind](../models/kind/KindVersion.tla); a frozen test (not built) |
+| [EE-500](../../../decisions/EE-500.json) table version and vocabulary hash on every line | [models/kind](../models/kind/KindVersion.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts) |
 
 ## Gap table
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The definition changes while an instance is live: a kind's table changes in a release while its nodes have lines; each line carries the table version it was admitted under, so replay reads it with that table or through an upcaster, and a pin move with no upcaster chain is refused; a change the table version does not name, to a fold, a raise, a clear or a deadline rule, is caught by replaying every history under old and new code, and deadlines are read from the line that started them ([KindVersion.tla](../models/kind/KindVersion.tla), [ReplayFix.tla](../models/replay-fix/ReplayFix.tla), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
-| 2 | answered | Something it read changes: `append(line, expected)` refuses `HeadMoved` when any node the judgment read or the line writes moved since the writer read it, and the writer is judged again ([JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts)) |
+| 1 | answered | The definition changes while an instance is live: a kind's table changes in a release while its nodes have lines; each line carries the table version it was admitted under, so replay reads it with that table or through an upcaster, and a pin move with no upcaster chain is refused; a change the table version does not name, to a fold, a raise, a clear or a deadline rule, is caught by replaying every history under old and new code, and deadlines are read from the line that started them ([KindVersion.tla](../models/kind/KindVersion.tla), [ReplayFix.tla](../models/replay-fix/ReplayFix.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts), [compare-append-test.ts](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
+| 2 | answered | Something it read changes: `append(line, expected)` refuses `HeadMoved` when any node the judgment read or the line writes moved since the writer read it, and the writer is judged again ([JudgeAtHead.tla](../models/judge-at-head/JudgeAtHead.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)) |
 | 3 | answered | What starts it, and can it start itself: the door appends a line after it judges an event; the timeline never appends on its own, and a timer stays a virtual event of replay that is never logged ([Admit.tla](../models/admit/Admit.tla), [`machine-test.ts`](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
 | 4 | answered | An input is missing: a line with no event version reads as version 1, an old line with no events reads as a baseline of its record, and a read with no upcaster chain to the release pin is refused ([`upcasters-test.ts`](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)) |
 | 5 | answered | A person or outside party answers late or never: a fact that arrives late is a new line whose valid time the actor states and whose record time the door sets, so an answer already read for a past record time never changes; the append waits on no one, and the actor gets a signed receipt at admission instead of waiting for the next checkpoint ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla), [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)) |
@@ -238,12 +237,12 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 | 7 | answered | An answer is wrong, and how that is caught: a line edited after it was chained fails the chain, a sequence number two journals share fails `check-timeline.ts`, a tampered snapshot fails its signature, and a rewritten log is caught against checkpoints held outside the executable model ([`check-timeline-test.ts`](../../../../packages/naive/src/platform/check-timeline-test.ts), [`upcasters-test.ts`](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)) |
 | 8 | answered | What bounds its cost and time: the live timeline is cut by sealing old segments into the archive, so replay starts from the newest checkpoint and folds only the live tail; a repeated read comes from the checkpoint cache; and the door limits each signer's lines in a window and each envelope's size ([Archive.tla](../models/archive/Archive.tla), [`durable-design-test.ts`](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [`door-limits-test.ts`](../../../../packages/naive/src/platform/graph/door-limits-test.ts)) |
 | 9 | answered | What leaves the box and cannot be undone: the signed receipt given at admission and the signed checkpoints handed outside; they cannot be called back, which is why nothing about a line leaves before it is shipped outside the host, no line is ever removed and erasure deletes a person's key and appends a tombstone instead ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 10 | answered | Two of it run at once on the same thing: two writers on one node race at compare and append and the second is refused and judged again; two journals take their numbers from one counter under one lock ([Admit.tla](../models/admit/Admit.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
-| 11 | answered | It is ended, cancelled or retired part way: a crash after the line and before the counter is repaired from the journal's tail on the next append, a ledger crash leaves a gap and never a number twice, and a seal folds every line up to and including the segment's last, so a seal cut short loses nothing; a host restored to an earlier point replays every shipped line ([Archive.tla](../models/archive/Archive.tla), [Restore.tla](../models/restore/Restore.tla), [`compare-append-test.ts`](../../../../packages/naive/src/platform/graph/compare-append-test.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
+| 10 | answered | Two of it run at once on the same thing: two writers on one node race at compare and append and the second is refused and judged again; two journals take their numbers from one counter under one lock ([Admit.tla](../models/admit/Admit.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a crash after the line and before the counter is repaired from the journal's tail on the next append, a ledger crash leaves a gap and never a number twice, and a seal folds every line up to and including the segment's last, so a seal cut short loses nothing; a host restored to an earlier point replays every shipped line ([Archive.tla](../models/archive/Archive.tla), [Restore.tla](../models/restore/Restore.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
 | 12 | answered | Who may act on it, and who decides: only the door appends; the release pin that decides which table versions are read moves by a person's act, or by the host's observation when no result and no table version changes ([PinMove.tla](../models/pin-move/PinMove.tla)); erasure is a person's signed act ([`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
 
 ## Open work
 
-- Build the port, the envelope fields and compare and append; move the file timeline behind the port (not built).
+- Move the file timeline behind the port (not built).
 - Build the SQLite adapter with the hosted Naive platform, and the Postgres adapter when Polity needs it (not built).
 - Fold the box-history and box-erasure models into this view by the five-step pass (not built).

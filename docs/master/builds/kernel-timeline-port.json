@@ -61,7 +61,7 @@
     "acceptance": [
       "packages/kernel/src/ports/timeline-memory-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e46691b0a3d2cb2357614698dfdbeb343295d6d0",
     "frozen": [
       "packages/kernel/src/ports/timeline-contract.ts",
       "packages/kernel/src/ports/timeline-memory-test.ts"
