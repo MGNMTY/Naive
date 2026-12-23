@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/vocabulary/README.md",
+  "anchor": "9032d489ea7d250f",
+  "owner": "F-master",
+  "text": "- Open the unions in `machine.ts` to the merged vocabulary, with the `kindProblems` rule that a kind uses only its words (not built)."
+}

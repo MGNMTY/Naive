@@ -38,7 +38,7 @@
     "acceptance": [
       "packages/kernel/src/vocabulary/vocabulary-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "28b01a906db7484ca34ef23e7f3f863e8198a7ca",
     "frozen": [
       "packages/kernel/src/vocabulary/vocabulary-test.ts"
     ],
