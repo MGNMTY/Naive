@@ -211,7 +211,6 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - A new check that starts on a repository already breaking its rule ships a baseline of today's violations that may only shrink, registered in `BASELINES` in `packages/daedalus/scripts/preflight-baselines.ts` with the check that decides it and the files a fix may touch (EE-409).
   Clear a baseline by fixing a listed violation and running its check with `--fix`; never add an entry to make a check pass.
   A pull request that only lowers baselines and touches their declared fix targets is shrink work and needs no build record.
-- Code sits in the folder its users share (EE-528): `packages/daedalus/scripts/code-placement.ts` fails on others, save a list that may only shrink.
 - Use an established term with its standard meaning before coining one (EE-014).
   `packages/naive/src/terms/ontology.json` is canonical for nouns.
 - Decisions are logged one file per decision: write `docs/decisions/EE-<NNN>.json`, the next free id.
@@ -230,8 +229,8 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 
 ### Pull requests and the verifier
 
-- Claim a build before you write its code (D11, "Claims: one agent per build") with the `take` command above, on a branch that carries the build record.
-  `node packages/daedalus/scripts/claims.ts list` shows who holds what.
+- Claim a build before you write its code (D11, "Claims: one agent per build"): `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
+  `node packages/daedalus/scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
   Push at least once a day or the claim expires, and the hourly `claims-expiry` workflow deletes it; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
   The preflight workflow checks the claim and the `Claim:` trailers on every pull request labelled `open-build`.
 - Before a builder pauses, stops or lets a claim go, it comments on its pull request under the heading `Where I stopped`: the acceptance tests that pass and fail, the last command it ran and its result, what it would do next, and anything it found wrong in the spec.
