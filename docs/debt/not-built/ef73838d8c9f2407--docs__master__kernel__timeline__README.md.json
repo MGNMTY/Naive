@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/timeline/README.md",
-  "anchor": "ef73838d8c9f2407",
-  "owner": "F-master",
-  "text": "- Build the SQLite adapter with the hosted Naive platform, and the Postgres adapter when Polity needs it (not built)."
-}

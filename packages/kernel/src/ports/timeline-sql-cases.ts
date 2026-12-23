@@ -3,7 +3,7 @@
 // random work it answers exactly as the timeline in memory does.
 
 import assert from "node:assert/strict";
-import { Effect, Layer, Stream } from "effect";
+import { Data, Effect, Layer, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import { type SqlRun, SqlStore } from "./sql.ts";
 import { act } from "./timeline-contract.ts";
@@ -18,16 +18,18 @@ type Port = typeof Timeline.Service;
 const open = (store: Store, limits = LIMITS, from: readonly Line[] = []) => Timeline.pipe(Effect.provide(sqlTimeline(from, limits).pipe(Layer.provide(Layer.succeed(SqlStore, store)))));
 const run = (store: Store, text: string, ...values: readonly (string | number)[]) => store.transact((sql) => sql(text, ...values));
 
+/** A process that ended part way through its transaction. */
+class Stopped extends Data.TaggedError("Stopped") {}
 /** A store that stops at the nth statement of each transaction, or after the last one when it has fewer. */
 const stopsAt = (store: Store, nth: number, orAtTheEnd: boolean): Store => ({
   transact: (body) => store.transact((sql) => {
     let ran = 0;
     const counted: SqlRun = (text, ...values) => {
-      if (++ran === nth) throw new Error("the process stopped");
+      if (++ran === nth) throw new Stopped();
       return sql(text, ...values);
     };
     const out = body(counted);
-    if (orAtTheEnd && ran < nth) throw new Error("the process stopped before the commit");
+    if (orAtTheEnd && ran < nth) throw new Stopped();
     return out;
   }),
 });
@@ -139,7 +141,7 @@ export const sqlTimelineCases = (layer: Layer.Layer<typeof SqlStore.Identifier, 
     for (const [i, id] of ["a", "b", "c"].entries()) yield* t.append(observation(id), i);
     const body = String((yield* run(store, "SELECT body FROM line WHERE seq = 2"))[0]?.["body"]);
     const put = (text: string) => run(store, "UPDATE line SET body = ? WHERE seq = 2", text);
-    const refusedAt = (seq: number) => Effect.gen(function* () {
+    const refusedAt = Effect.fnUntraced(function* (seq: number) {
       for (const after of [0, 1]) {
         const e = yield* Effect.flip(t.read(after));
         assert.deepEqual([e._tag, "seq" in e && e.seq], ["ChainBroken", seq]);
