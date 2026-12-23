@@ -132,6 +132,18 @@
     }
   },
   {
+    "id": "daedalus:program-places",
+    "file": "packages/naive/src/checks/check-program-places.ts",
+    "about": "A program's guards, checks and tasks name a record type by its imported module, never by a route written out; the strings on main are listed by process and place and only shrink (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-program-places.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:unread-fields",
     "file": "packages/naive/src/checks/check-unread-fields.ts",
     "about": "Every field an element or a program states is read by code that runs, so no module claims what no code does; the fields nothing read when the check started are listed by name and only shrink (EE-483).",

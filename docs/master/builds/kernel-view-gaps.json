@@ -1,0 +1,57 @@
+{
+  "id": "kernel-view-gaps",
+  "realizes": [
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-499",
+    "EE-502"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/models/chained-timer/ChainedTimer.tla",
+        "case": "a release that moves a grace period already running is a difference, though the state is the same",
+        "test": "packages/naive/src/platform/graph/timers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/models/timer/Timer.tla",
+        "case": "a repeating timer's work has one key per due date",
+        "test": "packages/naive/src/platform/graph/timers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/models/valid-time/ValidTime.tla",
+        "case": "a line stated earlier than the move before it never leaves a move with no row",
+        "test": "packages/naive/src/platform/graph/valid-time-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/models/content-change/ContentChange.tla",
+        "case": "an agent's change to approved content is held, also when the write keeps the state or rides on a move anyone may make",
+        "test": "packages/naive/src/platform/graph/content-change-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "a back-dated correction carries no later fact into an earlier read, and erasing one person leaves the other's part proved",
+        "test": "packages/naive/src/platform/graph/payload-parts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/timers-test.ts",
+      "packages/naive/src/platform/graph/valid-time-test.ts",
+      "packages/naive/src/platform/graph/content-change-test.ts",
+      "packages/naive/src/platform/graph/payload-parts-test.ts"
+    ],
+    "skeleton": "05cb7bb52898165ba51f4dce95d9439739b0cad7",
+    "frozen": [
+      "packages/naive/src/platform/graph/timers-test.ts",
+      "packages/naive/src/platform/graph/valid-time-test.ts",
+      "packages/naive/src/platform/graph/content-change-test.ts",
+      "packages/naive/src/platform/graph/payload-parts-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S"
+  }
+}

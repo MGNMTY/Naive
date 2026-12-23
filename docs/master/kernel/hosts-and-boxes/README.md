@@ -15,7 +15,7 @@ An executable model is one organization: one door, one timeline, one key set, on
 | Encoded as schema | no |
 | Implemented | partial: the file host |
 | Sources | [EE-344](../../../decisions/EE-344.json), [EE-383](../../../decisions/EE-383.json), [EE-389](../../../decisions/EE-389.json) |
-| Fold pass | new view of 2026-12-22, not verified: the design is incomplete (open gap rows, node aspects missing) |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | the executable model as tenant ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns
@@ -88,11 +88,11 @@ Bound to `packages/kernel/src/ports/fs.ts` (the file host). Each host is an adap
 
 #### The Durable Object host
 
-One Durable Object per executable model. Its SQLite storage holds the executable model's timeline (one row per line: sequence, envelope, hash), its checkpoints and its outbox. A Durable Object runs one request at a time, so compare and append is a read of the node's version and an insert in one storage transaction. Its one alarm is set to the executable model's earliest owed timer ([Timer wake-ups](../durable-work/README.md#timer-wake-ups)). Draft PR 638 is the spike.
+One Durable Object per executable model. Its SQLite storage holds the executable model's timeline (one row per line: sequence, envelope, hash), its checkpoints and its outbox. A Durable Object runs one request at a time, so compare and append is a read of the executable model's last sequence and an insert in one storage transaction ([the door](../door-and-entry-classes/README.md#compare-and-append-at-the-models-head)). Its one alarm is set to the executable model's earliest owed timer ([Timer wake-ups](../durable-work/README.md#timer-wake-ups)). Draft PR 638 is the spike.
 
 #### The Postgres host
 
-One table per kind of row, keyed by executable model and sequence. Compare and append is one serializable transaction that reads the node's version and inserts the line, with an advisory lock on the executable model so two writers to one executable model queue. Timers come from a scheduler that reads the earliest owed timer per executable model.
+One table per kind of row, keyed by executable model and sequence. Compare and append is one serializable transaction that reads the executable model's last sequence and inserts the line, with an advisory lock on the executable model so two writers to one executable model queue. Timers come from a scheduler that reads the earliest owed timer per executable model.
 
 ### Authority
 
@@ -123,7 +123,7 @@ const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused" | "sta
 };
 ```
 
-`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `relayNext` in `packages/naive/src/platform/graph/messages.ts` sets when: the wait doubles from one minute up to one hour, for seven days from the first send, and then `giveup` makes the message `stale`, raising the stale cause on the sending node so a person decides whether to send it again or drop it (Torian, 2026-12-22 10:58Z). `refused` is final, never retried, and raises a cause on the sending node. A receiver that is paused or closing can come back, because a person may resume it or cancel the close, so its door answers "not now" (`receiverAnswer` in the same file). The relay treats that as `lost` and keeps trying. Only a deleted receiver refuses at its door, so only then does the message go `refused` without the receiver judging it ([models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla)). The grace period after a close is 30 days and the relay stops after seven, so a message to a closing receiver can go `stale` first, and a person then decides about it. The relay sends a line's message only once the line is shipped outside the host ([a restore loses nothing anyone was told](../timeline/README.md#a-restore-loses-nothing-anyone-was-told)). There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
+`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `relayNext` in `packages/naive/src/platform/graph/messages.ts` sets when: the wait doubles from one minute up to one hour, for seven days from the first send, and then `giveup` makes the message `stale`, raising the stale cause on the sending node so a person decides whether to send it again or drop it (Torian, 2026-12-22 10:58Z). `refused` is final, never retried, and raises the `run-failed` cause on the sending node. A receiver that is paused or closing can come back, because a person may resume it or cancel the close, so its door answers "not now" (`receiverAnswer` in the same file). The relay treats that as `lost` and keeps trying. Only a deleted receiver refuses at its door, so only then does the message go `refused` without the receiver judging it ([models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla)). The grace period after a close is 30 days and the relay stops after seven, so a message to a closing receiver can go `stale` first, and a person then decides about it. The relay sends a line's message only once the line is shipped outside the host ([a restore loses nothing anyone was told](../timeline/README.md#a-restore-loses-nothing-anyone-was-told)). There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
 
 ### Structure
 

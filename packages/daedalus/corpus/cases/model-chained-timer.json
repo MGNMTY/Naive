@@ -1,0 +1,33 @@
+[
+  {
+    "id": "model-chained-timer-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "chained-timer",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/chained-timer",
+      "design.cfg"
+    ],
+    "about": "chained-timer/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-chained-timer-stateonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "chained-timer",
+      "cfg": "stateonly.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/chained-timer",
+      "stateonly.cfg"
+    ],
+    "about": "chained-timer/stateonly.cfg is a bug config: TLC must find StartedStays broken.",
+    "expect": "fail",
+    "says": "breaks StartedStays"
+  }
+]

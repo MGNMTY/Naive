@@ -10,12 +10,12 @@ An executable model has one timeline: an append-only log of every admitted event
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
 | Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
-| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
+| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
-| Implemented | partial: the port and its adapter in memory, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
+| Implemented | partial: the port and its adapters in memory and in a folder, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns
@@ -30,7 +30,7 @@ An executable model has one timeline: an append-only log of every admitted event
 ```mermaid
 flowchart LR
   Door --> Port[Timeline port]
-  Port --> F[File adapter: .naive/timeline.json and journals]
+  Port --> F[File adapter: a folder with one file per line]
   Port --> S[SQLite adapter: one Durable Object per executable model]
   Port --> PG[Postgres adapter: Polity act log, later]
   Port --> CP[Signed checkpoints, held outside the executable model]
@@ -63,11 +63,11 @@ Provided: only the door calls `append`; `check-authority.ts` fails any other cal
 
 ### Behavior
 
-Provided: the log only grows. A crash between line and counter is repaired on the next append. A sandbox copy never merges back (EE-385). A sandbox's result returns only as a new act through the door. A late correction is a new line whose valid time the actor states, and it never edits the line it corrects. Every journal takes its sequence from the one counter, and [`check-timeline.ts`](../../../../packages/naive/src/platform/check-timeline.ts) fails a sequence number two journals share. Required: none.
+Provided: the log only grows. A crash between line and counter is repaired on the next append in Naive's journals. The file adapter has no counter to repair: a line is written under another name and then linked to its sequence, and a link never replaces a file, so of two writers at one sequence exactly one lands. A sandbox copy never merges back (EE-385). A sandbox's result returns only as a new act through the door. A late correction is a new line whose valid time the actor states, and it never edits the line it corrects. Every journal takes its sequence from the one counter, and [`check-timeline.ts`](../../../../packages/naive/src/platform/check-timeline.ts) fails a sequence number two journals share. Required: none.
 
 ### Structure
 
-Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, with its outcome (moved with the guards that held, held, or refused with its rule) and the door's stamps (table version per event, vocabulary hash, record time), ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (encrypted under the subject person's key when it carries their data) + chain position. Required: none.
+Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, with its outcome (moved with the guards that held, held, or refused with its rule) and the door's stamps (table version per event, vocabulary hash, record time), ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (one part per event, each encrypted under the key of the person it is about; [what the payload holds](#what-the-payload-holds)) + chain position. Required: none.
 
 ### Derivation
 
@@ -89,7 +89,7 @@ Provided: the timeline is the executable model's observation record; exported li
 
 ### Function
 
-Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppend`), `packages/kernel/src/ports/timeline-memory.ts` (its adapter in memory) and `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`).
+Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppend`), `packages/kernel/src/ports/timeline-memory.ts` (its adapter in memory), `packages/kernel/src/ports/timeline-files.ts` (its adapter in a folder) and `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`).
 
 ### Authority
 
@@ -97,7 +97,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the only writer through t
 
 ### Behavior
 
-Bound to `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
+Bound to `packages/kernel/src/ports/timeline-files.ts` (one writer per sequence), `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
 
 ### Structure
 
@@ -115,6 +115,23 @@ Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`) and `pac
 
 Bound to `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapshots). The Merkle log and outside checkpoints are not built.
 
+#### What the payload holds
+
+The port reads the payload as one string. Opened, it is one part per event, in the events' order (`packages/naive/src/platform/graph/payload-parts.ts`, tested in `payload-parts-test.ts`):
+
+- **Each part has its own key**, that of the person it is about. One act can touch two people's records, and under one key, erasing one person would make the other's part unreadable.
+- **Each part has its own salt and digest.** The digests stay in the open beside the encrypted parts, and the envelope's signed `payloadDigest` covers the list of them. With one digest over the whole payload, erasing one part would leave nothing to prove the parts that remain.
+- **A part holds what its event changed**, the fields set and the fields removed, never the whole content. A correction stated for January but recorded in April would otherwise carry March's facts into a read as of February. A node's content is folded from its changes (`contentAsOf`), and a checkpoint caches it.
+
+#### The SQL adapter's tables
+
+| Table | Columns | Answers |
+|---|---|---|
+| `line` | `seq`, the primary key; `id`, unique; `answers`, unique, set when a line that is not held answers a draft; `body`, the whole line | the head, a line by its id or sequence, the answer to a draft |
+| `moved` | `node`, `node_seq` and `seq`, keyed by the first two | a node's last sequence |
+
+Both are written in one transaction with the rules of the append. `body` is the line, and every other column is worked out from it, so the tables can be rebuilt from the bodies.
+
 #### Archiving old segments
 
 When an executable model's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
@@ -128,7 +145,7 @@ export const startTimer = (timer: string, rule: (at: number) => number, at: numb
 export const dueOnReplay = (moved: MovedEvent, timer: string): number | undefined => moved.timers.find((t) => t.timer === timer)?.due;
 ```
 
-Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
+Second, a release replays every recorded history under the old and the new code, line by line. Where any state differs, or any date a node waits on ([a deadline that a deadline started](../the-machine/README.md#timers) is on no line), the release ships only with a new table version, which keeps the old calculation for the lines written before it; with the same version it is refused:
 
 ```ts
 export const admitRelease = (check: ReleaseCheck, versionChanged: boolean) =>
