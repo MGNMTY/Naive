@@ -679,6 +679,7 @@ export const steps: Step[] = [
   ["configuration manifest validator catches missing manifests, stray top-level folders, and package/plugin metadata drift (EE-471)", "node", ["packages/daedalus/src/checks/check-config-manifest-test.ts"]],
   ["packages/kernel: the kernel's driven ports (errors, files, processes, tracing, run) pass with no Naive or Daedalus import (EE-511)", "node", ["packages/kernel/src/ports/ports-test.ts"]],
   ["the timeline port: its contract over the memory adapter (EE-500, models judge-at-head, seen-by-signer, held-draft, replay-fix and restore)", "node", ["packages/kernel/src/ports/timeline-memory-test.ts"]],
+  ["the timeline in a folder: the same contract over real files, two processes on one folder, and a line changed on disk refused (EE-500)", "node", ["packages/kernel/src/ports/timeline-files-test.ts"]],
   ["Daedalus Build #1 driving ports: capability table, pure renderers, OnlyPersonWrites, WriteNeverOverTheWire, and in-memory Kit/GitRepoPort pass (EE-477, EE-478, EE-511)", "node", ["packages/daedalus/src/ports/ports-test.ts"]],
   ["Daedalus Build #1 WSV-5 smoke: real temporary git repo, detached worktree at earlier commit, daedalusVersion pin + legacy fallback, cleanup, and CLI subprocess pass (EE-477, EE-478)", "node", ["packages/daedalus/src/ports/wsv5-git-smoke-test.ts"]],
   ["Daedalus unified Rule Registry: schema, state table, corpus parity, validation, dispatch refusal, and ports wiring pass (EE-392, EE-429 to EE-436)", "node", ["packages/daedalus/src/rules/rules-test.ts"]],

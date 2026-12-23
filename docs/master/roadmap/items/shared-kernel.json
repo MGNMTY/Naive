@@ -29,6 +29,7 @@
     "kernel-view-gaps",
     "kernel-scxml-order",
     "kernel-timeline-port",
+    "kernel-timeline-files",
     "lost-sentences-partitions",
     "xstate-reference",
     "kernel-machine-statecharts"
