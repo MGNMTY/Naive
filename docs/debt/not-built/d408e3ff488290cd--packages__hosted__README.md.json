@@ -1,6 +1,0 @@
-{
-  "file": "packages/hosted/README.md",
-  "anchor": "d408e3ff488290cd",
-  "owner": "F-master",
-  "text": "- Adding a second passkey, taking one away, and getting back in after the only passkey is lost are not built. Until they are, a person who loses their only passkey loses the account."
-}

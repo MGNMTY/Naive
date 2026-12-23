@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "cb5c1686d2a827ca",
+  "owner": "F-master",
+  "text": "- **An assistant** is let in on the same page, for 30 days, to read. It has three tools: `who_am_i`, `my_organizations` and `read_record`. Writing through an assistant is not built, because each write must first ask the person."
+}

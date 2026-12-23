@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "7d89d16b43135169",
+  "owner": "F-master",
+  "text": "- Linking accounts to their boxes again after the accounts database is lost is not built, and no copy of that database is made outside Cloudflare's own."
+}

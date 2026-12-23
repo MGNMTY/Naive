@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "e33130ea16847e1d",
+  "owner": "F-master",
+  "text": "- Keeping the device's key in the operating system's key store is not built: it is a file that only its owner may read."
+}
