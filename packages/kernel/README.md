@@ -19,6 +19,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/ports/timeline-contract.ts`](./src/ports/timeline-contract.ts) | The tests every adapter of the timeline port must pass |
 | [`src/ports/timeline-memory.ts`](./src/ports/timeline-memory.ts), [`src/ports/timeline-memory-test.ts`](./src/ports/timeline-memory-test.ts) | The adapter in memory, for tests, and its run of the contract |
 | [`src/ports/timeline-files.ts`](./src/ports/timeline-files.ts), [`src/ports/timeline-files-test.ts`](./src/ports/timeline-files-test.ts) | The adapter in a folder, one file per line, for a laptop and for tests over real files, and its run of the contract |
+| [`src/ports/timeline-proofs.ts`](./src/ports/timeline-proofs.ts), [`src/ports/timeline-proofs-test.ts`](./src/ports/timeline-proofs-test.ts) | The proof that a timeline was never rewritten: the RFC 9162 Merkle tree over its lines, signed checkpoints, receipts and what an auditor checks |
 | [`src/vocabulary/word.ts`](./src/vocabulary/word.ts) | A word's schema: its group, its meaning, an edge's propagation rule, and its life (active, deprecated, retired) |
 | [`src/vocabulary/kernel-words.ts`](./src/vocabulary/kernel-words.ts) | The kernel's own words, each with its meaning |
 | [`src/vocabulary/vocabulary.ts`](./src/vocabulary/vocabulary.ts), [`src/vocabulary/vocabulary-test.ts`](./src/vocabulary/vocabulary-test.ts) | `merge`, one vocabulary from the kernel's words and each product's; `unknownWords`; and the store that keeps each vocabulary under its hash |

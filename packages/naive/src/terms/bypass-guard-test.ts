@@ -156,6 +156,8 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-requirements-test.ts": plain("builds elements that wait on each other and reads the cycles back"),
   "packages/naive/src/checks/check-string-references.ts": plain("counts the places that name a thing by a string and not an import (EE-483), by kind, against a baseline that only shrinks; it counts string literals, it decides no term"),
   "packages/naive/src/checks/check-string-references-test.ts": plain("counts strings of each kind on copies of one line for check-string-references.ts"),
+  "packages/naive/src/checks/check-program-places.ts": plain("record types a program names by a route written out (EE-483): it reads string literals and matches them with the route table, against a list that only shrinks; it decides no term"),
+  "packages/naive/src/checks/check-program-places-test.ts": plain("breaks each rule of check-program-places.ts on small copies of a program"),
   "packages/naive/src/checks/check-owed-names.ts": plain("owed names (EE-483): finds every name an element or a program uses for a thing with no module, counts them by kind and function, and compares ids with the record type modules and the computations that exist; it matches ids, it decides no term"),
   "packages/naive/src/checks/check-owed-names-test.ts": plain("breaks each rule of check-owed-names.ts on elements built in the test"),
   "packages/naive/src/checks/check-source-roles.ts": plain("of record or mirrored as data (EE-390): compares each data-model entry's source_role with a list of the types that declare none yet; it matches ids and two fixed values, it decides no term"),

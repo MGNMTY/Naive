@@ -1,0 +1,50 @@
+{
+  "id": "kernel-timeline-proofs",
+  "realizes": [
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-384"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-384",
+        "case": "the roots equal the ones Certificate Transparency publishes for its test leaves",
+        "test": "packages/kernel/src/ports/timeline-proofs-test.ts"
+      },
+      {
+        "source": "EE-384",
+        "case": "a line is proved in the tree at its own place and in no other place, tree or proof",
+        "test": "packages/kernel/src/ports/timeline-proofs-test.ts"
+      },
+      {
+        "source": "EE-384",
+        "case": "a later tree is proved to extend each earlier one, and never when a line under the earlier one changed",
+        "test": "packages/kernel/src/ports/timeline-proofs-test.ts"
+      },
+      {
+        "source": "EE-384",
+        "case": "a history rewritten and chained again is caught by a checkpoint kept outside, as the model Checkpoints requires",
+        "test": "packages/kernel/src/ports/timeline-proofs-test.ts"
+      },
+      {
+        "source": "EE-384",
+        "case": "a receipt holds for its own line alone and only under the key that signed it",
+        "test": "packages/kernel/src/ports/timeline-proofs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/ports/timeline-proofs-test.ts"
+    ],
+    "skeleton": "7c2d8b1b357f044b7b0f50d24948985868ece7aa",
+    "frozen": [
+      "packages/kernel/src/ports/timeline-proofs-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR"
+  }
+}
