@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { globSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import test from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
@@ -13,10 +13,10 @@ import { snapshotOf, Timeline, type Envelope } from "../../../../kernel/src/port
 import { partDigest, payloadDigest, worldAt, type Part, type World } from "../../../../kernel/src/reads/index.ts";
 import { KindRegistry } from "../../../../kernel/src/registry/kind-registry.ts";
 import { globRegExp, readDataModel, ROOT, venturePaths } from "../../records/index.ts";
-import { BLOCKS } from "./blocks.ts";
+import { BLOCKS, KEPT_RECORDS } from "./blocks.ts";
 import { registryFor } from "./index.ts";
 import { pathBetween, type ResolvedBlock } from "./record-kind.ts";
-import { eventsOf, recordFrom, WRITTEN_AS_EVENTS, type Written } from "./record-events.ts";
+import { eventsOf, recordFrom, recordKey, WRITTEN_AS_EVENTS, type Written } from "./record-events.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
 const host = generateKeyPairSync("ed25519");
@@ -43,12 +43,12 @@ const read = Effect.gen(function* () {
 type All = Layer.Success<ReturnType<typeof business>>;
 const run = <A,>(body: Effect.Effect<A, unknown, All>): Promise<A> => Effect.runPromise(body.pipe(Effect.provide(business())) as Effect.Effect<A, unknown>);
 
-/** Every example record Naive ships whose type has a lifecycle. */
+/** Every example record Naive ships whose type goes through the door. A file whose name starts with _ is worked out from others. */
 const EXAMPLES = (() => {
   const files = globSync("**/*.json", { cwd: ROOT, exclude: (f) => ["node_modules", "dist", ".git", "tools"].includes(typeof f === "string" ? f : (f as { name: string }).name) });
   return readDataModel().records.filter((r) => WRITTEN_AS_EVENTS.has(r.id)).flatMap((r) => {
     const at = (r.paths ?? []).map(globRegExp);
-    return files.filter((f) => at.some((g) => g.test(f))).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }));
+    return files.filter((f) => !basename(f).startsWith("_") && at.some((g) => g.test(f))).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }));
   });
 })();
 
@@ -57,10 +57,10 @@ test("every example record goes through the door and reads back as it was writte
   for (const { record, file, body } of EXAMPLES) {
     try {
       await run(Effect.gen(function* () {
-        const w = eventsOf(record, null, body);
+        const place = file.split("/").slice(-2).join("~"), key = recordKey(record, body, place)!, w = eventsOf(record, null, body, [], place);
         const a: Answer = yield* send(w);
         assert.equal(a.outcome._tag, "moved");
-        assert.deepEqual(recordFrom(record, body["id"] as string, (yield* read).own), { status: BLOCKS.find((b) => b.kind === record)?.fallback, ...body });
+        assert.deepEqual(recordFrom(record, key, (yield* read).own), { ...(BLOCKS.some((b) => b.kind === record) ? { status: BLOCKS.find((b) => b.kind === record)!.fallback } : {}), ...body });
       }));
     } catch (e) { bad.push(`${file}: ${(e as Error).message?.slice(0, 200)} ${JSON.stringify(e).slice(0, 200)}`); }
   }
@@ -139,6 +139,34 @@ test("a write that is no event says why", () => {
   assert.match(String(why("policy", { ...POLICY, status: "lost" }, POLICY)), /does not know, so the write is refused: fix the file first/);
   assert.match(String(why("policy", null, { ...POLICY, status: "lost" })), /is one of draft/);
   assert.match(String(why("policy", null, { status: "draft" })), /with no id is no node/);
-  assert.match(String(why("glossary", null, { id: "a" })), /has no lifecycle/);
+  assert.match(String(why("supplier", null, { id: "a" })), /has no lifecycle/);
   assert.equal(recordFrom("policy", "refunds", new Map()), null);
+});
+
+/** An agent, whose every write is a draft of what it asks. */
+const AGENT = { actor: "writer", entryclass: "draft" } as const;
+test("a record with no status is a person's: an agent's write of it waits, and so does a change and an end", async () => {
+  for (const { record, key } of KEPT_RECORDS) await run(Effect.gen(function* () {
+    const place = key === "given" ? "first" : undefined, id = key === "id" ? { id: "one" } : {};
+    const first: Fields = { ...id, note: "old", gone: "soon" }, then: Fields = { ...id, note: "new" }, at = recordKey(record, first, place)!;
+    const stands = Effect.map(read, (w) => recordFrom(record, at, w.own));
+    /** One write, asked by an agent and then by a person: what each is told, and how the record stands after. */
+    const both = Effect.fnUntraced(function* (w: Written) {
+      const asked = yield* outcome(w, AGENT), waits = yield* stands;
+      return [asked, waits, yield* outcome(w), yield* stands];
+    });
+    assert.deepEqual(yield* both(eventsOf(record, null, first, [], place)), ["held", null, "moved", first], record);
+    const changed = eventsOf(record, first, then, [], place);
+    assert.deepEqual("events" in changed && changed.events.map((e) => [e.event, e.change]), [["revise", { set: { note: "new" }, removed: ["gone"] }]]);
+    assert.deepEqual(yield* both(changed), ["held", first, "moved", then]);
+    assert.deepEqual(yield* both(eventsOf(record, then, null, [], place)), ["held", then, "moved", null]);
+    assert.match(yield* outcome(changed), /^no-row: a retired/);
+  }));
+});
+
+test("a type whose status has no rules yet, or that code reports, is not hidden behind the shared lifecycle", () => {
+  const kept = new Set(KEPT_RECORDS.map((k) => k.record));
+  for (const owed of ["venture", "supplier", "product", "opportunity", "target-architecture", "metric-reading"]) assert.ok(!kept.has(owed), owed);
+  for (const has of ["mission", "vision", "founder", "workspace-founder", "customer", "party"]) assert.ok(kept.has(has), has);
+  assert.match(String((eventsOf("department", null, { name: "Sales" }) as { refuse: string }).refuse), /holds no id, so say which one it is/);
 });

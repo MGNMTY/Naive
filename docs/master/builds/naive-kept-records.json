@@ -1,0 +1,51 @@
+{
+  "id": "naive-kept-records",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-519",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B18-the-business-folder/README.md",
+        "case": "an agent writes a record with no status, and it waits for a person",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/B18-the-business-folder/README.md",
+        "case": "an agent's change to what a person keeps is held, and the person's words stand",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/B18-the-business-folder/README.md",
+        "case": "a record out of use reads back as none and takes no change",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/B18-the-business-folder/README.md",
+        "case": "every example record of these types goes through the door and reads back as it was written",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/B18-the-business-folder/README.md",
+        "case": "a type whose own status has no rules yet, or that code reports, is not given the shared lifecycle",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
