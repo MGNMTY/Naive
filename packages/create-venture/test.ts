@@ -103,7 +103,7 @@ t("installed from the registry, the venture depends on the framework by version,
   // Pack both packages and install them as npm would, then create a venture without installing it.
   const packs = join(base, "packs"), proj = join(base, "registry");
   mkdirSync(packs); mkdirSync(proj);
-  for (const d of [repo, join(repo, "packages/create-venture")]) ok(spawnSync("npm", ["pack", "--pack-destination", packs], { cwd: d, env, encoding: "utf8" }).status === 0, `npm pack in ${d}`);
+  for (const d of [repo, join(repo, "packages/create-venture")]) ok(spawnSync("npm", ["pack", "--loglevel=error", "--pack-destination", packs], { cwd: d, env, encoding: "utf8" }).status === 0, `npm pack in ${d}`);
   // npm names a scoped package's pack without the @ and with the slash as a dash, and a name may prefix another's (effect, effect-platform-node-shared), so match name and version whole.
   const tgz = (n: string) => { const f = readdirSync(packs).find((x) => new RegExp(`^${n.replace(/^@/, "").replace("/", "-").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-\\d+\\.\\d+\\.\\d+[^/]*\\.tgz$`).test(x)); if (f === undefined) throw new TypeError(`no ${n} pack in ${packs}`); return join(packs, f); };
   writeFileSync(join(proj, "package.json"), "{}\n");
