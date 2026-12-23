@@ -43,7 +43,8 @@ export interface Answer { readonly seq: number; readonly outcome: Outcome; reado
 
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
-const openChanges = Effect.fnUntraced(function* (e: Envelope) {
+/** What each event of an envelope changes, null where the key to its part was destroyed. */
+export const openChanges = Effect.fnUntraced(function* (e: Envelope) {
   const { digests, parts } = yield* (yield* Host).open(e.payload), out = openParts(e.payloadDigest, digests, parts);
   if (out._tag === "NotSigned") return yield* new Unsigned({ actor: e.actor, why: "the payload is not what was signed" });
   if (out._tag === "NotAChange") return yield* new Unsigned({ actor: e.actor, why: `part ${out.part} of the payload is not a change: it says which fields are \`set\` and which are \`removed\`` });

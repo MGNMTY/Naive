@@ -1,9 +1,10 @@
 // What a caller reads before it signs: every node as it stands now, with what reaches it, and the drafts that wait.
 
 import { Clock, Effect } from "effect";
-import { modelAt } from "../door/index.ts";
+import { modelAt, openChanges } from "../door/index.ts";
 import { parseNodeId, type Effective, type Instant, type NodeId } from "../machine/machine.ts";
-import { snapshotOf, Timeline, type Line } from "../ports/timeline.ts";
+import { snapshotOf, Timeline } from "../ports/timeline.ts";
+import type { Ask } from "./sign.ts";
 
 /** One node, as the door would judge it now. */
 export interface Seen {
@@ -20,8 +21,18 @@ export interface Seen {
   /** Its next deadline, or null. */
   readonly due: Instant | null;
 }
-/** What an agent asked and nobody answered. A person accepts it by signing the same events with `accepts`, or declines it. */
-export interface Waiting { readonly seq: number; readonly by: string; readonly at: string; readonly events: Line["envelope"]["events"] }
+/**
+ * What an agent asked and nobody answered. A person who wants just that signs `asks` with `accepts: seq`, or declines
+ * it. `asks` is null when what the draft said was erased, so it can only be declined.
+ */
+export interface Waiting {
+  readonly seq: number;
+  readonly by: string;
+  readonly at: string;
+  readonly asks: readonly Ask[] | null;
+  /** A node it is about has moved since the agent read it, so what it asks may no longer be what it meant. */
+  readonly stale: boolean;
+}
 
 export const look = Effect.fn("kernel/look")(function* () {
   const lines = yield* (yield* Timeline).read(0), snap = snapshotOf(lines);
@@ -32,12 +43,19 @@ export const look = Effect.fn("kernel/look")(function* () {
   });
   /** Every node of a kind that something was written of. */
   const nodes = (kind: string): readonly Seen[] => (world.nodes(kind) ?? []).map(seen);
+  const waiting = yield* Effect.forEach(lines.filter((l) => l.outcome._tag === "held" && !snap.answerTo(l.seq)), Effect.fnUntraced(function* ({ seq, recordedAt, envelope: e }) {
+    const { changes, erased } = yield* openChanges(e);
+    const asks = e.events.map(({ node, event }, i): Ask => ({ node, event, seen: snap.nodeSeq(node), ...changes[i] }));
+    return { seq, by: e.actor, at: recordedAt, asks: erased.length ? null : asks, stale: e.events.some(({ node, seen }) => snap.nodeSeq(node) !== seen) } satisfies Waiting;
+  }));
   return {
     seq: snap.head.seq,
+    /** Every node's own state, for a product that reads its records off its nodes. */
+    own: world.own,
     nodes,
     /** One node, or null when nothing was written of it. */
     node: (id: string): Seen | null => nodes(parseNodeId(id)?.kind ?? "").find((n) => n.id === id) ?? null,
-    waiting: lines.flatMap((l): readonly Waiting[] => (l.outcome._tag === "held" && !snap.answerTo(l.seq) ? [{ seq: l.seq, by: l.envelope.actor, at: l.recordedAt, events: l.envelope.events }] : [])),
+    waiting,
   };
 });
 export type View = Effect.Success<ReturnType<typeof look>>;

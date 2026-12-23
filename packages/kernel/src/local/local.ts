@@ -14,7 +14,7 @@ import { signedBytes, type Envelope } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Part } from "../reads/index.ts";
 import { KindRegistry, type Product } from "../registry/kind-registry.ts";
 
-/** Somebody the model knows, by the public half of their key. */
+/** Somebody the model knows, by the public half of their key. One actor may have several, so an application with a runner of its own signs beside the kernel's. */
 export interface Known extends Pick<Signer, "actor" | "as"> { readonly publicKey: KeyObject }
 
 export interface LocalModel<P> {
@@ -31,9 +31,9 @@ export interface LocalModel<P> {
 const RUNNER = "runner";
 const opened = Schema.decodeUnknownOption(Schema.fromJsonString(Opened));
 const proves = (known: readonly Known[]) => (e: Envelope): Effect.Effect<void, Unsigned> => {
-  const who = known.find((k) => k.actor === e.actor && k.as === e.entryclass);
-  return who && verify(null, Buffer.from(signedBytes(e)), who.publicKey, Buffer.from(e.signature, "base64"))
-    ? Effect.void : Effect.fail(new Unsigned({ actor: e.actor, why: who ? "the signature is not theirs" : `nobody here signs ${e.entryclass} as ${e.actor}` }));
+  const theirs = known.filter((k) => k.actor === e.actor && k.as === e.entryclass);
+  return theirs.some((k) => verify(null, Buffer.from(signedBytes(e)), k.publicKey, Buffer.from(e.signature, "base64")))
+    ? Effect.void : Effect.fail(new Unsigned({ actor: e.actor, why: theirs.length ? "the signature is not theirs" : `nobody here signs ${e.entryclass} as ${e.actor}` }));
 };
 
 /** Every service a caller needs, with the model running: what its lines owe is started, and its deadlines ring. */
