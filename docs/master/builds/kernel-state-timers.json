@@ -1,0 +1,56 @@
+{
+  "id": "kernel-state-timers",
+  "realizes": [
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-499",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/models/chained-timer/ChainedTimer.tla",
+        "case": "stateonly: a release that moves a grace period already running differs, though the state is the same",
+        "test": "packages/naive/src/platform/graph/machine-timers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "leaving a state drops its timer, and history brings the state back with a fresh one",
+        "test": "packages/naive/src/platform/graph/machine-timers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "one region's timer leaves the other region's running",
+        "test": "packages/naive/src/platform/graph/machine-timers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "a date the line recorded is read, and the rule never moves it",
+        "test": "packages/naive/src/platform/graph/machine-timers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "replay from a checkpoint read back as JSON fires every date the checkpoint waits on",
+        "test": "packages/naive/src/platform/graph/machine-timers-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "kindProblems refuses a timer that could never begin, never fire or never be told apart",
+        "test": "packages/naive/src/platform/graph/machine-timers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/machine-timers-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/platform/graph/machine-timers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8PQMzQfQHyzdoZAhavN7eG7"
+  }
+}
