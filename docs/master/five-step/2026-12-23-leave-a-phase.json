@@ -1,0 +1,97 @@
+{
+  "id": "2026-12-23-leave-a-phase",
+  "date": "2026-12-23",
+  "about": "Third pass over the solo founder's journey: leaving Discovery. Question: a founder who has done the work of a phase cannot say so. The answer about when to leave is kept where the gate does not read it, and a finished experiment cannot be closed, so outreach, ads and a waitlist never open. Which files let a founder say both?",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/lifecycle*.ts",
+      "verdict": "keep",
+      "why": "The phase gate waits on what must be true to leave the phase, and no command let a founder say it. One command says it."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/setup.ts",
+      "verdict": "keep",
+      "why": "Asks the founder when to leave Discovery and keeps the answer where the gate never reads. It lands in the record the gate reads."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/setup-test.ts",
+      "verdict": "keep",
+      "why": "Tests that answer, so it holds where it lands."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/pre-registration.ts",
+      "verdict": "keep",
+      "why": "Drafts, registers and records an experiment, and had no command for the verdict that closes it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/pre-registration-test.ts",
+      "verdict": "keep",
+      "why": "Tests those commands. The verdict joins them."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/delegation-test.ts",
+      "verdict": "keep",
+      "why": "Answers the same question on a business file with most of its fields missing. It uses a complete one, since the answer now lands in a record."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/README.md",
+      "verdict": "keep",
+      "why": "Says what both commands do."
+    },
+    {
+      "paths": "packages/naive/src/engine/prerequisites*.ts",
+      "verdict": "keep",
+      "why": "Judges what a step waits for, by whether a record exists. An experiment also has to be finished, so an entry may name that status."
+    },
+    {
+      "paths": "packages/naive/src/engine/position*.ts",
+      "verdict": "keep",
+      "why": "Walks the steps with that judgement."
+    },
+    {
+      "paths": "packages/naive/src/engine/need-now*.ts",
+      "verdict": "keep",
+      "why": "Names the record a step waits for, which may now carry a status."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-phases*.ts",
+      "verdict": "keep",
+      "why": "Checks that a phase waits only for records the router serves, and reads the same entries."
+    },
+    {
+      "paths": "packages/naive/src/phases/discovery/phase.json",
+      "verdict": "keep",
+      "why": "Its experiments step waits for a test result nothing writes. It waits for the experiments to be judged."
+    },
+    {
+      "paths": "packages/naive/src/phases/validation/phase.json",
+      "verdict": "keep",
+      "why": "Its experiments step waits for the same missing result."
+    },
+    {
+      "paths": "packages/naive/src/phases/README.md",
+      "verdict": "keep",
+      "why": "Says what a step can wait for."
+    },
+    {
+      "paths": "packages/naive/src/engine/README.md",
+      "verdict": "keep",
+      "why": "Says the same for the lock and the gate."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/README.md",
+      "verdict": "keep",
+      "why": "Lists the experiment commands."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "The command line's entry. The two commands join it."
+    },
+    {
+      "paths": "packages/naive/test/founder/platform/**",
+      "verdict": "add",
+      "why": "The founder's run through Discovery, as a program on the real command line."
+    }
+  ]
+}
