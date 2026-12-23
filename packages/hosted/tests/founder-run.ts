@@ -17,7 +17,7 @@ import { softPasskey } from "../../naive/src/interfaces/hosted/tests/passkey.ts"
 import { runPromise } from "../../kernel/src/ports/run.ts";
 import { TABLES } from "../src/accounts/tables.ts";
 import { newAssistant } from "./assistant.ts";
-import { actsIn, ADA, behind, boxesOf, calls, type Computer, cuts, keptOn, mailCount, mailRefuses, meOf, naive, newComputer, newDevice, openedPage, readMail, reads, readsIn, sessionOf, sessionPath, signerOf, signsUp, startWorld, storedFor, type Terminal, trouble } from "./person.ts";
+import { actsIn, ADA, behind, boxesOf, calls, type Computer, cuts, keptOn, mailCount, mailRefuses, meOf, naive, newComputer, newDevice, opensPage, readMail, reads, readsIn, saysGone, saysMine, sessionOf, sessionPath, shownCode, shownPage, signerOf, signsUp, startWorld, storedFor, type Terminal, trouble } from "./person.ts";
 
 const folder = process.argv[2];
 if (!folder) { console.error("Usage: node packages/hosted/tests/founder-run.ts <folder>"); process.exit(2); }
@@ -58,7 +58,7 @@ const code = async (terminal: Terminal, address: string): Promise<string> => {
   await terminal.sees("The code (or press Enter for a new one):");
   return (await readMail(world, address, before)).code;
 };
-const toPage = async (terminal: Terminal, computer: Computer, address: string): Promise<string> => { terminal.types(await code(terminal, address)); await terminal.sees("Waiting for your passkey."); return openedPage(computer); };
+const toPage = async (terminal: Terminal, address: string): Promise<void> => { terminal.types(await code(terminal, address)); await terminal.sees("Waiting for your passkey."); };
 
 try {
   put("# One person signs up, and what they said is in their own boxes");
@@ -79,8 +79,12 @@ try {
   terminalShows(terminal);
 
   part("2. The passkey is added on the one page");
-  await browser.page.goto(await openedPage(laptop));
-  shows("The page the command line opened", await reads(browser.page, "Add your passkey"));
+  await browser.page.goto(shownPage(terminal));
+  shows("The page the command line opened", await reads(browser.page, "Type the code from your command line"));
+  await both(browser.page, "type-the-code");
+  put(`Ada types the code that her terminal shows, \`${shownCode(terminal)}\`, and presses **Go on**.`);
+  await opensPage(terminal, browser);
+  shows("The page", await reads(browser.page, "Add your passkey"));
   await both(browser.page, "add-passkey");
   put("Ada presses **Add a passkey** and touches the sensor. Then the page says what the passkey is about to let in, and she touches it again.");
   await browser.page.getByRole("button", { name: "Add a passkey" }).click();
@@ -89,6 +93,8 @@ try {
   await browser.page.getByRole("button", { name: "Use my passkey" }).click();
   shows("The page", await reads(browser.page, "Done"));
   await both(browser.page, "done");
+  put("Her terminal shows the same letters, and asks. She types yes.");
+  await saysMine(terminal, browser);
 
   part("3. Where the records are kept, name, country, time zone, organization");
   await terminal.sees("eu or us?"); terminal.types("");
@@ -96,6 +102,21 @@ try {
   await terminal.sees("Which country do you live in?"); terminal.types(ADA.country);
   await terminal.sees("Which time zone are you in?"); terminal.types("");
   await terminal.sees("What is your organization called?"); terminal.types(ADA.organization);
+  await terminal.sees("Add a second passkey now");
+  terminalShows(terminal);
+  put("Ada types yes, and takes her phone. She opens the same address there and types the code.");
+  terminal.types("yes");
+  const phone = await newDevice(world, "phone");
+  await terminal.sees("Waiting for your passkey."); await opensPage(terminal, phone);
+  shows("The page, on her phone", await reads(phone.page, "Add a second passkey"));
+  await both(phone.page, "second-passkey");
+  await phone.page.getByRole("button", { name: "Add a passkey" }).click();
+  shows("The page, on her phone, after the touch", await reads(phone.page, "Is the new passkey yours?"));
+  await both(phone.page, "is-the-new-passkey-yours");
+  put("On her laptop, where the first passkey is, she opens the address, types the same code, and touches that one.");
+  await opensPage(terminal, browser); await reads(browser.page, "Is the new passkey yours?");
+  await browser.page.getByRole("button", { name: "Use my passkey" }).click();
+  await saysMine(terminal, browser);
   await terminal.ends();
   terminalShows(terminal);
   const session = sessionOf(laptop)!, me = await meOf(world, session), { person, space, organizations: [organization = ""] } = await boxesOf(world, laptop), ada = await signerOf(world, laptop);
@@ -123,9 +144,7 @@ try {
   shows("The tables of its own database, with their rows", Object.entries(box.tables).map(([name, rows]) => `${name}: ${rows.length}`).join("\n"));
 
   part("5. An assistant connects, and nothing is typed again");
-  put(`Ada gives her assistant the address \`${origin}/mcp\`. It sends her to the browser. She is on her phone this time, which holds the same passkey, as a synced one does.`);
-  const phone = await newDevice(world, "phone");
-  await phone.give(await browser.passkeys());
+  put(`Ada gives her assistant the address \`${origin}/mcp\`. It sends her to the browser. She is on her phone this time, and uses the passkey it has.`);
   const assistant = await newAssistant(world, "Desk Assistant");
   await phone.page.goto((await assistant.connects())!);
   shows("The page", await reads(phone.page, "An assistant wants to connect"));
@@ -147,14 +166,14 @@ try {
 
   part("6. A second computer gets a key of its own");
   const desk = newComputer(), deskTerminal = naive(world, desk, "sign-in");
-  await phone.page.goto(await toPage(deskTerminal, desk, ADA.address));
+  await toPage(deskTerminal, ADA.address); await opensPage(deskTerminal, phone);
   await phone.page.getByRole("button", { name: "Use my passkey" }).click();
   await deskTerminal.sees("Welcome,"); await deskTerminal.ends(); terminalShows(deskTerminal, "The second computer's terminal");
   holds("each computer has its own key", keptOn(desk).public_key !== keptOn(laptop).public_key);
   await types(desk, "Ada, on the second computer,", "sign-out");
   const keys = ((await readsIn(world, organization, "records/signing-key", ada, session)).body["records"] as { value: Record<string, unknown> }[]).map(({ value }) => value);
   shows("The signing keys the organization's box holds, after that sign-out", keys.map((k) => `${String(k["alg"])}  ${String(k["label"])}  ${String(k["status"])}${k["expires"] ? `, until ${String(k["expires"])}` : ""}`).join("\n"));
-  holds("signing out ended that computer's key and no other", keys.filter((k) => k["status"] === "revoked").length === 1 && keys.length === 3);
+  holds("signing out ended that computer's key and no other", keys.filter((k) => k["status"] === "revoked").length === 1 && keys.length === 4);
 
   part("7. What is refused");
   put("### A wrong code, too many tries, an ended code, a used code");
@@ -162,13 +181,13 @@ try {
   let t = naive(world, other, "sign-up");
   const right = await code(t, "bea@example.com");
   const wrong = String((Number(right) + 1) % 1_000_000).padStart(6, "0");
-  for (let i = 0; i < 3; i++) { t.types(wrong); await t.sees("That is not the code"); }
-  t.types(right); await t.sees("tried too often");
+  for (let i = 0; i < 3; i++) { t.types(wrong); await t.sees("That code does not work."); }
+  t.types(right); await t.sees("That code does not work.");
   await t.sees("The code (or press Enter for a new one):"); t.types("");
   const second = (await readMail(world, "bea@example.com", 1)).code;
   await database().prepare(`update "verification" set "expiresAt" = ?`).bind("2000-01-01T00:00:00.000Z").run();
   await t.sees("The code (or press Enter for a new one):"); t.types(second);
-  await t.sees("That code has ended");
+  await t.sees("That code does not work.");
   terminalShows(t, "Bea's terminal: three wrong codes, the right one too late, a new one, and that one after its five minutes");
   await t.sees("The code (or press Enter for a new one):"); t.types("");
   const third = (await readMail(world, "bea@example.com", 2)).code;
@@ -182,25 +201,26 @@ try {
   const thiefComputer = newComputer();
   const thief = await newDevice(world);
   t = naive(world, thiefComputer, "sign-in");
-  let page = await toPage(t, thiefComputer, ADA.address);
+  await toPage(t, ADA.address);
   terminalShows(t, "The other person's terminal, after reading the code from Ada's mail");
-  await thief.page.goto(page);
+  await opensPage(t, thief);
   await reads(thief.page, "Let your command line in?");
   await thief.page.getByRole("button", { name: "Use my passkey" }).click();
   await trouble(thief.page);
   shows("The page, after the button", await thief.page.locator("main").innerText());
   await both(thief.page, "mailbox-without-passkey");
-  const round = await calls(world, "/passkey/add/options", { headers: { origin }, body: { link: page.split("#")[1] } });
+  const round = await calls(world, "/passkey/add/options", { headers: { origin }, body: { link: shownPage(t).split("#")[1], typed: shownCode(t) } });
   shows("Going round the page, to add a passkey anyway", JSON.stringify(round, null, 2));
   holds("the mailbox alone opened nothing and added nothing", sessionOf(thiefComputer) === undefined && round.body["why"] === "has-passkey");
 
   put("### Another account's passkey, and a page sent to someone else");
   const eve = newComputer(); const eveDevice = await newDevice(world);
   const eveTerminal = naive(world, eve, "sign-up");
-  await eveDevice.page.goto(await toPage(eveTerminal, eve, "eve@example.com"));
+  await toPage(eveTerminal, "eve@example.com"); await opensPage(eveTerminal, eveDevice);
   await eveDevice.page.getByRole("button", { name: "Add a passkey" }).click();
   await reads(eveDevice.page, "Let your command line in?");
   await eveDevice.page.getByRole("button", { name: "Use my passkey" }).click();
+  await saysMine(eveTerminal, eveDevice);
   await eveTerminal.sees("eu or us?"); await eveTerminal.closes();
   await thief.give(await eveDevice.passkeys());
   await thief.page.getByRole("button", { name: "Use my passkey" }).click();
@@ -213,11 +233,34 @@ try {
   await t.ends(); await settles(); terminalShows(t, "The other person's terminal");
   holds("nobody was signed in", sessionOf(thiefComputer) === undefined);
 
+  put("### A program on the same computer reads the page's address, and somebody who sees the code too is first");
+  const fay = newComputer(), fays = await newDevice(world);
+  t = naive(world, fay, "sign-up");
+  await toPage(t, "fay@example.com");
+  await fays.page.goto(shownPage(t)); await fays.page.getByLabel("The code").fill("AAAA-AAAA"); await fays.page.getByRole("button", { name: "Go on" }).click();
+  shows("With the address and a guess", await trouble(fays.page));
+  await both(fays.page, "address-without-the-code");
+  await opensPage(t, fays); await fays.page.getByRole("button", { name: "Add a passkey" }).click();
+  await reads(fays.page, "Let your command line in?"); await fays.page.getByRole("button", { name: "Use my passkey" }).click();
+  await t.sees("Did you make it yourself"); t.types("no"); await t.ends(); terminalShows(t, "Fay's terminal, where a passkey appears that she did not make");
+  holds("nobody was signed in, and that passkey counts for nothing", sessionOf(fay) === undefined && (await database().prepare(`select count(*) as n from "passkey" where "name" = 'waiting'`).bind().first<{ n: number }>())!.n === 0);
+
+  put("### One connection asks for codes without a stop");
+  const flood = await startWorld(10);
+  try {
+    const from = { "lab-from": "203.0.113.7" }, spelled = ["/v1/sign-up/code", "/v1/sign-up/code/", "/v1/sign-up/%63ode", "/v1//sign-up/code"], said = new Map<number, number>();
+    for (let i = 0; i < 400; i++) { const { status } = await calls(flood, spelled[i % spelled.length]!, { body: { address: `flood${i}@example.com` }, headers: from }); said.set(status, (said.get(status) ?? 0) + 1); }
+    shows("400 requests from one place, in four spellings of the path", [...said].map(([status, n]) => `${status}: ${n}`).join("\n"));
+    const after = await calls(flood, "/v1/sign-up/code", { body: { address: "guy@example.com" }, headers: { "lab-from": "198.51.100.9" } });
+    shows("A founder from another place, right after", JSON.stringify(after, null, 2));
+    holds("the flood got ten codes, and the founder got one", said.get(200) === 10 && after.status === 200 && !("opens" in after.body));
+  } finally { await flood.end(); }
+
   put("### A page left open too long");
   const slow = newComputer(); const slowDevice = await newDevice(world, "phone");
   t = naive(world, slow, "sign-up");
-  page = await toPage(t, slow, "slow@example.com");
-  await slowDevice.page.goto(page); await reads(slowDevice.page, "Add your passkey");
+  await toPage(t, "slow@example.com");
+  await opensPage(t, slowDevice); await reads(slowDevice.page, "Add your passkey");
   await database().prepare(`update "deviceCode" set "expiresAt" = ? where "status" = 'pending'`).bind("2000-01-01T00:00:00.000Z").run();
   await slowDevice.page.getByRole("button", { name: "Add a passkey" }).click();
   shows("The page, after its ten minutes", await trouble(slowDevice.page));
@@ -262,10 +305,20 @@ try {
   writeFileSync(sessionPath(laptop), JSON.stringify({ ...kept, approved: { ...kept.approved, statement: { ...kept.approved.statement, until: new Date(Date.now() - 1000).toISOString() } } }));
   put("The time in Ada's file is set back, as if her passkey's approval had run out. `tests/devices-test.ts` waits for a real one to run out, and the box refuses that key.");
   t = naive(world, laptop, "whoami"); await t.sees("Waiting for your passkey.");
-  await browser.page.goto(await openedPage(laptop));
+  await opensPage(t, browser);
   await browser.page.getByRole("button", { name: "Use my passkey" }).click();
   await t.ends(); terminalShows(t);
   holds("she touched her passkey, and typed nothing", t.screen().includes(ADA.organization) && !t.screen().includes("email address"));
+
+  put("### The second passkey goes");
+  const listed = await types(laptop, "Ada", "passkey", "list"), phones = [...listed.matchAll(/^(\S+) {2}added/gm)].map((m) => m[1]!)[1]!;
+  t = naive(world, laptop, "passkey", "remove", phones);
+  shows("The page", await saysGone(t, browser)); await t.ends(); terminalShows(t, `Ada types \`naive passkey remove ${phones}\``);
+  const left = await types(laptop, "Ada", "passkey", "list");
+  t = naive(world, laptop, "passkey", "remove", /^(\S+) {2}added/m.exec(left)![1]!); await t.ends(); terminalShows(t, "She tries to remove the last one");
+  holds("one passkey is left, and it stays", !left.includes(phones) && t.screen().includes("your only passkey"));
+  const passkeysIn = async (box: string) => ((await readsIn(world, box, "records/signing-key", await signerOf(world, laptop), sessionOf(laptop)!)).body["records"] as { value: Record<string, unknown> }[]).filter(({ value }) => value["alg"] === "webauthn").map(({ value }) => String(value["status"])).sort().join();
+  holds("each of her boxes was told by the passkey that is left", (await passkeysIn(space)) === "active,revoked" && (await passkeysIn(organization)) === "active,revoked");
 
   put("### Every database is lost");
   for (const object of [space, organization, "platform"]) await cuts(world, object, { empty: true });
