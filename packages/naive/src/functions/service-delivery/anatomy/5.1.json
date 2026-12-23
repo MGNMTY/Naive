@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Delivery governance",
-      "ref": "packages/naive/src/functions/service-delivery/programs/p5-1-1.ts",
+      "ref": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/program.ts",
       "note": "Four rules and four figures counted from engagement records, with the client's own words kept on the engagement."
     },
     {
       "name": "Service offer definition",
-      "ref": "packages/naive/src/functions/service-delivery/programs/p5-1-2.ts",
+      "ref": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.2-develop-service-delivery-strategies/program.ts",
       "note": "Each service becomes an offer with inclusions, exclusions, prerequisites and a procedure a person approved."
     }
   ],

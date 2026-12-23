@@ -12,7 +12,7 @@
     },
     {
       "name": "Workforce planning policies",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-1-2.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.1-develop-and-manage-human-resources-hr-planning-policies-and-strategies/7.1.2-develop-and-implement-workforce-planning-policies-and-strategies/program.ts",
       "note": "Pay, benefits and policies are drafted only for roles that exist in the decided plan."
     }
   ],

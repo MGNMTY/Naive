@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Monthly asset review",
-      "ref": "packages/naive/src/functions/assets/programs/p10-1-4.ts",
+      "ref": "packages/naive/src/functions/assets/10.1-plan-and-acquire-assets/10.1.4-manage-facilities-operations/program.ts",
       "note": "Each month custodians are checked, lease notice dates inside 90 days are raised as decisions, and items past warranty or useful life get a proposal."
     }
   ],

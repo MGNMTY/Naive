@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Capital program",
-      "ref": "packages/naive/src/functions/assets/programs/p10-2-1.ts",
+      "ref": "packages/naive/src/functions/assets/10.2-design-and-construct-assets/10.2.1-manage-capital-program-for-assets/program.ts",
       "note": "The next twelve months of purchases sit on one list with cost, month and goal, judged by whole-life cost in ISO 55000's sense, and an order is handed to supply chain."
     }
   ],

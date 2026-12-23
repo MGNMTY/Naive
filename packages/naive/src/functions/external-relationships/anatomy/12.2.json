@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Manage government relations",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-2-1.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.2-manage-government-and-industry-relationships/12.2.1-manage-government-relations/program.ts",
       "note": "The program finds who regulates the venture and what each decision costs, and the founder makes every approach."
     },
     {
       "name": "Manage relations with trade or industry groups",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-2-3.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.2-manage-government-and-industry-relationships/12.2.3-manage-relations-with-trade-or-industry-groups/program.ts",
       "note": "Each membership is judged on what it returns before the founder renews it."
     }
   ],

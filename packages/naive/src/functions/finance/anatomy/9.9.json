@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Liability before optimization",
-      "ref": "packages/naive/src/functions/finance/programs/p9-9-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.9-manage-taxes/9.9.1-develop-tax-strategy-and-plan/program.ts",
       "note": "The plan lists every tax by jurisdiction and marks the ones the venture is not registered for, before any saving is looked at, and says it is not tax advice."
     }
   ],

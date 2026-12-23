@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Three-way match",
-      "ref": "packages/naive/src/functions/finance/programs/p9-6-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.6-process-accounts-payable-and-expense-reimbursements/9.6.1-process-accounts-payable-ap/program.ts",
       "note": "A bill is matched against its order and its delivery, and its bank details against the supplier record, before it is recorded."
     }
   ],

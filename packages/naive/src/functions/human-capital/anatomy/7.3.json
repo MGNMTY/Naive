@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Onboarding list",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-3-1.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.3-manage-employee-onboarding-training-and-development/7.3.1-manage-employee-onboarding/program.ts",
       "note": "One written first-week list for everyone, with each access granted by whoever may grant it."
     },
     {
       "name": "Performance against goals",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-3-2.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.3-manage-employee-onboarding-training-and-development/7.3.2-manage-employee-performance/program.ts",
       "note": "Two or three outcomes per person, each traced to a goal and reviewed by the founder on evidence."
     }
   ],

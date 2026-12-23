@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-string-references-test.ts"
     ],
-    "skeleton": "a27206dcf25790e28c7fe92966b8f9fd021352b6",
+    "skeleton": "5fc71082cdbcb9d01786f22a4527f689f5512604",
     "frozen": [
       "packages/naive/src/checks/check-string-references-test.ts"
     ],

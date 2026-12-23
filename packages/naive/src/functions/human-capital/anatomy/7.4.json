@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Grievance route",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-4-4.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.4-manage-employee-relations/7.4.4-manage-employee-grievances/program.ts",
       "note": "One written route for raising a complaint, including about a founder, with each complaint recorded and decided."
     },
     {
       "name": "Legal and regulatory watch",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-4-5.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.4-manage-employee-relations/7.4.5-monitor-legal-and-regulatory-environment/program.ts",
       "note": "The employment sources that reach the venture are read each run and each change is written as what it must now do."
     }
   ],

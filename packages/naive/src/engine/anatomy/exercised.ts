@@ -4,7 +4,7 @@
 //
 //   record:<type>          an example venture holds a file the type's paths name, and it passes the type's schema.
 //                          check-records and the example tests read those files on every run.
-//   workflow:<fn>/<id>     the program has saved answers that replay it, programs/fixtures/p<id>.json (B4).
+//   workflow:<fn>/<id>     the program has saved answers that replay it, fixtures/p<id>.json beside its program.ts (B4).
 //
 // Every other kind (skill, measure, decision class, tool, document, route, role, practice, control) has
 // no such evidence, so it stays built. Nothing here asks a model or reads a claim a record makes about itself.
@@ -76,16 +76,10 @@ export const loadExercised = Effect.fn("loadExercised")(function* (root: string 
   }
   const workflowTests: string[] = [];
   const functions = join(root, "packages/naive/src/functions");
-  for (const fn of yield* fs.listEntries(functions)) {
-    if (!fn.isDirectory) continue;
-    // A program is exercised when saved answers replay it (programs/fixtures/p<id>.json beside p<id>.ts, B4).
-    const dir = join(functions, fn.name, "programs");
-    if (!(yield* fs.isDirectory(join(dir, "fixtures")))) continue;
-    for (const name of yield* fs.list(join(dir, "fixtures"))) {
-      if (!/^p[\d-]+\.json$/.test(name)) continue;
-      const module = name.slice(0, -".json".length);
-      if (yield* fs.exists(join(dir, `${module}.ts`))) workflowTests.push(`${fn.name}/${module.slice(1).replaceAll("-", ".")}`);
-    }
+  // A program is exercised when saved answers replay it (fixtures/p<id>.json in the folder that holds its program.ts, B4).
+  for (const file of yield* fs.listTree(functions)) {
+    const [, fn, folder, id] = /^([^/]+)\/(.+)\/fixtures\/p([\d-]+)\.json$/.exec(file) ?? [];
+    if (fn && folder && id && (yield* fs.exists(join(functions, fn, folder, "program.ts")))) workflowTests.push(`${fn}/${id.replaceAll("-", ".")}`);
   }
   return exercisedBy({ examples, model, validates: (schema, value) => validateValue(schemaName(schema), value).status === 0, workflowTests });
 });

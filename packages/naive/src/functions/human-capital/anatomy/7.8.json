@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Communication plan",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-8-1.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.8-manage-employee-communication/7.8.1-develop-employee-communication-plan/program.ts",
       "note": "A one-page plan of what is told, how often, through which channel and by whom, adopted by the founder."
     },
     {
       "name": "Engagement surveys",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-8-2.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.8-manage-employee-communication/7.8.2-conduct-employee-engagement-surveys/program.ts",
       "note": "A survey runs only once the venture judges it can be answered without identifying anyone."
     }
   ],

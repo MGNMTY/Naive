@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Requirements program",
-      "ref": "packages/naive/src/functions/products/programs/p2-2-3.ts",
+      "ref": "packages/naive/src/functions/products/2.2-generate-and-define-new-product-service-ideas/2.2.3-define-product-service-development-requirements/program.ts",
       "note": "Each requirement is a testable statement traced to its source, with the support model and any bundle named beside it."
     }
   ],

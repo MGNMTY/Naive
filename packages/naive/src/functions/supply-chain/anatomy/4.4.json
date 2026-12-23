@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Logistics governance program",
-      "ref": "packages/naive/src/functions/supply-chain/programs/p4-4-1.ts",
+      "ref": "packages/naive/src/functions/supply-chain/4.4-manage-logistics-and-warehousing/4.4.1-provide-logistics-governance/program.ts",
       "note": "Start from the customer's service requirement, then design the network, the delivery policy, the measures and the return path."
     }
   ],
