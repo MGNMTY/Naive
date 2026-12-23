@@ -310,8 +310,8 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
 
   it("the lookups a type declares are kept by the alarm, through the last line, with no one asking", async () => {
     const ines = signer(), { box } = await businessOf(who, ines);
-    for (const n of [1, 2, 3]) assert.equal((await who.act(box, change(box, ines, { node: `support-case/case-${n}`, seen: 0, set: { id: `case-${n}`, opened: now(), channel: "email", summary: "Cannot sign in", status: "new", external_id: `h-${n}` } }))).status, 200);
-    const kept = await until(() => lab.stored(box), (s) => (s.tables["lookup"] ?? []).length === 2 && (s.tables["lookup"] ?? []).every((l) => l["built"] === null && l["through"] === 4));
+    for (const n of [1, 2, 3]) assert.equal((await who.act(box, change(box, ines, { node: `support-case/case-${n}`, seen: 0, set: { id: `case-${n}`, opened: now(), channel: "email", kind: "problem", summary: "Cannot sign in", status: "new", external_id: `h-${n}` } }))).status, 200);
+    const kept = await until(() => lab.stored(box), (s) => (s.tables["lookup"] ?? []).length === 1 && (s.tables["lookup"] ?? []).every((l) => l["built"] === null && l["through"] === 4));
     assert.equal(kept.tables["lookup_row"]?.length, 3);
     assert.ok(Object.keys(kept.keys).includes(`boxes/${box}/keys/lookups`));
     // The database lost, they are worked out again, under new keys.
