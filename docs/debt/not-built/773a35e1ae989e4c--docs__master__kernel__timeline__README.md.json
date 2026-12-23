@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "773a35e1ae989e4c",
+  "owner": "F-master",
+  "text": "- Build the Postgres adapter when Polity needs it (not built)."
+}

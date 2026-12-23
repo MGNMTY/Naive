@@ -8,12 +8,12 @@ An executable model has one timeline: an append-only log of every admitted event
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Storage and history |
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
-| Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
+| Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`SqlStore`, over the object's own storage) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
-| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `packages/kernel/src/ports/timeline-proofs-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
+| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `packages/kernel/src/ports/timeline-sql-test.ts`, `packages/kernel/src/ports/timeline-proofs-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
-| Implemented | partial: the port and its adapters in memory and in a folder, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
+| Implemented | partial: the port and its adapters in memory, in a folder and in SQLite, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
@@ -75,7 +75,7 @@ Provided: nothing on the timeline is derived; every derived state is computed fr
 
 ### Effects
 
-Provided: every operation is an Effect with tagged errors (`HeadMoved`, `IoError`, `ParseError`, `ChainBroken`). Required: the host provides the adapter as a `Layer`.
+Provided: every operation is an Effect with tagged errors (`HeadMoved`, `SubjectMoved`, `IdReused`, `DraftAnswered`, `OverLimit`, `ChainBroken`, `StoreFailed`). Required: the host provides the adapter as a `Layer`.
 
 ### Observation
 
@@ -89,7 +89,7 @@ Provided: the timeline is the executable model's observation record; exported li
 
 ### Function
 
-Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppend`), `packages/kernel/src/ports/timeline-memory.ts` (its adapter in memory), `packages/kernel/src/ports/timeline-files.ts` (its adapter in a folder) and `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`).
+Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppend`), `packages/kernel/src/ports/timeline-memory.ts` (its adapter in memory), `packages/kernel/src/ports/timeline-files.ts` (its adapter in a folder), `packages/kernel/src/ports/timeline-sql.ts` (its adapter in SQLite) and `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`).
 
 ### Authority
 
@@ -97,7 +97,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the only writer through t
 
 ### Behavior
 
-Bound to `packages/kernel/src/ports/timeline-files.ts` (one writer per sequence), `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
+Bound to `packages/kernel/src/ports/timeline-files.ts` (one writer per sequence), `packages/kernel/src/ports/timeline-sql.ts` (the head check, the line and the rows that find it in one transaction), `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
 
 ### Structure
 
@@ -109,7 +109,7 @@ Bound to `packages/kernel/src/ports/timeline.ts` (`Envelope`, `Judged`, `Line`, 
 
 ### Effects
 
-Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`) and `packages/kernel/src/ports/errors.ts`. The SQLite and Postgres adapters are not built; their Effect sources are the vendored `@effect/sql` packages under `tools/repos/effect`.
+Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`), `packages/kernel/src/ports/sql.ts` (the SQLite adapter's `SqlStore`, whose transaction waits for nothing) and `packages/kernel/src/ports/errors.ts`. The Postgres adapter is not built; its Effect source is the vendored `@effect/sql-pg` package under `tools/repos/effect`.
 
 ### Observation
 
@@ -261,5 +261,5 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 ## Open work
 
 - Move the file timeline behind the port (not built).
-- Build the SQLite adapter with the hosted Naive platform, and the Postgres adapter when Polity needs it (not built).
+- Build the Postgres adapter when Polity needs it (not built).
 - Fold the box-history and box-erasure models into this view by the five-step pass (not built).

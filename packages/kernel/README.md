@@ -4,7 +4,7 @@ Up: [the repository](../../README.md)
 
 ## What this is
 
-The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, and the timeline port with its adapters in memory and in a folder. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
+The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, and the timeline port with its adapters in memory, in a folder and in SQLite. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
 
 ## Where things are
 
@@ -20,6 +20,10 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/ports/timeline-memory.ts`](./src/ports/timeline-memory.ts), [`src/ports/timeline-memory-test.ts`](./src/ports/timeline-memory-test.ts) | The adapter in memory, for tests, and its run of the contract |
 | [`src/ports/timeline-files.ts`](./src/ports/timeline-files.ts), [`src/ports/timeline-files-test.ts`](./src/ports/timeline-files-test.ts) | The adapter in a folder, one file per line, for a laptop and for tests over real files, and its run of the contract |
 | [`src/ports/timeline-proofs.ts`](./src/ports/timeline-proofs.ts), [`src/ports/timeline-proofs-test.ts`](./src/ports/timeline-proofs-test.ts) | The proof that a timeline was never rewritten: the RFC 9162 Merkle tree over its lines, signed checkpoints, receipts and what an auditor checks |
+| [`src/ports/sql.ts`](./src/ports/sql.ts) | `SqlStore`, statements inside one synchronous transaction, and `durableSql`, which fills it from a Durable Object's `ctx.storage` |
+| [`src/ports/sql-node.ts`](./src/ports/sql-node.ts) | `nodeSql`, which fills `SqlStore` from node:sqlite, for tests and a laptop. It is a file of its own because a Worker has no node:sqlite |
+| [`src/ports/timeline-sql.ts`](./src/ports/timeline-sql.ts), [`src/ports/timeline-sql-test.ts`](./src/ports/timeline-sql-test.ts) | The adapter in SQLite, over `SqlStore`: versioned tables, an append that lands whole or leaves nothing, `linesAfter` for a timeline longer than one `read` may hold, and its run of the contract over node:sqlite |
+| [`src/ports/timeline-sql-cases.ts`](./src/ports/timeline-sql-cases.ts) | What the SQLite adapter must do beyond the contract, for any runtime to run: stops, restarts, limits, damaged rows, and random work compared with the adapter in memory |
 | [`src/ports/index.ts`](./src/ports/index.ts) | The ports' barrel export |
 | [`src/ports/ports-test.ts`](./src/ports/ports-test.ts) | The ports' tests, and the check that no file here imports Naive or Daedalus |
 
