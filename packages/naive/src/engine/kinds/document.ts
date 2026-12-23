@@ -49,10 +49,10 @@
 // venture's section requirements are checked at rest by `check-documents.ts`.
 
 import type {
-  Actor, EdgeKind, Effective, EventOf, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
+  Actor, EdgeKind, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
   RegisteredKind, Sha, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, step } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 import { EDGE_RULES } from "../../platform/graph/naive-words.ts";
 import { propagate, type Edge, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 import { climbTo, kind as documentKind, type Kind, type Section } from "../documents.ts";
@@ -61,6 +61,10 @@ import type { DocumentCatalog } from "../../records/types/records.d.ts";
 
 const id = (s: string): KindId => s as KindId;
 const KIND = id("document");
+/** The node of a record a rung binds, as `platform/graph/timeline.ts` names one. */
+const recordNode = (path: string): NodeId => nodeId(id("record"), path);
+/** The edge from a rung to each record it was built from. */
+const BINDS = "naive:binds" satisfies EdgeKind;
 /** No guard of this kind reads the clock, so one step of it answers the same at every instant. */
 const NO_CLOCK = "" as Instant;
 
@@ -91,6 +95,11 @@ export type RungEvents = {
 /** The payload a caller hands in is taken as it stands: nothing parses one yet. */
 const asIs = <P,>(): ((_raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 const act = <P,>(spec: Omit<EventSpec<P>, "class" | "parse">): EventSpec<P> => ({ class: "act", parse: asIs<P>(), ...spec });
+
+type Bound = { readonly kind: typeof BINDS; readonly on: NodeId; readonly pin: Sha; readonly at: FieldPath };
+/** The edge to each record a rung was built from, pinned to the hash it had then. One with no hash was never bound. */
+const bound = (from: readonly BuiltFrom[]): readonly Bound[] => from.flatMap((b) =>
+  (typeof b.sha256 === "string" ? [{ kind: BINDS, on: recordNode(b.record), pin: b.sha256 as Sha, at: "built_from" as FieldPath }] : []));
 
 /** The sentence an agent hears when it tries to publish. */
 export const PUBLISH_IS_A_PERSON_S = "publishing is a public commitment a person makes: a person publishes it, and only once a public-commitment decision is decided";
@@ -133,6 +142,8 @@ export const document: NodeKind<RungStatus, RungData, RungEvents> = {
       return open.length ? `publishing waits on a decided public-commitment decision: ${open.map((d) => d.id).join(", ")}` : null;
     },
   },
+  /** A rung prints values of the records it was built from, each at the hash it had then. */
+  produces: producer([BINDS], ({ data }) => bound(data.built_from)),
   reduce: (data, event): RungData => {
     switch (event.kind) {
       case "draft": return { approved_by: null, built_from: event.payload.built_from, changed: [] };
@@ -310,10 +321,6 @@ export function rungStates(c: DocumentCatalog, kindId: string, read: (_rung: str
   return out;
 }
 
-/** The edge from a rung to each record it was built from. */
-const BINDS = "naive:binds" satisfies EdgeKind;
-/** The node of a record a rung binds, as `platform/graph/timeline.ts` names one. */
-const recordNode = (path: string): NodeId => nodeId(id("record"), path);
 /** The logical path a `naive:binds:record/<path>` cause was raised about. */
 const recordOf = (about: string): string => about.slice(`${BINDS}:record/`.length);
 
@@ -329,10 +336,7 @@ export function rungEdges(c: DocumentCatalog, kindId: string, read: (_rung: stri
   for (const r of climbTo(c, k.highest_rung)) {
     const at = artifactPath(kindId, r.id);
     const dependent = rungNode(kindId, r.id);
-    for (const b of read(r.id).artifact?.built_from ?? []) {
-      if (typeof b.sha256 !== "string") continue;
-      out.push({ kind: BINDS, dependent, on: recordNode(b.record), pin: b.sha256 as Sha, valid: null, source: { from: "catalog", at } });
-    }
+    for (const e of bound(read(r.id).artifact?.built_from ?? [])) out.push({ kind: e.kind, dependent, on: e.on, pin: e.pin, valid: null, source: { from: "catalog", at } });
     if (r.after !== null) {
       out.push({ kind: "requires", dependent, on: rungNode(kindId, r.after), pin: null, valid: null, source: { from: "catalog", at } });
     }

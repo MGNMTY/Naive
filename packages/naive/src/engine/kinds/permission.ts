@@ -52,9 +52,11 @@ import type {
   Actor as GraphActor, EventOf, EventSpec, FieldPath, Instant, KindId, Move, NodeKind, NodeState, Parsed, Principal,
   RegisteredKind, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { admit } from "../../platform/graph/admit.ts";
+import { decision } from "./decision.ts";
+import { role } from "./role.ts";
 
 const id = (s: string): KindId => s as KindId;
 const f = (s: string): FieldPath => s as FieldPath;
@@ -140,6 +142,11 @@ export const permission: NodeKind<Phase, PermissionData, PermissionEvents> = {
       return beyond.length ? beyond.join("; ") : null;
     },
   },
+  /** A permission is about one role. While it widens it waits on a decision, which is its ground from then on. */
+  produces: producer(["on", "naive:decides", "naive:cites"], ({ s, data }) => [
+    ...(data.role ? [{ kind: "on" as const, on: nodeId(role.id, data.role), at: f("role") }] : []),
+    ...(data.decision ? [{ kind: s === "widening" ? "naive:decides" as const : "naive:cites" as const, on: nodeId(decision.id, data.decision), at: f("decision") }] : []),
+  ]),
   reduce: (data, event): PermissionData => ({
     role: event.payload.role || data.role,
     decision: event.kind === "ask-to-widen" ? event.payload.decision : event.kind === "allow" || event.kind === "deny" ? null : data.decision,

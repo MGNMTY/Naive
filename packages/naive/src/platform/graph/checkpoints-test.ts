@@ -11,12 +11,12 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { memoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { blobHash, blobRel } from "../../core/blobs.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type {
-  Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind,
+  FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind,
 } from "../../../../kernel/src/machine/machine.ts";
+import { upstream } from "../../../../kernel/src/graph/model-graph.ts";
 import { CHECKPOINTS, checkState, graphOf, readAll, stateOf, timelineOf } from "./checkpoints.ts";
-import type { Edge } from "../../../../kernel/src/machine/propagate.ts";
 
 const DIR = "/v";
 const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "kernel/Files">): A => {
@@ -209,25 +209,24 @@ test("an old line with no events is one observation, read from the blob it names
   assert.equal(bare.events[0]?.kind, "baseline");
 });
 
-test("graphOf runs the three strata: replay, then the derived kinds, then propagation", () => {
+test("graphOf runs the three strata: replay, the edges each node's own state implies, then propagation", () => {
   const other = nodeId("tally" as KindId, "b");
+  // A tally of two or more waits on tally b, which its own count says and nobody hands in.
+  const kinds = kindsOf({ ...tally(), produces: producer(["requires"], ({ data }) => (data.n > 1 ? [{ kind: "requires", on: other, at: "n" as FieldPath }] : [])) });
   const fs = venture([
-    line(1, [{ node: NODE, kind: "add", payload: { n: 1 } }]),
+    line(1, [{ node: NODE, kind: "add", payload: { n: 2 } }]),
     line(2, [{ node: other, kind: "add", payload: { n: 1 } }, { node: other, kind: "close", payload: {} }]),
   ]);
-  const edges: readonly Edge[] = [
-    { kind: "requires", dependent: NODE, on: other, pin: null, valid: null, source: { from: "ref", at: "test" } },
-  ];
-  const graph = on(fs, graphOf(DIR, { on: NOW, kinds: KINDS, edges, write: false }));
+  const at = (when: string) => on(fs, graphOf(DIR, { on: when as Instant, kinds, write: false }));
   // b is closed, whose stage is done, so a requires edge brings nothing.
-  assert.equal(graph.get(NODE)?.standing, "sound");
-  const open = on(fs, graphOf(DIR, {
-    on: "2026-01-01T12:00:00.000Z" as Instant, kinds: KINDS, edges, write: false,
-  }));
+  const { graph, states } = at(NOW);
+  assert.equal(states.get(NODE)?.standing, "sound");
+  assert.deepEqual([upstream(graph, NODE), upstream(graph, other)], [[other], []]);
   // Before b's line, b is absent: what requires it is blocked.
-  assert.equal(open.get(other)?.stage, "absent");
-  assert.equal(open.get(NODE)?.standing, "down");
-  assert.equal(open.get(NODE)?.causes[0]?.kind, "blocked");
+  const early = at("2026-01-01T12:00:00.000Z").states;
+  assert.deepEqual([early.get(other)?.stage, early.get(NODE)?.standing, early.get(NODE)?.causes[0]?.kind], ["absent", "down", "blocked"]);
+  // The same nodes under a kind with no producer hang on nothing.
+  assert.equal(on(fs, graphOf(DIR, { on: "2026-01-01T12:00:00.000Z" as Instant, kinds: KINDS, write: false })).states.get(NODE)?.standing, "sound");
 });
 
 console.log(`\n${passed} tests passed`);

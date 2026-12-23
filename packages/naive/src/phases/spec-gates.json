@@ -13,11 +13,6 @@
           "question": "Are the founder's ideas written down?",
           "any": true,
           "answers": [{ "record": "idea-dump" }, { "record": "raw-dump" }, { "record": "idea-map" }]
-        },
-        {
-          "id": "ideas-mapped",
-          "question": "Are the ideas sorted into one map with a root?",
-          "answers": [{ "record": "idea-graph", "field": "root" }]
         }
       ]
     },
