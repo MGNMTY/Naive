@@ -1,0 +1,31 @@
+{
+  "id": "daedalus-pin-0-3-4",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-19-configuration-management",
+  "decisions": [
+    "EE-478",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-478",
+        "case": "the canonical release pin daedalusVersion in daedalus.manifest.json moves to the tagged release 0.3.4, whose canary runs several cases at once and gives each TLC run its own temporary folder",
+        "test": "packages/daedalus/src/testing/release-pin-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "skeleton": "59dc45975c291612e8969d7d7e4fd68d327f7749",
+    "frozen": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "agreed_by": "EE-478"
+  }
+}

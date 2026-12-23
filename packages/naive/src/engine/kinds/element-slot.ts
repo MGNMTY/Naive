@@ -29,11 +29,15 @@
 // Timeline emission for slot transitions lives in `./element-slot-timeline.ts`. Declarations on disk still read back
 // through `functions/metamodel/element-nodes.ts`, which admits each tag's events through this table.
 
-import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "element-slot" as KindId;
+/** The derived kind a slot is part of. `element.ts` reads this file, so the id is written here. */
+export const ELEMENT = "element" as KindId;
+/** The element a slot node's id names: `element-slot/<element>/<slot>`. */
+const elementOf = (node: NodeId): string => { const key = parseNodeId(node)?.key ?? ""; return key.slice(0, key.lastIndexOf("/")); };
 /** No guard of this kind reads the clock. */
 const NO_CLOCK = "" as Instant;
 
@@ -99,6 +103,8 @@ export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
       (payload as Partial<ProvePayload> | null)?.level === 1 ? "the level 1 contract is authored, so a person confirms its slots and no proof verifies them (B1)" : null,
     proved: ({ state }) => (state.data.method === "person" ? "a person confirmed this value, so a proof that stops holding does not take it back" : null),
   },
+  /** A slot is a part of its element, which its own key names. */
+  produces: producer(["contains"], ({ id }) => [{ kind: "contains", dependent: nodeId(ELEMENT, elementOf(id)), at: "id" as FieldPath }]),
   reduce: (data, event, to): SlotData => {
     if (to === "absent") return { source: null, method: null };
     switch (event.kind) {

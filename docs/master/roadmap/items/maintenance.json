@@ -46,6 +46,8 @@
     "daedalus-pin-0-3-2-legacy-alias",
     "daedalus-pin-0-3-3",
     "daedalus-pin-0-3-3-legacy-alias",
+    "daedalus-pin-0-3-4",
+    "daedalus-pin-0-3-4-legacy-alias",
     "standards-view-shards",
     "kit-coverage-from-tree",
     "action-effects-model-cases",
@@ -64,7 +66,8 @@
     "due-new-business",
     "one-folder-per-business",
     "derived-from-names-files",
-    "checks-find-hidden-business"
+    "checks-find-hidden-business",
+    "canary-at-once"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

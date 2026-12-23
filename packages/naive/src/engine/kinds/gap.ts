@@ -25,10 +25,11 @@
 // not match and not the ones that contradicted.
 
 import type {
-  Actor, EventOf, EventSpec, Instant, KindId, NodeKind, NodeState, Parsed, RefuseRule, StepCtx,
+  Actor, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RefuseRule, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
-import { describe, step } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, hasReason, type GapDecision, type Reading } from "../gap-state.ts";
+import { decision } from "./decision.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 /** The five states of a gap. `unread` is the state before any baseline was read against the part. */
@@ -85,6 +86,8 @@ export const gap: NodeKind<GapState, GapData, GapEvents> = {
       return hasReason(typeof reason === "string" ? reason : null) ? null : "changing the target needs a reason";
     },
   },
+  /** A gap a person answered rests on their decision. */
+  produces: producer(["naive:cites"], ({ data }) => (data.decision ? [{ kind: "naive:cites", on: nodeId(decision.id, data.decision), at: "decision" as FieldPath }] : [])),
   reduce: (data, event): GapData => {
     switch (event.kind) {
       case "evidence-differs": return { ...data, differed: data.differed + 1 };
