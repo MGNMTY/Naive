@@ -28,11 +28,16 @@ export const CheckEntry = Schema.Struct({
 });
 export type CheckEntry = typeof CheckEntry.Type;
 
-/** One change to a file of the checkout, made before the check runs. */
+const Replace = Schema.Struct({ replace: Schema.String, from: Schema.String, to: Schema.String });
+
+/**
+ * One change to a file of the checkout, made before the check runs. `or` is the same change where the text is once its
+ * file has moved, so one release judges the tree before the move and after it. It is tried only when no file is at `replace`.
+ */
 export const Edit = Schema.Union([
   Schema.Struct({ write: Schema.String, text: Schema.String }),
   Schema.Struct({ remove: Schema.String }),
-  Schema.Struct({ replace: Schema.String, from: Schema.String, to: Schema.String }),
+  Schema.Struct({ ...Replace.fields, or: Schema.optional(Replace) }),
 ]);
 export type Edit = typeof Edit.Type;
 

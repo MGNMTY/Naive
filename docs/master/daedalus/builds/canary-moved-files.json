@@ -35,7 +35,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/moved-files-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "56bef2c779e6c72a8a5735121848a6c15ebe7519",
     "frozen": [
       "packages/daedalus/src/testing/moved-files-test.ts"
     ],
