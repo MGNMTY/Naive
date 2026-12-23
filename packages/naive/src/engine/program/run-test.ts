@@ -14,7 +14,8 @@ import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { ModelFake } from "../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
 import { activity, every, has, judged, met, process, task } from "./program.ts";
-import { programLayer, runProgram, versionOf, type RunTrace } from "./run.ts";
+import { programKey, programLayer, runProgram, versionOf, type RunTrace } from "./run.ts";
+import { lastFinished } from "../workflow-facts.ts";
 
 // The elements as the engine reads them (the engine imports nothing from the functions unit).
 const e1_1_1 = { id: "1.1.1", level: 3, apqc: { name: "Assess the external environment" } };
@@ -200,4 +201,16 @@ test("pin 7: a run started on v2 runs under v2", async () => {
 test("pin 8: the version changes with a prompt and with nothing else", () => {
   assert.notEqual(versionOf(v1), versionOf(v2));
   assert.equal(versionOf(v1), versionOf(process(e1_1_1, { maxTries: 1, activities: { "1.1.1.1": program.activities["1.1.1.1"]! } })));
+});
+
+test("a rule finds this program's own last finished run, because it is given the key the run log uses", async () => {
+  const last = task.code.rule("last", { element: "1.1.1.1", from: "test", step: "last", kind: "body", run: (ctx) => Effect.map(lastFinished(ctx), (at) => ({ ok: true, why: `last finished ${at}` })) });
+  const p = process(e1_1_1, { activities: { "1.1.1.1": activity({ title: "Read the log", entry: has("strategy/problem"), exit: every("strategy/problem", "exists", () => null), tasks: { "1.1.1.1.N1": last } }) } });
+  const log = JSON.stringify({ workflow: programKey(p), run: "r0", outcome: "done", at: "2026-12-01T00:00:00Z" });
+  const rt = ManagedRuntime.make(programLayer(p, DIR, { fs: MemoryFs({ [`${DIR}/strategy/problem.json`]: problem, [`${DIR}/.naive/workflow-runs.jsonl`]: `${log}\n` }) }, layerMemory));
+  try {
+    const t = await rt.runPromise(runProgram(p, DIR));
+    assert.equal(t.outcome, "done");
+    assert.ok(t.lines.some((l) => l.note.includes("last finished 2026-12-01T00:00:00Z")), JSON.stringify(t.lines));
+  } finally { await rt.dispose(); }
 });
