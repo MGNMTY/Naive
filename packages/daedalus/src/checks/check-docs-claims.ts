@@ -43,7 +43,7 @@ const walk = (d: string): string[] => !existsSync(d) ? [] : readdirSync(d, { wit
 // The docs this linter scans. The docs-required CI check counts a change as docs only when it touches one of these.
 // tools/repos/ holds vendored source that agents read as reference (AGENTS.md, Vendored repositories), and dist/ the compiled
 // package's copies of these docs (EE-159); neither is Naive's docs.
-const scanned = (r: string) => !r.startsWith("tools/repos/") && !r.startsWith("dist/") && !r.split("/").some((p) => p === "node_modules" || p.startsWith(".")) && (/^docs\/master\/[^/]+\.md$/.test(r) || /(^|\/)(SKILL|README|BUILDERS|SPEC-WRITERS|AGENTS|CLAUDE)\.md$/.test(r) || /^packages\/daedalus\/work-instructions\/.*\.md$/.test(r) || /^packages\/naive\/library\/packages\/[^/]+\/playbooks\/[^/]+\.md$/.test(r));
+const scanned = (r: string) => !r.startsWith("tools/repos/") && !r.startsWith("dist/") && !r.split("/").some((p) => p === "node_modules" || p.startsWith(".")) && (/^docs\/master\/[^/]+\.md$/.test(r) || /(^|\/)(SKILL|README|BUILDERS|SPEC-WRITERS|AGENTS|CLAUDE)\.md$/.test(r) || /^packages\/naive\/library\/packages\/[^/]+\/playbooks\/[^/]+\.md$/.test(r));
 const stdinPaths = () => readFileSync(0, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
 if (argv[0] === "--scanned") {
   for (const r of stdinPaths()) if (scanned(r)) console.log(r);

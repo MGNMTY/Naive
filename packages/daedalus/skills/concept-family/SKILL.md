@@ -1,6 +1,11 @@
-<!-- From Torian's account skill "concept-family" as saved 2026-12-22. It belongs to Daedalus. -->
+---
+name: concept-family
+description: "Use when Torian asks what category something belongs to or whether a term is official, and before designing or auditing anything: place it in its family, research how it is best built, and check our code."
+---
 
 # Concept family
+
+Extends pstack's `principle-model-the-domain`.
 
 A method for placing one concept in its family, using established standards before coining anything (EE-014), and then using that family to research how the concept is best implemented and to find flaws in how we implement it now. Naming the family is the start of the work, not the result.
 

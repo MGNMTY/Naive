@@ -44,6 +44,6 @@ Post a status update as a comment on the builder inbox, #853. Post one when Tori
 4. What is blocked, and on what.
 5. The next item from `claims.ts queue`.
 
-When Torian asks where the roadmap stands, answer with the roadmap work instruction, [roadmap](./work-instructions/roadmap.md): the usability story and hero's journey anchored to the coda and the standard of completion, with what each stage unlocks for him. When he asks for the critical path, answer with [critical-path](./work-instructions/critical-path.md): pull requests remaining (open vs not yet opened), sequential chain depth, concurrent width, the milestone checkpoint, its exit condition, and a notification to him when the checkpoint is reached. Never answer one with the other.
+When Torian asks where the roadmap stands, answer with the roadmap work instruction, [roadmap](./skills/roadmap/SKILL.md): the usability story and hero's journey anchored to the coda and the standard of completion, with what each stage unlocks for him. When he asks for the critical path, answer with [critical-path](./skills/critical-path/SKILL.md): pull requests remaining (open vs not yet opened), sequential chain depth, concurrent width, the milestone checkpoint, its exit condition, and a notification to him when the checkpoint is reached. Never answer one with the other.
 
 Never write "nothing waits on you" without making that check first. Paused work counts as waiting. Write plain sentences, and name each part of the master design by its proper name (for example "the Decisions view"), never by its code.
