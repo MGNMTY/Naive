@@ -137,6 +137,327 @@ example : runToEnd work ⟨["#", "open", "work", "approval", "waiting", "accepte
 example : runToEnd work ⟨["#", "open", "work", "approval", "waiting", "accepted"], []⟩ "sign" = .moved ⟨["#", "done"], [("approval", ["signed"]), ("work", ["accepted"])]⟩ [⟨["waiting"], ["signed"], ["approval", "open"]⟩, ⟨["signed", "approval", "accepted", "work", "open"], ["done"], []⟩] := by decide +kernel
 example : runToEnd work ⟨["#", "open", "work", "approval", "waiting", "accepted"], []⟩ "submit" = .noTransition := by decide +kernel
 
+/-! ## conformance: 273 cases over 18 states -/
+
+def conformance : Chart where
+  root := "#"
+  states := [
+    ⟨"#", none, .compound "live" none⟩,
+    ⟨"live", some "#", .parallel⟩,
+    ⟨"path", some "live", .compound "begin" (some .deep)⟩,
+    ⟨"begin", some "path", .atomic⟩,
+    ⟨"climb", some "path", .compound "low" none⟩,
+    ⟨"low", some "climb", .atomic⟩,
+    ⟨"high", some "climb", .atomic⟩,
+    ⟨"top", some "climb", .final⟩,
+    ⟨"arrived", some "path", .final⟩,
+    ⟨"check", some "live", .compound "waiting" (some .shallow)⟩,
+    ⟨"waiting", some "check", .atomic⟩,
+    ⟨"look", some "check", .compound "first" none⟩,
+    ⟨"first", some "look", .atomic⟩,
+    ⟨"second", some "look", .atomic⟩,
+    ⟨"signed", some "check", .final⟩,
+    ⟨"paused", some "#", .atomic⟩,
+    ⟨"settled", some "#", .atomic⟩,
+    ⟨"gone", some "#", .final⟩
+  ]
+  trans := [
+    { src := "begin", on := "enter", to := "climb" },
+    { src := "low", on := "next", to := "high" },
+    { src := "high", on := "finish", to := "top" },
+    { src := "begin", on := "skip", to := "climb" },
+    { src := "path", on := "skip", to := "arrived" },
+    { src := "path", on := "rewind", to := "begin", internal := true },
+    { src := "climb", on := "again", to := "climb" },
+    { src := "low", on := "abandon", to := "gone" },
+    { src := "first", on := "abandon", to := "paused" },
+    { src := "waiting", on := "enter", to := "look" },
+    { src := "first", on := "next", to := "second" },
+    { src := "first", on := "chase", to := "second" },
+    { src := "second", on := "sign", to := "signed" },
+    { src := "high", on := "lapse", to := "gone" },
+    { src := "live", on := "note", to := "live", stay := true },
+    { src := "live", on := "pause", to := "paused" },
+    { src := "paused", on := "resume", to := "live", history := true },
+    { src := "paused", on := "restart", to := "live" },
+    { src := "climb", on := "done.climb", to := "arrived" },
+    { src := "live", on := "done.live", to := "settled" }
+  ]
+
+example : conformance.WellFormed := by decide +kernel
+example : initialConfig conformance = ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting"]) = true := by decide +kernel
+example : decide (Legal conformance ["live", "path", "begin", "check", "waiting"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "path", "begin", "check", "waiting"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "begin", "check", "waiting"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "check", "waiting"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "waiting"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "climb"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "low"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "high"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "top"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "arrived"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "look"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "first"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "second"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "signed"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "paused"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "settled"]) = false := by decide +kernel
+example : decide (Legal conformance ["#", "live", "path", "begin", "check", "waiting", "gone"]) = false := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "enter" = .moved ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ [⟨["waiting", "begin"], ["climb", "low", "look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "note" = .moved ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨["waiting", "check", "begin", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], []⟩ [⟨["begin"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ [⟨["begin"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "abandon" = .moved ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["first", "look", "check", "low", "climb", "path", "live"], ["gone"], ["#"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "again" = .moved ⟨["#", "live", "path", "check", "look", "first", "climb", "low"], []⟩ [⟨["low", "climb"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "chase" = .moved ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ [⟨["first"], ["second"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "next" = .moved ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ [⟨["first", "low"], ["high", "second"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["first", "look", "check", "low", "climb", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["first", "look", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "note" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "pause" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "restart" = .moved ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨["paused"], ["live", "path", "begin", "check", "waiting"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "resume" = .moved ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨["paused"], ["live", "path", "begin", "check", "waiting"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "rewind" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "skip" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "abandon" = .moved ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["waiting", "check", "low", "climb", "path", "live"], ["gone"], ["#"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "again" = .moved ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ [⟨["low", "climb"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "enter" = .moved ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ [⟨["waiting"], ["look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "next" = .moved ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ [⟨["low"], ["high"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["waiting", "check", "low", "climb", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["waiting", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "note" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "pause" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "rewind" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "skip" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "abandon" = .moved ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["second", "look", "check", "low", "climb", "path", "live"], ["gone"], ["#"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "again" = .moved ⟨["#", "live", "path", "check", "look", "second", "climb", "low"], []⟩ [⟨["low", "climb"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "next" = .moved ⟨["#", "live", "path", "check", "climb", "look", "second", "high"], []⟩ [⟨["low"], ["high"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["second", "look", "check", "low", "climb", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "sign" = .moved ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ [⟨["second", "look"], ["signed"], ["check"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["second", "look", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "again" = .moved ⟨["#", "live", "path", "check", "look", "second", "climb", "low"], []⟩ [⟨["high", "climb"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "finish" = .moved ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ [⟨["high"], ["top"], ["climb"]⟩, ⟨["top", "climb"], ["arrived"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "lapse" = .moved ⟨["#", "gone"], [("check", ["look"]), ("path", ["high"])]⟩ [⟨["second", "look", "check", "high", "climb", "path", "live"], ["gone"], ["#"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["high"])]⟩ [⟨["second", "look", "check", "high", "climb", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨["high", "climb"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "sign" = .moved ⟨["#", "live", "path", "check", "climb", "high", "signed"], []⟩ [⟨["second", "look"], ["signed"], ["check"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["high"])]⟩ [⟨["second", "look", "check", "high", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "note" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "pause" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "restart" = .moved ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["paused"], ["live", "path", "begin", "check", "waiting"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "resume" = .moved ⟨["#", "live", "path", "climb", "low", "check", "look", "first"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["paused"], ["live", "path", "climb", "low", "check", "look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "rewind" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "skip" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "abandon" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["begin"])]⟩ [⟨["first", "look", "check", "begin", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "chase" = .moved ⟨["#", "live", "path", "check", "look", "begin", "second"], []⟩ [⟨["first"], ["second"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "enter" = .moved ⟨["#", "live", "path", "check", "look", "first", "climb", "low"], []⟩ [⟨["begin"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "next" = .moved ⟨["#", "live", "path", "check", "look", "begin", "second"], []⟩ [⟨["first"], ["second"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["begin"])]⟩ [⟨["first", "look", "check", "begin", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ [⟨["begin"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "first", "climb", "low"], []⟩ [⟨["begin"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "enter" = .moved ⟨["#", "live", "path", "arrived", "check", "look", "first"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["waiting"], ["look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "note" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "enter" = .moved ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨["waiting", "begin"], ["climb", "low", "look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "note" = .moved ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨["waiting", "check", "begin", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨["begin"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "skip" = .moved ⟨["#", "live", "path", "check", "waiting", "climb", "low"], [("check", ["waiting"]), ("path", ["begin"])]⟩ [⟨["begin"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "note" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "pause" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "rewind" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["low"])]⟩ "skip" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "again" = .moved ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ [⟨["high", "climb"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "enter" = .moved ⟨["#", "live", "path", "check", "climb", "high", "look", "first"], []⟩ [⟨["waiting"], ["look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "finish" = .moved ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ [⟨["high"], ["top"], ["climb"]⟩, ⟨["top", "climb"], ["arrived"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "lapse" = .moved ⟨["#", "gone"], [("check", ["waiting"]), ("path", ["high"])]⟩ [⟨["waiting", "check", "high", "climb", "path", "live"], ["gone"], ["#"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["high"])]⟩ [⟨["waiting", "check", "high", "climb", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], []⟩ [⟨["high", "climb"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["high"])]⟩ [⟨["waiting", "check", "high", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "note" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "pause" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "restart" = .moved ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["paused"], ["live", "path", "begin", "check", "waiting"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "resume" = .moved ⟨["#", "live", "path", "climb", "low", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["paused"], ["live", "path", "climb", "low", "check", "waiting"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "rewind" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "skip" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "enter" = .moved ⟨["#", "live", "path", "arrived", "check", "look", "first"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["waiting"], ["look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "note" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "enter" = .moved ⟨["#", "live", "path", "check", "look", "second", "climb", "low"], []⟩ [⟨["begin"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["begin"])]⟩ [⟨["second", "look", "check", "begin", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨["begin"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "sign" = .moved ⟨["#", "live", "path", "check", "begin", "signed"], []⟩ [⟨["second", "look"], ["signed"], ["check"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "second", "climb", "low"], []⟩ [⟨["begin"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "abandon" = .moved ⟨["#", "gone"], [("check", ["signed"]), ("path", ["low"])]⟩ [⟨["signed", "check", "low", "climb", "path", "live"], ["gone"], ["#"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "again" = .moved ⟨["#", "live", "path", "check", "signed", "climb", "low"], []⟩ [⟨["low", "climb"], ["climb", "low"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "next" = .moved ⟨["#", "live", "path", "check", "climb", "signed", "high"], []⟩ [⟨["low"], ["high"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["signed"]), ("path", ["low"])]⟩ [⟨["signed", "check", "low", "climb", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "signed", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["signed"]), ("path", ["low"])]⟩ [⟨["signed", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["arrived"])]⟩ [⟨["second", "look", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "sign" = .moved ⟨["#", "settled"], [("check", ["signed"]), ("path", ["arrived"])]⟩ [⟨["second", "look"], ["signed"], ["check", "live"]⟩, ⟨["signed", "check", "arrived", "path", "live"], ["settled"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["arrived"])]⟩ [⟨["second", "look", "check", "arrived", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+
 /-! ## conflict: 25 cases over 10 states -/
 
 def conflict : Chart where

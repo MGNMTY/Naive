@@ -10,9 +10,10 @@
 // until the file is regenerated, and the regenerated file fails `lake build` unless the Lean model agrees.
 //
 // The written charts each hold one rule of the algorithm. The random ones are small charts from fixed seeds, for the
-// rules nobody thought to write down. A chart's guards are not in the model, so no chart here has one.
+// rules nobody thought to write down. A chart's guards are not in the model, so a kind's row is taken here as if its guard holds.
 
-import { type Chart, chartOf, type Config, initialConfig, legal, macrostep, type StateNode, type Trace, type Transition } from "./macrostep.ts";
+import { conformanceNested } from "./conformance-nested.ts";
+import { type Chart, chartOf, type Config, initialConfig, legal, type Macro, macrostep, type StateNode, type Trace, type Transition } from "./macrostep.ts";
 
 export const STATECHART_CASES = "packages/naive/lean/Naive/Generated/StatechartCases.lean";
 
@@ -21,6 +22,8 @@ type Row = Transition<string, string>;
 
 /** How many configurations of one chart are walked. A chart with fewer is walked whole. */
 const WALKED = 10;
+/** The conformance kind is walked until each of its rows has been taken, which conformance-features-test.ts holds. */
+const WALKED_CONFORMANCE = 18;
 const SEEDS = [2, 3, 5, 6, 7, 8, 9, 12] as const;
 
 const root = (initial: string): StateNode<string> => ({ type: "compound", parent: null, initial });
@@ -53,6 +56,10 @@ const work = chartOf<string, string>({
     { from: "open", on: "done.open", to: "done" },
   ],
 });
+
+/** The conformance kind with nested states, which holds every feature the machine view lists. Its one guard is not in the
+ *  model, so its row is taken here. */
+const conformance: AnyChart = chartOf<string, string>({ states: conformanceNested.states, initial: conformanceNested.initial.s, moves: [...conformanceNested.moves, ...conformanceNested.done ?? []] });
 
 /** Two regions whose transitions leave the same states. The first region's stands, however deep the other's source
  *  is, and on `inner` a source inside the other's source replaces it, whichever was picked first. */
@@ -199,7 +206,7 @@ const randomChart = (seed: number): AnyChart => {
 
 /** Every chart the Lean model is checked on, by the name its Lean definition has. */
 export const STATECHARTS: readonly (readonly [string, AnyChart])[] = [
-  ["work", work], ["conflict", conflict], ["inside", inside], ["memory", memory], ["nested", nested], ["together", together], ["loop", loop], ["order", order],
+  ["work", work], ["conformance", conformance], ["conflict", conflict], ["inside", inside], ["memory", memory], ["nested", nested], ["together", together], ["loop", loop], ["order", order],
   ...SEEDS.map((seed) => [`random${seed}`, randomChart(seed)] as const),
 ];
 
@@ -222,9 +229,27 @@ const chartLean = (name: string, c: AnyChart): string => [
 const prove = (claim: string): string => `example : ${claim} := by decide +kernel`;
 const legalLean = (name: string, c: AnyChart, active: readonly string[]): string => prove(`decide (Legal ${name} ${list(active)}) = ${legal(c, new Set(active))}`);
 
+/** Every event sent to every configuration walked, breadth first from the start, with the rows each one took. */
+export function walk(name: string, c: AnyChart): readonly { readonly at: Config<string>; readonly event: string; readonly did: Macro<string>; readonly taken: readonly Row[] }[] {
+  const start = initialConfig(c), most = name === "conformance" ? WALKED_CONFORMANCE : WALKED;
+  const events = [...new Set(c.transitions.map((t) => t.on).filter((on) => !on.startsWith("done.")))].sort();
+  const key = (k: Config<string>) => JSON.stringify([[...k.active].sort(), [...k.history].map(([s, kept]) => [s, [...kept].sort()]).sort()]);
+  const seen = new Set([key(start)]), queue = [start], out = [];
+  for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
+    for (const event of events) {
+      const taken: Row[] = [], did = macrostep(c, at, event, undefined, (_on, micro) => taken.push(...micro.taken));
+      out.push({ at, event, did, taken });
+      if (did._tag !== "Moved" || seen.size >= most || seen.has(key(did.cfg))) continue;
+      seen.add(key(did.cfg));
+      queue.push(did.cfg);
+    }
+  }
+  return out;
+}
+
 /** One chart's cases: its start, what is legal near its start, and every event in every configuration walked. */
 function casesOf(name: string, c: AnyChart): readonly string[] {
-  const start = initialConfig(c), events = [...new Set(c.transitions.map((t) => t.on).filter((on) => !on.startsWith("done.")))].sort();
+  const start = initialConfig(c);
   const at = [...start.active], others = Object.keys(c.states).filter((s) => !start.active.has(s));
   const out = [
     prove(`${name}.WellFormed`),
@@ -233,18 +258,10 @@ function casesOf(name: string, c: AnyChart): readonly string[] {
     ...at.map((s) => legalLean(name, c, at.filter((x) => x !== s))),
     ...others.map((s) => legalLean(name, c, [...at, s])),
   ];
-  const key = (k: Config<string>) => JSON.stringify([[...k.active].sort(), [...k.history].map(([s, kept]) => [s, [...kept].sort()]).sort()]);
-  const seen = new Set([key(start)]), queue = [start];
-  for (let k = queue.shift(); k !== undefined; k = queue.shift()) {
-    for (const event of events) {
-      const did = macrostep(c, k, event);
-      const answer = did._tag === "Moved" ? `.moved ${configLean(did.cfg)} [${did.trace.map(traceLean).join(", ")}]`
-        : did._tag === "NoEnd" ? `.noEnd ${did.after}` : ".noTransition";
-      out.push(prove(`runToEnd ${name} ${configLean(k)} ${lit(event)} = ${answer}`));
-      if (did._tag !== "Moved" || seen.size >= WALKED || seen.has(key(did.cfg))) continue;
-      seen.add(key(did.cfg));
-      queue.push(did.cfg);
-    }
+  for (const { at: from, event, did } of walk(name, c)) {
+    const answer = did._tag === "Moved" ? `.moved ${configLean(did.cfg)} [${did.trace.map(traceLean).join(", ")}]`
+      : did._tag === "NoEnd" ? `.noEnd ${did.after}` : ".noTransition";
+    out.push(prove(`runToEnd ${name} ${configLean(from)} ${lit(event)} = ${answer}`));
   }
   return out;
 }
