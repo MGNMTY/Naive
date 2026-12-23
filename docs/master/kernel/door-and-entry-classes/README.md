@@ -128,6 +128,19 @@ A write that changes a node's content and keeps its state is still an event: `am
 
 Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. In a kind with nested states a done event opens its target only when the final states behind it are open, so a region a person finished stays settled. A kind that defines either event itself takes no other content change, so the generator of Naive's record kinds refuses a lifecycle with a move of either name (`blockProblems` in `packages/naive/src/engine/kinds/record-kind.ts`). The change itself is folded into the node's data, so a guard reads the amount as amended. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. A move may set fields but takes none away: a writer who wants a field gone sends an `amend` or `revise` beside the move in the same envelope, and the door refuses a move that names a removed field with `no-event`. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
 
+#### The rules a kind gives its fields
+
+A kind may say, for each state, what a write may do to a field. The door asks these rules of the state before the write, for a move as well as a change (`fieldsOf` in `packages/kernel/src/door/field-rules.ts`):
+
+| Rule | What it allows | Broken by a person | Broken by a worker or agent |
+|---|---|---|---|
+| frozen, such as the role a worker was started as | nothing | refused `frozen` | refused `frozen` |
+| append only, such as evidence | adding at the end | refused `append-only` | refused `append-only` |
+| never widens, such as the files a worker may write | narrowing | refused `never-widens` | refused `never-widens` |
+| only a person's, such as when a worker expires | a person's change | lands | held or refused, as the kind says |
+
+A rule broken for everyone is refused and never held, because a person who accepted the draft would break it too. Taking a field away changes it. A system's report is held to the same rules, and a report that breaks one is refused. What covers what is the kind's own reading (`covers`), because only the product knows that one glob takes in another. The rules are no part of a kind's table: replay reads what the door let in and never asks them again.
+
 #### A record's write
 
 A product that keeps records turns one write into events before it signs, and reads the record back off the nodes. What the write changes in the record's words comes first, as `amend` or `revise`, and the move comes after it, in one envelope, so the door judges both or neither. A first write may be several moves, because a business writes down what is already so, and a move only a system reports is refused there too. Each item of a list whose items move on their own is a node, and the record's own node keeps that list as the items' ids. A write two moves could be is refused until it says which. A refusal's sentence has its names filled: the node's key, what the write sets, then what the node says.

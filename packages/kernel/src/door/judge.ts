@@ -6,6 +6,7 @@ import type { Change } from "../reads/index.ts";
 import { actorOf, contentOnly, payloadOf, worldFrom, type Model, type World } from "../reads/index.ts";
 import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
 import { changeOf } from "./content-change.ts";
+import { fieldsOf } from "./field-rules.ts";
 
 export interface Refusal { readonly rule: string; readonly why: string; readonly node: string | null }
 export type Verdict =
@@ -46,9 +47,12 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     // A move hands its kind only the fields it set, so a field it took away would be gone from the content and not from the state.
     if (spec && change && change.removed.length > 0) return refuse("no-event", `${e.event} takes no field away: that is a change of its own, amend or revise, beside it in the envelope`);
     // Asked of the state before the write, also when the write moves it, so no move carries a change past an approval.
-    const said = change && envelope.entryclass !== "observation" && (Object.keys(change.set).length > 0 || change.removed.length > 0)
-      ? changeOf(kind.table, initial.s, state.cfg?.active ?? [state.s], actor) : null;
+    const writes = change && (Object.keys(change.set).length > 0 || change.removed.length > 0) ? change : null, active = state.cfg?.active ?? [state.s];
+    const said = writes && envelope.entryclass !== "observation" ? changeOf(kind.table, initial.s, active, actor) : null;
     if (said?.then === "refuse") return refuse(said.rule, `a ${state.s} ${e.kind} is over, so what it says stands`);
+    // A system's report is held to them too: it may say what it saw, and not change what nobody or only a person changes.
+    const fields = writes ? fieldsOf(active.flatMap((s) => kind.fields[s] ?? []), state.data, writes, actor) : null;
+    if (fields?.then === "refuse") return refuse(fields.rule, `${e.node}: ${fields.why}`);
     if (contentOnly(kind, e.event)) {
       if (!said) return refuse("no-event", `${e.event} changes nothing`);
       if (said.event !== e.event) return refuse("no-row", `a ${state.s} ${e.kind} has no ${e.event}: it takes ${said.event}`);
@@ -66,7 +70,7 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     const out = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
     if (out.held && envelope.entryclass === "observation") return refuse("authority", told(spec?.why ?? ""));
-    if (out.held || said?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
+    if (out.held || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
     const before = state.waiting ?? [];
     const starts: Record<string, string[]> = {};
     for (const x of kind.effects) if (x.on === e.event || kind.table.events.some((t) => t.class === "timer" && t.kind === x.on)) (starts[x.on] ??= []).push(x.program._tag);

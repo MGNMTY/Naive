@@ -239,6 +239,8 @@ export interface FieldRules {
   readonly append_only?: readonly FieldPath[];
   readonly person_only?: { readonly fields: readonly FieldPath[]; readonly agent: "hold" | "refuse"; readonly refuse_rule: RefuseRule | null };
   readonly never_widens?: readonly FieldPath[];
+  /** Whether what a `never_widens` field had takes in what it is now given, such as a glob over a path. Left out, they are equal. */
+  readonly covers?: (had: unknown, given: unknown) => boolean;
 }
 /** How a node shows in a record. The record is a projection of the node and never its authority. */
 export interface Stored<S extends string, D, M> {
@@ -669,6 +671,8 @@ export interface RegisteredKind {
    */
   readonly stepByGuards: (holds: readonly string[]) => (state: NodeState<string, unknown>, kind: string, payload: unknown, ctx: StepCtx) => Outcome<string, unknown>;
   readonly table: MachineTable;
+  /** The rules of its fields, by state. The door asks them of a write and replay never does, so they are not in the table. */
+  readonly fields: Readonly<Record<string, FieldRules>>;
   /** The state a node of this kind is in before its first event. A derived kind has none. */
   readonly initial: NodeState<string, unknown> | null;
   /** The state the kind says a node starts in, as written. Null for a derived kind. */
@@ -791,7 +795,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const replayRaw = kind.source === "events" ? across : null;
   const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
   const registered: RegisteredKind = {
-    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, stepByGuards, table, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,

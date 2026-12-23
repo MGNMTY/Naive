@@ -43,7 +43,7 @@
     "acceptance": [
       "packages/kernel/src/door/field-rules-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "32e0aa338c3747d4e80c1ea29703a986385c5067",
     "frozen": [
       "packages/kernel/src/door/field-rules-test.ts"
     ],
