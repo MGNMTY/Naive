@@ -1,0 +1,102 @@
+{
+  "id": "2026-12-23-naive-on-the-kernel",
+  "date": "2026-12-23",
+  "about": "Five-step pass that plans putting Naive on the shared kernel (EE-497, EE-498). Preflight reads a build's five-step lines from main, so this entry lands first. Question: a word, a kind and a machine each have one owner, the kernel for what every product needs and the product for the rest. Delete: the machine and propagation in Naive's graph folder once they are in the kernel, the closed lists of words, and the one global map of kinds, with no copy left under the old path. Simplify: a product declares its words once, and the machine reads them from there. Accelerate: a script changes the words and the imports in one pass. Automate: a kind that uses a word its vocabulary lacks is refused when the registry is built, and the type gate fails an import of the old path.",
+  "lines": [
+    {
+      "paths": "packages/kernel/**",
+      "verdict": "add",
+      "why": "The machine, its timers, propagation and its conformance kinds move here from Naive's graph folder, and the registry joins them as an Effect service with one layer for each executable model (EE-497, EE-498)."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "Its kinds, record kinds and readers name each product word with its prefix, and import the machine from the kernel instead of Naive's graph folder. Its kinds are given to the kernel's registry."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The record schemas and the lifecycle catalog name the system that fires an event by its prefixed word, and the generated record types follow. No record already written changes."
+    },
+    {
+      "paths": "packages/naive/src/functions/**",
+      "verdict": "keep",
+      "why": "The noun and element modules and their tests name each product word with its prefix, and import the machine's types from the kernel."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The checks that read the kinds import the machine from the kernel and take the kinds from the registry they are handed."
+    },
+    {
+      "paths": "packages/naive/src/platform/**",
+      "verdict": "keep",
+      "why": "The graph folder keeps what only Naive needs. The door, the checkpoints and the extensions import the machine from the kernel and ask the registry for a kind."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "The command line, the MCP server and the HTTP API are the entry points that provide the registry of the business they serve."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "The router imports the machine's types from the kernel and asks the registry for a kind."
+    },
+    {
+      "paths": "packages/naive/src/roles/**",
+      "verdict": "keep",
+      "why": "Imports the machine's types from the kernel."
+    },
+    {
+      "paths": "packages/naive/src/phases/**",
+      "verdict": "keep",
+      "why": "Imports the machine's types from the kernel."
+    },
+    {
+      "paths": "packages/naive/src/store/**",
+      "verdict": "keep",
+      "why": "Imports the machine's types from the kernel."
+    },
+    {
+      "paths": "packages/naive/src/terms/**",
+      "verdict": "keep",
+      "why": "Imports the machine's types from the kernel, and its guard over the term engine names the moved tests."
+    },
+    {
+      "paths": "packages/naive/src/core/**",
+      "verdict": "keep",
+      "why": "Imports the machine's types from the kernel, never from Naive's graph folder."
+    },
+    {
+      "paths": "packages/naive/importers/**",
+      "verdict": "keep",
+      "why": "The importers that write kinds write the prefixed words and the kernel's import."
+    },
+    {
+      "paths": "packages/naive/lean/**",
+      "verdict": "keep",
+      "why": "The generated tables and cases name the words as the kinds do, and their headers name the machine's new home."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "Daedalus declares its own edges as words and imports the machine from the kernel, so its list of imports from Naive shrinks."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the test steps of the moved and new tests."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pins of the docs that cite a file which moves."
+    },
+    {
+      "paths": "tsconfig*.json",
+      "verdict": "keep",
+      "why": "The type gate checks the kernel's new folders."
+    }
+  ]
+}
