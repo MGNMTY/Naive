@@ -186,8 +186,8 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
 
 ## Vendored repositories
 
-`tools/repos/effect` (`effect@4.2.1`, with `@effect/platform-node-shared`) and `tools/repos/xstate` (tests only) are at their pinned versions.
-Read them, never import them, and edit them only when asked.
+`tools/repos/effect` (`effect@4.2.1`, with `@effect/platform-node-shared`) and `tools/repos/xstate` (tests) are at their pinned versions.
+Read them, never import them, and edit only when asked.
 Each moves with its pin in one pull request, or `node packages/daedalus/scripts/vendored.ts` fails.
 
 ## Docs
