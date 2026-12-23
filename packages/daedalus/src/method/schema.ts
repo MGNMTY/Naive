@@ -37,7 +37,7 @@ export type InquiryMethod = typeof InquiryMethod.Type;
 export const WorkInstructionStatus = Schema.Literals(["drafted", "in-force", "superseded", "retired"]);
 export type WorkInstructionStatus = typeof WorkInstructionStatus.Type;
 
-/** Metadata for one shipped work instruction file under packages/daedalus/work-instructions/ (EE-447). */
+/** Metadata for one shipped work instruction file under packages/daedalus/skills/ (EE-447). */
 export const WorkInstructionMeta = Schema.Struct({
   id: Schema.String,
   file: Schema.String,

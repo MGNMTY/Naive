@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/build-method-program/README.md",
-  "anchor": "cd7c46d451648f07",
-  "owner": "F-master",
-  "text": "| `packages/daedalus/work-instructions/` | Versioned prompt text for our own skills (gap-hunt, runtime-view, master-design, master-build, state-machines-and-effect, decision-record, roadmap, critical-path) | partly built: 6 files copied on 2026-12-19, and roadmap and critical-path added on 2026-12-20 as drafted text; the prompt registry in `packages/daedalus/src/method/prompts.ts` does not list roadmap or critical-path yet; manifest with sha256 versions and `extendsPstackPrinciple` is not built |"
-}
