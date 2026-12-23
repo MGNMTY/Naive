@@ -134,7 +134,7 @@ One Effect test suite holds the timeline port's contract: compare and append ref
 
 ### Bug paths as tests
 
-Each TLC bug config of a kernel model gives one named test against the code, built from its trace. The test's name cites the model and the config, as `timers-test.ts` cites `models/chained-timer, stateonly`. The check that fails a config with no test (`check-bug-path-tests`) is not built.
+Each TLC bug config of a kernel model gives one named test against the code, built from its trace. The test's name cites the model and the config, as `timers-test.ts` cites `models/chained-timer, stateonly`.
 
 ## Relationships
 
@@ -203,8 +203,8 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 | 9 | not applicable | What leaves the box and cannot be undone: proofs and models have no effects, because they read code and tables and write only their own generated files |
 | 10 | answered | Two of it run at once on the same thing: two pull requests that each change a kind each regenerate; the one merged second runs `--check` against main's tables and fails until it regenerates ([graph-lean-test.ts](../../../../packages/daedalus/scripts/graph-lean-test.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: a generator stopped part way leaves files that differ from a fresh run, so `--check` fails until it runs again; a TLC run cut off exits outside 0 and 10 to 14 and reads as TLC failing to run, never as holds ([graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts), [tla-test.ts](../../../../packages/daedalus/scripts/tla-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: any builder runs the generator and the models; `lake build`, `--check` and TLC decide whether a claim holds; a theorem's statement changes only in a pull request a person merges after the verifier ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts)) |
+| 12 | answered | Who may act on it, and who decides: any builder runs the generator and the models; `lake build`, `--check` and TLC decide whether a claim holds; a theorem's statement changes only in a pull request that names the change, which the verifier checks ([Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts)) |
 
 ## Open work
 
-- Move `Naive/Graph/*.lean` into the kernel's Lean project; extend to configurations; generator per product; conformance suite (not built).
+- Move `Naive/Graph/*.lean` into the kernel's Lean project; extend to configurations; generator per product; conformance suite; a named test for every TLC bug config, with the check that fails a config that has none (not built).
