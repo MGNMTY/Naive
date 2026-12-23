@@ -2,7 +2,7 @@
 // Pure over the lines, so the door judges against the same state replay will reach. A guard's answer is read from the
 // line, never asked again, because what it read may have changed since (models/replay-guard).
 
-import { parseNodeId, type Actor, type EdgeKind, type Effective, type Instant, type KindId, type NodeId, type NodeState, type Occurrence } from "../machine/machine.ts";
+import { parseNodeId, type Actor, type EdgeKind, type Effective, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind } from "../machine/machine.ts";
 import { answersFrom } from "../machine/compare-append.ts";
 import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
 import type { Envelope, Line, MovedEvent } from "../ports/timeline.ts";
