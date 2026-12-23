@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/macrostep-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2445ece708cc5c8e6ab9ff14c656ce4d326fdbbd",
     "frozen": [
       "packages/naive/src/platform/graph/macrostep-test.ts"
     ],
