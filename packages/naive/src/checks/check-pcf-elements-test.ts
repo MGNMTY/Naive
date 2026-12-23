@@ -1,4 +1,8 @@
 // Tests check-elements' rules on copies: today's elements pass, and each broken copy fails naming its rule.
+import { runSync } from "../core/effect/run.ts";
+import { nodeFs, VentureFs } from "../core/effect/fs.ts";
+import { elementModules } from "./element-modules.ts";
+import { Effect } from "effect";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { pcfElements } from "../functions/metamodel/pcf-elements.ts";
@@ -23,7 +27,7 @@ test("today's elements pass", () => assert.deepEqual(elementProblems(pcfElements
 test("a missing element fails", () => fails(pcfElements.filter((e) => e.id !== "1.1.1.1"), /1\.1\.1\.1: no element module/));
 test("an element exported twice fails", () => fails([...pcfElements, pcfElements[5]], /exported twice/));
 test("another pcf_id than APQC's fails", () => fails(swap("1.1.1", (e) => ({ ...e, pcf_id: 1 })), /1\.1\.1: pcf_id is 1/));
-const sources = readdirSync(`${root}packages/naive/src/functions`).flatMap((fn) => { try { return readdirSync(`${root}packages/naive/src/functions/${fn}/pcf`).filter((f) => /^p[0-9-]+\.ts$/.test(f)).map((f) => readFileSync(`${root}packages/naive/src/functions/${fn}/pcf/${f}`, "utf8")); } catch { return []; } });
+const sources = runSync(elementModules(`${root}packages/naive/src/functions`).pipe(Effect.provideService(VentureFs, nodeFs))).filter((m) => m.home === "pcf").map((m) => m.text);
 test("today's modules carry APQC's words as the comment above each element", () => assert.deepEqual(commentProblems(sources, pcf, defs), []));
 test("a reworded APQC name in the comment fails", () => assert.ok(commentProblems(sources.map((t) => t.replace('name: "Establish service delivery governance"', 'name: "Establish governance"')), pcf, defs).some((x) => /^5\.1\.1: APQC's name and definition/.test(x))));
 test("a reworded APQC definition in the comment fails", () => assert.ok(commentProblems(sources.map((t) => t.replace("Establishing service delivery governance through", "Setting up governance through")), pcf, defs).some((x) => /^5\.1\.1: /.test(x))));
