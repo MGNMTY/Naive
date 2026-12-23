@@ -71,9 +71,22 @@ These files are the shared kernel's design written as the code it is ([the kerne
 | [`payload-parts.ts`](./payload-parts.ts) | What a line's payload holds: one part per event with its own key, salt and digest, holding what the event changed, and a node's content folded from the changes. Tested by [`payload-parts-test.ts`](./payload-parts-test.ts). Design for the kernel, not wired |
 | [`side-effect-run.ts`](./side-effect-run.ts), [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | A side effect's run and a program's cancel, the receiver's order rule for messages and what its door answers while it is paused or closing (`receiverAnswer`), and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
 | [`vocabulary-merge.ts`](./vocabulary-merge.ts) | One executable model's vocabulary: `mergeVocabulary` refuses a word outside its product's prefix, `storeOnce` keeps each vocabulary under its hash, `wordsFor` reads a line with its own. Tested by [`vocabulary-merge-test.ts`](./vocabulary-merge-test.ts) |
+| [`payload-sealed.ts`](./payload-sealed.ts) | A payload as the timeline stores it: `{ digests, parts: [{ key, sealed }] }`, each part encrypted under the key it names. `openPart` gives one event's change once its part is proved, and `PayloadDamaged` says why it cannot. The key store behind the `Cipher` port is not built |
+| [`records-timeline.ts`](./records-timeline.ts) | `timelineRecords(meaning, { known, on })`, the [`Records`](../../store/records.ts) of a business folded from its timeline. [What it answers](#records-from-the-timeline) is below. Tested by [`records-timeline-test.ts`](../../interfaces/tests/records-timeline-test.ts), which runs the suite the folder reader passes and compares both readers over random writes |
 | [`held-draft.ts`](./held-draft.ts) | An agent's held draft: `heldLine` moves nothing, and `accept` judges the drafted event again. Tested by [`held-draft-test.ts`](./held-draft-test.ts) |
 | [`compare-append.ts`](./compare-append.ts) | What replay does with a line: `stepsOnReplay` steps only a moved one, `answersFrom` takes the guards' answers from it, `judgeAll` judges a line's events in order; the replay check a release must pass, and who moves a pin (`pinMove`). The envelope and compare and append are the kernel's [timeline port](../../../../kernel/src/ports/timeline.ts). Tested by [`compare-append-test.ts`](./compare-append-test.ts) |
 | [`door-limits.ts`](./door-limits.ts), [`kernel-word.ts`](./kernel-word.ts) | Rate and size limits at the door, and a word's life. Tested by their `-test.ts` files |
+
+### Records from the timeline
+
+A record of type `request` with the id `a` is the node `request/a`. Its value is the fold of what the lines that touched it changed, and a keyed entry of a master record's section (`objectives/objectives#margin`) stands in the section's value under its key.
+
+- It reads only what the host shows, so a line that is not stored outside the host yet changes no answer. A held or refused line changes none either.
+- `known` leaves out what was recorded later, and `on` what was stated to hold later. An erasure counts in both, whenever it was recorded.
+- An erased person's record answers `Erased`, when any one of its parts was under their key. A key that does not answer, with no erasure on the timeline, fails with `RecordsUnavailable`, to try again.
+- A line whose payload was changed, or holds no change, fails with `RecordUnreadable`, naming the record and the line, and stops no other record. A line that breaks the chain stops every read, and is named.
+- Each read goes through every line from the first, 16 at a time, and keeps the records it was asked for. The cache of folded values is not built.
+- The caller gives what a line does not say (`Meaning`): which people it erases, and whether an event moves its node or only corrects it. The form of an erasure's line, and a record of the second on the line itself, are not built.
 
 ## The three strata of a read
 

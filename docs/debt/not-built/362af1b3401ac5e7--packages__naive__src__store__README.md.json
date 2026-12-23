@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/store/README.md",
-  "anchor": "362af1b3401ac5e7",
-  "owner": "V5",
-  "text": "| [`records.ts`](./records.ts) | Reading records: the read-only service `Records`. `get(type, id)` gives one record or none, and `list(type)` gives every record of a type sorted by id, each with its value and version. A type is named by its imported handle. A record that is there and cannot be read fails with `RecordUnreadable`, naming the type and id, and is never left out; a store that does not answer fails with `RecordsUnavailable`. There is no write here. The adapter that reads records from the timeline, with erased records and the line each was told in, is not built. |"
-}

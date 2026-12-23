@@ -704,6 +704,8 @@ export const steps: Step[] = [
   // It runs the shared suite in packages/naive/src/store/records-suite-test.ts, which holds no test of its own to run.
   ["Records: the folder reader passes the suite every reader passes, reads every record type at each of its places and layouts, and a broken, doubled or unreachable record fails by its name", "node", ["packages/naive/src/store/records-folder-test.ts"]],
   ["Markdown renders reach a reader that waits, whole: check-nouns --md and check-data-model --md flush stdout before they exit", "node", ["packages/naive/src/checks/md-render-flush-test.ts"]],
+  ["Records: the timeline reader passes the same suite, answers an erased person's record as erased and never none, reads no line before it is shipped, reads as of a time, names a damaged line, holds a page at a time, and over random writes gives every answer the folder reader gives", "node", ["packages/naive/src/interfaces/tests/records-timeline-test.ts"]],
+  ["importing a record that is there and cannot be read stops by its name and raises no request, and stops no program that reads another type", "node", ["packages/naive/src/engine/program/import-records-test.ts"]],
   ["knowledge connectors: contract evals", "node", ["packages/naive/src/store/connectors/eval.ts"]],
   ["knowledge connectors in Effect: the Effect versions on an in-memory VentureFs (EE-125)", "node", ["packages/naive/src/store/connectors/effects-test.ts"]],
   ["Connectors as a service: the registry with no layer, a source map, a host replacing it", "node", ["packages/naive/src/store/connectors/service-test.ts"]],

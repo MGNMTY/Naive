@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "84d5f667d9661336",
+  "owner": "V5",
+  "text": "| [`payload-sealed.ts`](./payload-sealed.ts) | A payload as the timeline stores it: `{ digests, parts: [{ key, sealed }] }`, each part encrypted under the key it names. `openPart` gives one event's change once its part is proved, and `PayloadDamaged` says why it cannot. The key store behind the `Cipher` port is not built |"
+}
