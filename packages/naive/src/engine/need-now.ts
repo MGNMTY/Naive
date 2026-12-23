@@ -25,7 +25,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { actionScope } from "../core/action-scope.ts";
 import { catalog } from "./departments.ts";
-import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
+import { isVentureDir, logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { scale } from "./canonical.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import { resolve } from "../records/routes/routes.ts";
@@ -65,8 +65,6 @@ const root = new URL("../../../..", import.meta.url).pathname;
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const PHASES: string[] = runSync(loadPhases()).map((p: { id: string }) => p.id);
 
-const files = (d: string, base = d): string[] => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-  e.isDirectory() ? files(join(d, e.name), base) : [join(d, e.name).slice(base.length + 1)]) : [];
 const glob = (g: string) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$");
 
 /** Facts about a venture that the need-now conditions test. */
@@ -159,7 +157,7 @@ export function needNow(dir: string) {
   const model: DataModel = readDataModel();
   const f = factsOf(dir);
   const v = load(ventureFile(dir, "venture.json"));
-  const here = files(dir);
+  const here = logicalFiles(dir);
   const known = PHASES.includes(f.phase);
   const phase = known ? f.phase : "discovery";
   const next = PHASES[PHASES.indexOf(phase) + 1];

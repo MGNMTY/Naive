@@ -160,7 +160,7 @@ The notes below the table are the per-type facts, one bullet per record type or 
 
 ## Run and test
 
-- `node packages/naive/src/platform/check-record-paths.ts` fails when code outside this module builds a schema or data-model path from the folder name (`join(root, "schema", name)`, a path literal such as `"packages/naive/src/records/data-model.json"`, a concatenation, a stored path read by its prefix, or a Python `root / "schema"`). Its allowlist names each exception with a reason.
+- `node packages/naive/src/platform/check-record-paths.ts` fails when code outside this module builds a schema or data-model path from the folder name (`join(root, "schema", name)`, a path literal such as `"packages/naive/src/records/data-model.json"`, a concatenation, a stored path read by its prefix, or a Python `root / "schema"`), and when framework code joins a record's logical path to the business folder instead of asking `ventureFile`. Its allowlist names each exception with a reason.
 - `node packages/naive/src/platform/check-record-paths-test.ts` checks that every schema resolves by name and by stored path and that every schema the data model names exists, and breaks the check on copies.
 - `node packages/naive/src/records/check-storage-needs.ts` fails when a type names another under together and is not named back, or when the types that state no storage need are not exactly the ones in `storage-needs-unstated.json`. `node packages/naive/src/records/storage-needs-test.ts` tests it, `storage-needs.ts` and the three stores.
 - `node test.ts` runs them.
