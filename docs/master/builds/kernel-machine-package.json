@@ -1,0 +1,63 @@
+{
+  "id": "kernel-machine-package",
+  "realizes": [
+    "kernel/edges-and-propagation",
+    "kernel/purpose-and-context",
+    "kernel/releases-and-consumers",
+    "kernel/the-machine",
+    "kernel/vocabulary"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497",
+    "EE-498"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Data.TaggedError"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/purpose-and-context/README.md",
+        "case": "the machine runs its conformance kinds from the kernel's package, on the kernel's words alone, with no product imported",
+        "test": "packages/kernel/src/machine/machine-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/purpose-and-context/README.md",
+        "case": "a kind registered twice is refused and changes nothing",
+        "test": "packages/naive/src/platform/graph/registry-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a kind that uses a word nobody declared is a problem that names the kind, the place and the word",
+        "test": "packages/naive/src/engine/kinds/naive-words-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a kind that uses a product's word is refused by a vocabulary without that product",
+        "test": "packages/naive/src/platform/graph/registry-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/vocabulary/README.md",
+        "case": "a product word the view lists and the code lacks, or the reverse, fails",
+        "test": "packages/daedalus/src/words-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/machine/machine-test.ts",
+      "packages/naive/src/platform/graph/registry-test.ts",
+      "packages/naive/src/engine/kinds/naive-words-test.ts",
+      "packages/daedalus/src/words-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/machine/machine-test.ts",
+      "packages/naive/src/platform/graph/registry-test.ts",
+      "packages/naive/src/engine/kinds/naive-words-test.ts",
+      "packages/daedalus/src/words-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik"
+  }
+}
