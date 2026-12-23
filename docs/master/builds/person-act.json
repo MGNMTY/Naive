@@ -29,7 +29,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/signed-identity-test.ts"
     ],
-    "skeleton": "a89f2dc577afe00b21a244ce2afe25938d4b5c3d",
+    "skeleton": "a7089d8c0fe9962e385b6b933eef4c975d27145d",
     "frozen": [
       "packages/naive/src/interfaces/tests/signed-identity-test.ts"
     ],

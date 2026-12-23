@@ -8,12 +8,14 @@
 // In order: a read is never signed; a call that carries a signed act (`signature`, from the HTTP API's
 // x-naive-signature header or a client that signed it) has it judged; a call that carries none is signed here when
 // this laptop or the host's signer holds a key the business has for its holder; then a call that must be signed and
-// is not is refused, naming `naive keys`. A bad signature is refused whether or not the business requires one. A
+// is not is refused, naming `naive keys`. A person's call that names nobody is refused too once any person key is active,
+// because leaving the name out would otherwise be the way around signing. A bad signature is refused whether or not the business requires one. A
 // signed act is taken once (takeAct), so the same bytes sent twice are a replay.
 
 import { Effect } from "effect";
-import { bootstrapKey, judgeSigned, mustSign, readIdentity, takeAct, type IdentityFacts } from "../core/identity.ts";
+import { activePersonKeys, bootstrapKey, judgeSigned, mustSign, readIdentity, takeAct, type IdentityFacts } from "../core/identity.ts";
 import type { IoError } from "../core/effect/errors.ts";
+import { actingAgent } from "../core/provenance.ts";
 import { actOf, type Holder, type SignedAct } from "../core/signing.ts";
 import { nowIso, nowMs } from "../platform/clock.ts";
 import { signer } from "../platform/key-store.ts";
@@ -44,9 +46,17 @@ export const identityOfCall = Effect.fnUntraced(function* (dir: string, a: CallA
   if (a.actor !== "person" && !a.signature && !(a.actor_id ?? process.env.MENTURA_ACTOR_ID)) return { ok: true, signed: null, call: a };
   const facts: IdentityFacts = yield* readIdentity(dir);
   const holder = holderOf(a, facts);
-  if (!holder && !a.signature) return { ok: true, signed: null, call: a };
+  if (!holder && !a.signature) {
+    if (a.actor === "person" && activePersonKeys(facts).length > 0) {
+      return { ok: false, rule: "identity-unnamed", error: `${facts.business} requires a signed act for a person, and this ${a.action} on ${a.route} names no person: say who is acting with --by <person>, or set MENTURA_PERSON` };
+    }
+    return { ok: true, signed: null, call: a };
+  }
   const now = nowMs();
   let raw: unknown = a.signature ?? null;
+  // A key on this laptop is the person's, so it never signs for a worker that is running here in the person's name.
+  const agent = raw === null && holder?.kind === "person" && mustSign(facts, holder) ? actingAgent(holder.id) : null;
+  if (agent && holder) return { ok: false, rule: "identity-agent", error: `${agent} is acting, and only person ${holder.id} may ${a.action} ${a.route} in their own name: ${holder.id} runs it themselves` };
   if (raw === null && holder) {
     const own = bootstrapKey(facts, a.route, a.action);
     const keys = facts.keys.filter((k) => k.holder.kind === holder.kind && k.holder.id === holder.id && (k.status === "active" || k.id === own)).map((k) => k.id);
