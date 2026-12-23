@@ -1,0 +1,128 @@
+[
+  {
+    "id": "model-store-box-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "design.cfg"
+    ],
+    "about": "store-box/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-store-box-late",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "late.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "late.cfg"
+    ],
+    "about": "store-box/late.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-store-box-sealeach",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "sealeach.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "sealeach.cfg"
+    ],
+    "about": "store-box/sealeach.cfg is a bug config: TLC must find RetryIsAnswered broken.",
+    "expect": "fail",
+    "says": "breaks RetryIsAnswered"
+  },
+  {
+    "id": "model-store-box-nowakecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "nowakecheck.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "nowakecheck.cfg"
+    ],
+    "about": "store-box/nowakecheck.cfg is a bug config: TLC must find OneHistory broken.",
+    "expect": "fail",
+    "says": "breaks OneHistory"
+  },
+  {
+    "id": "model-store-box-readhead",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "readhead.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "readhead.cfg"
+    ],
+    "about": "store-box/readhead.cfg is a bug config: TLC must find SeenIsKept broken.",
+    "expect": "fail",
+    "says": "breaks SeenIsKept"
+  },
+  {
+    "id": "model-store-box-filelast",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "filelast.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "filelast.cfg"
+    ],
+    "about": "store-box/filelast.cfg is a bug config: TLC must find FileIsThere broken.",
+    "expect": "fail",
+    "says": "breaks FileIsThere"
+  },
+  {
+    "id": "model-store-box-overwrites",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "overwrites.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "overwrites.cfg"
+    ],
+    "about": "store-box/overwrites.cfg is a bug config: TLC must find ToldIsStored broken.",
+    "expect": "fail",
+    "says": "breaks ToldIsStored"
+  },
+  {
+    "id": "model-store-box-nocompare",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "store-box",
+      "cfg": "nocompare.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/store-box",
+      "nocompare.cfg"
+    ],
+    "about": "store-box/nocompare.cfg is a bug config: TLC must find ToldIsStored broken.",
+    "expect": "fail",
+    "says": "breaks ToldIsStored"
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-person-erasure-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-erasure",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/person-erasure",
+      "design.cfg"
+    ],
+    "about": "person-erasure/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-person-erasure-keyfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-erasure",
+      "cfg": "keyfirst.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/person-erasure",
+      "keyfirst.cfg"
+    ],
+    "about": "person-erasure/keyfirst.cfg is a bug config: TLC must find KeyGoneIsExplained broken.",
+    "expect": "fail",
+    "says": "breaks KeyGoneIsExplained"
+  },
+  {
+    "id": "model-person-erasure-earlyreport",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-erasure",
+      "cfg": "earlyreport.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/person-erasure",
+      "earlyreport.cfg"
+    ],
+    "about": "person-erasure/earlyreport.cfg is a bug config: TLC must find DoneMeansGone broken.",
+    "expect": "fail",
+    "says": "breaks DoneMeansGone"
+  },
+  {
+    "id": "model-person-erasure-remembered",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-erasure",
+      "cfg": "remembered.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/person-erasure",
+      "remembered.cfg"
+    ],
+    "about": "person-erasure/remembered.cfg is a bug config: TLC must find a temporal property broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-person-erasure-nodeadline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-erasure",
+      "cfg": "nodeadline.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/person-erasure",
+      "nodeadline.cfg"
+    ],
+    "about": "person-erasure/nodeadline.cfg is a bug config: TLC must find a temporal property broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-person-erasure-oneshot",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "person-erasure",
+      "cfg": "oneshot.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/person-erasure",
+      "oneshot.cfg"
+    ],
+    "about": "person-erasure/oneshot.cfg is a bug config: TLC must find a temporal property broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  }
+]

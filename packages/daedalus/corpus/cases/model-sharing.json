@@ -1,0 +1,208 @@
+[
+  {
+    "id": "model-sharing-sharing-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-design.cfg"
+    ],
+    "about": "sharing/Sharing-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-sharing-sharing-latesend",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-latesend.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-latesend.cfg"
+    ],
+    "about": "sharing/Sharing-latesend.cfg is a bug config: TLC must find NothingLeavesAfterWithdrawal broken.",
+    "expect": "fail",
+    "says": "breaks NothingLeavesAfterWithdrawal"
+  },
+  {
+    "id": "model-sharing-sharing-nomarker",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-nomarker.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-nomarker.cfg"
+    ],
+    "about": "sharing/Sharing-nomarker.cfg is a bug config: TLC must find WithdrawnMeansGone broken.",
+    "expect": "fail",
+    "says": "breaks WithdrawnMeansGone"
+  },
+  {
+    "id": "model-sharing-sharing-putback",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-putback.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-putback.cfg"
+    ],
+    "about": "sharing/Sharing-putback.cfg is a bug config: TLC must find WithdrawnMeansGone broken.",
+    "expect": "fail",
+    "says": "breaks WithdrawnMeansGone"
+  },
+  {
+    "id": "model-sharing-sharing-unkeyed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-unkeyed.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-unkeyed.cfg"
+    ],
+    "about": "sharing/Sharing-unkeyed.cfg is a bug config: TLC must find CountedOnce broken.",
+    "expect": "fail",
+    "says": "breaks CountedOnce"
+  },
+  {
+    "id": "model-sharing-sharing-sendfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-sendfirst.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-sendfirst.cfg"
+    ],
+    "about": "sharing/Sharing-sendfirst.cfg is a bug config: TLC must find EverythingIsOnTheTimeline broken.",
+    "expect": "fail",
+    "says": "breaks EverythingIsOnTheTimeline"
+  },
+  {
+    "id": "model-sharing-sharing-newfield",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-newfield.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-newfield.cfg"
+    ],
+    "about": "sharing/Sharing-newfield.cfg is a bug config: TLC must find AgreedFieldsOnly broken.",
+    "expect": "fail",
+    "says": "breaks AgreedFieldsOnly"
+  },
+  {
+    "id": "model-sharing-sharing-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Sharing-agent.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Sharing-agent.cfg"
+    ],
+    "about": "sharing/Sharing-agent.cfg is a bug config: TLC must find PersonDecides broken.",
+    "expect": "fail",
+    "says": "breaks PersonDecides"
+  },
+  {
+    "id": "model-sharing-release-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Release-design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Release-design.cfg"
+    ],
+    "about": "sharing/Release-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-sharing-release-nominimum",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Release-nominimum.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Release-nominimum.cfg"
+    ],
+    "about": "sharing/Release-nominimum.cfg is a bug config: TLC must find NoSmallGroup broken.",
+    "expect": "fail",
+    "says": "breaks NoSmallGroup"
+  },
+  {
+    "id": "model-sharing-release-again",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Release-again.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Release-again.cfg"
+    ],
+    "about": "sharing/Release-again.cfg is a bug config: TLC must find NothingByDifference broken.",
+    "expect": "fail",
+    "says": "breaks NothingByDifference"
+  },
+  {
+    "id": "model-sharing-release-nodifference",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Release-nodifference.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Release-nodifference.cfg"
+    ],
+    "about": "sharing/Release-nodifference.cfg is a bug config: TLC must find NothingByDifference broken.",
+    "expect": "fail",
+    "says": "breaks NothingByDifference"
+  },
+  {
+    "id": "model-sharing-release-pairsonly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sharing",
+      "cfg": "Release-pairsonly.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/sharing",
+      "Release-pairsonly.cfg"
+    ],
+    "about": "sharing/Release-pairsonly.cfg is a bug config: TLC must find NothingByDifference broken.",
+    "expect": "fail",
+    "says": "breaks NothingByDifference"
+  }
+]

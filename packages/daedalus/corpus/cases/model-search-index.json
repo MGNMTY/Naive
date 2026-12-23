@@ -1,0 +1,177 @@
+[
+  {
+    "id": "model-search-index-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "design.cfg"
+    ],
+    "about": "search-index/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-search-index-noreread",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "noreread.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "noreread.cfg"
+    ],
+    "about": "search-index/noreread.cfg is a bug config: TLC must find NoErasedText broken.",
+    "expect": "fail",
+    "says": "breaks NoErasedText"
+  },
+  {
+    "id": "model-search-index-noaccess",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "noaccess.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "noaccess.cfg"
+    ],
+    "about": "search-index/noaccess.cfg is a bug config: TLC must find OwnAccess broken.",
+    "expect": "fail",
+    "says": "breaks OwnAccess"
+  },
+  {
+    "id": "model-search-index-keepkey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "keepkey.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "keepkey.cfg"
+    ],
+    "about": "search-index/keepkey.cfg is a bug config: TLC must find ErasedIsUnreadable broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsUnreadable"
+  },
+  {
+    "id": "model-search-index-latewrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "latewrite.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "latewrite.cfg"
+    ],
+    "about": "search-index/latewrite.cfg is a bug config: TLC must find ErasedIsUnreadable broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsUnreadable"
+  },
+  {
+    "id": "model-search-index-rebuildkept",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "rebuildkept.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "rebuildkept.cfg"
+    ],
+    "about": "search-index/rebuildkept.cfg is a bug config: TLC must find ErasedIsUnreadable broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsUnreadable"
+  },
+  {
+    "id": "model-search-index-forgeterase",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "forgeterase.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "forgeterase.cfg"
+    ],
+    "about": "search-index/forgeterase.cfg is a bug config: TLC must find ErasedIsUnreadable broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsUnreadable"
+  },
+  {
+    "id": "model-search-index-keyleft",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "keyleft.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "keyleft.cfg"
+    ],
+    "about": "search-index/keyleft.cfg is a bug config: TLC must find ErasedIsUnreadable broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsUnreadable"
+  },
+  {
+    "id": "model-search-index-mixedmodels",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "mixedmodels.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "mixedmodels.cfg"
+    ],
+    "about": "search-index/mixedmodels.cfg is a bug config: TLC must find SameModel broken.",
+    "expect": "fail",
+    "says": "breaks SameModel"
+  },
+  {
+    "id": "model-search-index-swapearly",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "swapearly.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "swapearly.cfg"
+    ],
+    "about": "search-index/swapearly.cfg is a bug config: TLC must find ReadyIsWhole broken.",
+    "expect": "fail",
+    "says": "breaks ReadyIsWhole"
+  },
+  {
+    "id": "model-search-index-nodeadline",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "search-index",
+      "cfg": "nodeadline.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/search-index",
+      "nodeadline.cfg"
+    ],
+    "about": "search-index/nodeadline.cfg is a bug config: TLC must find a temporal property broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  }
+]
