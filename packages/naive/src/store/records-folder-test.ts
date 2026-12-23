@@ -22,7 +22,7 @@ import { Recipe } from "../records/types/recipe.record.ts";
 import { Request } from "../records/types/request.record.ts";
 import { ValidationProblem } from "../records/types/validation-problem.record.ts";
 import { FolderRecords, idAt, placesOf } from "./records-folder.ts";
-import { recordsSuite, type Held } from "./records-suite-test.ts";
+import { recordsSuite, type Held } from "./tests/records-cases.ts";
 import { Records, RecordsUnavailable, RecordUnreadable } from "./records.ts";
 
 const DIR = "/w/v";

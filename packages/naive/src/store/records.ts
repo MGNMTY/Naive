@@ -3,7 +3,7 @@
 // write here: a record changes only by an act through the door. An adapter says where the records are kept:
 // `folderRecords` (records-folder.ts) reads the business's folder, and `timelineRecords`
 // (../platform/graph/records-timeline.ts) folds them from the timeline's lines. That one alone answers `Erased` and
-// gives each record the line it was last told in. Every adapter passes the one suite in records-suite-test.ts, so a
+// gives each record the line it was last told in. Every adapter passes the one suite in tests/records-cases.ts, so a
 // reader cannot tell them apart.
 
 import { createHash } from "node:crypto";

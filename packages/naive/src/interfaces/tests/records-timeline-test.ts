@@ -19,7 +19,7 @@ import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { ValidationProblem } from "../../records/types/validation-problem.record.ts";
 import { FolderRecords, placesOf } from "../../store/records-folder.ts";
-import { type Held, LOOKED_UP, recordsSuite } from "../../store/records-suite-test.ts";
+import { type Held, LOOKED_UP, recordsSuite } from "../../store/tests/records-cases.ts";
 import { type Cursor, type LookupNotReady, type LookupUndeclared, type RecordAt, Records, type RecordsError, type RecordsShape, RecordsUnavailable, RecordUnreadable, type Values, versionOf } from "../../store/records.ts";
 import { type Change, contentAsOf, contentOf } from "../../platform/graph/payload-parts.ts";
 import { sealPayload } from "../../platform/graph/payload-sealed.ts";

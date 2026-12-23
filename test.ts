@@ -701,7 +701,7 @@ export const steps: Step[] = [
   ["generated inventory blocks in Markdown match daedalus.manifest.json and the filesystem with zero drift (EE-472)", "node", ["packages/daedalus/src/checks/check-generated-blocks.ts"]],
   ["generated inventory block checker catches drift and structural marker errors and --fix rewrites only marker spans (EE-472)", "node", ["packages/daedalus/src/checks/check-generated-blocks-test.ts"]],
   ["record writer: a valid record is written and logged with its bytes, an invalid one is refused, a version reads back as of its time", "node", ["packages/naive/src/store/record-write-test.ts"]],
-  // It runs the shared suite in packages/naive/src/store/records-suite-test.ts, which holds no test of its own to run.
+  // It runs the shared suite in packages/naive/src/store/tests/records-cases.ts, which holds no test of its own to run.
   ["Records: the folder reader passes the suite every reader passes, reads every record type at each of its places and layouts, and a broken, doubled or unreachable record fails by its name", "node", ["packages/naive/src/store/records-folder-test.ts"]],
   ["Markdown renders reach a reader that waits, whole: check-nouns --md and check-data-model --md flush stdout before they exit", "node", ["packages/naive/src/checks/md-render-flush-test.ts"]],
   ["Records: the timeline reader passes the same suite, answers an erased person's record as erased and never none, reads no line before it is shipped, reads as of a time, names a damaged line, holds a page at a time, and over random writes gives every answer the folder reader gives", "node", ["packages/naive/src/interfaces/tests/records-timeline-test.ts"]],

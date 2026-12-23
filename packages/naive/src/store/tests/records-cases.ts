@@ -3,13 +3,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect, Exit, type Layer, Option } from "effect";
-import type { RecordHandle } from "../records/record-type.ts";
-import { DecisionRecord } from "../records/types/decision-record.record.ts";
-import { Interaction } from "../records/types/interaction.record.ts";
-import { Request } from "../records/types/request.record.ts";
-import { SupportCase } from "../records/types/support-case.record.ts";
-import { ValidationProblem } from "../records/types/validation-problem.record.ts";
-import { type Cursor, LookupUndeclared, type Page, Records, RecordUnreadable, type RecordAt, versionOf } from "./records.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
+import { DecisionRecord } from "../../records/types/decision-record.record.ts";
+import { Interaction } from "../../records/types/interaction.record.ts";
+import { Request } from "../../records/types/request.record.ts";
+import { SupportCase } from "../../records/types/support-case.record.ts";
+import { ValidationProblem } from "../../records/types/validation-problem.record.ts";
+import { type Cursor, LookupUndeclared, type Page, Records, RecordUnreadable, type RecordAt, versionOf } from "../records.ts";
 
 /** One record as the case wants it kept: its text as written, so a case can keep one that is not a record. One id twice is one record written twice. */
 export interface Held {
