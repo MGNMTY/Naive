@@ -46,7 +46,7 @@
     "acceptance": [
       "packages/kernel/src/ports/timeline-files-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2b4b13c750cad41e2258294b4981ed72ff6a5ea5",
     "frozen": [
       "packages/kernel/src/ports/timeline-files-test.ts"
     ],

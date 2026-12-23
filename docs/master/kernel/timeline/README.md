@@ -10,10 +10,10 @@ An executable model has one timeline: an append-only log of every admitted event
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
 | Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
-| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
+| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
-| Implemented | partial: the port and its adapter in memory, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
+| Implemented | partial: the port and its adapters in memory and in a folder, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
@@ -30,7 +30,7 @@ An executable model has one timeline: an append-only log of every admitted event
 ```mermaid
 flowchart LR
   Door --> Port[Timeline port]
-  Port --> F[File adapter: .naive/timeline.json and journals]
+  Port --> F[File adapter: a folder with one file per line]
   Port --> S[SQLite adapter: one Durable Object per executable model]
   Port --> PG[Postgres adapter: Polity act log, later]
   Port --> CP[Signed checkpoints, held outside the executable model]
@@ -63,7 +63,7 @@ Provided: only the door calls `append`; `check-authority.ts` fails any other cal
 
 ### Behavior
 
-Provided: the log only grows. A crash between line and counter is repaired on the next append. A sandbox copy never merges back (EE-385). A sandbox's result returns only as a new act through the door. A late correction is a new line whose valid time the actor states, and it never edits the line it corrects. Every journal takes its sequence from the one counter, and [`check-timeline.ts`](../../../../packages/naive/src/platform/check-timeline.ts) fails a sequence number two journals share. Required: none.
+Provided: the log only grows. A crash between line and counter is repaired on the next append in Naive's journals. The file adapter has no counter to repair: a line is written under another name and then linked to its sequence, and a link never replaces a file, so of two writers at one sequence exactly one lands. A sandbox copy never merges back (EE-385). A sandbox's result returns only as a new act through the door. A late correction is a new line whose valid time the actor states, and it never edits the line it corrects. Every journal takes its sequence from the one counter, and [`check-timeline.ts`](../../../../packages/naive/src/platform/check-timeline.ts) fails a sequence number two journals share. Required: none.
 
 ### Structure
 
@@ -89,7 +89,7 @@ Provided: the timeline is the executable model's observation record; exported li
 
 ### Function
 
-Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppend`), `packages/kernel/src/ports/timeline-memory.ts` (its adapter in memory) and `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`).
+Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppend`), `packages/kernel/src/ports/timeline-memory.ts` (its adapter in memory), `packages/kernel/src/ports/timeline-files.ts` (its adapter in a folder) and `packages/naive/src/platform/graph/timeline.ts` (`appendLine`, `reserve`, `readTimeline`, `headOf`).
 
 ### Authority
 
@@ -97,7 +97,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the only writer through t
 
 ### Behavior
 
-Bound to `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
+Bound to `packages/kernel/src/ports/timeline-files.ts` (one writer per sequence), `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
 
 ### Structure
 
