@@ -10,7 +10,23 @@ const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url
 
 /** The Worker's own settings (wrangler.jsonc), as every way of running it reads them. */
 export const SETTINGS_FILE = at("../wrangler.jsonc");
-export const SETTINGS: { readonly compatibility_date: string; readonly compatibility_flags: readonly string[]; readonly define: Readonly<Record<string, string>> } =
+type Settings = {
+  readonly name: string;
+  readonly compatibility_date: string;
+  readonly compatibility_flags: readonly string[];
+  readonly define: Readonly<Record<string, string>>;
+  readonly limits: { readonly cpu_ms: number };
+  readonly routes: readonly [{ readonly pattern: string; readonly custom_domain: true }];
+  readonly vars: Readonly<Record<"PLATFORM_ORIGIN" | "PASSKEY_DOMAIN" | "MAIL_FROM", string>>;
+  readonly d1_databases: readonly [{ readonly binding: string; readonly database_name: string; readonly migrations_dir: string }];
+  readonly send_email: readonly [{ readonly name: string; readonly allowed_sender_addresses: readonly [string] }];
+  readonly ratelimits: readonly [{ readonly name: string; readonly simple: { readonly limit: number; readonly period: number } }];
+  readonly durable_objects: { readonly bindings: readonly [{ readonly name: string; readonly class_name: string }] };
+  readonly r2_buckets: readonly { readonly binding: string; readonly bucket_name: string; readonly jurisdiction: string }[];
+  readonly kv_namespaces: readonly [{ readonly binding: string }];
+  readonly secrets: { readonly required: readonly string[] };
+};
+export const SETTINGS: Settings =
   JSON.parse(readFileSync(SETTINGS_FILE, "utf8").replace(/^\s*\/\/.*$/gm, ""));
 
 const one = Effect.fnUntraced(function* (options: BuildOptions) {
