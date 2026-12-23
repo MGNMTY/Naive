@@ -134,6 +134,56 @@ stateDiagram-v2
 
 The runtime view of a lost phone is part 7.3.
 
+#### A person's passkeys across their boxes
+
+Added 2026-12-23 and not verified by the owner. It says how rules 2 to 4 hold for one person who is in several boxes on [the hosted Naive platform](../D13-hosted-platform/README.md), where the accounts and every box each keep the person's passkeys.
+
+1. **The first passkey** is added at sign-up and founds the person's space. Every later box is founded with it and with each one added since.
+2. **A change is a statement a passkey answers.** The statement says that one passkey is added or removed, by its public half, and since when. The accounts keep the answers in order, as a journal, and the person's command line takes the journal to every box they are in.
+3. **A box checks each change itself.** An added passkey counts there only when a passkey the box already has answered for it. What the Worker in front says of it proves nothing.
+4. **A new passkey waits.** It counts only after an earlier one said yes to it and whoever sits at the command line said that it is theirs. The first one waits for the command line in the same way.
+5. **A box that was away** is told everything it missed, in order. A device that a newer passkey let in brings the passkeys back to one the box knows, in the act that opens the box.
+6. **A removed passkey ends what it let in:** its sessions and assistants at the accounts at once, and its devices' keys in each box when the box is told. A device's key acts only while the passkey behind it counts.
+7. **The last one stays,** at the accounts and in every box. An account has five at most.
+
+Setup does not hold a person to a second passkey, where rule 1 above says that it enrols two: it offers one, says why, and lets the person skip. That is a choice for the owner. The recovery person and the 7-day wait are not built, so a person who loses their only passkey loses the account, and the page says so.
+
+What these rules do not stop: whoever holds a stolen passkey can remove the others, and can let a passkey of their own into one box without the accounts hearing of it. When the stolen one is removed, the command line finds that passkey in the box and says so. Taking it out is not built. A wait before a removal counts, with a notice by mail, is not built either: mail holds a sign-in code only, for now.
+
+```mermaid
+stateDiagram-v2
+  [*] --> waits: made on the page
+  waits --> gone: the person says no at the command line, or the page ends
+  waits --> counts: an earlier passkey said yes, and so did the person
+  counts --> removed: another passkey said so, and one is left
+  removed --> [*]
+  gone --> [*]
+  note right of counts: each box takes it when it is told, by a passkey it has
+```
+
+[PersonPasskeys.tla](models/person-passkeys/PersonPasskeys.tla) checks it for three passkeys, somebody else's passkey, two boxes that are founded and told at any moment, and three changes.
+
+| Config | What it leaves out | Result |
+|---|---|---|
+| `design.cfg` | nothing | no error, 955,188 distinct states |
+| `believesfront.cfg` | a box takes an added passkey on the front's word | `OnlyTheirs` violated in 3 states |
+| `noquestion.cfg` | nobody is asked at the command line | `OnlyTheirs` violated in 3 states |
+| `nolook.cfg` | a removal is written without looking again | `OneIsLeft` violated in 7 states: two passkeys remove each other |
+| `newestonly.cfg` | a box is told the newest change alone | `NeverStuck` violated in 6 states: it knows neither passkey of that change |
+| `keylives.cfg` | a device's key counts by itself | `RemovedIsOver` violated in 9 states |
+| `stolen.cfg` | nothing, and somebody holds the first passkey | `OnlyTheirs` violated in 3 states: the gap named above |
+
+| Aspect | How |
+|---|---|
+| Purpose | A person comes back in after one device is lost, and nobody else does. |
+| Function | Add, list and remove, from the command line, with a page for the touch. Binding: [passkeys.ts](../../../packages/hosted/src/accounts/passkeys.ts). |
+| Behavior | The states above; in a box, the `signing-key` kind's own table. |
+| Structure | The accounts' journal, the passkey list of the platform's object, and one `signing-key` record in each box. |
+| Derivation | Which passkeys count follows from the journal, at the accounts and in each box alike. |
+| Effects | One act for each box and change. The same act again changes nothing. |
+| Authority | Only a touch of a passkey the box has. Binding: [judge.ts](../../../packages/naive/src/interfaces/hosted/judge.ts). |
+| Observation | Each change is a signed act on the box's timeline, with the passkey's answer in the record. |
+
 ### 5.6 Permission configurations and signing keys as node kinds
 
 Two kinds carry this view's rules on the graph. Their build contracts are [the permission contract](kinds/permission.json) and [the signing-key contract](kinds/signing-key.json) (D11, EE-348).

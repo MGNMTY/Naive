@@ -2,7 +2,7 @@
 
 Up: [the Authority and threat model view](README.md#7-runtime-view)
 
-This file holds the full Mermaid sequence diagrams and step-by-step walkthroughs for sections 7.2 through 7.5 of [the Authority and threat model view](README.md), split out of its README by section to keep that README within its size budget (EE-416). Section 7.1 lives in [white-box-details.md](white-box-details.md#71-a-founder-imports-a-business-folder). No accepted design was removed.
+This file holds the full Mermaid sequence diagrams and step-by-step walkthroughs for sections 7.2 through 7.6 of [the Authority and threat model view](README.md), split out of its README by section to keep that README within its size budget (EE-416). Section 7.1 lives in [white-box-details.md](white-box-details.md#71-a-founder-imports-a-business-folder). No accepted design was removed.
 
 ### 7.2 A founder suspends a worker that is mid-task (the bug path)
 
@@ -145,3 +145,49 @@ Failure path: [Messages-readmit.cfg](models/box-messages/Messages-readmit.cfg) d
 The other two guards fail the same way: [Messages-unknown.cfg](models/box-messages/Messages-unknown.cfg) admits a stranger's message at step 2 (`OnlyRelatedSenders`, 2 steps), and [Messages-decide.cfg](models/box-messages/Messages-decide.cfg) admits it at step 3 as an act, so the subsidiary decides in the parent's box (`NeverDecides`, 2 steps).
 End state: the parent holds the close once, as an observation that cites the subsidiary's act, and decided nothing on entry.
 
+### 7.6 A founder adds a second passkey while one of their boxes is away
+
+Added 2026-12-23 and not verified by the owner. Trigger: Maya Chen types `naive passkey add`. Her space answers and her organization's box does not. Actors: Maya (person, outside), her command line and the page (outside), the accounts and the two boxes (Naive platform).
+
+| # | Who, where | Reads | Writes | Node and state |
+|---|---|---|---|---|
+| 1 | Command line | her session | asks for a page | page request: asked |
+| 2 | Maya, phone | the address and the code on her terminal | a new passkey | the passkey: waits; it counts nowhere |
+| 3 | Maya, laptop | the same page | a touch of her first passkey over "adds, this passkey, since now" | page request: waits for the command line |
+| 4 | Maya, terminal | the new passkey's mark, which the page shows too | yes | the passkey: waits to counts, and the change is in the journal |
+| 5 | Command line, her space | the space's keys | an act with the change and its answer | `signing-key/new` in the space: absent to proposed to active |
+| 6 | Command line, the organization | nothing: it does not answer | nothing | the organization's box still knows one passkey; the terminal names the box |
+| 7 | Maya, a new computer, later | the organization's records | an act that opens the box with the new passkey and the change that brought it in | `signing-key/new` there: active, checked by the first passkey |
+
+Failure paths. She says no at step 4: the passkey is gone and the request is closed. The front claims at step 5 that somebody else's passkey was added (`believesfront.cfg`): the box refuses it, because no passkey it has answered for it. End state: both boxes know both passkeys, and each checked the second one by the first.
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant M as Maya
+    participant C as Command line
+  end
+  box Naive platform
+    participant A as Accounts
+    participant S as Her space
+    participant O as Her organization
+  end
+  C->>A: a page to add a passkey
+  M->>A: the code, a new passkey, a touch of the first one
+  Note over A: the new passkey: waits
+  A-->>C: its mark
+  C->>M: did you make it yourself?
+  alt no
+    C->>A: no
+    Note over A: gone, nothing changed
+  else yes
+    C->>A: yes
+    Note over A: waits to counts, kept in the journal
+    C->>S: the change, with the first passkey's answer
+    Note over S: signing-key/new: active
+    C-xO: the same (no answer)
+    Note over O: later: told by the next command, or by the act that opens it
+    C->>O: the same change
+    Note over O: signing-key/new: active
+  end
+```

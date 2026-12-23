@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B12-authority-and-threat-model/README.md",
-  "anchor": "9125bd3c8cb7fa83",
-  "owner": "F-identity",
-  "text": "Not built: the second passkey and recovery person at setup, the recovery act and its 7-day wait and cancel, the WebAuthn assertion check, session keys and their revocation, the step-up setting and its check, and step-up for identity acts."
-}

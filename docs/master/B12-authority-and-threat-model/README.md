@@ -10,12 +10,12 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate, field visibility and confidentiality) |
 | Verification method | analysis (models/authority, models/keys); inspection of code at naive main 752ca46 |
-| Evidence | [Messages.tla](models/box-messages/Messages.tla); [WorkerReach.tla](models/authority/WorkerReach.tla); [SigningKey.tla](models/identity/SigningKey.tla); [KeyRecovery.tla](models/keys/KeyRecovery.tla); [SessionKey.tla](models/keys/SessionKey.tla); visibility, worker reach, and key orchestration modules; 12-07 Worker.tla finding (hosted-worker) |
+| Evidence | [Messages.tla](models/box-messages/Messages.tla); [WorkerReach.tla](models/authority/WorkerReach.tla); [SigningKey.tla](models/identity/SigningKey.tla); [KeyRecovery.tla](models/keys/KeyRecovery.tla); [SessionKey.tla](models/keys/SessionKey.tla); [PersonPasskeys.tla](models/person-passkeys/PersonPasskeys.tla); visibility, worker reach, and key orchestration modules; 12-07 Worker.tla finding (hosted-worker) |
 | Encoded as schema | no |
 | Implemented | partly |
 | Sources | new view (A0 driver gap: security beyond integrity), approved 05:05Z; gathers A1, A3, A4, C5, D3, D4, D6, D7 and decisions of 12-05, 12-07, 12-14 |
 | Serves | A0: integrity and accountability; confidentiality (security, [ISO/IEC 25010](ref:iso-iec-25010)) |
-| Fold pass | new 2026-12-15, verified by Torian 05:49Z; sections 8 and 9 added from EE-342 (Torian's decision cards, 20:52Z to 20:57Z; session keys and step-up from his messages at 21:03Z, 21:07Z and 21:10Z); rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with role and actor (EE-411) and messages between boxes (part 5.9), not yet verified |
+| Fold pass | new 2026-12-15, verified by Torian 05:49Z; sections 8 and 9 added from EE-342 (Torian's decision cards, 20:52Z to 20:57Z; session keys and step-up from his messages at 21:03Z, 21:07Z and 21:10Z); rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with role and actor (EE-411) and messages between boxes (part 5.9), not yet verified; a person's passkeys across their boxes (parts 5.5 and 7.6) added 2026-12-23, not yet verified |
 
 ## 1. The point
 
@@ -140,7 +140,9 @@ Each A-0 boundary element is analyzed across STRIDE with designed, built, and op
 
 Setup enrols a second passkey and recovery person; 7-day cancellable recovery is checked by [KeyRecovery.tla](models/keys/KeyRecovery.tla) (`Design.cfg` holds; `NoWait.cfg`, `OneKey.cfg`, `OpenEnrol.cfg` break); key-bound session keys are checked by [SessionKey.tla](models/keys/SessionKey.tla) (`Revoke.cfg` holds; `Stale.cfg` breaks); Naive staff never recover a box. Details in [white-box details](white-box-details.md#55-keys-enrolment-verification-and-recovery).
 
-Not built: the second passkey and recovery person at setup, the recovery act and its 7-day wait and cancel, the WebAuthn assertion check, session keys and their revocation, the step-up setting and its check, and step-up for identity acts.
+A person's passkeys after the first, across every box they are in, are checked by [PersonPasskeys.tla](models/person-passkeys/PersonPasskeys.tla) (`design.cfg` holds). Details in [white-box details](white-box-details.md#a-persons-passkeys-across-their-boxes).
+
+Built for hosted boxes: a second passkey, offered at sign-up; the WebAuthn assertion check; and session keys and their revocation ([hosted boxes](../../../packages/naive/src/interfaces/hosted/README.md)). Not built: the recovery person at setup, the recovery act and its 7-day wait and cancel, the step-up setting and its check, and step-up for the other identity acts.
 
 ### 5.6 Permission configurations and signing keys as node kinds
 
@@ -178,7 +180,7 @@ Not built: messages between boxes, the relationship check for a sending box, and
 
 ## 7. Runtime view
 
-Five scenarios, each with its trigger, its nodes and states, its failure path and its end state.
+Six scenarios, each with its trigger, its nodes and states, its failure path and its end state.
 
 ### 7.1 A founder imports a business folder
 
@@ -198,6 +200,11 @@ Full sequence diagram and walkthrough moved verbatim to [runtime-walkthroughs.md
 ### 7.5 A subsidiary's monthly close reaches its parent (two doors)
 
 Full sequence diagram and walkthrough moved verbatim to [runtime-walkthroughs.md](runtime-walkthroughs.md#75-a-subsidiarys-monthly-close-reaches-its-parent-two-doors) (walks `Messages-design.cfg`, `Messages-unknown.cfg`, `Messages-readmit.cfg`, and `Messages-decide.cfg`).
+
+### 7.6 A founder adds a second passkey while one of their boxes is away
+
+Full sequence diagram and walkthrough in [runtime-walkthroughs.md](runtime-walkthroughs.md#76-a-founder-adds-a-second-passkey-while-one-of-their-boxes-is-away) (walks `design.cfg` and `believesfront.cfg`).
+
 ## 8. Models
 
 | Model | What it checks | Bug path |
@@ -206,6 +213,7 @@ Full sequence diagram and walkthrough moved verbatim to [runtime-walkthroughs.md
 | [WorkerReach.tla](models/authority/WorkerReach.tla) | A worker's reach inside and outside ends together (part 8.1). | `sync.cfg`: an outside call after suspend |
 | [KeyRecovery.tla](models/keys/KeyRecovery.tla) | No lockout, no takeover behind the founder, every key signed (part 5.5). | `OneKey.cfg`, `NoWait.cfg`, `OpenEnrol.cfg` |
 | [SessionKey.tla](models/keys/SessionKey.tla) | No session-key act after the holding ends or a recovery completes (part 5.5). | `Stale.cfg` |
+| [PersonPasskeys.tla](models/person-passkeys/PersonPasskeys.tla) | A person's passkeys across their boxes: only theirs, one is always left, and a box that was away catches up (part 5.5). | `believesfront.cfg`, `noquestion.cfg`, `nolook.cfg`, `newestonly.cfg`, `keylives.cfg`, `stolen.cfg` |
 | [Permission.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/permission/Permission.tla) | Only a person widens a role's reach, never past the delegation (part 5.6). | `AgentWidens.cfg` |
 | [SigningKey.tla](models/identity/SigningKey.tla) | Keys are activated by a person, never reopen, and the first is the root's (part 5.6). | `NoKeepLast.cfg`, `NoLock.cfg`, `NoRootGuard.cfg` |
 
@@ -291,7 +299,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: the 
 ## Folded out of this view
 
 - [white-box-details.md](white-box-details.md): sections 5.1 through 5.9 (detailed white-box tables, entry classes, STRIDE threat model, key enrolment and recovery, outside service audiences, inter-box messages) and section 7.1 (business folder import walkthrough).
-- [runtime-walkthroughs.md](runtime-walkthroughs.md): sections 7.2 through 7.5 (Mermaid sequence diagrams and step-by-step walkthroughs for worker suspension, phone recovery, role reach widening, and subsidiary-to-parent messaging).
+- [runtime-walkthroughs.md](runtime-walkthroughs.md): sections 7.2 through 7.6 (Mermaid sequence diagrams and step-by-step walkthroughs for worker suspension, phone recovery, role reach widening, and subsidiary-to-parent messaging).
 
 - Torian's card 2026-12-17 09:17Z (EE-387): three entry classes, act, draft and observation; added as section 3.1.
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 3): suspending and ending reach the door as acts, and the reach check reads the box's own records inside the serialized inbox.
