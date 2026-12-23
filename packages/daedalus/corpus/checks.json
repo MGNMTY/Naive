@@ -230,5 +230,18 @@
         "{head}"
       ]
     }
+  },
+  {
+    "id": "naive:record-references",
+    "file": "packages/naive/src/checks/check-record-references.ts",
+    "about": "A reference from one record to another names a record the business holds (EE-483).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-record-references.ts",
+        "packages/naive/src/records/examples/software"
+      ]
+    }
   }
 ]

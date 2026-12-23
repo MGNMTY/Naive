@@ -105,5 +105,20 @@
     "about": "fan-out/fo-noorder.cfg breaks OneWriter, as its README says.",
     "expect": "fail",
     "says": "breaks OneWriter"
+  },
+  {
+    "id": "model-fan-out-creates",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "fan-out",
+      "cfg": "fo-creates.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/fan-out",
+      "fo-creates.cfg"
+    ],
+    "about": "fan-out/fo-creates.cfg holds, as its README says.",
+    "expect": "pass"
   }
 ]
