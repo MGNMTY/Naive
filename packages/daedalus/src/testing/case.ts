@@ -90,6 +90,14 @@ export function readExit(status: number | null, text: string): Observed {
   return { verdict: status === 0 ? "pass" : status === 1 ? "fail" : "cannot-run", text };
 }
 
+/**
+ * Java's arguments for one run of TLC, pure. TLC unpacks its standard modules (Naturals.tla) into Java's temporary folder
+ * under fixed names, so that folder is the run's own: two runs that share one can read a file the other is still writing.
+ */
+export function tlcArgs(jar: string, meta: string, cfg: string, module: string): string[] {
+  return ["-XX:+UseParallelGC", `-Djava.io.tmpdir=${meta}`, "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module];
+}
+
 /** Reads TLC's output: no error is a pass, a broken invariant, property or deadlock a fail naming it. Pure. */
 export function readTlc(status: number | null, stdout: string): Observed {
   if (status === 0) return { verdict: "pass", text: "holds" };
