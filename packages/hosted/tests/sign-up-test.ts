@@ -11,6 +11,9 @@ personTest("a founder signs up: email, mailed code, passkey, name, country, time
   assert.match(terminal.screen(), /Kettle Works is ready/);
   assert.equal(statSync(sessionPath(computer)).mode & 0o777, 0o600, "the session is readable by its owner only");
 
+  const sessions = await world().platform.database.prepare(`select count(*) as n from "session"`).bind().first<{ n: number }>();
+  assert.equal(sessions!.n, 1, "the only session is the command line's: none is left of the mailed code or of the browser");
+
   const me = await calls(world(), "/v1/me", { session: sessionOf(computer)! });
   assert.deepEqual(me.body["facts"], { name: ADA.name, country: ADA.country, time_zone: ADA.zone });
   assert.equal((me.body["organization"] as { name: string }).name, ADA.organization);

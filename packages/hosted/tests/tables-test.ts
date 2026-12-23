@@ -102,10 +102,11 @@ personTest("after sign-ups, sign-ins, an assistant and a sign-out, no column hol
   assert.deepEqual(JSON.parse(String(client!["redirectUris"])), [assistant.callback]);
 
   // A copy of the whole database opens nothing: no stored value is taken as it is stored.
-  for (const row of await all(`select "token" from "session"`)) assert.equal((await calls(world(), "/v1/me", { session: String(row["token"]) })).status, 401);
+  const guesses = (stored: unknown): string[] => [String(stored), `${stored}.`, `${stored}.${"A".repeat(43)}`, `${stored}.${stored}`];
+  for (const row of await all(`select "token" from "session"`)) for (const guess of guesses(row["token"])) assert.equal((await calls(world(), "/v1/me", { session: guess })).status, 401);
   for (const row of await all(`select "deviceCode", "userCode" from "deviceCode"`)) {
-    assert.equal((await calls(world(), "/v1/sign-up/collect", { body: { device: String(row["deviceCode"]) } })).status, 422);
-    assert.equal((await calls(world(), "/passkey/request", { body: { link: String(row["userCode"]) }, headers: { origin: world().platform.origin } })).status, 422);
+    for (const guess of guesses(row["deviceCode"])) assert.equal((await calls(world(), "/v1/sign-up/collect", { body: { device: guess } })).status, 422);
+    for (const guess of guesses(row["userCode"])) assert.equal((await calls(world(), "/passkey/request", { body: { link: guess }, headers: { origin: world().platform.origin } })).status, 422);
   }
   await waiting.closes();
   await assistant.quits();
