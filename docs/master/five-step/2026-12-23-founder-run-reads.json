@@ -97,6 +97,11 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "The suite's step list."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "Counts each file's calls made outside Effect, and may only shrink. The five checks lose their own walk, so their counts go down by one each."
     }
   ]
 }

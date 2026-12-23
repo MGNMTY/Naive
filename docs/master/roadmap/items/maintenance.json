@@ -6,6 +6,7 @@
   "after": [],
   "standing": true,
   "builds": [
+    "settled-draft",
     "person-act",
     "preflight-shrink",
     "step8-plan",
