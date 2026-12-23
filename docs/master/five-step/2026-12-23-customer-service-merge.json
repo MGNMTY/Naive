@@ -84,6 +84,11 @@
       "why": "A support case now has a declared writer, so the generated placement cases the proof reads gain it."
     },
     {
+      "paths": "packages/naive/src/engine/fixtures/anatomy-coaching-count.json",
+      "verdict": "keep",
+      "why": "Process 6.2.2 now writes support cases, so the coaching example's one case fills 21 cells of the anatomy that were absent, and the counted fixture says so."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "The moved tests run from their new paths."
