@@ -302,6 +302,9 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     await refused(who.found(second, foundSpace(second, ines, ines.approved, now())), 409, "has-space");
     // The same person through another account does not take the first one's box.
     await refused(visitor(lab, "account-other").found(box, foundSpace(box, ines, ines.approved, now())), 409, "someone-elses");
+    // A stolen session has no passkey of the account's, and founds nothing in its name.
+    const eve = deviceOf(ines.person, softPasskey()), hers = newBoxId("eu");
+    await refused(who.found(hers, foundBusiness(hers, eve, eve.approved, LANTERN, now())), 403, "approval");
     for (let n = 1; n < MOST_BOXES; n++) assert.equal((await businessOf(who, ines)).answer.status, 200);
     await refused(businessOf(who, ines).then((o) => o.answer), 409, "too-many");
   });
@@ -338,7 +341,8 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
     await lab.control(box, { r2: "down" });
     assert.equal((await who.found(box, foundSpace(box, ines, ines.approved, now()))).status, 503);
     await lab.control(box, { r2: "up" });
-    const next = deviceOf(ines.person, ines.passkey);
+    const eve = deviceOf(ines.person, softPasskey()), next = deviceOf(ines.person, ines.passkey);
+    await refused(who.found(box, foundSpace(box, eve, eve.approved, now())), 409, "someone-elses");
     assert.equal((await who.found(box, foundSpace(box, next, next.approved, now()))).status, 200);
     assert.deepEqual(await ownSpace(ines.person), { box, person: ines.person, state: "active" });
   });
