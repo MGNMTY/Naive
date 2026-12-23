@@ -1,0 +1,55 @@
+{
+  "id": "kernel-timeline-files",
+  "realizes": [
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-384",
+    "EE-500"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Layer.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts",
+      "packages/kernel/src/ports/fs.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-500",
+        "case": "the contract every timeline adapter passes holds over files on disk",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      },
+      {
+        "source": "models/judge-at-head",
+        "case": "two processes append at one sequence over one folder: one lands and the other is refused with HeadMoved",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      },
+      {
+        "source": "EE-500",
+        "case": "one act sent by two processes at once lands once, and both get its line",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      },
+      {
+        "source": "EE-384",
+        "case": "a line edited, cut short, given a field or removed on disk is refused at its sequence",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      },
+      {
+        "source": "EE-384",
+        "case": "a writer that stops before its line is linked leaves nothing on the timeline",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/ports/timeline-files-test.ts"
+    ],
+    "skeleton": "2b4b13c750cad41e2258294b4981ed72ff6a5ea5",
+    "frozen": [
+      "packages/kernel/src/ports/timeline-files-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR"
+  }
+}
