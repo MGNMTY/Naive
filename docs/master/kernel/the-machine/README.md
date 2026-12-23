@@ -120,7 +120,7 @@ Bound to `packages/naive/src/platform/graph/machine.ts` (`EventSpec.by`, `mayFir
 
 ### Behavior
 
-Bound to `packages/naive/src/platform/graph/conformance.ts`, which gains one example of every feature in the table above (not built).
+Bound to two conformance kinds. `packages/naive/src/platform/graph/conformance.ts` is flat and exercises the interface of a kind: who may act, guards, overrides, causes and field rules. `packages/naive/src/platform/graph/conformance-nested.ts` uses every feature in the table above. `packages/naive/src/platform/graph/conformance-features-test.ts` reads the features from that table, so a feature written there with no case fails, and each case must fail on the same kind with its feature taken out.
 
 Replay takes each guard's answer from the moved line, held or overridden with a signed reason (`answersFrom` in `packages/naive/src/platform/graph/compare-append.ts`), and never runs a guard again: a guard that reads a dependency would answer differently in replay, which reads no dependency. It still runs the row's `reduce`, `raises` and `clears`, so the data replays as it was. A timer and a done event have no line of their own, so `kindProblems` refuses a timer row or a done-event row whose guard reads an edge.
 
@@ -206,7 +206,7 @@ Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `Kin
 - **part-of:** [the shared kernel](../README.md).
 - **refines:** the Behavior face of [Purpose and context](../purpose-and-context/README.md).
 - **realizes:** [EE-300](../../../decisions/EE-300.json)'s "one total step interprets every kind", now over statecharts.
-- **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (`packages/naive/lean/Naive/Graph/Statechart.lean`); the conformance kind's generated cases (not built).
+- **verify:** [models/statechart](../models/statechart/Statechart.tla) (white-box, the three rules); the Lean model over configurations (`packages/naive/lean/Naive/Graph/Statechart.lean`); the generated cases, which take every row of the conformance kind with nested states (`packages/naive/lean/Naive/Generated/StatechartCases.lean`).
 - **derive:** every product's kinds; the 112 registered kinds today are flat kinds, the atomic case, which `chartOf` puts on the statechart machine unchanged; none of them is called a statechart until it has a compound or parallel state.
 
 ## Runtime view
@@ -262,7 +262,7 @@ Harel, "Statecharts: a visual formalism for complex systems" (1987), for the for
 
 | Decision | Enforcer |
 |---|---|
-| [EE-499](../../../decisions/EE-499.json) kinds are statecharts, not flat tables (Torian 04:10Z) | the conformance kind (every feature exercised), `kindProblems` (legal tree), and a statechart-claim check (below) |
+| [EE-499](../../../decisions/EE-499.json) kinds are statecharts, not flat tables (Torian 04:10Z) | the conformance kind with nested states (every feature exercised, `conformance-features-test.ts`), `kindProblems` (legal tree), and a statechart-claim check (below) |
 | [EE-525](../../../decisions/EE-525.json) a timer belongs to one state, and a release compares the dates a node waits on | [models/chained-timer](../models/chained-timer/ChainedTimer.tla); `timers-test.ts`, `machine-timers-test.ts` |
 | [EE-497](../../../decisions/EE-497.json) pure core plus ports (Torian card 03:40Z) | `dependency-rules.ts` for the kernel package (not built) |
 
@@ -288,5 +288,5 @@ The statechart-claim check: wherever code or a doc calls a kind, a model or a de
 ## Open work
 
 - Write the date of each timer a line starts on the line itself: replay reads it from there (`StartedAt`), and no journal records one yet (not built).
-- Add every feature to the conformance kind and build the statechart-claim check (not built).
+- Build the statechart-claim check (not built).
 - Audit every kind and every model named a statechart against the feature table (not built).

@@ -22,7 +22,7 @@
 import { RECORDS, ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { contentHash, gateLineKey, gateSidecar, lineHash, LOG, packageForSidecar } from "../core/provenance.ts";
+import { contentHash, gateLineKey, gateSidecar, lineHash, LOG, packageForSidecar, withoutVersion } from "../core/provenance.ts";
 import { isRechained, rechainProblem } from "../core/rechain.ts";
 import type { ProvenanceEntry, Venture } from "../records/types/records.d.ts";
 
@@ -112,7 +112,7 @@ for (const root of ventureDirs(dir)) {
     prev = e.hash;
     if (typeof e.entity !== "string") { errors.push(`${where}: no entity`); return; }
     if (!e.source) last.set(e.entity, e);
-    for (const d of e.derived_from ?? []) if (!/^[a-z][a-z0-9+.-]*:\/\//.test(d) && !/^[A-Z]+-\d+$/.test(d) && !d.startsWith("_drafts/") && !existsSync(ventureFile(root, d))) warnings.push(`${where}: derived from ${d}, which is not in the venture folder`);
+    for (const d of e.derived_from ?? []) if (!/^[a-z][a-z0-9+.-]*:\/\//.test(d) && !/^[A-Z]+-\d+$/.test(d) && !d.startsWith("_drafts/") && !existsSync(ventureFile(root, withoutVersion(d)))) warnings.push(`${where}: derived from ${d}, which is not in the venture folder`);
   });
   for (const [entity, e] of last) {
     const p = ventureFile(root, entity);
