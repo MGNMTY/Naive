@@ -131,7 +131,7 @@ export const aspectsOf = <S extends string, D, M extends Record<string, unknown>
   const f = functionOf(k);
   return {
     structure: { states: Object.keys(k.states), record: k.stored?.record ?? null },
-    behavior: { initial: k.initial.s, rows: k.moves.length, timers: k.timers !== undefined },
+    behavior: { initial: k.initial.s, rows: k.moves.length, timers: Object.values<{ readonly timers?: readonly unknown[] }>(k.states).some((s) => (s.timers?.length ?? 0) > 0) },
     function: f,
     effects: k.effects,
     derivation: { reduce: k.reduce !== undefined },

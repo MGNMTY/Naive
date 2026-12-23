@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/the-machine/README.md",
+  "anchor": "6e17b39e15e9b1de",
+  "owner": "F-master",
+  "text": "- Write the date of each timer a line starts on the line itself: replay reads it from there (`StartedAt`), and no journal records one yet (not built)."
+}
