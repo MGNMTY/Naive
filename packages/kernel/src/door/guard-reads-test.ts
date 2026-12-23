@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { describe, type Actor, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type StepCtx } from "../machine/machine.ts";
+import { describe, producer, type Actor, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type StepCtx } from "../machine/machine.ts";
 import type { Envelope } from "../ports/timeline.ts";
 import { worldFrom, type Change } from "../reads/index.ts";
 import { registryOf, type AnyKind } from "../registry/kind-registry.ts";
@@ -21,6 +21,8 @@ const key: NodeKind<"absent" | "active" | "revoked", Fields, { issue: Fields; re
     "not-last": (c) => (c.nodes("key").filter((k) => k.own.s === "active").length > 1 ? null : "it is the last active key"),
     "no-lock": (c) => (c.nodes("lock").length === 0 ? null : "a lock holds it"),
   },
+  /** A key may name the one that takes over from it, which nobody may have issued yet. */
+  produces: producer(["requires"], ({ data }) => (typeof data.heir === "string" ? [{ kind: "requires", on: data.heir as NodeId, at: "heir" as FieldPath }] : [])),
   reduce: (data, e) => ({ ...data, ...e.payload }),
 };
 const K1 = "key/k1" as NodeId, K2 = "key/k2" as NodeId, now = "2026-12-23T00:00:00.000Z" as Instant;
@@ -35,6 +37,12 @@ const sent = (events: readonly (readonly [NodeId, string, Fields?])[], start = w
 test("a guard reads every node of a kind, so a rule about the whole model holds", () => {
   assert.equal(sent([[K1, "revoke"]]), "moved");
   assert.equal(sent([[K1, "revoke"]], world(K1)), "guard: it is the last active key");
+});
+
+test("a node that only a reference names was never written, so it is no node of its kind", () => {
+  const one = worldFrom(new Map([[K1, { s: "active", data: { heir: K2 }, causes: [] }]]), model, now);
+  assert.deepEqual(one.nodes("key")?.map((k) => k.id), [K1]);
+  assert.deepEqual(one.depends(K1, "requires").map((k) => k.stage), ["absent"]);
 });
 
 test("what the sender says of the other nodes changes nothing", () => {

@@ -11,11 +11,13 @@ import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { actorOf } from "../../platform/graph/admit.ts";
 import {
   ACTORS, EVENTS, PHASES, REGISTERED, type ReachCheck, eventBetween, holdsReach, holdsRights, holdsTooling, permission,
-  permissionAdmission, reachOf, rightsAdded, sameRights, sameTooling, statusOf, storedIntents, toolingAdded, transition,
+  permissionAdmission, WITHIN, reachOf, rightsAdded, sameRights, sameTooling, statusOf, storedIntents, toolingAdded, transition,
 } from "./permission.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail)}`}`); if (!ok) failed++; };
+const activeRec = { id: "it-agent", role: "it-agent", status: "active", writes: ["it/connections/*"], activated_by: "Ana" };
+const wideningRec = { ...activeRec, status: "widening", widening: { decision: "widen-it-agent", why: "it needs the spend register" } };
 const all = PHASES.flatMap((p) => EVENTS.flatMap((e) => ACTORS.map((a) => ({ p, e, a, r: transition(p, e, a) }))));
 
 // The machine, over every status, event and actor.
@@ -57,6 +59,14 @@ expect("a connection the stored record did not reach is added, and a record that
   && toolingAdded({}, { tooling: { connections: ["bank"] } }).length === 0
   && toolingAdded({ tooling: {} }, { tooling: { connections: ["bank"] } }).length === 0
   && toolingAdded({ tooling: { connections: ["bank", "crm"] } }, { tooling: { connections: ["bank"] } }).length === 0);
+expect("taking the whole list of tools or rights away gives the role back what it had by default, so it widens, for a person too", (() => {
+  const held = { ...activeRec, decision_rights: [], tooling: { connections: ["bank"] } }, { tooling: _t, ...noTools } = held, { decision_rights: _r, ...noRights } = held;
+  return [noTools, noRights, { ...held, tooling: {} }].every((to) => { const a = permissionAdmission(held, to, actorOf("person", "Ana"), WITHIN); return a.then === "refuse" && a.rule === "never-widens" && a.why.includes("every "); });
+})());
+expect("a denial too leaves an active record inside its ceiling", (() => {
+  const a = permissionAdmission(wideningRec, activeRec, actorOf("person", "Ana"), { ...WITHIN, wider: ["it/connections/*"] });
+  return a.then === "refuse" && a.rule === "guard";
+})());
 expect("the same connections read as the same, whatever their order",
   sameTooling({ tooling: { connections: ["bank", "crm"] } }, { tooling: { connections: ["crm", "bank"] } })
   && sameTooling({}, { tooling: { connections: [] } })
@@ -73,11 +83,9 @@ expect("every status reads as a stage, and superseded is gone and absorbing", de
 expect("the record it projects is the permission record, and the status is the field it writes", permission.stored?.record === "permission"
   && JSON.stringify(permission.stored?.write({ s: "active", data: { role: "it-agent", decision: null }, causes: [] }, { at: "" as never, actor: actorOf("person", "Ana") })) === '{"status":"active"}');
 expect("a record whose status the kind does not know reads as nothing", statusOf({ id: "x", status: "retired" }) === null && statusOf({ id: "x" }) === null && statusOf("not a record") === null);
-expect("the widening decision is the data the record carries", permission.stored?.read({ id: "x", role: "x", status: "widening", writes: [], widening: { decision: "widen-x", why: "w" } })?.data.decision === "widen-x");
+expect("the widening decision is the data the record carries", (permission.stored?.read({ id: "x", role: "x", status: "widening", writes: [], widening: { decision: "widen-x", why: "w" } })?.data.widening as { decision?: string }).decision === "widen-x");
 
 // storedIntents: which event one write is.
-const activeRec = { id: "it-agent", role: "it-agent", status: "active", writes: ["it/connections/*"], activated_by: "Ana" };
-const wideningRec = { ...activeRec, status: "widening", widening: { decision: "widen-it-agent", why: "it needs the spend register" } };
 const named = (before: unknown, after: unknown, names: string[] = []) => { const out = storedIntents(before, after, names); return "refuse" in out ? `refuse: ${out.refuse}` : out.map((e) => e.kind).join(","); };
 expect("a write with nothing changed is no event", named(activeRec, activeRec) === "");
 expect("a narrower write while active is tighten", named(activeRec, { ...activeRec, writes: [] }) === "tighten");

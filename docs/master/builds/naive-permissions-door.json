@@ -1,0 +1,62 @@
+{
+  "id": "naive-permissions-door",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-308",
+    "EE-500",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B12-authority-and-threat-model/white-box-details.md",
+        "case": "a permission is drafted, activated, narrowed, asked wider, allowed, denied and replaced, and reads back",
+        "test": "packages/naive/src/engine/agents/ceiling-test.ts"
+      },
+      {
+        "source": "docs/master/B12-authority-and-threat-model/white-box-details.md",
+        "case": "a record wider than the role's own reach is never active, whatever the write claims of its ceiling",
+        "test": "packages/naive/src/engine/agents/ceiling-test.ts"
+      },
+      {
+        "source": "docs/master/B12-authority-and-threat-model/white-box-details.md",
+        "case": "taking a whole list of tools or rights away is a widening",
+        "test": "packages/naive/src/engine/agents/ceiling-test.ts"
+      },
+      {
+        "source": "docs/master/B12-authority-and-threat-model/white-box-details.md",
+        "case": "a kind reads a never-widening field whole",
+        "test": "packages/kernel/src/door/field-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a node that only a reference names is no node of its kind",
+        "test": "packages/kernel/src/door/guard-reads-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/agents/ceiling-test.ts",
+      "packages/kernel/src/door/guard-reads-test.ts",
+      "packages/kernel/src/door/field-rules-test.ts",
+      "packages/naive/src/engine/kinds/permission-test.ts",
+      "packages/naive/src/engine/kinds/producers-test.ts",
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/agents/ceiling-test.ts",
+      "packages/kernel/src/door/guard-reads-test.ts",
+      "packages/kernel/src/door/field-rules-test.ts",
+      "packages/naive/src/engine/kinds/permission-test.ts",
+      "packages/naive/src/engine/kinds/producers-test.ts",
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}

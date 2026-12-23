@@ -40,6 +40,16 @@ test("a field that never widens may narrow, by the kind's own reading of what co
   assert.match(said({ never_widens: [f("writes")] }, data, to({ writes: ["campaigns/spring/**"] })), /^never-widens/);
 });
 
+test("a kind may read a never-widening field whole, so taking a list away that means everything when absent is a widening", () => {
+  const list = (v: unknown) => (Array.isArray(v) ? v as string[] : null);
+  const rules: FieldRules = { never_widens: [f("tools.ids")], wider: (field, had, given) => (field === "tools.ids" && list(had) && !list(given) ? ["every tool"] : (list(given) ?? []).filter((x) => list(had) && !list(had)!.includes(x))) };
+  const data = { tools: { ids: ["bank", "crm"] } };
+  assert.equal(said(rules, data, to({ tools: { ids: ["bank"] } })), "pass");
+  assert.equal(said(rules, {}, to({ tools: { ids: ["bank"] } })), "pass");
+  assert.equal(said(rules, data, to({ tools: { ids: ["bank", "ads"] } })), "never-widens: tools.ids never widens: ads is not in what it was given");
+  for (const gone of [to({}, "tools"), to({ tools: {} })]) assert.equal(said(rules, data, gone), "never-widens: tools.ids never widens: every tool is not in what it was given");
+});
+
 test("a field only a person changes is held for one or refused, as the kind says, and a system's report is refused", () => {
   const rules = (a: "hold" | "refuse") => ({ person_only: { fields: [f("expires")], agent: a, refuse_rule: "grants-reach" as const } }), data = { expires: "2027-01-01" }, later = to({ expires: "2028-01-01" });
   assert.deepEqual([said(rules("hold"), data, later), said(rules("hold"), data, later, agent), said(rules("refuse"), data, later, agent)], ["pass", "hold", "grants-reach: only a person changes expires"]);

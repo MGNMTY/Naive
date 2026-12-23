@@ -56,10 +56,10 @@ test("a document goes stale when a record it was built from moves past the hash 
 });
 
 test("a permission is about its role, waits on a decision while it widens and rests on it after", () => {
-  const P = id("permission", "sales-lead"), data = { role: "sales-lead", decision: "widen-1" };
+  const P = id("permission", "sales-lead"), data = { role: "sales-lead", widening: { decision: "widen-1", why: "more" } };
   assert.deepEqual(edges({ [P]: state("widening", data) }), [`${P} naive:decides decision/widen-1`, `${P} on role/sales-lead`]);
   assert.deepEqual(edges({ [P]: state("active", data) }), [`${P} naive:cites decision/widen-1`, `${P} on role/sales-lead`]);
-  assert.deepEqual(edges({ [P]: state("absent", { role: "", decision: null }) }), []);
+  assert.deepEqual(edges({ [P]: state("absent", {}) }), []);
   assert.deepEqual(read({ [P]: state("widening", data), "decision/widen-1": state("open", {}) }).get(P)?.causes.map((c) => c.kind), ["naive:undecided"]);
 });
 

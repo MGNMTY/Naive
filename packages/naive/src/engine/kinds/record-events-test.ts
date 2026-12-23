@@ -202,7 +202,8 @@ test("a late reopen is judged on the phase and the one-way doors the timeline ho
 });
 
 test("a kind that still takes a fact from its write says so instead of moving on it", () => {
-  for (const record of ["permission", "signing-key"]) assert.match(String((eventsOf(record, null, { id: "a" }) as { refuse: string }).refuse), /moves on a fact its write only claims/, record);
+  assert.ok(["connection", "decision-record", "permission", "role", "worker"].every((r) => WRITTEN_AS_EVENTS.has(r)));
+  assert.match(String((eventsOf("signing-key", null, { id: "a" }) as { refuse: string }).refuse), /moves on a fact its write only claims/);
 });
 
 const POLICY = { id: "refunds", status: "approved", rule: "30 days", owner: "ada" };
