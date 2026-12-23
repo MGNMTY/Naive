@@ -89,7 +89,7 @@ const HEX = /^[0-9a-f]{64}$/;
  */
 export const timelineOf = Effect.fnUntraced(function* (
   dir: string,
-): Effect.fn.Return<Timeline, IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<Timeline, IoError | ParseError | Refused, "kernel/Files"> {
   const first = yield* readTimeline(dir, () => null);
   const shas = [...new Set(first.lines
     .filter((l) => !Array.isArray(l.line.events) && typeof l.line.sha256 === "string" && HEX.test(l.line.sha256))
@@ -177,7 +177,7 @@ const earliest = (a: Instant | null, b: Instant | null): Instant | null =>
 
 const readCache = Effect.fnUntraced(function* (
   dir: string,
-): Effect.fn.Return<Map<NodeId, Checkpoint>, never, "naive/VentureFs"> {
+): Effect.fn.Return<Map<NodeId, Checkpoint>, never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const path = ventureFile(dir, CHECKPOINTS);
   const out = new Map<NodeId, Checkpoint>();
@@ -194,7 +194,7 @@ const readCache = Effect.fnUntraced(function* (
 
 const writeCache = Effect.fnUntraced(function* (
   dir: string, cps: ReadonlyMap<NodeId, Checkpoint>,
-): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
+): Effect.fn.Return<void, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const body = { checkpoints: [...cps.values()].sort((a, b) => byId(a.node, b.node)) };
   yield* fs.writeText(ventureFile(dir, CHECKPOINTS), `${JSON.stringify(body, null, 2)}\n`);
@@ -203,7 +203,7 @@ const writeCache = Effect.fnUntraced(function* (
 /** Every node of the venture read at `on`, from the cache where it holds. The cache is filled unless told not to. */
 export const readAll = Effect.fnUntraced(function* (
   dir: string, asOf: AsOf,
-): Effect.fn.Return<ReadonlyMap<NodeId, Read>, IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<ReadonlyMap<NodeId, Read>, IoError | ParseError | Refused, "kernel/Files"> {
   const timeline = asOf.timeline ?? (yield* timelineOf(dir));
   const cache = yield* readCache(dir);
   const out = new Map<NodeId, Read>();
@@ -229,7 +229,7 @@ export const readAll = Effect.fnUntraced(function* (
 /** One node's own state at `on`. A node the timeline does not name has no events and replays to its initial state. */
 export const stateOf = Effect.fnUntraced(function* (
   dir: string, node: NodeId, asOf: AsOf,
-): Effect.fn.Return<Read, IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<Read, IoError | ParseError | Refused, "kernel/Files"> {
   const all = yield* readAll(dir, asOf);
   const held = all.get(node);
   if (held) return held;
@@ -267,7 +267,7 @@ export interface GraphAsOf extends AsOf {
  */
 export const graphOf = Effect.fnUntraced(function* (
   dir: string, asOf: GraphAsOf,
-): Effect.fn.Return<ReadonlyMap<NodeId, Effective>, IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<ReadonlyMap<NodeId, Effective>, IoError | ParseError | Refused, "kernel/Files"> {
   const timeline = asOf.timeline ?? (yield* timelineOf(dir));
   const reads = yield* readAll(dir, { ...asOf, timeline });
   const lines = nodesOf(timeline);
@@ -295,7 +295,7 @@ export interface Difference {
  */
 export const checkState = Effect.fnUntraced(function* (
   dir: string, asOf: AsOf & { readonly full: boolean },
-): Effect.fn.Return<readonly Difference[], IoError | ParseError | Refused, "naive/VentureFs"> {
+): Effect.fn.Return<readonly Difference[], IoError | ParseError | Refused, "kernel/Files"> {
   const timeline = asOf.timeline ?? (yield* timelineOf(dir));
   const cache = yield* readCache(dir);
   const out: Difference[] = [];

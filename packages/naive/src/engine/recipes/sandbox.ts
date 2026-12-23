@@ -419,7 +419,7 @@ return typeof __naive_s === "string" ? "ok:" + __naive_s : "err:the output is no
 
 let childJs: string | null = null;
 /** The child's code, stripped of its types once per process. */
-const childCode = Effect.fnUntraced(function* (): Effect.fn.Return<string, CannotRun | IoError | NotFound, "naive/VentureFs"> {
+const childCode = Effect.fnUntraced(function* (): Effect.fn.Return<string, CannotRun | IoError | NotFound, "kernel/Files"> {
   if (childJs !== null) return childJs;
   const fs = yield* VentureFs;
   const r = stripTypes(yield* fs.readText(fileURLToPath(new URL("./sandbox-child.ts", import.meta.url))));
@@ -432,7 +432,7 @@ const childCode = Effect.fnUntraced(function* (): Effect.fn.Return<string, Canno
 const QUICKJS_REALM = new URL("./sandbox-quickjs.ts", import.meta.url);
 
 /** The folder of the installed package that holds `entry`: the nearest folder above it with a package.json of that name. */
-const packageDir = Effect.fnUntraced(function* (name: string, entry: string): Effect.fn.Return<string, CannotRun, "naive/VentureFs"> {
+const packageDir = Effect.fnUntraced(function* (name: string, entry: string): Effect.fn.Return<string, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   for (let dir = dirname(entry); dir !== dirname(dir); dir = dirname(dir)) {
     const text = yield* fs.readText(join(dir, "package.json")).pipe(Effect.orElseSucceed(() => null));
@@ -447,7 +447,7 @@ const packageDir = Effect.fnUntraced(function* (name: string, entry: string): Ef
  * What the child may read for a realm: nothing for vm; for QuickJS the realm's file and the folders of
  * quickjs-emscripten-core, its variant and the types package the core imports, found as Node resolves them from here.
  */
-export const realmReads = Effect.fnUntraced(function* (realm: Realm): Effect.fn.Return<string[], CannotRun, "naive/VentureFs"> {
+export const realmReads = Effect.fnUntraced(function* (realm: Realm): Effect.fn.Return<string[], CannotRun, "kernel/Files"> {
   if (realm === "vm") return [];
   const resolveFrom = (from: string, name: string): Effect.Effect<string, CannotRun> =>
     Effect.try({ try: () => createRequire(from).resolve(name), catch: (cause) => new CannotRun({ message: `QuickJS is not installed: ${name} does not resolve`, cause }) });
@@ -487,7 +487,7 @@ function readReply(text: string, calls: number): ChildResult[] | string {
  * Runs one batch in one child. A child that does not answer fails with CannotRun, whose message every call then
  * carries. Interrupting the Effect kills the child.
  */
-const runChild = Effect.fnUntraced(function* (script: string, calls: ChildCall[], opts: SandboxOptions): Effect.fn.Return<ChildResult[], CannotRun | IoError | NotFound, "naive/VentureFs"> {
+const runChild = Effect.fnUntraced(function* (script: string, calls: ChildCall[], opts: SandboxOptions): Effect.fn.Return<ChildResult[], CannotRun | IoError | NotFound, "kernel/Files"> {
   const code = yield* childCode();
   const realm = opts.realm ?? DEFAULTS.realm;
   const reads = yield* realmReads(realm);
@@ -518,7 +518,7 @@ const runChild = Effect.fnUntraced(function* (script: string, calls: ChildCall[]
 });
 
 /** Runs a batch, turning a child that did not answer into one failed result per call. */
-const answers = (script: string, calls: ChildCall[], opts: SandboxOptions): Effect.Effect<ChildResult[], never, "naive/VentureFs"> =>
+const answers = (script: string, calls: ChildCall[], opts: SandboxOptions): Effect.Effect<ChildResult[], never, "kernel/Files"> =>
   runChild(script, calls, opts).pipe(Effect.catch((e: CannotRun | IoError | NotFound) => Effect.succeed(calls.map((): ChildResult => ({ ok: false, reason: e.message })))));
 
 /** Decodes the realm's answer: "ok:<json>" or "err:<reason>". */
@@ -582,7 +582,7 @@ export function checkOutput(input: unknown, output: unknown, validateRecord?: Sa
  * Runs a batch of calls of one recipe in one child process, each call in its own fresh realm. The answer has
  * one result per call, in order. A lint failure or a dead child fails every call with the same reason.
  */
-export const runRecipesEffect = Effect.fn("recipes.runRecipes")(function* (source: string, calls: readonly RecipeCall[], opts: SandboxOptions = {}): Effect.fn.Return<Result<RecipeOutput>[], never, "naive/VentureFs"> {
+export const runRecipesEffect = Effect.fn("recipes.runRecipes")(function* (source: string, calls: readonly RecipeCall[], opts: SandboxOptions = {}): Effect.fn.Return<Result<RecipeOutput>[], never, "kernel/Files"> {
   const prepared = prepare(source, opts);
   if (!prepared.ok) return calls.map(() => fail(`lint: ${prepared.reason}`));
   const encoded: (ChildCall | string)[] = calls.map((c) => {
@@ -602,7 +602,7 @@ export const runRecipesEffect = Effect.fn("recipes.runRecipes")(function* (sourc
 });
 
 /** Reads a recipe's `hears` and `knobs` in the sandbox, without calling its default function. */
-export const recipeExportsEffect = Effect.fn("recipes.recipeExports")(function* (source: string, opts: SandboxOptions = {}): Effect.fn.Return<Result<RecipeExports>, never, "naive/VentureFs"> {
+export const recipeExportsEffect = Effect.fn("recipes.recipeExports")(function* (source: string, opts: SandboxOptions = {}): Effect.fn.Return<Result<RecipeExports>, never, "kernel/Files"> {
   const prepared = prepare(source, opts);
   if (!prepared.ok) return fail(`lint: ${prepared.reason}`);
   const [r] = yield* answers(realmScript(prepared.output), [{ input: "null", knobs: "null", mode: "exports" }], opts);

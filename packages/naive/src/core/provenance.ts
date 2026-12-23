@@ -63,7 +63,7 @@ export const LOG = "provenance.jsonl";
 export { lineHash };
 
 /** The SHA-256 of a file's bytes. */
-export const contentHashEffect = Effect.fnUntraced(function* (file: string): Effect.fn.Return<string, IoError | NotFound, "naive/VentureFs"> {
+export const contentHashEffect = Effect.fnUntraced(function* (file: string): Effect.fn.Return<string, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   return sha(yield* fs.readBytes(file));
 });
@@ -100,7 +100,7 @@ export type LockHolder = { readonly pid: number; readonly host: string | null };
 
 
 /** The holder written into the lock, or null when the file is empty, unreadable or names no pid. */
-export const lockHolderEffect = Effect.fnUntraced(function* (lock: string): Effect.fn.Return<LockHolder | null, never, "naive/VentureFs"> {
+export const lockHolderEffect = Effect.fnUntraced(function* (lock: string): Effect.fn.Return<LockHolder | null, never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const [first = "", second = ""] = (yield* Effect.orElseSucceed(fs.readText(lock), () => "")).split("\n");
   const pid = Number(first.trim());
@@ -111,7 +111,7 @@ export const lockHolderEffect = Effect.fnUntraced(function* (lock: string): Effe
  * Names pid on this host as the holder of a lock this process just made: the pid on the first line and the host on the
  * second, as lockHolderEffect reads them. A write that fails removes the lock and fails with IoError.
  */
-export const nameHolderEffect = Effect.fnUntraced(function* (lock: string, pid: number): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
+export const nameHolderEffect = Effect.fnUntraced(function* (lock: string, pid: number): Effect.fn.Return<void, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const wrote = yield* Effect.exit(fs.writeText(lock, `${pid}\n${hostname()}\n`));
   if (wrote._tag === "Failure") {
@@ -128,7 +128,7 @@ export const holderGone = (holder: LockHolder): boolean => (holder.host === null
  * A rename that catches a newer lock puts that lock back and removes nothing.
  * Succeeds with true when this process removed the judged file.
  */
-export const takeStaleLockEffect = Effect.fnUntraced(function* (lock: string, judged: LockStat): Effect.fn.Return<boolean, never, "naive/VentureFs"> {
+export const takeStaleLockEffect = Effect.fnUntraced(function* (lock: string, judged: LockStat): Effect.fn.Return<boolean, never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const parked = `${lock}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}`;
   if ((yield* Effect.exit(fs.rename(lock, parked)))._tag === "Failure") return false;
@@ -148,7 +148,7 @@ export const takeStaleLock = (lock: string, judged: LockStat): boolean => runSyn
  * Drop a lock whose holder is gone. A live pid is never removed, however old the file is, nor a pid on another host.
  * Fails with IoError when the path is a folder, not a lock file.
  */
-export const stealDeadLockEffect = Effect.fnUntraced(function* (lock: string): Effect.fn.Return<boolean, IoError, "naive/VentureFs"> {
+export const stealDeadLockEffect = Effect.fnUntraced(function* (lock: string): Effect.fn.Return<boolean, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const st = yield* fs.stat(lock);
   if (!st) return false;
@@ -168,7 +168,7 @@ export const stealDeadLock = (lock: string): boolean => runSync(stealDeadLockEff
  * holds across processes, not just fibers. A caller that must not wait (a second run of one workflow, which is
  * refused rather than queued) passes 0: a dead holder's lock is still stolen and taken at once, and a live one fails.
  */
-export const lockFile = (lock: string, waitMs: number = LOCK_WAIT_MS): Effect.Effect<string, IoError, "naive/VentureFs" | Scope> => Effect.acquireRelease(
+export const lockFile = (lock: string, waitMs: number = LOCK_WAIT_MS): Effect.Effect<string, IoError, "kernel/Files" | Scope> => Effect.acquireRelease(
   Effect.gen(function* () {
     const fs = yield* VentureFs;
     const start = Date.now();
@@ -190,11 +190,11 @@ export const lockFile = (lock: string, waitMs: number = LOCK_WAIT_MS): Effect.Ef
 );
 
 /** Runs `use` while this process holds the lock file, waiting for it up to `waitMs` (LOCK_WAIT_MS by default). */
-export const withLockFileEffect = <A, E>(lock: string, use: Effect.Effect<A, E, "naive/VentureFs">, waitMs?: number): Effect.Effect<A, E | IoError, "naive/VentureFs"> => Effect.scoped(Effect.andThen(lockFile(lock, waitMs), use));
+export const withLockFileEffect = <A, E>(lock: string, use: Effect.Effect<A, E, "kernel/Files">, waitMs?: number): Effect.Effect<A, E | IoError, "kernel/Files"> => Effect.scoped(Effect.andThen(lockFile(lock, waitMs), use));
 registerTimelineLock(withLockFileEffect);
 
 /** The lines of a provenance log (the venture's or a gate sidecar), or none when it is missing. */
-export const readJsonlEffect = Effect.fnUntraced(function* (file: string): Effect.fn.Return<Entry[], IoError | ParseError, "naive/VentureFs"> {
+export const readJsonlEffect = Effect.fnUntraced(function* (file: string): Effect.fn.Return<Entry[], IoError | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!(yield* fs.exists(file))) return [];
   const text = yield* Effect.catchTag(fs.readText(file), "NotFound", () => Effect.succeed(""));
@@ -215,7 +215,7 @@ export function gateLineKey(entry: Pick<Entry, "gate" | "sha256" | "judgment">):
  * The same gate, the same body and the same verdict return the existing line and do not append.
  * One writer at a time for a package sidecar: the chain is read again inside the lock.
  */
-export const recordGateEffect = Effect.fnUntraced(function* (packageFile: string, judgment: GateJudgment): Effect.fn.Return<Entry, Refused | IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const recordGateEffect = Effect.fnUntraced(function* (packageFile: string, judgment: GateJudgment): Effect.fn.Return<Entry, Refused | IoError | NotFound | ParseError, "kernel/Files"> {
   const file = yield* Effect.try({ try: () => gateSidecar(packageFile), catch: (e) => new Refused({ rule: "gate-sidecar", message: e instanceof Error ? e.message : String(e) }) });
   return yield* withLockFileEffect(`${file}.lock`, Effect.gen(function* () {
     const fs = yield* VentureFs;
@@ -238,7 +238,7 @@ export const recordGateEffect = Effect.fnUntraced(function* (packageFile: string
 export const recordGate = (packageFile: string, judgment: GateJudgment): Entry => runSync(recordGateEffect(packageFile, judgment));
 
 /** The venture's provenance lines, oldest first. */
-export const entriesEffect = (dir: string): Effect.Effect<Entry[], IoError | ParseError, "naive/VentureFs"> => readJsonlEffect(ventureFile(dir, LOG));
+export const entriesEffect = (dir: string): Effect.Effect<Entry[], IoError | ParseError, "kernel/Files"> => readJsonlEffect(ventureFile(dir, LOG));
 export const entries = (dir: string): Entry[] => runSync(entriesEffect(dir));
 
 /** The agent behind this process: MENTURA_ACTOR (person or agent), MENTURA_ACTOR_ID, MENTURA_MODEL, MENTURA_SESSION, MENTURA_HARNESS. */
@@ -271,7 +271,7 @@ export function actingAgent(by?: string): string | null {
  * (a log append, a publish) stores no blob: an append-only log would otherwise keep a whole copy of
  * itself per line.
  */
-export const recordEffect = Effect.fnUntraced(function* (dir: string, { entity, route, activity, agent, derived_from, decision, note, override, confidence, confidence_by, agent_confidence, sha256, content, source, statement, statements }: RecordInput): Effect.fn.Return<Entry, IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const recordEffect = Effect.fnUntraced(function* (dir: string, { entity, route, activity, agent, derived_from, decision, note, override, confidence, confidence_by, agent_confidence, sha256, content, source, statement, statements }: RecordInput): Effect.fn.Return<Entry, IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   // The blob first: a line written from here on always has its bytes in the store.
   // With no sha256 the bytes are the content, else the local file's; with one, only content that hashes to it is kept.
@@ -324,7 +324,7 @@ function signedFor(agent: EntryAgent | undefined): SignedAct | undefined {
 // kits runs them (packages/naive/src/router/orchestration/triggers.ts) in a separate process after the write; the runs themselves do
 // not fire this again. A crash of that process is kept for the next run to raise, never lost.
 // The write has landed, so this Effect never fails: nothing here may undo it or throw past it.
-const fireTriggersEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<void, never, "naive/VentureFs"> {
+const fireTriggersEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<void, never, "kernel/Files"> {
   if (process.env.NAIVE_TRIGGERS_ACTIVE) return;
   const fs = yield* VentureFs;
   const text = yield* Effect.orElseSucceed(fs.readText(ventureFile(dir, "naive.config.json")), () => null);

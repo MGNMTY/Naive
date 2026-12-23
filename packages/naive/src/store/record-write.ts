@@ -66,18 +66,18 @@ export type Companion = { logical: string; text: string; input: Omit<WriteInput,
 const recordLock = (dir: string, logical: string): string => ventureFile(dir, `.naive/locks/${createHash("sha256").update(logical).digest("hex").slice(0, 16)}.lock`);
 
 /** Runs `use` holding the record lock of each logical path, taken in sorted order, each once. */
-const withRecordLocksEffect = <A, E, R>(dir: string, logicals: readonly string[], use: Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError, R | "naive/VentureFs"> =>
-  [...new Set(logicals)].sort().reduceRight<Effect.Effect<A, E | IoError, R | "naive/VentureFs">>((inner, logical) => Effect.scoped(Effect.andThen(lockFile(recordLock(dir, logical)), inner)), use);
+const withRecordLocksEffect = <A, E, R>(dir: string, logicals: readonly string[], use: Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError, R | "kernel/Files"> =>
+  [...new Set(logicals)].sort().reduceRight<Effect.Effect<A, E | IoError, R | "kernel/Files">>((inner, logical) => Effect.scoped(Effect.andThen(lockFile(recordLock(dir, logical)), inner)), use);
 
 /**
  * Runs `use` holding one record's lock, the lock writeRecordEffect holds for a write that names a base. The router
  * holds it around a write it compares, so that write and a door's write through writeRecordEffect never interleave.
  */
-export const withRecordLockEffect = <A, E, R>(dir: string, logical: string, use: Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError, R | "naive/VentureFs"> =>
+export const withRecordLockEffect = <A, E, R>(dir: string, logical: string, use: Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError, R | "kernel/Files"> =>
   withRecordLocksEffect(dir, [logical], use);
 
 /** Fails with VersionConflict when the file at `logical` no longer holds the bytes whose blob sha is `base`. */
-const compareEffect = Effect.fnUntraced(function* (dir: string, logical: string, text: string, base: string | null): Effect.fn.Return<void, VersionConflict | Refused | IoError | NotFound, "naive/VentureFs"> {
+const compareEffect = Effect.fnUntraced(function* (dir: string, logical: string, text: string, base: string | null): Effect.fn.Return<void, VersionConflict | Refused | IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const file = ventureFile(dir, logical);
   const st = yield* fs.stat(file);
@@ -122,7 +122,7 @@ export function recordTypeAt(logical: string): { id: string; schema: string | nu
 
 type WriteError = SchemaInvalid | IoError | NotFound | ParseError;
 
-const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, value: unknown, input: WriteInput): Effect.fn.Return<Entry, WriteError | VersionConflict | Refused, "naive/VentureFs"> {
+const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, value: unknown, input: WriteInput): Effect.fn.Return<Entry, WriteError | VersionConflict | Refused, "kernel/Files"> {
   const fs = yield* VentureFs;
   const text = typeof value === "string" ? value : `${JSON.stringify(value, null, 2)}\n`;
   const type = typeof value === "string" ? null : recordTypeAt(logical);
@@ -159,8 +159,8 @@ const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, v
  * A write with no base compares nothing, so it fails neither with VersionConflict nor with a refused base.
  */
 export const writeRecordEffect = writeEffect as {
-  (..._: [string, string, unknown, WriteInput & { base?: undefined }]): Effect.Effect<Entry, WriteError, "naive/VentureFs">;
-  (..._: Parameters<typeof writeEffect>): Effect.Effect<Entry, WriteError | VersionConflict | Refused, "naive/VentureFs">;
+  (..._: [string, string, unknown, WriteInput & { base?: undefined }]): Effect.Effect<Entry, WriteError, "kernel/Files">;
+  (..._: Parameters<typeof writeEffect>): Effect.Effect<Entry, WriteError | VersionConflict | Refused, "kernel/Files">;
 };
 
 /** writeRecordEffect, run now. Throws what the Effect fails with. */

@@ -122,7 +122,7 @@ export const shrink = (rows: readonly Placement[], baseline: Baseline): Baseline
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 
 /** Reads what the check needs from the shipped modules and the data model. */
-export const shippedSource = Effect.fn("shippedSource")(function* (): Effect.fn.Return<Source, NaiveError, "naive/VentureFs"> {
+export const shippedSource = Effect.fn("shippedSource")(function* (): Effect.fn.Return<Source, NaiveError, "kernel/Files"> {
   const load = <T>(what: string, f: () => Promise<T>) => Effect.tryPromise({ try: f, catch: (e) => new CannotRun({ message: `${what}: ${String(e)}` }) });
   const { shippedInput } = yield* load("element-graph.ts", () => import("../engine/element-graph.ts"));
   const { pcfElements } = yield* load("pcf-elements.ts", () => import("../functions/metamodel/pcf-elements.ts"));
@@ -134,7 +134,7 @@ export const shippedSource = Effect.fn("shippedSource")(function* (): Effect.fn.
   return { elements: input.elements, functions: input.functions, workflows: input.workflows, routes: input.records, contracts: pcfElements, declared };
 });
 
-const check = Effect.fnUntraced(function* (mode: "check" | "shrunk" | "json"): Effect.fn.Return<void, NaiveError, "naive/VentureFs"> {
+const check = Effect.fnUntraced(function* (mode: "check" | "shrunk" | "json"): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
   const rows = placements(yield* shippedSource());
   if (mode === "json") return yield* out(JSON.stringify(rows, null, 2));
   const raw = yield* readJson(join(ROOT, BASELINE));

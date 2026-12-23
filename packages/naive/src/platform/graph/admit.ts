@@ -190,7 +190,7 @@ export interface Where {
  * write path reads what the rule needs without knowing the rule, and the door itself still does no I/O. A reader
  * that fails refuses the write: nothing unreadable is read as nothing.
  */
-export type RecordReader = (dir: string, before: unknown, after: unknown) => Effect.Effect<unknown, IoError | ParseError, "naive/VentureFs">;
+export type RecordReader = (dir: string, before: unknown, after: unknown) => Effect.Effect<unknown, IoError | ParseError, "kernel/Files">;
 const READERS = new Map<string, RecordReader>();
 
 /** Registers the reader for one record type. Registering twice replaces. */

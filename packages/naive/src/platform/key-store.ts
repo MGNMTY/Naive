@@ -32,7 +32,7 @@ const fileOf = (keyId: string): string => join(keysHome(), `${keyId}.json`);
 type Stored = { id: string; holder: Holder; public_key: string; private_key: string };
 
 /** Files a private key under its key id, and returns the id and where it went. Never the key itself. */
-export const saveKey = Effect.fnUntraced(function* (k: { holder: Holder; publicKey: string; privateKeyPem: string }): Effect.fn.Return<{ id: string; where: string }, IoError, "naive/VentureFs"> {
+export const saveKey = Effect.fnUntraced(function* (k: { holder: Holder; publicKey: string; privateKeyPem: string }): Effect.fn.Return<{ id: string; where: string }, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const id = keyIdOf(k.publicKey);
   const body: Stored = { id, holder: k.holder, public_key: k.publicKey, private_key: k.privateKeyPem };
@@ -41,13 +41,13 @@ export const saveKey = Effect.fnUntraced(function* (k: { holder: Holder; publicK
 });
 
 /** The key ids this laptop holds. */
-export const heldKeys = Effect.fnUntraced(function* (): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+export const heldKeys = Effect.fnUntraced(function* (): Effect.fn.Return<string[], IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   return (yield* fs.list(keysHome())).filter((n) => /^key-[0-9a-f]{16}\.json$/.test(n)).map((n) => n.slice(0, -".json".length));
 });
 
 /** The act signed by the first of `keys` this laptop holds whose holder is the act's, else null. */
-export const signWith = Effect.fnUntraced(function* (act: Act, keys: readonly string[]): Effect.fn.Return<SignedAct | null, IoError, "naive/VentureFs"> {
+export const signWith = Effect.fnUntraced(function* (act: Act, keys: readonly string[]): Effect.fn.Return<SignedAct | null, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   for (const id of keys) {
     const text = yield* fs.readText(fileOf(id)).pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)));
@@ -61,7 +61,7 @@ export const signWith = Effect.fnUntraced(function* (act: Act, keys: readonly st
 });
 
 /** Signs an act for a call: the host's signer when one is registered, else this laptop's store, and none when hosted. */
-export const signer = Effect.fnUntraced(function* (act: Act, keys: readonly string[]): Effect.fn.Return<SignedAct | null, IoError, "naive/VentureFs"> {
+export const signer = Effect.fnUntraced(function* (act: Act, keys: readonly string[]): Effect.fn.Return<SignedAct | null, IoError, "kernel/Files"> {
   const hook = signerHook();
   if (hook) return yield* Effect.promise(() => Promise.resolve(hook(act, keys)));
   if (isHosted()) return null;

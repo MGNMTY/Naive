@@ -44,7 +44,7 @@ const copy = (changes: Record<string, unknown> = {}): Record<string, string> => 
   }
   return files;
 };
-const on = <A>(files: Record<string, string>, e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(MemoryFs(files))));
+const on = <A>(files: Record<string, string>, e: Effect.Effect<A, unknown, "kernel/Files">): A => Effect.runSync(e.pipe(Effect.provide(MemoryFs(files))));
 const ctx = (workflow: string, step: string, run = "r2"): StepContext => ({ dir: "/v", workflow: `marketing-and-sales/${workflow}`, run, step });
 const read = (path: string): unknown => JSON.parse(example[path] ?? "null");
 /** The example business in an earlier phase, so a rule's phase half is out of the way and its record half decides. */

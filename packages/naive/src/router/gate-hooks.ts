@@ -65,7 +65,7 @@ export function ownerOfWrite({ dir, r, route, file, projector, remote = false, a
  */
 export const prerequisiteOfWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, actor = "agent", acting = false, projector = false, override }: {
   dir: string; r: GateRoute; route: string; actor?: string; acting?: boolean; projector?: boolean; override?: Override | null;
-}): Effect.fn.Return<{ refusal?: Refusal; override?: OverrideRecord } | null, NaiveError, "naive/VentureFs"> {
+}): Effect.fn.Return<{ refusal?: Refusal; override?: OverrideRecord } | null, NaiveError, "kernel/Files"> {
   if (projector) return null;
   const blocked = yield* blockedWriteEffect(dir, { route, table: r.route });
   if (!blocked) {

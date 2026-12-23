@@ -43,7 +43,7 @@ const run = async (dir: string): Promise<Exit.Exit<RunTrace, unknown>> => {
   const rt = ManagedRuntime.make(programLayer(program, dir));
   try { return await rt.runPromiseExit(runProgram(program, dir)); } finally { await rt.dispose(); }
 };
-const onDisk = <A, E>(e: Effect.Effect<A, E, "naive/VentureFs">): Promise<Exit.Exit<A, E>> =>
+const onDisk = <A, E>(e: Effect.Effect<A, E, "kernel/Files">): Promise<Exit.Exit<A, E>> =>
   Effect.runPromiseExit(e.pipe(Effect.provideService(VentureFs, nodeFs)));
 
 test("a run that crashes reports the crash, closes and drops its pin, so its schema version can retire", async () => {

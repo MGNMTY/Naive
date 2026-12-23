@@ -167,7 +167,7 @@ export const controlLines = ({ fan_out: f, unordered }: Controls): string[] => [
 ];
 
 /** The cap and its exceptions, read from fan-out.json. */
-export const readFanOut = Effect.fn("readFanOut")(function* (): Effect.fn.Return<FanOutSetting, NaiveError, "naive/VentureFs"> {
+export const readFanOut = Effect.fn("readFanOut")(function* (): Effect.fn.Return<FanOutSetting, NaiveError, "kernel/Files"> {
   const raw = yield* readJson(fileURLToPath(new URL("./fan-out.json", import.meta.url))).pipe(Effect.mapError((e) => new CannotRun({ message: `${FAN_OUT}: ${describe(e)}`, cause: e })));
   return yield* Schema.decodeUnknownEffect(FanOutSetting)(raw).pipe(Effect.mapError((e) => new CannotRun({ message: `${FAN_OUT}: ${String(e)}`, cause: e })));
 });

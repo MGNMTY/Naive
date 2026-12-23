@@ -21,7 +21,7 @@
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { PARTITIONS } from "../manifest.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
@@ -148,7 +148,7 @@ export function landingOf(as: string, folders: ReadonlyMap<string, string>): Dra
 
 /** Reads one draft and what the rules need of the repository, and reports. */
 export const checkDraft = Effect.fn("checkDraft")(function* (file: string, options: { readonly as?: string | undefined; readonly page?: boolean } = {}) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const text = yield* fs.readText(resolve(file)).pipe(Effect.mapError(cannot(file)));
   const views = yield* readViews();
   const all = [...views, ...(yield* readAllPartitionViews())];

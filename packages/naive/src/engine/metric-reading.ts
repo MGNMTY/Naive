@@ -44,7 +44,7 @@ const versionOf = (bytes: Buffer): string => createHash("sha256").update(bytes).
  * The files behind one source route: every record file of the folder the route names, or the one file it names.
  * Empty when neither is there, which is the caller's SourceMissing. The folder's direct children only.
  */
-const recordFiles = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, route: string): Effect.fn.Return<{ path: string; isRoot: boolean }[], IoError, "naive/VentureFs"> {
+const recordFiles = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, route: string): Effect.fn.Return<{ path: string; isRoot: boolean }[], IoError, "kernel/Files"> {
   const full = join(dir, ...splitRoute(route));
   if (yield* fs.isDirectory(full)) {
     const entries = yield* fs.listEntries(full);
@@ -58,7 +58,7 @@ const recordFiles = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string
 const splitRoute = (route: string): readonly string[] => route.split("/").filter((part) => part !== "");
 
 /** Reads and parses one record file, with the bytes that give it its version. */
-const readRecordFile = Effect.fnUntraced(function* (fs: VentureFsShape, path: string): Effect.fn.Return<{ bytes: Buffer; record: unknown }, IoError | NotFound | ParseError, "naive/VentureFs"> {
+const readRecordFile = Effect.fnUntraced(function* (fs: VentureFsShape, path: string): Effect.fn.Return<{ bytes: Buffer; record: unknown }, IoError | NotFound | ParseError, "kernel/Files"> {
   const bytes = yield* fs.readBytes(path);
   let record: unknown;
   try { record = JSON.parse(bytes.toString("utf8")); } catch (cause) { return yield* new ParseError({ path, cause }); }
@@ -76,7 +76,7 @@ type DoorCall = (args: RouterArgs) => Effect.Effect<RouterAnswer, NaiveError>;
  */
 export const computeReading = Effect.fn("metric/computeReading")(function* (
   dir: string, metric: string, figure: Figure,
-): Effect.fn.Return<string, SourceMissing | Refused | CannotRun | IoError | NotFound | ParseError, "naive/VentureFs"> {
+): Effect.fn.Return<string, SourceMissing | Refused | CannotRun | IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const metricPath = join(dir, "capabilities", "metrics", `${metric}.json`);
   const metricBytes = yield* fs.readBytes(metricPath);

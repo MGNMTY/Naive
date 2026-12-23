@@ -32,7 +32,7 @@ import type { Exit, Telos, Venture } from "../records/types/records.d.ts";
 type Read = IoError | NotFound | ParseError;
 
 /** Every venture folder at or under d, nested ones included, skipping dot folders and node_modules. */
-const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = (yield* isVentureDirEffect(d)) ? [d] : [];
   for (const name of yield* fs.list(d).pipe(Effect.orElseSucceed((): string[] => []))) {
@@ -43,7 +43,7 @@ const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<
 });
 
 /** What is wrong, what is worth saying, and how many ventures have a telos. */
-export const checkTelos = Effect.fn("checkTelos")(function* (dir: string): Effect.fn.Return<{ errors: string[], warnings: string[], checked: number }, Read, "naive/VentureFs"> {
+export const checkTelos = Effect.fn("checkTelos")(function* (dir: string): Effect.fn.Return<{ errors: string[], warnings: string[], checked: number }, Read, "kernel/Files"> {
   const fs = yield* VentureFs;
   const errors: string[] = [], warnings: string[] = [];
   let checked = 0;

@@ -39,7 +39,7 @@ export function holderOf(a: CallArgs, facts: IdentityFacts | null): Holder | nul
 export type Identified = { ok: true; signed: SignedAct | null; call: CallArgs } | { ok: false; error: string; rule: string };
 
 /** Who the call is for, proven when it must be, with the call as it runs: a signed person call names its person. */
-export const identityOfCall = Effect.fnUntraced(function* (dir: string, a: CallArgs): Effect.fn.Return<Identified, IoError, "naive/VentureFs"> {
+export const identityOfCall = Effect.fnUntraced(function* (dir: string, a: CallArgs): Effect.fn.Return<Identified, IoError, "kernel/Files"> {
   if (READ_ACTIONS.has(a.action) || a.actor === "public") return { ok: true, signed: null, call: a };
   if (a.actor !== "person" && !a.signature && !(a.actor_id ?? process.env.MENTURA_ACTOR_ID)) return { ok: true, signed: null, call: a };
   const facts: IdentityFacts = yield* readIdentity(dir);

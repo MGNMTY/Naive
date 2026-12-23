@@ -47,7 +47,7 @@ export function signatureProblems(lines: readonly Entry[], keys: readonly Signin
 }
 
 /** Reads the business's log and keys, and judges every kept signature. */
-export const checkSignatures = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<SignatureReport, IoError | ParseError, "naive/VentureFs"> {
+export const checkSignatures = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<SignatureReport, IoError | ParseError, "kernel/Files"> {
   const facts = yield* readIdentity(dir);
   return signatureProblems(yield* entriesEffect(dir), facts.keys, facts.business);
 });

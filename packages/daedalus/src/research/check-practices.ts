@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { readViews, root } from "../checks/check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "../checks/check-view-sections.ts";
@@ -21,7 +21,7 @@ const SKIP = new Set(["node_modules", "dist", ".git"]);
 
 /** Every research module under packages/. */
 const modules = Effect.fn("practiceModules")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const out: string[] = [], todo = ["packages"];
   for (let dir = todo.pop(); dir !== undefined; dir = todo.pop())
     for (const e of yield* fs.listEntries(join(root, dir))) {
@@ -38,14 +38,14 @@ const load = (path: string): Effect.Effect<Research, CannotRun> =>
   });
 
 const catalogIds = Effect.fn("catalogIds")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const standards = (yield* fs.list(join(root, "packages/naive/src/terms/standards"))).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
   const refs = (yield* readJson(join(root, "packages/naive/src/records/layers/knowledge/references/references.json"))) as { readonly references: readonly { readonly id: string }[] };
   return new Set([...standards, ...refs.references.map((r) => r.id)]);
 });
 
 export const checkPractices = Effect.fn("checkPractices")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const found = yield* Effect.forEach(yield* modules(), load);
   const all = [...yield* readViews(), ...yield* readAllPartitionViews()];
   const views = all.map((v) => v.id);

@@ -20,17 +20,17 @@ import { naiveTracer } from "./tracer.ts";
 import { ProvenanceLog } from "./provenance.ts";
 
 /** The services a venture's Effects may ask for. It grows as services join the layer. */
-export type VentureServices = "naive/VentureFs" | "naive/NaiveConfig" | "naive/Provenance" | "naive/HostRuntime" | "naive/Judge" | "naive/NaiveProcess" | "naive/Model";
+export type VentureServices = "kernel/Files" | "naive/NaiveConfig" | "naive/Provenance" | "naive/HostRuntime" | "naive/Judge" | "kernel/Process" | "naive/Model";
 
 /** A layer per service that replaces the default one, for a test or a host. */
 export type VentureOverrides = {
-  readonly fs?: Layer.Layer<"naive/VentureFs">;
-  readonly config?: Layer.Layer<"naive/NaiveConfig", never, "naive/VentureFs">;
-  readonly provenance?: Layer.Layer<"naive/Provenance", never, "naive/VentureFs">;
+  readonly fs?: Layer.Layer<"kernel/Files">;
+  readonly config?: Layer.Layer<"naive/NaiveConfig", never, "kernel/Files">;
+  readonly provenance?: Layer.Layer<"naive/Provenance", never, "kernel/Files">;
   readonly host?: Layer.Layer<"naive/HostRuntime">;
-  readonly judge?: Layer.Layer<"naive/Judge", never, "naive/HostRuntime" | "naive/NaiveProcess">;
+  readonly judge?: Layer.Layer<"naive/Judge", never, "naive/HostRuntime" | "kernel/Process">;
   /** The process service: NaiveProcessLive over that host unless a test gives a stand-in (ProcessFake). */
-  readonly process?: Layer.Layer<"naive/NaiveProcess", never, "naive/HostRuntime">;
+  readonly process?: Layer.Layer<"kernel/Process", never, "naive/HostRuntime">;
   /** Where the reasoning loop asks a model: the OpenAI-compatible adapter by default (core/effect/model.ts). */
   readonly model?: Layer.Layer<"naive/Model", never, "naive/NaiveConfig">;
   /** The tracer Effect spans go to: NaiveTracer for `dir` by default, which writes them to its trace files. */

@@ -183,7 +183,7 @@ export function orderedConfig(cfg: NaiveConfig): NaiveConfig {
 }
 
 /** writeConfig with no log, as an Effect through VentureFs: the caller logs the write itself. */
-export const writeConfigEffect = Effect.fnUntraced(function* (dir: string, cfg: NaiveConfig): Effect.fn.Return<NaiveConfig, IoError, "naive/VentureFs"> {
+export const writeConfigEffect = Effect.fnUntraced(function* (dir: string, cfg: NaiveConfig): Effect.fn.Return<NaiveConfig, IoError, "kernel/Files"> {
   const out = orderedConfig(cfg);
   yield* writeJson(ventureFile(dir, CONFIG), out);
   return out;

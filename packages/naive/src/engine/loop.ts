@@ -211,13 +211,13 @@ export const loopConfig = Effect.fnUntraced(function* (dir: string): Effect.fn.R
 });
 
 /** Naive's shipped priors for the loop, from `packages/naive/src/engine/loop.json`. */
-export const shippedRetry = Effect.fnUntraced(function* (): Effect.fn.Return<RetryConfig, NaiveError, "naive/VentureFs"> {
+export const shippedRetry = Effect.fnUntraced(function* (): Effect.fn.Return<RetryConfig, NaiveError, "kernel/Files"> {
   const d = (yield* readJson(fileURLToPath(new URL("./loop.json", import.meta.url)))) as { retry?: Partial<RetryConfig> };
   return { attempts: 3, first: "5 seconds", cap: "1 minute", factor: 2, ...(d.retry ?? {}) };
 });
 
 /** The venture's retry lines: `loops.retry` in naive.config.json over Naive's priors. */
-export const retryFor = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<RetryConfig, NaiveError, "naive/VentureFs" | "naive/NaiveConfig"> {
+export const retryFor = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<RetryConfig, NaiveError, "kernel/Files" | "naive/NaiveConfig"> {
   const base = yield* shippedRetry();
   const own = (yield* loopConfig(dir))?.retry ?? {};
   return {
@@ -256,7 +256,7 @@ export function retryProblems(retry: Partial<RetryConfig> | undefined): string[]
 }
 
 /** What a person has said to each question the loop could ask about these entries, each read through VentureFs. */
-const askedFor = Effect.fnUntraced(function* (dir: string, entries: readonly DueEntry[]): Effect.fn.Return<Map<string, Asked>, NaiveError, "naive/VentureFs"> {
+const askedFor = Effect.fnUntraced(function* (dir: string, entries: readonly DueEntry[]): Effect.fn.Return<Map<string, Asked>, NaiveError, "kernel/Files"> {
   const out = new Map<string, Asked>();
   for (const e of entries.filter((x) => x.status === "due")) {
     const id = askId(e);
@@ -270,7 +270,7 @@ const askedFor = Effect.fnUntraced(function* (dir: string, entries: readonly Due
 });
 
 /** What a tick would do at `now`. Writes nothing. */
-export const planFor = Effect.fnUntraced(function* (dir: string, now: string, canStart: boolean = envCommand("NAIVE_AGENT_CMD") !== undefined): Effect.fn.Return<LoopStep[], NaiveError, "naive/VentureFs" | "naive/NaiveConfig"> {
+export const planFor = Effect.fnUntraced(function* (dir: string, now: string, canStart: boolean = envCommand("NAIVE_AGENT_CMD") !== undefined): Effect.fn.Return<LoopStep[], NaiveError, "kernel/Files" | "naive/NaiveConfig"> {
   const entries = yield* dueFor(dir, now);
   return plan(entries, yield* loopConfig(dir), yield* askedFor(dir, entries), canStart, underPrograms(yield* readRuns(dir)), now);
 });
@@ -306,7 +306,7 @@ const occurrenceMove = Effect.fnUntraced(function* (s: LoopStep, from: Occurrenc
  * 3) is asked again on the retry schedule (`loops.retry`), and a run that ran and failed is never asked again: the
  * next tick asks a person. At most `max` workflows are started in one tick; the rest wait for the next.
  */
-export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts: { start?: Starter; max?: number; canStart?: boolean; clock?: () => string; onRecover?: (r: readonly Recovered[]) => void } = {}): Effect.fn.Return<LoopResult[], NaiveError, "naive/VentureFs" | "naive/NaiveConfig"> {
+export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts: { start?: Starter; max?: number; canStart?: boolean; clock?: () => string; onRecover?: (r: readonly Recovered[]) => void } = {}): Effect.fn.Return<LoopResult[], NaiveError, "kernel/Files" | "naive/NaiveConfig"> {
   const start = opts.start ?? startAgent, max = opts.max ?? Infinity;
   const clock = opts.clock ?? (() => new Date(Math.max(Date.parse(now), nowMs())).toISOString());
   const work = Effect.gen(function* () {
@@ -386,7 +386,7 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
  * waits out what is left of the interval instead of ticking at once, and each tick settles the starts a stopped tick
  * left behind before it plans anything.
  */
-export const watch = Effect.fnUntraced(function* (dir: string, every: Duration.Input, opts: { start?: Starter; max?: number; report?: (r: LoopResult[] | string) => void } = {}): Effect.fn.Return<void, never, "naive/VentureFs" | "naive/NaiveConfig"> {
+export const watch = Effect.fnUntraced(function* (dir: string, every: Duration.Input, opts: { start?: Starter; max?: number; report?: (r: LoopResult[] | string) => void } = {}): Effect.fn.Return<void, never, "kernel/Files" | "naive/NaiveConfig"> {
   const span = Option.getOrElse(Duration.fromInput(every), () => Duration.minutes(15));
   const round = Effect.gen(function* () {
     const at = clockNow().toISOString();
@@ -404,7 +404,7 @@ export const watch = Effect.fnUntraced(function* (dir: string, every: Duration.I
 });
 
 /** A person sets a mode: for the venture, a function or a workflow. Refused for an acting agent and for a name the venture does not have. */
-export const setMode = Effect.fnUntraced(function* (dir: string, mode: string, o: { function?: string; workflow?: string; by?: string; at?: string }): Effect.fn.Return<LoopConfig, NaiveError, "naive/VentureFs" | "naive/NaiveConfig"> {
+export const setMode = Effect.fnUntraced(function* (dir: string, mode: string, o: { function?: string; workflow?: string; by?: string; at?: string }): Effect.fn.Return<LoopConfig, NaiveError, "kernel/Files" | "naive/NaiveConfig"> {
   if (!isMode(mode)) return yield* new CannotRun({ message: `a mode is one of ${MODES.join(", ")}` });
   const by = o.by?.trim();
   if (!by) return yield* new Refused({ rule: "person-sets-mode", message: "a person sets the loop's mode", hint: "Name the person with --by." });
@@ -456,7 +456,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const max = flag("--max") === undefined ? undefined : Number(flag("--max"));
   const usage = "usage: node packages/naive/src/engine/loop.ts <venture dir> [plan] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> tick [--max <n>] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> watch [--every <duration>] [--max <n>]\n       node packages/naive/src/engine/loop.ts <venture dir> mode [<manual|ask|auto> [--function <id> | --workflow <function>/<process>] --by <person>]";
   const line = (s: LoopStep, did?: string): string => `${(did && did !== "nothing" ? did : s.action).padEnd(15)} ${s.workflow.padEnd(44)} ${s.why}`;
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs" | "naive/NaiveConfig"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files" | "naive/NaiveConfig"> = Effect.gen(function* () {
     if (!dir || Number.isNaN(Date.parse(at)) || (max !== undefined && !(Number.isInteger(max) && max >= 0))) return yield* new CannotRun({ message: usage });
     const now = new Date(at).toISOString();
     if (cmd === "plan") {

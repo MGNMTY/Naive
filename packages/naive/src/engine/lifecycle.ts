@@ -88,14 +88,14 @@ export const PHASES = runSync(loadPhases()).map(({ id, name, question, gate, bin
 export const DEFAULT_PLAYBOOK = "product-first";
 const playbookDir = join(root, "packages/naive/src/engine/playbooks");
 /** Every lifecycle playbook Naive ships, read through VentureFs. */
-export const playbooks = Effect.fnUntraced(function* (): Effect.fn.Return<LifecyclePlaybook[], IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const playbooks = Effect.fnUntraced(function* (): Effect.fn.Return<LifecyclePlaybook[], IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: LifecyclePlaybook[] = [];
   for (const f of (yield* fs.list(playbookDir)).filter((f) => f.endsWith(".json"))) out.push((yield* readJson(join(playbookDir, f))) as LifecyclePlaybook);
   return out;
 });
 /** One lifecycle playbook by id, or null. */
-export const playbookOf = Effect.fnUntraced(function* (id: string): Effect.fn.Return<LifecyclePlaybook | null, IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const playbookOf = Effect.fnUntraced(function* (id: string): Effect.fn.Return<LifecyclePlaybook | null, IoError | NotFound | ParseError, "kernel/Files"> {
   return (yield* playbooks()).find((p) => p.id === id) ?? null;
 });
 // Exit criteria are canonical records (strategy/exit-criteria/<phase>.json), read through packages/naive/src/engine/canonical.ts;
@@ -193,7 +193,7 @@ export type Advanced = PhaseChanged & { gate: { phase: string; gate: string | un
  * a passed gate, or further with an override), and freshness.ts's changePhase asks it again at the write.
  */
 export const advance = Effect.fn("advance")(function* (dir: string, to: string, { reason, override, by, now }: { reason?: string; override?: string; by?: Agent; now?: string } = {}):
-  Effect.fn.Return<Advanced, NaiveError, "naive/VentureFs"> {
+  Effect.fn.Return<Advanced, NaiveError, "kernel/Files"> {
   const resolved = phaseAuthor(by, "a phase change is a person's decision; an agent can suggest it, never make it");
   if (resolved.ok === false) return yield* refusal("authority", resolved.error);
   const agent = resolved.agent;
@@ -230,7 +230,7 @@ const RECYCLE_DRAFTER = "lifecycle";
 const motivators = (l: Lifecycle): string[] => [...l.phase_gate.items.map((i) => i.id), ...l.exit_criteria.map((c) => c.id)];
 
 /** Every phase change the venture has already recorded, so each one keeps its own decision. */
-const recorded = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<DecisionRecord[], IoError | NotFound | ParseError, "naive/VentureFs"> {
+const recorded = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<DecisionRecord[], IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: DecisionRecord[] = [];
   for (const f of (yield* fs.list(ventureFile(dir, "decisions"))).filter((f) => f.endsWith(".decision.json"))) {
@@ -254,7 +254,7 @@ const recorded = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Dec
  * @param items the gate items or exit criteria of the phase being left that motivated it, if any
  */
 export const recycle = Effect.fn("recycle")(function* (dir: string, to: string, { why, items, by, now }: { why?: string; items?: string[]; by?: Agent; now?: string } = {}):
-  Effect.fn.Return<Recycled, NaiveError, "naive/VentureFs"> {
+  Effect.fn.Return<Recycled, NaiveError, "kernel/Files"> {
   const resolved = phaseAuthor(by, "moving a venture back a phase is a person's decision; an agent can suggest it, never make it");
   if (resolved.ok === false) return yield* refusal("authority", resolved.error);
   const agent = resolved.agent;

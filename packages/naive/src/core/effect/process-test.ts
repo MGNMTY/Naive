@@ -17,7 +17,7 @@ const test = async (name: string, fn: () => void | Promise<void>) => {
 
 /** The live service over a laptop host, which is what a laptop run gets. */
 const live = Layer.provide(NaiveProcessLive, Laptop);
-const onLaptop = <A, E>(effect: Effect.Effect<A, E, "naive/NaiveProcess">): Promise<A> => Effect.runPromise(Effect.provide(effect, live));
+const onLaptop = <A, E>(effect: Effect.Effect<A, E, "kernel/Process">): Promise<A> => Effect.runPromise(Effect.provide(effect, live));
 
 await test("a process runs and its status and output come back", async () => {
   const r = await onLaptop(runProcess({ feature: "a test", command: process.execPath, args: ["-e", "process.stdout.write('out'); process.stderr.write('err'); process.exit(3)"] }));

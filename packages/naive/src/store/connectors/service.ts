@@ -11,9 +11,9 @@ import type { Connector } from "./contract.ts";
 import { type Connected, type ConnectSource, connectAllEffect, connectEffect, type Source, sourceForEffect } from "./index.ts";
 
 export type ConnectorsShape = {
-  readonly connect: (source: ConnectSource, dir: string) => Effect.Effect<Connector, NaiveError, "naive/VentureFs">;
-  readonly connectAll: (dir: string) => Effect.Effect<Connected[], NaiveError, "naive/VentureFs">;
-  readonly sourceFor: (dir: string, recordType: string, context?: Record<string, string>) => Effect.Effect<Source, NaiveError, "naive/VentureFs">;
+  readonly connect: (source: ConnectSource, dir: string) => Effect.Effect<Connector, NaiveError, "kernel/Files">;
+  readonly connectAll: (dir: string) => Effect.Effect<Connected[], NaiveError, "kernel/Files">;
+  readonly sourceFor: (dir: string, recordType: string, context?: Record<string, string>) => Effect.Effect<Source, NaiveError, "kernel/Files">;
 };
 
 /** The registry's connectors: what index.ts does. */
@@ -22,7 +22,7 @@ export const registryConnectors: ConnectorsShape = { connect: connectEffect, con
 export const Connectors: Context.Reference<ConnectorsShape> = Context.Reference<ConnectorsShape>("naive/Connectors", { defaultValue: () => registryConnectors });
 
 /** The connector for the source that holds `recordType` in `dir`, through the Connectors in scope. */
-export const connectorFor = Effect.fnUntraced(function* (dir: string, recordType: string, context: Record<string, string> = {}): Effect.fn.Return<Connected, NaiveError, "naive/VentureFs"> {
+export const connectorFor = Effect.fnUntraced(function* (dir: string, recordType: string, context: Record<string, string> = {}): Effect.fn.Return<Connected, NaiveError, "kernel/Files"> {
   const c = yield* Connectors;
   const source = yield* c.sourceFor(dir, recordType, context);
   return { source, connector: yield* c.connect(source, dir) };

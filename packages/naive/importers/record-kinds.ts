@@ -105,7 +105,7 @@ export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>,
 
 /** Every resolved block the repository's schemas carry, read through VentureFs (EE-125). */
 export const readBlocks = Effect.fnUntraced(function* (): Effect.fn.Return<
-  { readonly blocks: readonly ResolvedBlock[]; readonly problems: readonly string[] }, NaiveError, "naive/VentureFs"
+  { readonly blocks: readonly ResolvedBlock[]; readonly problems: readonly string[] }, NaiveError, "kernel/Files"
 > {
   const fs = yield* VentureFs;
   const catalog = (yield* read(CATALOG)) as Catalog;

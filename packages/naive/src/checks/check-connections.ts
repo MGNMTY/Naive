@@ -218,7 +218,7 @@ export const toolGapsIn = Effect.fnUntraced(function* (v: string, id: string) {
 });
 
 /** Every venture folder at or under d (a folder with a venture.json), skipping node_modules and dot folders. */
-const walk = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const walk = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = (yield* isVentureDirEffect(d)) ? [d] : [];
   const names = yield* fs.list(d).pipe(Effect.orElseSucceed((): string[] => []));

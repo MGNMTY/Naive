@@ -21,7 +21,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 
 export const LIST = "packages/daedalus/src/checks/contact-details.json";
@@ -132,7 +132,7 @@ const asListed = (value: unknown): Listed | null => {
  * read, and `compare(found, listed)`. A schema that is not JSON fails with CannotRun naming the file.
  */
 export const checkContactDetails = Effect.fn("checkContactDetails")(function* (root: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const dir = join(root, SCHEMAS);
   const tree = yield* fs.listTree(dir).pipe(Effect.mapError(cannot(SCHEMAS)));
   const found: Finding[] = [];

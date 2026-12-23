@@ -35,7 +35,7 @@ export interface ImportResult { id: string; name: string; counts: Record<string,
  * Imports one business folder into the library folder `to`: its parties as records there, its rows into the store.
  * Re-importing replaces that business and nothing else.
  */
-export const importBusiness = Effect.fn("importBusiness")(function* (to: string, dir: string, opts: { texts?: boolean } = {}): Effect.fn.Return<ImportResult, NaiveError, "naive/VentureFs" | "naive/LibraryStore"> {
+export const importBusiness = Effect.fn("importBusiness")(function* (to: string, dir: string, opts: { texts?: boolean } = {}): Effect.fn.Return<ImportResult, NaiveError, "kernel/Files" | "naive/LibraryStore"> {
   const src = yield* readSource(dir);
   const agent = programWriter(WRITER);
   const parties = partiesOf(src);

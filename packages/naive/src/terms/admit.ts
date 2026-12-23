@@ -16,13 +16,13 @@ const out = join(here, "admitted.json");
 const CASES: Record<string, Base[]> = { membership: membershipCases(), relationship: relationshipCases(), encounter: encounterCases(), arrangement: arrangementCases(), hierarchy: hierarchyCases(), link: linkCases(), detector: detectorCases(), trial: trialCases(), reception: receptionCases(), experiment: experimentCases(), plan: evalPlanCases(), settlement: settlementCases(), authorship: authorshipCases(), conduct: conductCases(), maker: makerCases(), org: orgCases(), join: joinCases(), seat: seatCases(), data: dataCases(), source: sourceCases(), citation: citationCases() };
 
 /** The catalog's scopes. A catalog that cannot be read throws, so admission fails closed. */
-const catalogScopes = Effect.fnUntraced(function* (): Effect.fn.Return<Set<string>, IoError | NotFound, "naive/VentureFs"> {
+const catalogScopes = Effect.fnUntraced(function* (): Effect.fn.Return<Set<string>, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const catalog = JSON.parse(yield* fs.readText(join(repo, "packages/naive/src/terms/ontology-catalog.json"))) as { scopes: { scope: string }[] };
   return new Set(catalog.scopes.map((s) => s.scope));
 });
 
-const leanSource = Effect.fnUntraced(function* (): Effect.fn.Return<string, IoError | NotFound, "naive/VentureFs"> {
+const leanSource = Effect.fnUntraced(function* (): Effect.fn.Return<string, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const d = join(repo, "packages/naive/lean/Naive");
   if (!(yield* fs.exists(d))) return "";
@@ -31,7 +31,7 @@ const leanSource = Effect.fnUntraced(function* (): Effect.fn.Return<string, IoEr
   return texts.join("\n");
 });
 
-export const admitAll = Effect.fnUntraced(function* (): Effect.fn.Return<{ record: unknown; problems: string[] }, IoError | NotFound, "naive/VentureFs"> {
+export const admitAll = Effect.fnUntraced(function* (): Effect.fn.Return<{ record: unknown; problems: string[] }, IoError | NotFound, "kernel/Files"> {
   const FIXTURES: Record<string, Fixture<Base>[]> = { arrangement: yield* arrangementFixtures(repo) };
   const problems: string[] = [];
   const lean = yield* leanSource();

@@ -291,7 +291,7 @@ const hasId = (v: unknown): v is Record<string, unknown> & { id: string } =>
   typeof v === "object" && v !== null && typeof (v as { id?: unknown }).id === "string";
 
 /** Every spec-level record one venture holds. Goals are the only type with held drafts, which count as proposed. */
-export const recordsOf = Effect.fn("recordsOf")(function* (dir: string, venture: string): Effect.fn.Return<DerivationInputs, NaiveError, "naive/VentureFs"> {
+export const recordsOf = Effect.fn("recordsOf")(function* (dir: string, venture: string): Effect.fn.Return<DerivationInputs, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const records: SpecRecord[] = [];
   for (const type of Object.keys(SPEC_TYPES) as SpecType[]) {
@@ -315,7 +315,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const [dir] = args.filter((a) => !a.startsWith("--"));
   const json = args.includes("--json");
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/checks/check-derivation.ts <workspace or venture dir> [--json]" });
     const roots = yield* venturesIn(dir);
     if (!roots.length) return yield* new CannotRun({ message: `no venture.json in ${dir} or below it` });

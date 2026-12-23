@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { nodeFs, VentureFs, type VentureFsShape } from "../../../kernel/src/ports/fs.ts";
+import { nodeFs, Files, type FilesShape } from "../../../kernel/src/ports/fs.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
 import { checkViewSections, readDaedalusViews } from "./check-view-sections.ts";
@@ -19,7 +19,7 @@ const overlay = (texts: Readonly<Record<string, string>> = {}) => {
   const touched: string[] = [];
   const at = new Map(Object.entries(texts).map(([file, text]) => [join(root, file), text]));
   const note = (path: string): string => { touched.push(path.slice(root.length)); return path; };
-  const fs: VentureFsShape = {
+  const fs: FilesShape = {
     ...nodeFs,
     readText: (path) => { const text = at.get(note(path)); return text === undefined ? nodeFs.readText(path) : Effect.succeed(text); },
     list: (dir) => {
@@ -31,8 +31,8 @@ const overlay = (texts: Readonly<Record<string, string>> = {}) => {
   return { fs, touched };
 };
 
-const check = async (fs: VentureFsShape) => {
-  const r = await runMain(checkViewSections().pipe(Effect.provideService(VentureFs, fs)));
+const check = async (fs: FilesShape) => {
+  const r = await runMain(checkViewSections().pipe(Effect.provideService(Files, fs)));
   assert.ok(r, "the check could not run");
   return r;
 };

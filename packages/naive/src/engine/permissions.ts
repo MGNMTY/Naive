@@ -110,7 +110,7 @@ export const roleOf = (record: unknown): string => {
  * not parse fails with ParseError and is never read as no permission: a corrupt record would otherwise hand the
  * role the wider reach it derives.
  */
-export const readPermission = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<Permission | null, IoError | ParseError, "naive/VentureFs"> {
+export const readPermission = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<Permission | null, IoError | ParseError, "kernel/Files"> {
   if (!dir || !/^[a-z0-9][a-z0-9-]*$/.test(role)) return null;
   const path = ventureFile(dir, `${PERMISSIONS}/${role}.json`);
   const read = yield* Effect.result(readJson(path));
@@ -136,7 +136,7 @@ export interface PermissionRecords {
  * in `unreadable` with its reason, so the caller reports it instead of ruling on a business whose records it could
  * not all read.
  */
-export const readPermissions = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<PermissionRecords, IoError, "naive/VentureFs"> {
+export const readPermissions = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<PermissionRecords, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, PERMISSIONS);
   if (!(yield* fs.exists(folder))) return { records: [], unreadable: [] };
@@ -212,7 +212,7 @@ export function matrixRight(row: unknown): Right | null {
  * has no matrix. A matrix that does not parse fails with ParseError and is never read as no rights. `root` names a
  * copy of the repository, as check-functions.ts --root does.
  */
-export const matrixRights = Effect.fnUntraced(function* (fn: string, root: string = naiveRoot): Effect.fn.Return<Right[] | null, IoError | ParseError, "naive/VentureFs"> {
+export const matrixRights = Effect.fnUntraced(function* (fn: string, root: string = naiveRoot): Effect.fn.Return<Right[] | null, IoError | ParseError, "kernel/Files"> {
   const path = join(root, "packages/naive/src/functions", fn, "decisions.json");
   const read = yield* Effect.result(readJson(path));
   if (read._tag === "Failure") {
@@ -229,7 +229,7 @@ export const matrixRights = Effect.fnUntraced(function* (fn: string, root: strin
  * record is not active, or it names no rights at all. An empty list is a role configured to decide nothing, which is
  * not the same as a record that leaves the field out, so the one falls through to the default and the other does not.
  */
-export const permissionRights = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<Right[] | null, IoError | ParseError, "naive/VentureFs"> {
+export const permissionRights = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<Right[] | null, IoError | ParseError, "kernel/Files"> {
   const rec = yield* readPermission(dir, role);
   if (!rec || rec.status !== "active" || !Array.isArray(rec.decision_rights)) return null;
   return rec.decision_rights.map((r) => ({ class: r.class, level: r.level, approver: r.approver ?? null }));
@@ -240,7 +240,7 @@ export const permissionRights = Effect.fnUntraced(function* (dir: string | null 
  * default for the function it is the agent of, else none. This is the one reader, so a business that writes no
  * permission record is ruled on exactly as it was and one that writes a record is ruled on by its record.
  */
-export const rightsOf = Effect.fnUntraced(function* (dir: string | null | undefined, role: string, opts: { root?: string } = {}): Effect.fn.Return<Rights, IoError | ParseError, "naive/VentureFs"> {
+export const rightsOf = Effect.fnUntraced(function* (dir: string | null | undefined, role: string, opts: { root?: string } = {}): Effect.fn.Return<Rights, IoError | ParseError, "kernel/Files"> {
   const configured = yield* permissionRights(dir, role);
   if (configured) return { source: "permission", from: `${PERMISSIONS}/${role}`, rights: configured };
   const fn = functionOfRole(role);
@@ -271,7 +271,7 @@ export interface Tooling {
  * every connected connection its function owns, as it did before this field, while an empty list is a role
  * configured to reach no tool. The same shape `rightsOf` has, for the same reason.
  */
-export const toolingOf = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<Tooling, IoError | ParseError, "naive/VentureFs"> {
+export const toolingOf = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<Tooling, IoError | ParseError, "kernel/Files"> {
   const rec = yield* readPermission(dir, role);
   const named = rec?.status === "active" && Array.isArray(rec.tooling?.connections) ? rec.tooling.connections : null;
   return named ? { source: "permission", from: `${PERMISSIONS}/${role}`, connections: named } : { source: "none", from: null, connections: null };
@@ -343,7 +343,7 @@ export interface ToolFacts {
  * edge (the router through the reader workers.ts registers, check-delegation.ts in its run), so the measurements
  * stay pure.
  */
-export const readToolFacts = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<ToolFacts, IoError | ParseError, "naive/VentureFs"> {
+export const readToolFacts = Effect.fnUntraced(function* (dir: string | null | undefined, role: string): Effect.fn.Return<ToolFacts, IoError | ParseError, "kernel/Files"> {
   return { tools: yield* toolsOf(role, dir), connections: yield* readConnections(dir) };
 });
 

@@ -3,13 +3,13 @@
 // under node_modules, so the worktrees cannot live inside node_modules. Instead, each worktree receives a verified
 // symlink to the checkout's node_modules right before observe() and removes only the symlink before git worktree remove,
 // so isolated execution works even when root is itself a git worktree or a pinned release checkout (EE-371).
-// Files through VentureFs, processes through NaiveProcess (EE-125).
+// Files through Files, processes through Process (EE-125).
 import { Effect, Schema } from "effect";
 import { lstat, stat, symlink, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { argvOf, Case, CheckEntry, judge, readExit, readTlc, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
@@ -103,16 +103,16 @@ export const unlinkWorktreeNodeModules = Effect.fn("daedalus.unlinkWorktreeNodeM
   }).pipe(Effect.catch(() => Effect.void));
 });
 
-const readJson = Effect.fnUntraced(function* <A>(path: string, schema: Schema.Codec<A, unknown>): Effect.fn.Return<A, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+const readJson = Effect.fnUntraced(function* <A>(path: string, schema: Schema.Codec<A, unknown>): Effect.fn.Return<A, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(`cannot read ${path}`)));
   const raw = yield* Effect.try({ try: (): unknown => JSON.parse(text), catch: () => new CannotRun({ message: `${path} is not JSON` }) });
   return yield* Schema.decodeUnknownEffect(schema)(raw).pipe(Effect.mapError((e) => new CannotRun({ message: `${path} does not decode: ${String(e)}` })));
 });
 
 /** Reads and decodes the corpus of the kit in the checkout at `kit`. */
-export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: string): Effect.fn.Return<Corpus, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: string): Effect.fn.Return<Corpus, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const dir = join(kit, CORPUS);
   const entries = yield* readJson(join(dir, "checks.json"), Schema.Array(CheckEntry));
   const files = (yield* fs.list(join(dir, "cases")).pipe(Effect.mapError(cannot("cannot list the cases")))).filter((f) => f.endsWith(".json")).sort();
@@ -129,15 +129,15 @@ export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: strin
  * that adds or removes a check could never pass, since the release knows neither the check nor its entry. A consumer
  * with no corpus of its own is held to the kit's.
  */
-export const coverageCorpus = Effect.fn("daedalus.coverageCorpus")(function* (root: string, kit: Corpus): Effect.fn.Return<Corpus, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const coverageCorpus = Effect.fn("daedalus.coverageCorpus")(function* (root: string, kit: Corpus): Effect.fn.Return<Corpus, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   return (yield* fs.exists(join(root, CORPUS, "checks.json"))) ? yield* loadCorpus(root) : kit;
 });
 
 /** The check files (`check-*.ts` under the build kit's checks/, the product's checks/ and platform/) and each model's
  *  configs in the checkout at `root`. */
-export const readTree = Effect.fn("daedalus.readTree")(function* (root: string): Effect.fn.Return<Tree, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const readTree = Effect.fn("daedalus.readTree")(function* (root: string): Effect.fn.Return<Tree, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const list = (dir: string) => fs.list(join(root, dir)).pipe(Effect.mapError(cannot(`cannot list ${dir}`)));
   const checkFiles: string[] = [];
   for (const dir of ["packages/daedalus/src/checks", "packages/naive/src/checks", "packages/naive/src/platform"]) {
@@ -158,8 +158,8 @@ export const readTree = Effect.fn("daedalus.readTree")(function* (root: string):
 });
 
 /** Applies one edit to the checkout at `dir`. A replace whose text is not in the file cannot run, never a silent no-op. */
-export const applyEdit = Effect.fn("daedalus.applyEdit")(function* (dir: string, edit: Edit): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const applyEdit = Effect.fn("daedalus.applyEdit")(function* (dir: string, edit: Edit): Effect.fn.Return<void, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   if ("write" in edit) {
     yield* fs.makeDirectory(dirname(join(dir, edit.write))).pipe(Effect.mapError(cannot(`cannot write ${edit.write}`)));
     return yield* fs.writeText(join(dir, edit.write), edit.text).pipe(Effect.mapError(cannot(`cannot write ${edit.write}`)));
@@ -171,7 +171,7 @@ export const applyEdit = Effect.fn("daedalus.applyEdit")(function* (dir: string,
   yield* fs.writeText(path, text.replace(edit.from, edit.to)).pipe(Effect.mapError(cannot(`cannot write ${edit.replace}`)));
 });
 
-const git = Effect.fnUntraced(function* (cwd: string, args: readonly string[]): Effect.fn.Return<string, CannotRun, "naive/NaiveProcess"> {
+const git = Effect.fnUntraced(function* (cwd: string, args: readonly string[]): Effect.fn.Return<string, CannotRun, "kernel/Process"> {
   const r = yield* runProcess({ feature: "daedalus-canary", command: "git", args: ["-c", "user.name=daedalus", "-c", "user.email=daedalus@invalid", ...args], cwd })
     .pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
   if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
@@ -194,7 +194,8 @@ const commitAll = Effect.fnUntraced(function* (dir: string, edits: readonly Edit
 // scripts/, and scripts/ already imports the units this package imports (a cycle, packages/daedalus/scripts/dependency-rules.ts).
 interface Tla {
   readonly moduleFor: (files: readonly string[], cfg: string) => string | undefined;
-  readonly tlaJar: () => Effect.Effect<string, { readonly message: string }, "naive/VentureFs" | "naive/NaiveProcess">;
+  /** Needs no service: the checkout may name its services by other keys than this kit. */
+  readonly tlaJar: () => Effect.Effect<string, { readonly message: string }>;
 }
 const tlaOf = (root: string) =>
   Effect.tryPromise({
@@ -203,8 +204,8 @@ const tlaOf = (root: string) =>
   });
 
 /** Runs TLC on one config of one model, as written, and reads which rule broke. */
-const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: string): Effect.fn.Return<Observed, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
-  const fs = yield* VentureFs;
+const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: string): Effect.fn.Return<Observed, CannotRun, "kernel/Files" | "kernel/Process"> {
+  const fs = yield* Files;
   const { moduleFor, tlaJar } = yield* tlaOf(root);
   const module = moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`cannot list ${folder}`))), cfg);
   if (module === undefined) return yield* new CannotRun({ message: `no one .tla module in ${folder} for ${cfg}` });
@@ -231,8 +232,8 @@ const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: 
 });
 
 /** Runs one case against the checkout at `root` and judges it. A check that cannot run is an outcome, never a failure of the run. */
-export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, entry: CheckEntry, c: Case): Effect.fn.Return<Result, never, "naive/VentureFs" | "naive/NaiveProcess"> {
-  const fs = yield* VentureFs;
+export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, entry: CheckEntry, c: Case): Effect.fn.Return<Result, never, "kernel/Files" | "kernel/Process"> {
+  const fs = yield* Files;
   const plain = (c.base ?? []).length === 0 && (c.edits ?? []).length === 0;
   const run = plain
     ? Effect.gen(function* () {
@@ -267,7 +268,7 @@ export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, en
 });
 
 /** Runs every case of the corpus against the checkout at `root`, one at a time (each case's worktree is its own). */
-export const runCorpus = Effect.fn("daedalus.runCorpus")(function* (root: string, corpus: Corpus): Effect.fn.Return<readonly Result[], never, "naive/VentureFs" | "naive/NaiveProcess"> {
+export const runCorpus = Effect.fn("daedalus.runCorpus")(function* (root: string, corpus: Corpus): Effect.fn.Return<readonly Result[], never, "kernel/Files" | "kernel/Process"> {
   const results: Result[] = [];
   for (const c of corpus.cases) {
     const entry = corpus.entries.find((e) => e.id === c.check);

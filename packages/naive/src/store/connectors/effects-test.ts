@@ -11,9 +11,9 @@ const results: [string, boolean][] = [];
 const test = async (name: string, fn: () => void | Promise<void>) => {
   try { await fn(); results.push([name, true]); } catch (e) { results.push([name, false]); console.error(name, e); }
 };
-const run = <A, E>(program: Effect.Effect<A, E, "naive/VentureFs">, files: Record<string, string> = {}) =>
+const run = <A, E>(program: Effect.Effect<A, E, "kernel/Files">, files: Record<string, string> = {}) =>
   Effect.runPromise(Effect.provide(program, MemoryFs(files)));
-const tagOf = async <A, E>(program: Effect.Effect<A, E, "naive/VentureFs">, files: Record<string, string> = {}) =>
+const tagOf = async <A, E>(program: Effect.Effect<A, E, "kernel/Files">, files: Record<string, string> = {}) =>
   run(Effect.match(program, { onFailure: (e) => (e as { _tag?: string })._tag ?? "untagged", onSuccess: () => "success" }), files);
 
 await test("sourcesOfEffect reads a source map from memory, with the venture source first", async () => {

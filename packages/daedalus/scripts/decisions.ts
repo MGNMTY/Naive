@@ -11,7 +11,7 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { CannotRun, Refused, type KernelError } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { COMBINED_LOG, DECISION_DIR, readDecisionLog } from "../../../packages/naive/src/engine/decision-log.ts";
 import { validateValue } from "../../../packages/naive/src/records/validate.ts";
@@ -20,8 +20,8 @@ const args = process.argv.slice(2);
 const at = args.indexOf("--root");
 const root = at >= 0 ? args[at + 1] : new URL("../../..", import.meta.url).pathname;
 
-const program: Effect.Effect<void, KernelError, "naive/VentureFs"> = Effect.gen(function* () {
-  const fs = yield* VentureFs;
+const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
+  const fs = yield* Files;
   if (yield* fs.exists(join(root, COMBINED_LOG))) {
     return yield* new Refused({
       rule: "combined-ledger",

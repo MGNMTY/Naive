@@ -23,7 +23,7 @@ type Decided = { id: string, reasons_changed?: { ref: string }[] };
 export type Stale = { readonly dir: string, readonly id: string, readonly ref: string };
 
 /** Every venture at or under d, the nearest one in each branch, skipping dot and underscore folders. */
-const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "naive/VentureFs"> {
+const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<string[], never, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (yield* isVentureDirEffect(d)) return [d];
   const out: string[] = [];
@@ -35,7 +35,7 @@ const venturesUnder = Effect.fnUntraced(function* (d: string): Effect.fn.Return<
 });
 
 /** The reasons that changed since approval, across every venture under dir. */
-export const checkReasons = Effect.fn("checkReasons")(function* (dir: string): Effect.fn.Return<Stale[], never, "naive/VentureFs"> {
+export const checkReasons = Effect.fn("checkReasons")(function* (dir: string): Effect.fn.Return<Stale[], never, "kernel/Files"> {
   return (yield* venturesUnder(dir)).flatMap((v) => decisions(v).decisions
     .filter((d: Decided) => d.reasons_changed?.length)
     .flatMap((d: Decided) => (d.reasons_changed ?? []).map((c) => ({ dir: relative(process.cwd(), v) || ".", id: d.id, ...c }))));

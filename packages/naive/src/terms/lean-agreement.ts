@@ -60,7 +60,7 @@ function declaredType(header: string): string {
 
 const kebab = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
-export const readLean = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Lean, IoError | NotFound, "naive/VentureFs"> {
+export const readLean = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Lean, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const dir = join(root, LEAN_DIR);
   const theorems = new Set<string>();
@@ -80,7 +80,7 @@ export const readLean = Effect.fnUntraced(function* (root: string): Effect.fn.Re
   return { theorems, concepts };
 });
 
-export const readAdmitted = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ ids: Set<string>; cited: Cited[] }, IoError | NotFound, "naive/VentureFs"> {
+export const readAdmitted = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ ids: Set<string>; cited: Cited[] }, IoError | NotFound, "kernel/Files"> {
   const fs = yield* VentureFs;
   const record: unknown = JSON.parse(yield* fs.readText(join(root, ADMITTED)));
   const terms = typeof record === "object" && record !== null && "terms" in record && Array.isArray(record.terms) ? record.terms : [];
@@ -95,7 +95,7 @@ export const readAdmitted = Effect.fnUntraced(function* (root: string): Effect.f
   return { ids, cited };
 });
 
-export const disagreements = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], IoError | NotFound, "naive/VentureFs"> {
+export const disagreements = Effect.fnUntraced(function* (root: string): Effect.fn.Return<string[], IoError | NotFound, "kernel/Files"> {
   const lean = yield* readLean(root);
   const admitted = yield* readAdmitted(root);
   return [

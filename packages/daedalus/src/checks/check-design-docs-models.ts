@@ -47,7 +47,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe } from "../../../kernel/src/ports/run.ts";
 import { MASTER, readViews, root, type Finding, type View } from "./check-design-docs-baseline.ts";
 import { tablesIn } from "./check-gap-table.ts";
@@ -245,7 +245,7 @@ const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new Cann
  * The tree is the list, so a model moved from one view to another needs no change here (EE-361).
  */
 export const modelFolders = Effect.fn("modelFolders")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const out: string[] = [];
   for (const view of (yield* fs.listEntries(join(root, MASTER)).pipe(Effect.mapError(cannot(MASTER)))).filter((e) => e.isDirectory)) {
     const dir = `${MASTER}/${view.name}/${MODELS}`;
@@ -257,7 +257,7 @@ export const modelFolders = Effect.fn("modelFolders")(function* () {
 
 /** The three gates' findings over the repository as it is now. */
 export const modelFindings = Effect.fn("modelFindings")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const views = yield* readViews();
   // A partition's view (Daedalus's, the kernel's) names the configs of its own models, so it counts for the bug-path
   // gate; the other gates read the A to D views only.

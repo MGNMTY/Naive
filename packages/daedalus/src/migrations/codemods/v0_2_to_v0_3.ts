@@ -7,7 +7,7 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { CannotRun } from "../../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../../kernel/src/ports/fs.ts";
 import { MANIFEST_PIN, PIN } from "../../testing/release.ts";
 import type { FileChange, MigrationDefinition, MigrationMode, MigrationStepResult } from "../schema.ts";
 
@@ -55,8 +55,8 @@ const insertDaedalusVersion = (
 const runV02ToV03 = Effect.fn("daedalus.migrations.v0_2_to_v0_3")(function* (
   root: string,
   mode: MigrationMode,
-): Effect.fn.Return<MigrationStepResult, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+): Effect.fn.Return<MigrationStepResult, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const changes: FileChange[] = [];
   const pendingWrites: { readonly abs: string; readonly text: string }[] = [];
 

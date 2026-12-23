@@ -43,7 +43,7 @@ export function formatDecisionLog(envelope: DecisionEntry, entries: readonly Dec
 export type DecisionLog = { readonly envelope: DecisionEntry; readonly entries: DecisionEntry[]; readonly bytes: string };
 
 /** The log, composed from the decision files. A file whose id is not its name, a repeated id, or a file that is not an object fails the read. */
-export const readDecisionLog = Effect.fnUntraced(function* (root: string): Effect.fn.Return<DecisionLog, CannotRun, "naive/VentureFs"> {
+export const readDecisionLog = Effect.fnUntraced(function* (root: string): Effect.fn.Return<DecisionLog, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const fail = (message: string) => new CannotRun({ message });
   const envelope = yield* readJson(join(root, DECISION_LOG)).pipe(Effect.mapError((e) => new CannotRun({ message: `${DECISION_LOG}: ${describe(e)}`, cause: e })));
@@ -69,7 +69,7 @@ export const readDecisionLog = Effect.fnUntraced(function* (root: string): Effec
 });
 
 /** The decision ids in the log. */
-export const decisionIds = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Set<string>, CannotRun, "naive/VentureFs"> {
+export const decisionIds = Effect.fnUntraced(function* (root: string): Effect.fn.Return<Set<string>, CannotRun, "kernel/Files"> {
   const log = yield* readDecisionLog(root);
   return new Set(log.entries.flatMap((e) => (typeof e.id === "string" ? [e.id] : [])));
 });

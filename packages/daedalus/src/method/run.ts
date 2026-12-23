@@ -3,8 +3,8 @@
 import { join } from "node:path";
 import { Clock, Context, Duration, Effect, Layer, Option, Ref, Schedule, Schema } from "effect";
 import { CannotRun, NotFound, Refused, type IoError, type ParseError } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
-import { NaiveProcess, runProcess } from "../../../kernel/src/ports/process.ts";
+import { readJson, Files, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { Process, runProcess } from "../../../kernel/src/ports/process.ts";
 import { DEFAULT_STAGE_BUDGETS, validateStageBudgets, type StageBudgetConfig } from "./config.ts";
 import type { Finding } from "../research/practice.ts";
 import { resolvePinnedPrompt, type PromptBundle } from "./prompts.ts";
@@ -63,18 +63,18 @@ export function makeMemoryBaseCommitPort(initial: {
   };
 }
 
-/** Real git BaseCommitPort backed by NaiveProcess from packages/kernel. */
+/** Real git BaseCommitPort backed by Process from packages/kernel. */
 export function makeGitBaseCommitPort(
   repoRoot: string,
   mainRef = "HEAD",
-): Layer.Layer<BaseCommitPort, never, "naive/NaiveProcess"> {
+): Layer.Layer<BaseCommitPort, never, "kernel/Process"> {
   return Layer.effect(
     BaseCommitPort,
     Effect.gen(function* () {
-      const proc = yield* NaiveProcess;
+      const proc = yield* Process;
       const runGit = (args: readonly string[]) =>
         runProcess({ feature: "daedalus-method-base-commit", command: "git", args, cwd: repoRoot }).pipe(
-          Effect.provideService(NaiveProcess, proc),
+          Effect.provideService(Process, proc),
           Effect.mapError((err) =>
             err._tag === "CannotRun" ? err : new CannotRun({ message: err.message }),
           ),
@@ -137,13 +137,13 @@ export function makeMemoryMethodRunStore(): Layer.Layer<MethodRunStore> {
 }
 
 /** Filesystem-backed MethodRunStore: one JSON file per run in a dedicated folder (EE-445). */
-export function makeFsMethodRunStore(runsDir: string): Layer.Layer<MethodRunStore, never, "naive/VentureFs"> {
+export function makeFsMethodRunStore(runsDir: string): Layer.Layer<MethodRunStore, never, "kernel/Files"> {
   const decode = Schema.decodeUnknownSync(MethodRunRecord);
   return Layer.effect(
     MethodRunStore,
     Effect.gen(function* () {
-      const fs = yield* VentureFs;
-      const runFs = <A, E>(eff: Effect.Effect<A, E, "naive/VentureFs">) => eff.pipe(Effect.provideService(VentureFs, fs));
+      const fs = yield* Files;
+      const runFs = <A, E>(eff: Effect.Effect<A, E, "kernel/Files">) => eff.pipe(Effect.provideService(Files, fs));
       const pathFor = (id: string) => join(runsDir, `${id}.json`);
 
       return {

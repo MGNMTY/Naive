@@ -84,7 +84,7 @@ export function inFolder(path: string, content?: Json): boolean {
 const pathsOf = (dir: string): Effect.Effect<string[]> => Effect.sync(() => logicalFiles(dir));
 
 /** The bytes at a logical path through VentureFs, or null when there is no such file. */
-const fileBytes = Effect.fnUntraced(function* (dir: string, path: string): Effect.fn.Return<Buffer | null, IoError, "naive/VentureFs"> {
+const fileBytes = Effect.fnUntraced(function* (dir: string, path: string): Effect.fn.Return<Buffer | null, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   return yield* Effect.catchTag(fs.readBytes(ventureFile(dir, path)), "NotFound", () => Effect.succeed(null));
 });
@@ -93,7 +93,7 @@ const fileBytes = Effect.fnUntraced(function* (dir: string, path: string): Effec
  * The record at a logical path, through VentureFs, or undefined when the file is missing or a `.json` file is not
  * JSON. A text record is its text.
  */
-export const readRecord = Effect.fnUntraced(function* (dir: string, path: string): Effect.fn.Return<Json | undefined, IoError, "naive/VentureFs"> {
+export const readRecord = Effect.fnUntraced(function* (dir: string, path: string): Effect.fn.Return<Json | undefined, IoError, "kernel/Files"> {
   const bytes = yield* fileBytes(dir, path);
   if (bytes === null) return undefined;
   if (!isJsonPath(path)) return bytes.toString("utf8");
@@ -104,7 +104,7 @@ export const readRecord = Effect.fnUntraced(function* (dir: string, path: string
  * Every record of a folder, by logical path, in the order of the paths' characters, so the order is the same on every
  * machine and never the disk's. A decision comes where its path sorts, whichever place it lives in.
  */
-export const folderPaths = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+export const folderPaths = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError, "kernel/Files"> {
   const out: string[] = [];
   for (const p of yield* pathsOf(dir)) if (inFolder(p, yield* readRecord(dir, p))) out.push(p);
   return out.sort();

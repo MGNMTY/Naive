@@ -29,7 +29,7 @@
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { NodeFs, VentureFs } from "../../kernel/src/ports/fs.ts";
+import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
@@ -550,8 +550,8 @@ export function criticalPath(phases: readonly PhaseState[]): string[] {
 
 /** Where the records come from: a file's text, or none when it is missing, and a folder's file names. */
 export interface Reader {
-  readonly read: (path: string) => Effect.Effect<string | undefined, CannotRun | Refused, "naive/NaiveProcess">;
-  readonly list: (dir: string) => Effect.Effect<readonly string[], CannotRun | Refused, "naive/NaiveProcess">;
+  readonly read: (path: string) => Effect.Effect<string | undefined, CannotRun | Refused, "kernel/Process">;
+  readonly list: (dir: string) => Effect.Effect<readonly string[], CannotRun | Refused, "kernel/Process">;
 }
 
 const git = Effect.fn("roadmap-state.git")(function* (root: string, args: readonly string[]) {
@@ -579,12 +579,12 @@ export const gitReader = (root: string, ref: string): Reader => ({
 
 /** Reads files from the working tree. */
 export const fsReader = (root: string): Reader => ({
-  read: (path) => VentureFs.use((fs) => fs.readText(join(root, path))).pipe(
+  read: (path) => Files.use((fs) => fs.readText(join(root, path))).pipe(
     Effect.map((t) => t as string | undefined),
     Effect.catchTag("NotFound", () => Effect.succeed(undefined)),
     Effect.mapError((e) => new CannotRun({ message: `cannot read ${path}: ${e.message}` })),
     Effect.provide(NodeFs)),
-  list: (dir) => VentureFs.use((fs) => fs.list(join(root, dir))).pipe(
+  list: (dir) => Files.use((fs) => fs.list(join(root, dir))).pipe(
     Effect.catch(() => Effect.succeed([] as string[])), Effect.provide(NodeFs)),
 });
 

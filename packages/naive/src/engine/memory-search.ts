@@ -154,7 +154,7 @@ const hiddenRecord = (value: Record<string, unknown>): boolean => value.private 
  * Every digital worker's memory entries (EE-277). The owner is the folder the file sits in, which is what the route
  * and the reach rule read, so a record naming another worker never counts as that worker's.
  */
-const workerMemories = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<MemoryItem[], NaiveError, "naive/VentureFs"> {
+const workerMemories = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<MemoryItem[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, WORKERS);
   if (!(yield* fs.isDirectory(folder))) return [];
@@ -181,7 +181,7 @@ const workerMemories = Effect.fnUntraced(function* (dir: string): Effect.fn.Retu
 });
 
 /** Every closed meeting's takeaways (EE-263). An open or planned meeting is not memory yet, so it is not read. */
-const meetingMemories = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<MemoryItem[], NaiveError, "naive/VentureFs"> {
+const meetingMemories = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<MemoryItem[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, MEETINGS);
   if (!(yield* fs.isDirectory(folder))) return [];
@@ -209,7 +209,7 @@ const meetingMemories = Effect.fnUntraced(function* (dir: string): Effect.fn.Ret
 });
 
 /** Every memory the business holds, worker entries then meeting takeaways, each in record order. */
-export const memoriesOf = Effect.fn("memoriesOf")(function* (dir: string): Effect.fn.Return<MemoryItem[], NaiveError, "naive/VentureFs"> {
+export const memoriesOf = Effect.fn("memoriesOf")(function* (dir: string): Effect.fn.Return<MemoryItem[], NaiveError, "kernel/Files"> {
   return [...(yield* workerMemories(dir)), ...(yield* meetingMemories(dir))];
 });
 
@@ -220,7 +220,7 @@ export function askerFromEnv(): Asker {
 }
 
 /** The business's id, or a refusal naming the folder when it is no business. */
-const ventureId = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string, NaiveError, "naive/VentureFs"> {
+const ventureId = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const file = ventureFile(dir, "venture.json");
   if (!(yield* fs.exists(file))) return yield* new CannotRun({ message: `${dir} is no business: it has no venture.json` });
@@ -229,7 +229,7 @@ const ventureId = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<st
 });
 
 /** Searches the memory records a business holds. Reads only, and writes nothing. */
-export const searchMemory = Effect.fn("searchMemory")(function* (dir: string, query: string, { asker, ...narrow }: Narrow & { asker?: Asker } = {}): Effect.fn.Return<SearchReport, NaiveError, "naive/VentureFs"> {
+export const searchMemory = Effect.fn("searchMemory")(function* (dir: string, query: string, { asker, ...narrow }: Narrow & { asker?: Asker } = {}): Effect.fn.Return<SearchReport, NaiveError, "kernel/Files"> {
   const venture = yield* ventureId(dir);
   const who = asker ?? askerFromEnv();
   const terms = termsOf(query);
@@ -274,7 +274,7 @@ export function parse(argv: readonly string[]): { dir: string; query: string; na
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     const args = parse(process.argv.slice(2));
     if (typeof args === "string") return yield* new CannotRun({ message: args });
     const report = yield* searchMemory(args.dir, args.query, args.narrow);

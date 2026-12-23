@@ -72,7 +72,7 @@ export function failures(citations: Cited[], pcf: Pcf): string[] {
 }
 
 /** The PCF and every citation of it, read from one copy of the repository. */
-export const load = Effect.fn("loadCitations")(function* (root: string): Effect.fn.Return<{ pcf: Pcf; citations: Cited[] }, CannotRun, "naive/VentureFs"> {
+export const load = Effect.fn("loadCitations")(function* (root: string): Effect.fn.Return<{ pcf: Pcf; citations: Cited[] }, CannotRun, "kernel/Files"> {
   const read = (rel: string) => readJson(join(root, rel)).pipe(Effect.mapError((e) => new CannotRun({ message: describe(e), cause: e })));
   const pcf = (yield* read("packages/naive/src/functions/pcf.json")) as Pcf;
   const departments = (yield* read("packages/naive/src/functions/departments.json")) as DepartmentFile;

@@ -65,7 +65,7 @@ const sha = (s: string): string => createHash("sha256").update(s).digest("hex");
 
 /** The text a file holds now, or null when it is not there. A read that fails any other way is not swallowed: only
  *  NotFound is an answer here, so a file this install cannot read is a failure and never a file it writes over. */
-const heldText = Effect.fnUntraced(function* (path: string): Effect.fn.Return<string | null, IoError, "naive/VentureFs"> {
+const heldText = Effect.fnUntraced(function* (path: string): Effect.fn.Return<string | null, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   return yield* Effect.catchTag(fs.readText(path), "NotFound", () => Effect.succeed(null));
 });
@@ -267,7 +267,7 @@ const marker = (dir: string) => join(dir, MARKER);
 /** What the last install wrote, by path, with the sha256 it wrote, or nothing when there is no marker. A marker that
  *  is there but is not readable JSON fails: it is the store's own file, so a person deletes it and runs again rather
  *  than have an install treat its own files as a person's and leave a dropped function's rules behind. */
-export const lastInstall = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Record<string, string>, IoError | ParseError, "naive/VentureFs"> {
+export const lastInstall = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Record<string, string>, IoError | ParseError, "kernel/Files"> {
   const body = yield* Effect.catchTag(readJson(marker(dir)), "NotFound", () => Effect.succeed(null));
   const files = body && typeof body === "object" && !Array.isArray(body) ? (body as { files?: unknown }).files : null;
   if (!files || typeof files !== "object" || Array.isArray(files)) return {} as Record<string, string>;
@@ -275,7 +275,7 @@ export const lastInstall = Effect.fnUntraced(function* (dir: string): Effect.fn.
 });
 
 /** Reads the business and works out every rules file it should hold. */
-export const readRules = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<RuleFile[], Refused | IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const readRules = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<RuleFile[], Refused | IoError | NotFound | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const layout = layoutOf(dir);
   if (layout !== "hidden") return yield* Effect.fail(new Refused({
@@ -313,7 +313,7 @@ export type Tracked = Pick<Installed, "wrote" | "current" | "kept" | "removed">;
  * covers and that is no longer wanted is removed when nobody changed it, with the folder it emptied. The marker keeps
  * every entry `owns` does not cover as it was, so two installs that each own their own files share one marker.
  */
-export const writeTracked = Effect.fnUntraced(function* (dir: string, files: readonly RuleFile[], { at, owns }: { at: string; owns: (path: string) => boolean }): Effect.fn.Return<Tracked, IoError | ParseError, "naive/VentureFs"> {
+export const writeTracked = Effect.fnUntraced(function* (dir: string, files: readonly RuleFile[], { at, owns }: { at: string; owns: (path: string) => boolean }): Effect.fn.Return<Tracked, IoError | ParseError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const mine = yield* lastInstall(dir);
   const wrote: string[] = [], current: string[] = [], kept: { path: string; why: string }[] = [], removed: string[] = [];
@@ -361,7 +361,7 @@ export const writeTracked = Effect.fnUntraced(function* (dir: string, files: rea
  * Refused on any layout but hidden. Named, so one install is one span in the business's trace (EE-121) with every
  * read and write of it inside.
  */
-export const installRules = Effect.fn("installRules")(function* (dir: string, { at = nowIso() }: { at?: string } = {}): Effect.fn.Return<Installed, Refused | IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const installRules = Effect.fn("installRules")(function* (dir: string, { at = nowIso() }: { at?: string } = {}): Effect.fn.Return<Installed, Refused | IoError | NotFound | ParseError, "kernel/Files"> {
   const files = yield* readRules(dir);
   const done = yield* writeTracked(dir, files, { at, owns: () => true });
   return { folder: dir, files, ...done } satisfies Installed;
@@ -379,7 +379,7 @@ export const HARNESS_FILES = [".claude/settings.json", ".mcp.json"] as const;
  * `.mcp.json` themselves among the denied places, so an agent cannot lift its own settings. Codex reads
  * ~/.codex/config.toml, a machine-level file outside the business folder, so it is refused and only printed.
  */
-export const installSandbox = Effect.fn("installSandbox")(function* (dir: string, { harness, worker, element, at = nowIso() }: { harness: string; worker?: string; element?: string; at?: string }): Effect.fn.Return<Installed, Refused | IoError | NotFound | ParseError, "naive/VentureFs"> {
+export const installSandbox = Effect.fn("installSandbox")(function* (dir: string, { harness, worker, element, at = nowIso() }: { harness: string; worker?: string; element?: string; at?: string }): Effect.fn.Return<Installed, Refused | IoError | NotFound | ParseError, "kernel/Files"> {
   if (harness !== "claude-code") return yield* Effect.fail(new Refused({
     rule: "sandbox-install-harness",
     message: harness === "codex"

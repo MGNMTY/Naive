@@ -118,7 +118,7 @@ export function requirementProblems(i: LedgerInputs): Problems {
 }
 
 /** One venture's ledger, read from disk. */
-export const ledgerOf = Effect.fnUntraced(function* (dir: string, venture: string): Effect.fn.Return<LedgerInputs, NaiveError, "naive/VentureFs"> {
+export const ledgerOf = Effect.fnUntraced(function* (dir: string, venture: string): Effect.fn.Return<LedgerInputs, NaiveError, "kernel/Files"> {
   const live = yield* readGoals(dir);
   const ids = new Set(live.map((g) => g.goal.id));
   const drafts = (yield* readDraftGoals(dir)).filter((d) => !ids.has(d.goal.id));
@@ -126,10 +126,10 @@ export const ledgerOf = Effect.fnUntraced(function* (dir: string, venture: strin
 });
 
 /** Every venture folder under a directory: the ones that hold a venture.json. Hidden folders and node_modules are skipped. */
-export const venturesIn = Effect.fn("venturesIn")(function* (dir: string): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
+export const venturesIn = Effect.fn("venturesIn")(function* (dir: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
-  const walk = Effect.fnUntraced(function* (d: string): Effect.fn.Return<void, NaiveError, "naive/VentureFs"> {
+  const walk = Effect.fnUntraced(function* (d: string): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
     if (yield* isVentureDirEffect(d)) out.push(d);
     for (const name of yield* fs.list(d)) {
       if (name === "node_modules" || name.startsWith(".") || name.startsWith("_")) continue;
@@ -144,7 +144,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const [dir] = args.filter((a) => !a.startsWith("--"));
   const json = args.includes("--json");
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/checks/check-goals.ts <workspace or venture dir> [--json]" });
     const roots = yield* venturesIn(dir);
     if (!roots.length) return yield* new CannotRun({ message: `no venture.json in ${dir} or below it` });

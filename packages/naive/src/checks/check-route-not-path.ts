@@ -65,7 +65,7 @@ export function filesUnder(root: string): string[] {
 }
 
 /** Every finding in the skills, function agents and harness adapters of the repository at root. */
-export const checkRouteNotPath = Effect.fn("checkRouteNotPath")(function* (root: string): Effect.fn.Return<{ files: string[], findings: Finding[] }, CannotRun, "naive/VentureFs"> {
+export const checkRouteNotPath = Effect.fn("checkRouteNotPath")(function* (root: string): Effect.fn.Return<{ files: string[], findings: Finding[] }, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const table = writeRoutes();
   const files = filesUnder(root);

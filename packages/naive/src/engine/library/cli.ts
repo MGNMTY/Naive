@@ -38,8 +38,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!dirArg) return yield* usage("naive library: name the library folder with --to <dir> or NAIVE_LIBRARY_DIR");
     const dir = resolve(dirArg);
     // Every query reads the index the import wrote; a folder with none fails NotFound before anything runs.
-    const reading = <A, E>(effect: Effect.Effect<A, E, "naive/LibraryStore" | "naive/VentureFs">) => effect.pipe(Effect.provide(SqliteLibrary(dir, { readOnly: true })));
-    const writing = <A, E>(effect: Effect.Effect<A, E, "naive/LibraryStore" | "naive/VentureFs">) => effect.pipe(Effect.provide(SqliteLibrary(dir)));
+    const reading = <A, E>(effect: Effect.Effect<A, E, "naive/LibraryStore" | "kernel/Files">) => effect.pipe(Effect.provide(SqliteLibrary(dir, { readOnly: true })));
+    const writing = <A, E>(effect: Effect.Effect<A, E, "naive/LibraryStore" | "kernel/Files">) => effect.pipe(Effect.provide(SqliteLibrary(dir)));
     if (sub === "import") {
       if (!args.length) return yield* usage("naive library import: name at least one business folder");
       const results = yield* writing(Effect.forEach(args, (b) => importBusiness(dir, resolve(b), { texts: flag("texts") })));

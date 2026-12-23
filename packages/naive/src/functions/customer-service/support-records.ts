@@ -10,11 +10,11 @@ import type { SupportCase, SupportPolicy } from "../../records/types/records.d.t
 export const isOpenCase = (c: Pick<SupportCase, "status">): boolean => c.status === "new" || c.status === "open" || c.status === "waiting-on-customer";
 
 /** Every support case the business holds. */
-export const casesOf = (dir: string): Effect.Effect<SupportCase[], IoError, "naive/VentureFs"> =>
+export const casesOf = (dir: string): Effect.Effect<SupportCase[], IoError, "kernel/Files"> =>
   Effect.map(recordsUnder<SupportCase>(dir, "support/cases"), (all) => all.map((c) => c.record));
 
 /** The support policy, or null when the business has written none. */
-export const policyOf = (dir: string): Effect.Effect<SupportPolicy | null, never, "naive/VentureFs"> =>
+export const policyOf = (dir: string): Effect.Effect<SupportPolicy | null, never, "kernel/Files"> =>
   readRecord<SupportPolicy>(dir, "support/policy.json");
 
 /** The hours from one instant to another, or null when either is missing or is not a time. Pure. */
