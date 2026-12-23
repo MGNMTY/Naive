@@ -9,7 +9,7 @@ import { Request } from "../records/types/request.record.ts";
 import { ValidationProblem } from "../records/types/validation-problem.record.ts";
 import { Records, RecordUnreadable, type RecordAt, versionOf } from "./records.ts";
 
-/** One record as the case wants it kept: its text as written, so a case can keep one that is not a record. */
+/** One record as the case wants it kept: its text as written, so a case can keep one that is not a record. One id twice is one record written twice. */
 export interface Held {
   readonly type: RecordHandle;
   readonly id: string;
@@ -44,6 +44,16 @@ export const recordsSuite = (adapter: string, hold: (records: readonly Held[]) =
     const at = async (v: unknown) => live(ok(await read(hold([held(Request, "a", v)]), list(Request)))[0]).version;
     assert.equal(await at({ id: "a", n: 1 }), await at({ id: "a", n: 1 }));
     assert.notEqual(await at({ id: "a", n: 1 }), await at({ id: "a", n: 2 }));
+  });
+  it("the same content with its keys in another order, at any depth, is the same version", async () => {
+    const at = async (text: string) => live(ok(await read(hold([{ type: Request, id: "a", text }]), list(Request)))[0]).version;
+    assert.equal(await at("{\"a\":1,\"b\":{\"c\":2,\"d\":[3,4]}}"), await at("{\"b\":{\"d\":[3,4],\"c\":2},\"a\":1}"));
+    assert.notEqual(await at("{\"d\":[3,4]}"), await at("{\"d\":[4,3]}"));
+  });
+  it("a record written again reads as it was last written, with nothing left of a field that went", async () => {
+    const last = { id: "a", wants: "loan", new: { deep: null } };
+    const layer = hold([held(Request, "a", { id: "a", wants: "asset", old: 1 }), held(Request, "b", { id: "b" }), held(Request, "a", last)]);
+    assert.deepEqual(ok(await read(layer, list(Request))).map((r) => [r.id, live(r).value, live(r).version]), [["a", last, versionOf(last)], ["b", { id: "b" }, versionOf({ id: "b" })]]);
   });
   it("a missing record is none and a type with no records is an empty list, neither a failure", async () => {
     const layer = hold([held(Request, "a", { id: "a" })]);
