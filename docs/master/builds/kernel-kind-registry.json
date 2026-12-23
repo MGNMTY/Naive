@@ -34,17 +34,17 @@
       {
         "source": "docs/master/kernel/purpose-and-context/README.md",
         "case": "a business with Daedalus off has none of its kinds and none of its words",
-        "test": "packages/naive/test/naive-with-daedalus-test.ts"
+        "test": "scripts/naive-with-daedalus-test.ts"
       }
     ],
     "acceptance": [
       "packages/kernel/src/registry/kind-registry-test.ts",
-      "packages/naive/test/naive-with-daedalus-test.ts"
+      "scripts/naive-with-daedalus-test.ts"
     ],
-    "skeleton": "dca2f78b2de580632e61f756749c39400bff63d4",
+    "skeleton": "63395e73bc42f0f5e26fe471c5366cdc73d70a9e",
     "frozen": [
       "packages/kernel/src/registry/kind-registry-test.ts",
-      "packages/naive/test/naive-with-daedalus-test.ts"
+      "scripts/naive-with-daedalus-test.ts"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
   }

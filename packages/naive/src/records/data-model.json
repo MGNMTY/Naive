@@ -7780,6 +7780,10 @@
       "reason": "EE-483: by process and place, the record routes the programs still write as strings where the type should be imported, a list that may only shrink, read by packages/naive/src/checks/check-program-places.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/unread-fields.json",
+      "reason": "EE-483: the fields an element or a program states and no code that runs reads, by name, a list that may only shrink, read by packages/naive/src/checks/check-unread-fields.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/owed-names.json",
       "reason": "EE-483: per function and kind, how many names its elements and programs use for things that have no module yet, written by check-owed-names.ts --report and compared by it; a report of today's counts, not a record"
     },
@@ -7802,6 +7806,10 @@
     {
       "path": "packages/daedalus/scripts/dependency-rules.json",
       "reason": "The monorepo's known import cycles, read by packages/daedalus/scripts/dependency-rules.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/scripts/code-placement.json",
+      "reason": "The files that sit away from everything that uses them (EE-523), a list that may only shrink, read by packages/daedalus/scripts/code-placement.ts; repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/scripts/layers.json",
