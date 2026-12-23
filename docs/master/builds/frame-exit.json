@@ -22,7 +22,7 @@
       "packages/naive/src/engine/staffing-test.ts",
       "packages/naive/src/interfaces/tests/capability-lock-test.ts"
     ],
-    "skeleton": "112b6c8432480950a5bc0f13050fd2aef2d7b106",
+    "skeleton": "736560aa3186269c36add9bc9c88005cc9a9ef38",
     "frozen": [
       "packages/naive/src/engine/position-test.ts",
       "packages/naive/src/engine/need-now-test.ts",
