@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/naive/src/records/reference-places-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b460030079da1c1574be83445c5c347051ab525d",
     "frozen": [
       "packages/naive/src/records/reference-places-test.ts"
     ],

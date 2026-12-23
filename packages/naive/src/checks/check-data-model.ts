@@ -26,6 +26,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { PACKAGE_FUNCTION, ventureFile } from "../core/venture-paths.ts";
 import { globRegExp, pathKind, recordsIn, venturePaths } from "../records/index.ts";
+import { misplaced } from "../records/reference-places.ts";
 import { validateValue } from "../records/validate.ts";
 import type { DataModel, DecisionRights, DepartmentCatalog, Layer } from "../records/types/records.d.ts";
 
@@ -81,6 +82,10 @@ for (const r of types.values()) for (const ref of r.refs ?? []) {
   if (ref.checked_by && !existsSync(join(root, ref.checked_by))) errors.push(`${r.id}.${ref.field}: check ${ref.checked_by} not found`);
   if (!ref.checked_by) warnings.push(`${r.id}.${ref.field} -> ${ref.to}: nothing checks this reference yet`);
 }
+/** A record type's JSON schema, or null when it has none. */
+const schemaOf = (r: RecordType): { properties?: Record<string, { type?: unknown }> } | null =>
+  r.schema?.endsWith(".json") && existsSync(records.recordPath(r.schema)) ? JSON.parse(readFileSync(records.recordPath(r.schema), "utf8")) : null;
+errors.push(...misplaced(types.values(), schemaOf));
 // Kinds (hosted working copy design, section 2): an append-only record type is a log, and a log is append-only.
 for (const r of types.values()) if ((r.form === "json-lines") !== (r.kind === "log")) errors.push(`${r.id}: kind ${r.kind ?? "record"} with form ${r.form ?? "json"}; a record type is a log exactly when its form is json-lines`);
 // A typescript record (a recipe) is a .ts file. Its schema governs what the module exports, so validate.ts never reads it.
@@ -96,7 +101,7 @@ for (const r of types.values()) if (r.form === "typescript" && r.paths.some((p) 
 for (const r of types.values()) {
   if (!r.settles) continue;
   if (r.writer !== "projection") errors.push(`${r.id}: settles needs writer projection; only a projected record is scored`);
-  const props: Record<string, { type?: unknown }> = r.schema && existsSync(records.recordPath(r.schema)) ? JSON.parse(readFileSync(records.recordPath(r.schema), "utf8")).properties ?? {} : {};
+  const props = schemaOf(r)?.properties ?? {};
   for (const f of Object.keys(r.settles.loss ?? {})) if (!(f in props)) errors.push(`${r.id}: settles.loss names ${f}, which is not a property of ${r.schema}`);
   for (const f of Object.keys(r.settles.forecasts ?? {})) {
     if (!(f in props)) errors.push(`${r.id}: settles.forecasts names ${f}, which is not a property of ${r.schema}`);

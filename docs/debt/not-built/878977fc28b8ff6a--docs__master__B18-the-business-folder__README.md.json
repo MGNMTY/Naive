@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B18-the-business-folder/README.md",
+  "anchor": "878977fc28b8ff6a",
+  "owner": "F-master",
+  "text": "That every reference names a record in the folder is not checked (not built). The data model declares 519 references (`refs`), each a field and the record type it names, but not how a value names its target: by the target's `id`, its file name, an item of a list record, or an entry of a catalog the Naive platform ships. Reading every value as a folder record's `id` or file name gave false findings on all five examples."
+}

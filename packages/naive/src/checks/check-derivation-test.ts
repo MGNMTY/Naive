@@ -62,7 +62,7 @@ try {
   t("refsAt reads a string, an array and a field inside an array",
     refsAt({ parent: "end" }, "parent").join() === "end"
     && refsAt({ goals: ["end", "price/paying"] }, "goals").join() === "end,price/paying"
-    && refsAt({ criteria: [{ serves: ["m1"] }, { serves: ["m2"] }] }, "criteria.serves").join() === "m1,m2"
+    && refsAt({ criteria: [{ serves: ["m1"] }, { serves: ["m2"] }] }, "criteria[].serves").join() === "m1,m2"
     && refsAt({ parent: null }, "parent").length === 0
     && refsAt({}, "parent").length === 0);
   t("a held draft stands at proposed whatever it says", stageOf(goal("end", { status: "active" })) === "open" && stageOf(spec("goal", { id: "end", status: "active" }, true)) === "proposed");

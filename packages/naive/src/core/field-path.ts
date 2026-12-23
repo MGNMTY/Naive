@@ -2,7 +2,7 @@
 // reader uses:
 //
 //   a.b          the field b of the object at a
-//   a[].b        the field b of every item of the list at a
+//   a[].b        the field b of every item of the list at a, or of every value of the map at a
 //   a[key].b     the field b of one item: the item of the list whose id is key, or the value of the
 //                map at that key
 //
@@ -19,7 +19,7 @@
 //
 // Pure: no I/O, no clock. Imports nothing in the repository.
 
-/** One step of a field path: a field, every item of a list, or one item of a list or map. */
+/** One step of a field path: a field, every item of a list or map, or one item of either. */
 export type PathStep =
   | { readonly k: "field"; readonly name: string }
   | { readonly k: "each" }
@@ -92,7 +92,7 @@ const step = (values: readonly unknown[], s: PathStep): unknown[] => {
   const out: unknown[] = [];
   for (const v of values) {
     if (s.k === "field") { if (isObject(v) && v[s.name] !== undefined) out.push(v[s.name]); continue; }
-    if (s.k === "each") { if (Array.isArray(v)) out.push(...v); continue; }
+    if (s.k === "each") { if (Array.isArray(v)) out.push(...v); else if (isObject(v)) out.push(...Object.values(v)); continue; }
     const one = Array.isArray(v) ? itemOf(v, s.key) : isObject(v) ? v[s.key] : undefined;
     if (one !== undefined) out.push(one);
   }
@@ -118,7 +118,7 @@ export function valueAt(body: unknown, path: string | readonly PathStep[]): unkn
 }
 
 /** The part of a JSON Schema a path is resolved against. */
-type Node = { properties?: Record<string, unknown>; items?: unknown; additionalProperties?: unknown; patternProperties?: Record<string, unknown>; $ref?: string };
+type Node = { properties?: Record<string, unknown>; items?: unknown; additionalProperties?: unknown; patternProperties?: Record<string, unknown>; $ref?: string; allOf?: unknown; anyOf?: unknown; oneOf?: unknown };
 
 const node = (v: unknown): Node | null => (isObject(v) ? (v as Node) : null);
 
@@ -140,37 +140,34 @@ const mapValue = (n: Node): unknown => {
   return patterns.length === 1 ? patterns[0] : undefined;
 };
 
+/** A part of a schema and every branch it combines, each with its local references followed. */
+const branches = (at: unknown, defs: Record<string, unknown>): readonly Node[] => {
+  const n = node(resolve(at, defs));
+  return n ? [n, ...[n.allOf, n.anyOf, n.oneOf].flatMap((b) => (Array.isArray(b) ? b : [])).flatMap((b) => branches(b, defs))] : [];
+};
+
 /**
- * Whether a JSON Schema declares the place a path names: a `field` step is a declared property, `[]`
- * and `[key]` are the items of a declared list, and `[key]` is also the value of a free map (a brand's
- * colour tokens). A list is never crossed by a `field` step, so `steps.do` is refused where
- * `steps[].do` holds. A step into a reference the schema does not resolve is accepted, because a
+ * Whether a JSON Schema declares the place a path names: a `field` step is a declared property, and `[]`
+ * and `[key]` are the items of a declared list or the values of a free map (a brand's colour tokens). A
+ * list is never crossed by a `field` step, so `steps.do` is refused where `steps[].do` holds. A place one
+ * branch of an `allOf`, `anyOf` or `oneOf` declares is declared, because some record holds it. A step into a reference the schema does not resolve is accepted, because a
  * referenced part's fields are that part's own business.
  */
 export function schemaHasPath(schema: unknown, path: string | readonly PathStep[]): boolean {
   const steps = typeof path === "string" ? parseFieldPath(path) : path;
   if (!steps || !steps.length) return false;
   const defs = isObject(schema) && isObject(schema.$defs) ? schema.$defs : {};
-  let at: unknown = schema;
+  let at: readonly unknown[] = [schema];
   for (const s of steps) {
-    at = resolve(at, defs);
-    const n = node(at);
-    if (!n) return false;
-    if (typeof n.$ref === "string") return true;
-    if (s.k === "field") {
-      if (!isObject(n.properties) || !(s.name in n.properties)) return false;
-      at = n.properties[s.name];
-      continue;
+    const next: unknown[] = [];
+    for (const n of at.flatMap((x) => branches(x, defs))) {
+      if (typeof n.$ref === "string") return true;
+      if (s.k === "field") { if (isObject(n.properties) && s.name in n.properties) next.push(n.properties[s.name]); continue; }
+      const inside = n.items ?? mapValue(n);
+      if (inside !== undefined) next.push(inside);
     }
-    if (s.k === "each") {
-      if (n.items === undefined) return false;
-      at = n.items;
-      continue;
-    }
-    if (n.items !== undefined) { at = n.items; continue; }
-    const value = mapValue(n);
-    if (value === undefined) return false;
-    at = value;
+    if (!next.length) return false;
+    at = next;
   }
   return true;
 }

@@ -38,6 +38,7 @@ import { join } from "node:path";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
+import { valuesAt } from "../core/field-path.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { allGoals } from "../engine/goals.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
@@ -150,7 +151,7 @@ export const DERIVATION: readonly Link[] = Object.freeze([
     elsewhere: "packages/naive/src/checks/check-bets.ts reports a bet a plan names in tests and does not have; a plan that refuted its bet is the method working, so a gone parent is no error here",
   },
   {
-    child: "exit-criteria", field: "criteria.serves", parent: "goal", refs: "goal-or-measure", verb: "serves",
+    child: "exit-criteria", field: "criteria[].serves", parent: "goal", refs: "goal-or-measure", verb: "serves",
     rules: [],
     elsewhere: "packages/naive/src/checks/check-telos.ts reports an exit criterion that serves an unknown measure",
   },
@@ -181,26 +182,12 @@ export function stageOf(r: SpecRecord): Stage {
   return words[status] ?? "proposed";
 }
 
-const descend = (values: readonly unknown[], segment: string): unknown[] => {
-  const out: unknown[] = [];
-  for (const v of values) {
-    if (Array.isArray(v)) out.push(...descend(v, segment));
-    else if (typeof v === "object" && v !== null) {
-      const next = (v as Record<string, unknown>)[segment];
-      if (next !== undefined && next !== null) out.push(next);
-    }
-  }
-  return out;
-};
-
 /**
- * The references a record holds at a link's field: a string, an array of strings, or the same field inside an array
- * of objects (criteria.serves). A field a record does not hold gives none.
+ * The references a record holds at a link's field: a string, an array of strings, or the same field of every item of
+ * a list (criteria[].serves). A field a record does not hold gives none.
  */
 export function refsAt(record: unknown, field: string): string[] {
-  let values: unknown[] = [record];
-  for (const segment of field.split(".")) values = descend(values, segment);
-  return values.flatMap((v) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" ? [v] : []));
+  return valuesAt(record, field).flat().filter((x): x is string => typeof x === "string");
 }
 
 /** The goals as the goal ledger's rules read them, so this check and check-goals resolve a reference the same way. */

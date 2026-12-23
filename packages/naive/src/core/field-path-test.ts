@@ -40,6 +40,7 @@ expect("[] reads the field of every item", same(valuesAt(body, "steps[].do"), ["
 expect("[] skips an item that lacks the field", same(valuesAt(body, "steps[].owners"), [["Ana"]]));
 expect("[id] reads the item with that id", same(valueAt(body, "steps[book].do"), "Book"));
 expect("[n] reads the item at that index when no id matches", same(valueAt(body, "steps[1].do"), "Book"));
+expect("[] reads every value of a map", same(valuesAt(body, "cells[].value"), [1200, 30]));
 expect("[key] reads a map's value", valueAt(body, "cells[deal_size_usd].value") === 1200);
 expect("a field step never crosses a list", same(valuesAt(body, "steps.do"), []));
 expect("a path the parser refuses reads none", same(valuesAt(body, "steps..do"), []));
@@ -53,6 +54,7 @@ const schema = {
     steps: { type: "array", items: { $ref: "#/$defs/step" } },
     colors: { type: "object", additionalProperties: { type: "string" } },
     tokens: { type: "object", patternProperties: { "^[a-z]+$": { type: "object", properties: { hex: {} } } } },
+    slot: { type: "object", oneOf: [{ properties: { record: {} } }, { allOf: [{ properties: { column: {} } }] }] },
     part: { $ref: "other.schema.json#/$defs/thing" },
   },
   $defs: { step: { type: "object", properties: { do: { type: "string" } } } },
@@ -64,6 +66,8 @@ expect("[key].field reads one item of a list", schemaHasPath(schema, "steps[call
 expect("a field step over a list does not hold", !schemaHasPath(schema, "steps.do"));
 expect("[] over something that is not a list does not hold", !schemaHasPath(schema, "core[].promise"));
 expect("[key] reads a free map's value", schemaHasPath(schema, "colors[primary]") && !schemaHasPath(schema, "colors[primary].hex"));
+expect("[] reads every value of a free map, and no field of a closed object", schemaHasPath(schema, "tokens[].hex") && !schemaHasPath(schema, "core[]"));
+expect("a field one branch of a choice declares holds, and one no branch declares does not", schemaHasPath(schema, "slot.record") && schemaHasPath(schema, "slot.column") && !schemaHasPath(schema, "slot.missing"));
 expect("[key] reads one patternProperties value", schemaHasPath(schema, "tokens[brand].hex"));
 expect("[key] over a closed object does not hold", !schemaHasPath(schema, "core[promise]"));
 expect("a step into another file's part is accepted", schemaHasPath(schema, "part.anything.at.all"));
