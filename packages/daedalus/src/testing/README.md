@@ -37,7 +37,10 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/release-pin-test.ts` holds the pin to a released version, no newer than the package.
 - `node packages/daedalus/src/testing/kit-test.ts` tests which check runs from the released kit and which from the branch; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/runner-at-once-test.ts` tests what cases running at once share and what they do not, with a stand-in process; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/step-reads-test.ts` tests the selection and the fold, and traces a real run of the view sections test to show a new Daedalus view selects it; `node test.ts` runs it. `node test.ts --trace-reads <file> [--only <text>]` writes a trace, and `node packages/daedalus/src/testing/step-reads.ts --fold <file> --out <map>` folds it.
+
+The canary runs four cases at once and prints them in the corpus's order. Cases share git's list of worktrees and the download of the TLC jar, so those are taken one at a time. Each TLC run has its own temporary folder, because TLC unpacks its standard modules there under fixed names ([`tlcArgs` in case.ts](./case.ts)).
 
 Each case with edits runs in its own git worktree under `.git/daedalus/`, so the checkout under test is never written. Node does not strip types under `node_modules`, so the worktrees live under `.git`, where node still finds the checkout's `node_modules`.
 

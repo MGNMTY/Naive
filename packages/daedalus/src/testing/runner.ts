@@ -4,14 +4,14 @@
 // symlink to the checkout's node_modules right before observe() and removes only the symlink before git worktree remove,
 // so isolated execution works even when root is itself a git worktree or a pinned release checkout (EE-371).
 // Files through Files, processes through Process (EE-125).
-import { Effect, Schema } from "effect";
+import { Effect, Schema, Semaphore } from "effect";
 import { lstat, stat, symlink, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../../kernel/src/ports/process.ts";
-import { argvOf, Case, CheckEntry, judge, readExit, readTlc, type Edit, type Observed, type Outcome } from "./case.ts";
+import { argvOf, Case, CheckEntry, judge, readExit, readTlc, tlcArgs, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 
 /** The corpus beside this folder: the check registry, the cases (each file an array) and the baseline. */
@@ -203,27 +203,28 @@ const tlaOf = (root: string) =>
     catch: (e) => new CannotRun({ message: `cannot load ${root}/packages/daedalus/scripts/tla.ts: ${String(e)}` }),
   });
 
-/** Runs TLC on one config of one model, as written, and reads which rule broke. */
-const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: string): Effect.fn.Return<Observed, CannotRun, "kernel/Files" | "kernel/Process"> {
+/** Runs TLC on one config of one model, as written, and reads which rule broke. The jar is asked for one run at a time,
+ * because the first ask on a machine downloads it. */
+const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: string, shared: Semaphore.Semaphore): Effect.fn.Return<Observed, CannotRun, "kernel/Files" | "kernel/Process"> {
   const fs = yield* Files;
   const { moduleFor, tlaJar } = yield* tlaOf(root);
   const module = moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`cannot list ${folder}`))), cfg);
   if (module === undefined) return yield* new CannotRun({ message: `no one .tla module in ${folder} for ${cfg}` });
-  const jar = yield* tlaJar().pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
+  const jar = yield* shared.withPermit(tlaJar()).pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
   const meta = yield* fs.makeTempDirectory("daedalus-tlc-").pipe(Effect.mapError(cannot("cannot make a TLC folder")));
   const r = yield* runProcess({
     feature: "daedalus-canary", command: process.env["JAVA"] ?? "java", cwd: folder,
-    args: ["-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module],
+    args: tlcArgs(jar, meta, cfg, module),
   }).pipe(Effect.mapError((e) => new CannotRun({ message: e.message })), Effect.ensuring(Effect.ignore(fs.remove(meta))));
   return readTlc(r.status, r.stdout);
 });
 
 /** Runs one case in the checkout at `dir`, at the given commits. */
-const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: Case, commits: { base: string; head: string }) {
+const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: Case, commits: { base: string; head: string }, shared: Semaphore.Semaphore) {
   if (entry.run._tag === "tlc") {
     const [model, cfg] = c.args ?? [];
     if (model === undefined || cfg === undefined) return yield* new CannotRun({ message: `${c.id}: a TLC case's args are the model folder and the config` });
-    return yield* tlc(dir, join(dir, model), cfg);
+    return yield* tlc(dir, join(dir, model), cfg, shared);
   }
   const [command, ...args] = argvOf(entry.run.argv, c, commits);
   if (command === undefined) return yield* new CannotRun({ message: `${entry.id} has no command` });
@@ -231,34 +232,39 @@ const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: 
   return readExit(r.status, `${r.stdout}\n${r.stderr}`.trim());
 });
 
-/** Runs one case against the checkout at `root` and judges it. A check that cannot run is an outcome, never a failure of the run. */
-export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, entry: CheckEntry, c: Case): Effect.fn.Return<Result, never, "kernel/Files" | "kernel/Process"> {
+/**
+ * Runs one case against the checkout at `root` and judges it. A check that cannot run is an outcome, never a failure of
+ * the run. `shared` holds what cases running at once take in turn: git's list of worktrees and the jar's download.
+ */
+export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, entry: CheckEntry, c: Case, shared: Semaphore.Semaphore = Semaphore.makeUnsafe(1)): Effect.fn.Return<Result, never, "kernel/Files" | "kernel/Process"> {
   const fs = yield* Files;
   const plain = (c.base ?? []).length === 0 && (c.edits ?? []).length === 0;
   const run = plain
     ? Effect.gen(function* () {
       const head = yield* git(root, ["rev-parse", "HEAD"]);
-      return yield* observe(root, entry, c, { base: head, head });
+      return yield* observe(root, entry, c, { base: head, head }, shared);
     })
     : Effect.gen(function* () {
       const common = yield* git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
       const dir = join(common, "daedalus", c.id);
-      if (yield* fs.exists(dir)) {
-        yield* unlinkWorktreeNodeModules(dir);
-        yield* git(root, ["worktree", "remove", "--force", dir]);
-      }
-      yield* git(root, ["worktree", "prune"]);
-      yield* git(root, ["worktree", "add", "--quiet", "--detach", dir, "HEAD"]);
+      yield* shared.withPermit(Effect.gen(function* () {
+        if (yield* fs.exists(dir)) {
+          yield* unlinkWorktreeNodeModules(dir);
+          yield* git(root, ["worktree", "remove", "--force", dir]);
+        }
+        yield* git(root, ["worktree", "prune"]);
+        yield* git(root, ["worktree", "add", "--quiet", "--detach", dir, "HEAD"]);
+      }));
       return yield* Effect.gen(function* () {
         const base = yield* commitAll(dir, c.base ?? [], `canary ${c.id}: base`);
         const head = yield* commitAll(dir, c.edits ?? [], `canary ${c.id}: change`);
         const nmSource = yield* resolveNodeModulesSource(root);
         if (nmSource !== null) yield* linkWorktreeNodeModules(dir, nmSource);
-        return yield* observe(dir, entry, c, { base, head });
+        return yield* observe(dir, entry, c, { base, head }, shared);
       }).pipe(
         Effect.ensuring(
           unlinkWorktreeNodeModules(dir).pipe(
-            Effect.andThen(Effect.ignore(git(root, ["worktree", "remove", "--force", dir]))),
+            Effect.andThen(shared.withPermit(Effect.ignore(git(root, ["worktree", "remove", "--force", dir])))),
           ),
         ),
       );
@@ -267,14 +273,16 @@ export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, en
   return { case: c, observed, outcome: judge(c, observed) };
 });
 
-/** Runs every case of the corpus against the checkout at `root`, one at a time (each case's worktree is its own). */
+/** How many cases run at once: a hosted runner has four cores, and TLC runs on one worker. */
+const AT_ONCE = 4;
+
+/** Runs every case of the corpus against the checkout at `root`, a few at once, and returns the results in the corpus's order. */
 export const runCorpus = Effect.fn("daedalus.runCorpus")(function* (root: string, corpus: Corpus): Effect.fn.Return<readonly Result[], never, "kernel/Files" | "kernel/Process"> {
-  const results: Result[] = [];
-  for (const c of corpus.cases) {
+  const shared = yield* Semaphore.make(1);
+  return yield* Effect.forEach(corpus.cases, (c): Effect.Effect<Result, never, "kernel/Files" | "kernel/Process"> => {
     const entry = corpus.entries.find((e) => e.id === c.check);
-    results.push(entry === undefined
-      ? { case: c, observed: { verdict: "cannot-run", text: `no check entry ${c.check}` }, outcome: "cannot-run" }
-      : yield* runCase(root, entry, c));
-  }
-  return results;
+    return entry === undefined
+      ? Effect.succeed({ case: c, observed: { verdict: "cannot-run", text: `no check entry ${c.check}` }, outcome: "cannot-run" })
+      : runCase(root, entry, c, shared);
+  }, { concurrency: AT_ONCE });
 });

@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/runner-at-once-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "43a3f10b20fb926260c6c34850623282e382108e",
     "frozen": [
       "packages/daedalus/src/testing/runner-at-once-test.ts"
     ],
