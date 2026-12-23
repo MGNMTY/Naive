@@ -316,7 +316,7 @@ export const calibrationEffect = Effect.fn("calibrationEffect")(function* (dir: 
   const venture: unknown = yield* readJson(ventureFile(dir, "venture.json"));
   const id = typeof venture === "object" && venture !== null && "id" in venture && typeof venture.id === "string" ? venture.id : null;
   const current = typeof venture === "object" && venture !== null && "phase" in venture && typeof venture.phase === "string" ? venture.phase : null;
-  if (!id || !current) return yield* Effect.fail(new SchemaInvalid({ schema: "venture.schema.json", errors: [`${join(dir, "venture.json")} needs an id and a phase`] }));
+  if (!id || !current) return yield* Effect.fail(new SchemaInvalid({ schema: "venture.schema.json", errors: [`${ventureFile(dir, "venture.json")} needs an id and a phase`] }));
   const cfgFile = ventureFile(dir, CONFIG);
   const config: unknown = (yield* fs.exists(cfgFile)) ? yield* readJson(cfgFile) : {};
   const phase = opts.phase ?? current;

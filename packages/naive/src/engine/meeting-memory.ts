@@ -36,6 +36,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import { noulCall, type JudgeAnswer, type JudgeQuestion, type NoulAnswer } from "../core/judge-protocol.ts";
 import { lineOf, question, questionsBeside, type QuestionFile } from "../core/judge-questions.ts";
+import { ventureFile } from "../core/venture-paths.ts";
 import type { Meeting } from "../records/types/records.d.ts";
 import { judge } from "./caching.ts";
 import { decisionFile, propose } from "./decisions.ts";
@@ -149,8 +150,8 @@ export function memoryProposals(meeting: Meeting, read: MemoryRead, file: string
 /** A text file inside the venture, else null. An absolute path or one that leaves the venture is refused here, at the boundary. */
 function textInside(dir: string, rel: string | undefined): string | null {
   if (!rel || isAbsolute(rel)) return null;
-  const f = join(dir, rel);
-  if (relative(dir, f).startsWith("..") || !existsSync(f)) return null;
+  const inside = relative(dir, join(dir, rel)), f = ventureFile(dir, inside);
+  if (inside.startsWith("..") || !existsSync(f)) return null;
   return readFileSync(f, "utf8");
 }
 
@@ -229,8 +230,8 @@ async function proposeAsked(dir: string, prepared: Asked | { none: MemoryResult 
 /** A closed meeting, ready to ask, or the reason it is not. */
 function meetingAsked(dir: string, id: string): Asked | { none: MemoryResult } {
   const file = `operations/meetings/${id}.json`;
-  if (!existsSync(join(dir, file))) return { none: { kind: "none", meeting: id, why: `there is no meeting ${id} (${file})`, lines: [] } };
-  const meeting = JSON.parse(readFileSync(join(dir, file), "utf8")) as Meeting;
+  if (!existsSync(ventureFile(dir, file))) return { none: { kind: "none", meeting: id, why: `there is no meeting ${id} (${file})`, lines: [] } };
+  const meeting = JSON.parse(readFileSync(ventureFile(dir, file), "utf8")) as Meeting;
   if (meeting.status !== "closed") return { none: { kind: "none", meeting: id, why: `the meeting is ${meeting.status}; only a closed meeting is read for memory`, lines: [] } };
   const lines = memoryLines(meeting, textInside(dir, meeting.recording?.transcript));
   return {
