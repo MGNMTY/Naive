@@ -459,6 +459,8 @@ export const steps: Step[] = [
   ["view sections: every master design view has EE-406's 13 sections with text under each and the eight aspects on its black box and white box (EE-406)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
   ["view bindings: every white-box aspect answer names a binding that resolves, or none with a reason (EE-410)", "node", ["packages/daedalus/src/checks/check-view-bindings-test.ts"]],
   ["view sections check: each rule breaks on a copy (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections-test.ts"]],
+  ["draft check: Daedalus's rules read a draft wherever it sits, each breaks on a copy, and every view on main passes as a draft of itself (EE-527)", "node", ["packages/daedalus/src/checks/check-draft-test.ts"]],
+  ["Daedalus's skills: the plugin is listed and enabled, every skill's links resolve, and the way in names every instruction (EE-527)", "node", ["packages/daedalus/src/checks/daedalus-skills-test.ts"]],
   ["view sections, list retired: a view with one section removed fails and is named, and no list excuses it (EE-406, EE-409)", "node", ["packages/daedalus/src/checks/view-sections-retired-test.ts"]],
   ["view interfaces: every uses edge in a view's interface.json resolves, answered requests name a person, and README links between views with no edge are listed, a list that only shrinks (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces.ts"]],
   ["view interfaces check: each rule breaks on a copy (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces-test.ts"]],

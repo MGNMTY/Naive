@@ -1,11 +1,15 @@
-<!-- Added 2026-12-20 from Torian's shared bot skill "critical-path", at Torian's request that the roadmap and critical path distinction become a core part of Daedalus. Drafted by an agent; only a person puts a work instruction in force (EE-413). -->
-
+---
+name: critical-path
+description: "Use when Torian asks for the critical path, or a plan needs the order and count of the pull requests left before a milestone."
+---
 
 # Critical path
 
+Extends pstack's `principle-sequence-verifiable-units`.
+
 Use this work instruction whenever Torian asks for, or a plan needs, the repository's technical **critical path** before a milestone (such as "before feature builds start" or "before release"). It is the technical pull request execution playbook.
 
-Founder-facing usability roadmaps (the usability story, hero's journey, coda, standard of completion, and what each stage unlocks) belong to [roadmap](./roadmap.md), not to this instruction. When Torian asks for the roadmap, follow that instruction instead.
+Founder-facing usability roadmaps (the usability story, hero's journey, coda, standard of completion, and what each stage unlocks) belong to [roadmap](../roadmap/SKILL.md), not to this instruction. When Torian asks for the roadmap, follow that instruction instead.
 
 ## Unit of measure
 

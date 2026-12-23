@@ -1,4 +1,4 @@
-// Versioned work-instruction registry and loader for packages/daedalus/work-instructions/ (EE-413, EE-447).
+// Versioned work-instruction registry and loader for packages/daedalus/skills/ (EE-413, EE-447).
 // Imports Effect and neutral primitives from packages/kernel only; zero packages/naive imports.
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -30,7 +30,7 @@ export interface PromptBundle {
 }
 
 /** Relative directory inside the repository holding Daedalus work instructions. */
-export const WORK_INSTRUCTIONS_DIR = "packages/daedalus/work-instructions";
+export const WORK_INSTRUCTIONS_DIR = "packages/daedalus/skills";
 
 /** Default pinned pstack version metadata carried in releases (EE-369). */
 export const DEFAULT_PSTACK_VERSION = "0.15.51";
@@ -39,55 +39,55 @@ export const DEFAULT_PSTACK_VERSION = "0.15.51";
 export const DEFAULT_DAEDALUS_VERSION = "0.2.0";
 
 /**
- * Canonical registry of work instructions shipped in packages/daedalus/work-instructions/ (EE-413, EE-447).
+ * Canonical registry of work instructions shipped in packages/daedalus/skills/ (EE-413, EE-447).
  * Every entry names the pstack principle it extends and the method stages that declare it.
  */
 export const WORK_INSTRUCTION_SPECS: readonly WorkInstructionSpec[] = [
   {
     id: "gap-hunt",
-    file: "gap-hunt.md",
+    file: "gap-hunt/SKILL.md",
     status: "in-force",
     extendsPstackPrinciple: "attack-the-premise",
     stages: ["ground"],
   },
   {
     id: "concept-family",
-    file: "concept-family.md",
+    file: "concept-family/SKILL.md",
     status: "in-force",
     extendsPstackPrinciple: "model-the-domain",
     stages: ["ground", "sketch"],
   },
   {
     id: "runtime-view",
-    file: "runtime-view.md",
+    file: "runtime-view/SKILL.md",
     status: "in-force",
     extendsPstackPrinciple: "model-the-domain",
     stages: ["sketch"],
   },
   {
     id: "master-design",
-    file: "master-design.md",
+    file: "master-design/SKILL.md",
     status: "in-force",
     extendsPstackPrinciple: "foundational-thinking",
     stages: ["sketch", "agree"],
   },
   {
     id: "master-build",
-    file: "master-build.md",
+    file: "master-build/SKILL.md",
     status: "in-force",
     extendsPstackPrinciple: "sequence-verifiable-units",
     stages: ["build", "verify", "ship"],
   },
   {
     id: "state-machines-and-effect",
-    file: "state-machines-and-effect.md",
+    file: "state-machines-and-effect/SKILL.md",
     status: "in-force",
     extendsPstackPrinciple: "model-the-domain",
     stages: ["sketch", "build"],
   },
   {
     id: "decision-record",
-    file: "decision-record.md",
+    file: "decision-record/SKILL.md",
     status: "in-force",
     extendsPstackPrinciple: "encode-lessons-in-structure",
     stages: ["agree"],

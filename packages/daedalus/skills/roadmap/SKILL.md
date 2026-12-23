@@ -1,11 +1,15 @@
-<!-- Added 2026-12-20 from Torian's shared bot skill "roadmap", at Torian's request that the roadmap and critical path distinction become a core part of Daedalus. Drafted by an agent; only a person puts a work instruction in force (EE-413). -->
-
+---
+name: roadmap
+description: "Use when Torian asks for a roadmap or where everything stands: what it is all working toward, where we are today, and what each stage unlocks."
+---
 
 # Roadmap
 
+Extends pstack's `principle-outcome-oriented-execution`.
+
 Use this work instruction whenever Torian asks for a **roadmap** (not a "critical path"). A roadmap is a usability story and hero's journey anchored to the project's coda and standard of completion: what everything is working toward, where we stand today, and what each stage unlocks for Torian to actually accomplish in the real world.
 
-Technical pull request sequencing (pull request counts, sequential chain depth, concurrent width, checkpoints) belongs to [critical-path](./critical-path.md), not to this instruction. When Torian asks for the critical path, follow that instruction instead.
+Technical pull request sequencing (pull request counts, sequential chain depth, concurrent width, checkpoints) belongs to [critical-path](../critical-path/SKILL.md), not to this instruction. When Torian asks for the critical path, follow that instruction instead.
 
 ## Core principles
 
@@ -16,7 +20,7 @@ Technical pull request sequencing (pull request counts, sequential chain depth, 
 
 ## Steps
 
-1. **Read the project's real roadmap state.** Inspect the repository's roadmap specs, stage definitions, exit conditions, coda and current completion status, so every claim is grounded in live facts. In this repository that means the generated master roadmap (`docs/master/roadmap/README.md`), the plan (`docs/master/roadmap/plan.json` and `docs/master/roadmap/items/`), the output of `node packages/daedalus/scripts/roadmap-state.ts`, the open pull requests and main's `git log`. The roadmap is derived, never written by hand (see [BUILDERS.md](../BUILDERS.md), "Status updates and the roadmap").
+1. **Read the project's real roadmap state.** Inspect the repository's roadmap specs, stage definitions, exit conditions, coda and current completion status, so every claim is grounded in live facts. In this repository that means the generated master roadmap (`docs/master/roadmap/README.md`), the plan (`docs/master/roadmap/plan.json` and `docs/master/roadmap/items/`), the output of `node packages/daedalus/scripts/roadmap-state.ts`, the open pull requests and main's `git log`. The roadmap is derived, never written by hand (see [BUILDERS.md](../../BUILDERS.md), "Status updates and the roadmap").
 2. **Open with the Coda and Standard of Completion.** State in two to four plain sentences what the finished product lets Torian do every day and what separates "built" from "proven". For Naive, the coda is a real business in a box, hosted on Cloudflare, that runs a real company every day through signed acts on a timeline.
 3. **Walk the journey stage by stage.** For each stage (past, current and future):
    - Name the stage and its status (done, where we are now, up next, future).
