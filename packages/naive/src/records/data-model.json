@@ -748,21 +748,25 @@
         {
           "field": "parts[].slot.record",
           "to": "telos",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-target.ts"
         },
         {
           "field": "parts[].slot.record",
           "to": "goal",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-target.ts"
         },
         {
           "field": "parts[].slot.record",
           "to": "requirement",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-target.ts"
         },
         {
           "field": "parts[].slot.record",
           "to": "bet",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-target.ts"
         },
         {
@@ -773,6 +777,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-target.ts"
         },
         {

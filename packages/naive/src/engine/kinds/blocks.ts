@@ -13077,6 +13077,7 @@ export const KEPT_RECORDS: readonly KeptRecord[] = [
   {"record":"site-presence","schema":"site-presence.schema.json","key":"one"},
   {"record":"support-policy","schema":"support-policy.schema.json","key":"one","refs":[{"field":"channels[].connection","kind":"connection","edge":"naive:feeds"}]},
   {"record":"swot","schema":"swot.schema.json","key":"one"},
+  {"record":"target-architecture","schema":"target-architecture.schema.json","key":"given","refs":[{"field":"parts[].slot.record","kind":"telos","edge":"on","one":true},{"field":"parts[].slot.record","kind":"goal","edge":"on"},{"field":"parts[].slot.record","kind":"requirement","edge":"on"},{"field":"parts[].slot.record","kind":"bet","edge":"on"},{"field":"product","kind":"product","edge":"on"}]},
   {"record":"team","schema":"team.schema.json","key":"id","refs":[{"field":"members[].seat","kind":"role","edge":"member-of","dependent":"other"},{"field":"members[].worker","kind":"worker","edge":"member-of","dependent":"other"},{"field":"lead.role","kind":"role","edge":"naive:accountable"},{"field":"interactions[].team","kind":"team","edge":"relates"}]},
   {"record":"team-plan","schema":"team-plan.schema.json","key":"one","refs":[{"field":"roles[].authority","kind":"decision-rights","edge":"on","one":true},{"field":"roles[].id","kind":"role","edge":"on"}]},
   {"record":"telos","schema":"telos.schema.json","key":"one","refs":[{"field":"owner_outcome.path","kind":"exit","edge":"relates","one":true}]},

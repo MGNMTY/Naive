@@ -3,21 +3,25 @@
 // unchanged: a person may write a part, and an agent may add or reword a part nobody has accepted, but may not
 // set, change or remove an acceptance, and may not change or remove a part a person accepted.
 //
-// Each part is its own node, `target-part/<id>`. The record claims the state the door passes in: absent when
-// the part is new, proposed when it is there and unaccepted, accepted when it names who accepted it or when.
-// Judging each intent against that state, rather than against the state the previous intent of the same write
-// reached, is enough for these rows, because an agent's first refusal is the one the old rule returned. Chaining
-// the state through a write is not built.
+// A part is absent when it is new, proposed when it is there and unaccepted, and accepted when a person accepted it.
+// Judging each intent of a folder's write against the state its record claims, rather than against the state the
+// previous intent of the same write reached, is enough for these rows, because an agent's first refusal is the one
+// the old rule returned.
 //
 // Accepting is door-elsewhere: the decision's merge, and `naive target accept`, are the doors that accept a
-// part. The sentences are the ones the router already returned, with `{id}` and `{by}` filled from the payload.
+// part. The sentences are the ones the router already returned, with who accepted it filled from the payload.
+//
+// At the kernel's door (`targetPartOver`) a part is the node `target-part/<target>#<part>`, and its target's record
+// becomes its events (record-events.ts). What a folder's commands check in the files, the guards read off the graph: a
+// target lists the part and has its slot, what it links is written, and whoever accepts it is who it says accepted it.
+// A change to an accepted part is the kernel's own `revise`, a person's alone, and an agent's waits as a draft.
 
-import type { Actor, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, FieldPath, GuardCtx, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission, Intent } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
 import type { TargetArchitecture } from "../../records/types/records.d.ts";
-import { isAccepted, partsById, samePart } from "../target-parts.ts";
+import { CONOPS_FIELD, isAccepted, partsById, samePart, TELOS_ROUTE, type Part } from "../target-parts.ts";
 
 const id = (s: string): KindId => s as KindId;
 const f = (s: string): FieldPath => s as FieldPath;
@@ -28,22 +32,52 @@ const NO_CLOCK = "" as Instant;
 export const STATUSES = ["absent", "proposed", "accepted"] as const;
 export type PartStatus = typeof STATUSES[number];
 
-interface PartData { readonly id: string }
-type PartEvents = {
-  add: { readonly id: string };
-  accept: { readonly id: string };
-  amend: { readonly id: string; readonly by: string };
-  remove: { readonly id: string; readonly by: string };
-};
+/** What a part's own events leave behind: what its record says of it. */
+export type PartData = Partial<Part>;
+type PartEvents = Record<"add" | "accept" | "withdraw" | "remove", PartData>;
+type Ctx = GuardCtx<PartStatus, PartData>;
+/** What is wrong with a part on a target of one level, from the slots and blocks Naive ships. */
+export type Slots = (part: Part, level: "business" | "product") => readonly string[];
 
 const asIs = <P,>(): (value: unknown) => Parsed<P> => (value): Parsed<P> => ({ ok: true, value: value as P });
 const PROPOSE = "naive target propose --part <file.json>";
 const acceptWhy = "only a person accepts a part of the target: an agent may not set or change accepted_by or accepted_at (part {id}). Propose it with " + PROPOSE + ", and a person accepts it with naive target accept {id} --by <person>";
 const amendWhy = "part {id} was accepted by {by}, so an agent may not change it: propose the change as a new part with " + PROPOSE + ", and a person accepts it";
-const removeWhy = "part {id} was accepted by {by}, so an agent may not remove it: a person removes it";
+const removeWhy = "part {id} was accepted by {accepted_by}, so an agent may not remove it: a person removes it";
 
-/** The kind. `add` is anyone's. The three that touch an acceptance, or a part a person accepted, are a person's and refuse an agent. */
-export const targetPart: NodeKind<PartStatus, PartData, PartEvents> = {
+/** The node a linked part rests on: the goal, requirement or bet its route names. The telos is a goal its route does not name. */
+const linked = ({ slot }: PartData): NodeId | null => {
+  const at = slot && "record" in slot ? /^strategy\/(goal|requirement|bet)s\/(.+)$/.exec(slot.record) : null;
+  return at ? nodeId(id(at[1]!), at[2]!) : null;
+};
+const onGraph = (slots: Slots): Readonly<Record<"fits" | "linked" | "names-who", (c: Ctx) => string | null>> => ({
+  fits: ({ state, payload, nodes }) => {
+    const part = { ...state.data, ...(payload as PartData | null) } as Part;
+    const lists = nodes("target-architecture").flatMap(({ stage, own }) => {
+      const t = own.data as { readonly level?: "business" | "product"; readonly parts?: readonly unknown[]; readonly [CONOPS_FIELD]?: unknown };
+      return stage !== "gone" && t.level && (t.parts?.includes(part.id) || t[CONOPS_FIELD] === part.id) ? [t.level] : [];
+    });
+    if (!part.slot || !part.origin) return "a part says the slot it fills and where it came from";
+    if (!lists.length) return `no target lists the part ${part.id}`;
+    const wrong = lists.map((level) => slots(part, level));
+    return wrong.some((w) => !w.length) ? null : wrong[0]!.join("; ");
+  },
+  linked: ({ state, payload, nodes }) => {
+    const part = { ...state.data, ...(payload as PartData | null) }, on = linked(part), telos = part.slot && "record" in part.slot && part.slot.record === TELOS_ROUTE;
+    const there = on ? nodes(parseNodeId(on)!.kind).some((n) => n.id === on && n.stage !== "absent")
+      : !telos || nodes("telos").some((n) => n.stage === "open" || n.stage === "done") || nodes("goal").some((n) => n.stage !== "absent" && (n.own.data as { readonly kind?: string }).kind === "venture");
+    return there ? null : `${part.id} links ${on ?? "the telos"}, which the business does not hold: write it first, since a target links a record and never copies it`;
+  },
+  "names-who": ({ payload, actor }) => {
+    const { accepted_by: who, accepted_at: when } = (payload as PartData | null) ?? {};
+    return who === actor.id && when ? null : `whoever accepts a part is who it says accepted it, and when: it says ${who ?? "nobody"}, and ${actor.id} accepts it`;
+  },
+});
+/** A registry nobody handed the slots: no part of a target goes anywhere. */
+const UNREAD: Slots = () => ["the slots a target has could not be read"];
+
+/** The kind. `add` is anyone's. The three that touch an acceptance, or take a part away, are a person's. */
+export const targetPartOver = (slots: Slots): NodeKind<PartStatus, PartData, PartEvents> => ({
   id: KIND,
   source: "events",
   states: {
@@ -55,26 +89,41 @@ export const targetPart: NodeKind<PartStatus, PartData, PartEvents> = {
   events: {
     add: { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone may add a part nobody has accepted", parse: asIs() },
     accept: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "door-elsewhere", why: acceptWhy, parse: asIs() },
-    amend: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "door-elsewhere", why: amendWhy, parse: asIs() },
+    withdraw: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person takes a proposed part off the target", parse: asIs() },
     remove: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "door-elsewhere", why: removeWhy, parse: asIs() },
   },
   moves: [
-    { from: "absent", on: "add", to: "proposed" },
-    { from: ["absent", "proposed", "accepted"], on: "accept", to: "accepted" },
-    { from: "accepted", on: "amend", to: "same" },
+    { from: "absent", on: "add", to: "proposed", when: ["fits", "linked"] },
+    { from: ["absent", "proposed", "accepted"], on: "accept", to: "accepted", when: ["fits", "linked", "names-who"] },
+    { from: "proposed", on: "withdraw", to: "absent" },
     { from: "accepted", on: "remove", to: "absent" },
   ],
+  guards: onGraph(slots),
+  // A part that is gone says nothing, so one added again later starts from its own words.
+  reduce: (data, { kind, payload }, to): PartData => (to === "absent" || kind === "remove" ? { id: data.id ?? "" } : { ...data, ...payload }),
+  // An accepted part keeps its slot: a part of another slot is another part.
+  fields: { accepted: { frozen: [f("slot")] } },
+  produces: producer(["contains", "on"], ({ id: own, s, data }) => {
+    const target = parseNodeId(own), on = linked(data);
+    return s === "absent" ? [] : [
+      ...(target?.part ? [{ kind: "contains", dependent: nodeId(id("target-architecture"), target.key), at: f("id") } as const] : []),
+      ...(on ? [{ kind: "on", on, at: f("slot.record") } as const] : []),
+    ];
+  }),
   stored: {
     record: "target-architecture",
     parts: f("parts"),
-    // The record holds many parts. The door reads each one, so the whole record claims no single status.
-    read: (record: unknown) => (typeof record === "object" ? null : null),
+    /** One part of the record: the state it claims is whether it names who accepted it. */
+    read: (part: unknown) => (part !== null && typeof part === "object" ? { s: isAccepted(part as PartData) ? "accepted" : "proposed", data: part as PartData } : null),
     write: () => ({}),
   },
-};
+});
+export const targetPart = targetPartOver(UNREAD);
+/** The same rows where the commands have read the files: `naive target propose` and `accept` check the slot, the link and the name. */
+const IN_FOLDER: typeof targetPart = { ...targetPart, guards: { fits: () => null, linked: () => null, "names-who": () => null } };
 
 /** The kind described, for the Lean generator and the door. */
-export const REGISTERED: readonly RegisteredKind[] = [describe(targetPart)];
+export const REGISTERED: readonly RegisteredKind[] = [describe(IN_FOLDER)];
 const KINDS = new Map(REGISTERED.map((k) => [k.id, k]));
 
 const partNode = (part: string): NodeId => nodeId(KIND, part);
@@ -85,10 +134,10 @@ const stateOf = (was: boolean, accepted: boolean): PartStatus => (was ? (accepte
  * change, then a change to a part a person accepted, and then a removal of one. The first refusal is the one
  * that rule returned.
  */
-function intentsOf(stored: Partial<TargetArchitecture> | null, input: Partial<TargetArchitecture> | null): { intent: Intent; s: PartStatus }[] {
+function intentsOf(stored: Partial<TargetArchitecture> | null, input: Partial<TargetArchitecture> | null): { intent: Intent; s: PartStatus; refuse?: string }[] {
   const before = partsById(stored);
   const after = partsById(input);
-  const out: { intent: Intent; s: PartStatus }[] = [];
+  const out: { intent: Intent; s: PartStatus; refuse?: string }[] = [];
   for (const [part, p] of after) {
     const was = before.get(part);
     const s = stateOf(!!was, isAccepted(was));
@@ -96,10 +145,10 @@ function intentsOf(stored: Partial<TargetArchitecture> | null, input: Partial<Ta
     if ((p.accepted_by ?? null) !== (was?.accepted_by ?? null) || (p.accepted_at ?? null) !== (was?.accepted_at ?? null))
       out.push({ s, intent: { node: partNode(part), kind: "accept", payload: { id: part } } });
     if (was && isAccepted(was) && !samePart(p, was))
-      out.push({ s: "accepted", intent: { node: partNode(part), kind: "amend", payload: { id: part, by: was.accepted_by ?? "a person" } } });
+      out.push({ s: "accepted", intent: { node: partNode(part), kind: "revise", payload: {} }, refuse: amendWhy.replace("{id}", part).replace("{by}", was.accepted_by ?? "a person") });
   }
   for (const [part, was] of before) if (isAccepted(was) && !after.has(part))
-    out.push({ s: "accepted", intent: { node: partNode(part), kind: "remove", payload: { id: part, by: was.accepted_by ?? "a person" } } });
+    out.push({ s: "accepted", intent: { node: partNode(part), kind: "remove", payload: { id: part, accepted_by: was.accepted_by ?? "a person" } } });
   return out;
 }
 
@@ -116,9 +165,9 @@ export function targetWriteRefusal({ stored, input, person }: { stored: Partial<
 export function targetAdmission(stored: unknown, input: unknown, actor: Actor): Admission {
   const before = stored && typeof stored === "object" ? stored as Partial<TargetArchitecture> : null;
   const after = input && typeof input === "object" ? input as Partial<TargetArchitecture> : null;
-  const built = intentsOf(before, after);
-  const states = new Map(built.map((b) => [b.intent.node, { s: b.s, data: {}, causes: [] as never[] }]));
-  return admit({
-    intents: built.map((b) => b.intent), states, actor, at: NO_CLOCK, override: null, unverified_counts: true,
-  }, KINDS);
+  // A change to an accepted part is no row of the table: the kernel gives every kind `revise`, which is a person's.
+  const results = intentsOf(before, after).map(({ intent, s, refuse }): Admission => (refuse !== undefined
+    ? actor.kind === "person" ? { then: "pass", events: [intent] } : { then: "refuse", rule: "door-elsewhere", why: refuse, run: null }
+    : admit({ intents: [intent], states: new Map([[intent.node, { s, data: {}, causes: [] }]]), actor, at: NO_CLOCK, override: null, unverified_counts: true }, KINDS)));
+  return results.find((r) => r.then !== "pass") ?? { then: "pass", events: results.flatMap((r) => (r.then === "pass" ? r.events : [])) };
 }

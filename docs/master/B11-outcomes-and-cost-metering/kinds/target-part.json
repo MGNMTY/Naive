@@ -43,15 +43,15 @@
           "why": "only a person accepts a part of the target: an agent may not set or change accepted_by or accepted_at (part {id}). Propose it with naive target propose --part <file.json>, and a person accepts it with naive target accept {id} --by <person>"
         },
         {
-          "kind": "amend",
+          "kind": "withdraw",
           "class": "act",
           "by": {
             "who": "person"
           },
-          "agent": "refuse",
-          "refuse_rule": "door-elsewhere",
+          "agent": "hold",
+          "refuse_rule": null,
           "overridable": false,
-          "why": "part {id} was accepted by {by}, so an agent may not change it: propose the change as a new part with naive target propose --part <file.json>, and a person accepts it"
+          "why": "a person takes a proposed part off the target"
         },
         {
           "kind": "remove",
@@ -62,7 +62,7 @@
           "agent": "refuse",
           "refuse_rule": "door-elsewhere",
           "overridable": false,
-          "why": "part {id} was accepted by {by}, so an agent may not remove it: a person removes it"
+          "why": "part {id} was accepted by {accepted_by}, so an agent may not remove it: a person removes it"
         }
       ],
       "moves": [
@@ -70,30 +70,45 @@
           "from": "absent",
           "on": "add",
           "to": "proposed",
-          "when": []
+          "when": [
+            "fits",
+            "linked"
+          ]
         },
         {
           "from": "absent",
           "on": "accept",
           "to": "accepted",
-          "when": []
+          "when": [
+            "fits",
+            "linked",
+            "names-who"
+          ]
         },
         {
           "from": "proposed",
           "on": "accept",
           "to": "accepted",
-          "when": []
+          "when": [
+            "fits",
+            "linked",
+            "names-who"
+          ]
         },
         {
           "from": "accepted",
           "on": "accept",
           "to": "accepted",
-          "when": []
+          "when": [
+            "fits",
+            "linked",
+            "names-who"
+          ]
         },
         {
-          "from": "accepted",
-          "on": "amend",
-          "to": "same",
+          "from": "proposed",
+          "on": "withdraw",
+          "to": "absent",
           "when": []
         },
         {
@@ -103,7 +118,11 @@
           "when": []
         }
       ],
-      "guards": []
+      "guards": [
+        "fits",
+        "linked",
+        "names-who"
+      ]
     }
   },
   "events": [
@@ -114,12 +133,12 @@
     },
     {
       "kind": "accept",
-      "payload": "target-architecture part: accepted_by (a person of the business, never a role) and accepted_at, by naive target accept or the merge of the target's decision",
+      "payload": "target-architecture part: accepted_by, who is the person who sends it, and accepted_at, by naive target accept or the merge of the target's decision",
       "sender": "person"
     },
     {
-      "kind": "amend",
-      "payload": "target-architecture part: the changed slot, value or origin of a part a person accepted",
+      "kind": "withdraw",
+      "payload": "target-architecture: the parts list without a part nobody accepted",
       "sender": "person"
     },
     {
@@ -132,7 +151,12 @@
     {
       "name": "an accepted part's value is a person's choice",
       "tla": "AcceptedByPerson",
-      "predicate": "accept, amend and remove are by person with agent refuse (door-elsewhere) in packages/naive/src/engine/kinds/target-part.ts; acceptPart in packages/naive/src/engine/target.ts refuses a name that is not a person of the business; check-target refuses a role named as the one who accepted"
+      "predicate": "accept and remove are by person with agent refuse (door-elsewhere) in packages/naive/src/engine/kinds/target-part.ts, and a change to an accepted part is the kernel's revise, a person's; acceptPart in packages/naive/src/engine/target.ts refuses a name that is not a person of the business; check-target refuses a role named as the one who accepted"
+    },
+    {
+      "name": "a part says who accepted it",
+      "tla": "SaysWhoAccepted",
+      "predicate": "the names-who guard on accept in packages/naive/src/engine/kinds/target-part.ts: accepted_by is the actor of the event"
     }
   ],
   "operations": [

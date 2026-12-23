@@ -8,8 +8,8 @@ import { ventureFile } from "../core/venture-paths.ts";
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** The route a linked part names for the telos. */
-export const TELOS_ROUTE = "strategy/telos";
+import { TELOS_ROUTE } from "./target-parts.ts";
+export { TELOS_ROUTE };
 
 /**
  * Where a venture holds its telos: an unmigrated strategy/telos.json, which keeps no status (status null), else the

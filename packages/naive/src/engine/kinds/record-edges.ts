@@ -26,10 +26,13 @@ export interface NodeOf { readonly kind: string; readonly one: boolean }
 export const BY_HAND: Readonly<Record<string, string>> = {
   bet: "bet", connection: "connection", "decision-record": "decision", permission: "permission", "pre-registration": "pre-registration", role: "role", "signing-key": "signing-key", worker: "worker",
 };
+/** The record types whose lists hold nodes of a hand-written kind: the lists, and the kind of what they hold. */
+export const PARTS_BY_HAND: Readonly<Record<string, { readonly kind: string; readonly lists: readonly string[] }>> = {
+  "target-architecture": { kind: "target-part", lists: ["parts", "concept_of_operations"] },
+};
 /** The record types with a hand-written kind that no reference can name as a node, each with why. */
 export const NOT_ONE_NODE: Readonly<Record<string, string>> = {
   artifact: "a document is one node per rung, and a reference names the document and no rung",
-  "target-architecture": "each of its parts is a node, and a reference names the plan and no part",
   venture: "the phase it holds is keyed by the whole business",
 };
 

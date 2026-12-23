@@ -27,6 +27,8 @@ export const productFile = (product: string): string => `strategy/target/product
 /** The route of the business target, and of a product's. */
 export const BUSINESS_ROUTE = "strategy/target";
 export const productRoute = (product: string): string => `strategy/target/products/${product}`;
+/** The route a linked part names for the telos. */
+export const TELOS_ROUTE = "strategy/telos";
 /** The field that holds the concept of operations (ISO/IEC/IEEE 29148), and the id its part carries. */
 export const CONOPS_FIELD = "concept_of_operations";
 export const CONOPS_ID = "concept-of-operations";

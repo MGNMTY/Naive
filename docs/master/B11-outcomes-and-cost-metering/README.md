@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD3, FD4 |
 | Verification method | analysis |
-| Evidence | [Metering](models/metering/Metering.tla) (`journal.cfg`, `buffer.cfg`); [TargetGap](models/target-gap/TargetGap.tla) (`tg-design.cfg`, `tg-agentaccepts.cfg`, `tg-agentdecides.cfg`, `tg-noreason.cfg`); [target-part](kinds/target-part.json); [gap](kinds/gap.json) |
+| Evidence | [Metering](models/metering/Metering.tla) (`journal.cfg`, `buffer.cfg`); [TargetGap](models/target-gap/TargetGap.tla) (`tg-design.cfg`, `tg-agentaccepts.cfg`, `tg-othername.cfg`, `tg-agentdecides.cfg`, `tg-noreason.cfg`); [target-part](kinds/target-part.json); [gap](kinds/gap.json) |
 | Encoded as schema | partial (`target-part` and `gap` kinds encoded; cost entry and meter open) |
 | Implemented | partial (`target-part`, `gap`, door refusals, gap engine, and phase gate built; meter and cost entries open) |
 | Sources | new 2026-12-15 (Torian 05:05Z, confirmed 05:49Z); pstack review 2026-12-15 13:45Z; EE-266; EE-269; R1, R3, R8 gap triage 2026-12-15 |
@@ -101,7 +101,7 @@ A run's outcome is one process's output. The business as a whole also has an int
 
 Two node kinds carry this:
 
-- **Target part** ([target-part](kinds/target-part.json)): absent, proposed, or accepted. Anyone may add a part that nobody has accepted. Only a person accepts a part, amends a part a person accepted, or removes one. The door refuses an agent's accept, amend, or remove and names the command to run instead: `naive target propose` files the part as a candidate, and `naive target accept` lets a person accept it.
+- **Target part** ([target-part](kinds/target-part.json)): absent, proposed, or accepted. Anyone may add a part that nobody has accepted. Only a person accepts a part, in their own name, amends a part a person accepted, or removes one. In a folder the door refuses an agent's accept, amend, or remove and names the command to run instead: `naive target propose` files the part as a candidate, and `naive target accept` lets a person accept it. At the kernel's door an agent's amend waits as a draft, and the part is held to its target: the target lists it and has its slot, and what it links is written.
 - **Gap** ([gap](kinds/gap.json)): read only on an accepted part. Unread until a baseline is read against the part, met when the reading matches, and open when the reading differs or nothing evidenced says what the baseline is. The evidence reader fires each reading, and nobody may refuse a reading. From open, only a person moves the gap, by deciding the gap's decision. Change-the-thing keeps the target and moves the gap to changing the thing until the evidence matches. Change-the-target needs the person's reason and moves the gap to target changed, which is final. The merge of that decision writes the new part, accepted in the person's name.
 
 An open gap, or one that is changing the thing, holds the phase change back only when its slot reads a record type that the current phase's gate names as evidence. Other gaps are reported only. `naive target gap --propose` files one open decision per blocking gap, with the two candidates, and only a person decides it.
@@ -119,6 +119,7 @@ stateDiagram-v2
       s0 --> s2: someone adds a part
       s1 --> s0: a person removes the part
       s2 --> s1: a person accepts the part
+      s2 --> s0: a person withdraws the part
     }
     --
     state "Gap" as r1 {
@@ -252,6 +253,10 @@ sequenceDiagram
     A->>P: accept lands
     Note over P: accepted by an agent, which breaks AcceptedByPerson
   end
+  alt a part may name anybody (tg-othername.cfg)
+    F->>P: accept lands in another's name
+    Note over P: says who did not accept it, which breaks SaysWhoAccepted
+  end
   alt the door lets an agent choose (tg-agentdecides.cfg)
     A->>G: change-the-thing lands
     Note over G: changing the thing with no person's choice, which breaks DecidedByPerson
@@ -264,13 +269,13 @@ sequenceDiagram
 
 End state: `target-part/customer-type` is accepted with the value `consumer`, in the founder's name. The gap on the old part is target changed, and it no longer holds the phase back.
 
-Failure paths: the three bug configs are the three `alt` blocks, and the design refuses each. `tg-agentaccepts.cfg` is refused because the door blocks an agent's accept on the rule `door-elsewhere`. `tg-agentdecides.cfg` is refused because the gap's two choices are a person's, and the door blocks an agent's choice. `tg-noreason.cfg` is refused because change-the-target has a guard requiring a reason.
+Failure paths: the four bug configs are the four `alt` blocks, and the design refuses each. `tg-agentaccepts.cfg` is refused because the door blocks an agent's accept on the rule `door-elsewhere`. `tg-othername.cfg` is refused by the `names-who` guard. `tg-agentdecides.cfg` is refused because the gap's two choices are a person's, and the door blocks an agent's choice. `tg-noreason.cfg` is refused because change-the-target has a guard requiring a reason.
 
 Built or not: the two node kinds and their tables, the door's refusals, the gap engine, the decisions it files and the phase gate's refusal are built. Not built (owner F-master): a fresh gap on the part a changed target writes, because the part keeps its decision and reads target changed, and gap events on the timeline, because a reading is admitted on every call and not replayed.
 
 ## 8. Models
 
-All six configurations below were verified with TLC.
+All seven configurations below were verified with TLC.
 
 ### 8.1 Cost metering ([Metering](models/metering/Metering.tla))
 
@@ -283,12 +288,13 @@ Rule proven: write the cost entry per attempt, durably, keyed by attempt id, bef
 
 ### 8.2 Target and gap ([TargetGap](models/target-gap/TargetGap.tla))
 
-Runs one target part and its gap through every event with a person and an agent as actors. Invariants: `AcceptedByPerson`, `GapOnAcceptedPart`, `DecidedByPerson`, and `TargetChangedHasReason`.
+Runs one target part and its gap through every event with a person and an agent as actors. Invariants: `AcceptedByPerson`, `SaysWhoAccepted`, `GapOnAcceptedPart`, `DecidedByPerson`, and `TargetChangedHasReason`.
 
 | Config | Result |
 |---|---|
 | [tg-design.cfg](models/target-gap/tg-design.cfg) (every guard on) | holds, 9 distinct states, passes |
 | [tg-agentaccepts.cfg](models/target-gap/tg-agentaccepts.cfg) (the door lets an agent accept a part) | `AcceptedByPerson` breaks in 2 steps: an agent accepts a part |
+| [tg-othername.cfg](models/target-gap/tg-othername.cfg) (a part may name anybody) | `SaysWhoAccepted` breaks in 2 steps: a person accepts a part in another's name |
 | [tg-agentdecides.cfg](models/target-gap/tg-agentdecides.cfg) (the door lets an agent choose on a gap) | `DecidedByPerson` breaks in 4 steps: a person accepts a part, the baseline differs, and an agent chooses change-the-thing |
 | [tg-noreason.cfg](models/target-gap/tg-noreason.cfg) (no reason guard) | `TargetChangedHasReason` breaks in 4 steps: a person accepts a part, the baseline differs, and a person changes the target with no reason |
 
