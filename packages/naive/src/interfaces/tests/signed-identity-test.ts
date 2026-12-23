@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Signed identity end to end on a venture made with init-venture: before
 // any person key, person acts are unsigned; the root bootstraps the first person key signing with it, and nobody else
-// may; from then on a person act with no signature is refused and one signed on this laptop passes and keeps its
+// may; from then on a person act with no signature, or with no name, or sent by a worker in a person's name, is refused and one signed on this laptop passes and keeps its
 // signature on the provenance line; a second person's key is activated by a person signing with an active key; an
 // agent cannot activate or revoke a key; a forged holder, a replay and a stale act are refused; the last person key is
 // never revoked; and check-signatures passes on what the door wrote and fails on a forged line.
@@ -79,6 +79,35 @@ try {
 
   const danaUnsigned = await asPerson("dana", { ...conn, system: "dana's edit" });
   expect("from then on a person act with no signature is refused, naming naive keys", danaUnsigned.ok === false && danaUnsigned.gate_rule === "identity-unsigned" && /naive keys/.test(danaUnsigned.error ?? ""), danaUnsigned);
+
+  const nobody = await call({ venture: "v", workspace: ws, route: ROUTE, action: "write", actor: "person", input: { ...conn, system: "nobody's edit" } }) as Result;
+  expect("a person act that names nobody is refused, saying how to name them", nobody.ok === false && nobody.gate_rule === "identity-unnamed" && /--by/.test(nobody.error ?? ""), nobody);
+  const edit = join(ws, "edit.json");
+  const cli = (system: string, ...args: string[]) => {
+    writeFileSync(edit, JSON.stringify({ ...conn, system }));
+    return spawnSync(process.execPath, [join(src, "interfaces/cli/naive.ts"), ROUTE, "write", "--input", edit, "--as", "person", ...args], { cwd: dir, encoding: "utf8", env: process.env });
+  };
+  const cliNobody = cli("the command line's edit");
+  expect("the command line's person write with no name is refused", cliNobody.status !== 0 && /names no person/.test(cliNobody.stderr), cliNobody.stdout + cliNobody.stderr);
+  const cliDana = cli("the command line's edit", "--by", "dana");
+  expect("--by on a write is who the act is for: dana, with no active key, is refused by name", cliDana.status !== 0 && /person dana/.test(cliDana.stderr), cliDana.stdout + cliDana.stderr);
+  const cliTorian = cli("the command line's edit", "--by", "torian");
+  const cliLine = lines().at(-1) as { signature?: SignedAct; agent?: { id?: string } };
+  expect("--by torian signs as torian, and the provenance line says so", cliTorian.status === 0 && cliLine.signature?.act.holder.id === "torian" && cliLine.agent?.id === "torian", [cliTorian.stderr, cliLine]);
+
+  const problem = join(ws, "problem.json");
+  writeFileSync(problem, JSON.stringify({ venture: "v", statement: "A problem", segment: "People", evidence: [] }));
+  const worker = { ...process.env, MENTURA_ACTOR: "agent", MENTURA_ACTOR_ID: "strategy-agent" };
+  const run = (env: NodeJS.ProcessEnv, ...args: string[]) => spawnSync(process.execPath, [join(src, "interfaces/cli/naive.ts"), ...args], { cwd: dir, encoding: "utf8", env });
+  const held = run(worker, "strategy/problem", "write", "--input", problem);
+  expect("a worker's record is held as a draft", held.status === 0 && /"draft": true/.test(held.stdout), held.stdout + held.stderr);
+  const accept = ["accept", "strategy/problem", "--confirm", "strategy/problem", "--by", "torian"];
+  const workerAccepts = run(worker, ...accept);
+  expect("a worker cannot accept it in torian's name", workerAccepts.status !== 0 && /strategy-agent/.test(workerAccepts.stderr), workerAccepts.stdout + workerAccepts.stderr);
+  const workerWrites = run(worker, ROUTE, "write", "--input", edit, "--as", "person", "--by", "torian");
+  expect("the door does not sign a worker's write with torian's key", workerWrites.status !== 0 && /strategy-agent/.test(workerWrites.stderr), workerWrites.stdout + workerWrites.stderr);
+  const accepted = run(process.env, ...accept);
+  expect("the draft is still there, and torian accepts it", accepted.status === 0 && /accepted: strategy\/problem.json/.test(accepted.stdout), accepted.stdout + accepted.stderr);
 
   const torianWrite = await asPerson("torian", { ...conn, system: "torian's edit" });
   const last = lines().at(-1) as { signature?: SignedAct; agent?: { id?: string } };
