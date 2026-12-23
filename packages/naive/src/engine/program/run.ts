@@ -102,6 +102,9 @@ export const programKey = (p: Program): string => `${functionOf(p)}/${p.id}`;
 /** A record value's version, the hash of its JSON: what a write's derived_from names. Pure. */
 const versionOfValue = (v: unknown): string => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 12);
 
+/** The route of one record of a type: the type's own when it is a single record (`strategy/problem`), and one of its items when it keeps many. */
+const routeOf = (type: string, id: string): string => (onlyIdOf(type) === null ? `${type}/${id}` : type);
+
 /** What a person answers when an activity used up its tries. */
 const Answer = Schema.Literals(["retry", "end"]);
 /** A wait point, by its name: the run suspends there until a person answers retry or end. */
@@ -285,7 +288,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const call = theRouter();
         if (!call) return { ok: false, error: NO_ROUTER };
         const a = yield* call({
-          venture: `./${basename(dir)}`, workspace: dirname(dir), route: onlyIdOf(type) === null ? `${type}/${rec.id}` : type, action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
+          venture: `./${basename(dir)}`, workspace: dirname(dir), route: routeOf(type, rec.id), action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
           provenance: { agent: { id: person ?? actor, session: `run:${run}/${task}` }, derived_from: [...basedOn] },
         }).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
         return a.ok ? { ok: true } : { ok: false, error: a.error ?? "the door refused the write" };
@@ -293,9 +296,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     });
   });
 
-  /** The versions of every record a task read, as `type/id@version`: what its writes were worked out from. */
+  /** The versions of every record a task read, as `route@version`: what its writes were worked out from. */
   const basedOnOf = (records: ReadonlyMap<string, readonly Rec[]>, read: readonly string[]) =>
-    read.flatMap((t) => (records.get(t) ?? []).map((r) => `${t}/${r.id}@${versionOfValue(r.value)}`));
+    read.flatMap((t) => (records.get(t) ?? []).map((r) => `${routeOf(t, r.id)}@${versionOfValue(r.value)}`));
 
   const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, reason: string | null) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}`));
@@ -425,7 +428,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const out = recs.map(([type, r]) => ({ type, r, ...rehash(r.value, reads, c.today) })).filter((x) => x.touched > 0);
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), out.length ? `${out.reduce((n, x) => n + x.touched, 0)} citation${out.length === 1 && out[0]?.touched === 1 ? "" : "s"} hashed or marked changed in ${out.length} record${out.length === 1 ? "" : "s"}` : "every citation as it was"));
     for (const x of out) {
-      const w = yield* write(tid, x.type, { id: x.r.id, value: x.value as Rec["value"] }, [`${x.type}/${x.r.id}@${versionOfValue(x.r.value)}`]);
+      const w = yield* write(tid, x.type, { id: x.r.id, value: x.value as Rec["value"] }, [`${routeOf(x.type, x.r.id)}@${versionOfValue(x.r.value)}`]);
       c.lines.push(writeLine(aid, tid, t, records.get(x.type) ?? [], x.r.id, w));
     }
   });

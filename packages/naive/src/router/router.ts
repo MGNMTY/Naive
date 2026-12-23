@@ -50,7 +50,7 @@ import type { VentureServices } from "../core/effect/runtime.ts";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { IDENTITY_LOCK } from "../core/identity.ts";
-import { actingAgent, agentFromEnv, entries as provEntries, lockFile } from "../core/provenance.ts";
+import { actingAgent, agentFromEnv, entries as provEntries, lockFile, withoutVersion } from "../core/provenance.ts";
 import { draftFile } from "../engine/gate-drafts.ts";
 import { readItem, schemaFailureEffect, writeItem } from "./write-effects.ts";
 import type { Entry } from "../core/provenance.ts";
@@ -203,6 +203,16 @@ const fileFor = (r: RecordRoute, params: { id?: string }, dir: string | null): s
   }
   return cands[0];
 };
+/**
+ * What a write was worked out from, with each record named by its file, as the log names every record. A caller may name
+ * one by its route (`strategy/problem@86abcc4a2b88`), and then nobody who looks for the file that changed would find it.
+ */
+const filesNamed = (from: readonly string[], dir: string): string[] => from.map((d) => {
+  const route = withoutVersion(d);
+  if (/^[a-z][a-z0-9+.-]*:\/\//.test(d) || /^[A-Z]+-\d+$/.test(d) || /\.\w+$/.test(route)) return d;
+  const { r, params } = resolve(route);
+  return r?.kind === "record" && r.collection !== "list" ? `${fileFor(r, params, dir)}${d.slice(route.length)}` : d;
+});
 // A recipe file (<pattern>.recipe.ts) is written only through recipes/<pattern> (packages/naive/src/router/recipes.ts),
 // which scores the write against the tip and holds an agent's keep as a draft. Any other route that would write one,
 // knowledge/recipe included, is refused with this answer, a person's call too (autoresearch build plan item 6).
@@ -388,6 +398,7 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
   // decisions/ beside naive-workspace.json, written here with the venture's gate and provenance, and no other record.
   if (scope === "global" && r.record !== "decision-record") return { ok: false, error: `${route} is a venture route; the workspace scope serves only decisions and decisions/[id]` };
   const dir = scope === "global" ? workspaceOf(workspace ?? defaultWorkspace()) : venture ? ventureDir(venture, workspace) : null;
+  if (dir && provenance.derived_from) provenance = { ...provenance, derived_from: filesNamed(provenance.derived_from, dir) };
   if (scope === "global" && !dir) return { ok: false, error: `no workspace (naive-workspace.json) at or above ${workspace ?? defaultWorkspace()}` };
   if (action === "layout") { if (venture && !dir) return { ok: false, error: noVenture(venture, workspace) }; return { ok: true, result: layout(r, dir), ...deprecated }; }
   if (!dir) return { ok: false, error: noVenture(venture, workspace) };

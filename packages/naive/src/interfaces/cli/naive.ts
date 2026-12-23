@@ -259,8 +259,8 @@
 //                                                   met, ended, closed or cancelled) and each exit criterion met,
 //                                                   unmet or unresolved (EE-264). One whose criteria are all met
 //                                                   covers no workflow, and a person closes the record
-//   naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
-//                                                   a workspace with its clock and its first venture
+//   naive workspace init [<dir>] --name <name> | [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
+//                                                   a workspace with its clock, and its first venture when one is named
 //   naive workspace rename <name>                   rename the workspace this runs in (logged in its meta/provenance.jsonl)
 //   naive bugs [--all]                              open P0 and P1 bugs; stable means none
 //   naive handoff run <id> [--runner <id>]           a handoff's done-criteria, durable when naive.config.json sets durable.engine (EE-161)
@@ -696,7 +696,7 @@ else if (cmd === "build" || cmd === "start") {
     if (!ws) { console.error("no naive-workspace.json here or above"); process.exit(1); }
     process.exit(run("packages/naive/src/engine/workspace.ts", ["rename", ws, ...args.filter((a, i) => a !== "--workspace" && args[i - 1] !== "--workspace")]));
   }
-  console.error("naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
+  console.error("naive workspace init [<dir>] --name <name>\nnaive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
   process.exit(2);
 } else if (cmd === "bugs") {
   // The bug summary (packages/naive/src/engine/bugs.ts).
