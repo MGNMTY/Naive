@@ -15,7 +15,7 @@ An executable model has one timeline: an append-only log of every admitted event
 | Encoded as schema | partial: the line and counter in `timeline.ts`; the envelope and port are not built |
 | Implemented | partial: the file adapter, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
-| Fold pass | new view of 2026-12-22, not verified: replay and restore faults were found on 2026-12-22, and their fixes are designed here and wait for Torian's read. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns
