@@ -9,7 +9,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { Data, Effect, Option, Schema } from "effect";
 import { ReadingStatement, Assertion } from "../../../naive/src/interfaces/hosted/approval.ts";
 import type { LetIn } from "../../../naive/src/interfaces/hosted/reader.ts";
-import { Boxes } from "../boxes.ts";
+import { Boxes } from "./boxes.ts";
 import { Accounts, Platform } from "./accounts.ts";
 import { Rows } from "./rows.ts";
 import { MCP_PATH } from "./settings.ts";

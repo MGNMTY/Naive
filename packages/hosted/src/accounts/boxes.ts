@@ -1,10 +1,10 @@
 // What the platform's Worker may ask of the boxes on somebody's behalf. It is very little: which space an account founded,
 // from the platform's own object, and a read an assistant shows its person's approval for. The boxes decide.
 import { Context, Data, Effect, Layer, Schema } from "effect";
-import { type BoxEnv, objectOf } from "../../naive/src/interfaces/hosted/box-object.ts";
-import { PLATFORM } from "../../naive/src/interfaces/hosted/boxes.ts";
-import { LET_IN, type LetIn } from "../../naive/src/interfaces/hosted/reader.ts";
-import { Space } from "../../naive/src/interfaces/sign-up/contract.ts";
+import { type BoxEnv, objectOf } from "../../../naive/src/interfaces/hosted/box-object.ts";
+import { PLATFORM } from "../../../naive/src/interfaces/hosted/boxes.ts";
+import { LET_IN, type LetIn } from "../../../naive/src/interfaces/hosted/reader.ts";
+import { Space } from "../../../naive/src/interfaces/sign-up/contract.ts";
 
 /** An object did not answer, or answered what it never says. */
 export class BoxUnavailable extends Data.TaggedError("BoxUnavailable")<{ readonly cause: unknown }> {}

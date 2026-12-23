@@ -19,7 +19,7 @@ import { answerMcp } from "./accounts/mcp.ts";
 import { type Database, type Rows, RowsInDatabase } from "./accounts/rows.ts";
 import { mac } from "./accounts/seal.ts";
 import { ALLOW_PAGE, API_PATH, makeAuth, MCP_PATH, PASSKEY_PAGE } from "./accounts/settings.ts";
-import { type Boxes, BoxesLive } from "./boxes.ts";
+import { type Boxes, BoxesLive } from "./accounts/boxes.ts";
 import { PAGE, STYLE } from "./page/html.ts";
 
 /** The class of every box and of the platform's own object, by the name wrangler.jsonc gives it. */

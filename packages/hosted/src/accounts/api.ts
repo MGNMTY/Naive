@@ -3,7 +3,7 @@
 import { Effect, Layer, Option } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Caller, PlatformApi, Session, Unavailable, type Me, type SignOutScope } from "../../../naive/src/interfaces/sign-up/contract.ts";
-import { Boxes } from "../boxes.ts";
+import { Boxes } from "./boxes.ts";
 import { Accounts, type NewDevice } from "./accounts.ts";
 
 const SignUpHandlers = HttpApiBuilder.group(PlatformApi, "signUp", Effect.fn(function* (handlers) {
