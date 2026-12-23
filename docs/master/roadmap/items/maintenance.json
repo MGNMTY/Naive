@@ -6,6 +6,7 @@
   "after": [],
   "standing": true,
   "builds": [
+    "settled-draft",
     "person-act",
     "preflight-shrink",
     "step8-plan",
@@ -55,6 +56,7 @@
     "view-lost-sentences",
     "preflight-nothing-lost",
     "tlc-own-folder",
+    "one-folder-per-business",
     "checks-find-hidden-business"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
