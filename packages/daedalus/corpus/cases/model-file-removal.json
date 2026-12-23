@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-file-removal-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "file-removal",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/file-removal",
+      "design.cfg"
+    ],
+    "about": "file-removal/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-file-removal-nonote",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "file-removal",
+      "cfg": "nonote.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/file-removal",
+      "nonote.cfg"
+    ],
+    "about": "file-removal/nonote.cfg is a bug config: TLC must find FileIsThere broken.",
+    "expect": "fail",
+    "says": "breaks FileIsThere"
+  },
+  {
+    "id": "model-file-removal-noask",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "file-removal",
+      "cfg": "noask.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/file-removal",
+      "noask.cfg"
+    ],
+    "about": "file-removal/noask.cfg is a bug config: TLC must find FileIsThere broken.",
+    "expect": "fail",
+    "says": "breaks FileIsThere"
+  },
+  {
+    "id": "model-file-removal-nomark",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "file-removal",
+      "cfg": "nomark.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/file-removal",
+      "nomark.cfg"
+    ],
+    "about": "file-removal/nomark.cfg is a bug config: TLC must find FileIsThere broken.",
+    "expect": "fail",
+    "says": "breaks FileIsThere"
+  },
+  {
+    "id": "model-file-removal-samename",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "file-removal",
+      "cfg": "samename.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/file-removal",
+      "samename.cfg"
+    ],
+    "about": "file-removal/samename.cfg is a bug config: TLC must find FileIsThere broken.",
+    "expect": "fail",
+    "says": "breaks FileIsThere"
+  },
+  {
+    "id": "model-file-removal-together",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "file-removal",
+      "cfg": "together.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/file-removal",
+      "together.cfg"
+    ],
+    "about": "file-removal/together.cfg is a bug config: TLC must find FileIsThere broken.",
+    "expect": "fail",
+    "says": "breaks FileIsThere"
+  }
+]
