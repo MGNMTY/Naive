@@ -116,6 +116,7 @@ export function rootRules(input: Pick<RulesInput, "business" | "phase">): string
     "- Write through the router, which is the naive MCP server (`mcp__naive__*`) or the `naive` command, and never by editing a file. Every write is checked against its schema, meets the gate and is recorded with who made it.",
     "- Never edit anything under `.naive/`. An edit there is not recorded, and `naive watch` brings it back to a person as a question to keep or undo.",
     "- List what you may write with `naive routes`, and read a route's layout and template before you write to it.",
+    "- Start one of the business's processes, such as 1.1.1, with `mentura_process`, or `naive process 1.1.1`. Show the person each question it asks in its own words. Only they answer, in their own terminal, so never answer for them.",
     "- A write that fails closed comes back as a draft. A person accepts it with `naive accept`.",
     "- Only a person decides. Raise what needs one as a decision record instead of settling it yourself.",
     "- Never read anything under `_private/`, and never send it to a model.",

@@ -7,7 +7,7 @@ const results: [string, boolean][] = [];
 const test = (name: string, fn: () => void) => { try { fn(); results.push([name, true]); } catch (e) { results.push([name, false]); console.error(name, e); } };
 
 const types = new Map([["purpose/competitor", "competitor"], ["strategy/problem", "validation-problem"], ["product", "product"], ["strategy/vision", "vision"]]);
-const FILE = "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/program.ts";
+const FILE = "packages/naive/src/functions/strategy/programs/p1-1-2.ts";
 const at = (text: string, file = FILE): Found[] => placesIn(file, text, types);
 const places = (text: string): string[] => at(text).map((f) => f.place);
 
@@ -17,7 +17,7 @@ test("the incident (pull request 1458, 12-22 02:53 UTC): the day after the rule,
   const problems = placeProblems(found, {});
   assert.equal(problems.length, 3);
   const problem = problems.find((x) => x.includes("validation-problem")) ?? "";
-  assert.match(problem, /program\.ts:2: 1\.1\.2 names the record type validation-problem by the string "strategy\/problem"/);
+  assert.match(problem, /p1-1-2\.ts:2: 1\.1\.2 names the record type validation-problem by the string "strategy\/problem"/);
   assert.match(problem, /import ValidationProblem from packages\/naive\/src\/records\/types\/validation-problem\.record\.ts/);
 });
 test("a place held in a constant counts, so moving the string to the top of the file hides nothing", () => assert.deepEqual(places(`const VISION = "strategy/vision";`), ["strategy/vision"]));
@@ -36,7 +36,7 @@ test("only a file that uses the program shapes is read", () => {
   assert.equal(namesProgram(`import { x } from "../metamodel/element.ts";`), false);
 });
 test("a process keeps its entries when its file moves into a folder of its own", () => {
-  assert.equal(processOf("packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/program.ts"), "1.1.2");
+  assert.equal(processOf("packages/naive/src/functions/strategy/programs/p1-1-2.ts"), "1.1.2");
   assert.equal(processOf("packages/naive/src/functions/strategy/1.1-define/1.1.2-survey-market/program.ts"), "1.1.2");
   assert.equal(processOf("packages/naive/src/functions/customer-service/6.2-plan/6.2.2-manage/6.2.2.4-respond/help-articles.ts"), "6.2.2");
   assert.equal(processOf("packages/naive/src/functions/strategy/shared.ts"), "packages/naive/src/functions/strategy/shared.ts");

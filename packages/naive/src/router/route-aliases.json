@@ -25,7 +25,6 @@
     { "from": "purpose/product", "to": "product", "since": "2026-10-29", "note": "Package folder layout (EE-070)" },
     { "from": "evidence/evidence", "to": "evidence", "since": "2026-10-29", "note": "Package folder layout (EE-070)" },
     { "from": "purpose/anatomy-answers", "to": "product/anatomy-answers", "since": "2026-10-29", "note": "Package folder layout (EE-070)" },
-    { "from": "purpose/anatomy-input", "to": "product/anatomy", "since": "2026-10-29", "note": "Package folder layout (EE-070)" },
     { "from": "system/venture-package", "to": ".release/venture-package", "since": "2026-10-29", "note": "The deliverable is a release (EE-071)" },
     { "from": "governance/decision-record", "to": "decisions", "since": "2026-10-29", "note": "Package folder layout (EE-070)" }
   ]

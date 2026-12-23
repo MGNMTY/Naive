@@ -32,6 +32,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { useClock } from "../core/clock-port.ts";
 import { isHosted } from "../core/runtime.ts";
 
 const read = (f: string) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
@@ -53,6 +54,8 @@ export const nowMs = (): number => pinned() ?? wallClock();
 
 /** The current business time. */
 export const now = (): Date => new Date(nowMs());
+// The provenance log is written in core, which reads the same time through this seam.
+useClock(now);
 
 /** The current business time as an ISO 8601 string. */
 export const nowIso = (): string => now().toISOString();

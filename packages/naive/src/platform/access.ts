@@ -14,10 +14,11 @@ import type { TeamPlan } from "../records/types/records.d.ts";
 export const PLANS = ["people/team-plan.json", "operations/team-plan.json"];
 
 /**
- * What every function agent may write whatever its function: decisions, handoffs and requests (B8, EE-345). A record
+ * What every function agent may write whatever its function: decisions, handoffs, requests (B8, EE-345) and deliveries,
+ * which any function drafts and only a person approves. A record
  * type under one of these belongs to the venture, so steps of several elements writing it is no overlap (EE-302).
  */
-export const SHARED_WRITES: readonly string[] = ["decisions/*", "operations/handoff/*", "operations/requests/*"];
+export const SHARED_WRITES: readonly string[] = ["decisions/*", "operations/handoff/*", "operations/requests/*", "operations/deliveries/*"];
 
 // Globs over routes, as in the team plan: * is one segment, ** any depth.
 export const routeGlob = (g: string): RegExp => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*\*/g, "\u0001").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*").replace(/\u0001/g, ".*") + "$");

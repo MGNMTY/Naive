@@ -2,6 +2,33 @@
   "function": "customer-service",
   "types": [
     {
+      "id": "help-article",
+      "title": "Help article",
+      "description": "One answer a customer can read, written in the words the question was asked in: the issue, where it applies, the cause and the resolution. It is captured while a case is answered, a person approves it, and later replies cite it instead of being written again.",
+      "folder": "support/articles",
+      "data": "master",
+      "source_role": "of-record",
+      "lifecycle": "document",
+      "standard": "Knowledge-Centered Service v6 (issue, environment, cause and resolution)",
+      "required": ["title", "issue", "resolution", "audience"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "The question or symptom as a customer would say it" },
+        "issue": { "type": "string", "minLength": 1, "description": "What the customer was trying to do and what happened instead, in their words and with no personal details" },
+        "environment": { "type": "string", "description": "Where it applies: the product, the version, the plan or the channel" },
+        "cause": { "type": "string", "description": "Why it happens, when that is known" },
+        "resolution": { "type": "string", "minLength": 1, "description": "The steps that settle it, in order" },
+        "audience": { "enum": ["customer", "public"], "description": "Who may read it. A public article goes out through the publication policy" },
+        "captured_from": { "type": "string", "description": "The support case it was written from" },
+        "sent_back_because": { "type": "string", "minLength": 1, "description": "Why a person said no to it, in their words. An article that has one waits for a person to rewrite it and is not put forward again by itself" },
+        "product": { "type": "string", "description": "The product it is about, when it is about one" },
+        "owner": { "type": "string", "description": "The person or role who answers for it" },
+        "review_due": { "type": "string", "format": "date", "description": "When it must be read again or retired" }
+      },
+      "refs": [{ "field": "captured_from", "to": "support-case" }, { "field": "product", "to": "product" }],
+      "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
+      "why": "The second customer who asks a question should get the first one's answer, already read by a person"
+    },
+    {
       "id": "survey",
       "title": "Customer survey",
       "description": "One survey the business runs among its customers: what it asks, who it goes to, when it is open and the score it reports.",

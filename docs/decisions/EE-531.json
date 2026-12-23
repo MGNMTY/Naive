@@ -1,0 +1,39 @@
+{
+  "id": "EE-531",
+  "date": "2026-12-23",
+  "decision": "A program's own run works on a record of a decision class live while the record is only proposed. A write goes live instead of being held when all four are true: a program's run makes it through the runner, proved by the runner's own mark and never by a word the caller says; the type's decision class is the only thing that holds it; the record is absent or at its lifecycle's proposed stage before the write and at that stage after it, as its kind's machine says; and no person has acted on it. Anything that cannot be told holds. Only a person approves, after that only a person changes it, and an agent acting on its own is held as before. A type with no lifecycle, or with no proposed stage, has nothing to work on and stays held. A person has acted when the store holds anything about the record that programs' runs did not do alone: another writer's line, bytes the last line does not name, a record gone that the log knows, or a version that was put to a person.",
+  "why": "Torian answered \"Yes to all.\" on 2026-12-23, 05:51Z (cmsg_01TRojivaFzywKqAKrsycdv85ZhmRoSbUF5HzBaU3TJSup), to the question put to him in these words: Naive's own code may keep working on a record with a decision class while it is still only proposed; he stays the only one who can approve it; after that only a person changes it; an agent acting on its own stays held as today. The four conditions and what counts as a person having acted are ours, written to keep his words. Before it, every program write of such a record was held, first draft included, so a program's next task never saw what the last one wrote: Strategy 1.1.5 stopped after its first draft.",
+  "status": "in-force",
+  "related": [
+    "EE-054",
+    "EE-073",
+    "EE-300",
+    "EE-305",
+    "EE-387",
+    "EE-496"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/gate-program.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/core/effect/program-run.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/program-drafts.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/program-draft-test.ts"
+  }
+}

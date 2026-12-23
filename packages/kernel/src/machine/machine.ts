@@ -154,10 +154,10 @@ export interface Effective<S extends string = string, D = unknown> {
 }
 
 export type EventClass = "act" | "observation" | "timer" | "reaction";
-/** Who may fire an event. */
+/** Who may fire an event. `code-or-person` is Naive's own code or a person, never an agent: a draft (EE-348). */
 export type Authority =
   | { readonly who: "anyone" }
-  | { readonly who: "person" }
+  | { readonly who: "person" } | { readonly who: "code-or-person" }
   /** The actor a field of the node's data names: a handoff's requester or claimant, a signal's producer. */
   | { readonly who: "party"; readonly field: FieldPath }
   | { readonly who: "system"; readonly id: SystemId };
@@ -424,7 +424,7 @@ const arrive = <S extends string, D, M extends Record<string, unknown>>(kind: No
 export function mayFire(by: Authority, ctx: Pick<StepCtx, "actor" | "party">): boolean {
   switch (by.who) {
     case "anyone": return true;
-    case "person": return ctx.actor.kind === "person";
+    case "person": return ctx.actor.kind === "person"; case "code-or-person": return ctx.actor.kind === "person" || ctx.actor.kind === "system";
     case "party": return ctx.party(by.field);
     case "system": return ctx.actor.kind === "system" && ctx.actor.id === by.id;
   }

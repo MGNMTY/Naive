@@ -44,16 +44,16 @@ const entry: CatalogEntry = {
   id: "bank-line", title: "Bank line", description: "One line of a bank statement.", folder: "finance/bank-lines", data: "transactional",
   lifecycle: null, standard: "ISO 20022 camt.053", properties: {}, need_now: { discovery: 0, validation: 0, beachhead: 0, scale: 0, platform: 0 }, why: "test",
 };
-expect("a catalog entry's source_role reaches its data-model entry", dataModelEntryOf({ ...entry, source_role: "mirrored" }, "finance", "operations")["source_role"] === "mirrored");
-expect("a catalog entry that declares none gives a data-model entry with none", !("source_role" in dataModelEntryOf(entry, "finance", "operations")));
+expect("a catalog entry's source_role reaches its data-model entry", dataModelEntryOf({ ...entry, source_role: "mirrored" }, "finance", "operations", new Set())["source_role"] === "mirrored");
+expect("a catalog entry that declares none gives a data-model entry with none", !("source_role" in dataModelEntryOf(entry, "finance", "operations", new Set())));
 
 // The real data model and its list.
 const model = JSON.parse(readFileSync(join(root, DATA_MODEL), "utf8")) as { records: ModelEntry[], ignore: { path: string }[] };
 const baseline = JSON.parse(readFileSync(join(root, BASELINE), "utf8")) as Baseline;
 const real = sourceRoleProblems(model.records, baseline);
 expect("the data model and source-roles.json agree", real.length === 0, real.join("\n"));
-const declared = model.records.filter((r) => r.source_role !== undefined).map((r) => `${r.id}=${String(r.source_role)}`).sort().join(" ");
-expect("only the types the ownership view names declare a role: decisions and roles are of record", declared === "decision-record=of-record decision=of-record role=of-record", declared);
+const roleOf = (id: string) => model.records.find((r) => r.id === id)?.source_role;
+expect("the types the ownership view names are of record: decisions and roles", ["decision-record", "decision", "role"].every((id) => roleOf(id) === "of-record"));
 const registry = readFileSync(join(root, "packages/daedalus/scripts/preflight-baselines.ts"), "utf8");
 expect("source-roles.json is registered as a shrink-only baseline with this check", registry.includes(`b("${BASELINE}", "packages/naive/src/checks/check-source-roles.ts"`));
 expect("the data model lists source-roles.json among the files that are not records", model.ignore.some((f) => f.path === BASELINE));

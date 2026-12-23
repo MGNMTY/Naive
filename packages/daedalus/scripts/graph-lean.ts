@@ -101,25 +101,48 @@ const leanName = (id: KindId): string => {
   return LEAN_KEYWORD.has(name) ? `\u00ab${name}\u00bb` : name;
 };
 const STAGE: Readonly<Record<string, string>> = { absent: ".absent", proposed: ".proposed", open: ".«open»", done: ".done", gone: ".gone" };
-const authority = (by: Authority): string => (by.who === "system" ? `.system ${lit(by.id)}` : `.${by.who}`);
+const authority = (by: Authority): string => (by.who === "system" ? `.system ${lit(by.id)}` : by.who === "code-or-person" ? ".codeOrPerson" : `.${by.who}`);
 const actLean = (a: ActCase): string =>
   `{ principal := .${a.principal}, system := ${lit(a.system)}, party := ${a.party}, overriding := ${a.overriding} }`;
 const guardLean = (holds: readonly string[]): string =>
   holds.length ? `(fun n => ([${holds.map(lit).join(", ")}] : List String).contains n)` : "(fun _ => false)";
 
-/** One kind's table as a Lean `Table`, the same rows `describe` gives the authority table. */
-function tableLean(k: RegisteredKind): string {
+/** One kind's rows as the body of a Lean `Table`, the same rows `describe` gives the authority table. */
+function tableBody(k: RegisteredKind): string {
   const states = k.table.states.map((s) => `    { name := ${lit(s.s)}, stage := ${STAGE[s.stage]}, absorbing := ${s.absorbing} }`);
   const events = k.table.events.map((e) =>
     `    { kind := ${lit(e.kind)}, cls := .${e.class}, fire := ${authority(e.by)}, agent := .${e.agent}, overridable := ${e.overridable} }`);
   const moves = k.table.moves.map((m) =>
     `    { src := ${lit(m.from)}, event := ${lit(m.on)}, to := ${m.to === "same" ? "none" : `some ${lit(m.to)}`}, guards := [${m.when.map(lit).join(", ")}] }`);
   return [
-    `/-- The ${k.id} kind's table, as describe in machine.ts gives it. -/`,
-    `def ${leanName(k.id)} : Table := {`,
+    "{",
     `  states := [\n${states.join(",\n")}\n  ],`,
     `  events := [\n${events.join(",\n")}\n  ],`,
     `  moves := [\n${moves.join(",\n")}\n  ]\n}`,
+  ].join("\n");
+}
+
+/**
+ * The first kind, in KINDS order, whose rows are the same as this kind's. Most record types share a lifecycle, so a
+ * table and its cases are written once, under the first kind that has it.
+ */
+export const firstWith = (kinds: readonly RegisteredKind[]): ReadonlyMap<KindId, RegisteredKind> => {
+  const byBody = new Map<string, RegisteredKind>(), out = new Map<KindId, RegisteredKind>();
+  for (const k of kinds) {
+    const body = tableBody(k), first = byBody.get(body) ?? k;
+    byBody.set(body, first);
+    out.set(k.id, first);
+  }
+  return out;
+};
+const FIRST = firstWith(KINDS);
+
+/** One kind's table: its rows, or the name of the first kind that has the same rows. */
+function tableLean(k: RegisteredKind): string {
+  const first = FIRST.get(k.id) ?? k;
+  return [
+    `/-- The ${k.id} kind's table, as describe in machine.ts gives it. -/`,
+    `def ${leanName(k.id)} : Table := ${first.id === k.id ? tableBody(k) : leanName(first.id)}`,
   ].join("\n");
 }
 
@@ -146,14 +169,30 @@ export function renderTables(): string {
 }
 
 /** One case: the TypeScript's own answer, which `decide` checks the Lean model against. */
-function caseLean(k: RegisteredKind, s: string, event: string, holds: readonly string[], a: ActCase): string {
+function caseLean(k: RegisteredKind, as: RegisteredKind, s: string, event: string, holds: readonly string[], a: ActCase): string {
   const out = k.stepByGuards(holds)({ s, data: null, causes: [] }, event, {}, ctxOf(a));
   const verdict = out.moved ? ".moved" : out.held ? ".held" : `.refused .${out.refused?.rule === "no-event" ? "noEvent" : out.refused?.rule === "no-row" ? "noRow" : out.refused?.rule}`;
   const expect = `{ to := ${lit(out.to.s)}, verdict := ${verdict} }`;
-  return `example : step ${leanName(k.id)} ${lit(s)} ${lit(event)} ${actLean(a)} ${guardLean(holds)} = ${expect} := by decide`;
+  return `example : step ${leanName(as.id)} ${lit(s)} ${lit(event)} ${actLean(a)} ${guardLean(holds)} = ${expect} := by decide`;
 }
 
-/** The Lean file holding every case: each kind by state, event, guard reading and actor. */
+/** Every case of one kind, by state, event, guard reading and actor, each about the table named for `as`. */
+function casesOf(k: RegisteredKind, as: RegisteredKind): readonly string[] {
+  const lines: string[] = [];
+  for (const s of k.table.states) {
+    for (const e of k.table.events) {
+      const named = [...new Set(k.table.moves.filter((m) => m.from === s.s && m.on === e.kind).flatMap((m) => m.when))];
+      for (const holds of guardReadings(named)) {
+        for (const a of actsFor(e.by, e.overridable)) lines.push(caseLean(k, as, s.s, e.kind, holds, a));
+      }
+    }
+  }
+  // An event the kind does not have at all, which no state has a row for: the first of the door's three rules.
+  for (const a of actsFor({ who: "anyone" }, false)) lines.push(caseLean(k, as, k.table.states[0]!.s, "no-such-event", [], a));
+  return lines;
+}
+
+/** The Lean file holding every case: each kind by state, event, guard reading and actor, once per distinct table. */
 export function renderCases(): string {
   const out = [
     "/-",
@@ -170,19 +209,16 @@ export function renderCases(): string {
     "open Graph.Generated",
     "",
   ];
+  const written = new Map<KindId, readonly string[]>();
   for (const k of KINDS) {
-    const lines: string[] = [];
-    for (const s of k.table.states) {
-      for (const e of k.table.events) {
-        const named = [...new Set(k.table.moves.filter((m) => m.from === s.s && m.on === e.kind).flatMap((m) => m.when))];
-        for (const holds of guardReadings(named)) {
-          for (const a of actsFor(e.by, e.overridable)) lines.push(caseLean(k, s.s, e.kind, holds, a));
-        }
-      }
+    const first = FIRST.get(k.id) ?? k, own = casesOf(k, k);
+    // The step is run for every kind. A kind is left to the first one with its rows only when its answers are the same.
+    if (first.id !== k.id && casesOf(k, first).join("\n") === written.get(first.id)?.join("\n")) {
+      out.push(`/-! ## ${k.id}: the rows of ${first.id}, whose ${own.length} cases are its own -/`, "");
+      continue;
     }
-    // An event the kind does not have at all, which no state has a row for: the first of the door's three rules.
-    for (const a of actsFor({ who: "anyone" }, false)) lines.push(caseLean(k, k.table.states[0]!.s, "no-such-event", [], a));
-    out.push(`/-! ## ${k.id}: ${lines.length} cases over ${k.table.states.length} states and ${k.table.events.length} events -/`, "", ...lines, "");
+    written.set(k.id, own);
+    out.push(`/-! ## ${k.id}: ${own.length} cases over ${k.table.states.length} states and ${k.table.events.length} events -/`, "", ...own, "");
   }
   out.push("end Graph.Cases", "");
   return out.join("\n");

@@ -15,7 +15,7 @@ for (const id of ids) {
   const s = functionAgent(id);
   const mine = programFacts().programs.filter((p) => p.function === id);
   expect(`${id}: role ${id}-agent with its role.json for instructions, its programs by key and title, the one that runs once, and decision matrix`, s.role === `${id}-agent` && s.instructions?.endsWith(`/roles/${id}-agent/role.json`) === true && s.programs.length === mine.length && s.programs.every((p, i) => p.key === mine[i].key && p.title === mine[i].title && p.title.length > 0) && !!s.intake && s.programs.some((p) => p.key === s.intake) && !!s.decisions, s);
-  expect(`${id}: writes decisions, handoffs, requests and at least one record route of its own, never the team plan`, s.writes[0] === "decisions/*" && s.writes[1] === "operations/handoff/*" && s.writes[2] === "operations/requests/*" && s.writes.length > 3 && !reachesTeamPlan(s.writes), s.writes);
+  expect(`${id}: writes decisions, handoffs, requests, deliveries and at least one record route of its own, never the team plan`, s.writes[0] === "decisions/*" && s.writes[1] === "operations/handoff/*" && s.writes[2] === "operations/requests/*" && s.writes[3] === "operations/deliveries/*" && s.writes.length > 4 && !reachesTeamPlan(s.writes), s.writes);
   const outside: string[] = [];
   for (const p of mine) {
     for (const r of p.writes) {

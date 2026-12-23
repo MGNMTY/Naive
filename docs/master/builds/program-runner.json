@@ -65,7 +65,7 @@
       "packages/naive/src/interfaces/tests/process-test.ts",
       "packages/naive/src/engine/program/program-draft-test.ts"
     ],
-    "skeleton": "731cb0cf2bf1f562bf25d53f3ab6a4b3d9c7963d",
+    "skeleton": "543ac96a4c32acd3f88de50eb1fbf055c786db4e",
     "frozen": [
       "packages/naive/src/interfaces/tests/process-test.ts",
       "packages/naive/src/engine/program/program-draft-test.ts"

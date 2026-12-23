@@ -11,6 +11,7 @@ import { readsAndWritesExist, servesItsParent } from "../../metamodel/derivation
 import { PolicyTemplate, ProcessTemplate } from "../../metamodel/head-nouns.ts";
 import { Activity } from "../../../records/types/activity.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { HelpArticle } from "../../../records/types/help-article.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { Process } from "../../../records/types/process.record.ts";
 import { ReturnAuthorisation } from "../../../records/types/return-authorisation.record.ts";
@@ -22,7 +23,6 @@ import { owed } from "../../../records/record-type.ts";
 const ComplaintAnalysisComputation = owed("complaint-analysis", "computation", "a computation with no module yet");
 const InternationalComplaintsHandlingStandardControl = owed("international-complaints-handling-standard", "control", "a rule the function views name, with no module yet", "international complaints handling standard");
 const ReplyDocument = owed("reply", "document-kind", "a document kind with no module yet", "reply");
-const HelpArticle = owed("help-article", "record-type", "the function views name it; its schema is not built");
 const WarrantyPerformance = owed("warranty-performance", "record-type", "a derived record type with no module yet");
 const CustomerServiceAgent = owed("customer-service-agent", "role", "the role library sits above the functions, so no role module can be imported here yet");
 const ObligationChanged = owed("obligation-changed", "trigger", "an event with no module yet", "an obligation changes");

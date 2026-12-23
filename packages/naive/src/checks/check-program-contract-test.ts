@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { open, type Element, type Input, type Output } from "../functions/metamodel/element.ts";
 import { activity, process as programOf, task, unchecked, unwritten, type Activity, type Program } from "../engine/program/program.ts";
-import { contractProblems, placesOf, typeOfPlace, type RouteRow } from "./check-programs.ts";
+import { contractProblems, placesOf, readProblems, typeOfPlace, type RouteRow } from "./check-programs.ts";
 import { elementId } from "../core/element-id.ts";
 import { Competitor } from "../records/types/competitor.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
@@ -20,6 +20,7 @@ const routes: RouteRow[] = [
   { kind: "record", route: "purpose/competitor", record: "competitor" },
   { kind: "record", route: "purpose/competitor/open", record: "competitor", view_of: "purpose/competitor" },
   { kind: "record", route: "industries", record: "industry-anatomy" },
+  { kind: "record", route: "strategy/core", record: "venture-core", view_of: "venture" },
   { kind: "command", route: "strategy/run" },
 ];
 const typeOf = (place: string) => typeOfPlace(routes, place);
@@ -36,12 +37,25 @@ const whole = (tasks: Activity["tasks"], over: Partial<Activity> = {}): Program 
 const contract = el([read(Goal)], [stored(Competitor)]);
 const good = whole({ "1.1.1.1.N1": draft(["strategy/goals"], "purpose/competitor") });
 
-test("a place names the record type listed there, an item route names the same type, and a view, a command or an unknown place names none", () => {
+test("a place names the record type listed there, an item route names the same type, a part of venture.json names its own, and a view, a command or an unknown place names none", () => {
   assert.equal(typeOf("purpose/competitor"), "competitor");
   assert.equal(typeOf("purpose/competitor/[id]"), "competitor");
   assert.equal(typeOf("purpose/competitor/open"), null);
+  assert.equal(typeOf("strategy/core"), "venture-core");
   assert.equal(typeOf("strategy/run"), null);
   assert.equal(typeOf("nowhere"), null);
+});
+
+test("a place the runner finds nothing at is refused, and a part of venture.json it has a reader for is not", () => {
+  const at = (place: string) => programOf({ id: "1.1.1", level: 3 }, { inputs: [{ type: place, required: true }], activities: {} });
+  const rows = [
+    { kind: "record", route: "strategy/goals", record: "goal", files: ["strategy/goals/*.json"] },
+    { kind: "record", route: "strategy/core", record: "venture-core", view_of: "venture", files: [] },
+    { kind: "record", route: "strategy/mood", record: "venture-mood", view_of: "venture", files: [] },
+    { kind: "record", route: "ideas", record: "idea-map", files: ["purpose/ideas/map.mdx"] },
+  ];
+  assert.deepEqual(readProblems([at("strategy/goals"), at("strategy/core")], rows), []);
+  for (const place of ["strategy/mood", "ideas", "nowhere"]) assert.deepEqual(readProblems([at(place)], rows), [`1.1.1: reads ${place}, where the runner finds no record`]);
 });
 
 test("a program's places are what its guards, checks, tasks and inputs read and what its tasks write", () => {

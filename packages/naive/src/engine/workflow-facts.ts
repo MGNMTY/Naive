@@ -36,9 +36,9 @@ export const recordsUnder = Effect.fnUntraced(function* <T>(dir: string, folder:
   return out;
 });
 
-/** When the step's own workflow last finished a run that is not this one, or null. */
+/** When the step's own workflow last finished a run that is not this one, or null. In a run that is for one record, only that record's runs count. */
 export const lastFinished = Effect.fnUntraced(function* (ctx: StepContext) {
-  const runs = (yield* readRuns(ctx.dir)).filter((r) => r.workflow === ctx.workflow && r.outcome === "done" && r.run !== ctx.run);
+  const runs = (yield* readRuns(ctx.dir)).filter((r) => r.workflow === ctx.workflow && r.outcome === "done" && r.run !== ctx.run && (ctx.subject === undefined || r.for === ctx.subject));
   return runs.length ? runs.map((r) => r.at).toSorted().at(-1) ?? null : null;
 });
 

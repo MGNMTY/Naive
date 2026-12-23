@@ -40,7 +40,7 @@ Model [`Staleness.tla`](models/staleness/Staleness.tla). Invariants: current mea
 
 ### 8.3 Triggers are typed, and a static check refuses trigger cycles
 
-1. A program starts only from one of three typed triggers declared in its level 3 module: a request (another element asks through the door), a schedule (a clock slot) or a record state (a record reaches a named state).
+1. A program starts only from one of three typed triggers declared in its level 3 module: a request (another element asks through the door), a schedule (a clock slot) or a record state (a record reaches a named state, or a named field of a record that exists gets another value while its status stays, such as a safety note on an open bug).
 2. Record-state triggers form a graph over processes. A build check computes it from the modules and fails on a cycle. A loop meant to repeat (a monthly review) passes through a schedule trigger or a person step, which the check counts as a break.
 
 Model [`TriggerCycle.tla`](models/trigger-cycle/TriggerCycle.tla). Invariant: runs from one outside event stay under a bound.
@@ -51,7 +51,7 @@ Model [`TriggerCycle.tla`](models/trigger-cycle/TriggerCycle.tla). Invariant: ru
 | tc-acyclic (a to b to c) | holds, 10 distinct states |
 | tc-nocheck | breaks: a, b, c, a and so on past any bound |
 
-Built. A program's `triggers` are the three kinds ([`ProgramTrigger`](../../../packages/naive/src/engine/program/program.ts)), and a record state names its record type by the imported handle (EE-483). `check-programs` builds the graph of rule 2 over the program modules and fails on each cycle, named by the programs around it (`triggerCycles` in [`check-programs.ts`](../../../packages/naive/src/checks/check-programs.ts)). An edge runs from a program that writes a record type to each other program with a record-state trigger on that type. A program with a person step sends no edge, and a schedule trigger is no edge, so a loop through either is broken. A program that listens for a record type it writes itself is no cycle, because the loop records a run when it ends and a program's own writes do not make it due again ([EE-490](../../decisions/EE-490.json)). The edge is read from the record type alone: matching the trigger's named state to the state a write reaches is not built. The shipped programs have three record-state triggers and no cycle.
+Built. A program's `triggers` are the three kinds ([`ProgramTrigger`](../../../packages/naive/src/engine/program/program.ts)), and a record state names its record type by the imported handle (EE-483). `check-programs` builds the graph of rule 2 over the program modules and fails on each cycle, named by the programs around it (`triggerCycles` in [`check-programs.ts`](../../../packages/naive/src/checks/check-programs.ts)). An edge runs from a program that writes a record type to each other program with a record-state trigger on that type. A program with a person step sends no edge, and a schedule trigger is no edge, so a loop through either is broken. A program that listens for a record type it writes itself is no cycle, because the loop records a run when it ends and a program's own writes do not make it due again ([EE-490](../../decisions/EE-490.json)). The edge is read from the record type alone: matching the trigger's named state or fields to what a write changes is not built in this check, so it can refuse a loop that would not run and never misses one. `due` does match them, from the content the log keeps. A trigger on fields is written `changed(Bug, ["what"])`, so a name the type does not have is a compile error, and it is the same edge to this check, so the model stands. The shipped programs have no cycle.
 
 ### 8.4 The other rules
 
@@ -86,6 +86,26 @@ Model [`PersonWait.tla`](models/person-wait/PersonWait.tla). Invariants: only a 
 | nodeadline | breaks NeverStuck in 3 steps: time passes three deadlines and the wait is still on the holder alone |
 | modelanswers (a model answers at the last deadline) | breaks OnlyPeopleAnswer in 5 steps: reminded, with the delegate, at level 0, time passes, a model answers |
 | nolatch (a second answer is applied) | breaks AnsweredOnce in 2 steps: the holder answers, and a second answer lands over it |
+
+**A run out of tries.** An activity that used up its tries waits for a person to say retry or end. A person who writes by hand what the run could not has already helped it, so the run goes on by itself: when it stops it keeps the version of each record its stuck activity writes, and the next tick lets it go on when one of its own subject's was written since. A write by a program's run never counts. So a run tries once for itself and once for each thing a person does, and two runs that write one type never wake each other.
+
+Model [`OutOfTries.tla`](models/out-of-tries/OutOfTries.tla), two runs on one record type and a person who writes twice.
+
+| Config | Result |
+|---|---|
+| oot-design | holds, 979 distinct states: every run reads what the person wrote, and none tries more often than once and once for each of the person's writes |
+| oot-deaf (the run waits for the word retry) | breaks Noticed: the person writes the record, and the run waits on for good |
+| oot-echo (a program's write counts too) | breaks Bounded in 4 steps: run a is stuck, run b writes and fails, and that wakes run a although no person did anything |
+
+**An answer a person changes.** A process may say how an answer it took is changed (`again` on the person task). The founder names the answer, and the process asks the same question again. The old answer stays in force until a new yes changes it, and a no leaves it as it is. The run that asked goes on with the rest of the process itself, so a crash after the answer never leaves the rest resting on the old one. A process that does not say how is left out, because something may have acted on the answer already. Which answers may be changed in each function is not built, except in 1.1.1, 3.1.1 and 8.3.4.
+
+Model [`AnswerAgain.tla`](models/answer-again/AnswerAgain.tla), one process and four answers.
+
+| Config | Result |
+|---|---|
+| aa-design | holds, 10 distinct states |
+| aa-withdraws (asking again takes the old answer away) | breaks AlwaysInForce in 1 step: the question is open and nothing is in force |
+| aa-secondrun (a second run does the rest) | breaks NothingLeftBehind in 2 steps: the answer changed, no run is open, and the rest still rests on the old answer |
 
 ```mermaid
 stateDiagram-v2
@@ -133,7 +153,7 @@ Shape (pstack architect). A: each kind has its own delete or end. B: one retire 
 3. Retiring is a person's act through the door, in two steps. The ask moves the thing to retiring, and from then the door refuses new references to it. The person may take the ask back. The retire lands later, as its own step.
 4. A live reference is a live run pinned under the thing, an open request or held draft for it, or a `Ref<T>` in a live record. The retire lands only when none remains. Stored records of a retired type are not live references: they stay readable, frozen under their last owner.
 5. A live reference leaves by ending on its own or by a person's migration act that points it at a successor. A model never moves one.
-6. Withdrawn and abandoned are reached the same way without the guard, because nothing points at a proposal or a draft except its own wait, which closes with it. Each end records who ended it and why.
+6. Withdrawn and abandoned are reached the same way without the guard, because nothing points at a proposal or a draft except its own wait, which closes with it, and what the same run built on the draft, which ends with it (8.13). Each end records who ended it and why.
 
 Model [`Retire.tla`](models/retire/Retire.tla). Invariant: nothing live points at a retired thing.
 
@@ -280,7 +300,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 
 Three kinds carry a run on the graph today. Their build contracts are [the workflow-run contract](kinds/workflow-run.json), [the loop-occurrence contract](kinds/loop-occurrence.json) and [the recipe contract](kinds/recipe.json) (D11, EE-348).
 
-- **workflow-run.** One run of one workflow: running, waiting on a person's step, then finished, failed or abandoned. A new attempt is a new run, never a reopened one. A person reruns from a step, and the rerun carries only the steps that still prove.
+- **workflow-run.** One run of one workflow: running, waiting on a person's step, then finished, failed, abandoned or incomplete. Incomplete means nothing failed and records it needs are missing, which it names ([the runtime view](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)). A new attempt is a new run, never a reopened one. A person reruns from a step, and the rerun carries only the steps that still prove.
 - **loop-occurrence.** One due occurrence of a workflow in the loop: due, asked, started, failed or skipped. It is keyed by the workflow and the full time of the run that last settled, so a new run is always a new occurrence.
 - **recipe.** One route pattern's recipe: none, held, live or rollback-proposed. The evaluator's keep holds an agent's candidate, only a person accepts it, and the monitor only files a rollback question.
 
@@ -346,3 +366,55 @@ A recipe file and its experiment log have no record type yet, so no view names t
 
 
 
+
+### 8.13 What a run builds on its own held draft
+
+The door holds an agent's write as a draft when a rule guards the record or a person approved it before. 8.5 rule 6 says a held draft is not applied, and stays silent on the later tasks of the run that wrote it. Without a rule for them, a program must ask a person after every task that fills one guarded record.
+
+Shape (pstack architect). A: a person step after each task. B: the run sees its own drafts, and what it builds on one waits with it. B is chosen: the person reads the whole record once, and nothing is live before they do.
+
+1. A later task of the same run sees a draft that run wrote, among the records of a type it names, and the record is marked `held`. It stands in place of the live record of the same id. The mark carries the draft's file.
+2. A draft another run or another writer made is seen by no task. If another writer takes the draft's place, it stops being the run's own.
+3. An entry guard and an exit check see live records only (8.5 rule 6), and no verdict on a held one. A draft opens nothing and meets nothing.
+4. A write names in its `derived_from` each held draft it was worked out from. The door holds an agent's write that names a draft which still waits, whatever the gate says of its own type. A new record is worked out from every held record its task could see. A record that is there already is changed on its own, so it does not rest on its neighbours of the same type.
+5. A person is asked about a guarded draft. A draft that waits only for its base is not asked about: the question names it as waiting with the base, and the founder's list of decisions leaves it out. It goes live through the door, as the agent that wrote it, when its base does. A guarded draft built on another is asked about once the first is live.
+6. A no ends the draft, and with it everything the run built on it. The trace has one line for each. The same holds when somebody settles the draft outside the run and what it said is not live, and when the run closes with drafts that wait only for a base. A program may say that a no keeps the draft instead: the no is written into it, a later task rewrites it from the person's words, and it is asked about again. Until then nobody can say yes to it, and nothing live changes.
+7. Two guarded records are never each built on the other, because neither could be accepted first. The door is not asked, and the task is told why.
+8. A program asks once for each activity by placing its person task after the tasks that fill the record. The runner adds no question and removes none.
+9. A yes given outside the run, on a guarded draft built on another, is that person's own act. It makes the draft live, whatever it was built on.
+
+Model [`HeldChain.tla`](models/held-chain/README.md).
+
+| Config | Result |
+|---|---|
+| design | holds, 35 distinct states |
+| unseen (a task does not see its run's draft) | breaks AskedOncePerActivity in 8 steps |
+| early (a record built on a draft does not wait) | breaks NothingLiveBeforeItsBase in 3 steps |
+| orphan (a no ends the draft alone) | breaks NoTakesBack in 7 steps |
+| anyone (a task sees any draft) | breaks OthersDraftsUnseen in 2 steps |
+| counted (a check counts a held record) | breaks MetOnlyOnLive in 7 steps |
+| keeps (a no leaves the draft to be rewritten) | holds, 25 distinct states |
+| asis (a draft that was turned down is put again unchanged) | breaks NothingTurnedDownLive in 10 steps |
+
+```mermaid
+stateDiagram-v2
+  s0: Held, asks for a person
+  s1: Held, waits for its base
+  s2: Live
+  s3: Taken back
+  s4: Held, turned down
+  [*] --> s0: a task writes a guarded record
+  [*] --> s1: a task builds a record on a held draft
+  s0 --> s0: a later task of the run changes it
+  s1 --> s1: a later task of the run changes it
+  s0 --> s2: a person says yes
+  s0 --> s4: a person says no, and the program keeps the draft
+  s4 --> s0: a task rewrites it by their words
+  s0 --> s3: a person says no, or its base is taken back
+  s1 --> s2: its last base goes live
+  s1 --> s3: its base is taken back, or the run closes
+  s2 --> [*]
+  s3 --> [*]
+```
+
+The walk from draft to answer, with each bug path, is the [runtime view](README.md#one-order-three-tasks-one-question-the-held-chain-bug-paths) on the view's page.

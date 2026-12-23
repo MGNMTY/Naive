@@ -33,6 +33,7 @@ import { choiceCall } from "./alignment.ts";
 import { judge, JudgeWithheld } from "./caching.ts";
 import { problemInputs, type Node } from "./problems.ts";
 import { redact } from "../platform/redact.ts";
+import { quarantineWhy, screenText } from "./screen.ts";
 import type { ValidationInterview } from "../records/types/records.d.ts";
 
 const QUESTIONS = questionsBeside(import.meta.url, "interview-coding");
@@ -106,6 +107,9 @@ export async function codeInterview(dir: string, id: string, { cmd, send }: { cm
   if (text === null) return { ...base, left: `no transcript at ${interview.transcript.source}` };
   const { nodes } = await runPromise(problemInputs(dir).pipe(Effect.map((i) => ({ nodes: i.nodes }))));
   if (!nodes.length) return { ...base, left: "strategy/problem.json has no forms to code to" };
+  // The door kept this text from every judge, because nobody had said yet that the person agreed (router/raw-source.ts).
+  const screen = await screenText(dir, text, { site: "raw-source", topic: "an interview about the problems of the venture's customers", ...(send === undefined ? {} : { send }), ...(cmd ? { cmd } : {}) });
+  if (screen.quarantined) return { ...base, left: `${quarantineWhy(screen)} in the transcript, so a person reads it first` };
   const transcript = String(redact(text));
   let at: string | null = null;
   try {

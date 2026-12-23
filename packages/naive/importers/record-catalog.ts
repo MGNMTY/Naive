@@ -13,13 +13,14 @@ import { CannotRun } from "../src/core/effect/errors.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { PACKAGE_FUNCTION } from "../src/core/venture-paths.ts";
 import { catalogProblems, functionLayer, dataModelEntryOf, generatorOf, mergeDataModel, schemaOf, type Catalog, type Shapes } from "../src/records/record-catalog.ts";
-import { recordsIn } from "../src/records/index.ts";
+import { recordsIn, schemaNameOf } from "../src/records/index.ts";
+import { hasIds, LIBRARY_TYPES, type RefType } from "../src/records/record-references.ts";
 
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const json = (v: unknown): string => `${JSON.stringify(v, null, 2)}\n`;
 
 type Manifest = { layer?: string; records?: string[]; schemas?: string[] } & Record<string, unknown>;
-type DataModelFile = { records: { id: string; catalog?: string }[] } & Record<string, unknown>;
+type DataModelFile = { records: (RefType & { schema?: string })[] } & Record<string, unknown>;
 type NeedNow = { records: Record<string, unknown> } & Record<string, unknown>;
 
 const readJson = Effect.fnUntraced(function* <T>(path: string) {
@@ -51,11 +52,15 @@ export const plan = Effect.fn("plan")(function* (root: string) {
   const nn = yield* readJson<NeedNow>(nnPath);
   const cs = yield* catalogs(root);
   const generatedIds = new Set(cs.flatMap((c) => c.types.map((t) => t.id)));
-  const known = new Set(dm.records.map((r) => r.id).filter((id) => !generatedIds.has(id)));
+  // A ref may name a type of any catalog, so a function can point at a record another function writes.
+  const known = new Set([...dm.records.filter((r) => !r.catalog).map((r) => r.id), ...generatedIds]);
   const owner = (folder: string) => PACKAGE_FUNCTION[folder.split("/")[0] ?? ""] ?? null;
   const problems = cs.flatMap((c) => catalogProblems(c, shapes, known, owner));
   for (const id of generatedIds) if (dm.records.some((r) => r.id === id && !r.catalog)) problems.push(`${id}: a record type by that name already exists`);
   if (problems.length) return { problems, files: [] as { path: string; text: string }[] };
+
+  const resolvable = new Set(dm.records.filter((r) => !generatedIds.has(r.id) && r.schema && hasIds(r, recs.readSchema(schemaNameOf(r.schema)))).map((r) => r.id));
+  for (const id of [...generatedIds, ...LIBRARY_TYPES]) resolvable.add(id);
 
   const files: { path: string; text: string }[] = [];
   const entries: { id: string; catalog?: string }[] = [];
@@ -69,7 +74,7 @@ export const plan = Effect.fn("plan")(function* (root: string) {
       m.layer ??= functionLayer(dm.records, c.function);
       files.push({ path: recs.schemaFile(e.id), text: json(schemaOf(e, shapes)) });
       files.push({ path: join(root, `packages/naive/src/engine/generators/${e.id}.ts`), text: generatorOf(e, c.function) });
-      entries.push(dataModelEntryOf(e, c.function === "shared" ? null : c.function, m.layer) as { id: string; catalog: string });
+      entries.push(dataModelEntryOf(e, c.function === "shared" ? null : c.function, m.layer, resolvable) as { id: string; catalog: string });
       nn.records[e.id] = { base: e.need_now, why: e.why };
       m.records = [...new Set([...(m.records ?? []), e.id])];
       m.schemas = [...new Set([...(m.schemas ?? []), relative(root, recs.schemaFile(e.id))])];

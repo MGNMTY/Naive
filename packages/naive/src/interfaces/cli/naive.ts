@@ -86,7 +86,15 @@
 //   naive goals status <id> <status> --by <person> [--note <text>] [--measure <id>=<value>] [--superseded-by <id>]
 //                                                   a person moves a goal on: proposed, active, met, missed, dropped
 //                                                   or superseded. Only a person settles a goal
-//   naive due [--at <iso>] [--function <id>] [--json]  which function workflows are due now and why, from each workflow's
+//   naive process                                   every question your processes ask you, in full, with how to answer
+//   naive process <id> [--for <record>]             start a process, such as 1.1.1, or see where it stands
+//   naive process yes <question> --by <person> [--set <field>=<value>]... | no <question> --by <person> [--why "<words>"]
+//                                                   answer one, named by the code beside it. Only a person answers, and at a
+//                                                   terminal the questions are put one at a time
+//   naive process now                               only what cannot wait, such as a system that is down
+//   naive process answers [<id>] | change <answer>  the answers you gave that you may change, and one of them asked again
+//   naive process retry|end <question> --by <person>  let a run that is out of tries go on, or end a run
+//   naive due [<function>] [--at <iso>] [--all] [--json]  which function workflows are due now and why, from each workflow's
 //                                                   trigger, the run log and the provenance log (EE-182)
 //   naive due record <function>/<workflow> [--outcome done|failed|skipped] [--by <who>]
 //                                                   record that a workflow ran
@@ -171,7 +179,8 @@
 //                                                   the plan one experiment of the catalog is a template for: its
 //                                                   words, and every measure with no line and no date, because the
 //                                                   catalog ships examples and the line is the venture's own
-//   naive prereg register <id> --by <person>        a person fixes the plan: from then on its thesis, assumptions,
+//   naive prereg register <id> --by <person> [--line <m>=">= <value>"]... [--judged-by <date>]
+//                                                   a person fixes the plan: from then on its thesis, assumptions,
 //                                                   method, measures, thresholds, dates, exclusions and decision rules
 //                                                   never change, and a change is a deviation or a new version
 //   naive prereg result <id> --measure <m>=<value> [--evidence <ref>] [--by <person>]
@@ -461,7 +470,7 @@ async function dev(dir: string): Promise<void> {
 // no venture: they check the framework's anatomy files and its venture graph coverage (EE-305), and ignore the directory this passes. checks.off and checks.warn in naive.config.json
 // are honoured, by the checker's path in Naive (packages/naive/src/checks/check-telos.ts), as the router's check action honours them.
 const CHECKS = ["check-ventures", "check-venture-mode", "check-config", "check-people", "check-owners", "check-departments", "check-team", "check-roles", "check-delegation", "check-governance",
-  "check-provenance", "check-traces", "check-sources", "check-records", "check-data-packages", "check-where-used", "check-private", "check-connections", "check-signals",
+  "check-provenance", "check-traces", "check-sources", "check-records", "check-record-references", "check-data-packages", "check-where-used", "check-private", "check-connections", "check-signals",
   "check-telos", "check-goals", "check-derivation", "check-runs", "check-timeline", "check-signatures", "check-problems", "check-validation", "check-pre-registration", "check-execution", "check-detectors", "check-documents", "check-audience",
   "check-bets", "check-target", "check-reasons", "check-recipes", "check-research-programs", "check-assets", "check-brand", "check-publication", "check-citations", "check-anatomy", "check-graph-coverage", "check-authorship", "check-observed",
   "lint-investors", "lint-product", "lint-money", "lint-customers", "lint-validation", "lint-finance", "lint-legal", "lint-people", "lint-strategy"];
@@ -734,7 +743,13 @@ else if (cmd === "build" || cmd === "start") {
   // Which function workflows are due, and recording a run (packages/naive/src/engine/due.ts, EE-182).
   // --at, --function and --json pass through, and --outcome, --by and --steps for record.
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
+  // What cannot wait is said above what is due. The engine names no program, so the process command says it.
+  if (!args.includes("--json") && !args.includes("record")) run("packages/naive/src/interfaces/cli/process.ts", [here(), "now", "--quiet"]);
   process.exit(run("packages/naive/src/engine/due.ts", [here(), ...args]));
+} else if (cmd === "process") {
+  // Starting a process, reading what it asks and answering it, as a person (packages/naive/src/interfaces/cli/process.ts).
+  const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
+  process.exit(run("packages/naive/src/interfaces/cli/process.ts", [here(), ...args]));
 } else if (cmd === "runs") {
   // Proof of work (packages/naive/src/engine/run-proof.ts, EE-227): every run's package checked against the provenance
   // log and the blob store, or one run by id, or the run log's hash chain (chain). --workflow and --json pass through.

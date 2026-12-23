@@ -11,6 +11,7 @@ import { AssessmentTemplate, CommunicationTemplate, DecisionTemplate, FeedbackTe
 import { Activity } from "../../../records/types/activity.record.ts";
 import { Bug } from "../../../records/types/bug.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { HelpArticle } from "../../../records/types/help-article.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { Product } from "../../../records/types/product.record.ts";
 import { Request } from "../../../records/types/request.record.ts";
@@ -27,7 +28,6 @@ const AnswerClusterDecision = owed("answer-cluster", "decision", "a decision kin
 const RedressDecision = owed("redress", "decision", "a decision kind with no module yet", "redress");
 const ReplyDocument = owed("reply", "document-kind", "a document kind with no module yet", "reply");
 const ComplaintAnalysis = owed("complaint-analysis", "record-type", "a derived record type with no module yet");
-const HelpArticle = owed("help-article", "record-type", "the function views name it; its schema is not built");
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const FileBugRequest = owed("file-bug", "request", "a request kind with no module yet", "file bug");
 const PayRedressRequest = owed("pay-redress", "request", "a request kind with no module yet", "pay redress");

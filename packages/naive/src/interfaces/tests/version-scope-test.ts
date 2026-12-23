@@ -43,6 +43,11 @@ try {
   writeFileSync(ventureFile(dir, "product/cli.json"), JSON.stringify({ id: "cli", name: "Lab CLI", description: "The command-line tool." }, null, 2));
   writeFileSync(ventureFile(dir, "product/capabilities/releasing.json"), JSON.stringify({ id: "releasing", name: "Releasing", product: "cli", kind: "category", parent: null, owner: "releasing-agent", status: "live" }, null, 2));
 
+  // These cases are about the version scope, not the order of work: a person opens the lock on the process that writes it.
+  const config = join(dir, "naive.config.json");
+  const kept = existsSync(config) ? JSON.parse(readFileSync(config, "utf8")) as Record<string, unknown> : {};
+  writeFileSync(config, JSON.stringify({ ...kept, prerequisites: { set_by: { person: "Ada", at: "2026-11-29T00:00:00Z" }, workflows: { "products/2.1.1": { off: ["strategy/goals", "strategy/icp", "strategy/problem", "meeting strategy/1.1.1"] } } } }, null, 2));
+
   // An agent proposes a cut. Nothing is committed, so the write lands.
   const proposed = await write(scope({ id: "1-0-0" }), { actor: "agent", actor_id: "products-agent" });
   expect("an agent's proposed cut lands, because proposing commits nothing", proposed.ok && proposed.result?.draft !== true && live("1-0-0")?.status === "proposed", proposed);

@@ -35,9 +35,16 @@ import type { ElementId } from "../../core/element-id.ts";
 import type { JudgeAnswer, JudgeQuestion } from "../../core/judge-protocol.ts";
 import type { QuestionFile } from "../../core/judge-questions.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
+import type { LeftOut, RepositoryAt } from "./repository.ts";
+import { placeOf, type Act, type CreateAct, type FieldOf, type ModifyAct, type TypedHandle } from "./acts.ts";
 
-/** One record as a program reads it: its id and its value. */
-export type Rec = { readonly id: string; readonly value: Readonly<Record<string, unknown>> };
+/**
+ * One record as a program reads it: its id and its value. `held` names the draft file it waits in when this run wrote it
+ * and the door holds it, so it is not live. Only a task sees such a record, and only of a type it names; a guard and an
+ * exit check see what is live. `asked` is what the record said when a person was asked about it, before they filled anything
+ * in, so a rule can tell their words from the ones they were shown.
+ */
+export type Rec = { readonly id: string; readonly value: Readonly<Record<string, unknown>>; readonly held?: string; readonly asked?: Readonly<Record<string, unknown>> };
 
 /**
  * What guards and checks read: the business's date, the records of every type the program names, the activities
@@ -49,10 +56,20 @@ export type Facts = {
   readonly records: ReadonlyMap<string, readonly Rec[]>;
   readonly met: ReadonlySet<string>;
   readonly verdicts: ReadonlyMap<string, ReadonlyMap<string, string>>;
+  /** What was wrong with the last answer of each generate task whose drafts were all refused in this try of its activity, by task id. Its records are missing for that reason, and not because the model had none to write. */
+  readonly undrafted?: ReadonlyMap<string, string>;
+  /** What a call asks for, when one task runs on its own (./call.ts); unset in a run of the whole process. */
+  readonly about?: string;
+  /** The record this run is for, when its program runs once for each record of a type (`ProgramDef.subject`). */
+  readonly subject?: Rec;
+  /** The texts of the raw sources a task asked for (`GenerateTask.texts`), by source id. */
+  readonly texts?: ReadonlyMap<string, string>;
+  /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
+  readonly others?: readonly Rec[];
 };
 
-/** An entry guard: pure, over facts, with the sentence it stands for and the record types it reads. */
-export type Guard = { readonly says: string; readonly reads: readonly string[]; readonly holds: (_f: Facts) => boolean };
+/** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. */
+export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean };
 /**
  * What an exit check answers. `lowers`, on a passing verdict, says the activity is met on a weaker footing (none found,
  * an optional input missing), which grades the run lower (B16 section 5).
@@ -67,13 +84,22 @@ const recordsOf = (f: Facts, type: string): readonly Rec[] => f.records.get(type
 export const has = (...types: readonly string[]): Guard => ({
   says: `${types.join(" and ")} exist${types.length === 1 ? "s" : ""}`,
   reads: types,
+  lacks: (f) => { const left = types.filter((t) => !recordsOf(f, t).length); return `${left.join(" and ")} exist${left.length === 1 ? "s" : ""}`; },
   holds: (f) => types.every((t) => recordsOf(f, t).length > 0),
 });
+
+/** A guard in a function's own words, said whole, because its parts have no words of their own. Pure. */
+export const saying = (says: string, { lacks: _parts, ...g }: Guard): Guard => ({ ...g, says });
+
+/** What of a guard does not hold yet, as a sentence. Pure. */
+export const lackOf = (g: Guard, f: Facts): string => g.lacks?.(f) ?? g.says;
 
 /** The guard that holds once every named activity of this run is met. */
 export const met = (...activities: readonly string[]): Guard => ({
   says: `${activities.join(" and ")} met`,
   reads: [],
+  needs: activities,
+  lacks: (f) => `${activities.filter((a) => !f.met.has(a)).join(" and ")} met`,
   holds: (f) => activities.every((a) => f.met.has(a)),
 });
 
@@ -81,6 +107,8 @@ export const met = (...activities: readonly string[]): Guard => ({
 export const both = (...guards: readonly Guard[]): Guard => ({
   says: guards.map((g) => g.says).join(", and "),
   reads: [...new Set(guards.flatMap((g) => g.reads))],
+  needs: [...new Set(guards.flatMap((g) => g.needs ?? []))],
+  lacks: (f) => guards.filter((g) => !g.holds(f)).map((g) => lackOf(g, f)).join(", and "),
   holds: (f) => guards.every((g) => g.holds(f)),
 });
 
@@ -148,11 +176,27 @@ export const allOf = (...checks: readonly Check[]): Check => ({
 /** A prompt, kept in the program module beside the task that sends it (B15 rule 8). Its id names it in the trace. */
 export type Prompt = { readonly id: string; readonly text: string };
 
+/**
+ * What a task written with an act carries (./acts.ts): the act itself, the record types it cannot do without, and its
+ * own check on what it leaves, which a call for its record must pass before the caller gets it. A task still written with
+ * bare places has none of them, and no call reaches it.
+ */
+export type Acting = {
+  readonly act?: Act;
+  readonly needs?: readonly RecordHandle[];
+  readonly check?: Check;
+};
+
 /** Who performs a task. Fixed by its kind. */
 export type Performer = "code" | "worker" | "person";
 
+/**
+ * What a generate task is to write: the one record it is about, or as many as the inputs call for when unset, the inputs the model is shown, and the fields code settles
+ * itself, which replace whatever the model wrote there.
+ */
+export type Brief = { readonly about?: string; readonly inputs: Readonly<Record<string, unknown>>; readonly fixed?: Readonly<Record<string, unknown>> };
 /** A task a model writes: read inputs, fetch outside sources, generate, validate against the schema, write as drafted. */
-export type GenerateTask = {
+export type GenerateTask = Acting & {
   readonly kind: "generate";
   readonly title: string;
   readonly reads: readonly string[];
@@ -160,6 +204,23 @@ export type GenerateTask = {
   /** The schema the drafts are validated against, by its file name under records/. */
   readonly schema: string;
   readonly prompt: Prompt;
+  /**
+   * Which records to write, worked out by code, and all the model is shown for each one. The model is asked once per
+   * entry and may write only the record `about` names (the field the task's act names), so it never picks its own work
+   * and never sees another customer's records. Unset, the model is asked once and shown everything the task reads.
+   */
+  readonly each?: (_f: Facts) => readonly Brief[];
+  /**
+   * The fields the model may write. Every other field of its answer is dropped, so a field code or the judge settles is
+   * never taken from the model. A task written with an act names them.
+   */
+  readonly fills?: readonly string[];
+  /** What is wrong with one draft that the schema cannot say, or null. It sees every draft of the same answer too. A refused draft goes back to the model with the reason and is never written. */
+  readonly refuse?: (_draft: Rec, _f: Facts, _answer: readonly Rec[]) => string | null;
+  /** What code adds to a draft that passed every check, before it is written: what a person or an earlier task settled and the model was not shown. Pure. */
+  readonly finish?: (_draft: Rec, _f: Facts, _answer: readonly Rec[]) => Rec;
+  /** The raw sources whose texts the task's own functions read, as `texts` of the facts. A source's record says where a text came from and not what it says. */
+  readonly texts?: (_f: Facts) => readonly string[];
   /** Outside sources a fetch step reads through the connection port before the model is asked. */
   readonly fetches?: readonly string[];
   /**
@@ -189,20 +250,22 @@ export type Labelled = { readonly value: Readonly<Record<string, unknown>>; read
  * answers settle), so code decides and the judge only answers. The fields in `owns` are written through the door, and
  * the verdict says whether a person must look. With no judge or no consent `decide` gets no answers.
  */
-export type LabelTask = {
+export type LabelTask = Acting & {
   readonly kind: "label";
   readonly title: string;
   readonly reads: readonly string[];
   readonly writes: string;
   /** The judge site: its question file (EE-253), which names its detector and is hashed into the program version. */
   readonly site: QuestionFile;
-  readonly only: (_r: Rec) => boolean;
+  readonly only: (_r: Rec, _f: Facts) => boolean;
+  /** What code can settle for a record with no question asked, or null when the judge must be asked. */
+  readonly settle?: (_r: Rec, _f: Facts) => Labelled | null;
   readonly ask: (_r: Rec, _f: Facts) => { readonly state: Readonly<Record<string, unknown>>; readonly questions: Readonly<Record<string, JudgeQuestion>> };
   readonly decide: (_r: Rec, _answers: Readonly<Record<string, JudgeAnswer>>, _f: Facts) => Labelled;
   readonly owns: readonly [string, ...string[]];
 };
 /** A task code settles by a pure rule over the facts, writing what the rule worked out. */
-export type ComputeTask = {
+export type ComputeTask = Acting & {
   readonly kind: "compute";
   readonly title: string;
   readonly reads: readonly string[];
@@ -211,15 +274,66 @@ export type ComputeTask = {
 };
 /** A task a hand-written rule settles (./code.ts): it reads records and writes nothing. */
 export type RuleTask = { readonly kind: "rule"; readonly title: string; readonly code: CodeStep & { readonly kind: "body"; readonly run: CodeBody } };
+/** Fields of a record, by name. */
+type Fields = Readonly<Record<string, unknown>>;
 /**
  * A task a person settles: read the drafts, ask the person, write as confirmed. The person answers confirm or reject for
  * the drafts of `writes` that `only` picks from the facts (all of them when unset), and a confirm writes the fields of `confirm` into
  * each, through the door as that person. With nothing to confirm the task asks no one.
  */
-export type PersonTask = {
+/**
+ * An answer that may be changed. The question is put again about the live record, which stands until a new yes changes it
+ * (AnswerAgain.tla). A no leaves the record as it is.
+ */
+export type Again = {
+  /** Why this answer can no longer be changed, or null when it can. */
+  readonly closed: (_r: Rec, _f: Facts) => string | null;
+  /** What to ask when it is asked again. */
+  readonly text: string;
+  /** Fields the person may also give then, which nobody could answer the first time. */
+  readonly mayFill?: readonly string[];
+  /** What the person reads about it: what they said last. */
+  readonly shows: (_r: Rec, _f: Facts) => string;
+};
+export type PersonTask = Acting & {
   readonly kind: "person"; readonly title: string; readonly reads: readonly string[]; readonly writes: string; readonly asks: Prompt;
-  readonly confirm: Readonly<Record<string, unknown>>;
+  /** The fields a yes sets on the record: fixed ones, or worked out from the record as the person filled it in, the day it is and who said yes, so an `approved_by` is the person who answered. With a rule, `only` alone says which records still wait. */
+  readonly confirm: Fields | ((_r: Rec, _f: Facts, _by: string) => Fields);
+  /**
+   * Records of other types that the same yes makes or changes, written as the person before the one they were asked about,
+   * so a refusal of it sends the yes back whole. The question must say that it does. Null when this yes makes none.
+   */
+  readonly puts?: readonly { readonly act: Act; readonly records: (_r: Rec, _f: Facts, _by: string) => readonly Rec[] }[];
+  /** The fields the person may give with a yes. A record that still lacks one of them is not confirmed. */
+  readonly fill?: readonly string[];
+  /** The fields the person may give with a yes and may leave out. */
+  readonly mayFill?: readonly string[];
+  /** The fields a no sets on the record, given the person's words and who said them. Without it a no writes nothing. */
+  readonly reject?: (_why: string, _r: Rec, _f: Facts, _by: string) => Fields;
+  /**
+   * What a no does to a draft of this run that waits to change a live record. Left out, the no is written on the live
+   * record and the draft ends. With `keep`, the draft stays with the reject's fields in it, for the task that rewrites it,
+   * and the live record is not touched. `only` must then leave it out until it is rewritten.
+   */
+  readonly turnedDown?: "keep";
+  /** Whether a no must say why, because what comes next is written from the reason. A bare no is asked about again. */
+  readonly whyNo?: true;
   readonly only?: (_r: Rec, _f: Facts) => boolean;
+  /** Set when every part of what the person may change has to stay, so that nobody is told they may take one out. */
+  readonly partsStay?: true;
+  /** What an answer rests on besides the record itself, such as who agreed to take a job. When it changed since the question was asked, the answer is not taken and the question is asked again. Figures that only inform are left out, or a right answer would be refused each time one moved. */
+  readonly restsOn?: (_r: Rec, _f: Facts) => string;
+  /**
+   * How a person changes this answer after it was taken (./answers.ts). Left out, they cannot change it here, because
+   * something may already have acted on it: an invoice went out, a customer was written to.
+   */
+  readonly again?: Again;
+  /** What the person reads about each record before answering, in their words. Without it the question names the record and no more. */
+  readonly shows?: (_r: Rec, _f: Facts) => string;
+  /** Why a yes cannot stand, from the record as the person filled it in, or null. The question is put again with the reason, and what they gave is kept. */
+  readonly refuses?: (_r: Rec, _f: Facts) => string | null;
+  /** The decision right a yes to this record needs, by its class in governance/decision-rights.json, or null when any of the business's people may give it. */
+  readonly right?: (_r: Rec, _f: Facts) => string | null;
   /** How long the person has before the reminder and then the delegate (run lifecycle, seam 5), as an ISO 8601 duration. Not enforced yet. */
   readonly deadline?: string;
 };
@@ -228,17 +342,56 @@ export type PersonTask = {
  * hash it, and write back each record whose citations changed. A first read keeps the page's sha256 and `fetched`; a
  * read that differs or fails writes `changed`. See engine/program/sources.ts.
  */
-export type SourcesTask = { readonly kind: "sources"; readonly title: string; readonly of: readonly string[] };
+export type SourcesTask = {
+  readonly kind: "sources"; readonly title: string; readonly of: readonly string[]; readonly acts?: readonly ModifyAct[];
+  /** Which records to read the pages of, all of them when unset. A record a person approved is left out here, or a page that is new every day would write to it at each run. */
+  readonly only?: (_r: Rec, _f: Facts) => boolean;
+};
+/**
+ * A task code settles by reading a code repository at one commit (./repository.ts). Each text it reads is kept as a raw
+ * source, one for each different text, and `record` works out what the reading comes to from them. A repository that
+ * still stands at the commit it was last read at writes nothing. One that cannot be read fails the task, with why.
+ */
+export type RepositoryTask = {
+  readonly kind: "repository"; readonly title: string; readonly reads: readonly string[]; readonly writes: string; readonly act: CreateAct; readonly needs?: readonly RecordHandle[];
+  /** The raw sources it makes. */
+  readonly keeps: CreateAct;
+  /** Which repository to read, and the commit it was last read at, or null when none is linked. */
+  readonly from: (_f: Facts) => { readonly at: RepositoryAt; readonly last: string | null } | null;
+  /** The record a reading leaves, or null when nothing that was read says anything new. */
+  readonly record: (_read: Reading, _f: Facts) => Rec | null;
+};
+/** What a reading brought: the commit, the folders, and each text with the raw source that keeps it. */
+export type Reading = { readonly commit: string; readonly folders: readonly string[]; readonly skipped: readonly LeftOut[]; readonly texts: readonly { readonly path: string; readonly text: string; readonly source: string }[] };
 /** A task that sends outside: compile, hold until approved, send. */
-export type SendTask = { readonly kind: "send"; readonly title: string; readonly reads: readonly string[]; readonly sends: string };
+export type SendTask = { readonly kind: "send"; readonly title: string; readonly reads: readonly string[]; readonly sends: string;
+  /** Which records of `sends` are this task's to send. Unset, all of them. Not read by the runner yet, because nothing sends. */
+  readonly only?: (_r: Rec, _f: Facts) => boolean;
+};
 /** A task nobody has written yet, with why. A check counts it until it is zero. */
 export type HoleTask = { readonly kind: "hole"; readonly title: string; readonly reason: string };
 
-export type Task = GenerateTask | JudgeTask | LabelTask | ComputeTask | RuleTask | SourcesTask | PersonTask | SendTask | HoleTask;
+export type Task = GenerateTask | JudgeTask | LabelTask | ComputeTask | RuleTask | SourcesTask | RepositoryTask | PersonTask | SendTask | HoleTask;
 
 /** The performer each task kind has. A hole has none yet. */
 export const performerOf = (t: Task): Performer | null =>
   t.kind === "generate" || t.kind === "judge" || t.kind === "label" ? "worker" : t.kind === "person" ? "person" : t.kind === "hole" ? null : "code";
+
+/**
+ * How a task is written with an act: the act names the record type and, for a modify, the fields; `reads` names what the
+ * task cannot do without and `mayRead` what it reads when it is there. The place, the schema and the owned fields follow
+ * from the act, so none of them is written twice.
+ */
+type WithAct<T extends { readonly reads: readonly string[] }> = Omit<T, "kind" | "reads" | "writes" | "schema" | "owns" | "needs" | "act"> & {
+  readonly act: Act; readonly reads: readonly RecordHandle[]; readonly mayRead?: readonly RecordHandle[];
+};
+/** The fields a task's act settles, in the shape the runner reads. Pure. */
+const acting = <T extends WithAct<GenerateTask | ComputeTask | PersonTask | LabelTask>>(t: T) => {
+  const { mayRead = [], ...rest } = t;
+  return { ...rest, needs: t.reads, reads: [...t.reads, ...mayRead].map(placeOf), writes: t.act.place, schema: t.act.record.schema, ...(t.act.act === "modify" ? { owns: t.act.owns } : {}) };
+};
+/** Whether a task is written with an act. Pure. */
+const hasAct = (t: object): t is { readonly act: Act } => "act" in t && t.act !== undefined;
 
 /**
  * One constructor per allowed pair of operation and performer (B15 section 4). There is no worker decide and no code
@@ -246,19 +399,27 @@ export const performerOf = (t: Task): Performer | null =>
  */
 export const task = {
   worker: {
-    generate: (t: Omit<GenerateTask, "kind">): GenerateTask => ({ kind: "generate", ...t }),
+    generate: (t: Omit<GenerateTask, "kind" | "act"> | (WithAct<GenerateTask> & { readonly fills: readonly string[] })): GenerateTask => ({ kind: "generate", ...(hasAct(t) ? acting(t) : t) }),
     judge: (t: Omit<JudgeTask, "kind">): JudgeTask => ({ kind: "judge", ...t }),
-    label: (t: Omit<LabelTask, "kind">): LabelTask => ({ kind: "label", ...t }),
+    label: (t: Omit<LabelTask, "kind" | "act"> | (WithAct<LabelTask> & { readonly act: ModifyAct })): LabelTask => {
+      if (!hasAct(t)) return { kind: "label", ...t };
+      const { schema: _schema, ...rest } = acting(t);
+      return { kind: "label", ...rest, owns: t.act.owns };
+    },
   },
   code: {
-    compute: (t: Omit<ComputeTask, "kind">): ComputeTask => ({ kind: "compute", ...t }),
-    sources: (t: Omit<SourcesTask, "kind">): SourcesTask => ({ kind: "sources", ...t }),
+    compute: (t: Omit<ComputeTask, "kind" | "act"> | WithAct<ComputeTask>): ComputeTask => ({ kind: "compute", ...(hasAct(t) ? acting(t) : t) }),
+    /** With acts, one modify for each record type it checks, whose fields are the ones that hold the citations. */
+    sources: (t: Omit<SourcesTask, "kind" | "acts"> | (Pick<SourcesTask, "title" | "only"> & { readonly acts: readonly [ModifyAct, ...ModifyAct[]] })): SourcesTask =>
+      ({ kind: "sources", ...t, of: "acts" in t ? t.acts.map((a) => a.place) : t.of }),
+    repository: ({ act, reads, mayRead = [], ...t }: Omit<RepositoryTask, "kind" | "reads" | "writes" | "needs"> & { readonly reads: readonly RecordHandle[]; readonly mayRead?: readonly RecordHandle[] }): RepositoryTask =>
+      ({ kind: "repository", ...t, act, writes: act.place, needs: reads, reads: [...reads, ...mayRead].map(placeOf) }),
     rule: (title: string, code: CodeStep): RuleTask => {
       if (code.kind !== "body") throw new Refused({ rule: "program-definition", message: `${code.from}#${code.step} is a test, so it guards an activity and settles no task` });
       return { kind: "rule", title, code };
     },
   },
-  person: (t: Omit<PersonTask, "kind">): PersonTask => ({ kind: "person", ...t }),
+  person: (t: Omit<PersonTask, "kind" | "act"> | WithAct<PersonTask>): PersonTask => ({ kind: "person", ...(hasAct(t) ? acting(t) : t) }),
   send: (t: Omit<SendTask, "kind">): SendTask => ({ kind: "send", ...t }),
   hole: (title: string, reason: string): HoleTask => ({ kind: "hole", title, reason }),
 };
@@ -302,6 +463,8 @@ export const stepsOf = (t: Task): readonly Step[] => {
       return [step(1, "read", "code", null, "unchanged", "unchanged"), step(2, "compute", "code"), step(3, "write", "code", "the rule's verdict", "absent", "held in the run")];
     case "sources":
       return [step(1, "read", "code", t.of.join(", "), "drafted", "drafted"), step(2, "fetch", "code", "the cited pages", null, "original"), step(3, "compute", "code"), step(4, "write", "code", t.of.join(", "), "drafted", "drafted")];
+    case "repository":
+      return [step(1, "read", "code", t.reads.join(", "), "unchanged", "unchanged"), step(2, "fetch", "code", "the repository", null, "original"), step(3, "write", "code", t.keeps.place, "absent", "original"), step(4, "write", "code", t.writes, "absent", "drafted")];
     case "person":
       return [step(1, "read", "code", t.reads.join(", ") || null, "drafted", "drafted"), step(2, "ask", "person"), step(3, "write", "code", t.writes, "drafted", "confirmed")];
     case "send":
@@ -344,8 +507,23 @@ export type ProgramDef = {
   /** What the process is called where a person reads it. The generator writes APQC's name here; an element holds only APQC's id (EE-483). */
   readonly title?: string;
   readonly activities: Readonly<Record<string, Activity>>;
+  /**
+   * The record type the process runs once for: each live record of it has a run of its own, so one that waits on a
+   * person holds up no other. Unset, one run serves the whole business. The activities that create the type are the
+   * intake, which runs with no subject (./intake.ts).
+   */
+  readonly subject?: RecordHandle;
+  /** A subject that has ended still gets runs, because what it left in the world can still need one: units of a product that is no longer sold. */
+  readonly evenEnded?: true;
   readonly maxTries?: number;
   readonly unplaced?: readonly CodeStep[];
+  /**
+   * What a person has to see before anything else this process says, worked out from the live records each time it is
+   * shown (./first.ts): which system is down now, and what to do. A question is kept as it was asked, and a run that
+   * stops says only why, so neither can be trusted to say what happened since. No line when there is nothing to say.
+   * It is given the moment and the business's time zone too, which a run does not have: a run knows only the day.
+   */
+  readonly first?: { readonly reads: readonly RecordHandle[]; readonly says: (_f: Facts, _clock: Clock) => readonly string[] };
   /**
    * What starts the program (run lifecycle, seam 3). A program may have several; due works out each one and reports
    * the most pressing (B15 section 9). `check-programs` refuses a cycle among record-state triggers (B15 8.3).
@@ -376,7 +554,20 @@ export type ProgramDef = {
 export type ProgramTrigger =
   | { readonly kind: "request" }
   | { readonly kind: "schedule"; readonly every: Every; readonly during?: "campaign" | "sprint" }
-  | { readonly kind: "record-state"; readonly type: RecordHandle; readonly state: string; readonly during?: "campaign" | "sprint" };
+  | { readonly kind: "record-state"; readonly type: RecordHandle; readonly during?: "campaign" | "sprint"; readonly where?: Holding } & Reaches;
+/**
+ * What a record state trigger listens for: the record reaches a named state, or one of the named fields of a record that
+ * exists gets another value while its status stays, such as a safety note on a bug that is open already.
+ */
+export type Reaches = { readonly state: string; readonly fields?: undefined } | { readonly state?: undefined; readonly fields: readonly [string, ...string[]] };
+/** Which records of a type a trigger listens for, by the values a field may hold. One type can serve many processes: a request for a bill is Finance's, and one for a legal duty is not. */
+export type Holding = Readonly<Record<string, readonly [string, ...string[]]>>;
+/** The trigger that starts a program when a record that holds one of these values reaches a state. A name the type does not have is a compile error. */
+export const reaches = <T>(type: TypedHandle<T>, state: string, where: { readonly [K in FieldOf<T>]?: readonly [string, ...string[]] }): ProgramTrigger => ({ kind: "record-state", type, state, where: where as Holding });
+/** The trigger that starts a program when one of these fields of a record that exists gets another value. A name the type does not have is a compile error. */
+export const changed = <T>(type: TypedHandle<T>, fields: readonly [FieldOf<T>, ...FieldOf<T>[]]): ProgramTrigger => ({ kind: "record-state", type, fields });
+/** The moment somebody looks, in milliseconds, and the time zone the business keeps. */
+export type Clock = { readonly at: number; readonly zone: string };
 /**
  * A schedule's slot. `once` is due until one run finishes (what the old intake workflows were); the others are a
  * cadence from the last finished run. `during`, on a schedule or a record state, holds the trigger to an open campaign
@@ -414,10 +605,16 @@ export type ActivityState = "waiting" | "open" | "met" | "unmet" | "ended";
 export const activityState = (a: Activity, f: Facts, id: string, seen: { readonly tries: number; readonly failed: boolean; readonly ended: boolean }): ActivityState =>
   f.met.has(id) ? "met" : seen.ended ? "ended" : seen.failed ? "unmet" : a.entry.holds(f) ? "open" : "waiting";
 
+/** The places a task writes records at. Pure. */
+export const writesOfTask = (t: Task): readonly string[] =>
+  t.kind === "person" ? [t.writes, ...(t.puts ?? []).map((x) => x.act.place)] : t.kind === "generate" || t.kind === "label" || t.kind === "compute" ? [t.writes] : t.kind === "repository" ? [t.writes, t.keeps.place] : [];
+/** Every record type a task reads or writes. */
+export const placesOf = (t: Task): readonly string[] =>
+  t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" || t.kind === "repository" ? [...new Set([...t.reads, ...writesOfTask(t)])] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : [];
+
 /** Every record type a program reads or writes, for the runner to read before each activity. */
 export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap((a) => [
-  ...a.entry.reads, ...a.exit.reads,
-  ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : []),
+  ...a.entry.reads, ...a.exit.reads, ...Object.values(a.tasks).flatMap(placesOf),
 ]))].toSorted();
 
 /** Where a program is still open. Every kind is counted until it is zero (B15 rule 2). */

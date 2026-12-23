@@ -37,6 +37,9 @@ const git = (cwd: string, args: readonly string[]): string => {
   return r.stdout;
 };
 
+const schemaFilesOnMain = (): string[] =>
+  git(root, ["ls-tree", "--name-only", BASE_REF, `${SCHEMA_DIR}/`]).split("\n").filter((f) => f.endsWith(".schema.json")).map((f) => f.slice(SCHEMA_DIR.length + 1));
+
 /** A throwaway git repository holding copies of the real record schemas, committed once as its "main". */
 function scratchRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), "schema-catalog-"));
@@ -71,12 +74,16 @@ test("readRecordSchemaCatalog reads every real record schema in the working tree
   assert.deepEqual(here.map((s) => s.type).sort(), files.map((f) => f.replace(/\.schema\.json$/, "")).sort());
   for (const s of here) assert.ok(Number.isInteger(s.version) && s.version >= 1, `${s.type} has a version`);
   const main = await settle(readRecordSchemaCatalog(root, BASE_REF));
-  assert.equal(main.length, files.length, "main's copies are read from the git ref, not from the working tree");
+  // A pull request may add a record type, so main's copies are counted at the ref and not in the working tree.
+  const onMain = schemaFilesOnMain();
+  assert.ok(onMain.length > 100, `main holds the real record schemas (${onMain.length})`);
+  assert.equal(main.length, onMain.length, "main's copies are read from the git ref, not from the working tree");
 });
 
 test("runSchemaCatalogCheck runs checkSchemaCatalog over the real record schemas against main's copies and passes on main", async () => {
   const run = await settle(runSchemaCatalogCheck(root));
-  assert.equal(run.checked, realSchemaFiles().length, "every real record schema is compared");
+  const onMain = new Set(schemaFilesOnMain());
+  assert.equal(run.checked, realSchemaFiles().filter((f) => onMain.has(f)).length, "every real record schema main also holds is compared, and a new type has nothing to be compared with");
   assert.deepEqual(run.errors, []);
   assert.equal(run.ok, true);
 });

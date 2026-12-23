@@ -203,7 +203,7 @@ const productStrategy = [
     options: ["Yes: one or more products exist", "Partly: a prototype or pilot exists", "No: it is still an idea"],
     unlocks: [{ activity: "Write product cards for what exists or is planned", routes: ["product/*"] }] },
   { id: "core-product", parent: "product-exists", question: "What is the core product: what anyone can claim from this venture, who it is promised to, what it must never deliver, and the competence that makes it deliverable?", decides: { record: "venture", path: "venture.json" },
-    unlocks: [{ activity: "Judge the products against the core (Product Anatomy)", routes: ["product/anatomy/*", "product/anatomy-answers"] }] },
+    unlocks: [{ activity: "Judge the products against the core (Product Anatomy)", routes: ["product/anatomy-answers"] }] },
   { id: "flagship", parent: "core-product", question: "Which product is the flagship now: the one that best delivers the core promise?", decides: { record: "product", path: "product/" },
     unlocks: [{ activity: "Plan how to validate the flagship" }] },
 ];

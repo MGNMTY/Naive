@@ -2,20 +2,24 @@
 // prerequisites, activities and the record routes it writes, and the map from each old workflow key to the program
 // it became. packages/naive/importers/generate-programs.ts writes them to packages/naive/src/functions/programs-facts.json through
 // `factOf`; due, the loop, prerequisites, skipped, phase proof and the function agents' briefs read that file by path
-// (`programFacts` in ../agents/function-spec.ts), so the engine never imports the functions unit. Pure, and it imports
-// only types, so a reader that loads it loads nothing more.
+// (`programFacts` in ../agents/function-spec.ts), so the engine never imports the functions unit. Pure.
 
 import type { ElementId } from "../../core/element-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
-import type { Program, ProgramTrigger } from "./program.ts";
+import { asksModel, partsOf } from "./intake.ts";
+import { type Program, type ProgramTrigger, type Holding, type Reaches, type Task, unwritten, writesOfTask } from "./program.ts";
 
-/** One activity of a program, as the readers name it: its id, its title and its tasks' ids. */
-export type ActivityFact = { readonly id: string; readonly title: string; readonly tasks: readonly string[] };
+/**
+ * One activity of a program, as the readers name it: its id, its title and its tasks' ids. `intake` marks one that creates
+ * the program's subject: `true` when the intake owes all of it, `part` when each subject's own run finishes it (./intake.ts).
+ * `written` marks one a run can start. The others wait until somebody writes them.
+ */
+export type ActivityFact = { readonly id: string; readonly title: string; readonly tasks: readonly string[]; readonly written?: true; readonly intake?: true | "part" };
 
 /** A trigger as the readers name it: a record state's type as the place its records are read from (`strategy/bets`). */
 export type TriggerFact =
   | Exclude<ProgramTrigger, { readonly kind: "record-state" }>
-  | { readonly kind: "record-state"; readonly type: string; readonly state: string; readonly during?: "campaign" | "sprint" };
+  | { readonly kind: "record-state"; readonly type: string; readonly during?: "campaign" | "sprint"; readonly where?: Holding } & Reaches;
 
 /** One program as the engine reads it. `key` is `<function>/<process>`, the name due, the run log and phases use. */
 export type ProgramFact = {
@@ -28,10 +32,20 @@ export type ProgramFact = {
   /** What must exist first: `meetings` as program keys, worked out from the element handles the program names. */
   readonly requires: { readonly meetings?: readonly string[]; readonly records?: readonly string[] };
   readonly activities: readonly ActivityFact[];
+  /** The place of the record type the program runs once for, and the places its intake reads. Left out when one run serves the whole business. */
+  readonly subject?: { readonly place: string; readonly intake: readonly string[]; readonly evenEnded?: true };
   /** The role the element's mechanism names, once it is declared. Left out while the slot is a hole or a proposal (EE-487). */
   readonly mechanism?: string;
   /** The record routes its tasks write and those it carries from the workflow it replaced, sorted. */
   readonly writes: readonly string[];
+  /**
+   * The record types the program's agent writes itself, sorted: those a generate, label or compute task has an act on.
+   * A person task's act is written as the person and a carried type has no task yet, so neither counts. A function
+   * agent's reach reads this list (../agents/reach.ts). Left out when it is empty.
+   */
+  readonly acts?: readonly string[];
+  /** Which of its runs ask a model to write or judge: the intake, a subject's own run, or both. One with a step nobody has written counts, because it may. Left out when neither does, so the loop may start it where no model is named. */
+  readonly asks_model?: readonly ("intake" | "subject")[];
 };
 
 /** Every program, and each old workflow key (`<function>/<workflow file>`) under the program key it became. */
@@ -45,24 +59,53 @@ export type RouteRow = { readonly kind: string; readonly route: string; readonly
 
 /**
  * The route a program writes a record type at: its item route (`assets/leases/[id]`) when it is a collection, else
- * its one route (`support/policy`). Null when the route table has none for the type. Pure.
+ * its one route (`support/policy`). Null when the route table has none for the type, and for a part of venture.json,
+ * which only a person writes. Pure.
  */
 export const writeRouteOf = (routes: readonly RouteRow[], type: string): string | null => {
   const own = routes.filter((r) => r.kind === "record" && r.record === type && !r.view_of);
   return (own.find((r) => r.collection === "item") ?? own.find((r) => !r.collection) ?? null)?.route ?? null;
 };
 
+/**
+ * Whether a route reads a record type whole. A part of venture.json (`strategy/core` holds `venture-core`,
+ * ../venture-views.ts) is its type's only route, so it does; a view of another route only narrows that one. Pure.
+ */
+export const readsWhole = (r: Pick<RouteRow, "view_of">): boolean => !r.view_of || r.view_of === "venture";
+
 /** The place a record type's records are read from: its list route (`strategy/goals`) when it is a collection, else its one route. Null when it has none. Pure. */
 export const placeRouteOf = (routes: readonly RouteRow[], type: string): string | null => {
-  const own = routes.filter((r) => r.kind === "record" && r.record === type && !r.view_of);
+  const own = routes.filter((r) => r.kind === "record" && r.record === type && readsWhole(r));
   return (own.find((r) => r.collection === "list") ?? own.find((r) => !r.collection) ?? null)?.route ?? null;
 };
 
 /** The record types one program's tasks write, with the routes of the types it carries, sorted. Pure. */
 const writesOf = (p: Program, names: Names): string[] => [...new Set([
-  ...Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => (t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))),
+  ...Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap(writesOfTask)),
   ...(p.writes ?? []).map(names.routeOf),
 ])].toSorted();
+
+/** The places a task reads. Pure. */
+const readsOf = (t: Task): readonly string[] => "reads" in t ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : [];
+
+/** What a program runs once for: the type's place, and the places its intake reads beside it, sorted. Pure. */
+const subjectOf = (p: Program, names: Names): Pick<ProgramFact, "subject"> => {
+  if (!p.subject) return {};
+  const place = names.placeOf(p.subject);
+  const intake = partsOf(p, "intake").flatMap(({ id, tasks }) => { const a = p.activities[id]!; return [...a.entry.reads, ...tasks.flatMap((t) => readsOf(a.tasks[t]!))]; });
+  return { subject: { place, intake: [...new Set(intake)].filter((x) => x !== place).toSorted(), ...(p.evenEnded ? { evenEnded: true as const } : {}) } };
+};
+
+/** Whether one run owes nothing, or has an activity with no task or a hole in it. Pure. */
+const unwrittenIn = (p: Program, run: "intake" | "subject"): boolean => {
+  const parts = partsOf(p, run);
+  return !parts.length || parts.some(({ id, tasks }) => !tasks.length || tasks.some((t) => p.activities[id]!.tasks[t]!.kind === "hole"));
+};
+
+/** The record types the tasks an agent performs have an act on, by id, sorted. Pure. */
+const actsOf = (p: Program): string[] => [...new Set(
+  Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => ((t.kind === "generate" || t.kind === "label" || t.kind === "compute") && t.act ? [t.act.record.id] : t.kind === "repository" ? [t.act.record.id, t.keeps.record.id] : []))),
+)].toSorted();
 
 /** One trigger as the readers name it: a record state's handle becomes the place its records are read from. Pure. */
 const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind === "record-state" ? { ...t, type: names.placeOf(t.type) } : t;
@@ -72,7 +115,8 @@ const triggerFactOf = (t: ProgramTrigger, names: Names): TriggerFact => t.kind =
  * here imports the runner or reads the route table). A program that names no trigger starts on request. Pure.
  */
 export const factOf = (p: Program, fn: string, names: Names): ProgramFact => {
-  const mechanism = names.roleOf?.(p.id) ?? null;
+  const mechanism = names.roleOf?.(p.id) ?? null, acts = actsOf(p), models = (["intake", "subject"] as const).filter((run) => asksModel(p, run) || unwrittenIn(p, run));
+  const intake = new Map(p.subject ? partsOf(p, "intake").map((x) => [x.id, x.finishes ? true as const : "part" as const]) : []);
   return {
     key: `${fn}/${p.id}`,
     function: fn,
@@ -80,9 +124,12 @@ export const factOf = (p: Program, fn: string, names: Names): ProgramFact => {
     title: p.title ?? p.id,
     triggers: p.triggers?.length ? p.triggers.map((t) => triggerFactOf(t, names)) : [{ kind: "request" }],
     requires: p.requires ? { ...(p.requires.meetings ? { meetings: p.requires.meetings.map(names.keyOf) } : {}), ...(p.requires.records ? { records: p.requires.records.map(names.placeOf) } : {}) } : {},
-    activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks) })),
+    activities: Object.entries(p.activities).map(([id, a]) => ({ id, title: a.title, tasks: Object.keys(a.tasks), ...(a.entry === unwritten ? {} : { written: true as const }), ...(intake.has(id) ? { intake: intake.get(id)! } : {}) })),
+    ...subjectOf(p, names),
     ...(mechanism === null ? {} : { mechanism }),
     writes: writesOf(p, names),
+    ...(acts.length ? { acts } : {}),
+    ...(models.length ? { asks_model: models } : {}),
   };
 };
 

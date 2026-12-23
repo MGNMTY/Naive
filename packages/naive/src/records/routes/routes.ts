@@ -47,7 +47,7 @@ export type RecordRoute = RouteBase & {
   kind: "record"; record: string; layer: DataModelRecord["layer"]; kit: string | null; package: string | null; kit_path: string | null;
   schema: string | null; form: NonNullable<DataModelRecord["form"]>; checks: string[]; template: string | null; decision_class: string | null;
   files: string[]; collection?: "list" | "item"; view_of?: string; writer?: Exclude<DataModelRecord["writer"], "any">;
-  function?: DataModelRecord["function"]; recipe?: true;
+  function?: DataModelRecord["function"]; source_role?: "mirrored"; recipe?: true;
   script?: undefined; args?: undefined; view_args?: undefined; value_flag?: undefined; internal?: undefined; as_is?: undefined; needs?: undefined; venture_arg?: undefined;
 };
 /** What a command route may add: the arguments its script takes, how input reaches it, or the router's own handler. */
@@ -59,7 +59,7 @@ export type CommandRoute = RouteBase & Omit<CommandExtra, "actions"> & {
   kind: "command"; script: string | null;
   record?: undefined; layer?: undefined; kit?: undefined; package?: undefined; kit_path?: undefined; schema?: undefined; form?: undefined;
   checks?: undefined; template?: undefined; decision_class?: undefined; files?: undefined; collection?: undefined; view_of?: undefined;
-  writer?: undefined; function?: undefined; recipe?: undefined;
+  writer?: undefined; function?: undefined; source_role?: undefined; recipe?: undefined;
 };
 /** One entry of the route table. */
 export type Route = RecordRoute | CommandRoute;
@@ -172,7 +172,9 @@ function buildRoutes(): Route[] {
     const common = { kind: "record" as const, record: r.id, layer: r.layer, kit: k?.name ?? null, package: k?.path?.startsWith("packages/naive/library/packages/") ? k.name : null, kit_path: k?.path ?? null, schema: r.schema, form, checks, template,
       decision_class: r.decision_class ?? null, groups, note: r.note ?? "", ...(r.view_of ? { view_of: r.view_of } : {}), ...(r.writer && r.writer !== "any" ? { writer: r.writer } : {}),
       // writer function: the route carries the record type's function, so the gate knows the one agent role, <function>-agent, that may write it.
-      ...(r.writer === "function" ? { function: r.function } : {}) } satisfies Omit<RecordRoute, "route" | "files" | "actions" | "collection">;
+      ...(r.writer === "function" ? { function: r.function } : {}),
+      // A copy of an outside record says so on its route, so the router refuses every act on it (EE-390).
+      ...(r.source_role === "mirrored" ? { source_role: r.source_role } : {}) } satisfies Omit<RecordRoute, "route" | "files" | "actions" | "collection">;
     // A JSON record with a schema is written whole and checked against it. Prose a person owns (writer person, a
     // research program) is written whole as text; it has no schema, and only a person writes it (writerRule), except
     // the shared prose above.
@@ -419,7 +421,7 @@ const PACKAGE_ROUTE: Readonly<Record<string, string>> = {
   "validation-team": "people/team", "team-plan": "people/team-plan", "marketing-sitemap": "marketing/sitemap", "marketing-content": "marketing/content", "marketing-message": "marketing/message",
   "publish-terms": "marketing/publish-terms",
   "idea-dump": "raw/dump", "idea-map": "ideas/map", "idea-graph": "ideas/graph", product: "product", evidence: "evidence",
-  "anatomy-answers": "product/anatomy-answers", "anatomy-input": "product/anatomy", "venture-package": ".release/venture-package",
+  "anatomy-answers": "product/anatomy-answers", "venture-package": ".release/venture-package",
   "decision-record": "decisions",
   "validation-interview": "validation/interviews", "validation-feedback": "validation/feedback", bug: "product/bugs", "product-capability": "product/capabilities", "version-scope": "product/versions",
   customer: "customers", investor: "investors", party: "parties", "saved-view": "views", "document-passages": "documents", "money-account": "money", "raw-source": "raw/sources", triage: "raw/triage",

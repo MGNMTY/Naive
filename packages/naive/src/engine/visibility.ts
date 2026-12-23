@@ -21,7 +21,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { frontmatter } from "./frontmatter.ts";
+import { frontmatter } from "../records/text-record.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { agentFromEnv } from "../core/provenance.ts";
 import { writeRecord } from "../store/record-write.ts";

@@ -2816,6 +2816,52 @@ export type Delegation = {
   }[];
 };
 
+/** One thing the business sends to someone outside it, at <business>/operations/deliveries/<id>.json (route operations/deliveries/[id]). It is the one kind for everything sent, bound to what it answers. A person approves the exact words before it goes, and any change after that needs a new approval (docs/master/C5-channels-activities-conversations-identity-and-con/activities-and-identity.md). Not built: no connection sends one yet, and nothing moves one to stale by itself. */
+export type Delivery = {
+  /** The business this record belongs to */
+  venture?: string;
+  /** The file name without .json */
+  id: string;
+  status: "drafted" | "approved" | "stale" | "sending" | "sent" | "delivered" | "failed" | "withdrawn";
+  /** The support case it answers, when it answers one */
+  case?: string;
+  /** The contact it answers, so it goes into that contact's own conversation and no other */
+  interaction?: string;
+  /** The customer it goes to, when there is a record for them */
+  customer?: string;
+  /** The channel it goes out on */
+  channel: "email" | "chat" | "phone" | "form" | "in-app" | "community" | "social";
+  /** The exact words that are sent */
+  text: string;
+  /** The records its words rest on. An empty list says the answer is new */
+  cites?: {
+    /** The record cited, as type/id (help-article/reset-a-password) */
+    record: string;
+    /** The record's own words it rests on, exactly as they stand there */
+    quote: string;
+  }[];
+  /** Whether it promises something on the business's behalf, such as money, a date or a fix */
+  commits?: boolean;
+  /** Whether every quote is in the record it cites and that record supports what is said */
+  supported?: boolean;
+  /** Whether it answers what the customer asked. Absent while nobody looked */
+  answers?: boolean;
+  /** The same words in the language the business works in, for the person who approves it, when the customer writes in another. It is never sent */
+  reading?: {
+    /** What the customer wrote */
+    asked: string;
+    /** What the reply says */
+    text: string;
+  };
+  /** Why a person said no to it, in their words, so the next draft does not repeat it */
+  withdrawn_because?: string;
+  /**
+   * When the channel took it
+   * @format date-time
+   */
+  sent_at?: string;
+};
+
 /** The departments a venture can import (EE-047): APQC Process Classification Framework categories, each tagged with its place in Porter's value chain and given need-now priors (EE-028). The framework's copy is packages/naive/src/functions/departments.json. */
 export type DepartmentCatalog = {
   version: string;
@@ -5094,6 +5140,45 @@ export type HazardousSubstance = {
   updated?: string;
 };
 
+/** One answer a customer can read, written in the words the question was asked in: the issue, where it applies, the cause and the resolution. It is captured while a case is answered, a person approves it, and later replies cite it instead of being written again. At <business>/support/articles/<id>.json (Knowledge-Centered Service v6 (issue, environment, cause and resolution)). */
+export type HelpArticle = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The question or symptom as a customer would say it */
+  title: string;
+  /** What the customer was trying to do and what happened instead, in their words and with no personal details */
+  issue: string;
+  /** Where it applies: the product, the version, the plan or the channel */
+  environment?: string;
+  /** Why it happens, when that is known */
+  cause?: string;
+  /** The steps that settle it, in order */
+  resolution: string;
+  /** Who may read it. A public article goes out through the publication policy */
+  audience: "customer" | "public";
+  /** The support case it was written from */
+  captured_from?: string;
+  /** Why a person said no to it, in their words. An article that has one waits for a person to rewrite it and is not put forward again by itself */
+  sent_back_because?: string;
+  /** The product it is about, when it is about one */
+  product?: string;
+  /** The person or role who answers for it */
+  owner?: string;
+  /**
+   * When it must be read again or retired
+   * @format date
+   */
+  review_due?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One ideal customer profile (EE-051), at <venture>/strategy/icp/<id>.json: the 'who' strategy statement is the enumeration of these records, one primary. Each is specific enough to go and find ten of them: two founders who differ in what they can do (an excellent engineer, a founder who cannot code) are two profiles, not one. Gated like the telos: an agent's write is a draft the founder accepts. Replaces the single strategy/icp.json, which the icp-profiles migration splits. */
 export type IcpProfile = {
   venture?: string;
@@ -6485,13 +6570,15 @@ export type LifecycleCatalogStage = "proposed" | "open" | "done" | "gone";
 
 export type LifecycleCatalogState = {
   stage: LifecycleCatalogStage;
+  /** The fields nobody has approved yet in this state, which Naive's own code may still write. Every other field a person approved is changed by a person, and an agent's change to any of them is held */
+  still_open?: string[];
   /** Nothing leaves this state: no row may come from it, and no overridable event may reach it */
   absorbing?: true;
   says?: string;
 };
 
 /** Who may fire the event (Authority in machine.ts) */
-export type LifecycleCatalogBy = "anyone" | "person" | {
+export type LifecycleCatalogBy = "anyone" | "person" | "code-or-person" | {
   system: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
 } | {
   /** The field path of the field that names the actor, such as requested_by */
@@ -6613,7 +6700,8 @@ export type LifecycleShapes = {
         event: string;
         from: string;
         to: string;
-        who: "person" | "anyone" | "system";
+        /** person: only a person. code-or-person: a draft, which Naive's own code or a person writes. An agent's attempt at either is held for a person */
+        who: "person" | "code-or-person" | "system";
         /** For a system row, which system reports it */
         system?: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
       }[];
@@ -7120,6 +7208,33 @@ export type MarketingBrandVoice = {
   /** How the venture sounds, in a few words each */
   tone?: string[];
   rules?: MarketingBrandRule[];
+};
+
+/** The words of one item on a public page, at marketing/content/<page>/<item>.mdx: a header of these fields, then the words (EE-064). It is a public variant of an internal record and never a copy of it, so it names the record it is drawn from and who it is for. A program drafts it; only a person publishes it. Whether it is approved is read from publish, so no status is kept beside it. packages/naive/src/records/text-record.ts turns the file into this record and back; the id is the file's path and body is the text below the header. */
+export type MarketingContent = {
+  /** The file's path below marketing/content without its ending, such as home/what. The site planner names it, and the header never holds it. */
+  id: string;
+  /** The record the words are drawn from, as a path in the business's folder such as strategy/problem.json, or one field of it such as strategy/problem.json#statement */
+  variant_of: string;
+  /** Who the words are for: one audience id, or a list of them */
+  audience: Audience | Audience[];
+  /** The approved marketing message the words use, such as marketing/message/home-what.json */
+  message?: string;
+  /** The records or pages that show each claim in the words is true, which the publish check reads */
+  sources?: string[];
+  /** Where the words are published: one channel, or a list of them, as naive publish names them */
+  channel?: string | string[];
+  /** Whether a person has approved these words for the public */
+  publish: boolean;
+  /** The person who approved these words, by their id in people/people.json */
+  approved_by?: string;
+  /**
+   * When they approved them
+   * @format date-time
+   */
+  approved_at?: string;
+  /** The words, as the page shows them, in Markdown with the site's components */
+  body: string;
 };
 
 /** The venture's design system, in the marketing package at marketing/design-system.json: the ethos read from the strategy brief, and every brand choice (color, type, shape, motion, imagery, voice) with why it was made and the records it comes from. The values themselves live in marketing/brand.json; this record says why, so a choice can be revisited when the mission, the ICPs or the market change. Inputs are inherited from other functions through marketing/design-system/inputs, never copied. An agent's write is a draft a person accepts (experience-design). */
@@ -10740,6 +10855,8 @@ export type RawSource = {
   url?: string | null;
   /** The live URL this capture archives, or null when it is not an archive */
   archive_of?: string | null;
+  /** The business's own connection the text came through, an it/connections id that was connected when it was fetched. Left out when it was fetched with no login. */
+  connection?: string;
   /** The HTTP status of the fetch, or null when there was none */
   http_status?: number | null;
   /** sha256 of text.md as written, set by the router */
@@ -10880,6 +10997,16 @@ export type RecordTypeCatalog = {
     data: "master" | "reference" | "transactional";
     /** A shape of packages/naive/src/records/lifecycle-shapes.json, or null for a dated fact appended and never moved */
     lifecycle: string | null;
+    /** The drafts of its lifecycle, by event name, that only a person writes for this type, as its build contract declares (EE-348) */
+    person_events?: string[];
+    /** By state of its lifecycle: the fields nobody has approved yet there, which Naive's own code may still write */
+    still_open?: {
+      [key: string]: string[];
+    };
+    /** The person's events of its lifecycle, by event name, that Naive's own code may fire for this type too, never an agent, as its build contract declares (EE-348) */
+    code_events?: string[];
+    /** The version of its fields, left out for the first. A breaking change raises it and adds a migration (packages/naive/src/records/record-migrations.ts) */
+    version?: number;
     /** The standard its fields follow */
     standard: string;
     /** Its own fields as JSON Schema, beside venture, id, status and updated, which every catalog record carries */

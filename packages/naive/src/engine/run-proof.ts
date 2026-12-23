@@ -26,6 +26,9 @@
 // A step with no result is missing, and the run does not verify. A run verifies when every step of its workflow is
 // proven, considered or reasoned. A run that reports only step ids (`steps`, the older form) proves nothing.
 //
+// A run of a program (a run line with `program`) names the activities it met. Each is checked by the lines the run wrote
+// under `run:<run id>/<task id>`, which the runner sets, and one that wrote nothing is reasoned (verifyActivity).
+//
 // A run's step sessions are `run:<run id>/<step id>` (sessionOf). `naive workflow run` (packages/naive/src/engine/workflow-run.ts)
 // sets each one, times each window itself and gathers the evidence from the log, so its runs are observed. A run
 // recorded by hand with `naive due record --results` is reported: the evidence is still gathered from the log by
@@ -62,6 +65,8 @@ import { question, questionsBeside } from "../core/judge-questions.ts";
 import { answerLineHash, judge, judgeConsented, JudgeWithheld } from "./caching.ts";
 import { criterionFor } from "./detectors.ts";
 import { LOG as ANSWER_LOG } from "./judge-answers.ts";
+import { readProgramFacts } from "./program/read-facts.ts";
+import type { ProgramFact } from "./program/facts.ts";
 import { functionOfAgent, functionWrites, within, workerOfAgent } from "./agents/reach.ts";
 import { readRuns, routeMatches, type WorkflowRun } from "./due.ts";
 import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
@@ -144,6 +149,8 @@ export type ProofFacts = {
    * verifies. Absent when the caller has not read them, and then a person's line counts as it did before.
    */
   identity?: IdentityStamp;
+  /** Every program, by its key. Absent when the caller has not read them, and then a program's run is not verified. */
+  programs?: ReadonlyMap<string, ProgramFact>;
 };
 
 /** The session a run's step writes under. */
@@ -195,6 +202,38 @@ export const ownStep = (step: Step, line: Entry): boolean => step.engine === "pe
 const fits = (route: string, patterns: readonly string[]) => patterns.some((p) => routeMatches(p, route) || within(route, p));
 const decisionStep = (s: Step) => !!s.writes?.length && s.writes.every((w) => w === "decisions/*" || w === "decisions");
 
+/** What is wrong with one provenance line as evidence, whoever claims it: when it was written, where, and whether its bytes and its place in the chain still hold. Pure. */
+function lineProblems(line: Entry, { from, to, routes, who }: { from: string | null; to: string | null; routes: readonly string[]; who: string }, facts: ProofFacts): string[] {
+  const problems: string[] = [], where = `${line.entity} (${(line.hash ?? "").slice(0, 12)})`;
+  if (from && Date.parse(line.at) < Date.parse(from)) problems.push(`${where} was written at ${line.at}, before ${who} started at ${from}`);
+  if (to && Date.parse(line.at) > Date.parse(to)) problems.push(`${where} was written at ${line.at}, after ${who} ended at ${to}`);
+  if (!line.route) problems.push(`${where} did not go through the router`);
+  else if (!fits(line.route, routes)) problems.push(`${where} went to ${line.route}, which ${who} may not write (${routes.join(", ")})`);
+  if (!line.sha256 || !facts.blob(line.sha256)) problems.push(`${where} names bytes the blob store does not hold`);
+  if (facts.brokenAt !== null && Date.parse(line.at) >= Date.parse(facts.brokenAt)) problems.push(`${where} sits after a break in the provenance chain at ${facts.brokenAt}`);
+  const signature = personLineCounts(line, facts.identity);
+  if (signature) problems.push(`${where}: ${signature}`);
+  return problems;
+}
+
+/**
+ * The verdict on one activity a program's run says it met. Pure. The runner itself holds an activity to its exit check, so
+ * what is left to prove is what the run wrote: every line written under the activity's session is held to the same
+ * rules as a step's evidence. One that wrote nothing was met by what was on record already, which is reasoned.
+ */
+function verifyActivity(id: string, program: ProgramFact, run: WorkflowRun, facts: ProofFacts): StepCheck {
+  const out = (verdict: StepVerdict, problems: string[], evidence: StepCheck["evidence"], why: string | null = null): StepCheck => ({ step: id, verdict, required: true, evidence, problems, why });
+  if (!program.activities.some((a) => a.id === id)) return out("not-allowed", [`${id} is no activity of ${program.key}`], []);
+  const under = `${sessionOf(run.run ?? "", id)}.`;
+  const lines = [...facts.byHash.values()].filter((l) => l.agent?.session?.startsWith(under) && WORK.has(l.activity));
+  if (!lines.length) return out("reasoned", [], [], "it wrote nothing: what was on record already met it");
+  const problems = lines.flatMap((l) => [
+    ...(l.agent?.kind === "person" || actsFor(run.by, l) ? [] : [`${l.entity} (${(l.hash ?? "").slice(0, 12)}) was written by ${l.agent?.id ?? "nobody named"}, not ${run.by} or a person`]),
+    ...lineProblems(l, { from: run.started ?? null, to: run.at, routes: program.writes.flatMap((w) => [w, `${w}/*`]), who: "the run" }, facts),
+  ]);
+  return out(problems.length ? "unproven" : "proven", problems, lines.map((l) => ({ hash: l.hash ?? "", route: l.route ?? null, entity: l.entity ?? null, activity: l.activity, held: l.activity === "draft" })));
+}
+
 /** The verdict on one step's result. Pure. */
 export function verifyStep(step: Step, result: StepResult | undefined, run: { run: string; by: string; started: string | null; at: string }, facts: ProofFacts): StepCheck {
   const required = !step.consider;
@@ -237,14 +276,7 @@ export function verifyStep(step: Step, result: StepResult | undefined, run: { ru
     if (!WORK.has(line.activity)) problems.push(`${where} is a ${line.activity}, which puts no work down`);
     if (line.agent?.session !== session) problems.push(`${where} was written under session ${line.agent?.session ?? "none"}, not ${session}`);
     if (!actsFor(run.by, line) && !ownStep(step, line)) problems.push(`${where} was written by ${line.agent?.id ?? line.agent?.kind ?? "nobody named"}, not ${run.by}${step.engine === "person" ? ", a person" : ""} or a worker of its function`);
-    if (from && Date.parse(line.at) < Date.parse(from)) problems.push(`${where} was written at ${line.at}, before the step started at ${from}`);
-    if (to && Date.parse(line.at) > Date.parse(to)) problems.push(`${where} was written at ${line.at}, after the step ended at ${to}`);
-    if (!line.route) problems.push(`${where} did not go through the router`);
-    else if (!fits(line.route, routes)) problems.push(`${where} went to ${line.route}, which the step may not write (${routes.join(", ")})`);
-    if (!line.sha256 || !facts.blob(line.sha256)) problems.push(`${where} names bytes the blob store does not hold`);
-    if (facts.brokenAt !== null && Date.parse(line.at) >= Date.parse(facts.brokenAt)) problems.push(`${where} sits after a break in the provenance chain at ${facts.brokenAt}`);
-    const signature = personLineCounts(line, facts.identity);
-    if (signature) problems.push(`${where}: ${signature}`);
+    problems.push(...lineProblems(line, { from: from ?? null, to: to ?? null, routes, who: "the step" }, facts));
   }
   return problems.length ? out("unproven", problems, evidence) : out("proven", [], evidence);
 }
@@ -258,6 +290,7 @@ export function runSeen(run: WorkflowRun, steps: readonly StepCheck[]): RunSeen 
   const person = new Set((run.results ?? []).filter((r) => r.engine?.by === "person").map((r) => r.step));
   return {
     outcome: run.outcome === "done" && steps.length === 0 ? "failed" : run.outcome,
+    ...(run.waits_for ? { waits_for: run.waits_for } : {}),
     steps: steps.map((s) => ({ step: s.step, verdict: s.verdict, person: s.verdict === "skipped" && person.has(s.step) })),
     at: run.at as Instant,
   };
@@ -289,8 +322,15 @@ export function verifyRun(run: WorkflowRun, workflow: DueWorkflow | undefined, f
 function verifyRunChecks(run: WorkflowRun, workflow: DueWorkflow | undefined, facts: ProofFacts): Omit<RunCheck, "state"> {
   const id = run.run ?? `${run.workflow}${run.for ? `#${run.for}` : ""}@${run.at}`;
   const base = { run: id, workflow: run.workflow, ...(run.for ? { for: run.for } : {}), ...(run.parent ? { parent: run.parent } : {}), ...(run.rerun ? { rerun: run.rerun } : {}), at: run.at, by: run.by, observed: run.observed === true };
-  if (run.outcome !== "done") return { ...base, verdict: "not-finished", steps: [], problems: [`the run ${run.outcome === "failed" ? "failed" : "was skipped by a person"}, so it claims no step`], counts: zero() };
+  if (run.outcome !== "done") return { ...base, verdict: "not-finished", steps: [], problems: [`the run ${run.outcome === "failed" ? "failed" : run.outcome === "incomplete" ? `found records missing${run.waits_for?.length ? ` (${run.waits_for.join(", ")})` : ""}` : "was skipped by a person"}, so it claims no step`], counts: zero() };
   if (run.rechained_from) return { ...base, from: run.rechained_from.working_copy, verdict: "elsewhere", steps: [], problems: [], counts: zero() };
+  const program = run.program && facts.programs?.get(run.workflow);
+  if (program) {
+    const steps = (run.steps ?? []).map((id) => verifyActivity(id, program, run, facts)), counts = zero();
+    for (const x of steps) counts[x.verdict]++;
+    const problems = steps.length ? steps.filter((x) => !OK.has(x.verdict)).map((x) => `${x.step}: ${x.verdict}, ${x.problems[0]}`) : ["the run names no activity it met, so nothing is proven"];
+    return { ...base, verdict: problems.length ? "unverified" : "verified", steps, problems, counts };
+  }
   if (!workflow) return { ...base, verdict: "unverified", steps: [], problems: [`${run.workflow} is not a workflow of this venture's functions`], counts: zero() };
   if (!run.results) {
     return { ...base, verdict: "unverified", steps: [], counts: zero(),
@@ -332,7 +372,7 @@ export const proofFacts = Effect.fn("proofFacts")(function* (dir: string): Effec
   const text = (yield* fs.exists(log)) ? yield* fs.readText(log).pipe(Effect.orElseSucceed(() => "")) : "";
   const answers = new Set(text.split("\n").filter(Boolean).map(answerLineHash));
   const ident = yield* readIdentity(dir);
-  return { byHash: new Map(lines.filter((l) => l.hash).map((l) => [l.hash as string, l])), blob: (s) => held.has(s), brokenAt: chainBreak(lines), answers, identity: { keys: ident.keys, business: ident.business } };
+  return { byHash: new Map(lines.filter((l) => l.hash).map((l) => [l.hash as string, l])), blob: (s) => held.has(s), brokenAt: chainBreak(lines), answers, identity: { keys: ident.keys, business: ident.business }, programs: new Map((yield* readProgramFacts()).programs.map((p) => [p.key, p])) };
 });
 
 /** Every run in the venture's log, checked, oldest first; with `workflow`, that workflow's only. */

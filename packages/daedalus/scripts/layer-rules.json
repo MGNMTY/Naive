@@ -59,7 +59,6 @@
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/agents/workers.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/brand.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/canonical.ts",
-    "packages/naive/src/router/router.ts -> packages/naive/src/engine/check-public.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/decisions.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/goals.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/research-programs.ts",

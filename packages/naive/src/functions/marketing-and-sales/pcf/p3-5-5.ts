@@ -9,6 +9,7 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE
 import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../metamodel/derivations.ts";
 import { CompetenceTemplate, InformationTemplate, PerformanceTemplate, RelationshipTemplate, ResourceTemplate, TrainingTemplate } from "../../metamodel/head-nouns.ts";
 import { Interaction } from "../../../records/types/interaction.record.ts";
+import { MarketingContent } from "../../../records/types/marketing-content.record.ts";
 import { Opportunity } from "../../../records/types/opportunity.record.ts";
 import { Partner } from "../../../records/types/partner.record.ts";
 import { Party } from "../../../records/types/party.record.ts";
@@ -20,7 +21,6 @@ import { owed } from "../../../records/record-type.ts";
 // The things this module names that have no module of their own yet: each is owed, with its kind and the reason.
 const PartnerResultsComputation = owed("partner-results", "computation", "a computation with no module yet");
 const AccessAndRetentionDecision = owed("access-and-retention", "decision", "a decision kind with no module yet", "access and retention");
-const MarketingContent = owed("marketing-content", "record-type", "the function views name it; its schema is not built");
 const PartnerAgreement = owed("partner-agreement", "record-type", "the function views name it; its schema is not built");
 const PartnerResults = owed("partner-results", "record-type", "a derived record type with no module yet");
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");

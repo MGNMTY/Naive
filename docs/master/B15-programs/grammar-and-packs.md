@@ -60,7 +60,7 @@ Every write goes through the door. Every step names its node and that node's sta
 ## 4. The code shape (sketch: types and signatures only, bodies not written)
 
 ```ts
-// functions/strategy/…/1.1.1-assess-the-external-environment/program.ts  (generated; prompts and rules filled by PR)
+// functions/strategy/programs/p1-1-1.ts  (generated; prompts and rules filled by PR)
 export const program = process(e1_1_1, {
   activities: {
     "1.1.1.1": activity({
@@ -192,7 +192,7 @@ Two shapes were weighed. In shape A, the generator writes the programs' facts as
 - The work key moves from `<function>/<workflow file>` to `<function>/<process>`. Due, the loop, prerequisites, the run log, phase lists, time boxes and meetings all name a program by that key.
 - `ProgramDef` gains `requires` (`meetings`: program keys a meeting must have walked; `records`: record refs that must be live). These are the prerequisites of EE-217, moved from the workflow file into the program module. `ProgramTrigger`'s schedule gains `every: "once"` (the old intake, due until one run finishes) and `during` (`campaign` or `sprint`).
 - A program may have several triggers. Due works each one out and reports the most pressing: due, then not due, then on request.
-- The loop starts a due program by running `packages/naive/importers/run-program.ts` in its own process, as it ran `workflow-run.ts` before. The run records itself in the run log when its workflow finishes: done when every activity is met, failed when it ended or waits on records. A run waiting on a person records nothing and stays open (D4 section 3).
+- The loop starts a due program by running `packages/naive/importers/run-program.ts` in its own process, as it ran `workflow-run.ts` before. The run records itself in the run log when its workflow finishes: done when every activity is met, incomplete when nothing failed and records it needs are missing, with the record types it waits for, and failed when a person ended it or it waits on work nobody has written. A run waiting on a person records nothing and stays open (D4 section 3).
 - Skipped work compares a program's activities with the activities a run met. Phase proof reads phase lists of program keys. A function agent's brief lists its programs by key and title.
 - The old run log lines name workflow keys and are hash-chained, so they are not rewritten. `programs-facts.json` holds `renamed`, which maps each old workflow key to its program key, and `readRuns` reads an old line under its new key. The 37 workflows that are not APQC processes go where the case-by-case list puts them (card 3): intakes become the first activity's tasks of the function's first process, reviews become schedule triggers, and events become record-state triggers.
 
@@ -219,13 +219,34 @@ sequenceDiagram
     E-->>C: waiting, end-or-retry/1.1.1.1/1 (node: waiting on a person)
     C-->>T: exit 5, nothing recorded, the run stays open
   else finishes
-    E-->>C: done, ended, or waiting on records (node: done or ended)
+    E-->>C: done or ended (node: finished or failed)
     C->>L: record strategy/1.1.1 done or failed, with the activities met
+  else finds records missing
+    E-->>C: waiting, and the record types the closed guards read (node: incomplete)
+    C->>L: record strategy/1.1.1 incomplete, with what it waits for
+    C-->>T: exit 4, nothing failed and nobody is asked
+    Note over D,L: a write to one of them after the run began makes it due again
   end
 ```
 
 - **Failure path:** a run whose exit check keeps failing ends at a person's wait (the DurableRun onewait path, D4 section 3). A tick that finds the run open joins it. It never starts a second one, because the run is keyed by process and subject and a process holds its claim.
-- **End state:** due shows the program as done for its period, or as failed with why.
+- **Failure path, records missing** (the bug path of `mr-end.cfg`): a run reads and finds a record missing, a person writes that record while the run is still ending, and the run writes its line after that. Counting only writes after the line would lose the record for good. So a write counts from when the run began, and only the run's own writes do not.
+- **Failure path, what the line said before** (the bug path of `mr-failed.cfg`): the run finds its record missing and is recorded as failed, so the loop asks a person to start again what never failed.
+- **Failure path, nothing starts it again** (the bug path of `mr-deaf.cfg`): the line says incomplete, a person writes the record, and the program still waits for its next clock slot, or for ever when it has none.
+- **Failure path, two programs that wait on each other** (the bug path of `mr-echo.cfg`): each run writes something the other one waits for, and neither finds what it needs. After three such runs in a row with no write by hand between them, due says a person is asked, and the loop asks in every mode but manual.
+- **End state:** due shows the program as done for its period, as failed with why, or as waiting with the record types it waits for.
+
+Model [`MissingRecords.tla`](models/missing-records/MissingRecords.tla), two programs that each wait on a record and a person who writes twice.
+
+| Config | What it allows | Result |
+|---|---|---|
+| `mr-design.cfg` | incomplete, started again by a write after the run began, a person asked after a bound | holds, 19,603 distinct states |
+| `mr-failed.cfg` | the line says failed, as it did before | `NothingFailed` breaks |
+| `mr-deaf.cfg` | nothing starts it again | `Noticed` breaks |
+| `mr-end.cfg` | only writes after the run's line count | `Noticed` breaks |
+| `mr-echo.cfg` | no bound on runs that programs start | `Bounded` breaks |
+
+Proposed: only a person agrees this text, and it is on a local branch until then.
 
 ## 10. Loops that were skills (EE-346)
 

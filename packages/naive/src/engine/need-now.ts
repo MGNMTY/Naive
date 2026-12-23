@@ -212,15 +212,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = process.argv[2];
   if (!dir || !isVentureDir(dir)) { console.error("usage: node packages/naive/src/engine/need-now.ts <venture dir> [--json]"); process.exit(2); }
   const r = needNow(dir);
-  if (process.argv.includes("--json")) { console.log(JSON.stringify(r, null, 2)); process.exit(0); }
-  console.log(`Phase ${r.phase}${r.next ? `, next ${r.next}` : ""}. Work on what is needed now; the rest waits until it is.`);
-  console.log(needsText(r.needs, r.at_gate));
-  for (const status of ["suggest now", "coming soon", "held", "hold back", "layer off"]) {
-    const rows = [...r.rows, ...r.departments].filter((x) => x.status === status);
-    if (!rows.length) continue;
-    console.log(`\n${status} (${rows.length})`);
-    // A record a checkpoint needs comes first here too, so the ranking shows wherever the row is read.
-    for (const x of rows.sort((a, b) => (a.needed_by ? 0 : 1) - (b.needed_by ? 0 : 1) || b.now - a.now))
-      console.log(`  ${x.type.padEnd(32)} now ${x.now.toFixed(2)}  next ${x.next.toFixed(2)}  ${x.needed_by ? `${x.needed_by.subphase} ${x.needed_by.checkpoint} needs it. ` : ""}${["hold back", "layer off"].includes(status) ? "" : x.why}`);
+  // It ends by itself: an exit right after a long print loses the end of it when another program reads it through a pipe.
+  if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
+  else {
+    console.log(`Phase ${r.phase}${r.next ? `, next ${r.next}` : ""}. Work on what is needed now; the rest waits until it is.`);
+    console.log(needsText(r.needs, r.at_gate));
+    for (const status of ["suggest now", "coming soon", "held", "hold back", "layer off"]) {
+      const rows = [...r.rows, ...r.departments].filter((x) => x.status === status);
+      if (!rows.length) continue;
+      console.log(`\n${status} (${rows.length})`);
+      // A record a checkpoint needs comes first here too, so the ranking shows wherever the row is read.
+      for (const x of rows.sort((a, b) => (a.needed_by ? 0 : 1) - (b.needed_by ? 0 : 1) || b.now - a.now))
+        console.log(`  ${x.type.padEnd(32)} now ${x.now.toFixed(2)}  next ${x.next.toFixed(2)}  ${x.needed_by ? `${x.needed_by.subphase} ${x.needed_by.checkpoint} needs it. ` : ""}${["hold back", "layer off"].includes(status) ? "" : x.why}`);
+    }
   }
 }

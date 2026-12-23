@@ -5,8 +5,12 @@
 //
 //   records    a route whose record is live in the venture. A draft the gate holds is not live: a person accepts it.
 //              A route may end in `#<status>`, such as strategy/pre-registration#judged: then at least one record there
-//              has that status, and none stands one step before it. Only a pre-registration's statuses are read so far.
-//   meetings   a program a meeting walked, closed with its goal reached. The meeting record is EE-200. A meeting
+//              has that status, and none stands one step before it. With a `+` after the status, one record that reached
+//              it is enough, whatever else is still a draft (strategy/pre-registration#registered+). Only a pre-registration's statuses are read so far.
+//   meetings   a program a meeting walked, closed with its goal reached, or one that ran to its own end: a program
+//              puts its questions to a person itself, and its exit checks hold before its run is done, so a founder who
+//              answered them holds no second meeting about the same thing. A run somebody only wrote down
+//              (`naive due record`) is not one. The meeting record is EE-200. A meeting
 //              written before the programs names an old workflow key, and is read under the program it became.
 //   decisions  a decision a person has decided.
 //
@@ -35,7 +39,7 @@
 
 import { Effect } from "effect";
 import { readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { basename, join, relative, sep } from "node:path";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import type { VentureFsShape } from "../core/effect/fs.ts";
 import { CannotRun } from "../core/effect/errors.ts";
@@ -45,6 +49,7 @@ import { ventureFile } from "../core/venture-paths.ts";
 import { PHASES, resolve } from "../records/routes/routes.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { decisionFile } from "./decisions.ts";
+import { draftFile } from "./gate-drafts.ts";
 import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf } from "./program/facts.ts";
 import { readConfig } from "./naive-config.ts";
@@ -78,9 +83,13 @@ export type DecisionFact = { readonly id: string; readonly status: string };
  */
 export type Facts = {
   readonly live: ReadonlySet<string>;
+  /** The draft that waits for a person, by record ref, for a record that is not live but was written. */
+  readonly held?: ReadonlyMap<string, string>;
   readonly known: ReadonlySet<string>;
   readonly workflows: ReadonlySet<string>;
   readonly meetings: readonly MeetingFact[];
+  /** The programs the durable engine ran to their end here, so every exit check held and every question was answered. */
+  readonly ran: ReadonlySet<string>;
   readonly decisions: readonly DecisionFact[];
   readonly unresolved: ReadonlyMap<RequireKind, string>;
 };
@@ -91,13 +100,24 @@ export type Override = { readonly by?: string; readonly why?: string };
 export type OverrideRecord = { rule: string; by: string; why: string; missing: string[] };
 
 const MET: Prerequisites = { met: true, missing: [] };
-/** A record entry's route and the status it waits for, or no status when the record only has to be live. Pure. */
-export const recordRef = (ref: string): { route: string; status: string | null } => {
+/** A record entry's route and the status it waits for, or no status when the record only has to be live. `past` says one record at that status or after it is enough. Pure. */
+export const recordRef = (ref: string): { route: string; status: string | null; past: boolean } => {
   const at = ref.indexOf("#");
-  return at < 0 ? { route: ref, status: null } : { route: ref.slice(0, at), status: ref.slice(at + 1) };
+  return at < 0 ? { route: ref, status: null, past: false } : { route: ref.slice(0, at), status: ref.slice(at + 1).replace(/\+$/, ""), past: ref.endsWith("+") };
 };
 /** The statuses each record type's writes move through, for the types an entry may ask a status of. */
 const STATUS_NEXT: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = { "pre-registration": PRE_REGISTRATION_NEXT };
+/**
+ * Whether one record reached a status or went past it, for an entry that ends in `+`, such as
+ * strategy/pre-registration#registered+. A status a record can take without ever reaching this one, as a withdrawn draft
+ * does, is not past it, and another record that is still behind changes nothing. Pure.
+ */
+export const reachedAt = (next: Readonly<Record<string, readonly string[]>>, status: string, held: readonly (string | null)[]): boolean => {
+  const past = new Set([status]);
+  for (const s of past) for (const n of next[s] ?? []) past.add(n);
+  for (const [s, to] of Object.entries(next)) if (!past.has(s)) for (const n of to) if (n !== status) past.delete(n);
+  return held.some((s) => s !== null && past.has(s));
+};
 /** Whether the records at a route are settled at a status: one has it, and none can still move straight to it. Pure. */
 export const settledAt = (next: Readonly<Record<string, readonly string[]>>, status: string, held: readonly (string | null)[]): boolean =>
   held.includes(status) && !held.some((s) => s === null || (s !== status && (next[s] ?? []).includes(status)));
@@ -129,6 +149,8 @@ export function judge(reqs: readonly Requirement[], facts: Facts, off: ReadonlyS
     const block = (why: string, state: MissingState = "missing") => missing.push({ kind, ref, why, state });
     if (kind === "record") {
       if (!facts.known.has(ref)) block(`${ref} is no record route in this install, so nothing can say whether it exists`, "unresolved");
+      else if (!facts.live.has(ref) && facts.held?.has(ref)) block(`${ref} is written and waits for a person: read ${facts.held.get(ref)}, then accept it or say no`);
+      else if (!facts.live.has(ref) && recordRef(ref).past) block(`no ${recordRef(ref).route.split("/").at(-1)} is ${recordRef(ref).status} yet, and a draft does not count: naive prereg show lists what there is, and naive prereg register <id> --by <you> registers one`);
       else if (!facts.live.has(ref) && recordRef(ref).status) block(`every record at ${recordRef(ref).route} that was started must be ${recordRef(ref).status}, and at least one: finish the open one`);
       else if (!facts.live.has(ref)) block(`no record is live at ${ref}: write it, and a person accepts it if the gate holds the draft`);
       continue;
@@ -139,10 +161,10 @@ export function judge(reqs: readonly Requirement[], facts: Facts, off: ReadonlyS
       else {
         const held = facts.meetings.filter((m) => m.workflow === ref);
         const closed = held.filter((m) => m.status === "closed");
-        if (closed.some((m) => m.outcome?.reached === "yes")) continue;
+        if (facts.ran.has(ref) || closed.some((m) => m.outcome?.reached === "yes")) continue;
         block(closed.length ? `the meeting that walked ${ref} closed without reaching its goal (${closed.map((m) => m.outcome?.reached ?? "no outcome").join(", ")}): hold it again and close it with its goal reached`
           : held.length ? `the meeting that walked ${ref} is ${held.map((m) => m.status ?? "unknown").join(", ")}, not closed: work its agenda and close it with its goal reached`
-          : `no meeting has walked ${ref}: hold it, draft the records its agenda asks for, and close it with its goal reached`);
+          : `${ref} has not been worked through: run it with naive process ${ref.split("/")[1]} and answer its questions, or hold a meeting on it and close it with its goal reached`);
       }
       continue;
     }
@@ -298,6 +320,15 @@ const liveAt = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, ref
   return false;
 });
 
+/** The draft that waits at a route, as the gate names it (engine/gate-drafts.ts), or null. A second variant or a sidecar is never the first. */
+const heldAt = (ref: string, drafts: readonly string[]): string | null => {
+  const { r, params } = resolve(ref);
+  if (!r || r.kind !== "record") return null;
+  const names = r.files.map((f) => new RegExp(`^${basename(draftFile(r.collection === "item" && params.id !== undefined ? f.replace(/\*\*\/\*|\*/, String(params.id)) : f)).split("*").map((x) => x.replace(/[.+^${}()|[\]\\]/g, "\\$&")).join("(?:(?!__).)*")}$`));
+  const found = drafts.find((d) => names.some((n) => n.test(d)));
+  return found === undefined ? null : `_drafts/${found}`;
+};
+
 /** The status of every record in a route's folders. A record that cannot be read is null, so it settles nothing. */
 const statusesAt = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, files: readonly string[]) {
   const out: (string | null)[] = [];
@@ -328,27 +359,33 @@ const anyFile = Effect.fnUntraced(function* (fs: VentureFsShape, at: string, seg
 
 /** The route the meeting record lives at (EE-200), when this install has it. */
 export const MEETING_ROUTE = "operations/meeting/[id]";
+/** The run log (`RUNS` in engine/due.ts, which imports this file), and the little this reads of one line. */
+const RUN_LOG = ".naive/workflow-runs.jsonl";
+type RanFact = { readonly workflow?: string; readonly outcome?: string; readonly program?: { readonly version: string } };
 /** Stands for a file that could not be read. A record's own content is never this, so the two never mix up. */
 const UNREADABLE: unique symbol = Symbol("unreadable");
 
 /** The facts the venture can offer about the entries asked about. Anything it cannot answer is recorded as unresolved, so it fails closed. */
 export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs: readonly Requirement[]): Effect.fn.Return<Facts, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const live = new Set<string>(), known = new Set<string>();
+  const live = new Set<string>(), known = new Set<string>(), held = new Map<string, string>();
+  const drafts = reqs.some((r) => r.kind === "record") ? yield* Effect.orElseSucceed(fs.list(ventureFile(dir, "_drafts")), () => []) : [];
   const unresolved = new Map<RequireKind, string>();
   for (const ref of new Set(reqs.filter((r) => r.kind === "record").map((r) => r.ref))) {
-    const { route, status } = recordRef(ref);
+    const { route, status, past } = recordRef(ref);
     const r = resolve(route).r;
     if (!r || r.kind !== "record") continue;
     if (status === null) {
       known.add(ref);
       if (yield* liveAt(fs, dir, route)) live.add(ref);
+      else { const draft = heldAt(ref, drafts); if (draft !== null) held.set(ref, draft); }
       continue;
     }
     const next = STATUS_NEXT[r.record];
     if (next?.[status] === undefined) continue;
     known.add(ref);
-    if (settledAt(next, status, yield* statusesAt(fs, dir, r.files))) live.add(ref);
+    if ((past ? reachedAt : settledAt)(next, status, yield* statusesAt(fs, dir, r.files))) live.add(ref);
+    else if (past) { const draft = heldAt(route, drafts); if (draft !== null) held.set(ref, draft); }
   }
   const meetings: MeetingFact[] = [];
   if (reqs.some((r) => r.kind === "meeting")) {
@@ -366,6 +403,14 @@ export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs
       }
     }
   }
+  const ran = new Set<string>();
+  if (reqs.some((r) => r.kind === "meeting") && (yield* fs.exists(ventureFile(dir, RUN_LOG)))) {
+    for (const line of (yield* fs.readText(ventureFile(dir, RUN_LOG))).split("\n").filter((l) => l.trim())) {
+      // A line that cannot be read opens nothing. Only the durable engine's runner sets `program` (engine/due.ts).
+      const run = yield* Effect.orElseSucceed(Effect.try((): RanFact => JSON.parse(line)), (): RanFact => ({}));
+      if (run.outcome === "done" && run.program !== undefined && run.workflow !== undefined) ran.add(asProgram(run.workflow));
+    }
+  }
   const decisions: DecisionFact[] = [];
   for (const id of new Set(reqs.filter((r) => r.kind === "decision").map((r) => r.ref))) {
     // The venture's decision files are read as every other command reads them, by id (engine/decisions.ts).
@@ -377,7 +422,7 @@ export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs
     const rec = d as { id?: string; status?: string };
     decisions.push({ id: rec.id ?? id, status: rec.status ?? "open" });
   }
-  return { live, known, workflows: new Set(allFlows().keys()), meetings, decisions, unresolved };
+  return { live, held, known, workflows: new Set(allFlows().keys()), meetings, ran, decisions, unresolved };
 });
 
 /** Whether a program may run in this venture. Fails closed on anything it cannot resolve. */
@@ -519,8 +564,8 @@ export const blockedList = Effect.fn("blockedList")(function* (dir: string): Eff
  * pre-registration itself is taken to register inside its own run, before its strategy records.
  */
 export const PRE_REGISTRATION = "strategy/pre-registration";
-/** Whether a workflow writes a strategy record, which is what must come after a pre-registration. */
-const writesBrief = (w: Flow): boolean => flowWrites(w).some((x) => x === "strategy" || x.startsWith("strategy/"));
+/** Whether a workflow writes a strategy record it does not only add to, which is what must come after a pre-registration. */
+const writesBrief = (w: Flow, adds: (ref: string) => boolean): boolean => flowWrites(w).some((x) => (x === "strategy" || x.startsWith("strategy/")) && !adds(x));
 
 /**
  * What is wrong with the `requires` of a set of workflows. Pure, over the modules alone: every record entry is a
@@ -529,12 +574,18 @@ const writesBrief = (w: Flow): boolean => flowWrites(w).some((x) => x === "strat
  * record requires a pre-registration once that route exists, and no cycle: a workflow never waits, through the records
  * written and the meetings held, on a workflow that waits on it. A step that stands on a record its own workflow writes
  * waits on nobody for it, so it is no edge, however many other workflows write that record too; a workflow-level entry
- * is not exempt, because the lock holds the whole run before any step of it could write.
+ * is not exempt, because the lock holds the whole run before any step of it could write. A workflow that requires a
+ * record cannot be what puts the first one there, so nobody waits on it for that record while another writer can, and a strategy record it only
+ * adds beside one that must already be there does not start the brief.
  */
 export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRoute, hasWorkflow }: { recordRoute: (ref: string) => boolean; hasWorkflow: (id: string) => boolean }): { workflow: string; error: string }[] {
   const out: { workflow: string; error: string }[] = [];
   const edges = new Map<string, Set<string>>();
+  /** Whether a workflow only adds to records of a type, because its lock holds until one of them is there. */
+  const adds = (w: Flow | undefined, ref: string): boolean => list(w?.requires?.records).some((x) => routeKey(x) === routeKey(ref));
   const writers = (ref: string): string[] => [...workflows].filter(([, w]) => flowWrites(w).some((x) => routeKey(x) === routeKey(ref))).map(([id]) => id);
+  /** The writers a record's first copy can come from: those that do not require it, or all of them when each one does. */
+  const firsts = (ref: string): string[] => { const all = writers(ref), first = all.filter((id) => !adds(workflows.get(id), ref)); return first.length ? first : all; };
   for (const [id, w] of workflows) {
     const where: [string, RequireList | undefined][] = [["requires", w.requires], ...(w.steps ?? []).map((s): [string, RequireList | undefined] => [`step ${s.id}`, s.requires])];
     const to = new Set<string>();
@@ -545,7 +596,7 @@ export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRo
         // workflows that each write the same record and each have a step standing on it (the strategy intake and
         // run-experiment, both pre-registrations) would otherwise read as a cycle and lock each other for good. A
         // workflow-level entry is not exempt: the lock holds the whole run, so no step of it can go first.
-        else if (at === "requires" || !writers(ref).includes(id)) for (const from of writers(ref)) { if (from !== id) to.add(from); }
+        else if (at === "requires" || !writers(ref).includes(id)) for (const from of firsts(ref)) { if (from !== id) to.add(from); }
       }
       for (const ref of list(req?.meetings)) {
         if (!hasWorkflow(ref)) out.push({ workflow: id, error: `${at} names meeting ${ref}, which is no function workflow` });
@@ -557,7 +608,7 @@ export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRo
     // so one that writes the pre-registration itself registers inside its own run, before its strategy records, as
     // the strategy intake did step by step; requiring it of the whole run would lock the root for good.
     const registers = flowWrites(w).some((x) => routeKey(x) === PRE_REGISTRATION) && !(w.steps ?? []).length;
-    if (recordRoute(PRE_REGISTRATION) && writesBrief(w) && !registers && !where.some(([, req]) => list(req?.records).includes(PRE_REGISTRATION)))
+    if (recordRoute(PRE_REGISTRATION) && writesBrief(w, (ref) => adds(w, ref)) && !registers && !where.some(([, req]) => list(req?.records).includes(PRE_REGISTRATION)))
       out.push({ workflow: id, error: `it writes a strategy record, so it must require the record ${PRE_REGISTRATION}: a pre-registration comes before the mission, the vision and the rest of the strategy documents (EE-220)` });
     edges.set(id, to);
   }
@@ -599,7 +650,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/engine/prerequisites.ts <venture dir> [--json]" });
     const rows = yield* blockedList(dir);
     if (args.includes("--json")) { console.log(JSON.stringify({ blocked: rows.filter((r) => !r.met).length, workflows: rows }, null, 2)); return; }
-    if (!rows.length) { console.log("The venture lists no functions in venture.json departments, so no workflow has prerequisites."); return; }
+    if (!rows.length) { console.log("The venture lists no functions in venture.json departments, so none is listed here. A process you start by hand still says what it waits on."); return; }
     for (const r of rows) console.log(`${(r.met ? "met" : "blocked").padEnd(8)} ${(r.phase ?? "-").padEnd(11)} ${r.workflow.padEnd(44)} ${r.first ? `${r.first.ref}: ${r.first.why}` : "nothing is missing"}`);
     const blocked = rows.filter((r) => !r.met).length;
     // The tool lock (EE-487), a lock of its own beside the prerequisites: what holds a worker, and what is not judged.

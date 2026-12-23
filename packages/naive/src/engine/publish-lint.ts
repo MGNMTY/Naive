@@ -36,7 +36,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { configFile, logical, ventureFile } from "../core/venture-paths.ts";
-import { frontmatter } from "./frontmatter.ts";
+import { frontmatter } from "../records/text-record.ts";
 import { leaks, patterns } from "./check-leaks.ts";
 import { appendFindings, LOG, lintOf, readFindings, type LintFinding } from "./lint-findings.ts";
 import { noulCall } from "../core/judge-protocol.ts";
@@ -48,8 +48,6 @@ import { runSync } from "../core/effect/run.ts";
 import { withWorkspace } from "./workspace-rules.ts";
 import type { NaiveConfig, PublishTerms } from "../records/types/records.d.ts";
 
-export { frontmatter } from "./frontmatter.ts";
-export type { Meta } from "./frontmatter.ts";
 import { now } from "../platform/clock.ts";
 
 type PublishLint = NonNullable<NaiveConfig["publish_lint"]>;

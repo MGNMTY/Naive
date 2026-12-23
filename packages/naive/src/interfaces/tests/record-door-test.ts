@@ -7,9 +7,11 @@
 //   node packages/naive/src/interfaces/tests/record-door-test.ts
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { batch } from "../../router/context.ts";
+import { wrap } from "../../router/kit-boundary.ts";
 import { call } from "../../router/router.ts";
 
 let failed = 0;
@@ -116,6 +118,23 @@ try {
     && /reopens only to active/.test(missed.error ?? ""), missed);
   const reopened = await write("strategy/goals/g1", goal("active"));
   expect("a settled goal reopens to active", reopened.ok === true && stored("strategy/goals/g1.json").status === "active", reopened);
+
+  // A service: a catalog type on a shared shape, whose create is a draft Naive's own code or a person writes.
+  const service = (id: string): Record<string, unknown> => ({ id, name: "Booking", description: "Takes a booking.", status: "proposed" });
+  const byAgent = await write("it/services/d1", service("d1"), "it-agent");
+  expect("an agent creating one is held as a draft", byAgent.ok === true && byAgent.result?.draft === true && !existsSync(join(dir, "it/services/d1.json")), byAgent);
+  const byProgram = await call({ venture: "v", workspace: ws, route: "it/services/d2", action: "write", actor: "agent", actor_id: "it-agent", via: "program", input: service("d2") }) as Result;
+  expect("a program creating one lands", byProgram.ok === true && byProgram.result?.draft === false && stored("it/services/d2.json").status === "proposed", byProgram);
+  const putInForce = await call({ venture: "v", workspace: ws, route: "it/services/d2", action: "write", actor: "agent", actor_id: "it-agent", via: "program", input: { ...service("d2"), status: "active" } }) as Result;
+  expect("a program putting it in force is held, because that is a person's", putInForce.ok === true && putInForce.result?.draft === true && stored("it/services/d2.json").status === "proposed", putInForce);
+  const kit = wrap({ name: "desk", package: "it", boundary: { reads: [], writes: ["it/services/*"], use_model: [] } });
+  const byKit = await kit({ venture: "v", workspace: ws, route: "it/services/d3", action: "write", via: "program", input: service("d3") }) as Result;
+  expect("a kit that says it is a program is still an agent", byKit.ok === true && byKit.result?.draft === true && !existsSync(join(dir, "it/services/d3.json")), byKit);
+  const listed = { route: "it/services/d5", action: "write", actor: "agent", actor_id: "it-agent", via: "program", input: service("d5") };
+  const byBatch = await batch({ venture: "v", workspace: ws, via: "cli", calls: [listed] }) as { result: { ok: boolean; result?: { draft?: boolean } }[] };
+  expect("a call in a batch that says it is a program is still an agent", byBatch.result[0]?.ok === true && byBatch.result[0]?.result?.draft === true && !existsSync(join(dir, "it/services/d5.json")), byBatch);
+  const byPerson = await write("it/services/d4", service("d4"));
+  expect("a person creating one lands", byPerson.ok === true && stored("it/services/d4.json").status === "proposed", byPerson);
 } finally {
   rmSync(ws, { recursive: true, force: true });
 }
