@@ -32,18 +32,25 @@
         "source": "docs/master/kernel/models/content-change/ContentChange.tla",
         "case": "an agent's change to approved content is held, also when the write keeps the state or rides on a move anyone may make",
         "test": "packages/naive/src/platform/graph/content-change-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "a back-dated correction carries no later fact into an earlier read, and erasing one person leaves the other's part proved",
+        "test": "packages/naive/src/platform/graph/payload-parts-test.ts"
       }
     ],
     "acceptance": [
       "packages/naive/src/platform/graph/timers-test.ts",
       "packages/naive/src/platform/graph/valid-time-test.ts",
-      "packages/naive/src/platform/graph/content-change-test.ts"
+      "packages/naive/src/platform/graph/content-change-test.ts",
+      "packages/naive/src/platform/graph/payload-parts-test.ts"
     ],
     "skeleton": "",
     "frozen": [
       "packages/naive/src/platform/graph/timers-test.ts",
       "packages/naive/src/platform/graph/valid-time-test.ts",
-      "packages/naive/src/platform/graph/content-change-test.ts"
+      "packages/naive/src/platform/graph/content-change-test.ts",
+      "packages/naive/src/platform/graph/payload-parts-test.ts"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JtaKManDceMhjBzGiWrzCk"
   }

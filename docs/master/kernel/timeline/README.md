@@ -67,7 +67,7 @@ Provided: the log only grows. A crash between line and counter is repaired on th
 
 ### Structure
 
-Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, with its outcome (moved with the guards that held, held, or refused with its rule) and the door's stamps (table version per event, vocabulary hash, record time), ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (encrypted under the subject person's key when it carries their data) + chain position. Required: none.
+Provided: one line = one envelope, whose events may write several nodes, each taking its own node sequence, with its outcome (moved with the guards that held, held, or refused with its rule) and the door's stamps (table version per event, vocabulary hash, record time), ([door view](../door-and-entry-classes/README.md#structure)) + executable model sequence + node sequence + record time + valid time + table version + vocabulary hash + payload (one part per event, each encrypted under the key of the person it is about; [what the payload holds](#what-the-payload-holds)) + chain position. Required: none.
 
 ### Derivation
 
@@ -114,6 +114,23 @@ Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`) and `pac
 ### Observation
 
 Bound to `packages/naive/src/platform/graph/upcasters.ts` (Ed25519-signed snapshots). The Merkle log and outside checkpoints are not built.
+
+#### What the payload holds
+
+The port reads the payload as one string. Opened, it is one part per event, in the events' order (`packages/naive/src/platform/graph/payload-parts.ts`, tested in `payload-parts-test.ts`):
+
+- **Each part has its own key**, that of the person it is about. One act can touch two people's records, and under one key, erasing one person would make the other's part unreadable.
+- **Each part has its own salt and digest.** The digests stay in the open beside the encrypted parts, and the envelope's signed `payloadDigest` covers the list of them. With one digest over the whole payload, erasing one part would leave nothing to prove the parts that remain.
+- **A part holds what its event changed**, the fields set and the fields removed, never the whole content. A correction stated for January but recorded in April would otherwise carry March's facts into a read as of February. A node's content is folded from its changes (`contentAsOf`), and a checkpoint caches it.
+
+#### The SQL adapter's tables
+
+| Table | Columns | Answers |
+|---|---|---|
+| `line` | `seq`, the primary key; `id`, unique; `answers`, unique, set when a line that is not held answers a draft; `body`, the whole line | the head, a line by its id or sequence, the answer to a draft |
+| `moved` | `node`, `node_seq` and `seq`, keyed by the first two | a node's last sequence |
+
+Both are written in one transaction with the rules of the append. `body` is the line, and every other column is worked out from it, so the tables can be rebuilt from the bodies.
 
 #### Archiving old segments
 

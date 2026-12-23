@@ -545,6 +545,7 @@ export const steps: Step[] = [
   ["kernel design: a timer lives while its state is active, a release compares the dates a node waits on, and each due date is its own work (models/chained-timer, models/timer)", "node", ["packages/naive/src/platform/graph/timers-test.ts"]],
   ["kernel design: a read as of a valid time folds only moves the table has, and shows a correction from its stated time (models/valid-time)", "node", ["packages/naive/src/platform/graph/valid-time-test.ts"]],
   ["kernel design: content a person approved changes only by a person, worked out from the kind's own table (models/content-change)", "node", ["packages/naive/src/platform/graph/content-change-test.ts"]],
+  ["kernel design: a payload holds one part per event, what it changed, with its own salt, digest and key", "node", ["packages/naive/src/platform/graph/payload-parts-test.ts"]],
   ["kernel design: a word's life, deprecated and retired words read through their successor", "node", ["packages/naive/src/platform/graph/kernel-word-test.ts"]],
   ["lean canvas: the shared kernel, owners from the data model, the gate-first roadmap, unlocks, each box at its own route (EE-155)", "node", ["packages/naive/src/engine/lean-canvas-test.ts"]],
   ["venture anatomy: every cell unknown at init, a router write raises confidence, as-of and valid-at time travel, S-K coverage, views, routes (EE-157)", "node", ["packages/naive/src/engine/venture-anatomy-test.ts"]],
