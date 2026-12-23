@@ -98,6 +98,18 @@ export interface Snapshot {
 }
 export type Plan = { readonly _tag: "Write"; readonly line: Line } | { readonly _tag: "Already"; readonly line: Line } | HeadMoved | SubjectMoved | IdReused | DraftAnswered;
 
+/** The snapshot of a store that holds its lines in memory while it appends. Pure. */
+export const snapshotOf = (lines: readonly Line[]): Snapshot => {
+  const last = lines.at(-1);
+  return {
+    head: last ? { seq: last.seq, recordedAt: last.recordedAt, hash: last.hash } : EMPTY,
+    byId: (id) => lines.find((l) => l.envelope.id === id) ?? null,
+    at: (seq) => lines[seq - 1] ?? null,
+    answerTo: (draft) => lines.find((l) => l.envelope.accepts === draft && l.outcome._tag !== "held") ?? null,
+    nodeSeq: (node) => lines.findLast((l) => l.nodeSeqs[node] !== undefined)?.nodeSeqs[node] ?? 0,
+  };
+};
+
 /** What an append does, in the order the rules hold: the same act again, what the signer read, the head, then the draft. Pure. */
 export const planAppend = (now: Snapshot, judged: Judged, expected: number, clock: string): Plan => {
   const { envelope, outcome } = judged, first = now.byId(envelope.id);

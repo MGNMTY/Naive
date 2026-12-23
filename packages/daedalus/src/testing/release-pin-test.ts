@@ -21,6 +21,11 @@ test("the pin names a released version, no newer than the package", () => {
   assert.ok(pin.version !== null && notNewer(pin.version, pkg.version), `${tagOf(pin.version ?? "")} is newer than the package (${pkg.version})`);
 });
 
+test("the manifest's pin and its legacy alias name one version (EE-478)", () => {
+  const manifest = read(MANIFEST_PIN) as { daedalusVersion?: unknown }, alias = read(PIN) as { version?: unknown };
+  assert.equal(alias.version, manifest.daedalusVersion, `${PIN} and ${MANIFEST_PIN} name two versions, so a reader of either may run the wrong kit`);
+});
+
 test("resolvePinFromObjects prefers daedalusVersion in daedalus.manifest.json over company/daedalus.json (EE-478)", () => {
   const resolved = resolvePinFromObjects({ daedalusVersion: "0.3.0" }, { version: "0.2.0" });
   assert.deepEqual(resolved, { source: MANIFEST_PIN, version: "0.3.0", tag: "daedalus-v0.3.0" });
