@@ -8,9 +8,9 @@
 import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 import { MemoryFs, NodeFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import * as own from "./strategy.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const {
   CODE_STEPS, anyClosedWithReason, checkSources, handoffsOpen, hasIdeas, heardSinceLastRun, linesOf, moreThanOneLine, moreThanTwoFunctions,

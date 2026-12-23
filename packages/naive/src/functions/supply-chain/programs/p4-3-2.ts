@@ -3,7 +3,7 @@
 
 import { e4_3_2 } from "../pcf/p4-3-2.ts";
 import { CODE_STEPS } from "../../../engine/element-code/supply-chain.ts";
-import { codeStep } from "../../../engine/element-code/index.ts";
+import { codeStep } from "../../../engine/program/code.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 import { E4_1_1 } from "../pcf/handles.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";

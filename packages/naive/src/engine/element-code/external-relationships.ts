@@ -5,8 +5,7 @@
 import { Effect } from "effect";
 import type { DataMaster, Ownership, Board, MarketingMessage, Publications } from "../../records/types/records.d.ts";
 import { readRecord, recordsUnder, atOrAfter, phaseOf } from "../workflow-facts.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // From functions/external-relationships/holders.ts, which the workflow modules shared.
 //
