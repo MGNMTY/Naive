@@ -186,8 +186,7 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
 
 ## Vendored repositories
 
-`tools/repos/effect` is Effect at the exact pinned version (`effect@4.2.1`), with `@effect/platform-node-shared`.
-`tools/repos/xstate` is XState's core at its pinned version (`xstate@5.33.5`): the interpreter the kernel's statechart is compared with in tests, never product code.
+`tools/repos/effect` (`effect@4.2.1`) and `tools/repos/xstate` (tests only) are at their exact pinned version.
 Read it; never edit it unless asked and never import from it.
 It moves with its pin in the same pull request, and `node packages/daedalus/scripts/vendored.ts` fails when they differ.
 
