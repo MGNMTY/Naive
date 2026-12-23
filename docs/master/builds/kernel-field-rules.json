@@ -1,0 +1,52 @@
+{
+  "id": "kernel-field-rules",
+  "realizes": [
+    "kernel/door-and-entry-classes",
+    "kernel/vocabulary"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-500",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a person changes a frozen field, or a write takes it away, and it is refused",
+        "test": "packages/kernel/src/door/field-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an append-only list grows and keeps what it says",
+        "test": "packages/kernel/src/door/field-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a field that never widens may narrow",
+        "test": "packages/kernel/src/door/field-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a field only a person changes is held or refused for an agent, and refused for a system's report",
+        "test": "packages/kernel/src/door/field-rules-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "the door asks the rules of a move, a change and a report",
+        "test": "packages/kernel/src/door/field-rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/door/field-rules-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/door/field-rules-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}

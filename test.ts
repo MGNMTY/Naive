@@ -560,6 +560,7 @@ export const steps: Step[] = [
   ["every flat kind follows its table on the statechart machine, in every state, on every event and under every answer of its guards (EE-499)", "node", ["packages/naive/src/engine/kinds/flat-on-macrostep-test.ts"]],
   ["kernel design: the macrostep rests where XState rests on random charts, but on the one chart where XState departs from the standard (EE-526)", "node", ["packages/kernel/src/machine/macrostep-xstate-test.ts"]],
   ["kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard", "node", ["packages/naive/src/platform/graph/kind-aspects-probe-test.ts"]],
+  ["the kernel's door holds the rules a kind gives its fields: frozen, append only, never widens, only a person's (EE-500)", "node", ["packages/kernel/src/door/field-rules-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/kernel/src/door/limits-test.ts"]],
   ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],
   ["kernel design: a sealed segment and the live tail replay to what every line does, at every cut (models/archive)", "node", ["packages/naive/src/platform/graph/durable-design-test.ts"]],
