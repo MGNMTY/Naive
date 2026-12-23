@@ -1,0 +1,28 @@
+{
+  "id": "derived-from-names-files",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-founder-run-reads",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-founder-run-reads",
+        "case": "a record a program wrote is found again when the record it was worked out from changes",
+        "test": "packages/naive/src/interfaces/tests/derived-from-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/derived-from-test.ts"
+    ],
+    "skeleton": "508dc331fa1ef3e4628b12ce6d32007cec343b19",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/derived-from-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LA7Cv7fQBtD1jfW7Rqzsnk"
+  }
+}
