@@ -1,6 +1,0 @@
-{
-  "subject": "sales-order",
-  "gates": {
-    "contract-2": 3
-  }
-}

@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-All eight end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
+All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in the companion documents:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -139,6 +139,11 @@ All eight end-to-end runtime scenarios and their Mermaid sequence diagrams live 
 | 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths `ae-separate.cfg` (a loop across causes), `ae-reassemble.cfg` (a document assembled twice), `fo-direct.cfg` (a chain past the cap), `fo-noorder.cfg` (two writers at once), `ro-every.cfg` and `ro-race.cfg` (every writer asked) and `ro-silent.cfg` (a request dropped) are refused, and so are a rule too strict (`ae-strict.cfg`) and one too loose (`ae-loose.cfg`) |
 | 7. Three customers write and one never answers | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-three-customers-one-silent) | Each case has its own run, so a reply nobody approves holds up no other; bug paths `sr-end.cfg` (a change made during a run is never seen), `sr-onerun.cfg` (one silent customer holds up all), `sr-memory.cfg` (a wait nobody can see), `sr-all.cfg` (a run drafts for another customer) and `sr-second.cfg` (two runs for one case) are refused, and in the question `sq-each.cfg` (a card for every case), `sq-joins.cfg` (a case added after the person read it) and `sq-unkeyed.cfg` (an old yes starts new work) |
 | 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | One activity drafts a standard and has a person accept it, so it is split: the intake drafts, and each standard's own run asks; bug paths `si-whole.cfg` (one unanswered product holds up all), `si-forgets.cfg` (a no with a reason is never written again), `si-run.cfg` (the run that heard the no writes the next draft and asks about both), `si-half.cfg` (a draft nobody accepted is told), `si-early.cfg` (a draft changes while a person reads it) and `si-far.cfg` (a new maker is never told) are refused |
+| 9. A founder changes an answer | [answer-again](models/answer-again/README.md#runtime-view-a-founder-changes-an-answer-after-the-process-ended) | the old answer stands until the new one; bug paths `aa-withdraws.cfg` and `aa-secondrun.cfg` |
+| 10. A person writes what a run could not | [out-of-tries](models/out-of-tries/README.md#runtime-view-a-person-writes-what-the-run-could-not) | only a person's write wakes it; bug paths `oot-deaf.cfg` and `oot-echo.cfg` |
+| 11. A run finds records missing | [missing-records](models/missing-records/README.md#runtime-view-a-run-finds-its-records-missing) | it waits, nothing failed; bug paths `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` |
+| 12. One order, one question | [held-chain](models/held-chain/README.md#one-order-three-tasks-one-question-the-held-chain-bug-paths) | one yes for the whole; bug paths `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` |
+| 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md#6-runtime-view-human-capital-needs-one-record-of-another-process) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -216,7 +221,29 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-The 21 models, what each one checks and which configurations hold or break are in [the models of this view](models/README.md).
+What each of the 21 models checks is in [the models of this view](models.md). The configurations that hold and those that break (those of scenarios 9 to 13 are named there):
+
+- models/activity: `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break.
+- models/run-lifecycle: `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break.
+- models/staleness: `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break.
+- models/trigger-cycle: `tc-design.cfg` and `tc-acyclic.cfg` hold; `tc-nocheck.cfg` breaks.
+- models/action-effects: `ae-design.cfg`, `ae-line.cfg`, `ae-feeds.cfg` and `ae-two.cfg` hold; `ae-separate.cfg`, `ae-strict.cfg`, `ae-loose.cfg` and `ae-reassemble.cfg` break.
+- models/fan-out: `fo-design.cfg`, `fo-fork.cfg`, `fo-after.cfg`, `fo-keys.cfg`, `fo-creates.cfg` and `fo-listens.cfg` hold; `fo-direct.cfg` and `fo-noorder.cfg` break.
+- models/request-owner: `ro-design.cfg`, `ro-one.cfg` and `ro-unowned.cfg` hold; `ro-every.cfg`, `ro-race.cfg` and `ro-silent.cfg` break.
+- models/person-wait: `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break.
+- models/out-of-tries: `oot-design.cfg` holds.
+- models/answer-again: `aa-design.cfg` holds.
+- models/missing-records: `mr-design.cfg` holds.
+- models/retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
+- models/workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break.
+- models/loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break.
+- models/recipe: `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break.
+- models/work-instruction: `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break.
+- models/subject-runs: `sr-design.cfg` and `sr-chart.cfg` hold; `sr-onerun.cfg`, `sr-memory.cfg`, `sr-end.cfg`, `sr-all.cfg` and `sr-second.cfg` break.
+- models/subject-question: `sq-design.cfg` holds; `sq-each.cfg`, `sq-joins.cfg` and `sq-unkeyed.cfg` break.
+- models/split-intake: `si-design.cfg` and `si-chart.cfg` hold; `si-whole.cfg`, `si-forgets.cfg`, `si-run.cfg`, `si-half.cfg`, `si-early.cfg` and `si-far.cfg` break.
+- models/one-task-call: `otc-design.cfg` holds.
+- models/held-chain: `hc-design.cfg` and `hc-keeps.cfg` hold.
 
 ## Quality
 
@@ -253,7 +280,7 @@ The 21 models, what each one checks and which configurations hold or break are i
 
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table), for this view: an element's program, its runs and its work instructions. The `workflow-run` kind's own table is [part 8.10](#810-gap-table-for-the-workflow-run-kind).
+The 12 questions of the [gap table](../README.md#gap-table), for this view: an element's program, its runs and its work instructions. The `workflow-run` kind's own table is [part 8.10](run-lifecycle.md#810-gap-table-for-the-workflow-run-kind).
 
 | # | State | Answer |
 |---|---|---|
@@ -269,23 +296,6 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 | 10 | answered | [8.11](#811-the-runs-node-kinds-and-their-models): one claim per run (the Concurrent bug path) |
 | 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 and [11.1](#111-rules) rule 2: one performer by rule, and only a person puts an instruction in force |
-
-### 8.10 Gap table for the `workflow-run` kind
-
-| # | State | Answer |
-|---|---|---|
-| 1 | answered | [run-lifecycle.md](run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](models/run-lifecycle/RunVersion.tla) |
-| 2 | answered | [run-lifecycle.md](run-lifecycle.md#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla) |
-| 3 | answered | [run-lifecycle.md](run-lifecycle.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](models/trigger-cycle/TriggerCycle.tla) |
-| 4 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 4, and the entry guard ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
-| 5 | answered | [run-lifecycle.md](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
-| 6 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (the idempotency key) |
-| 7 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 6 |
-| 8 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 7 |
-| 9 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (a send holds until a person approves) |
-| 10 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (one run per process and subject) |
-| 11 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 8 and [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
-| 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer ([B14](../B14-operators/README.md)) |
 
 ## Open work
 

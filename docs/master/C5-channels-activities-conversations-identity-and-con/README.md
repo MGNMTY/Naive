@@ -113,6 +113,8 @@ Declared graph dependencies live in [interface.json](interface.json):
 
 ## Runtime views
 
+A delivery ([model](models/delivery/README.md)): `Delivery-design.cfg` holds; `Delivery-anyone.cfg`, `Delivery-nocheck.cfg` and `Delivery-calls-first.cfg` break.
+
 ### 6.1 An investor emails an ask, then follows up on Slack
 
 ```mermaid

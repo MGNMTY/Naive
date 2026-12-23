@@ -21,7 +21,7 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `IntakeDrafts`, `Split` and `Last`: `partsOf` in [`intake.ts`](../../../../../packages/naive/src/engine/program/intake.ts) says which tasks of an activity each run owes.
-- `Half`: `runActivity` in [`run.ts`](../../../../../packages/naive/src/engine/program/run.ts) checks the intake's part by its tasks' own checks, and never adds the activity to `met`.
-- `Again` and `Near`: `lanesOf` in [`due.ts`](../../../../../packages/naive/src/engine/due.ts) gives the write of a record that has ended to the intake, and a record both runs read to the intake and to each subject for the same thing.
+- `IntakeDrafts`, `Split` and `Last`: [`partsOf` in intake.ts](../../../../../packages/naive/src/engine/program/intake.ts#L36) says which tasks of an activity each run owes.
+- `Half`: [`runActivity` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1198) checks the intake's part by its tasks' own checks, and never adds the activity to `met`.
+- `Again` and `Near`: [`lanesOf` in due.ts](../../../../../packages/naive/src/engine/due.ts#L251) gives the write of a record that has ended to the intake, and a record both runs read to the intake and to each subject for the same thing.
 - `RunStarts` and `PersonSaysNo`: the runner and the claim, as for every subject ([SubjectRuns](../subject-runs/README.md)).

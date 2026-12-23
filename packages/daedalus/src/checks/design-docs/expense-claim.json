@@ -1,6 +1,0 @@
-{
-  "subject": "expense-claim",
-  "gates": {
-    "contract-2": 4
-  }
-}

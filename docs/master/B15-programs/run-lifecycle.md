@@ -285,7 +285,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](models/run-lifecycle/RunVersion.tla) |
 | 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/staleness/Staleness.tla) |
 | 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](models/trigger-cycle/TriggerCycle.tla) |
-| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
+| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
 | 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [8.4](#84-the-other-rules) rule 6 |
@@ -293,8 +293,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
 | 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
 | 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
-| 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
-
+| 12 | answered | [What it is](README.md#what-it-is) rule 4 (one performer by rule), and the operator layer ([B14](../B14-operators/README.md)) |
 
 ### 8.11 The run's node kinds and their models
 

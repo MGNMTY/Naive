@@ -418,7 +418,7 @@ def delivery : Table := {
     { name := "withdrawn", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "draft", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "change", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
     { kind := "send", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },

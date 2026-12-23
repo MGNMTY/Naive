@@ -2046,9 +2046,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone drafts {id}"
+        "why": "Naive's code or a person drafts {id}"
       },
       "approve": {
         "class": "act",

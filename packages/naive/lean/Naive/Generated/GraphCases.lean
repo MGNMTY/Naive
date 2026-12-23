@@ -2203,8 +2203,8 @@ example : step decision "absent" "no-such-event" { principal := .system, system 
 /-! ## delivery: 337 cases over 9 states and 8 events -/
 
 example : step delivery "absent" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
-example : step delivery "absent" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
-example : step delivery "absent" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
+example : step delivery "absent" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step delivery "absent" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
 example : step delivery "absent" "draft" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
 example : step delivery "absent" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
 example : step delivery "absent" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
