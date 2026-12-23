@@ -58,3 +58,10 @@ test("the verifier follows main's instructions, never the branch's", () => {
   assert.match(agent, /git show origin\/main:packages\/daedalus\/scripts\/ship\/verifier\.md/);
   assert.match(agent, /prompt: \$\{\{ steps\.prompt\.outputs\.text \}\}/);
 });
+test("a quick check that runs too long is stopped inside the evidence job's own limit, so the verifier still answers", () => {
+  const job = Number(/timeout-minutes: (\d+)/.exec(evidence)?.[1]);
+  const quick = Number(/run quick-check timeout --kill-after=10s (\d+)m node packages\/daedalus\/scripts\/quick-check\.ts/.exec(evidence)?.[1]);
+  assert.ok(quick >= 10 && job - quick >= 10, `quick check ${quick} min inside a job of ${job} min`);
+  assert.match(instructions, /`exit 124` in `quick-check\.txt` means it was stopped at its time limit\./);
+  assert.match(instructions, /A `FAIL` line above it is still a defect\./);
+});
