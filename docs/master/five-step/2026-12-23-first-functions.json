@@ -1,0 +1,172 @@
+{
+  "id": "2026-12-23-first-functions",
+  "date": "2026-12-23",
+  "about": "Plans the paths by which the first processes that run from start to end reach main: the ones a founder needs to go through Discovery and Validation, in Strategy, Products, Marketing and Sales, Customer Service and Finance. They have been built and run on one local branch, which is too large for one pull request, so it lands in this order: the folders, the runner, the record types those processes use, then the processes. Each pull request passes every check on main by itself. Preflight reads a build's lines from main, so this entry lands first. The processes of the other functions are on hold and are not covered.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/*/programs/*.ts",
+      "verdict": "merge",
+      "why": "Every function's programs move out of one flat folder into a folder for each element, as Customer Service's already do (EE-524), so the code of an element sits with it."
+    },
+    {
+      "paths": "packages/naive/src/functions/**",
+      "verdict": "merge",
+      "why": "The new home of those programs, and of the code each task runs. The four functions of the Discovery and Validation phases gain the one process each needs there."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/**",
+      "verdict": "keep",
+      "why": "The element's own shape: a verb becomes an act that runs, on the same modules and with no second copy."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "add",
+      "why": "The runner: it carries out a program's tasks, asks a person what is theirs to answer, holds drafts for them, and goes on after a stop."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-code/**",
+      "verdict": "merge",
+      "why": "Rules that serve one element move into that element's folder. A rule no landed process uses stays where it is."
+    },
+    {
+      "paths": "packages/naive/src/engine/*",
+      "verdict": "keep",
+      "why": "What is due, what locks a process, the loop and the gate read the runner's runs. The old workflow runner stays until runs can restart from a step and hold child runs."
+    },
+    {
+      "paths": "packages/naive/src/engine/agents/*",
+      "verdict": "keep",
+      "why": "A worker's reach and its decoders follow the runner's records."
+    },
+    {
+      "paths": "packages/naive/src/engine/anatomy/*",
+      "verdict": "keep",
+      "why": "Follows a renamed record field."
+    },
+    {
+      "paths": "packages/naive/src/engine/fixtures/*",
+      "verdict": "keep",
+      "why": "Counted fixtures say what the new writers fill."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/*",
+      "verdict": "keep",
+      "why": "The door of a generated kind reads who may act from the record's own table, and a run keeps what it asked. No second registry is added."
+    },
+    {
+      "paths": "packages/naive/src/engine/generators/**",
+      "verdict": "keep",
+      "why": "Generated from the record types: one module for each type."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "add",
+      "why": "The record types the landed processes write or read, with their examples, fields and routes. Types only another function writes wait for that function."
+    },
+    {
+      "paths": "packages/naive/src/terms/**",
+      "verdict": "keep",
+      "why": "New standards the record types cite, and the term that lets a source be read through the business's own connection. The term engine still decides both."
+    },
+    {
+      "paths": "packages/naive/src/platform/**",
+      "verdict": "keep",
+      "why": "The door judges who an act is by in one place, card and bank numbers never reach a model, and the timeline check accepts a draft that was taken back."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "A program's write goes through the same one door, marked as the runner's."
+    },
+    {
+      "paths": "packages/naive/src/store/*",
+      "verdict": "keep",
+      "why": "Reads a record's versions and copies a business without its name leaking."
+    },
+    {
+      "paths": "packages/naive/src/core/**",
+      "verdict": "keep",
+      "why": "The clock and the durable run gain what a run needs to stop and go on."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "The naive process, uses, down and up commands, and starting a process from an assistant. An assistant never answers for a person."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The checks read the new folders. Their lists of exceptions shrink, or are written again under the new paths with no new entry."
+    },
+    {
+      "paths": "packages/naive/src/phases/**",
+      "verdict": "keep",
+      "why": "Discovery and Validation name the records their first processes write."
+    },
+    {
+      "paths": "packages/naive/src/roles/**",
+      "verdict": "keep",
+      "why": "The people lead's duties name the record types they own."
+    },
+    {
+      "paths": "packages/naive/importers/*.ts",
+      "verdict": "keep",
+      "why": "The generators write the new folders and the runner's facts."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/**",
+      "verdict": "keep",
+      "why": "The generated cases follow the record types, and one proof covers reading a source through the business's own connection."
+    },
+    {
+      "paths": "packages/naive/library/packages/**",
+      "verdict": "keep",
+      "why": "Each package lists the record types it holds."
+    },
+    {
+      "paths": "packages/naive/template/governance/**",
+      "verdict": "keep",
+      "why": "The questions the judge may be asked by the landed processes, and who may decide on the new records."
+    },
+    {
+      "paths": "packages/naive/test/processes/**",
+      "verdict": "add",
+      "why": "One folder of tests for each process that runs from start to end."
+    },
+    {
+      "paths": "packages/naive/test/founder/**",
+      "verdict": "add",
+      "why": "The founder runs that a landed process has passed."
+    },
+    {
+      "paths": "packages/kernel/src/machine/*",
+      "verdict": "keep",
+      "why": "One more way for a kind to say what is still open in a state. The kernel's own stack goes first where the two meet."
+    },
+    {
+      "paths": "packages/daedalus/scripts/*",
+      "verdict": "keep",
+      "why": "The layer, stack and registry lists name the new folders, and the Lean generator reads the new cases."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/**",
+      "verdict": "keep",
+      "why": "The gap tables and contract checks read the new record types. Baselines only shrink."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "One case follows a moved path."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pins of the documents a slice changes follow the code they point at."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new and moved tests run."
+    }
+  ]
+}

@@ -68,7 +68,8 @@
     "derived-from-names-files",
     "checks-find-hidden-business",
     "canary-at-once",
-    "folder-per-element"
+    "folder-per-element",
+    "canary-planned-time"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

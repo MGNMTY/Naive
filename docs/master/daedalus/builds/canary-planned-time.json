@@ -1,0 +1,36 @@
+{
+  "id": "canary-planned-time",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "the canary, which fills a whole runner, is planned at its measured time, so the planner does not put it beside a full shard as if it were a short step",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      },
+      {
+        "source": "EE-371",
+        "case": "a change to the kit runs a second canary, the branch's own, and it is planned at its measured time too",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "skeleton": "f42db025d42af094247a4ce6d914e1636f8d1c28",
+    "frozen": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
