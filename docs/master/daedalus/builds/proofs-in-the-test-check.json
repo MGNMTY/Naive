@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ci-paths-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "66e4d6b8ff147c2a56778f072fdeb35e5c7db047",
     "frozen": [
       "packages/daedalus/scripts/ci-paths-test.ts"
     ],
