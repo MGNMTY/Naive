@@ -11,14 +11,14 @@
       "events": {
         "draft": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone drafts {id} or revises the draft" },
         "approve": { "class": "act", "by": "person", "agent": "hold", "why": "only a person approves {id}" },
-        "revise": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone revises an approved {id}, which puts it back in draft for a person to approve again" },
+        "reopen": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone reopens an approved {id}, which puts it back in draft for a person to approve again" },
         "retire": { "class": "act", "by": "person", "agent": "refuse", "refuse_rule": "person-originates", "why": "only a person retires {id}: a retired document stays retired" }
       },
       "moves": [
         { "from": "absent", "on": "draft", "to": "draft" },
         { "from": "draft", "on": "draft", "to": "same" },
         { "from": "draft", "on": "approve", "to": "approved" },
-        { "from": "approved", "on": "revise", "to": "draft" },
+        { "from": "approved", "on": "reopen", "to": "draft" },
         { "from": ["draft", "approved"], "on": "retire", "to": "retired" }
       ]
     },

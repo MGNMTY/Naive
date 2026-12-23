@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/record-content-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "6fac2e536d713242bf068668ae1315abc57a31de",
     "frozen": [
       "packages/naive/src/engine/kinds/record-content-test.ts"
     ],

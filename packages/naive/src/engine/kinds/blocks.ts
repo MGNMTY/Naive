@@ -121,11 +121,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -159,7 +159,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -684,11 +684,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -722,7 +722,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -1456,11 +1456,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -1494,7 +1494,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -2018,11 +2018,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -2056,7 +2056,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -2909,11 +2909,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -2947,7 +2947,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -3026,11 +3026,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -3064,7 +3064,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -4068,11 +4068,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -4106,7 +4106,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -4686,11 +4686,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -4724,7 +4724,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -4798,11 +4798,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -4836,7 +4836,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -4910,11 +4910,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -4948,7 +4948,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -5823,11 +5823,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -5861,7 +5861,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -6202,11 +6202,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -6240,7 +6240,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -6319,11 +6319,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -6357,7 +6357,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -7257,11 +7257,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -7295,7 +7295,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -7849,11 +7849,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -7887,7 +7887,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -8081,11 +8081,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -8119,7 +8119,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -8974,11 +8974,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -9012,7 +9012,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {
@@ -9097,11 +9097,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "agent": "hold",
         "why": "Anyone puts {id} forward for a person to look at."
       },
-      "revise": {
+      "send-back": {
         "class": "act",
         "by": "anyone",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Anyone sends {id} back to draft to rework it."
       },
       "approve": {
         "class": "act",
@@ -9135,7 +9135,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-review",
-        "on": "revise",
+        "on": "send-back",
         "to": "draft"
       },
       {

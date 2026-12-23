@@ -15,7 +15,7 @@
           "who": "anyone"
         },
         {
-          "event": "revise",
+          "event": "send-back",
           "from": "in-review",
           "to": "draft",
           "who": "anyone"
@@ -54,7 +54,7 @@
       },
       "why": {
         "submit": "Anyone puts {id} forward for a person to look at.",
-        "revise": "Anyone takes {id} back to rework it.",
+        "send-back": "Anyone sends {id} back to draft to rework it.",
         "approve": "Only a person approves {id}, because approving is the business standing behind it.",
         "supersede": "Only a person replaces an approved {id} with a newer one.",
         "retire": "Only a person retires {id}, because retiring takes it out of force."

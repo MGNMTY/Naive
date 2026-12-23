@@ -7,7 +7,7 @@ CONSTANT Narrowed
 Rows == <<
     [e |-> "create", from |-> "absent", to |-> "draft", who |-> "draft"],
     [e |-> "submit", from |-> "draft", to |-> "in-review", who |-> "draft"],
-    [e |-> "revise", from |-> "in-review", to |-> "draft", who |-> "draft"],
+    [e |-> "send-back", from |-> "in-review", to |-> "draft", who |-> "draft"],
     [e |-> "approve", from |-> "in-review", to |-> "approved", who |-> "person"],
     [e |-> "supersede", from |-> "approved", to |-> "superseded", who |-> "person"],
     [e |-> "retire", from |-> "approved", to |-> "retired", who |-> "person"],

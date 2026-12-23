@@ -15,7 +15,7 @@
       "sender": "code"
     },
     {
-      "kind": "revise",
+      "kind": "send-back",
       "payload": "venture-data-model",
       "sender": "code"
     },

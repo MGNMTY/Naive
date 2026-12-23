@@ -44,7 +44,7 @@ def advocacy_position : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -52,7 +52,7 @@ def advocacy_position : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -178,7 +178,7 @@ def bill_of_materials : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -186,7 +186,7 @@ def bill_of_materials : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -461,7 +461,7 @@ def continuity_plan : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -469,7 +469,7 @@ def continuity_plan : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -642,7 +642,7 @@ def customer_journey : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -650,7 +650,7 @@ def customer_journey : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -981,7 +981,7 @@ def financial_statement : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -989,7 +989,7 @@ def financial_statement : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1009,7 +1009,7 @@ def forecast : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1017,7 +1017,7 @@ def forecast : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1323,7 +1323,7 @@ def knowledge_article : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1331,7 +1331,7 @@ def knowledge_article : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1503,7 +1503,7 @@ def maintenance_plan : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1511,7 +1511,7 @@ def maintenance_plan : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1531,7 +1531,7 @@ def market_study : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1539,7 +1539,7 @@ def market_study : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1559,7 +1559,7 @@ def marketing_plan : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1567,7 +1567,7 @@ def marketing_plan : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1854,7 +1854,7 @@ def policy : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1862,7 +1862,7 @@ def policy : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1941,7 +1941,7 @@ def price_list : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1949,7 +1949,7 @@ def price_list : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -1969,7 +1969,7 @@ def procurement_plan : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -1977,7 +1977,7 @@ def procurement_plan : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -2333,7 +2333,7 @@ def research_synthesis : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -2341,7 +2341,7 @@ def research_synthesis : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -2511,7 +2511,7 @@ def service_level : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -2519,7 +2519,7 @@ def service_level : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -2569,7 +2569,7 @@ def shift_schedule : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -2577,7 +2577,7 @@ def shift_schedule : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -2861,7 +2861,7 @@ def training_plan : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -2869,7 +2869,7 @@ def training_plan : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },
@@ -2889,7 +2889,7 @@ def venture_data_model : Table := {
   events := [
     { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "submit", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "revise", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .anyone, agent := .hold, overridable := false },
     { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "supersede", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
@@ -2897,7 +2897,7 @@ def venture_data_model : Table := {
   moves := [
     { src := "absent", event := "create", to := some "draft", guards := [] },
     { src := "draft", event := "submit", to := some "in-review", guards := [] },
-    { src := "in-review", event := "revise", to := some "draft", guards := [] },
+    { src := "in-review", event := "send-back", to := some "draft", guards := [] },
     { src := "in-review", event := "approve", to := some "approved", guards := [] },
     { src := "approved", event := "supersede", to := some "superseded", guards := [] },
     { src := "approved", event := "retire", to := some "retired", guards := [] },

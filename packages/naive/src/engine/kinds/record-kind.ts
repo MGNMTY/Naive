@@ -45,6 +45,8 @@ export type BlockMove = LifecycleCatalogMove;
 
 /** The state every kind starts in, before the record is written. A block never declares it. */
 export const ABSENT = "absent";
+/** The two events every kind takes for a change to what it says (EE-525). A block names neither. */
+export const CONTENT_EVENTS = ["amend", "revise"] as const;
 /** A row's `to` that keeps the status. A block never names a state this. */
 export const SAME = "same";
 
@@ -162,6 +164,7 @@ export function blockProblems(b: ResolvedBlock, statuses: readonly string[] | nu
   if (!Object.keys(b.events).length) out.push(`${where}: a block has at least one event`);
   if (!b.moves.length) out.push(`${where}: a block has at least one row`);
   if (names.includes(ABSENT)) out.push(`${where}: absent is the state a record not yet written is in, so a block never declares it`);
+  for (const e of CONTENT_EVENTS) if (e in b.events) out.push(`${where}: ${e} is how every kind's content changes, so a block that names it leaves its record no way to say anything new; give the move a name of its own`);
   if (names.includes(SAME)) out.push(`${where}: same is what a row that keeps the status says, so it is never a state name`);
   if (!/^[a-z][a-z0-9-]*$/.test(b.kind)) out.push(`${where}: ${b.kind} is not a kind id: lower case letters, digits and hyphens`);
   if (b.fallback !== null && !names.includes(b.fallback)) out.push(`${where}: the default ${b.fallback} is not one of its states`);
