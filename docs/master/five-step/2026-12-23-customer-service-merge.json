@@ -79,6 +79,11 @@
       "why": "The baseline drops the old case triage file, which ran an effect outside an entry point."
     },
     {
+      "paths": "packages/naive/lean/Naive/Generated/**",
+      "verdict": "keep",
+      "why": "A support case now has a declared writer, so the generated placement cases the proof reads gain it."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "The moved tests run from their new paths."
