@@ -67,7 +67,8 @@
     "one-folder-per-business",
     "derived-from-names-files",
     "checks-find-hidden-business",
-    "canary-at-once"
+    "canary-at-once",
+    "canary-planned-time"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
