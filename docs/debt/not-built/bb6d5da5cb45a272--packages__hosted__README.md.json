@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "bb6d5da5cb45a272",
+  "owner": "F-master",
+  "text": "- The sweep that removes ended codes, requests and sessions is not built. They open nothing, and they stay as rows."
+}

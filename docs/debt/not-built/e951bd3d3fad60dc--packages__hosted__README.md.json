@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "e951bd3d3fad60dc",
+  "owner": "F-master",
+  "text": "- The address encrypted under the account's own key is not built, so the platform can mail a person only while they are typing their address."
+}

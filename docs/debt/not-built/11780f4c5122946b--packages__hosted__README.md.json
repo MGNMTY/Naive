@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "11780f4c5122946b",
+  "owner": "F-master",
+  "text": "- The object that holds a founder's own space is not built. The names and the organization live in memory here and are gone at a restart, and `src/worker.ts` has no default export until that object exists."
+}

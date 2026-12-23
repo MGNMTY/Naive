@@ -1,0 +1,6 @@
+{
+  "file": "packages/hosted/README.md",
+  "anchor": "92eda1987dc77c8f",
+  "owner": "F-master",
+  "text": "- Tying the browser to the computer the command line runs on is not built. Without it, somebody who gets a person to read out a mailed code and then to touch their passkey on a page they were sent is signed in as them. The page and the mail warn of it."
+}
