@@ -9,8 +9,8 @@ import { PLATFORM, regionOf } from "./boxes.ts";
 import { ACCOUNT } from "./platform.ts";
 import { SIGNED } from "./reader.ts";
 
-/** `knocks` is asked before a founding, the one request here that costs the platform something for good. What it gives back is the answer. */
-export const toBoxes = Effect.fn("hosted/front")(function* (request: Request, env: Pick<BoxEnv, "BOXES">, knocks: Effect.Effect<Response | null> = Effect.succeed(null)) {
+/** `knocks` is asked before an account founds a box, the one request here that costs the platform something for good. What it gives back is the answer. */
+export const toBoxes = Effect.fn("hosted/front")(function* (request: Request, env: Pick<BoxEnv, "BOXES">, knocks: (account: string) => Effect.Effect<Response | null> = () => Effect.succeed(null)) {
   const url = new URL(request.url), [, box, path] = /^\/b\/([^/]+)\/(.+)$/.exec(url.pathname) ?? [];
   if (box === undefined) return refusal("no-such-path", "there is nothing here");
   const who = yield* (yield* Accounts).who(request.headers);
@@ -18,7 +18,7 @@ export const toBoxes = Effect.fn("hosted/front")(function* (request: Request, en
   if (regionOf(box) === null) return noBusiness(box);
   const founding = path === FOUND;
   if (founding && request.method !== "POST") return refusal("no-such-path", "there is nothing here");
-  const closed = founding ? yield* knocks : null;
+  const closed = founding ? yield* knocks(who.value) : null;
   if (closed !== null) return closed;
   if (request.method === "POST") {
     const length = Number(request.headers.get("content-length") ?? "none");
