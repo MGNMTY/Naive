@@ -136,6 +136,10 @@ export const nodesOf = (kind: string, after: string, limit: number) => transact(
   return found;
 });
 
+/** The nodes of a kind that exactly one line has moved, in the order SQLite sorts them: what was begun and has not gone on. */
+export const nodesMovedOnce = (kind: string, limit: number) => transact("list nodes moved once", (run) =>
+  run("SELECT node FROM moved AS m WHERE node > ? AND node < ? AND node_seq = 1 AND NOT EXISTS (SELECT 1 FROM moved WHERE node = m.node AND node_seq = 2) ORDER BY node LIMIT ?", `${asText(kind)}/`, `${asText(kind)}0`, limit).map((r) => fromText(String(r["node"]))));
+
 /** How far this store knows its lines are shipped, for a reader that asks inside its own transaction. */
 export const shippedIn = (run: SqlRun): number => Number(run("SELECT through FROM shipped")[0]?.["through"] ?? 0);
 const note = (run: SqlRun, through: number): void => { run("INSERT INTO shipped (one, through) VALUES (1, ?) ON CONFLICT (one) DO UPDATE SET through = excluded.through", through); };
