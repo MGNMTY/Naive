@@ -1,0 +1,83 @@
+{
+  "id": "naive-target-parts-door",
+  "realizes": [
+    "B11",
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-266",
+    "EE-300",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a person writes a target, and it reads back part by part as they wrote it",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a person accepts a part in their own name, and in nobody else's",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "an agent accepts no part and removes none a person accepted, and its other writes wait",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a part fills a slot its target has, on a target that lists it",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a business whose slots were never read gains no part",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a linked part names a record the business holds, and rests on it",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "the concept of operations links the purpose the business holds",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "an accepted part keeps its slot, and a person changes what it says",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a part taken off its target is gone, and one added again starts from its own words",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "a product's target is its own, beside the business's",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      },
+      {
+        "source": "docs/master/B11-outcomes-and-cost-metering/README.md",
+        "case": "the targets of the example business go through the door and read back as they were written",
+        "test": "packages/naive/src/engine/kinds/target-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/target-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/target-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
