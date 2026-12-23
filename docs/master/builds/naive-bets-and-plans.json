@@ -1,0 +1,84 @@
+{
+  "id": "naive-bets-and-plans",
+  "realizes": [
+    "C2.1",
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-220",
+    "EE-221",
+    "EE-497",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "a bet and its plan go from a first wording to a verdict, and each reads back as it was written",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "a plan is registered whole: a line for each measure, and who registered it",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "nothing is read before the standard is fixed",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "the standard stays what it was registered as, for a person too, and what is added beside it is never taken back",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "a verdict stands on results read after the plan was registered, each true to its own line",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "a plan is registered only against claims a person registered, and they are not reworded while it counts",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "what replaces a bet or a plan is one a person registered, that says so, and never what it replaced",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "an agent drafts and waits, and never puts odds on a bet or says how one came out",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "a bet that rests on a refuted one says so",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "a program that waits for a plan starts once a person registered one",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      },
+      {
+        "source": "docs/master/C2-1-strategy-apqc-1-0/bets-and-test-plans.md",
+        "case": "the kinds move as the router lets a folder's records move",
+        "test": "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/bets-and-plans-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
