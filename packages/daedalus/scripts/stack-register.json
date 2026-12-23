@@ -330,6 +330,86 @@
       "standard": null,
       "status": "adopted",
       "decision": null
+    },
+    {
+      "name": "better-auth",
+      "kind": "library",
+      "version": "1.7.31",
+      "purpose": "Sign-in on the Naive platform, hosted by ourselves in the platform's Worker (packages/hosted): mailed codes, sessions and the device grant.",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-363"
+    },
+    {
+      "name": "@better-auth/passkey",
+      "kind": "library",
+      "version": "1.7.31",
+      "purpose": "Better Auth's passkeys: checks what a browser says when a person touches one (packages/hosted).",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-363"
+    },
+    {
+      "name": "@better-auth/mcp",
+      "kind": "library",
+      "version": "1.7.31",
+      "purpose": "Better Auth's OAuth for assistants that connect over MCP (packages/hosted).",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-363"
+    },
+    {
+      "name": "@modelcontextprotocol/server",
+      "kind": "library",
+      "version": "2.6.0",
+      "purpose": "The MCP protocol on the platform's own endpoint, with no session kept between requests (packages/hosted/src/accounts/mcp.ts).",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "@modelcontextprotocol/client",
+      "kind": "library",
+      "version": "2.6.0",
+      "purpose": "A real MCP client, for the tests that connect an assistant (packages/hosted/tests/assistant.ts).",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "esbuild",
+      "kind": "tool",
+      "version": "0.28.2",
+      "purpose": "Builds the platform's Worker into one file (packages/hosted/local/build.ts).",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "miniflare",
+      "kind": "tool",
+      "version": "5.20261217.1",
+      "purpose": "Runs the platform's Worker on one machine in Cloudflare's own runtime, with a real D1 (packages/hosted/local/platform.ts).",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "playwright-core",
+      "kind": "tool",
+      "version": "1.66.1",
+      "purpose": "Drives a real browser with a virtual passkey in the platform's tests (packages/hosted/tests/person.ts).",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
     }
   ]
 }
