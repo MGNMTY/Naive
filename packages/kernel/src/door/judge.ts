@@ -43,6 +43,8 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     if (envelope.entryclass === "observation" && spec?.class === "act") return refuse("authority", `an observation reports what happened, and ${e.event} is a decision`);
 
     const node = e.node as NodeId, state = world.own.get(node) ?? initial, change = changes[i];
+    // A move hands its kind only the fields it set, so a field it took away would be gone from the content and not from the state.
+    if (spec && change && change.removed.length > 0) return refuse("no-event", `${e.event} takes no field away: that is a change of its own, amend or revise, beside it in the envelope`);
     // Asked of the state before the write, also when the write moves it, so no move carries a change past an approval.
     const said = change && envelope.entryclass !== "observation" && (Object.keys(change.set).length > 0 || change.removed.length > 0)
       ? changeOf(kind.table, initial.s, state.cfg?.active ?? [state.s], actor) : null;

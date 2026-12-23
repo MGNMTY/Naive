@@ -30,10 +30,10 @@ export const openParts = (signed: string, digests: readonly string[], parts: rea
   return { _tag: "Opened", changes: parts.map((p) => (p ? JSON.parse(p.text) as Change | null : null)), erased: parts.flatMap((p, i) => (p ? [] : [i])) };
 };
 
-/** One node's content after its changes, in record order. Pure. */
+/** One node's content after its changes, in record order. A field a change both takes away and sets is set, as the machine reads it. Pure. */
 export const contentOf = (changes: readonly (Change | null)[]): Readonly<Record<string, unknown>> => {
   let out: Record<string, unknown> = {};
-  for (const c of changes) if (c) out = Object.fromEntries(Object.entries({ ...out, ...c.set }).filter(([k]) => !c.removed.includes(k)));
+  for (const c of changes) if (c) out = { ...Object.fromEntries(Object.entries(out).filter(([k]) => !c.removed.includes(k))), ...c.set };
   return out;
 };
 /** One node's content as of a valid time. Pure. */
