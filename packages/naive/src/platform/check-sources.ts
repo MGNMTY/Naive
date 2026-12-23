@@ -7,11 +7,11 @@
 //
 //   node packages/naive/src/platform/check-sources.ts <workspace or venture dir>
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LOCAL, MAP, registry } from "../store/connectors/index.ts";
 import { ANY, CONTEXT, specificity } from "../store/connectors/resolve.ts";
-import { ventureFile } from "../core/venture-paths.ts";
+import { ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import { readDataModel } from "../records/index.ts";
 import type { DataModel, KnowledgeSources, SystemsCatalog, Venture } from "../records/types/records.d.ts";
 
@@ -21,8 +21,6 @@ type Rule = NonNullable<KnowledgeSources["rules"]>[number];
 const dir = process.argv[2];
 if (!dir) { console.error("usage: node packages/naive/src/platform/check-sources.ts <workspace or venture dir>"); process.exit(2); }
 const root = new URL("../../../..", import.meta.url).pathname;
-const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === "node_modules" || e.name.startsWith(".") ? []
-  : e.isDirectory() ? walk(join(d, e.name)) : e.name === "venture.json" ? [d] : []);
 const model = readDataModel() as DataModel;
 const ventureTypes = new Set(model.records.filter((r) => r.level === "venture").map((r) => r.id));
 const PINNED = new Set(["venture", "provenance", "knowledge-sources"]);
@@ -32,7 +30,7 @@ const catalog = JSON.parse(readFileSync(join(root, "packages/naive/src/engine/sy
 const errors: string[] = [];
 let maps = 0;
 
-for (const v of walk(dir)) {
+for (const v of ventureDirs(dir)) {
   const f = ventureFile(v, MAP);
   if (!existsSync(f)) continue;
   maps++;
