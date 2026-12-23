@@ -1,0 +1,6 @@
+{
+  "file": "packages/kernel/README.md",
+  "anchor": "1f5b06ae853dce8b",
+  "owner": "V5",
+  "text": "- The host asks to be called again through `later`, before a line lands. A Durable Object sets its alarm there, and its alarm calls `ship`. The Durable Object that does this is not built."
+}

@@ -10,10 +10,10 @@ An executable model has one timeline: an append-only log of every admitted event
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
 | Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`SqlStore`, over the object's own storage) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
-| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `packages/kernel/src/ports/timeline-sql-test.ts`, `packages/kernel/src/ports/timeline-proofs-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
+| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `packages/kernel/src/ports/timeline-sql-test.ts`, `packages/kernel/src/ports/timeline-proofs-test.ts`, `packages/kernel/src/ports/timeline-shipping-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
-| Implemented | partial: the port and its adapters in memory, in a folder and in SQLite, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
+| Implemented | partial: the port and its adapters in memory, in a folder and in SQLite, shipping its lines outside the host and taking them back on waking, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
@@ -97,7 +97,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the only writer through t
 
 ### Behavior
 
-Bound to `packages/kernel/src/ports/timeline-files.ts` (one writer per sequence), `packages/kernel/src/ports/timeline-sql.ts` (the head check, the line and the rows that find it in one transaction), `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
+Bound to `packages/kernel/src/ports/timeline-files.ts` (one writer per sequence), `packages/kernel/src/ports/timeline-sql.ts` (the head check, the line and the rows that find it in one transaction), `packages/kernel/src/ports/timeline-shipping.ts` (nothing about a line leaves before it is shipped, and a waking host takes back what it shipped), `packages/naive/src/platform/graph/timeline.ts` (crash repair) and `packages/naive/src/platform/graph/upcasters.ts` (no rewrite).
 
 ### Structure
 
