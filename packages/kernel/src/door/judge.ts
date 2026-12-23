@@ -58,9 +58,14 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
       actor, at: world.at, admitted: false, override: named?.reason ?? null, passes: named ? [named.guard] : [],
       party: (field) => names(state.data, field, actor.id), depends: (edge) => world.depends(node, edge),
     };
+    /** A rule's sentence with its `{names}` filled: the node's own key, what this write sets, then what the node says. */
+    const told = (why: string): string => why.replace(/\{(\w+)\}/g, (token, name: string) => {
+      const value = name === "id" ? parsed.part ?? parsed.key : change?.set[name] ?? (state.data as Record<string, unknown> | null)?.[name];
+      return typeof value === "string" ? value : token;
+    });
     const out = kind.stepRaw(state, e.event, payloadOf(kind, e.event, change), ctx);
-    if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, out.refused.why);
-    if (out.held && envelope.entryclass === "observation") return refuse("authority", spec?.why ?? "");
+    if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
+    if (out.held && envelope.entryclass === "observation") return refuse("authority", told(spec?.why ?? ""));
     if (out.held || said?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
     const before = state.waiting ?? [];
     const starts: Record<string, string[]> = {};

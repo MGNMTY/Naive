@@ -128,6 +128,28 @@ A write that changes a node's content and keeps its state is still an event: `am
 
 Which states are settled is worked out from the kind's own table (`settledStates`), so no kind declares it and none can leave it out. In a kind with nested states a done event opens its target only when the final states behind it are open, so a region a person finished stays settled. A kind that defines either event itself takes no other content change, so the generator of Naive's record kinds refuses a lifecycle with a move of either name (`blockProblems` in `packages/naive/src/engine/kinds/record-kind.ts`). The change itself is folded into the node's data, so a guard reads the amount as amended. A write that also moves the state is judged for its change as well as its move, so a move anyone may make carries no change to approved content. A move may set fields but takes none away: a writer who wants a field gone sends an `amend` or `revise` beside the move in the same envelope, and the door refuses a move that names a removed field with `no-event`. What an observation or an admitted move writes itself, such as the date a payment was sent, is the projector's and is not a content change ([projections](../projections-and-reads/README.md)). Model: [models/content-change](../models/content-change/ContentChange.tla).
 
+#### A record's write
+
+A product that keeps records turns one write into events before it signs, and reads the record back off the nodes. What the write changes in the record's words comes first, as `amend` or `revise`, and the move comes after it, in one envelope, so the door judges both or neither. A first write may be several moves, because a business writes down what is already so, and a move only a system reports is refused there too. Each item of a list whose items move on their own is a node, and the record's own node keeps that list as the items' ids. A write two moves could be is refused until it says which. A refusal's sentence has its names filled: the node's key, what the write sets, then what the node says.
+
+```mermaid
+sequenceDiagram
+  participant W as Writer
+  participant A as Naive's adapter
+  participant D as Door
+  participant N as policy/refunds
+  W->>A: the record as it was, and as it should be
+  A->>W: revise (rule: 60 days), to sign
+  W->>D: the signed envelope
+  alt a person signed it
+    D->>N: revise lands, approved stays
+    N->>A: the node's state
+    A->>W: the record, read back
+  else an agent signed it
+    D->>W: held, and the policy stands
+  end
+```
+
 #### The same envelope twice
 
 The door checks the envelope id before anything else. The same id with the same signed bytes and signature is answered with the first line's receipt and appends nothing, also when its key was revoked since; the same id over other bytes is refused `id-reused`, so a caller is never told a new act landed when it did not (`IdReused`).
@@ -163,7 +185,7 @@ Bound to `packages/kernel/src/door/door.ts` (the span `kernel/admit`, with the n
 - **uses:** [the machine](../the-machine/README.md), [the vocabulary](../vocabulary/README.md), the timeline port, durable work.
 - **realizes:** [EE-387](../../../decisions/EE-387.json) entry classes, [EE-300](../../../decisions/EE-300.json) one door.
 - **verify:** [models/admit](../models/admit/Admit.tla) (gray-box, door with timeline); `door-test.ts`; `admit-test.ts`.
-- **allocation:** the record-to-event adapter (`Stored.intents`) to each product, outside the kernel. A record write with no event decoder becomes events through `Stored.intents` in `machine.ts`, which defaults to the one act between the two statuses, then `amend`; two candidate acts and no name is a refusal that asks for the event by name.
+- **allocation:** the record-to-event adapter (`Stored.intents`) to each product, outside the kernel. Naive's, for every record type whose kind comes from a lifecycle, is `eventsOf` and `recordFrom` in `packages/naive/src/engine/kinds/record-events.ts` ([a record's write](#a-records-write)). A record write with no event decoder becomes events through `Stored.intents` in `machine.ts`, which defaults to the one act between the two statuses, then `amend`; two candidate acts and no name is a refusal that asks for the event by name.
 
 ## Runtime view
 
