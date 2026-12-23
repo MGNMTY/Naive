@@ -60,7 +60,8 @@
     "preflight-nothing-lost",
     "tlc-own-folder",
     "due-new-business",
-    "one-folder-per-business"
+    "one-folder-per-business",
+    "derived-from-names-files"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
