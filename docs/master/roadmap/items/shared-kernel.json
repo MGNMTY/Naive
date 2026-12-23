@@ -30,6 +30,7 @@
     "kernel-scxml-order",
     "kernel-timeline-port",
     "kernel-timeline-files",
+    "kernel-timeline-proofs",
     "lost-sentences-partitions",
     "xstate-reference",
     "kernel-machine-statecharts"
