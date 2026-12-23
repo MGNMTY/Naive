@@ -12,6 +12,8 @@ The routes' actions, shared by the CLI, the MCP server and the HTTP API (EE-030)
 
 A write whose record has a `venture` field naming another venture is refused before the schema check, so a record carried over from one venture is never filed under another.
 
+A name means one business folder. A folder right under the workspace with that name comes before any other whose `venture.json` holds the id, so a command run inside a business acts on it and never on a copy beside it. When two folders answer to a name and none is that folder, or a folder's name is another business's id, the call writes nothing and names the folders (`venturesNamed` in [`routes.ts`](../records/routes/routes.ts)).
+
 ```mermaid
 flowchart TD
   write[raw/sources/id write]

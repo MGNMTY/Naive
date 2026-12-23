@@ -9,16 +9,19 @@
  */
 import { macrostep, type Chart, type Config, type Trace } from "./macrostep.ts";
 
-/** A state's timer: the event it fires, and when, counted from the moment the state was entered. */
-export interface StateTimer<S extends string, E extends string> { readonly state: S; readonly timer: string; readonly fires: E; readonly due: (entered: number) => number }
+/** A state's timer: the event it fires, and when, counted from the moment the state was entered. A rule that gives null starts none. */
+export interface StateTimer<S extends string, E extends string, T = number> { readonly state: S; readonly timer: string; readonly fires: E; readonly due: (entered: T) => T | null }
 /** A timer that is running. */
-export interface Waiting<S extends string> { readonly state: S; readonly timer: string; readonly due: number }
+export interface Waiting<S extends string, T = number> { readonly state: S; readonly timer: string; readonly due: T }
 
 /** The timers running after a macrostep at time `at`: those of the states it left are gone, those of the states it entered start. */
-export const timersAfter = <S extends string, E extends string>(rules: readonly StateTimer<S, E>[], waiting: readonly Waiting<S>[], trace: readonly Trace<S>[], at: number): readonly Waiting<S>[] => {
+export const timersAfter = <S extends string, E extends string, T = number>(rules: readonly StateTimer<S, E, T>[], waiting: readonly Waiting<S, T>[], trace: readonly Trace<S>[], at: T): readonly Waiting<S, T>[] => {
   let now = waiting;
   for (const t of trace) {
-    const started = t.entered.flatMap((s) => rules.filter((r) => r.state === s).map((r) => ({ state: s, timer: r.timer, due: r.due(at) })));
+    const started = t.entered.flatMap((s) => rules.filter((r) => r.state === s).flatMap((r) => {
+      const due = r.due(at);
+      return due === null ? [] : [{ state: s, timer: r.timer, due }];
+    }));
     now = [...now.filter((w) => !t.exited.includes(w.state)), ...started];
   }
   return now;

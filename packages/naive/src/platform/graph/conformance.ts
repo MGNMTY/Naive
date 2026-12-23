@@ -15,7 +15,7 @@
 // machine-test.ts can drive each guard either way through the real kind. The generated cases read the guards by
 // name instead, through `stepByGuards`, which is what the Lean model reads.
 
-import type { CauseKey, CauseSeed, EventOf, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind, Timer } from "./machine.ts";
+import type { CauseKey, CauseSeed, EventOf, FieldPath, Instant, KindId, NodeKind, Parsed, RegisteredKind, StateTimerSpec } from "./machine.ts";
 import { causeKey, describe } from "./machine.ts";
 
 const id = (s: string): KindId => s as KindId;
@@ -49,13 +49,16 @@ export type ConformanceEvents = {
 const asIs = <P,>(): ((raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 const EXPIRED: CauseKey = causeKey("expired", "the conformance node");
 
+/** The node lapses at the date its data names, whichever of the two states it is in. */
+const lapses = (timer: string): StateTimerSpec<ConformanceData> => ({ timer, fires: "lapse", due: (_entered, data) => data.expires });
+
 export const conformance: NodeKind<ConformanceState, ConformanceData, ConformanceEvents> = {
   id: id("conformance"),
   source: "events",
   states: {
     absent: { stage: "absent" },
-    proposed: { stage: "proposed" },
-    running: { stage: "open" },
+    proposed: { stage: "proposed", timers: [lapses("proposed-expires")] },
+    running: { stage: "open", timers: [lapses("running-expires")] },
     settled: { stage: "done" },
     closed: { stage: "gone", absorbing: true },
   },
@@ -93,10 +96,6 @@ export const conformance: NodeKind<ConformanceState, ConformanceData, Conformanc
   },
   raises: (event): readonly CauseSeed[] => (event.kind === "lapse" ? [{ kind: "expired", about: "the conformance node", weight: "down" }] : []),
   clears: (event): readonly CauseKey[] => (event.kind === "observe" ? [EXPIRED] : []),
-  timers: (state: NodeState<ConformanceState, ConformanceData>): readonly Timer<ConformanceEvents>[] =>
-    state.data.expires !== null && (state.s === "proposed" || state.s === "running")
-      ? [{ at: state.data.expires, fire: { kind: "lapse", payload: {} } as EventOf<ConformanceEvents> }]
-      : [],
   fields: {
     proposed: { frozen: [f("owner")], never_widens: [f("writes")] },
     running: { never_widens: [f("writes")] },
