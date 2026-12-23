@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 import { sign } from "node:crypto";
 import { keyIdOf, newKeyPair } from "../../../core/signing.ts";
 import { type Envelope, signedBytes } from "../../../../../kernel/src/ports/timeline.ts";
-import { type Approved, type Asked, endKeys, foundBusiness, foundSpace, newBoxId, openBox, readHeaders } from "../acts.ts";
-import { readingStatement } from "../approval.ts";
+import { type Approved, type Asked, changePasskeys, endKeys, foundBusiness, foundSpace, newBoxId, openBox, type PasskeyChange, readHeaders } from "../acts.ts";
+import { passkeyStatement, readingStatement } from "../approval.ts";
 import { MOST_BOXES } from "../platform.ts";
 import { accountOf, type Answered, businessOf, change, DEVICE, type Device, deviceOf, emptySpaceOf, facts, INES, type Lab, LANTERN, linesIn, now, renamed, signer, spaceOf, type Stored, until, visitor } from "./lab.ts";
-import { SITE, softPasskey } from "./passkey.ts";
+import { type Passkey, SITE, softPasskey } from "./passkey.ts";
 
 const PLAIN = ["Ines", "Quintela", "Lantern", "Orchard", "Lisbon", "discovery", DEVICE];
 /** Every text stored for a box, with the encrypted parts of its lines turned back from base64 too. */
@@ -198,6 +198,107 @@ export const hostedCases = (lab: Lab): ReadonlyMap<string, () => Promise<void>> 
       { node, seen: 0, event: "activate", set: { status: "active", activated: { by: passkey, person: ines.person, at } } },
       { node: `venture/${box}`, seen: 1, set: { name: "Taken" } })), 403, "step-up");
     assert.equal(linesIn(await lab.stored(box)).held, 2);
+  });
+
+  /** One person with a second passkey: what the first answered about it, as every box is shown it. */
+  const added = (by: Device, second: Passkey, from = Date.now()): PasskeyChange => ({ by: by.passkey.publicKey, statement: passkeyStatement("adds", second.publicKey, from), assertion: by.passkey.touched(passkeyStatement("adds", second.publicKey, from)) });
+  const removed = (by: Passkey, gone: string, from = Date.now()): PasskeyChange => ({ by: by.publicKey, statement: passkeyStatement("removes", gone, from), assertion: by.touched(passkeyStatement("removes", gone, from)) });
+  const idOf = (p: Passkey) => keyIdOf(p.publicKey);
+
+  it("a second passkey is let in by a touch of the first, and then lets devices in and founds like the first", async () => {
+    const ines = signer(), second = softPasskey(), space = await spaceOf(who, ines), change = added(ines, second);
+    assert.equal((await who.act(space.box, changePasskeys(space.box, ines, [change], () => 0, now())!)).status, 200);
+    const key = (await who.read(space.box, `records/signing-key/${idOf(second)}`, ines)).body.record.value as Record<string, unknown>;
+    assert.deepEqual([key["alg"], key["status"], (key["activated"] as { by: string }).by], ["webauthn", "active", idOf(ines.passkey)]);
+    // On a new computer, with the second passkey alone.
+    const phone = deviceOf(ines.person, second, { label: "a phone" }), path = `records/founder-private/${ines.person}`;
+    assert.equal((await who.act(space.box, openBox(space.box, phone, phone.approved, now()))).status, 200);
+    assert.equal((await who.read(space.box, path, phone)).body.record.value.name, INES.name);
+    // An organization founded under the second brings the whole line back to the first, which is what the account has.
+    const box = newBoxId("eu");
+    await refused(who.found(box, foundBusiness(box, phone, phone.approved, LANTERN, now())), 403, "approval");
+    assert.equal((await who.found(box, foundBusiness(box, phone, phone.approved, LANTERN, now(), [change]))).status, 200);
+    const laptop = deviceOf(ines.person, ines.passkey);
+    assert.equal((await who.act(box, openBox(box, laptop, laptop.approved, now()))).status, 200, "and the first passkey opens it too");
+  });
+
+  it("nobody but a passkey that is there lets another passkey in, whatever the front or a stolen device says", async () => {
+    const ines = signer(), omar = signer(), thief = softPasskey(), { box } = await businessOf(who, ines), before = linesIn(await lab.stored(box)).held;
+    const good = added(ines, thief), swapped = softPasskey();
+    const tries: readonly (readonly [string, PasskeyChange, string])[] = [
+      ["its own word for itself", { by: thief.publicKey, statement: good.statement, assertion: thief.touched(good.statement) }, "approval"],
+      ["another founder's passkey", added(omar, thief), "approval"],
+      ["the first passkey's name with somebody else's touch", { ...good, assertion: thief.touched(good.statement) }, "approval"],
+      ["a yes to another passkey", { ...good, statement: { ...good.statement, passkey: swapped.publicKey } }, "approval"],
+      ["a yes to a device, used for a passkey", { ...good, assertion: ines.approved.assertion }, "approval"],
+      ["a yes to a removal, used to add", { ...good, assertion: ines.passkey.touched({ ...good.statement, does: "removes" }) }, "approval"],
+    ];
+    for (const [what, change, rule] of tries) { const told = await who.act(box, changePasskeys(box, ines, [change], () => 0, now())!); assert.deepEqual([told.status, told.body.refused], [403, rule], what); }
+    // The right yes, but sent by somebody the box does not know.
+    await refused(who.act(box, changePasskeys(box, omar, [good], () => 0, now())!), 401, "unsigned");
+    // It comes alone: nothing else changes under the touch.
+    const with_ = changePasskeys(box, ines, [good], () => 0, now())!;
+    assert.equal(with_.events.length, 2);
+    const forged = deviceOf(ines.person, thief);
+    await refused(who.act(box, openBox(box, forged, forged.approved, now())), 403, "approval");
+    assert.equal(linesIn(await lab.stored(box)).held, before);
+  });
+
+  it("a box that was away hears of the second passkey later, from a device the second one let in", async () => {
+    const ines = signer(), [b, c] = [softPasskey(), softPasskey()], { box } = await businessOf(who, ines);
+    // Ines added B with A, and C with B, while this box could not be reached. A is lost. Only C lets her new laptop in.
+    const second = added(ines, b), third = added(deviceOf(ines.person, b), c), laptop = deviceOf(ines.person, c);
+    await refused(who.act(box, openBox(box, laptop, laptop.approved, now())), 403, "approval");
+    await refused(who.act(box, openBox(box, laptop, laptop.approved, now(), [third])), 403, "approval");
+    assert.equal((await who.act(box, openBox(box, laptop, laptop.approved, now(), [second, third]))).status, 200);
+    assert.equal((await who.read(box, "records/venture", laptop)).status, 200);
+  });
+
+  it("a passkey that is removed ends the devices and assistants it let in, and nothing brings it back", async () => {
+    const ines = signer(), second = softPasskey(), { box } = await businessOf(who, ines), add = added(ines, second), path = `records/venture/${box}`;
+    assert.equal((await who.act(box, changePasskeys(box, ines, [add], () => 0, now())!)).status, 200);
+    const phone = deviceOf(ines.person, second);
+    assert.equal((await who.act(box, openBox(box, phone, phone.approved, now()))).status, 200);
+    const platform = newKeyPair(), words = [{ alg: "EdDSA" }, { iss: SITE.origin, azp: "assistant-1", exp: Math.floor(Date.now() / 1000) + 600 }].map((x) => Buffer.from(JSON.stringify(x)).toString("base64url")).join(".");
+    const statement = readingStatement("assistant-1", "Desk Assistant", platform.publicKey, Date.now()), shown = { statement, assertion: second.touched(statement), token: `${words}.${sign(null, Buffer.from(words), platform.privateKeyPem).toString("base64url")}` };
+    const assistant = () => lab.behind(box, "GET", `/b/${box}/${path}`, { "x-naive-assistant": Buffer.from(JSON.stringify(shown)).toString("base64") });
+    assert.equal((await assistant()).status, 200);
+    const seen = async (p: Passkey) => (await who.read(box, `records/signing-key/${idOf(p)}`, ines)).body.record.seen, gone = await seen(second);
+    // A device alone removes nothing, and neither does a yes to something else.
+    await refused(who.act(box, endKeys(box, ines, [{ id: idOf(second), seen: gone }], "gone", now())!), 403, "step-up");
+    await refused(who.act(box, changePasskeys(box, ines, [{ ...removed(ines.passkey, second.publicKey), assertion: add.assertion }], () => gone, now())!), 403, "approval");
+    assert.equal((await who.act(box, changePasskeys(box, ines, [removed(ines.passkey, second.publicKey)], () => gone, now())!)).status, 200);
+    await refused(who.read(box, path, phone), 401, "identity-expired");
+    await refused(who.act(box, renamed(box, phone, "Taken", 1)), 401, "key-inactive");
+    await refused(assistant(), 403, "not-in-this-business");
+    const next = deviceOf(ines.person, second);
+    await refused(who.act(box, openBox(box, next, next.approved, now())), 403, "approval");
+    // The old yes that added it, sent again.
+    assert.notEqual((await who.act(box, changePasskeys(box, ines, [add], () => 0, now())!)).status, 200);
+    assert.notEqual((await who.act(box, openBox(box, next, next.approved, now(), [add]))).status, 200);
+    // The last passkey stays, even by its own touch.
+    const last = await seen(ines.passkey);
+    await refused(who.act(box, changePasskeys(box, ines, [removed(ines.passkey, ines.passkey.publicKey)], () => last, now())!), 422, "keep-last");
+    assert.equal((await who.read(box, path, ines)).status, 200);
+  });
+
+  it("the first passkey may go once there is a second, and an account's foundings follow", async () => {
+    const ines = signer(), second = softPasskey(), space = await spaceOf(who, ines), add = added(ines, second), gone = removed(second, ines.passkey.publicKey), account = accountOf(ines.person);
+    assert.equal((await who.act(space.box, changePasskeys(space.box, ines, [add], () => 0, now())!)).status, 200);
+    const phone = deviceOf(ines.person, second);
+    assert.equal((await who.act(space.box, openBox(space.box, phone, phone.approved, now()))).status, 200);
+    const seen = (await who.read(space.box, `records/signing-key/${idOf(ines.passkey)}`, phone)).body.record.seen;
+    assert.equal((await who.act(space.box, changePasskeys(space.box, phone, [gone], () => seen, now())!)).status, 200);
+    await refused(who.read(space.box, "records/founder-private", ines), 401, "identity-expired");
+    // The platform's own object hears of it, and checks it as a box does.
+    const tell = (changes: readonly PasskeyChange[], of = account) => lab.behind("platform", "POST", `/accounts/${of}/passkeys`, {}, JSON.stringify({ changes }));
+    const thief = softPasskey();
+    await refused(tell([added(deviceOf(ines.person, thief), thief)]), 403, "approval");
+    assert.equal((await tell([add, gone])).status, 200);
+    assert.equal((await tell([add, gone])).status, 200, "told twice is told once");
+    const [old, fresh] = [newBoxId("eu"), newBoxId("eu")];
+    await refused(who.found(old, foundBusiness(old, ines, ines.approved, LANTERN, now())), 403, "approval");
+    assert.equal((await who.found(fresh, foundBusiness(fresh, phone, phone.approved, LANTERN, now(), [add]))).status, 200);
   });
 
   it("an approval is good for the words the page showed, on the page, by the passkey, while it lasts, and for nothing else", async () => {
