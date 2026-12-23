@@ -18,7 +18,9 @@ const pass = Effect.fn("hosted/front")(function* (request: Request, env: Pick<Bo
     if (Number.isNaN(length)) return refusal("no-length", "say how long the act is");
     if (length > LIMITS.envelopeBytes) return refusal("too-large", `an act holds ${LIMITS.envelopeBytes} bytes at most`);
   }
-  return yield* Effect.tryPromise(() => { const there = env.BOXES.jurisdiction(region); return there.get(there.idFromName(box)).fetch(request); });
+  // The answer is taken whole, because an object that ends while it answers would leave whoever asked with half of one.
+  const told = yield* Effect.tryPromise(() => { const there = env.BOXES.jurisdiction(region); return there.get(there.idFromName(box)).fetch(request); });
+  return new Response(yield* Effect.tryPromise(() => told.arrayBuffer()), told);
 }, Effect.catchCause((cause) => Effect.as(Effect.logWarning("a box was not reached", Cause.pretty(cause)), notNow())));
 
 /** The Worker over whoever answers for the accounts. */
