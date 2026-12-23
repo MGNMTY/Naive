@@ -1,0 +1,46 @@
+{
+  "id": "naive-kept-edges",
+  "realizes": [
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501",
+    "EE-519"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a budget taken out of use harms the plan that reads it",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a reference to something inside the one record of its type joins that record, and an empty field joins nothing",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a reference to a goal's measure joins the goal",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a part of the one record is no edge to itself, and saying one is refused",
+        "test": "packages/naive/src/engine/kinds/record-edges-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/record-edges-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/record-edges-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}

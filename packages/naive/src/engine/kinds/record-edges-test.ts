@@ -4,7 +4,7 @@ import test from "node:test";
 import { edgesOf, effective } from "../../../../kernel/src/graph/model-graph.ts";
 import { edgeRules, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 import { nodeId, parseNodeId, type Actor, type Instant, type KindId, type NodeId, type NodeState, type Occurrence } from "../../../../kernel/src/machine/machine.ts";
-import { BLOCKS } from "./blocks.ts";
+import { BLOCKS, KEPT_RECORDS } from "./blocks.ts";
 import { BLOCK_KINDS, KEPT_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
 import { BY_HAND, kindOfRecord, NOT_ONE_NODE, withRefs } from "./record-edges.ts";
 
@@ -77,8 +77,36 @@ test("the other record depends where the reference points at its whole", () => {
   assert.deepEqual(world([["goal/first-ten", "propose", { parent: "revenue" }]]).edges, ["goal/revenue contains goal/first-ten"]);
 });
 
+/** One budget pays for a plan, and a person's hours name them inside the one people record. */
+const KEPT_BUSINESS: readonly Line[] = [
+  ["budget/2027", "keep", { id: "2027" }], ["marketing-plan/2027", "create", { budget: "2027" }],
+  ["people/people", "keep", { people: [{ id: "ana" }, { id: "ben" }] }], ["timesheet/w1", "create", { person: "ana", approver: "ben" }],
+];
+
+test("a record with no status is depended on like any other: a budget taken out of use harms the plan that reads it", () => {
+  assert.deepEqual(world(KEPT_BUSINESS).harm, {});
+  assert.deepEqual(world([...KEPT_BUSINESS, ["budget/2027", "retire"]]).harm, { "marketing-plan/2027": ["upstream from budget/2027"] });
+});
+
+test("a reference to something inside the one record of its type joins that record, once for each edge word", () => {
+  assert.deepEqual(world(KEPT_BUSINESS).edges.filter((e) => e.startsWith("timesheet")), ["timesheet/w1 on people/people"]);
+  assert.deepEqual(world([["timesheet/w2", "create", { person: null, approver: "" }]]).edges, []);
+});
+
+test("a reference to a goal's measure joins the goal", () => {
+  assert.deepEqual(world([["exit-criteria/validation", "keep", { criteria: [{ serves: ["first-ten/paying-clients", "first-ten/refunds"] }] }]]).edges, ["exit-criteria/validation on goal/first-ten"]);
+});
+
+test("a record with no status has edges of its own, and a part of the one record is not an edge to itself", () => {
+  assert.deepEqual(world([["customer/acme", "keep", { id: "acme", party: "acme-inc" }]]).edges, ["customer/acme inheres-in party/acme-inc"]);
+  assert.deepEqual(world([["ownership/ownership", "keep", { grants: [{ holder: "ana", class: "common" }] }]]).edges, []);
+  const own = { record: "ownership" }, kinds = kindOfRecord(BLOCKS, KEPT_RECORDS);
+  assert.deepEqual(withRefs(own, [{ field: "grants[].holder", to: "ownership" }], kinds).problems, []);
+  assert.match(withRefs(own, [{ field: "grants[].holder", to: "ownership", edge: "on" }], kinds).problems.join(), /names a part of its own record, so on joins it to itself/);
+});
+
 test("a reference to a node says its edge, one to no node says none, and every record type with a kind written by hand is known", () => {
-  const block = BLOCKS.find((b) => b.record === "service")!, kinds = kindOfRecord(BLOCKS);
+  const block = BLOCKS.find((b) => b.record === "service")!, kinds = kindOfRecord(BLOCKS, KEPT_RECORDS);
   assert.match(withRefs(block, [{ field: "connections[]", to: "connection" }], kinds).problems.join(), /^service\.connections\[\]: it names a connection, which is a node, and says no edge/);
   assert.match(withRefs(block, [{ field: "x", to: "postmortem-notes", edge: "on" }], kinds).problems.join(), /has no node a reference can name, so on joins nothing/);
   assert.deepEqual(withRefs(block, [{ field: "x", to: "postmortem-notes" }], kinds).problems, []);
