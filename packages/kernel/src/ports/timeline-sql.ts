@@ -4,7 +4,7 @@
 
 import { Buffer } from "node:buffer";
 import { Clock, Effect, Layer, Option, Schema, Stream } from "effect";
-import { type SqlRun, SqlStore, type SqlValue } from "./sql.ts";
+import { asText, fromText, type SqlRun, SqlStore, type SqlValue } from "./sql.ts";
 import { brokenAt, ChainBroken, type Judged, Line, OverLimit, planAppend, restoreFrom, snapshotOf, StoreFailed, Timeline } from "./timeline.ts";
 
 /** What the host lets one act and one `read` hold, in bytes of UTF-8. An object has 128 MB of memory and a value at most 8 MB. */
@@ -32,14 +32,12 @@ const openTables = (run: SqlRun): number | null => {
   return null;
 };
 
-/** A name as its column holds it: itself, with what UTF-8 or a C string would lose written as JSON escapes it, so two names never share a row. */
-const key = (name: string): string => JSON.stringify(name).slice(1, -1);
 const bytes = (text: string): number => Buffer.byteLength(text, "utf8");
 
 const insert = (run: SqlRun, line: Line): void => {
-  run("INSERT INTO line (seq, id, answers, body) VALUES (?, ?, ?, ?)", line.seq, key(line.envelope.id), line.outcome._tag === "held" ? null : line.envelope.accepts, JSON.stringify(line));
-  for (const [node, seq] of Object.entries(line.nodeSeqs)) run("INSERT INTO moved (node, node_seq, seq) VALUES (?, ?, ?)", key(node), seq, line.seq);
-  for (const file of line.envelope.files ?? []) run("INSERT INTO file (name, put, named) VALUES (?, ?, ?) ON CONFLICT (name) DO UPDATE SET named = coalesce(named, excluded.named)", key(file), Date.parse(line.recordedAt), line.seq);
+  run("INSERT INTO line (seq, id, answers, body) VALUES (?, ?, ?, ?)", line.seq, asText(line.envelope.id), line.outcome._tag === "held" ? null : line.envelope.accepts, JSON.stringify(line));
+  for (const [node, seq] of Object.entries(line.nodeSeqs)) run("INSERT INTO moved (node, node_seq, seq) VALUES (?, ?, ?)", asText(node), seq, line.seq);
+  for (const file of line.envelope.files ?? []) run("INSERT INTO file (name, put, named) VALUES (?, ?, ?) ON CONFLICT (name) DO UPDATE SET named = coalesce(named, excluded.named)", asText(file), Date.parse(line.recordedAt), line.seq);
 };
 
 const decode = Schema.decodeUnknownOption(Schema.fromJsonString(Line), { onExcessProperty: "error" });
@@ -61,11 +59,11 @@ const append = (run: SqlRun, judged: Judged, expected: number, clock: string, li
   const last = found(lastLine(run));
   const plan = planAppend({
     head: snapshotOf(last ? [last] : []).head,
-    byId: (id) => found(oneLine(run, "WHERE id = ?", key(id))),
+    byId: (id) => found(oneLine(run, "WHERE id = ?", asText(id))),
     at: (seq) => found(oneLine(run, "WHERE seq = ?", seq)),
     answerTo: (draft) => found(oneLine(run, "WHERE answers = ?", draft)),
-    nodeSeq: (node) => Number(run("SELECT max(node_seq) AS n FROM moved WHERE node = ?", key(node))[0]?.["n"] ?? 0),
-    holds: (file) => run("SELECT 1 FROM file WHERE name = ?", key(file)).length > 0,
+    nodeSeq: (node) => Number(run("SELECT max(node_seq) AS n FROM moved WHERE node = ?", asText(node))[0]?.["n"] ?? 0),
+    holds: (file) => run("SELECT 1 FROM file WHERE name = ?", asText(file)).length > 0,
   }, judged, expected, clock);
   if (broken[0]) return broken[0];
   if (plan._tag !== "Write") return plan;
@@ -107,22 +105,48 @@ const pagesFrom = (after: number) => Stream.paginate({ seq: Math.max(after, 1) -
 /** The lines after a sequence, a page at a time, for a reader of a timeline longer than one `read` may hold. */
 export const linesAfter = (after: number) => pagesFrom(after).pipe(Stream.flatMap((page) => Stream.fromArray(page.lines)));
 
-const noted = (run: SqlRun): number => Number(run("SELECT through FROM shipped")[0]?.["through"] ?? 0);
+/** The most sequences one statement reads: an index row is small. */
+const SEQS = 1000;
+/** The lines that moved a node or a part of it (`node#part`), once each and in order. Each is checked against its own hash alone:
+ *  that no other line is missing or changed is what a read of every line says. */
+export const linesOf = (node: string) => Stream.paginate(0, Effect.fnUntraced(function* (after) {
+  const at = asText(node);
+  const seqs = yield* transact("read of a node", (run) => run("SELECT seq FROM moved WHERE node = ? AND seq > ? UNION SELECT seq FROM moved WHERE node > ? AND node < ? AND seq > ? ORDER BY seq LIMIT ?", at, after, `${at}#`, `${at}$`, after, SEQS).map((r) => Number(r["seq"])));
+  return [seqs, seqs.length === SEQS ? Option.fromNullishOr(seqs.at(-1)) : Option.none()] as const;
+})).pipe(Stream.rechunk(PAGE), Stream.chunks, Stream.mapEffect(Effect.fnUntraced(function* (seqs) {
+  const lines = yield* transact("read of a node", (run) => seqs.map((seq) => oneLine(run, "WHERE seq = ?", seq) ?? new ChainBroken({ seq })));
+  return yield* Effect.forEach(lines, (line) => (line instanceof ChainBroken ? Effect.fail(line) : Effect.succeed(line)));
+})), Stream.flatMap((lines) => Stream.fromArray(lines)));
+
+/** The nodes of a kind that a line has moved, parts of nodes too, from the one that follows `after`, in the order SQLite sorts them. */
+export const nodesOf = (kind: string, after: string, limit: number) => transact("list nodes", (run) => {
+  const found: string[] = [], end = `${asText(kind)}0`;
+  // One step of the index for each node, so a node that moved often costs no more than another.
+  for (let from = after === "" ? `${asText(kind)}/` : asText(after); found.length < limit;) {
+    const next = run("SELECT node FROM moved WHERE node > ? AND node < ? ORDER BY node LIMIT 1", from, end)[0];
+    if (!next) break;
+    found.push(fromText(from = String(next["node"])));
+  }
+  return found;
+});
+
+/** How far this store knows its lines are shipped, for a reader that asks inside its own transaction. */
+export const shippedIn = (run: SqlRun): number => Number(run("SELECT through FROM shipped")[0]?.["through"] ?? 0);
 const note = (run: SqlRun, through: number): void => { run("INSERT INTO shipped (one, through) VALUES (1, ?) ON CONFLICT (one) DO UPDATE SET through = excluded.through", through); };
 
 /** How far this store knows its lines are shipped outside the host. It can be behind the truth, which is outside, and never ahead of it. */
-export const shippedThrough = transact("read shipped", noted);
+export const shippedThrough = transact("read shipped", shippedIn);
 export const noteShipped = (through: number) => transact("note shipped", (run) => note(run, through));
 
 /** The first line not known to be shipped, checked against the one before it, so a damaged line is never sent out. */
 export const nextToShip = transact("next to ship", (run) => {
-  const through = noted(run), before = through > 0 ? oneLine(run, "WHERE seq = ?", through) : null;
+  const through = shippedIn(run), before = through > 0 ? oneLine(run, "WHERE seq = ?", through) : null;
   if (before instanceof ChainBroken) return before;
   const next = oneLine(run, "WHERE seq = ?", through + 1);
   return next === null || next instanceof ChainBroken || brokenAt([next], before?.hash ?? null) === null ? next : new ChainBroken({ seq: next.seq });
 }).pipe(Effect.flatMap((next) => (next instanceof ChainBroken ? Effect.fail(next) : Effect.succeed(next))));
 
-/** Takes back a run of shipped lines whose chain was checked: those this store lacks are added and the last is noted as
+/** Takes back a run of shipped lines whose chain was checked: those this store lacks are added and the last is shippedIn as
  *  shipped, in one transaction. It answers the first sequence where this store holds another line, and then changes nothing. */
 export const takeBack = Effect.fnUntraced(function* (lines: readonly Line[]) {
   const done = yield* transact("take back", (run) => {
@@ -140,16 +164,16 @@ export const takeBack = Effect.fnUntraced(function* (lines: readonly Line[]) {
 });
 
 /** Notes that a file is stored outside, and starts its days as unused again. */
-export const noteFile = (name: string, now: number) => transact("note file", (run) => { run("INSERT INTO file (name, put) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET put = excluded.put", key(name), now); });
+export const noteFile = (name: string, now: number) => transact("note file", (run) => { run("INSERT INTO file (name, put) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET put = excluded.put", asText(name), now); });
 
 /** Of these files, those the host holds and no line names yet. */
-export const notNamedYet = (names: readonly string[]) => transact("read files", (run) => names.filter((n) => run("SELECT 1 FROM file WHERE name = ? AND named IS NULL", key(n)).length > 0));
+export const notNamedYet = (names: readonly string[]) => transact("read files", (run) => names.filter((n) => run("SELECT 1 FROM file WHERE name = ? AND named IS NULL", asText(n)).length > 0));
 
 /** Takes back the note of a file no line names, last put at or before this time, so from here no line can name it. It answers
  *  whether it did, or that the host had no note of it. */
 export const letGo = (name: string, before: number) => transact("let go of a file", (run) => {
-  if (run("SELECT 1 FROM file WHERE name = ?", key(name)).length === 0) return "unknown";
-  return run("DELETE FROM file WHERE name = ? AND named IS NULL AND put <= ? RETURNING name", key(name), before).length > 0 ? "gone" : "stays";
+  if (run("SELECT 1 FROM file WHERE name = ?", asText(name)).length === 0) return "unknown";
+  return run("DELETE FROM file WHERE name = ? AND named IS NULL AND put <= ? RETURNING name", asText(name), before).length > 0 ? "gone" : "stays";
 });
 
 /** The timeline in this store. An empty store may start from these lines, as a restored host does; a store that holds a line refuses them. */

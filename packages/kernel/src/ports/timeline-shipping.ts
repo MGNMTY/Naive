@@ -6,7 +6,7 @@ import { Context, Data, Effect, Layer, Option, Semaphore, Stream } from "effect"
 import { markOf } from "./large-files.ts";
 import { Outside, within } from "./outside.ts";
 import { SqlStore } from "./sql.ts";
-import { letGo, lineAt, linesAfter, nextToShip, notNamedYet, noteShipped, shippedThrough, takeBack } from "./timeline-sql.ts";
+import { letGo, lineAt, linesAfter, linesOf, nextToShip, notNamedYet, noteShipped, shippedThrough, takeBack } from "./timeline-sql.ts";
 import { brokenAt, type ChainBroken, type DraftAnswered, type FileMissing, HeadMoved, type IdReused, type Judged, type Line, mayLeave, type OverLimit, StoreFailed, type SubjectMoved, Timeline } from "./timeline.ts";
 
 /** The name of a line outside. Fixed width, so names sort as sequences do. */
@@ -39,6 +39,8 @@ export interface TimelineHostShape {
   readonly ship: Effect.Effect<void, HostStopped | ChainBroken | StoreFailed>;
   /** The shipped lines after a sequence: all that a reader outside may see. */
   readonly show: (after: number) => Stream.Stream<Line, HostStopped | ChainBroken | StoreFailed>;
+  /** The shipped lines that moved a node or a part of it, without reading any other. */
+  readonly showOf: (node: string) => Stream.Stream<Line, HostStopped | ChainBroken | StoreFailed>;
   /** The last shipped line, the limit of every read that leaves the host. */
   readonly shipped: Effect.Effect<number, HostStopped | StoreFailed>;
 }
@@ -136,6 +138,9 @@ export const shippingHost = (settings: HostSettings) => Layer.effect(TimelineHos
     return Math.max(0, seq - (yield* shipped));
   });
 
+  const shippedOnly = (lines: ReturnType<typeof linesAfter>) =>
+    Stream.unwrap(shipped.pipe(Effect.map((through) => lines.pipe(Stream.takeWhile((l) => mayLeave(l.seq, through)))))).pipe(Stream.provideService(SqlStore, store));
+
   return {
     send, shipped,
     ship: Effect.gen(function* () {
@@ -144,6 +149,7 @@ export const shippingHost = (settings: HostSettings) => Layer.effect(TimelineHos
       yield* settings.later;
       while (yield* shipNext);
     }),
-    show: (after) => Stream.unwrap(shipped.pipe(Effect.map((through) => linesAfter(after).pipe(Stream.takeWhile((l) => mayLeave(l.seq, through)))))).pipe(Stream.provideService(SqlStore, store)),
+    show: (after) => shippedOnly(linesAfter(after)),
+    showOf: (node) => shippedOnly(linesOf(node)),
   };
 }));

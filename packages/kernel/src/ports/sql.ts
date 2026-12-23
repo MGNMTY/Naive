@@ -17,6 +17,10 @@ export const SqlStore = Context.Service<"kernel/SqlStore", SqlStoreShape>("kerne
 
 export const sqlFailed = (cause: unknown): SqlError => new SqlError({ reason: classifySqliteError(cause, { operation: "transact" }) });
 
+/** A name as a TEXT column holds it: itself, with what UTF-8 or a C string would lose written as JSON escapes it, so two names never share a row. */
+export const asText = (name: string): string => JSON.stringify(name).slice(1, -1);
+export const fromText = (text: string): string => String(JSON.parse(`"${text}"`));
+
 /** What is used of a Durable Object's `ctx.storage`. */
 export interface DurableStorage {
   readonly sql: { readonly exec: (text: string, ...values: SqlValue[]) => { readonly toArray: () => Record<string, unknown>[] } };
